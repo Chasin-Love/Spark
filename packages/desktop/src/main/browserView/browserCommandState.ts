@@ -26,7 +26,7 @@ export function isAllowedBrowserUrl(rawUrl: string): boolean {
 }
 
 /**
- * Item 30: complete a bare address the agent typed ("youtube", "youtube.com", "localhost:3000") before navigating.
+ * Item 30: complete a bare address the agent typed ("youtube.com", "localhost:3000") before navigating.
  * Navigation only: it never turns text into a search, and anything else is returned unchanged (and then blocked as before).
  */
 export function completeBareNavigateUrl(raw: string): string {
@@ -34,9 +34,7 @@ export function completeBareNavigateUrl(raw: string): string {
   if (!trimmed || /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) || /^about:/i.test(trimmed) || /\s/.test(trimmed)) {
     return raw;
   }
-  if (/^[a-z0-9][a-z0-9-]*$/i.test(trimmed) && /[a-z]/i.test(trimmed) && trimmed.toLowerCase() !== "localhost") {
-    return `https://${trimmed.toLowerCase()}.com`;
-  }
+  // v116 item 33: never add ".com" to a single word.
   const host = trimmed.split(/[/?#]/, 1)[0] ?? "";
   const hostname = host.replace(/:\d+$/, "");
   const local = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)$/i.test(hostname);

@@ -12,9 +12,12 @@ describe("item 30 address bar input", () => {
     expect(resolveBrowserInput("localhost:3000", T)).toBe("http://localhost:3000");
     expect(resolveBrowserInput("192.168.1.5", T)).toBe("http://192.168.1.5");
   });
-  it("turns one word into its .com form", () => {
-    expect(resolveBrowserInput("youtube", T)).toBe("https://youtube.com");
-    expect(resolveBrowserInput(" YouTube ", T)).toBe("https://youtube.com");
+  it("v116: one word is a search, never a .com", () => {
+    expect(resolveBrowserInput("youtube", T)).toBe("https://duckduckgo.com/?q=youtube");
+    expect(resolveBrowserInput(" google ", T)).toBe("https://duckduckgo.com/?q=google");
+    expect(resolveBrowserInput("dog", T)).toBe("https://duckduckgo.com/?q=dog");
+    expect(resolveBrowserInput("cat dog", T)).toBe("https://duckduckgo.com/?q=cat%20dog");
+    expect(resolveBrowserInput("localhost", T)).toBe("http://localhost");
   });
   it("a number alone is a search, not a .com", () => {
     expect(resolveBrowserInput("2024", T)).toBe("https://duckduckgo.com/?q=2024");
@@ -33,7 +36,7 @@ describe("item 30 address bar input", () => {
     expect(browserSearchTemplate()).toContain("duckduckgo.com");
   });
   it("agent navigation completes bare addresses but never searches", () => {
-    expect(completeBareNavigateUrl("youtube")).toBe("https://youtube.com");
+    expect(completeBareNavigateUrl("youtube")).toBe("youtube");
     expect(completeBareNavigateUrl("youtube.com/x")).toBe("https://youtube.com/x");
     expect(completeBareNavigateUrl("localhost:3000")).toBe("http://localhost:3000");
     expect(completeBareNavigateUrl("https://a.com")).toBe("https://a.com");

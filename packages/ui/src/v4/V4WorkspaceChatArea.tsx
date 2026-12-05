@@ -39,7 +39,12 @@ import {
   SPLIT_VAR_PREFIX,
 } from "@/v4/workbenchLayout.js";
 import { useConversationPanePresentation } from "@/side-pane-full-view/index.js";
-import { PaneSplitControlsContext, type PaneSplitControls } from "@/v4/paneSplitControlsContext.js";
+import {
+  PaneSessionDropContext,
+  PaneSplitControlsContext,
+  type PaneSessionDrop,
+  type PaneSplitControls,
+} from "@/v4/paneSplitControlsContext.js";
 import { WorkbenchLeafPane, type WorkbenchShellBinding } from "@/v4/WorkbenchPane.js";
 import { WorkbenchSplitDivider } from "@/v4/WorkbenchSplitDivider.js";
 import { type RegisterConversationDropTarget } from "@/v4/composer/conversationDropTarget.js";
@@ -468,6 +473,26 @@ export function V4WorkspaceChatArea({
     };
   }, [activeGroup, deactivateGroupAction, swapGroupPanesAction, syncShellActiveSession]);
 
+  // v116 item 31: drop a chat from the sidebar onto a pane = split that pane (Zen-style). With no split yet, the chat on screen becomes the first pane.
+  const splitSessionIntoGroupAction = useWorkbenchGroupStore((state) => state.splitSessionIntoGroup);
+  const paneSessionDrop = useMemo<PaneSessionDrop>(
+    () => ({
+      dropSession: (paneId, side, payload) => {
+        const { sessionId: droppedId, ...workspaceScope } = payload;
+        const fallback: WorkbenchSessionBinding | undefined = primaryPaneSessionId
+          ? { workspaceScope: shellScope, sessionId: primaryPaneSessionId }
+          : undefined;
+        splitSessionIntoGroupAction(
+          activeGroup ? paneId : V4_PRIMARY_PANE_ID,
+          side,
+          { workspaceScope, sessionId: droppedId },
+          fallback,
+        );
+      },
+    }),
+    [activeGroup, primaryPaneSessionId, shellScope, splitSessionIntoGroupAction],
+  );
+
   const handleConfirmRestoredSession = useMemo(
     () => (paneId: string) => {
       if (activeGroup) {
@@ -548,6 +573,7 @@ export function V4WorkspaceChatArea({
   );
 
   return (
+    <PaneSessionDropContext.Provider value={paneSessionDrop}>
     <PaneSplitControlsContext.Provider value={paneSplitControls}>
     <div ref={containerRef} style={containerStyle} className="relative h-full min-h-0 w-full">
       {layout.leaves.map((leaf) => (
@@ -588,5 +614,6 @@ export function V4WorkspaceChatArea({
       ))}
     </div>
     </PaneSplitControlsContext.Provider>
+    </PaneSessionDropContext.Provider>
   );
 }

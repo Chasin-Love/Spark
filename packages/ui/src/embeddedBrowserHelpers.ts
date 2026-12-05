@@ -334,7 +334,7 @@ export function normalizeBrowserUrl(input: string): string | null {
 /**
  * Item 30: address bar input that is not a full URL.
  * - full URL / bare domain / localhost / IP / host:port: as before (normalizeBrowserUrl)
- * - one plain word ("youtube"): its .com form
+ * - one plain word ("youtube"): a web search (v116: never add .com)
  * - anything else (spaces, not a host): a web search with the engine chosen in Settings
  * Dangerous schemes (javascript:, etc.) are still refused, never searched.
  */
@@ -353,8 +353,9 @@ export function resolveBrowserInput(input: string, searchUrlTemplate: string): s
   if (/\s/.test(trimmed)) {
     return search();
   }
-  if (/^[a-z0-9][a-z0-9-]*$/i.test(trimmed) && /[a-z]/i.test(trimmed) && !isLocalhostName(trimmed.toLowerCase())) {
-    return `https://${trimmed.toLowerCase()}.com`;
+  // v116 item 33: never add ".com". A single word is a search, like a real browser. "localhost" is still an address.
+  if (isLocalhostName(trimmed.toLowerCase())) {
+    return normalizeBrowserUrl(trimmed) ?? search();
   }
   if (/^\d+$/.test(trimmed)) {
     return search();

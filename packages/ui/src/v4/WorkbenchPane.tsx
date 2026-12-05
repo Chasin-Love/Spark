@@ -4,8 +4,18 @@ import {
 } from "@/project-sidebar/RemoteConversationDisconnected.js";
 /* oxlint-disable eslint(max-lines) -- WorkbenchLeafPane centrally carries pane focus, the per-pane provider and the recovery guard; splitting would make the focus/session binding chain jump across files. */
 // Split-screen leaf pane: Focus layer shell + per-pane data surface wiring + recovery guard. Host = V4WorkspaceChatArea.
-import { memo, useCallback, useEffect, useMemo, type CSSProperties, type DragEvent, type ReactNode } from "react";
-import { PANE_DRAG_MIME, usePaneSplitControls } from "@/v4/paneSplitControlsContext.js";
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
+import {
+  PANE_DRAG_MIME,
+  sessionDropSide,
+  usePaneSessionDrop,
+  usePaneSplitControls,
+} from "@/v4/paneSplitControlsContext.js";
+import {
+  clearActiveWorkbenchSessionDragPayload,
+  parseWorkbenchSessionDragPayload,
+  WORKBENCH_SESSION_DRAG_MIME,
+} from "@/v4/workbenchDragDrop.js";
 import { TID_V4_PANE_SHELL, testId } from "@spark/shared/test-ids";
 import type {
   GitChangeSourceId,
@@ -90,6 +100,44 @@ const ChatPaneShell = memo(function ChatPaneShell({
     onFocusRequest(paneId);
   }, [onFocusRequest, paneId]);
   const splitControls = usePaneSplitControls();
+  const sessionDrop = usePaneSessionDrop();
+  const [sessionDropSideHint, setSessionDropSideHint] = useState<"left" | "right" | null>(null);
+  // v116 item 31: a chat dragged from the sidebar over a pane shows which half it will take, and splits on drop.
+  // Capture phase: the composer inside the pane has its own drop handling and must not swallow this.
+  const handleSessionDragOverCapture = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (!sessionDrop || !Array.from(event.dataTransfer.types).includes(WORKBENCH_SESSION_DRAG_MIME)) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = "move";
+      setSessionDropSideHint(sessionDropSide(event.clientX, event.currentTarget.getBoundingClientRect()));
+    },
+    [sessionDrop],
+  );
+  const handleSessionDragLeaveCapture = useCallback((event: DragEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setSessionDropSideHint(null);
+    }
+  }, []);
+  const handleSessionDropCapture = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (!sessionDrop || !Array.from(event.dataTransfer.types).includes(WORKBENCH_SESSION_DRAG_MIME)) {
+        return;
+      }
+      const payload = parseWorkbenchSessionDragPayload(event.dataTransfer);
+      setSessionDropSideHint(null);
+      if (!payload) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      clearActiveWorkbenchSessionDragPayload();
+      sessionDrop.dropSession(paneId, sessionDropSide(event.clientX, event.currentTarget.getBoundingClientRect()), payload);
+    },
+    [sessionDrop, paneId],
+  );
   const handleDragOver = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
       if (splitControls && event.dataTransfer.types.includes(PANE_DRAG_MIME)) {
@@ -114,6 +162,9 @@ const ChatPaneShell = memo(function ChatPaneShell({
     <div
       onDragOver={handleDragOver}
       onDrop={handleDrop}
+      onDragOverCapture={handleSessionDragOverCapture}
+      onDragLeaveCapture={handleSessionDragLeaveCapture}
+      onDropCapture={handleSessionDropCapture}
       data-testid={testId(TID_V4_PANE_SHELL, paneId)}
       data-pane-id={paneId}
       data-focused={focused ? "true" : "false"}
@@ -135,6 +186,16 @@ const ChatPaneShell = memo(function ChatPaneShell({
           data-v4-pane-inactive-overlay="true"
           style={INACTIVE_PANE_OVERLAY_STYLE}
           className="pointer-events-none absolute inset-0 z-30 rounded-md transition-[background-color,backdrop-filter]"
+        />
+      ) : null}
+      {sessionDropSideHint ? (
+        <div
+          aria-hidden="true"
+          data-testid="spark-pane-session-drop-hint"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 z-40 w-1/2 rounded-md bg-[var(--color-brand)]/20 ring-2 ring-inset ring-[var(--color-brand)]",
+            sessionDropSideHint === "left" ? "left-0" : "right-0",
+          )}
         />
       ) : null}
       {children}

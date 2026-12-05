@@ -22,9 +22,7 @@ import { resolveWorkspaceEditorSelection } from "@/lib/workspaceEditorSelection.
 import { logger } from "@/logger.js";
 import {
   FRAME_COLOR_PRESETS,
-  readFrameColorSeparation,
   readProjectFrameColor,
-  setFrameColorSeparation,
   setProjectFrameColor,
   subscribeFrameColors,
 } from "@/lib/sparkFrameColor.js";
@@ -34,11 +32,9 @@ import { useSidebarWorkspace } from "@/SidebarWorkspaceContext.js";
 function ProjectColorRow({ projectKey }: { projectKey: string }) {
   const { intl } = useSparkIntl();
   const [current, setCurrent] = useState(() => readProjectFrameColor(projectKey));
-  const [separation, setSeparation] = useState(() => readFrameColorSeparation());
   useEffect(() => {
     const sync = () => {
       setCurrent(readProjectFrameColor(projectKey));
-      setSeparation(readFrameColorSeparation());
     };
     sync();
     return subscribeFrameColors(sync);
@@ -75,25 +71,7 @@ function ProjectColorRow({ projectKey }: { projectKey: string }) {
           />
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-3 pt-1.5 text-ui-sm">
-        {/* v116 item 35: the "back to default colour" entry moved to a right click on the colour circle at the bottom of the sidebar. */}
-        <button
-          type="button"
-          className="text-brand underline-offset-2 hover:underline"
-          onClick={() => {
-            if (separation) {
-              if (!window.confirm(intl.formatMessage({ id: "sidebar.workspaceMenu.frameColorSeparationOffConfirm" }))) return;
-              setFrameColorSeparation(false);
-            } else setFrameColorSeparation(true);
-          }}
-        >
-          {intl.formatMessage({
-            id: separation
-              ? "sidebar.workspaceMenu.frameColorSeparationOff"
-              : "sidebar.workspaceMenu.frameColorSeparationOn",
-          })}
-        </button>
-      </div>
+      {/* v116 item 35: no reset / separation entries here. Right click a colour circle at the bottom of the sidebar: "Remove colour". */}
     </div>
   );
 }
