@@ -1,0 +1,456 @@
+import type { HighspeedCardSnapshot, HighspeedMessageMeta } from "@spark/shared";
+import { planHighspeedTranscriptHydration } from "@/highspeed/highspeedTurnHydration.js";
+import { calculateHighspeedSavedDurationMs } from "@/highspeed/highspeedSavedTime.js";
+import { isHighspeedShareEligible } from "@/highspeed/highspeedShare.js";
+
+export interface HighspeedTranscriptRow {
+  sourceCommandId?: string;
+  createdAt: number;
+  highspeed?: HighspeedMessageMeta;
+}
+
+export interface HighspeedTurnMetrics {
+  outputTokens: number;
+  durationMs: number;
+  modelDurationMs?: number;
+  toolDurationMs?: number;
+  otherDurationMs?: number;
+  regularTps: number;
+  highspeedTps?: number;
+  savedDurationMs?: number;
+}
+
+export interface HighspeedShareMetrics extends HighspeedTurnMetrics {
+  highspeedTps: number;
+}
+
+export interface HighspeedTurnRecord {
+  sessionId: string;
+  sourceCommandId: string;
+  card: HighspeedCardSnapshot;
+  createdAt: number;
+  completedAt?: number;
+  metrics?: HighspeedTurnMetrics;
+  metricsPersistedAt?: number;
+  autoShareAttemptedAt?: number;
+  autoSharedAt?: number;
+}
+
+export interface HighspeedCardAutoShareCandidate {
+  cardId: string;
+  expiresAt: number;
+  metrics: HighspeedShareMetrics;
+}
+
+const MAX_RECORDS = 300;
+
+let records: HighspeedTurnRecord[] = [];
+const highspeedTpsByCardId = new Map<string, number>();
+let healthyAttemptSequence = 0;
+const healthyAttemptsByCardId = new Map<string, { expiry?: number; completion?: number }>();
+export interface HighspeedHealthyAttempt {
+  cardId: string;
+  phase: "expiry" | "completion";
+  id: number;
+}
+const listeners = new Set<() => void>();
+
+function publishChange(): void {
+  for (const listener of listeners) listener();
+}
+
+export function recordHighspeedTurn(record: HighspeedTurnRecord): void {
+  records = [
+    record,
+    ...records.filter((candidate) => candidate.sourceCommandId !== record.sourceCommandId),
+  ].slice(0, MAX_RECORDS);
+  publishChange();
+}
+
+/**
+ * Cold start recovery and cross-device catch-up: the renderer may not be present at expiry, so the in-memory store has no chance to register/close out this card;
+ * a remote-control Renderer may also register the running row first, with the desktop persisting the completed state into the transcript only afterwards.
+ * For the merge basis see planHighspeedTranscriptHydration; this only stores in order and sends one notification.
+ * Returns the number of rows that changed; no notification without change, so repeated hydration does not cause render jitter.
+ */
+export function hydrateHighspeedTurnsFromTranscript(
+  sessionId: string,
+  rows: readonly HighspeedTranscriptRow[],
+): number {
+  const plan = planHighspeedTranscriptHydration(rows, {
+    sessionId,
+    now: Date.now(),
+    findRecord: getHighspeedTurnByCommandId,
+    getCardTps: getHighspeedCardTps,
+  });
+  for (const [cardId, highspeedTps] of plan.cardTps) {
+    highspeedTpsByCardId.set(cardId, highspeedTps);
+  }
+  for (const { record, existed } of plan.records) {
+    records = existed
+      ? records.map((candidate) =>
+          candidate.sourceCommandId === record.sourceCommandId ? record : candidate,
+        )
+      : [record, ...records].slice(0, MAX_RECORDS);
+  }
+  if (plan.changedRows > 0) publishChange();
+  return plan.changedRows;
+}
+
+export function discardHighspeedTurn(sourceCommandId: string): boolean {
+  const nextRecords = records.filter((record) => record.sourceCommandId !== sourceCommandId);
+  if (nextRecords.length === records.length) return false;
+  records = nextRecords;
+  publishChange();
+  return true;
+}
+
+export function completeHighspeedTurn(params: {
+  sourceCommandId: string;
+  outputTokens: number;
+  durationMs: number;
+  modelDurationMs?: number;
+  toolDurationMs?: number;
+  otherDurationMs?: number;
+  completedAt?: number;
+}): HighspeedTurnRecord | null {
+  const current = getHighspeedTurnByCommandId(params.sourceCommandId);
+  if (!current) return null;
+  if (current.metrics) return current;
+  const completed: HighspeedTurnRecord = {
+    ...current,
+    completedAt: params.completedAt ?? Date.now(),
+    metrics: {
+      outputTokens: Math.max(0, Math.floor(params.outputTokens)),
+      durationMs: Math.max(0, params.durationMs),
+      ...(params.modelDurationMs !== undefined
+        ? { modelDurationMs: Math.max(0, params.modelDurationMs) }
+        : {}),
+      ...(params.toolDurationMs !== undefined
+        ? { toolDurationMs: Math.max(0, params.toolDurationMs) }
+        : {}),
+      ...(params.otherDurationMs !== undefined
+        ? { otherDurationMs: Math.max(0, params.otherDurationMs) }
+        : {}),
+      regularTps: current.card.regularTps ?? 0,
+    },
+  };
+  records = records.map((record) =>
+    record.sourceCommandId === params.sourceCommandId ? completed : record,
+  );
+  publishChange();
+  return completed;
+}
+
+export function setHighspeedCardTps(cardId: string, highspeedTps: number): void {
+  if (!Number.isFinite(highspeedTps) || highspeedTps <= 0) return;
+  if (highspeedTpsByCardId.get(cardId) === highspeedTps) return;
+  highspeedTpsByCardId.set(cardId, highspeedTps);
+  publishChange();
+}
+
+export function getHighspeedCardTps(cardId: string): number | undefined {
+  return highspeedTpsByCardId.get(cardId);
+}
+
+/**
+ * The card-level healthy query dedup must live across SessionPane lifecycles; a component ref is cleared after remounting,
+ * which makes the same expired card request continuously and amplifies server-side rate limiting. Each card is allowed at most one expiry query,
+ * and if a Turn is still running at that time, one more follow-up query is allowed after the last turn ends.
+ */
+export function claimHighspeedHealthyAttempt(
+  cardId: string,
+  allTurnsCompleted: boolean,
+): HighspeedHealthyAttempt | null {
+  const attempts = healthyAttemptsByCardId.get(cardId) ?? {};
+  const phase = allTurnsCompleted ? "completion" : "expiry";
+  if (attempts[phase] !== undefined) return null;
+  const id = ++healthyAttemptSequence;
+  attempts[phase] = id;
+  healthyAttemptsByCardId.set(cardId, attempts);
+  return { cardId, phase, id };
+}
+
+/** Skipping a request of unclear ownership does not consume the chance; an old Promise can release only its own placeholder and does not broadcast an idle retry. */
+export function releaseHighspeedHealthyAttempt(attempt: HighspeedHealthyAttempt): void {
+  const current = healthyAttemptsByCardId.get(attempt.cardId);
+  if (current?.[attempt.phase] === attempt.id) delete current[attempt.phase];
+}
+
+/** Logging in again can recheck cards that have not obtained TPS; stored TPS and share results are not cleaned up. */
+export function resetHighspeedHealthyAttempts(): void {
+  healthyAttemptsByCardId.clear();
+}
+
+export function markHighspeedTurnMetricsPersisted(
+  sourceCommandId: string,
+  savedDurationMs: number,
+  persistedAt = Date.now(),
+): void {
+  let changed = false;
+  records = records.map((record) => {
+    if (
+      record.sourceCommandId !== sourceCommandId ||
+      !record.metrics ||
+      record.metricsPersistedAt !== undefined
+    ) {
+      return record;
+    }
+    const highspeedTps = getHighspeedCardTps(record.card.cardId);
+    if (!highspeedTps) return record;
+    changed = true;
+    return {
+      ...record,
+      metricsPersistedAt: persistedAt,
+      metrics: {
+        ...record.metrics,
+        highspeedTps,
+        savedDurationMs: Math.max(0, savedDurationMs),
+      },
+    };
+  });
+  if (changed) publishChange();
+}
+
+export function markHighspeedCardAutoShared(cardId: string, autoSharedAt = Date.now()): void {
+  let changed = false;
+  records = records.map((record) => {
+    if (record.card.cardId !== cardId || record.autoSharedAt !== undefined) return record;
+    changed = true;
+    return { ...record, autoSharedAt };
+  });
+  if (changed) publishChange();
+}
+
+export function claimHighspeedCardAutoShare(
+  cardId: string,
+  attemptedAt = Date.now(),
+): HighspeedTurnRecord[] | null {
+  const cardRecords = listHighspeedTurnsByCard(cardId);
+  const metrics = aggregateHighspeedCardMetrics(cardId);
+  if (
+    cardRecords.length === 0 ||
+    metrics.outputTokens <= 0 ||
+    cardRecords.some(
+      (record) =>
+        !record.metrics ||
+        record.metrics.regularTps <= 0 ||
+        record.metricsPersistedAt === undefined ||
+        record.autoShareAttemptedAt !== undefined ||
+        record.autoSharedAt !== undefined ||
+        record.card.expiresAt > attemptedAt,
+    )
+  ) {
+    return null;
+  }
+  const claimed = cardRecords.map((record) => ({ ...record, autoShareAttemptedAt: attemptedAt }));
+  const claimedByCommandId = new Map(
+    claimed.map((record) => [record.sourceCommandId, record] as const),
+  );
+  records = records.map((record) => claimedByCommandId.get(record.sourceCommandId) ?? record);
+  publishChange();
+  return claimed;
+}
+
+export function getHighspeedTurnByCommandId(
+  sourceCommandId: string | undefined,
+): HighspeedTurnRecord | null {
+  if (!sourceCommandId) return null;
+  return records.find((record) => record.sourceCommandId === sourceCommandId) ?? null;
+}
+
+export function listHighspeedTurnsByCard(cardId: string): HighspeedTurnRecord[] {
+  return records.filter((record) => record.card.cardId === cardId);
+}
+
+export function listHighspeedTurnsBySession(sessionId: string): HighspeedTurnRecord[] {
+  return records.filter((record) => record.sessionId === sessionId);
+}
+
+export function listPendingHighspeedTurns(sessionId: string): HighspeedTurnRecord[] {
+  return listHighspeedTurnsBySession(sessionId).filter((record) => record.metrics === undefined);
+}
+
+export function listExpiredHighspeedCardsAwaitingTps(
+  sessionId: string,
+  now: number,
+): Array<{ cardId: string; ownerKey: string; allTurnsCompleted: boolean }> {
+  const sessionRecords = listHighspeedTurnsBySession(sessionId);
+  const cardIds = [...new Set(sessionRecords.map((record) => record.card.cardId))];
+  return cardIds.flatMap((cardId) => {
+    const cardRecords = sessionRecords.filter((record) => record.card.cardId === cardId);
+    if (
+      highspeedTpsByCardId.has(cardId) ||
+      cardRecords.every((record) => record.card.expiresAt > now)
+    ) {
+      return [];
+    }
+    const owners = new Set(cardRecords.map((record) => record.card.ownerKey));
+    const ownerKey = cardRecords[0]?.card.ownerKey;
+    // An old card cannot be claimed by the current account; on an ownership conflict of the same card, no user's JWT may be used for a follow-up query either.
+    if (!ownerKey || owners.size !== 1) return [];
+    return [{ cardId, ownerKey, allTurnsCompleted: cardRecords.every((record) => record.metrics) }];
+  });
+}
+
+export function listHighspeedTurnsAwaitingMetricsPersistence(
+  sessionId: string,
+): HighspeedTurnRecord[] {
+  return listHighspeedTurnsBySession(sessionId).filter(
+    (record) =>
+      record.metrics !== undefined &&
+      record.metricsPersistedAt === undefined &&
+      getHighspeedCardTps(record.card.cardId) !== undefined,
+  );
+}
+
+export function listHighspeedCardAutoShareCandidates(
+  sessionId: string,
+): HighspeedCardAutoShareCandidate[] {
+  const sessionRecords = listHighspeedTurnsBySession(sessionId);
+  const cardIds = [...new Set(sessionRecords.map((record) => record.card.cardId))];
+  return cardIds.flatMap((cardId) => {
+    const cardRecords = sessionRecords.filter((record) => record.card.cardId === cardId);
+    if (
+      cardRecords.some(
+        (record) =>
+          !record.metrics ||
+          record.metrics.regularTps <= 0 ||
+          record.metricsPersistedAt === undefined ||
+          record.autoShareAttemptedAt !== undefined ||
+          record.autoSharedAt !== undefined,
+      )
+    ) {
+      return [];
+    }
+    const metrics = aggregateHighspeedCardMetrics(cardId);
+    // Bug cause: a zero-output card used to still enter auto share, and build request then forced token_usage to 1,
+    // which both goes against the product semantics of "no generated content, no display/share" and writes a false usage to the backend.
+    if (metrics.outputTokens <= 0) return [];
+    // Below the bar (overall speedup multiplier ≤1.2x) the bottom-left share card is not published: the publish gate uses the same basis as the "View" button gate,
+    // otherwise a half-broken state appears where "the card pops up but has no View button" (spec §9). The diagnostic blocker below-min-speedup
+    // stays consistent with this, to avoid the qualification decision drifting or cards being dropped silently.
+    if (!isHighspeedShareEligible(metrics)) return [];
+    return [
+      {
+        cardId,
+        expiresAt: Math.max(...cardRecords.map((record) => record.card.expiresAt)),
+        metrics,
+      },
+    ];
+  });
+}
+
+export function resolveNextHighspeedAutoShareAt(sessionId: string): number | null {
+  const sessionRecords = listHighspeedTurnsBySession(sessionId).filter(
+    (record) => record.autoShareAttemptedAt === undefined && record.autoSharedAt === undefined,
+  );
+  if (sessionRecords.length === 0) return null;
+  return Math.min(...sessionRecords.map((record) => record.card.expiresAt));
+}
+
+export function subscribeHighspeedTurns(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Records themselves are immutable snapshots. Consumers shallow-compare these dependencies and must not subscribe to a global version, which would update unrelated sessions as well.
+// Card-level aggregation crosses sessions, so it must include all records and TPS of the same card, and not only those cut from the current session.
+function highspeedCardDependencies(
+  cardIds: ReadonlySet<string>,
+): readonly (HighspeedTurnRecord | number | undefined)[] {
+  return [
+    ...records.filter((record) => cardIds.has(record.card.cardId)),
+    ...Array.from(cardIds, getHighspeedCardTps),
+  ];
+}
+
+export function getHighspeedSessionDependencies(
+  sessionId: string | null,
+): readonly (HighspeedTurnRecord | number | undefined)[] {
+  return highspeedCardDependencies(
+    new Set(
+      records
+        .filter((record) => record.sessionId === sessionId)
+        .map((record) => record.card.cardId),
+    ),
+  );
+}
+
+export function getHighspeedTurnDependencies(
+  sourceCommandId: string | undefined,
+): readonly (HighspeedTurnRecord | number | undefined)[] {
+  const record = getHighspeedTurnByCommandId(sourceCommandId);
+  return highspeedCardDependencies(new Set(record ? [record.card.cardId] : []));
+}
+
+export function aggregateHighspeedCardMetrics(cardId: string): HighspeedShareMetrics {
+  const records = listHighspeedTurnsByCard(cardId).filter(
+    (record): record is HighspeedTurnRecord & { metrics: HighspeedTurnMetrics } =>
+      record.metrics !== undefined,
+  );
+  const outputTokens = records.reduce((total, record) => total + record.metrics.outputTokens, 0);
+  const highspeedTps =
+    getHighspeedCardTps(cardId) ??
+    records.find((record) => record.metrics.highspeedTps)?.metrics.highspeedTps ??
+    0;
+  const savedDurationMs = records.reduce(
+    (total, record) =>
+      total +
+      (record.metrics.savedDurationMs ??
+        calculateHighspeedSavedDurationMs({
+          outputTokens: record.metrics.outputTokens,
+          regularTps: record.metrics.regularTps,
+          highspeedTps,
+          durationMs: record.metrics.durationMs,
+          modelDurationMs: record.metrics.modelDurationMs,
+          toolDurationMs: record.metrics.toolDurationMs,
+          otherDurationMs: record.metrics.otherDurationMs,
+        })),
+    0,
+  );
+  const regularDurationSeconds = records.reduce(
+    (total, record) =>
+      total +
+      (record.metrics.regularTps > 0 ? record.metrics.outputTokens / record.metrics.regularTps : 0),
+    0,
+  );
+  const hasRealTiming =
+    records.length > 0 &&
+    records.every(
+      (record) =>
+        record.metrics.modelDurationMs !== undefined && record.metrics.toolDurationMs !== undefined,
+    );
+  return {
+    outputTokens,
+    durationMs: records.reduce((total, record) => total + record.metrics.durationMs, 0),
+    ...(hasRealTiming
+      ? {
+          modelDurationMs: records.reduce(
+            (total, record) => total + (record.metrics.modelDurationMs ?? 0),
+            0,
+          ),
+          toolDurationMs: records.reduce(
+            (total, record) => total + (record.metrics.toolDurationMs ?? 0),
+            0,
+          ),
+          otherDurationMs: records.reduce(
+            (total, record) =>
+              total +
+              (record.metrics.otherDurationMs ??
+                Math.max(
+                  0,
+                  record.metrics.durationMs -
+                    (record.metrics.modelDurationMs ?? 0) -
+                    (record.metrics.toolDurationMs ?? 0),
+                )),
+            0,
+          ),
+        }
+      : {}),
+    savedDurationMs,
+    regularTps:
+      regularDurationSeconds > 0 ? Number((outputTokens / regularDurationSeconds).toFixed(3)) : 0,
+    highspeedTps,
+  };
+}

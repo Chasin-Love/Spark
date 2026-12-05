@@ -1,0 +1,149 @@
+.composer-thought-slider {
+  /* The white slider from the reference image stays consistent across both themes; the track and step dots keep using semantic theme colors. */
+  --composer-thought-slider-thumb: var(--color-white);
+  --composer-thought-max-accent: var(--color-blue-500);
+}
+
+.composer-thought-slider[data-disabled="true"] {
+  opacity: 0.5;
+}
+
+.composer-thought-slider:has(input:focus-visible) {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Dragging is also a discrete step switch; disabling the transition would cause jumps, so keep the same short transition as clicking. */
+.composer-thought-slider-thumb {
+  background: var(--composer-thought-slider-thumb);
+  transition: left 120ms ease-out;
+}
+
+.composer-thought-slider-fill {
+  background: var(--color-success);
+  transition: width 120ms ease-out;
+}
+
+/* The normal steps and the entry rail share the Highspeed blue, avoiding a return to the normal model's green after the gradient exits. */
+.composer-thought-slider-fill[data-highspeed="true"],
+[data-highspeed="true"] > .composer-thought-meter-fill {
+  background: var(--color-blue-500);
+}
+
+.composer-thought-slider-fill::before {
+  /* Solid and gradient backgrounds cannot interpolate directly; the persistent gradient layer cross-fades by opacity, so reversing steps never snaps. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  /* Travel the shorter hue path through cyan, keeping saturation high and avoiding a gray midpoint. */
+  background: linear-gradient(
+    270deg in oklch shorter hue,
+    var(--composer-thought-max-accent) 0%,
+    var(--color-success) 100%
+  );
+}
+
+/* Only GLM Highspeed uses blue→purple; interpolate directly in OKLab so the original green start does not add a cyan transition. */
+.composer-thought-slider-fill[data-highspeed="true"]::before {
+  background: linear-gradient(
+    90deg in oklab,
+    var(--color-blue-500) 0%,
+    var(--color-purple-500) 100%
+  );
+}
+
+.composer-thought-slider-fill[data-max="true"]::before {
+  opacity: 1;
+}
+
+.composer-thought-bubble {
+  opacity: 0;
+  animation: composer-thought-bubble-flow linear infinite;
+}
+
+@keyframes composer-thought-bubble-flow {
+  0% {
+    transform: translateX(104%);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateX(-4%);
+    opacity: 0;
+  }
+}
+
+.composer-thought-slider-stop {
+  /* Neutral gray is unclear on a green base; filled steps keep the slider's white and do not turn black in the dark theme. */
+  background: var(--color-foreground-subtlest);
+  scale: 1;
+  transition:
+    scale 120ms ease-out,
+    opacity 120ms ease-out;
+}
+
+.composer-thought-slider-stop[data-filled="true"] {
+  background: var(--color-white);
+  opacity: 0.3;
+}
+
+.composer-thought-slider-stop[data-hovered="true"] {
+  scale: 1.75;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-thought-bubbles {
+    display: none;
+  }
+
+  .composer-thought-bubble {
+    animation: none;
+  }
+
+  .composer-thought-slider-stop,
+  .composer-thought-slider-thumb,
+  .composer-thought-slider-fill,
+  .composer-thought-slider-fill::before {
+    transition: none;
+  }
+}
+
+/* The native slider size matches the visual slider, keeping the first/last steps and click/drag coordinates aligned. */
+.composer-thought-range::-webkit-slider-runnable-track {
+  height: 32px;
+  background: transparent;
+}
+
+.composer-thought-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.composer-thought-range::-moz-range-track {
+  height: 32px;
+  background: transparent;
+}
+
+.composer-thought-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.composer-thought-range::-moz-range-progress {
+  background: transparent;
+}

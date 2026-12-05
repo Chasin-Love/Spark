@@ -1,0 +1,150 @@
+SPARK-CHECK report (read-only). Created Fri Dec 04 2026 13:28:48 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=83a3ab75e6093fdcf4c459f7edc3791e33bc65c6a5195dbc876a9d94cd9963df
+
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 185.8 GB
+
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark native build (Dec 4, 2026, B7c v16)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: ORIGINAL ICON (groups=1, sizes=7)
+-- C:\spark-n6: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
+   electron.exe: C:\spark-n6\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-clean: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-clean\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+-- C:\ssrc: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\ssrc-state: none
+   electron.exe: C:\ssrc\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: exists
+   total: 1894 files, 87.8 MB
+   folder backup: 2 files, 0.0 MB
+   folder cli: 1874 files, 84.2 MB
+   folder plugin-workspace: 0 files, 0.0 MB
+   folder preinstalled-tools: 0 files, 0.0 MB
+   folder v2: 18 files, 3.6 MB
+   folder workspace: 0 files, 0.0 MB
+Task index database: C:\Users\Chasin-Love\.spark\v2\tasks-index.sqlite (0.2 MB)
+   tasks in index: 20 (deleted flag: 0, archived: 0)
+   rows whose meta_json is missing a required field (field NAMES only): 18  {"taskId":18,"traceId":18,"title":18,"workspacePath":18,"createdAt":18,"updatedAt":18,"mode":18}
+   key names found in those incomplete rows (names only, no values): {"(empty object)":18}
+
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: exists
+
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\spark-n7\native-check-stdout.txt  modified Fri Dec 04 2026 13:28:53 GMT+0530 (India Standard Time)
+SPARK-CHECK report (read-only). Created Fri Dec 04 2026 13:28:48 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=[hidden-long-string]
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 185.8 GB
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark native build (Dec 4, 2026, B7c v16)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: ORIGINAL ICON (groups=1, sizes=7)
+-- C:\spark-n6: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
+   electron.exe: C:\spark-n6\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-clean: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-clean\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+-- C:\ssrc: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\ssrc-state: none
+   electron.exe: C:\ssrc\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: exists
+   total: 1894 files, 87.8 MB
+   folder backup: 2 files, 0.0 MB
+   folder cli: 1874 files, 84.2 MB
+   folder plugin-workspace: 0 files, 0.0 MB
+   folder preinstalled-tools: 0 files, 0.0 MB
+   folder v2: 18 files, 3.6 MB
+   folder workspace: 0 files, 0.0 MB
+Task index database: C:\Users\Chasin-Love\.spark\v2\tasks-index.sqlite (0.2 MB)
+   tasks in index: 20 (deleted flag: 0, archived: 0)
+   rows whose meta_json is missing a required field (field NAMES only): 18  {"taskId":18,"traceId":18,"title":18,"workspacePath":18,"createdAt":18,"updatedAt":18,"mode":18}
+   key names found in those incomplete rows (names only, no values): {"(empty object)":18}
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: exists
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\spark-n7\native-check-stdout.txt  modified Fri Dec 04 2026 13:28:53 GMT+0530 (India Standard Time)
+
+Lines about paths and taskbar icon in that file (last 4):
+(none in the last 200 KB)
+
+=== 6. Telemetry switch and running Spark processes ===
+SPARK_TELEMETRY_ENABLED is not set to 1 (telemetry is OFF) in this window.
+SPARK_ALLOW_VENDOR_ENDPOINTS is not set to 1 (vendor hosts blocked) in this window.
+Running programs whose name starts with electron or Spark (path only):
+C:\spark-native\Spark\Spark Preview.exe
+
+=== 8. Native app isolation (names, sizes, counts only) ===
+Native data folder C:\spark-native-data: exists
+   folder appdata: 0 files, 0.0 MB
+   folder home: 1635 files, 59.8 MB
+      folder .spark: 1615 files, 58.7 MB
+      folder appdata: 20 files, 1.1 MB
+   file   launch-stderr.txt
+   file   launch-stdout.txt
+   folder localappdata: 0 files, 0.0 MB
+   folder LocalLow: 3 files, 0.0 MB
+      folder Intel: 3 files, 0.0 MB
+   folder userdata: 97 files, 10.0 MB
+      file   lockfile
+      folder session: 95 files, 10.0 MB
+      file   spark-data-size-telemetry.json
+
+End of report. Nothing was changed on this PC.

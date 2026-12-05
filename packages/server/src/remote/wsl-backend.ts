@@ -1,0 +1,711 @@
+/* oxlint-disable eslint(max-lines) -- the WSL backend carries probing, path resolution, UNC compatibility and cancellable streaming upload in one place. */
+import { spawn, execFile } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { access, copyFile, mkdir, readFile, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { dirname, posix } from "node:path";
+import { isValidWslUser, type WSLConnectOptions } from "@spark/shared";
+import type {
+  IRemoteBackend,
+  RemoteEnvironment,
+  RemoteUploadOptions,
+  StdioStream,
+} from "@spark/server/remote/backend.js";
+import {
+  createCloseEventController,
+  resolveRemoteExitCode,
+} from "@spark/server/remote/closeEvent.js";
+import {
+  normalizeRemoteArch,
+  normalizeRemotePlatform,
+  resolveRemotePlatform,
+} from "@spark/server/remote/detectEnv.js";
+import {
+  createWslExecError,
+  isWSLAvailable,
+  listWSLDistros,
+  type WSLDistro,
+} from "@spark/server/remote/wsl-detect.js";
+import {
+  buildWslHostGatewayCommand,
+  buildWslProxyPortProbeCommand,
+  isLoopbackProxyHostname,
+  normalizeWslProxyUrl,
+  parseWslHostGatewayOutput,
+  parseWslProxyPortProbeOutput,
+  replaceProxyHostname,
+} from "@spark/server/remote/wslProxy.js";
+
+interface ResolvedWSLInfo {
+  distroName: string | null;
+  userName: string | null;
+  version: 1 | 2 | null;
+  homeDir: string;
+}
+
+export interface ResolvedWSLIdentity {
+  distro: string;
+  user: string;
+}
+
+const WSL_COMMAND = "wsl.exe";
+const WSL_EXEC_MAX_BUFFER = 8 * 1024 * 1024;
+const WSL_IDENTITY_SENTINEL = "__ZCODE_WSL_IDENTITY__";
+// Bug cause: identity probing once used `bash -lc` with line-based parsing; echo from the profile landed before the identity output and was written
+// into the device Profile as distro/user, so every later connection reported "no WSL distro named ...". Identity relies only on
+// WSL-injected $WSL_DISTRO_NAME, id and $HOME, no login environment needed; sentinels fence off any other output from wsl.exe or the shell.
+const WSL_IDENTITY_COMMAND_ARGS = [
+  "bash",
+  "--noprofile",
+  "--norc",
+  "-c",
+  `printf '%s\\n' '${WSL_IDENTITY_SENTINEL}' "$WSL_DISTRO_NAME" "$(id -un)" "$HOME"`,
+];
+
+function quotePosixShellArg(value: string): string {
+  return `'${value.replaceAll("'", `'"'"'`)}'`;
+}
+
+function decodeWslOutput(buffer: Buffer): string {
+  if (buffer.length === 0) {
+    return "";
+  }
+
+  if (buffer.includes(0)) {
+    return buffer.toString("utf16le");
+  }
+
+  return buffer.toString("utf8");
+}
+
+function normalizeWslOutput(raw: string): string {
+  return raw
+    .replaceAll("\u0000", "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r/g, "");
+}
+
+export function buildWslArgs(
+  commandArgs: string[],
+  distroName?: string | null,
+  userName?: string | null,
+): string[] {
+  const args: string[] = [];
+  if (distroName) {
+    args.push("-d", distroName);
+  }
+  if (userName) {
+    args.push("-u", userName);
+  }
+
+  // Bug cause: without --exec, wsl.exe hands the whole raw command line after `--` to the user's default shell as `-c`,
+  // while Node double-quotes arguments containing spaces/quotes; the outer shell expands `"$var"` and `$(...)` first,
+  // then passes the remainder to the inner `bash -lc`. Local variables (like `$tar_tool` in the Source Server tar preflight)
+  // were thus pre-expanded to empty, the remote printed `tar=` with exit code 0, and got misjudged as "remote lacks tar".
+  // --exec makes wsl.exe parse argv per CommandLineToArgvW and exec directly; argv and Node's quoting rules are mutually inverse, so
+  // command bytes reach bash unchanged; the login environment still comes from the explicit `bash -lc` here.
+  args.push("--exec", ...commandArgs);
+  return args;
+}
+
+function toWslUncCandidates(linuxPath: string, distroName: string): string[] {
+  const normalizedPath = linuxPath.replaceAll("\\", "/");
+  const pathSegments = normalizedPath.split("/").filter(Boolean);
+  const suffix = pathSegments.length > 0 ? `\\${pathSegments.join("\\")}` : "";
+  return [`\\\\wsl.localhost\\${distroName}${suffix}`, `\\\\wsl$\\${distroName}${suffix}`];
+}
+
+async function accessAnyPath(paths: string[]): Promise<string | null> {
+  for (const path of paths) {
+    try {
+      await access(path);
+      return path;
+    } catch {
+      // continue to the next candidate path.
+    }
+  }
+
+  return null;
+}
+
+async function copyFileToAnyPath(sourcePath: string, targetPaths: string[]): Promise<boolean> {
+  for (const targetPath of targetPaths) {
+    try {
+      await mkdir(dirname(targetPath), { recursive: true });
+      await copyFile(sourcePath, targetPath);
+      return true;
+    } catch {
+      // WSL 1 / some Windows versions may not support the current UNC prefix; keep falling back.
+    }
+  }
+
+  return false;
+}
+
+export class WSLBackend implements IRemoteBackend {
+  readonly kind = "wsl" as const;
+
+  private readonly options: WSLConnectOptions;
+  private resolvedInfoPromise: Promise<ResolvedWSLInfo> | null = null;
+  private readonly ownedChildren = new Map<
+    ChildProcess,
+    { closed: Promise<void>; resolveClosed: () => void }
+  >();
+  private disposed = false;
+  private disposeInFlight: Promise<void> | null = null;
+
+  constructor(options: WSLConnectOptions) {
+    this.options = options;
+  }
+
+  async resolveIdentity(): Promise<ResolvedWSLIdentity> {
+    await this.ensureAvailable();
+    const resolvedInfo = await this.resolveInfo();
+    if (!resolvedInfo.distroName || !resolvedInfo.userName) {
+      throw new Error("Cannot resolve the actual WSL distro/user identity");
+    }
+    return {
+      distro: resolvedInfo.distroName,
+      user: resolvedInfo.userName,
+    };
+  }
+
+  async detect(): Promise<RemoteEnvironment> {
+    await this.ensureAvailable();
+    const reportedPlatform = normalizeRemotePlatform(
+      normalizeWslOutput(await this.execSimple("uname -s")),
+    );
+    const arch = normalizeRemoteArch(normalizeWslOutput(await this.execSimple("uname -m")));
+    const kernelOstype = await this.readKernelOstype();
+    const platform = resolveRemotePlatform(reportedPlatform, kernelOstype);
+
+    return {
+      platform,
+      arch,
+    };
+  }
+
+  async resolveRuntimeProxy(proxyUrl: string): Promise<string> {
+    const normalizedProxyUrl = normalizeWslProxyUrl(proxyUrl);
+    if (!normalizedProxyUrl) {
+      return proxyUrl;
+    }
+    const parsedProxyUrl = new URL(normalizedProxyUrl);
+    if (!isLoopbackProxyHostname(parsedProxyUrl.hostname)) {
+      // a non-loopback proxy is already a remotely resolvable address; keep the user's input and avoid pointless URL normalization.
+      return proxyUrl;
+    }
+
+    await this.ensureAvailable();
+    const localProbe = await this.probeProxyPort(normalizedProxyUrl);
+    if (localProbe === true) {
+      // mirrored networking or a proxy already listening on the WSL loopback must not be replaced with another address.
+      return normalizedProxyUrl;
+    }
+
+    try {
+      const gateway = parseWslHostGatewayOutput(
+        await this.execSimple(buildWslHostGatewayCommand()),
+      );
+      if (!gateway) {
+        return normalizedProxyUrl;
+      }
+      const gatewayProxyUrl = replaceProxyHostname(normalizedProxyUrl, gateway);
+      const gatewayProbe = await this.probeProxyPort(gatewayProxyUrl);
+      return gatewayProbe === true ? gatewayProxyUrl : normalizedProxyUrl;
+    } catch {
+      // proxy resolution is only a runtime enhancement; on failure keep the user's original value and let the Agent itself return a diagnosable network error.
+      return normalizedProxyUrl;
+    }
+  }
+
+  async upload(
+    localPath: string,
+    remotePath: string,
+    options?: RemoteUploadOptions,
+  ): Promise<void> {
+    await this.ensureAvailable();
+    const resolvedInfo = await this.resolveInfo();
+    const resolvedRemotePath = await this.resolveLinuxPath(remotePath, resolvedInfo);
+
+    if (options?.onProgress || options?.signal) {
+      await this.uploadViaExec(localPath, resolvedRemotePath, options);
+      return;
+    }
+
+    if (resolvedInfo.distroName) {
+      const copied = await copyFileToAnyPath(
+        localPath,
+        toWslUncCandidates(resolvedRemotePath, resolvedInfo.distroName),
+      );
+      if (copied) {
+        return;
+      }
+    }
+
+    // on WSL 1 or when default distro name resolution fails, the UNC path may be unavailable.
+    // erroring out here would kill remote deploy entirely; fall back to streaming `cat > file` writes,
+    // which at least keeps server/node/pty uploadable, just slower.
+    const parentDir = posix.dirname(resolvedRemotePath);
+    const command = `mkdir -p ${quotePosixShellArg(parentDir)} && cat > ${quotePosixShellArg(resolvedRemotePath)}`;
+    const stream = await this.exec(command);
+
+    await new Promise<void>((resolve, reject) => {
+      const readStream = createReadStream(localPath);
+      const stdin = stream.stdin;
+      let settled = false;
+
+      const finishWithError = (error: Error) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        readStream.destroy();
+        const destroyableStdin = stdin as NodeJS.WritableStream & {
+          destroy?: (reason?: Error) => void;
+        };
+        if (typeof destroyableStdin.destroy === "function") {
+          destroyableStdin.destroy(error);
+        } else {
+          stdin.end();
+        }
+        reject(error);
+      };
+
+      readStream.on("error", (error) => finishWithError(error));
+      stdin.on("error", (error: Error) => finishWithError(error));
+      readStream.pipe(stdin);
+      stream.onClose((code) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        if (code !== 0) {
+          reject(new Error(`WSL upload failed with exit code ${code}`));
+          return;
+        }
+        resolve();
+      });
+    });
+  }
+
+  private async uploadViaExec(
+    localPath: string,
+    resolvedRemotePath: string,
+    options: RemoteUploadOptions,
+  ): Promise<void> {
+    const totalBytes = await stat(localPath).then((value) => value.size);
+    if (options.signal?.aborted) {
+      const error = new Error("Remote upload canceled");
+      error.name = "AbortError";
+      throw error;
+    }
+    const parentDir = posix.dirname(resolvedRemotePath);
+    const command = `mkdir -p ${quotePosixShellArg(parentDir)} && cat > ${quotePosixShellArg(resolvedRemotePath)}`;
+    const stream = await this.exec(command);
+    await new Promise<void>((resolve, reject) => {
+      const readStream = createReadStream(localPath);
+      const stdin = stream.stdin;
+      let uploadedBytes = 0;
+      let settled = false;
+      const finishError = (error: Error) => {
+        if (settled) return;
+        settled = true;
+        options.signal?.removeEventListener("abort", abort);
+        readStream.destroy();
+        const destroyable = stdin as NodeJS.WritableStream & {
+          destroy?: (reason?: Error) => void;
+        };
+        destroyable.destroy?.(error);
+        reject(error);
+      };
+      const abort = () => {
+        const error = new Error("Remote upload canceled");
+        error.name = "AbortError";
+        finishError(error);
+      };
+      options.signal?.addEventListener("abort", abort, { once: true });
+      readStream.on("data", (chunk: Buffer) => {
+        uploadedBytes += chunk.length;
+        options.onProgress?.({ uploadedBytes, totalBytes });
+      });
+      readStream.on("error", finishError);
+      stdin.on("error", finishError);
+      stream.onClose((code) => {
+        if (settled) return;
+        settled = true;
+        options.signal?.removeEventListener("abort", abort);
+        if (code !== 0) {
+          reject(new Error(`WSL upload failed with exit code ${code}`));
+          return;
+        }
+        options.onProgress?.({ uploadedBytes: totalBytes, totalBytes });
+        resolve();
+      });
+      readStream.pipe(stdin);
+    });
+  }
+
+  async exec(command: string): Promise<StdioStream> {
+    this.assertNotDisposed();
+    await this.ensureAvailable();
+    const resolvedInfo = await this.resolveInfo();
+    // the discovery/identity awaits after the entry gate allow a dispose barrier to slip in and complete;
+    // when resolved info hits the cache, an old continuation would spawn after the barrier. Validate once more before finally creating the child.
+    this.assertNotDisposed();
+
+    return new Promise((resolve, reject) => {
+      const child = spawn(
+        WSL_COMMAND,
+        buildWslArgs(["bash", "-lc", command], resolvedInfo.distroName, resolvedInfo.userName),
+        {
+          stdio: "pipe",
+          windowsHide: true,
+        },
+      );
+      this.trackOwnedChild(child);
+
+      child.once("error", reject);
+      child.once("spawn", () => {
+        const stdin = child.stdin;
+        const stdout = child.stdout;
+        const stderr = child.stderr;
+        if (!stdin || !stdout || !stderr) {
+          reject(new Error("WSL process stdio is not available"));
+          return;
+        }
+
+        const onClose = createCloseEventController();
+        let fired = false;
+        const fireOnce = (code: number) => {
+          if (fired) {
+            return;
+          }
+          fired = true;
+          onClose.fire(code);
+        };
+
+        // when terminated by a signal, code is null and must not be treated as success; see resolveRemoteExitCode.
+        child.on("exit", (code, signal) => {
+          fireOnce(resolveRemoteExitCode(code, signal));
+        });
+        child.on("close", (code, signal) => {
+          fireOnce(resolveRemoteExitCode(code, signal));
+        });
+
+        resolve({
+          stdin,
+          stdout,
+          stderr,
+          onClose: onClose.event,
+        });
+      });
+    });
+  }
+
+  async exists(remotePath: string): Promise<boolean> {
+    await this.ensureAvailable();
+    const resolvedInfo = await this.resolveInfo();
+    const resolvedRemotePath = await this.resolveLinuxPath(remotePath, resolvedInfo);
+
+    if (resolvedInfo.distroName) {
+      const accessiblePath = await accessAnyPath(
+        toWslUncCandidates(resolvedRemotePath, resolvedInfo.distroName),
+      );
+      if (accessiblePath) {
+        return true;
+      }
+    }
+
+    try {
+      await this.execSimple(`test -f ${quotePosixShellArg(resolvedRemotePath)} && printf OK`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async readFile(remotePath: string): Promise<string> {
+    await this.ensureAvailable();
+    const resolvedInfo = await this.resolveInfo();
+    const resolvedRemotePath = await this.resolveLinuxPath(remotePath, resolvedInfo);
+
+    if (resolvedInfo.distroName) {
+      const accessiblePath = await accessAnyPath(
+        toWslUncCandidates(resolvedRemotePath, resolvedInfo.distroName),
+      );
+      if (accessiblePath) {
+        return readFile(accessiblePath, "utf8");
+      }
+    }
+
+    return normalizeWslOutput(
+      await this.execSimple(`cat ${quotePosixShellArg(resolvedRemotePath)}`),
+    );
+  }
+
+  dispose(): void {
+    void this.disposeAndWait();
+  }
+
+  disposeAndWait(options?: { graceTimeoutMs?: number; killWaitTimeoutMs?: number }): Promise<void> {
+    if (this.disposeInFlight) {
+      return this.disposeInFlight;
+    }
+    this.disposed = true;
+
+    const graceTimeoutMs = Math.max(options?.graceTimeoutMs ?? 300, 0);
+    const killWaitTimeoutMs = Math.max(options?.killWaitTimeoutMs ?? 250, 0);
+    const children = Array.from(this.ownedChildren.entries());
+    // WSL used not to record the wsl.exe processes it spawned, so a force-killed Host could only hope for pipe EOF.
+    // first synchronously close this backend's child-process stdin; after the grace period kill only these proven-owned children, never terminate the distro.
+    for (const [child] of children) {
+      this.endOwnedChildInput(child);
+    }
+    this.disposeInFlight = Promise.all(
+      children.map(async ([child, state]) => {
+        if (await this.waitForOwnedChildClose(state.closed, graceTimeoutMs)) {
+          return;
+        }
+        if (this.ownedChildren.has(child)) {
+          child.kill();
+        }
+        await this.waitForOwnedChildClose(state.closed, killWaitTimeoutMs);
+      }),
+    ).then(() => undefined);
+    return this.disposeInFlight;
+  }
+
+  private trackOwnedChild(child: ChildProcess): void {
+    let resolveClosed!: () => void;
+    const closed = new Promise<void>((resolve) => {
+      resolveClosed = resolve;
+    });
+    const finish = () => {
+      const state = this.ownedChildren.get(child);
+      if (!state) {
+        return;
+      }
+      this.ownedChildren.delete(child);
+      state.resolveClosed();
+    };
+    this.ownedChildren.set(child, { closed, resolveClosed });
+    child.once("error", finish);
+    child.once("exit", finish);
+    child.once("close", finish);
+  }
+
+  private assertNotDisposed(): void {
+    if (this.disposed) {
+      throw new Error("The WSL backend was released, cannot start a new command");
+    }
+  }
+
+  private endOwnedChildInput(child: ChildProcess): void {
+    if (!child.stdin || child.stdin.writableEnded) {
+      return;
+    }
+    try {
+      child.stdin.end();
+    } catch {
+      // when stdin already closed abnormally, continue into this child's kill fallback.
+    }
+  }
+
+  private async waitForOwnedChildClose(closed: Promise<void>, timeoutMs: number): Promise<boolean> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const result = await Promise.race([
+      closed.then(() => true),
+      new Promise<false>((resolve) => {
+        timeout = setTimeout(() => resolve(false), timeoutMs);
+      }),
+    ]);
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+    return result;
+  }
+
+  private async ensureAvailable(): Promise<void> {
+    if (process.platform !== "win32") {
+      throw new Error("WSL connections are only supported on Windows");
+    }
+
+    const available = await isWSLAvailable((args) => this.execWslForBuffer(args));
+    if (!available) {
+      throw new Error("No usable WSL environment was found on this system");
+    }
+  }
+
+  private async resolveInfo(): Promise<ResolvedWSLInfo> {
+    if (this.resolvedInfoPromise) {
+      return this.resolvedInfoPromise;
+    }
+
+    const resolving = (async () => {
+      const distros = await this.safeListDistros();
+      const selected = this.pickDistro(distros);
+      const launchDistroName = selected?.name ?? this.options.distro?.trim() ?? null;
+      const requestedUserName = this.options.user?.trim() || null;
+      const identityLines = normalizeWslOutput(
+        await this.execDirect(WSL_IDENTITY_COMMAND_ARGS, launchDistroName, requestedUserName),
+      ).split("\n");
+      const sentinelIndex = identityLines
+        .map((line) => line.trim())
+        .lastIndexOf(WSL_IDENTITY_SENTINEL);
+      if (sentinelIndex < 0) {
+        throw new Error("Cannot resolve the WSL identity: the probe output has no identity marker");
+      }
+      const [reportedDistroName = "", actualUserName = "", ...homeLines] = identityLines.slice(
+        sentinelIndex + 1,
+      );
+      // the distro is authoritative per the `wsl -l` list; the in-distro reported name is used only when the list is unavailable.
+      const listedDistroName = distros.find(
+        (distro) =>
+          distro.name.localeCompare(reportedDistroName.trim(), undefined, {
+            sensitivity: "base",
+          }) === 0,
+      )?.name;
+      const distroName =
+        listedDistroName ?? selected?.name ?? (reportedDistroName.trim() || launchDistroName);
+      const userName = actualUserName.trim() || requestedUserName;
+      if (userName && !isValidWslUser(userName)) {
+        throw new Error("Cannot resolve the WSL identity: invalid user");
+      }
+      const homeDir = homeLines.join("\n").trim();
+      if (!homeDir) {
+        throw new Error("Cannot resolve the WSL user HOME");
+      }
+
+      return {
+        distroName,
+        userName,
+        version: selected?.version ?? null,
+        homeDir,
+      };
+    })();
+    this.resolvedInfoPromise = resolving;
+    // failures are not cached: failures like wsl.exe still starting or a temporarily unavailable distro must let the next call re-probe,
+    // otherwise a long-lived backend would reuse the same failure forever.
+    resolving.catch(() => {
+      if (this.resolvedInfoPromise === resolving) {
+        this.resolvedInfoPromise = null;
+      }
+    });
+
+    return resolving;
+  }
+
+  private async safeListDistros(): Promise<WSLDistro[]> {
+    try {
+      return await listWSLDistros((args) => this.execWslForBuffer(args));
+    } catch {
+      return [];
+    }
+  }
+
+  private pickDistro(distros: WSLDistro[]): WSLDistro | null {
+    const requestedDistro = this.options.distro?.trim();
+    if (requestedDistro) {
+      if (distros.length === 0) {
+        return null;
+      }
+
+      const matched = distros.find(
+        (distro) =>
+          distro.name.localeCompare(requestedDistro, undefined, { sensitivity: "base" }) === 0,
+      );
+      if (!matched) {
+        throw new Error(`No WSL distro named ${this.options.distro} was found`);
+      }
+
+      return matched;
+    }
+
+    return distros.find((distro) => distro.isDefault) ?? distros[0] ?? null;
+  }
+
+  private async resolveLinuxPath(
+    remotePath: string,
+    resolvedInfo: ResolvedWSLInfo,
+  ): Promise<string> {
+    if (remotePath === "~") {
+      return resolvedInfo.homeDir;
+    }
+
+    if (remotePath.startsWith("~/")) {
+      return posix.join(resolvedInfo.homeDir, remotePath.slice(2));
+    }
+
+    return remotePath;
+  }
+
+  private async execSimple(command: string): Promise<string> {
+    const resolvedInfo = await this.resolveInfo();
+    return this.execDirect(
+      ["bash", "-lc", command],
+      resolvedInfo.distroName,
+      resolvedInfo.userName,
+    );
+  }
+
+  private async probeProxyPort(proxyUrl: string): Promise<boolean | undefined> {
+    const command = buildWslProxyPortProbeCommand(proxyUrl);
+    if (!command) {
+      return undefined;
+    }
+    try {
+      return parseWslProxyPortProbeOutput(await this.execSimple(command));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private async readKernelOstype(): Promise<string> {
+    try {
+      return normalizeWslOutput(
+        await this.execSimple(
+          "if [ -r /proc/sys/kernel/ostype ]; then cat /proc/sys/kernel/ostype; fi",
+        ),
+      ).trim();
+    } catch {
+      return "";
+    }
+  }
+
+  private async execDirect(
+    commandArgs: string[],
+    distroName?: string | null,
+    userName?: string | null,
+  ): Promise<string> {
+    const stdout = await this.execWslForBuffer(buildWslArgs(commandArgs, distroName, userName));
+    return normalizeWslOutput(decodeWslOutput(stdout));
+  }
+
+  private async execWslForBuffer(args: string[]): Promise<Buffer> {
+    this.assertNotDisposed();
+    return new Promise((resolve, reject) => {
+      const child = execFile(
+        WSL_COMMAND,
+        args,
+        {
+          encoding: "buffer",
+          maxBuffer: WSL_EXEC_MAX_BUFFER,
+          windowsHide: true,
+        },
+        (error, stdout, stderr) => {
+          const stdoutBuffer = Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout ?? "");
+          const stderrBuffer = Buffer.isBuffer(stderr) ? stderr : Buffer.from(stderr ?? "");
+
+          if (error) {
+            reject(createWslExecError(error, stdoutBuffer, stderrBuffer));
+            return;
+          }
+
+          resolve(stdoutBuffer);
+        },
+      );
+      this.trackOwnedChild(child);
+    });
+  }
+}

@@ -1,0 +1,6 @@
+# Reason for the fix: when dev-mode auto-update is explicitly enabled, electron-updater reads dev-app-update.yml to initialize the download cache.
+# The server manifest provider still returns the real installer URL; the generic url here is only a local config placeholder.
+provider: generic
+url: http://localhost:8081
+useMultipleRangeRequest: false
+updaterCacheDirName: zcode-dev-updater

@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1280, height: 760 } });
+const logs=[];
+p.on("console", m => { if (["error","warning"].includes(m.type())) logs.push(m.type()+": "+m.text().slice(0,300)); });
+p.on("pageerror", e => logs.push("PAGEERR: "+String(e.stack||e).slice(0,600)));
+await p.goto("http://127.0.0.1:5199/", { waitUntil: "load", timeout: 90000 });
+await p.waitForTimeout(6000);
+await p.screenshot({ path: "/downloads/harness-probe.png" });
+console.log(logs.slice(0,12).join("\n"));
+console.log("strip:", await p.locator('[data-sidebar-autohide-strip]').count(), "sidebar:", await p.locator('#sidebar').count());
+await b.close();

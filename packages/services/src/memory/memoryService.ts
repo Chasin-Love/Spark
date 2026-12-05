@@ -1,0 +1,382 @@
+import type { Memory, MemoryConfig } from "@spark/shared";
+import {
+  type IMemoryService,
+  type ProjectMemoryFileSummary,
+  type ProjectMemoryWorkspaceSummary,
+} from "./memory.js";
+import {
+  lstat,
+  mkdir,
+  readFile,
+  readdir,
+  realpath,
+  writeFile,
+} from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, isAbsolute, join, relative, sep } from "node:path";
+import { readProjectMemoryFileFromStableHandle } from "#src/memory/projectMemoryStableRead.js";
+import { getSparkDataRootDir } from "#src/paths.js";
+
+const PROJECT_MEMORY_INDEX_FILE_NAME = "MEMORY.md";
+const PROJECT_MEMORY_DIRECTORY_NAME = "memory";
+const PROJECT_KEY_SUFFIX_PATTERN = /^(.*)-[a-f0-9]{16}$/i;
+
+function isNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "ENOENT"
+  );
+}
+
+function getProjectMemoriesRoot(): string {
+  return join(getSparkDataRootDir(), "cli", "memories", "projects");
+}
+
+function isValidPathSegment(value: string): boolean {
+  return (
+    value.length > 0 &&
+    value !== "." &&
+    value !== ".." &&
+    basename(value) === value &&
+    !value.includes("/") &&
+    !value.includes("\\")
+  );
+}
+
+function isProjectMemoryFileName(fileName: string): boolean {
+  return (
+    fileName === PROJECT_MEMORY_INDEX_FILE_NAME ||
+    (fileName.endsWith(".md") && fileName !== PROJECT_MEMORY_INDEX_FILE_NAME)
+  );
+}
+
+function resolveWorkspaceLabel(workspaceId: string): string {
+  const slug = PROJECT_KEY_SUFFIX_PATTERN.exec(workspaceId)?.[1];
+  return slug?.trim() || workspaceId;
+}
+
+async function isPlainDirectory(path: string): Promise<boolean> {
+  try {
+    const metadata = await lstat(path);
+    return metadata.isDirectory() && !metadata.isSymbolicLink();
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+async function requirePlainDirectory(path: string): Promise<void> {
+  const metadata = await lstat(path);
+  if (!metadata.isDirectory() || metadata.isSymbolicLink()) {
+    throw new Error(
+      `Project Memory directory is not a regular directory: ${path}`,
+    );
+  }
+}
+
+async function requireProjectMemoriesRoot(): Promise<string> {
+  const projectsRoot = getProjectMemoriesRoot();
+  // Validating only the workspace subdirectory would let a projectsRoot symlink make list/read follow out of the local data directory.
+  await requirePlainDirectory(projectsRoot);
+  return projectsRoot;
+}
+
+async function requireExactProjectMemoryFile(
+  memoryRoot: string,
+  fileName: string,
+): Promise<string> {
+  const memoryEntries = await readdir(memoryRoot, { withFileTypes: true });
+  const fileEntry = memoryEntries.find((entry) => entry.name === fileName);
+  const requestedFilePath = join(memoryRoot, fileName);
+  if (!fileEntry) {
+    // When the file truly does not exist, keep passing through the original ENOENT; reject the read only when a case alias can match.
+    await lstat(requestedFilePath);
+    throw new Error(
+      `Project Memory file name does not match exactly: ${fileName}`,
+    );
+  }
+  if (!fileEntry.isFile() || fileEntry.isSymbolicLink()) {
+    throw new Error(`Project Memory file is not a regular file: ${fileName}`);
+  }
+  return requestedFilePath;
+}
+
+async function assertContainedProjectMemoryPath(
+  projectsRoot: string,
+  targetPath: string,
+): Promise<void> {
+  const projectsRootRealPath = await realpath(projectsRoot);
+  const targetRealPath = await realpath(targetPath);
+  const relativePath = relative(projectsRootRealPath, targetRealPath);
+  if (
+    relativePath === ".." ||
+    relativePath.startsWith(`..${sep}`) ||
+    isAbsolute(relativePath)
+  ) {
+    throw new Error(
+      `Project Memory path is outside the local profile: ${targetPath}`,
+    );
+  }
+}
+
+function compareProjectMemoryFiles(
+  left: ProjectMemoryFileSummary,
+  right: ProjectMemoryFileSummary,
+): number {
+  if (left.kind !== right.kind) {
+    return left.kind === "index" ? -1 : 1;
+  }
+  return left.name.localeCompare(right.name, "en");
+}
+
+function resolveUserHomeDir(): string {
+  const envHome = process.env.HOME?.trim() || process.env.USERPROFILE?.trim();
+  return envHome && envHome.length > 0 ? envHome : homedir();
+}
+
+function getUserMemoryDir(): string {
+  return join(resolveUserHomeDir(), ".claude", "memory");
+}
+
+/**
+ * Gets the memory file name corresponding to the agent
+ */
+function getMemoryFileName(_agentId: string): string {
+  // Currently only MEMORY.md is supported; it can be extended by agent type later
+  return "MEMORY.md";
+}
+
+/**
+ * Creates a Memory service instance
+ */
+export function createMemoryService(): IMemoryService {
+  async function loadMemory(params: {
+    workspacePath: string;
+    agentId: string;
+  }): Promise<{ memory: Memory | null }> {
+    const { agentId } = params;
+
+    try {
+      const fileName = getMemoryFileName(agentId);
+      const memoryDir = getUserMemoryDir();
+
+      // Read directly from the user-level ~/.claude/memory directory
+      const filePath = join(memoryDir, fileName);
+      try {
+        const content = await readFile(filePath, "utf-8");
+        return {
+          memory: {
+            content: content || "",
+            enabled: true,
+          },
+        };
+      } catch {
+        // File does not exist, return null
+        return { memory: null };
+      }
+    } catch (error) {
+      console.error("Failed to load memory:", error);
+      return { memory: null };
+    }
+  }
+
+  async function saveMemory(params: {
+    workspacePath: string;
+    agentId: string;
+    config: MemoryConfig;
+  }): Promise<void> {
+    const { agentId, config } = params;
+
+    try {
+      // Save directly to the user-level ~/.claude/memory directory
+      const memoryDir = getUserMemoryDir();
+      await mkdir(memoryDir, { recursive: true });
+
+      const fileName = getMemoryFileName(agentId);
+      const filePath = join(memoryDir, fileName);
+      await writeFile(filePath, config.content, "utf-8");
+    } catch (error) {
+      console.error("Failed to save memory:", error);
+      throw error;
+    }
+  }
+
+  async function clearMemory(params: {
+    workspacePath: string;
+    agentId: string;
+  }): Promise<void> {
+    const { agentId } = params;
+
+    try {
+      const fileName = getMemoryFileName(agentId);
+      const memoryDir = getUserMemoryDir();
+      const filePath = join(memoryDir, fileName);
+
+      try {
+        await writeFile(filePath, "", "utf-8");
+      } catch {
+        // File does not exist, ignore the error
+      }
+    } catch (error) {
+      console.error("Failed to clear memory:", error);
+      throw error;
+    }
+  }
+
+  async function getUserMemoryDirectory(): Promise<{ path: string }> {
+    const memoryDir = getUserMemoryDir();
+    try {
+      await mkdir(memoryDir, { recursive: true });
+    } catch {
+      // Directory already exists
+    }
+    return { path: memoryDir };
+  }
+
+  async function listProjectMemories(): Promise<
+    ProjectMemoryWorkspaceSummary[]
+  > {
+    let projectsRoot: string;
+    let projectEntries;
+    try {
+      projectsRoot = await requireProjectMemoriesRoot();
+      projectEntries = await readdir(projectsRoot, { withFileTypes: true });
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return [];
+      }
+      throw error;
+    }
+
+    const workspaces: ProjectMemoryWorkspaceSummary[] = [];
+    for (const projectEntry of projectEntries) {
+      if (!projectEntry.isDirectory() || projectEntry.isSymbolicLink()) {
+        continue;
+      }
+
+      const workspaceId = projectEntry.name;
+      const workspaceRoot = join(projectsRoot, workspaceId);
+      const memoryRoot = join(workspaceRoot, PROJECT_MEMORY_DIRECTORY_NAME);
+      if (
+        !(await isPlainDirectory(workspaceRoot)) ||
+        !(await isPlainDirectory(memoryRoot))
+      ) {
+        continue;
+      }
+
+      let memoryEntries;
+      try {
+        memoryEntries = await readdir(memoryRoot, { withFileTypes: true });
+      } catch (error) {
+        // The Memory Agent may still delete a directory after the directory check; the catalog snapshot only skips workspaces that have disappeared.
+        if (isNotFoundError(error)) {
+          continue;
+        }
+        throw error;
+      }
+      const files: ProjectMemoryFileSummary[] = [];
+      for (const memoryEntry of memoryEntries) {
+        if (
+          !memoryEntry.isFile() ||
+          memoryEntry.isSymbolicLink() ||
+          !isProjectMemoryFileName(memoryEntry.name)
+        ) {
+          continue;
+        }
+
+        const filePath = join(memoryRoot, memoryEntry.name);
+        let fileMetadata;
+        try {
+          fileMetadata = await lstat(filePath);
+        } catch (error) {
+          // A fact file may be deleted concurrently after readdir; it no longer belongs to this read-only snapshot.
+          if (isNotFoundError(error)) {
+            continue;
+          }
+          throw error;
+        }
+        if (!fileMetadata.isFile() || fileMetadata.isSymbolicLink()) {
+          continue;
+        }
+        files.push({
+          name: memoryEntry.name,
+          path: filePath,
+          kind:
+            memoryEntry.name === PROJECT_MEMORY_INDEX_FILE_NAME
+              ? "index"
+              : "item",
+          size: fileMetadata.size,
+          updatedAt: fileMetadata.mtimeMs,
+        });
+      }
+
+      if (files.length === 0) {
+        continue;
+      }
+
+      files.sort(compareProjectMemoryFiles);
+      workspaces.push({
+        id: workspaceId,
+        label: resolveWorkspaceLabel(workspaceId),
+        updatedAt: Math.max(...files.map((file) => file.updatedAt)),
+        files,
+      });
+    }
+
+    workspaces.sort(
+      (left, right) =>
+        right.updatedAt - left.updatedAt ||
+        left.id.localeCompare(right.id, "en"),
+    );
+    return workspaces;
+  }
+
+  async function readProjectMemoryFile(params: {
+    workspaceId: string;
+    fileName: string;
+  }): Promise<{ content: string; updatedAt: number }> {
+    if (
+      !isValidPathSegment(params.workspaceId) ||
+      !isValidPathSegment(params.fileName) ||
+      !isProjectMemoryFileName(params.fileName)
+    ) {
+      throw new Error("Invalid Project Memory path");
+    }
+
+    const projectsRoot = await requireProjectMemoriesRoot();
+    const workspaceRoot = join(projectsRoot, params.workspaceId);
+    const memoryRoot = join(workspaceRoot, PROJECT_MEMORY_DIRECTORY_NAME);
+    await requirePlainDirectory(workspaceRoot);
+    await requirePlainDirectory(memoryRoot);
+
+    // Bugfix: a case-insensitive filesystem lets a requested name hit a disk file of a different case, bypassing the catalog allowlist.
+    const filePath = await requireExactProjectMemoryFile(
+      memoryRoot,
+      params.fileName,
+    );
+    return readProjectMemoryFileFromStableHandle({
+      fileName: params.fileName,
+      filePath,
+      validatePath: async () => {
+        await requireProjectMemoriesRoot();
+        await requirePlainDirectory(workspaceRoot);
+        await requirePlainDirectory(memoryRoot);
+        await requireExactProjectMemoryFile(memoryRoot, params.fileName);
+        await assertContainedProjectMemoryPath(projectsRoot, filePath);
+      },
+    });
+  }
+
+  return {
+    loadMemory,
+    saveMemory,
+    clearMemory,
+    getUserMemoryDirectory,
+    listProjectMemories,
+    readProjectMemoryFile,
+  };
+}

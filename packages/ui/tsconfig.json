@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // Fix rationale: the ui package follows NodeNext ESM resolution rules, so in-package imports must land on real file paths directly.
+  // ai-elements previously both self-referenced @spark/ui/... from inside the package and omitted internal .js suffixes in many places,
+  // hitting both the package exports restriction and NodeNext path resolution failures at the same time.
+  // The existing config is kept here, and in-package imports are unified to relative paths with .js suffixes, keeping dev-time, build-time and typecheck results consistent.
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["es2025", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  // Bugfix: in some tsserver/incremental project states, a directory-style include ("src") can have a new file that exists on disk
+  // and is expanded by the CLI `tsc --showConfig`, yet the editor still briefly reports "file not in project file list".
+  // Switching to an explicit glob forces the ts/tsx/d.ts sources under the ui package to be stably included in the project, so newly added modules like settings-page helper files are not misjudged as uncollected.
+  // The .json files under src (such as recommendedPlugins.json) are included too, so resolveJsonModule imports are collected into the project file list.
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "src/**/*.json"],
+  // ui also uses rpc's types directly; with the project reference added, ui no longer rechecks rpc sources as its own input.
+  "references": [
+    { "path": "../provider" },
+    { "path": "../shared" },
+    { "path": "../design-runtime" },
+    { "path": "../services" },
+    { "path": "../rpc" }
+  ]
+}

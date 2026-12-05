@@ -1,0 +1,22 @@
+{
+  // Made a composite project because consumers used to pull rpc sources in through the package export and type-check them again.
+  // As a standalone project consumable via project references, typecheck reuses rpc's own generated declarations instead of re-reporting the same errors.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "composite": true,
+    // Why: the old @types/css-font-loading-module pulled in transitively by rrweb duplicates the DOM declarations built into newer TypeScript.
+    // rpc does not extend the root tsconfig, so it never skipped third-party declaration checks, and bootstrap failed on the dependency type conflict.
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/**/*.ts"]
+}

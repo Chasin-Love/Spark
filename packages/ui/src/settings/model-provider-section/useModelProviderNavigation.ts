@@ -1,0 +1,613 @@
+/* eslint-disable max-lines -- Model Provider navigation needs to centrally compute groups, the selected item and the Coding Plan entitlement state, to be converged when split later. */
+import { useEffect, useMemo } from "react";
+import type { ProviderSettingsFormProvider } from "@/lib/providerSettingsFormTypes.js";
+import { getProviderFormLabel } from "@/lib/providerSettingsFormTypes.js";
+import type {
+  ProviderFamilyConnectionSelection,
+  ProviderFamilyConnectionSelectionSettings,
+  ProviderFamilyDomain,
+} from "@spark/shared";
+import {
+  BUILTIN_MODEL_PROVIDER_IDS,
+  isStartPlanModelProviderId,
+  resolveModelProviderFamilySpecByProviderId,
+  resolveProviderFamilyDomainFromOAuthProvider,
+  type OAuthProviderId,
+} from "@spark/shared";
+import { useSparkIntl } from "@/i18n/IntlProvider.js";
+import {
+  CODING_PLAN_PROVIDER_SPECS,
+  type CodingPlanEntitlementState,
+  type ModelProviderNavGroup,
+  type PresetProviderSpec,
+} from "@/settings/model-provider-section/constants.js";
+import { pickCodingPlanEntitlementProvider } from "@/lib/codingPlanProvider.js";
+import {
+  createCodingPlanProviderNodeKey,
+  createCustomProviderNodeKey,
+  createPresetProviderNodeKey,
+} from "@/settings/model-provider-section/utils.js";
+import {
+  sortModelProvidersForDisplay,
+  type ProviderOrderView,
+} from "@/lib/modelProviderOrdering.js";
+import type { EnterpriseCodingPlanProductDisplay } from "@/settings/model-provider-section/enterpriseCodingPlanProducts.js";
+import { mergeProviderItemsNeutrally } from "@/settings/model-provider-section/providerListOrder.js";
+import {
+  buildVisibleFamilyConnectionItems,
+  resolveCodingPlanEntitlementState,
+} from "@/settings/model-provider-section/providerFamilyConnectionVisibility.js";
+
+const NO_FAMILIES: readonly ProviderFamilyDomain[] = [];
+
+interface PresetProviderWithConfig extends PresetProviderSpec {
+  provider: ProviderSettingsFormProvider | null;
+}
+
+interface UseModelProviderNavigationOptions {
+  presetProviders: PresetProviderWithConfig[];
+  modelProviders: ProviderSettingsFormProvider[];
+  /**
+   * Providers for which the current account explicitly has entitlements. The default is equivalent to no account entitlements yet; the production settings page always passes it explicitly.
+   */
+  entitledAccountProviderIds?: ReadonlySet<string>;
+  modelProvidersLoading?: boolean;
+  displayOrder?: ProviderOrderView;
+  codingPlanEntitlements?: Partial<Record<string, CodingPlanEntitlementState>>;
+  providerFamilyDomain?: ProviderFamilyDomain | null;
+  /** The family Start belongs to; when the domestic login is not linked, providerFamilyDomain is empty, and the login channel still determines the unique Start. */
+  startPlanFamilyDomain?: ProviderFamilyDomain | null;
+  availableFamilies?: readonly ProviderFamilyDomain[];
+  connectionSelections?: ProviderFamilyConnectionSelectionSettings;
+  pendingConnectionSelections?: ProviderFamilyConnectionSelectionSettings;
+  familyConnectionSettingsLoading?: boolean;
+  familyConnectionSettingsFailed?: boolean;
+  subscribedTeamProducts?: EnterpriseCodingPlanProductDisplay[];
+  showPurchasedTeamPlanFallback?: boolean;
+  selectedNodeKey: string | null;
+  setSelectedNodeKey: (key: string | null) => void;
+  intl: ReturnType<typeof useSparkIntl>["intl"];
+}
+
+export function useModelProviderNavigation({
+  presetProviders,
+  modelProviders,
+  entitledAccountProviderIds = new Set(),
+  modelProvidersLoading = false,
+  displayOrder,
+  codingPlanEntitlements = {},
+  providerFamilyDomain = null,
+  startPlanFamilyDomain = providerFamilyDomain,
+  availableFamilies = NO_FAMILIES,
+  connectionSelections = {},
+  pendingConnectionSelections = {},
+  familyConnectionSettingsLoading = false,
+  familyConnectionSettingsFailed = false,
+  subscribedTeamProducts = [],
+  showPurchasedTeamPlanFallback = false,
+  selectedNodeKey,
+  setSelectedNodeKey,
+  intl,
+}: UseModelProviderNavigationOptions) {
+  const customProviders = useMemo(() => {
+    const allCustomProviders = modelProviders.filter(
+      (provider) => provider.config.group === "standard-personal",
+    );
+    // The display ordering of the model menu is reused here, to keep the provider order the same in the settings page and the chat box.
+    return sortModelProvidersForDisplay(allCustomProviders, displayOrder);
+  }, [displayOrder, modelProviders]);
+
+  const codingPlanItems = useMemo(
+    () =>
+      CODING_PLAN_PROVIDER_SPECS.filter((spec) =>
+        shouldShowCodingPlanForProviderFamilyDomain(
+          spec.oauthProviderId,
+          // Bug cause: with a domestic account not linked the family is empty, and Start goes to the "show all" branch, producing two Start entries.
+          isStartPlanModelProviderId(spec.id) ? startPlanFamilyDomain : providerFamilyDomain,
+          availableFamilies,
+        ),
+      ).map((spec) => {
+        const provider = modelProviders.find((item) => item.providerId === spec.id) ?? null;
+        const accountEntitled = entitledAccountProviderIds.has(spec.id);
+        const entitlementProvider = pickCodingPlanEntitlementProvider(provider);
+        const entitlement = codingPlanEntitlements[spec.id];
+        const state = resolveCodingPlanEntitlementState({
+          providerId: spec.id,
+          accountEntitled,
+          accountAvailability: provider?.accountState?.availability,
+          accountUnavailableReason: provider?.accountState?.unavailableReason,
+          entitlement,
+          modelProvidersLoading,
+        });
+
+        return {
+          key: createCodingPlanProviderNodeKey(spec.id),
+          type: "codingPlan" as const,
+          presetId: spec.id,
+          oauthProviderId: spec.oauthProviderId,
+          label: isStartPlanModelProviderId(spec.id)
+            ? "Start Plan"
+            : `${spec.providerName} - ${intl.formatMessage({
+                id: "settings.modelProvider.connectionMode.codingPlan",
+              })}`,
+          providerName: spec.providerName,
+          provider: entitlementProvider,
+          accountEntitled,
+          status: state.status,
+          statusLabelId: state.statusLabelId,
+          ...(isStartPlanModelProviderId(spec.id) &&
+          entitlement?.snapshot?.unavailableReason === "not_authenticated"
+            ? {
+                accountLoginRequired: true,
+                statusLabelId: "settings.modelProvider.startPlan.status.loginExpired",
+              }
+            : {}),
+          planLevel: state.planLevel,
+          currentProductId: state.currentProductId,
+          subscriptionBillingCycle: state.subscriptionBillingCycle,
+          subscriptionRenewTime: state.subscriptionRenewTime,
+          subscriptionExpireTime: state.subscriptionExpireTime,
+          subscriptionDetails: state.subscriptionDetails,
+          quotaLimits: state.quotaLimits,
+          mcpQuotaLimit: state.mcpQuotaLimit ?? null,
+          purchaseUrl: spec.purchaseUrl,
+          statusActive: entitlementProvider?.executable === true,
+        };
+      }),
+    [
+      entitledAccountProviderIds,
+      codingPlanEntitlements,
+      intl,
+      modelProviders,
+      modelProvidersLoading,
+      providerFamilyDomain,
+      startPlanFamilyDomain,
+      availableFamilies,
+    ],
+  );
+  const connectionModeCodingPlanItems = useMemo(
+    () =>
+      buildVisibleFamilyConnectionItems({
+        items: codingPlanItems.filter((item) => !isStartPlanModelProviderId(item.presetId)),
+        codingPlanEntitlements,
+        subscribedTeamProducts,
+        showPurchasedTeamPlanFallback,
+        connectionSelections: {
+          ...connectionSelections,
+          ...pendingConnectionSelections,
+        },
+        teamPlanSelections: Object.fromEntries(
+          Object.entries({ ...connectionSelections, ...pendingConnectionSelections }).filter(
+            ([, selection]) => selection?.kind === "team-coding-plan",
+          ),
+        ),
+      }),
+    [
+      codingPlanEntitlements,
+      showPurchasedTeamPlanFallback,
+      codingPlanItems,
+      connectionSelections,
+      pendingConnectionSelections,
+      subscribedTeamProducts,
+    ],
+  );
+
+  const navigationGroups = useMemo<ModelProviderNavGroup[]>(() => {
+    const presetItems = presetProviders.map(({ id, displayName, provider }) => {
+      const statusProvider = resolvePresetFamilyStatusProvider({
+        presetId: id,
+        provider,
+        connectionModeItems: connectionModeCodingPlanItems,
+        connectionSelections,
+        modelProviders,
+      });
+      return {
+        key: createPresetProviderNodeKey(id),
+        type: "preset" as const,
+        presetId: id,
+        label: displayName,
+        logo: modelProviders.find(
+          (candidate) =>
+            candidate.providerId ===
+            resolveModelProviderFamilySpecByProviderId(id)?.individualCodingPlanProviderId,
+        )?.config.logo,
+        provider,
+        displayName,
+        statusProvider,
+        statusActive: statusProvider?.executable === true,
+      };
+    });
+    const customItems = customProviders.map((provider) => ({
+      key: createCustomProviderNodeKey(provider.providerId),
+      type: "custom" as const,
+      label: getProviderFormLabel(provider),
+      provider,
+      statusActive: provider.executable === true,
+    }));
+    // Spark: one neutral list. The vendor Start Plan row is still never listed (needs a vendor account).
+    const groups: ModelProviderNavGroup[] = [
+      {
+        id: "custom",
+        title: intl.formatMessage({ id: "settings.modelProvider.presetTitle" }),
+        items: mergeProviderItemsNeutrally<ModelProviderNavGroup["items"][number]>(
+          presetItems,
+          customItems,
+        ),
+      },
+    ];
+
+    return groups;
+  }, [
+    customProviders,
+    codingPlanItems,
+    connectionModeCodingPlanItems,
+    // The left navigation group titles are formatted inside this memo.
+    // On a language switch the provider/entitlement references may stay unchanged, so it must depend on intl to refresh text of the old locale.
+    intl,
+    connectionSelections,
+    pendingConnectionSelections,
+    presetProviders,
+    modelProviders,
+  ]);
+
+  const navigationItems = useMemo(() => {
+    const visibleItems = navigationGroups.flatMap((group) => group.items);
+    const visibleKeys = new Set(visibleItems.map((item) => item.key));
+    return [
+      ...visibleItems,
+      ...connectionModeCodingPlanItems.filter((item) => !visibleKeys.has(item.key)),
+    ];
+  }, [connectionModeCodingPlanItems, navigationGroups]);
+
+  const selectableNavigationItems = useMemo(
+    () => navigationItems.filter((item) => item.type !== "codingPlanLoading"),
+    [navigationItems],
+  );
+  const selectableSideNavigationItems = useMemo(
+    () =>
+      navigationGroups
+        .flatMap((group) => group.items)
+        .filter((item) => item.type !== "codingPlanLoading"),
+    [navigationGroups],
+  );
+
+  const navigationItemByKey = useMemo(
+    () => new Map(selectableNavigationItems.map((item) => [item.key, item])),
+    [selectableNavigationItems],
+  );
+  const sideNavigationItemByKey = useMemo(
+    () => new Map(selectableSideNavigationItems.map((item) => [item.key, item])),
+    [selectableSideNavigationItems],
+  );
+
+  const selectedNavItem = selectedNodeKey
+    ? resolveSelectedProviderFamilyConnectionItem({
+        selectedNodeKey,
+        navigationItemByKey,
+        selectableNavigationItems,
+        connectionSelections,
+        pendingConnectionSelections,
+        familyConnectionSettingsLoading,
+        familyConnectionSettingsFailed,
+        modelProvidersLoading,
+      })
+    : null;
+
+  const requestedItem = selectedNodeKey ? navigationItemByKey.get(selectedNodeKey) : undefined;
+  const requestedFamily =
+    requestedItem?.type === "preset"
+      ? resolveModelProviderFamilySpecByProviderId(requestedItem.presetId)
+      : null;
+  const requestedSelection = requestedFamily ? connectionSelections[requestedFamily.id] : undefined;
+  const navigationUnavailable =
+    !modelProvidersLoading &&
+    !familyConnectionSettingsLoading &&
+    (familyConnectionSettingsFailed ||
+      Boolean(
+        requestedFamily &&
+        requestedSelection &&
+        requestedSelection.kind !== "start-plan" &&
+        !selectableNavigationItems.some((item) =>
+          connectionSelectionMatchesNavigationItem(requestedFamily.id, requestedSelection, item),
+        ),
+      ));
+
+  const fallbackNodeKey = resolveFallbackModelProviderNodeKey({
+    selectedNodeKey,
+    selectableNavigationItems,
+  });
+  useEffect(() => {
+    const hasSelectedNode = selectedNodeKey ? sideNavigationItemByKey.has(selectedNodeKey) : false;
+    if (hasSelectedNode) {
+      return;
+    }
+
+    if (selectedNodeKey !== fallbackNodeKey) {
+      setSelectedNodeKey(fallbackNodeKey);
+    }
+  }, [
+    fallbackNodeKey,
+    selectedNavItem,
+    selectedNodeKey,
+    setSelectedNodeKey,
+    sideNavigationItemByKey,
+  ]);
+
+  return {
+    navigationGroups,
+    navigationItems,
+    selectedNavItem,
+    navigationUnavailable,
+  };
+}
+
+function shouldShowCodingPlanForProviderFamilyDomain(
+  oauthProviderId: OAuthProviderId,
+  providerFamilyDomain: ProviderFamilyDomain | null,
+  availableFamilies: readonly ProviderFamilyDomain[],
+): boolean {
+  if (!providerFamilyDomain) {
+    return true;
+  }
+  const family = resolveProviderFamilyDomainFromOAuthProvider(oauthProviderId);
+  return family === providerFamilyDomain || (family !== null && availableFamilies.includes(family));
+}
+
+function resolvePresetFamilyStatusProvider({
+  presetId,
+  provider,
+  connectionModeItems,
+  connectionSelections,
+  modelProviders,
+}: {
+  presetId: PresetProviderSpec["id"];
+  provider: ProviderSettingsFormProvider | null;
+  connectionModeItems: ModelProviderNavGroup["items"];
+  connectionSelections: ProviderFamilyConnectionSelectionSettings;
+  modelProviders: ProviderSettingsFormProvider[];
+}): ProviderSettingsFormProvider | null {
+  const familySpec = resolveModelProviderFamilySpecByProviderId(presetId);
+  if (!familySpec) {
+    return provider;
+  }
+  const connectionItem = pickFamilyModeNavigationItem(
+    connectionModeItems.filter((item) => item.type !== "codingPlanLoading"),
+    familySpec.id,
+    connectionSelections,
+  );
+  if (!connectionItem || !isPlanConnectionNavigationItem(connectionItem)) {
+    return null;
+  }
+  // A menu Team item may be derived from a personal item, and the provider it carries is not the team execution identity.
+  // It must go back to the Settings View by the specific plan ID, and must not light it up using menu entitlements or an inherited provider.
+  return (
+    modelProviders.find((candidate) => candidate.providerId === connectionItem.presetId) ?? null
+  );
+}
+
+export function resolveFallbackModelProviderNodeKey({
+  selectedNodeKey,
+  selectableNavigationItems,
+}: {
+  selectedNodeKey: string | null;
+  selectableNavigationItems: Array<
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >;
+}): string | null {
+  const initialConnectionItem = pickInitialConnectionNavigationItem(selectableNavigationItems);
+  const initialSideNodeKey = initialConnectionItem
+    ? resolveSideNavigationNodeKeyForConnectionItem(initialConnectionItem)
+    : null;
+  if (isFamilyPresetNodeKey(selectedNodeKey) && initialSideNodeKey) {
+    // After the App OAuth login succeeds, the other group of preset entries is hidden by the active provider.
+    // When the currently selected item disappears, fall back to the corresponding family by the initialization priority, rather than stuffing the connection mode back into the sidebar.
+    return initialSideNodeKey;
+  }
+
+  // Initialization happens only when there is no valid selected item; if the current user selection is still valid, the upper-layer effect does not call the fallback to steal focus.
+  return (
+    initialSideNodeKey ??
+    resolveSideNavigationNodeKeyForConnectionItem(selectableNavigationItems[0] ?? null)
+  );
+}
+
+function resolveSelectedProviderFamilyConnectionItem({
+  selectedNodeKey,
+  navigationItemByKey,
+  selectableNavigationItems,
+  connectionSelections,
+  pendingConnectionSelections,
+  familyConnectionSettingsLoading,
+  familyConnectionSettingsFailed,
+  modelProvidersLoading,
+}: {
+  selectedNodeKey: string;
+  navigationItemByKey: Map<
+    string,
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >;
+  selectableNavigationItems: Array<
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >;
+  connectionSelections: ProviderFamilyConnectionSelectionSettings;
+  pendingConnectionSelections: ProviderFamilyConnectionSelectionSettings;
+  familyConnectionSettingsLoading?: boolean;
+  familyConnectionSettingsFailed?: boolean;
+  modelProvidersLoading?: boolean;
+}): Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }> | null {
+  const selectedItem = navigationItemByKey.get(selectedNodeKey) ?? null;
+  if (!selectedItem) {
+    return null;
+  }
+  if (selectedItem.type !== "preset") {
+    return selectedItem;
+  }
+  const familySpec = resolveModelProviderFamilySpecByProviderId(selectedItem.presetId);
+  if (!familySpec) {
+    return selectedItem;
+  }
+  if (familyConnectionSettingsLoading) {
+    // When Model Settings is opened from an external entry, before the first hydrate of settings the Start Plan must not be derived from the default oauth
+    // connection mode, otherwise the right-side connection mode would first flash to Start and then be corrected by the saved settings.
+    return null;
+  }
+  const mergedSelections = { ...connectionSelections, ...pendingConnectionSelections };
+  const resolvedItem =
+    !familyConnectionSettingsFailed &&
+    pickFamilyModeNavigationItem(selectableNavigationItems, familySpec.id, mergedSelections);
+  if (resolvedItem) {
+    return resolvedItem;
+  }
+  if (modelProvidersLoading) return null;
+  // An invalid/expired connection only affects the landing spot of the current settings page, and must not let null be treated as permanent loading by the detail page.
+  // It does not write back the Family preference or change the session Selection; the user can re-select on this same-Family page.
+  return pickInitialConnectionNavigationItem(
+    selectableNavigationItems.filter(
+      (item) =>
+        "presetId" in item &&
+        resolveModelProviderFamilySpecByProviderId(item.presetId)?.id === familySpec.id,
+    ),
+  );
+}
+
+function resolveSideNavigationNodeKeyForConnectionItem(
+  item: Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }> | null,
+): string | null {
+  if (!item) {
+    return null;
+  }
+  if (item.type !== "preset" && item.type !== "codingPlan" && item.type !== "teamPlan") {
+    return item.key;
+  }
+  if (item.type === "codingPlan" && isStartPlanModelProviderId(item.presetId)) return item.key;
+  const familySpec = resolveModelProviderFamilySpecByProviderId(item.presetId);
+  if (!familySpec) {
+    return item.key;
+  }
+  return createPresetProviderNodeKey(familySpec.startPlanProviderId);
+}
+
+function pickInitialConnectionNavigationItem(
+  selectableNavigationItems: Array<
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >,
+): Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }> | null {
+  const planItems = selectableNavigationItems.filter(isPlanConnectionNavigationItem);
+  const personalCodingPlanItem = planItems.find(
+    (item) =>
+      item.type === "codingPlan" &&
+      !isStartPlanModelProviderId(item.presetId) &&
+      item.status === "purchased",
+  );
+  if (personalCodingPlanItem) {
+    return personalCodingPlanItem;
+  }
+  const teamPlanItem = planItems.find((item) => item.type === "teamPlan");
+  if (teamPlanItem) {
+    return teamPlanItem;
+  }
+  const personalCodingPlanFallback = planItems.find(
+    (item) => item.type === "codingPlan" && !isStartPlanModelProviderId(item.presetId),
+  );
+  if (personalCodingPlanFallback) {
+    return personalCodingPlanFallback;
+  }
+  if (planItems[0]) {
+    return planItems[0];
+  }
+  return selectableNavigationItems.find((item) => item.type === "preset") ?? null;
+}
+
+function pickFamilyModeNavigationItem(
+  selectableNavigationItems: Array<
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >,
+  familyId: "zai" | "bigmodel",
+  connectionSelections: ProviderFamilyConnectionSelectionSettings,
+): Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }> | null {
+  const selection = connectionSelections[familyId];
+  if (!selection) return null;
+  return (
+    selectableNavigationItems.find((item) =>
+      connectionSelectionMatchesNavigationItem(familyId, selection, item),
+    ) ?? null
+  );
+}
+
+export function resolveSelectedFamilyModeNodeKey({
+  selectedNavItem,
+  selectableNavigationItems,
+  connectionSelections = {},
+  pendingConnectionSelections = {},
+}: {
+  selectedNavItem: Exclude<
+    ModelProviderNavGroup["items"][number],
+    { type: "codingPlanLoading" }
+  > | null;
+  selectableNavigationItems: Array<
+    Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>
+  >;
+  connectionSelections?: ProviderFamilyConnectionSelectionSettings;
+  pendingConnectionSelections?: ProviderFamilyConnectionSelectionSettings;
+}): string | null {
+  if (
+    selectedNavItem?.type !== "preset" &&
+    selectedNavItem?.type !== "codingPlan" &&
+    selectedNavItem?.type !== "teamPlan"
+  ) {
+    return null;
+  }
+  const familySpec = resolveModelProviderFamilySpecByProviderId(selectedNavItem.presetId);
+  if (!familySpec) {
+    return null;
+  }
+  const savedItem = pickFamilyModeNavigationItem(selectableNavigationItems, familySpec.id, {
+    ...connectionSelections,
+    ...pendingConnectionSelections,
+  });
+  return savedItem && savedItem.key !== selectedNavItem.key ? savedItem.key : null;
+}
+
+export function connectionSelectionMatchesNavigationItem(
+  family: ProviderFamilyDomain,
+  selection: ProviderFamilyConnectionSelection,
+  item: Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>,
+): boolean {
+  if (item.type === "custom") return false;
+  const familySpec = resolveModelProviderFamilySpecByProviderId(item.presetId ?? "");
+  if (familySpec?.id !== family) return false;
+  if (selection.kind === "start-plan") {
+    return false;
+  }
+  if (selection.kind === "individual-coding-plan") {
+    return (
+      item.type === "codingPlan" && item.presetId === familySpec.individualCodingPlanProviderId
+    );
+  }
+  return (
+    item.type === "teamPlan" &&
+    item.presetId === familySpec.teamCodingPlanProviderId &&
+    // A team connection is located by platform, organization and project; subscription products change between the entitlement snapshot and pricing correction.
+    // A product update of the same project must not be misjudged as a lost connection, otherwise initialization would show an empty selection and an error hint.
+    item.organizationId === selection.organizationId &&
+    item.projectId === selection.projectId
+  );
+}
+
+function isPlanConnectionNavigationItem(
+  item: Exclude<ModelProviderNavGroup["items"][number], { type: "codingPlanLoading" }>,
+): item is Extract<ModelProviderNavGroup["items"][number], { type: "codingPlan" | "teamPlan" }> {
+  return (
+    (item.type === "codingPlan" && !isStartPlanModelProviderId(item.presetId)) ||
+    item.type === "teamPlan"
+  );
+}
+
+function isFamilyPresetNodeKey(nodeKey: string | null): boolean {
+  return (
+    nodeKey?.startsWith("coding-plan:") === true ||
+    nodeKey?.startsWith("team:") === true ||
+    nodeKey === `preset:${BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan}` ||
+    nodeKey === `preset:${BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan}`
+  );
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out/renderer",
+    "rootDir": "src/renderer",
+    "lib": ["es2025", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true
+  },
+  "include": ["src/renderer"],
+  // renderer imports shared directly; adding it to references keeps renderer's standalone check from falling back to the source path.
+  "references": [
+    { "path": "../shared" },
+    { "path": "../ui" },
+    { "path": "../client" },
+    { "path": "./tsconfig.app-navigation.json" }
+  ]
+}

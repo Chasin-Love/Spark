@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "outDir": "out/extension-host",
+    "rootDir": "src",
+    "lib": ["es2025"],
+    // The extension process uses Electron.MessageEvent / MessagePortMain as types only; it does not import the "electron" value.
+    "types": ["node", "electron"]
+  },
+  "include": ["src/extension-host"],
+  "references": [{ "path": "../shared" }, { "path": "../rpc" }]
+}

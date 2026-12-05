@@ -1,0 +1,10 @@
+@import "../../ui/src/styles.css";
+
+/*
+ * Problem: Tailwind only scans packages/ui/src (see the @source in ui/styles.css); the
+ * packages/web/src/share and share-manage directories reused by web-share are outside the scan range. Class names used only in those two directories (such as h-16, sm:px-8)
+ * are never generated, so the share-manage top bar collapses to 33px and the same layout classes on the landing page silently fail.
+ * Fix: explicitly register those two directories. web-share's own source sits under the Vite root and is scanned by Tailwind automatically.
+ */
+@source "../../web/src/share/**/*.{ts,tsx}";
+@source "../../web/src/share-manage/**/*.{ts,tsx}";

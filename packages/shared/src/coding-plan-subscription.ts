@@ -1,0 +1,589 @@
+import type { RequestVerificationProof } from "./request-security-edition/verification-policy.js";
+/* eslint-disable max-lines -- the Coding Plan subscription protocol types need to be exported centrally to UI, services and RPC for sharing, and splitting them would add complexity to cross-package type entries.*/
+import type { Locale } from "./protocol.js";
+import type { ProviderFamilyDomain } from "./model-provider-family.js";
+import type { BUILTIN_MODEL_PROVIDER_IDS } from "./model-provider-types.js";
+
+export type CodingPlanPayType = "ALI" | "WECHAT";
+export type CodingPlanOverseasPaymentChannel = "STRIPE_PAY" | "PAYPAL_PAY";
+export type CodingPlanSubscriptionProviderId =
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan
+  | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan;
+export const CODING_PLAN_SYSTEM_BUSY = "coding_plan_system_busy" as const;
+
+export type CodingPlanUnavailableReason = "not_authenticated" | "request_failed";
+
+export interface CodingPlanProductPreviewPayment {
+  productId: string;
+  productName?: string;
+  productBigTitle?: string;
+  productSmallTitle?: string;
+  productIntroduction?: string;
+  productDescription?: string;
+  relateResourcePack?: string;
+  inCurrentPeriod?: boolean;
+  lastValid?: boolean;
+  effectiveTime?: string | null;
+  originalAmount?: number;
+  discountAmount?: number;
+  payAmount?: number;
+  monthlyOriginalAmount?: number;
+  monthlyRenewAmount?: number;
+  monthlyPayAmount?: number;
+  renewAmount?: number;
+  canPurchase?: boolean | null;
+  soldOut?: boolean;
+  hasFirstTimeSubscriptionPromo?: boolean;
+  delay?: boolean;
+  canRepurchase?: boolean | null;
+  forbidden?: boolean;
+  campaignDiscountDetails?: CodingPlanCampaignDiscountDetail[];
+  productEquityList?: CodingPlanProductEquity[] | null;
+  priceUnit?: "month" | "quarter" | "year";
+  priceCurrency?: "CNY" | "USD";
+}
+
+export interface CodingPlanStaticProductEquity {
+  productEquityTitle: string;
+  productEquityDetails?: string;
+}
+
+export interface CodingPlanCardCopyItem {
+  text: string;
+  tooltip?: string;
+}
+
+export type CodingPlanCardCopyConfigItem = string | CodingPlanCardCopyItem;
+
+export interface CodingPlanStaticProduct {
+  productId: string;
+  productName: string;
+  productSmallTitle?: string;
+  equity?: CodingPlanCardCopyConfigItem[];
+  description?: string | CodingPlanCardCopyConfigItem[];
+  productEquityList?: CodingPlanStaticProductEquity[];
+  priceUnit: "month" | "quarter" | "year";
+  displayOrder: number;
+  priceCurrency: "CNY" | "USD";
+  originalAmount?: number;
+  discountAmount?: number;
+  payAmount?: number;
+  monthlyOriginalAmount?: number;
+  monthlyRenewAmount?: number;
+  monthlyPayAmount?: number;
+  renewAmount?: number;
+}
+
+export type CodingPlanStaticProductsConfig = Partial<
+  Record<CodingPlanSubscriptionProviderId, CodingPlanStaticProduct[]>
+>;
+
+export interface CodingPlanStaticTeamProduct {
+  productId: string;
+  productName: string;
+  tier: EnterpriseCodingPlanTier;
+  subscribeMode: EnterpriseCodingPlanSubscribeMode;
+  subscribePeriod: EnterpriseCodingPlanSubscribePeriod;
+  purchaseMethodName: string;
+  priceCurrency: "CNY";
+  originalAmount?: number;
+  discountAmount?: number;
+  payAmount?: number;
+  renewAmount?: number;
+  equity?: CodingPlanCardCopyConfigItem[];
+  description?: CodingPlanCardCopyConfigItem[];
+}
+
+export type CodingPlanStaticTeamProductsConfig = Partial<
+  Record<CodingPlanSubscriptionProviderId, CodingPlanStaticTeamProduct[]>
+>;
+
+export interface CodingPlanBillingDiscountLocaleCopy {
+  cardTitle?: string;
+  cardBody?: string;
+  badgeBody?: string;
+  infoTitle?: string;
+  infoBody?: string;
+}
+
+export type CodingPlanBillingDiscountConfig = Partial<
+  Record<Locale, CodingPlanBillingDiscountLocaleCopy>
+> &
+  Record<string, unknown>;
+
+export interface StartPlanPreviewEntitlement {
+  grantUnits: number;
+  meter: string;
+  period: string;
+  showName: string;
+  unitType: string;
+}
+
+export interface StartPlanPreviewConfig {
+  planId: string;
+  name: string;
+  entitlements: StartPlanPreviewEntitlement[];
+}
+
+export interface ManualClaimPlanEntitlement {
+  entitlementId: string;
+  showName: string;
+  meter: string;
+  unitType: string;
+  capabilities: string[];
+  grantUnits: number;
+  period: string;
+  priority: number;
+  effectiveAt?: number;
+}
+
+export interface ManualClaimPlanPreview {
+  planId: string;
+  name: string;
+  description: string;
+  priority: number;
+  entitlements: ManualClaimPlanEntitlement[];
+}
+
+export interface ManualClaimPlanPreviewSnapshot {
+  /** The server time of this response (milliseconds); the effective time effectiveAt is still in Unix seconds. */
+  serverTime?: number;
+  plans: ManualClaimPlanPreview[];
+}
+
+export interface ManualClaimPlanClaimRequest extends RequestVerificationProof {
+  planId: string;
+}
+
+export interface ManualClaimPlanClaimEntitlement {
+  entitlementId: string;
+  showName: string;
+  /** The benefit effective time returned by Claim, in Unix seconds; 0 means effective immediately. */
+  effectiveAt?: number;
+}
+
+export interface ManualClaimPlanClaimResult {
+  success: boolean;
+  code: number;
+  message: string;
+  /** The activity end time in a failure response, used for the quota-exhausted prompt; it must not be treated as the term of a claimed benefit. */
+  failureEndsAt?: number;
+  /** The server time (milliseconds) returned by the claim endpoint, not to be mixed with the time of other responses. */
+  serverTime?: number;
+  plan?: {
+    userPlanId: string;
+    planId: string;
+    status: string;
+    startsAt?: number;
+    endsAt?: number;
+    entitlements?: ManualClaimPlanClaimEntitlement[];
+  };
+}
+
+export interface ForceUpdateConfig {
+  minimalVersion: string;
+}
+
+/**
+ * Idle-time task client configuration: client/configs only pushes the entry exposure switch; model display comes from the Built-in
+ * offpeak Provider. Admission / off-peak judgment is still decided by the server (3006 as the fallback).
+ * The effective-enable criterion = enable_offpeak_task===true and the Built-in model members are non-empty.
+ * Quota is no longer pushed via client/configs; instead a dedicated availability endpoint provides the server's instant snapshot.
+ */
+export interface CodingPlanProductInfoRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  productId: string;
+}
+
+export interface CodingPlanProductEquity {
+  id?: number;
+  productId?: string;
+  productEquityTitle?: string;
+  productEquityDetails?: string;
+  createTime?: string;
+  updateTime?: string;
+}
+
+export interface CodingPlanProductInfo {
+  id?: number;
+  productId: string;
+  productName?: string;
+  productBigTitle?: string;
+  productSmallTitle?: string;
+  productIntroduction?: string;
+  buyLimit?: number;
+  salePrice?: number;
+  productStatus?: string;
+  description?: string;
+  relateResourcePack?: string;
+  stock?: number;
+  saleCount?: number;
+  userAllowBuyNum?: number;
+  isAllowBuy?: boolean;
+  isEnable?: boolean;
+  errorMessage?: string | null;
+  displayOrder?: number;
+  productEquityList?: CodingPlanProductEquity[] | null;
+  priceUnit?: "month" | "quarter" | "year";
+}
+
+export interface CodingPlanCampaignDiscountDetail {
+  campaignName?: string;
+  campaignDiscountAmount?: number;
+  rewardMode?: string;
+  rewardAmount?: number;
+  rewardDetail?: string;
+  applyScene?: string;
+}
+
+export interface CodingPlanBatchPreviewRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  invitationCode?: string;
+}
+
+export interface CodingPlanBatchPreviewResponse {
+  productList: CodingPlanProductPreviewPayment[];
+  isSubscribed: boolean;
+  isAuthenticated: boolean | null;
+}
+
+export interface CodingPlanPreviewRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  productId: string;
+  invitationCode?: string;
+  imRef?: string | null;
+  ticket?: string | null;
+  randstr?: string | null;
+  salesChannel?: string;
+}
+
+export interface CodingPlanLastSubscriptionSummary {
+  productId?: string;
+  orderNo?: string;
+  agreementNo?: string;
+}
+
+export interface CodingPlanPreviewResponse extends CodingPlanProductPreviewPayment {
+  bizId: string;
+  cashAmount?: number;
+  giveAmount?: number;
+  thirdPartyAmount?: number;
+  refundAmount?: number;
+  residualAmount?: number;
+  renew?: boolean | null;
+  refundBreakdown?: {
+    cashRefund?: number;
+    giveRefund?: number;
+    thirdPartyRefund?: number;
+  } | null;
+  orderValueCompositionFeatureEnabled?: boolean;
+  lastSubscriptionSummary?: CodingPlanLastSubscriptionSummary | null;
+}
+
+export interface CodingPlanCreateSignRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  bizId: string;
+  payType?: CodingPlanPayType;
+  invitationCode?: string;
+  renew?: boolean | null;
+  isDelay?: 0 | 1;
+  effectiveTime?: string | null;
+}
+
+export interface CodingPlanUpdateSignRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  bizId: string;
+  payType?: CodingPlanPayType;
+}
+
+export interface CodingPlanAgreementResponse {
+  orderId?: string;
+  sign: string;
+  signType?: string;
+}
+
+export interface CodingPlanPaymentCheckRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  bizId: string;
+}
+
+export interface CodingPlanPaymentCheckResponse {
+  status: string;
+}
+
+export interface CodingPlanEstimatePayAmount {
+  cashPayAmount?: number;
+  givePayAmount?: number;
+  thirdPartyPayAmount?: number;
+}
+
+export interface CodingPlanStripeCard {
+  id?: number;
+  brand?: string;
+  last4?: string;
+  expMonth?: number;
+  expYear?: number;
+  isDefault?: boolean;
+  isDeleted?: boolean;
+  paymentMethodId: string;
+}
+
+export interface CodingPlanStripeBindRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  paymentMethodId: string;
+  returnUrl?: string;
+  trackingContext?: Record<string, unknown>;
+}
+
+export interface CodingPlanStripeBindResponse extends CodingPlanStripeCard {
+  errorDetail?: string;
+  clientSecret?: string;
+  requiresAction?: boolean;
+}
+
+export interface CodingPlanStripeUnbindRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  paymentMethodId: string;
+}
+
+export interface CodingPlanStripePayRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  productId: string;
+  paymentMethodId?: string;
+  isSubscribe?: boolean;
+  returnUrl?: string;
+  channelCode?: string;
+  estimatePayAmount?: CodingPlanEstimatePayAmount;
+  invitationCode?: string;
+  bizId?: string;
+  renew?: boolean;
+}
+
+export interface CodingPlanStripePayResponse {
+  orderId?: string;
+  paymentIntentId?: string;
+  clientSecret?: string;
+  amount?: number;
+  status?: string;
+  createTime?: string;
+  paymentMethodBrand?: string;
+  paymentMethodLast4?: string;
+  requiresAction?: boolean;
+  agreementNo?: string;
+  isThirdPartyPayment?: boolean;
+}
+
+export interface CodingPlanPaypalSupportRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+}
+
+export interface CodingPlanPaypalSupportResponse {
+  resultStatus?: string;
+  isSupport?: boolean;
+}
+
+export interface CodingPlanPaypalSetupTokenRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  returnUrl: string;
+  cancelUrl: string;
+}
+
+export interface CodingPlanPaypalSetupTokenResponse {
+  resultStatus?: string;
+  setupTokenId?: string;
+  approveUrl?: string;
+  paymentTokenStatus?: string;
+}
+
+export interface CodingPlanPaypalSubscribeRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+  productId: string;
+  productDesc?: string;
+  setupTokenId?: string;
+  amount?: number;
+  isSubscribe?: boolean;
+  estimatePayAmount?: CodingPlanEstimatePayAmount;
+  invitationCode?: string;
+  bizId?: string;
+  channelCode?: string;
+}
+
+export interface CodingPlanPaypalSubscribeResponse {
+  resultStatus?: string;
+  payStatus?: string;
+  orderId?: string;
+}
+
+export interface CodingPlanPendingOrderCheckResponse {
+  hasPendingOrders: boolean;
+}
+
+export interface CodingPlanPendingOrderCheckRequest {
+  providerId?: CodingPlanSubscriptionProviderId;
+}
+
+export type EnterpriseCodingPlanTier = "LITE" | "PRO" | "MAX";
+export type EnterpriseCodingPlanSubscribeMode = "CONTINUOUS" | "ONE_TIME";
+export type EnterpriseCodingPlanSubscribePeriod = "MONTHLY" | "QUARTERLY" | "YEARLY";
+export type EnterpriseCodingPlanPurchaseType = "PAY" | "RENEW";
+export type EnterpriseCodingPlanPaymentStatus =
+  | "WAIT_PAY"
+  | "SUCCESS"
+  | "FAIL"
+  | "CLOSED"
+  | "CANCELLED"
+  | string;
+
+export interface EnterpriseCodingPlanPricingProduct {
+  productId: string;
+  tier: EnterpriseCodingPlanTier;
+  subscribeMode: EnterpriseCodingPlanSubscribeMode;
+  subscribePeriod: EnterpriseCodingPlanSubscribePeriod;
+  purchaseMethodName?: string;
+  originalAmount?: number;
+  discountAmount?: number;
+  payAmount?: number;
+  renewAmount?: number;
+  canRepurchase?: boolean | null;
+  subscribed?: boolean | null;
+  organizationId?: string | null;
+  organizationName?: string | null;
+  projectId?: string | null;
+  projectName?: string | null;
+  teamProjects?: EnterpriseCodingPlanProjectContext[];
+  apiKeyStatus?: EnterpriseCodingPlanProjectApiKeyStatus;
+  apiKeyUnavailableReason?: EnterpriseCodingPlanProjectApiKeyUnavailableReason | null;
+  apiKeyUnavailableMessage?: string | null;
+  campaignDiscountDetails?: CodingPlanCampaignDiscountDetail[];
+}
+
+export interface EnterpriseCodingPlanProjectContext {
+  organizationId: string;
+  organizationName?: string | null;
+  projectId: string;
+  projectName?: string | null;
+  apiKeyStatus?: EnterpriseCodingPlanProjectApiKeyStatus;
+  apiKeyUnavailableReason?: EnterpriseCodingPlanProjectApiKeyUnavailableReason | null;
+  apiKeyUnavailableMessage?: string | null;
+}
+
+export type EnterpriseCodingPlanProjectApiKeyStatus = "available" | "unavailable" | "unknown";
+
+export type EnterpriseCodingPlanProjectApiKeyUnavailableReason =
+  | "no_valid_team_plan_authorization"
+  | "request_failed";
+
+export interface EnterpriseCodingPlanPricingResponse {
+  productList: EnterpriseCodingPlanPricingProduct[];
+}
+
+export interface EnterpriseCodingPlanPricingRequest {
+  authenticated?: boolean;
+  /**
+   * Specifies which family to read the enterprise pricing for.
+   * When absent it is handled as bigmodel, backward compatible with existing call sites.
+   * The service layer routes by it to the subscription provider of the corresponding family.
+   */
+  family?: ProviderFamilyDomain;
+}
+
+export interface EnterpriseCodingPlanBalanceResponse {
+  giveBalance: number;
+  cashBalance: number;
+  totalBalance: number;
+}
+
+export interface EnterpriseCodingPlanDiscountDetail {
+  discountType?: string;
+  discountName?: string;
+  discountAmount?: number;
+}
+
+export interface EnterpriseCodingPlanOrderCalculateRequest {
+  productId: string;
+  maxSeats: number;
+  subscribePeriod: EnterpriseCodingPlanSubscribePeriod;
+  subscribeMode: EnterpriseCodingPlanSubscribeMode;
+  duration?: number | null;
+  giveAmount?: number;
+  balanceDeductAmount?: number;
+}
+
+export interface EnterpriseCodingPlanOrderCalculateResponse {
+  totalOriginalAmount: number;
+  campaignDiscountAmount?: number;
+  discountDetails?: EnterpriseCodingPlanDiscountDetail[];
+  totalPayAmount: number;
+  giveDeductAmount?: number;
+  balanceDeductAmount?: number;
+  thirdPayAmount: number;
+}
+
+export interface EnterpriseCodingPlanCreateOrderRequest {
+  productId: string;
+  maxSeats: number;
+  subscribePeriod?: EnterpriseCodingPlanSubscribePeriod;
+  subscribeMode?: EnterpriseCodingPlanSubscribeMode;
+  purchaseType: EnterpriseCodingPlanPurchaseType;
+  duration?: number | null;
+  giveAmount?: number;
+  balanceDeductAmount?: number;
+  totalOriginalAmount: number;
+  totalPayAmount: number;
+  thirdPayAmount: number;
+  subscriptionNo?: string;
+}
+
+export interface EnterpriseCodingPlanCreateOrderResponse {
+  orderNo: string;
+  subscriptionNo?: string;
+  totalOriginalAmount: number;
+  campaignDiscountAmount?: number;
+  totalPayAmount: number;
+  thirdPayAmount: number;
+  discountDetails?: EnterpriseCodingPlanDiscountDetail[];
+  payUrl?: string | null;
+  alipayJumpSchema?: string | null;
+  expireTime?: string | null;
+}
+
+export interface EnterpriseCodingPlanPendingOrder {
+  orderNo: string;
+  productId: string;
+  amount: number;
+  totalAmount: number;
+  deductionAmount?: number;
+  paymentStatus: EnterpriseCodingPlanPaymentStatus;
+  createTime: string;
+  subscriptionNo?: string;
+  seatCount: number;
+}
+
+export interface EnterpriseCodingPlanCancelOrderRequest {
+  orderNo: string;
+}
+
+export interface EnterpriseCodingPlanCancelOrderResponse {
+  orderNo: string;
+  status: EnterpriseCodingPlanPaymentStatus;
+}
+
+export interface EnterpriseCodingPlanContinuePayRequest {
+  orderNo: string;
+}
+
+export interface EnterpriseCodingPlanOrderStatusRequest {
+  orderNo: string;
+}
+
+export interface EnterpriseCodingPlanOrderStatusResponse {
+  orderNo: string;
+  paymentStatus: EnterpriseCodingPlanPaymentStatus;
+  productPurchaseType?: "ENTERPRISE" | "PERSONAL" | string;
+  organizationId?: string | null;
+  projectId?: string | null;
+}

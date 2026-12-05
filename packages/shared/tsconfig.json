@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node"],
+    // Bugfix: the runtime feature helper is intentionally stored as JS so Node prepare scripts and TypeScript packages
+    // can import the same runtime contract before shared is built.
+    // Allow shared compilation to copy that JS, avoiding dist/index.js exporting a file that does not exist.
+    "allowJs": true
+  },
+  "include": ["src"]
+}
