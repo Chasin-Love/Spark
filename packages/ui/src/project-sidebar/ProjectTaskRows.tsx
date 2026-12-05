@@ -241,7 +241,9 @@ export function ProjectTaskRows({
   );
   // Item 29: the + asks what to create. New chat lands in this list's project (or the current one when the list mixes projects).
   const listContext = useContext(ProjectTaskListContext);
-  const projectGroups = useOptionalProjectDirectory()?.groups ?? null;
+  const projectDirectory = useOptionalProjectDirectory();
+  const projectGroups = projectDirectory?.groups ?? null;
+  const setSidebarView = projectDirectory?.preferences?.setView;
   const newChat = useCallback(() => {
     const first = tasks[0];
     const sameWorkspace =
@@ -262,11 +264,15 @@ export function ProjectTaskRows({
     if (!projectGroups) return;
     void projectGroups
       .save({ title: intl.formatMessage({ id: "taskGroup.defaultTitle" }) })
+      .then(() => {
+        // v116 item 32: groups are drawn only in the Grouped view. The Projects view showed nothing, so switch to it after creating.
+        setSidebarView?.("grouped");
+      })
       .catch(() => {
         toast(intl.formatMessage({ id: "taskGroup.createFailed" }));
         void projectGroups.refresh();
       });
-  }, [projectGroups, intl]);
+  }, [projectGroups, intl, setSidebarView]);
   const renderRow = (task: ProjectTask) => (
     <ProjectTaskRow
       key={JSON.stringify([task.hostId, task.workspaceIdentity?.trim() || task.workspacePath, task.taskId])}

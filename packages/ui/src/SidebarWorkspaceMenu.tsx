@@ -76,17 +76,7 @@ function ProjectColorRow({ projectKey }: { projectKey: string }) {
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-3 pt-1.5 text-ui-sm">
-        <button
-          type="button"
-          className="text-brand underline-offset-2 hover:underline"
-          onClick={() => {
-            // Item 23: confirm, then this project goes back to the default colour. Pick any colour again to restore.
-            if (window.confirm(intl.formatMessage({ id: "sidebar.workspaceMenu.frameColorResetConfirm" })))
-              setProjectFrameColor(projectKey, null);
-          }}
-        >
-          {intl.formatMessage({ id: "sidebar.workspaceMenu.frameColorReset" })}
-        </button>
+        {/* v116 item 35: the "back to default colour" entry moved to a right click on the colour circle at the bottom of the sidebar. */}
         <button
           type="button"
           className="text-brand underline-offset-2 hover:underline"

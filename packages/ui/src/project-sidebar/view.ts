@@ -93,13 +93,13 @@ export function selectProjectRows(
     );
   return tree.tasks
     .filter((task) => {
-      if (selection.kind === "pinned") return task.pinned && !task.archived;
+      // v116 item 34: pinning only adds a tile (shortcut). The chat stays in its project and folder, so there is no separate "Pinned" list.
+      if (selection.kind === "pinned") return false;
       if (selection.kind === "timeline") return !task.archived;
       return (
         task.projectId === selection.projectId &&
         (!selection.hostId || task.hostId === selection.hostId) &&
-        !task.archived &&
-        !task.pinned
+        !task.archived
       );
     })
     .sort((left, right) => compareProjectTaskRows(left, right, selection.kind));

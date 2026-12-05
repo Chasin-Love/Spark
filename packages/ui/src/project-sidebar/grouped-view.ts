@@ -30,7 +30,7 @@ export function projectGroupedNodes(
 ): GroupedRow[] {
   const visible = new Map(
     tasks
-      .filter((task) => !task.pinned && !task.archived)
+      .filter((task) => !task.archived)
       .map((task) => [taskGroupKey(task), task]),
   );
   const groups = new Map(structure.groups.map((group) => [group.id, group]));
