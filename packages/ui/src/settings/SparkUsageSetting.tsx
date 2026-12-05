@@ -12,6 +12,16 @@ export function formatUsageCost(costUsd: number | null, unpricedCalls: number): 
   return unpricedCalls > 0 ? `${text}+` : text;
 }
 
+/**
+ * v116 item 36: cost text for a free / local row. It is an estimate at the official API price, never real spending.
+ * No known official price: tokens only.
+ */
+export function formatEstimatedCost(estimatedUsd: number | null | undefined): string {
+  if (typeof estimatedUsd !== "number") return "tokens only (no official price known)";
+  const text = `$${estimatedUsd.toFixed(estimatedUsd < 0.01 && estimatedUsd > 0 ? 4 : 2)}`;
+  return `estimated ${text} at official price, you paid 0`;
+}
+
 /** Spark "Model usage": what every model call used, from the local ledger. Read only, nothing leaves the machine. */
 export function SparkUsageSetting() {
   const { intl } = useSparkIntl();
@@ -78,7 +88,11 @@ export function SparkUsageSetting() {
                   <td>{r.calls}</td>
                   <td>{r.inputTokens}</td>
                   <td>{r.outputTokens}</td>
-                  <td>{formatUsageCost(r.costUsd, r.unpricedCalls)}</td>
+                  <td title={r.estimateBasis ?? undefined}>
+                    {r.costUsd === 0 || (r.costUsd === null && "estimatedUsd" in r)
+                      ? formatEstimatedCost(r.estimatedUsd)
+                      : formatUsageCost(r.costUsd, r.unpricedCalls)}
+                  </td>
                 </tr>
               ))}
             </tbody>

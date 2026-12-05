@@ -18,7 +18,40 @@ export interface LedgerEntry {
   /** Estimated cost in USD, or null when no price is known for this model. */
   costUsd: number | null;
   priceUnknown: boolean;
+  /**
+   * v116 item 36: for free / local models only. What these tokens WOULD cost at the official API price
+   * (awareness only: the user paid nothing, and this number is never used by a limit). null = no known official price, tokens only.
+   */
+  estimatedUsd?: number | null;
+  /** Short note on which official price was used (model, source, date), for the "estimated" label. */
+  estimateBasis?: string;
 }
+
+/** An official API price used only to ESTIMATE what a free / local model would cost. Never used for limits. */
+export interface OfficialPriceEntry {
+  inputPerM: number;
+  outputPerM: number;
+  cachedPerM?: number;
+  /** Date the price was read on the official page. */
+  asOf: string;
+  /** Official page the numbers came from. */
+  source: string;
+  /** Which official model the numbers belong to, when it is not exactly the model that ran. */
+  basis: string;
+}
+
+export const DEFAULT_OFFICIAL_PRICES: Record<string, OfficialPriceEntry> = {
+  // Key = start of the model name (lower case). Edit or add entries in usage-settings.json under "officialPrices".
+  // Read on the official page 2026-12-05: qwen3.5-flash, International, 0 to 1M input tokens: $0.1 input, $0.4 output per 1M tokens.
+  // No official API price exists for the small local sizes (for example 2b), so this is the nearest official model and is only an approximation.
+  "qwen3.5": {
+    inputPerM: 0.1,
+    outputPerM: 0.4,
+    asOf: "2026-12-05",
+    source: "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    basis: "nearest official model qwen3.5-flash (International), approximate: no official API price for this local size",
+  },
+};
 
 export interface PriceEntry {
   inputPerM: number;
@@ -29,6 +62,8 @@ export interface PriceEntry {
 export interface UsageSettings {
   asOf?: string;
   prices: Record<string, PriceEntry>;
+  /** v116 item 36: official API prices used only to ESTIMATE the cost of free / local models. Editable. */
+  officialPrices: Record<string, OfficialPriceEntry>;
   /** Daily USD cap per provider; key "*" is the default for other paid providers. */
   dailyUsdCaps: Record<string, number>;
   /** Daily total USD cap across paid providers. */
@@ -40,6 +75,7 @@ export interface UsageSettings {
 
 export const DEFAULT_USAGE_SETTINGS: UsageSettings = {
   prices: {},
+  officialPrices: DEFAULT_OFFICIAL_PRICES,
   dailyUsdCaps: { "*": 5 },
   dailyTotalUsdCap: 25,
   dailyFreeTokenCaps: { ollama: 5_000_000, "*": 3_000_000 },
@@ -59,6 +95,7 @@ export function loadUsageSettings(env: NodeJS.ProcessEnv = process.env): UsageSe
       ...DEFAULT_USAGE_SETTINGS,
       ...raw,
       prices: { ...(raw.prices ?? {}) },
+      officialPrices: { ...DEFAULT_OFFICIAL_PRICES, ...(raw.officialPrices ?? {}) },
       dailyUsdCaps: { ...DEFAULT_USAGE_SETTINGS.dailyUsdCaps, ...(raw.dailyUsdCaps ?? {}) },
       dailyFreeTokenCaps: { ...DEFAULT_USAGE_SETTINGS.dailyFreeTokenCaps, ...(raw.dailyFreeTokenCaps ?? {}) },
     };
@@ -80,6 +117,36 @@ export function estimateCostUsd(
   return (
     (freshInput * price.inputPerM + tokens.cached * cachedRate + tokens.output * price.outputPerM) / 1_000_000
   );
+}
+
+/** Providers that run on the user's own machine or on a free tier. Only these get an estimated cost. */
+export const FREE_LOCAL_PROVIDERS: ReadonlySet<string> = new Set(["ollama", "nvidia", "lmstudio", "llamacpp", "llama.cpp", "vllm", "local"]);
+
+/**
+ * v116 item 36: official-price estimate for a free / local model. Longest matching model-name start wins.
+ * Returns null when no official price is known: the screen then shows tokens only.
+ */
+export function estimateAtOfficialPrice(
+  settings: UsageSettings,
+  provider: string,
+  model: string,
+  tokens: { input: number; output: number; cached: number },
+): { usd: number; basis: string } | null {
+  const table = settings.officialPrices ?? DEFAULT_OFFICIAL_PRICES;
+  const name = model.toLowerCase().replace(/^(ollama|nvidia)\//u, "");
+  const full = `${provider}/${model}`.toLowerCase();
+  let best: string | undefined;
+  for (const key of Object.keys(table)) {
+    const k = key.toLowerCase();
+    if ((name.startsWith(k) || full.startsWith(k)) && (best === undefined || k.length > best.length)) best = key;
+  }
+  if (best === undefined) return null;
+  const price = table[best]!;
+  if (!(Number.isFinite(price.inputPerM) && Number.isFinite(price.outputPerM))) return null;
+  const cachedRate = price.cachedPerM ?? price.inputPerM;
+  const freshInput = Math.max(0, tokens.input - tokens.cached);
+  const usd = (freshInput * price.inputPerM + tokens.cached * cachedRate + tokens.output * price.outputPerM) / 1_000_000;
+  return { usd, basis: `${price.basis}; read ${price.asOf} at ${price.source}` };
 }
 
 /** Local calendar day (the user's own timezone), YYYY-MM-DD. Caps reset at local midnight, so entries are bucketed by local day. */
@@ -104,6 +171,10 @@ export function buildLedgerEntry(
   const cached = Math.max(0, Math.round(call.cachedTokens ?? 0));
   const cost = estimateCostUsd(settings, call.provider, call.model, { input, output, cached });
   const now = call.now ?? new Date();
+  // Free / local = a local or free-tier provider with no real price (or a real price of 0). A provider with a real price,
+  // or an unpriced paid provider, never gets an "estimated, you paid 0" label.
+  const free = cost === 0 || (cost === null && FREE_LOCAL_PROVIDERS.has(call.provider.toLowerCase()));
+  const estimate = free ? estimateAtOfficialPrice(settings, call.provider, call.model, { input, output, cached }) : null;
   return {
     ts: now.toISOString(),
     day: localDay(now),
@@ -115,6 +186,7 @@ export function buildLedgerEntry(
     tokenSource: reported ? "provider" : "estimated",
     costUsd: cost,
     priceUnknown: cost === null,
+    ...(free ? { estimatedUsd: estimate ? estimate.usd : null, ...(estimate ? { estimateBasis: estimate.basis } : {}) } : {}),
   };
 }
 
@@ -238,6 +310,9 @@ export interface LedgerSummaryRow {
   /** Sum of known costs only; null when every call of the row had no known price. */
   costUsd: number | null;
   unpricedCalls: number;
+  /** v116 item 36: "estimated at official price" total for free / local calls; null when none had a known official price. */
+  estimatedUsd?: number | null;
+  estimateBasis?: string;
 }
 
 /** Group ledger entries by day, provider and model. Every provider is treated the same way. */
@@ -254,6 +329,10 @@ export function summarizeLedger(entries: readonly LedgerEntry[]): LedgerSummaryR
     row.cachedTokens += e.cachedTokens;
     if (e.costUsd === null) row.unpricedCalls += 1;
     else row.costUsd = (row.costUsd ?? 0) + e.costUsd;
+    if (typeof e.estimatedUsd === "number") {
+      row.estimatedUsd = (row.estimatedUsd ?? 0) + e.estimatedUsd;
+      if (e.estimateBasis) row.estimateBasis = e.estimateBasis;
+    }
     rows.set(key, row);
   }
   return [...rows.values()].sort((a, b) => a.day.localeCompare(b.day) || a.provider.localeCompare(b.provider) || a.model.localeCompare(b.model));

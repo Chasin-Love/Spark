@@ -34,6 +34,13 @@ export function summarizeLedgerText(text: string): SparkUsageSummaryRow[] {
     row.cachedTokens += num(e["cachedTokens"]);
     if (typeof e["costUsd"] === "number") row.costUsd = (row.costUsd ?? 0) + e["costUsd"];
     else row.unpricedCalls += 1;
+    if (typeof e["estimatedUsd"] === "number") {
+      row.estimatedUsd = (row.estimatedUsd ?? 0) + e["estimatedUsd"];
+      if (typeof e["estimateBasis"] === "string") row.estimateBasis = e["estimateBasis"];
+    } else if (e["estimatedUsd"] === null && row.estimatedUsd === undefined) {
+      // A free / local call with no known official price: the row shows tokens only.
+      row.estimatedUsd = null;
+    }
     rows.set(key, row);
   }
   return [...rows.values()].sort(

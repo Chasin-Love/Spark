@@ -1517,6 +1517,10 @@ export interface SparkUsageSummaryRow {
   cachedTokens: number;
   costUsd: number | null;
   unpricedCalls: number;
+  /** v116 item 36: "estimated at official price" total for free / local calls. The user paid nothing. null/absent = no known official price (tokens only). */
+  estimatedUsd?: number | null;
+  /** Which official price the estimate used (model, source, date). */
+  estimateBasis?: string;
 }
 
 /** A daily-limit notice. Warnings only: nothing is ever stopped because of one. */
