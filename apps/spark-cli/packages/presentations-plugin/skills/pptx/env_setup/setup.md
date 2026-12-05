@@ -2,7 +2,7 @@
 
 ## Python interpreter selection
 
-Run Python scripts and package installation with `"$(command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
+Run Python scripts and package installation with `"$(command -v spark-python || command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
 
 If neither the preinstalled entry nor a system Python is available and `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is set, stop before running a Python script or any setup installer. Explain: "The preinstalled version is not ready or is disabled; check **Help → Preinstalled tools**". Let the user choose waiting, enabling Python, or installing system Python. Without that variable, keep the existing installation guidance.
 
@@ -20,6 +20,6 @@ Only after the user chooses system Python installation:
 
 - macOS: `brew install python3`.
 - Debian/Ubuntu: `sudo apt install python3 python3-pip`; Fedora/RHEL: `sudo dnf install python3 python3-pip`.
-- Windows: `winget install Python.Python.3.11`, or use the installer from [python.org](https://www.python.org/downloads/). Ensure its directory is on the current shell's PATH. In PowerShell, select `zcode-python` first with `Get-Command`, then the available system `python3`, `python`, or `py` command.
+- Windows: `winget install Python.Python.3.11`, or use the installer from [python.org](https://www.python.org/downloads/). Ensure its directory is on the current shell's PATH. In PowerShell, select `spark-python` first with `Get-Command`, then the available system `python3`, `python`, or `py` command.
 
 Continue with the existing dependency commands in [the Skill](../SKILL.md) using the selected interpreter.

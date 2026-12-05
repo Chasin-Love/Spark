@@ -4,6 +4,8 @@ import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
 import { usePaneLayoutStore } from "@/v4/paneLayoutStore.js";
 import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
 /* eslint-disable max-lines -- the workspace shell currently orchestrates the layout interplay of sidebar, chat, terminal and browser pane in one place; keep it in one file for now rather than scattering key layout state to satisfy a line cap.*/
+import { GlanceHost } from "@/GlanceHost.js";
+import { useSparkFrameColor } from "@/hooks/useSparkFrameColor.js";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type {
   CSSProperties,
@@ -40,6 +42,7 @@ import { useConversationDropTarget } from "@/v4/composer/conversationDropTarget.
 import type { WorkbenchSessionBinding } from "@/v4/workbenchGroupStore.js";
 import {
   selectWorkbenchSession,
+  openSessionBeside,
   type WorkbenchSessionTarget,
 } from "@/v4/workbenchSessionPlacement.js";
 import {
@@ -165,7 +168,7 @@ const EMPTY_REMOTE_WORKSPACE_RECOVERY_BY_WORKSPACE_KEY: NonNullable<
 > = {};
 /** Auto-hide sidebar: touch the left edge this long to reveal; wait this long after leaving to hide. */
 // Zen: hover-hack-delay 0 (reveal at once).
-const SIDEBAR_AUTO_HIDE_REVEAL_DELAY_MS = 0;
+const SIDEBAR_AUTO_HIDE_REVEAL_DELAY_MS = 90; // v35: short hover intent, so a mouse passing the edge does not open it
 // v11: 100 ms (was 300); Chasin wants the collapse to start within ~150 ms of the pointer leaving.
 // Zen: zen.view.compact.sidebar-keep-hover.duration = 150 ms.
 const SIDEBAR_AUTO_HIDE_LEAVE_DELAY_MS = 150;
@@ -519,7 +522,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const workspaceResizeHandleInsetPx = resolveWorkspaceShellResizeHandleInsetPx(
     workspaceShellRadiusOptions,
   );
-  const collapsedSidebarWidthPx = hasDesktopPanelInset ? (isWindowsDesktop ? 6 : 4) : 0;
+  const collapsedSidebarWidthPx = hasDesktopPanelInset ? (isWindowsDesktop ? 8 : 4) : 0;
   const [isWebRemoteControlNavigationCollapsed, setIsWebRemoteControlNavigationCollapsed] =
     useState(() => (isWebRemoteControlShell ? consumeWebRemoteControlCollapseIntent() : false));
   const [webRemoteControlNavigationHeightPx, setWebRemoteControlNavigationHeightPx] = useState(
@@ -535,6 +538,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const [draftHeaderDropTargetController, registerDraftHeaderDropTarget] =
     useConversationDropTarget();
   const workspaceKey = workspaceIdentity?.trim() || workspaceAbsPath;
+  useSparkFrameColor(workspaceKey); // v34: frame colour of the current project
   const fileTreeOpenRequestIdRef = useRef(0);
   const [fileTreeOpenRequest, setFileTreeOpenRequest] = useState<SidebarFileTreeOpenRequest | null>(
     () =>
@@ -596,6 +600,42 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     onSessionMissing: () => handleStartDraftInWorkspace(workspaceAbsPath, workspaceIdentity),
   });
   const workspaceShellRef = useRef<HTMLDivElement | null>(null);
+  const liveChromeStateRef = useRef(desktopWindowChromeState);
+  liveChromeStateRef.current = desktopWindowChromeState;
+  // v24 diagnostic: one log line with the real frame geometry, so the report shows what the native window does (no behaviour change).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const rect = (el: Element | null) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        };
+        const content = document.getElementById("content");
+        const cs = content ? getComputedStyle(content) : null;
+        logger.lifecycle.info("[spark-frame] layout", {
+          isDesktop: Boolean(isDesktop),
+          isWindowsDesktop: Boolean(isWindowsDesktop),
+          hasDesktopPanelInset,
+          sidebarAutoHideActive,
+          topBarAutoHideActive,
+          inner: { w: window.innerWidth, h: window.innerHeight },
+          screen: { w: window.screen.width, h: window.screen.height, ratio: window.devicePixelRatio },
+          maximized: liveChromeStateRef.current?.isMaximized ?? null,
+          overscan: liveChromeStateRef.current?.overscan ?? null,
+          frameColor: getComputedStyle(document.documentElement).getPropertyValue("--spark-frame-color").trim(),
+          contentPadding: cs ? `${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}` : null,
+          content: rect(content),
+          card: rect(document.querySelector("[data-workspace-conversation-frame]")),
+          rootBg: getComputedStyle(document.querySelector("[data-desktop-window-frame]") ?? document.body).backgroundColor,
+        });
+      } catch {
+        // diagnostic only
+      }
+    }, 4000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const shell = workspaceShellRef.current;
     if (!shell) return;
@@ -862,6 +902,8 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const sidebarAutoHideActive = sidebarAutoHide === true && !isWebRemoteControlShell;
   const [sidebarHoverRevealed, setSidebarHoverRevealed] = useState(false);
   const sidebarAutoHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // v35: Ctrl+Alt+S shows the floating sidebar and keeps it until pressed again (idea from Zen "Toggle Floating Sidebar").
+  const sidebarKeyPinnedRef = useRef(false);
   const cancelSidebarAutoHideHide = useCallback(() => {
     if (sidebarAutoHideTimerRef.current !== null) {
       clearTimeout(sidebarAutoHideTimerRef.current);
@@ -887,13 +929,17 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   }, [cancelSidebarAutoHideHide, cancelSidebarRevealIntent]);
   const scheduleSidebarAutoHideHide = useCallback(() => {
     cancelSidebarAutoHideHide();
+    if (sidebarKeyPinnedRef.current) return;
     const attempt = () => {
       // Menus and popovers opened from the sidebar live in portals, so the pointer "leaves" the
       // sidebar while they are open. Keep it revealed until keyboard focus and menus are gone
       // (plain :focus-within would pin it open after any mouse click on a sidebar row).
       const panel = document.getElementById("sidebar");
-      const menuOpen =
-        document.querySelector('[role="menu"][data-state="open"], [data-radix-popper-content-wrapper]') !== null;
+      // Item 15: only a popper that is actually on screen keeps the sidebar open. A mounted but hidden or closing wrapper
+      // used to pin it open and add 150 ms re-checks, which showed up as the sidebar lingering after the pointer left.
+      const menuOpen = Array.from(
+        document.querySelectorAll('[role="menu"][data-state="open"], [data-radix-popper-content-wrapper]'),
+      ).some((node) => (node as HTMLElement).getClientRects().length > 0);
       if (menuOpen || panel?.querySelector(":focus-visible") != null) {
         sidebarAutoHideTimerRef.current = setTimeout(attempt, SIDEBAR_AUTO_HIDE_LEAVE_DELAY_MS);
         return;
@@ -903,6 +949,28 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     };
     sidebarAutoHideTimerRef.current = setTimeout(attempt, SIDEBAR_AUTO_HIDE_LEAVE_DELAY_MS);
   }, [cancelSidebarAutoHideHide]);
+  useEffect(() => {
+    if (!sidebarAutoHideActive) {
+      sidebarKeyPinnedRef.current = false;
+      return undefined;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey) return;
+      if (event.key.toLowerCase() !== "s" || event.getModifierState?.("AltGraph")) return;
+      event.preventDefault();
+      if (sidebarKeyPinnedRef.current) {
+        sidebarKeyPinnedRef.current = false;
+        cancelSidebarAutoHideHide();
+        setSidebarHoverRevealed(false);
+      } else {
+        sidebarKeyPinnedRef.current = true;
+        cancelSidebarAutoHideHide();
+        setSidebarHoverRevealed(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarAutoHideActive, cancelSidebarAutoHideHide]);
   // Leaving an edge trigger (strip or toggle button): drop a pending reveal AND start the close
   // timer. Without the second part, a sidebar revealed from a trigger the pointer never moved
   // into (it left the trigger before reaching the panel) had no pointerleave to hide it and
@@ -1014,6 +1082,9 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const topSpacerNoDrag = false;
   const topBarAutoHideActive =
     usesInlineWindowControls && !isWebRemoteControlShell && isTopBarAutoHideEnabled();
+  // v76: on Windows the auto-hide bar is a region of the frame background ABOVE the content card (not inside it),
+  // so the card's own rounded top corners sit against the frame colour and no corner junction ("cut") can appear.
+  const windowsFrameTopBar = topBarAutoHideActive && isWindowsDesktop;
   const compactLeftGroup =
     usesInlineWindowControls && isTopBarAutoHideEnabled() && sidebarAutoHideActive && !isSidebarVisible;
   const {
@@ -1700,6 +1771,9 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   useLayoutEffect(() => {
     shellWorkbenchBindingRef.current = shellWorkbenchBinding;
   }, [shellWorkbenchBinding]);
+  const handleOpenSessionBeside = useCallback((target: WorkbenchSessionTarget) => {
+    openSessionBeside(shellWorkbenchBindingRef.current, target);
+  }, []);
   const handleCreateAutomationInChat = useCallback(
     (prompt: string, targetWorkspace?: { workspacePath: string; workspaceIdentity?: string }) => {
       // With a target, skip the active-workspace read-only check and leave validation on the target to handleCreateTaskInChat / the root action
@@ -2491,10 +2565,9 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   // Fix reason: Draft previously maintained its own lightweight header, so the side pane, caption safe area and drag entry
   // forked from the Task Header. Desktop uniformly reuses WorkspaceHeader, with variant trimming task-specific content;
   // mobile remote control with no active task still does not render desktop chrome, keeping the replayable overlay boundary.
-  const shouldRenderMainViewHeader =
-    workspaceMainView !== "automations" && workspaceMainView !== "plugin-store";
-  const shouldRenderWorkspaceHeader =
-    shouldRenderMainViewHeader && (activeTaskId !== null || isDesktop);
+  // The automations and plugin-store main views used to be excluded here, which left those pages with no top bar
+  // (no bezel, no window controls). Render the same auto-hiding WorkspaceHeader on every main view instead.
+  const shouldRenderWorkspaceHeader = activeTaskId !== null || isDesktop;
   // Fix reason: if the ErrorBoundary resetKeys array is recreated on every render,
   // the React DevTools Components track keeps showing subtree props changes even when workspace/task have not changed.
   const workspaceOnlyResetKeys = useMemo(() => [workspaceKey], [workspaceKey]);
@@ -2873,6 +2946,75 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     </ScopedErrorBoundary>
   );
 
+  // v76: one render function so the header can live either inside the card (default) or ABOVE the card as the
+  // frame bar (Windows auto-hide). boundaryClassName carries the bottom border only when the header sits inside
+  // the card; in frame position a border line would cut the frame at the bar/card junction.
+  const renderDesktopWorkspaceHeader = (boundaryClassName: string) =>
+    shouldRenderWorkspaceHeader && !isFullView ? (
+      <ScopedErrorBoundary
+        scope="workspace-header"
+        resetKeys={workspaceOnlyResetKeys}
+        variant="compact"
+        className={boundaryClassName}
+      >
+        <WorkspaceHeader
+          reserveWindowControls={!isSidePaneVisible}
+          variant={activeTaskId === null ? "draft" : "task"}
+          draftDropTargetController={
+            activeTaskId === null ? draftHeaderDropTargetController : undefined
+          }
+          readOnlyReason={workspaceReadOnlyReason}
+          workspaceAbsPath={workspaceAbsPath}
+          remoteSessionId={workspaceRemoteSessionId}
+          workspaceIdentity={workspaceIdentity}
+          remoteTarget={workspaceRemoteTarget}
+          localWorkspacePath={workspaceLocalPathForRemoteMcpSync}
+          projectName={projectName}
+          activeTaskTitle={activeTaskTitle}
+          activeTaskChangeSummary={activeTaskChangeSummary}
+          hasUpdateReady={hasUpdateStatusButton}
+          activeTaskId={activeTaskId}
+          user={user}
+          activeTraceId={activeTraceId}
+          activeSessionId={activeSessionId}
+          activeTaskProvider={activeTaskProvider}
+          resolvedActiveTaskMeta={resolvedActiveTaskMeta}
+          sessionLogPath={taskSessionFile.path}
+          nativeSessionLogProvider={taskNativeSessionLogFile.provider}
+          nativeSessionLogPath={taskNativeSessionLogFile.path}
+          nativeSessionLogExists={taskNativeSessionLogFile.exists}
+          nativeSessionLogLoading={taskNativeSessionLogFile.loading}
+          providerWorkspaceConfigPath={providerConfigFile.path}
+          providerWorkspaceConfigExists={providerConfigFile.exists}
+          providerWorkspaceConfigLoading={providerConfigFile.loading}
+          workspaceHeaderState={workspaceShellSparkState}
+          gitSummary={gitState.summary}
+          gitDirtyFileCount={gitDirtyFileCount}
+          isMacDesktop={isMacDesktop}
+          isMacFullscreen={isMacFullscreen}
+          isWindowsDesktop={isWindowsDesktop}
+          isWebRemoteControl={isWebRemoteControlShell}
+          windowsWindowControlsRightPaddingPx={windowsWindowControlsRightPaddingPx}
+          isDesktop={isDesktop}
+          simplifyForNarrowRemote={simplifyHeaderForNarrowRemote}
+          isSidebarVisible={isSidebarVisible || compactLeftGroup}
+          isTerminalOpen={isTerminalOpen}
+          isSidePaneOpen={isSidePaneOpen}
+          onRefreshGit={handleRefreshGit}
+          onToggleTerminal={handleToggleTerminal}
+          onToggleBrowser={handleToggleBrowser}
+          onToggleSidePane={handleToggleSidePane}
+          toggleSidePaneShortcutLabel={toggleSidePaneShortcutLabel}
+          onReloadSession={handleReloadSession}
+          reloadSessionDisabled={workspaceSessionActionDisabled}
+          reloadSessionPending={reloadSessionPending}
+          onCreateTask={handleCreateTaskInChat}
+          onOpenWorkspace={onOpenWorkspace}
+          allowOpenWorkspace={allowOpenWorkspace}
+        />
+      </ScopedErrorBoundary>
+    ) : null;
+
   const wideContent = (
     // The completion card's two shell-level landings (docs/dynamic-workflow/transcript-and-notifications.md "Saving the
     // run, and running it again"): the chip opens the hub page, and "run again" switches to the new session after launch. Only the desktop
@@ -2887,6 +3029,9 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
         style={workspaceShellSplitStyle}
         className={cn(
           "relative flex h-full min-h-0 w-full overflow-hidden [anchor-scope:--sidebar-task-list-divider]",
+          // v23: the frame colour. Gutters around the content card (8px each side) showed the plain page
+          // background, the same colour as the card, so the frame and card edge were invisible in v22.
+          isWindowsDesktop && "bg-[var(--spark-frame-color)]",
           // Fix reason: on native window resize, the outer react-resizable-panels wrote every frame
           // into the layout store, dragging sidebar tooltip/menu subtrees through repeated commits. Changed to a
           // CSS-variable-driven dedicated split: ordinary window resizes go through browser layout only and never trigger React state.
@@ -2912,18 +3057,29 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
           ref={workspaceSidebarPanelElementRef}
           data-panel=""
           data-workspace-sidebar-panel="true"
+          data-spark-float={sidebarAutoHideActive && isWindowsDesktop ? "win" : undefined}
+          data-spark-frame-sidebar={isWindowsDesktop ? "true" : undefined}
           id="sidebar"
           onPointerEnter={sidebarAutoHideActive ? cancelSidebarAutoHideHide : undefined}
           onPointerLeave={sidebarAutoHideActive ? scheduleSidebarAutoHideHide : undefined}
           className={cn(
             sidebarAutoHideActive
               ? cn(
-                  "absolute left-0 top-0 bottom-0 z-40 w-[var(--workspace-sidebar-width)] max-w-[50%] flex-none overflow-hidden bg-sidebar transition-transform motion-reduce:transition-none",
+                  "absolute left-0 top-0 bottom-0 z-40 [&]:data-[spark-float=win]:left-2 [&]:data-[spark-float=win]:top-2 [&]:data-[spark-float=win]:bottom-2 w-[var(--workspace-sidebar-width)] max-w-[50%] flex-none overflow-hidden transition-[transform,opacity] motion-reduce:transition-none",
+                  // v35: the revealed sidebar is a separate floating page (Zen look): own surface, rounded corners, soft shadow.
+                  isWindowsDesktop
+                    ? "rounded-xl border border-[color-mix(in_oklab,var(--spark-sidebar-ink)_14%,transparent)] bg-[var(--spark-floating-sidebar-bg)]"
+                    : "bg-sidebar",
                   isSidebarFloatingRevealed
-                    ? // Zen reveal: translate 0.25s, ease-out curve with a slight overshoot (about 1.011) before settling.
-                      "translate-x-0 shadow-2xl duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1.03)]"
-                    : // Zen collapse: translate 0.15s ease; hidden offset = 100% - 8px float - 1px, so an 8px sliver stays visible.
-                      "pointer-events-none -translate-x-[calc(100%-9px)] duration-150 ease-[ease]",
+                    ? // Zen reveal: translate 0.25s, ease-out curve with a slight overshoot (about 1.011) before settling; fades in with it.
+                      cn(
+                        "translate-x-0 opacity-100 duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1.03)]",
+                        isWindowsDesktop
+                          ? "shadow-[0_14px_44px_rgba(0,0,0,0.30),0_2px_10px_rgba(0,0,0,0.14)]"
+                          : "shadow-2xl",
+                      )
+                    : // Zen hide: 0.15s ease. Fully off-screen and faded (v29: the collapsed sliver must not paint over the left frame gutter).
+                      "pointer-events-none -translate-x-[calc(100%+12px)] opacity-0 duration-150 ease-[ease] !bg-transparent !border-transparent [&>aside]:invisible",
                 )
               : cn(
                   "w-[var(--workspace-sidebar-panel-width)] max-w-[50%] flex-none overflow-hidden duration-200 ease-out transition-[width,opacity] data-[workspace-sidebar-resizing=true]:transition-opacity motion-reduce:transition-none",
@@ -2968,6 +3124,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
             >
               <V4SplitPaneEntryProvider
                 enabled={!isWebRemoteControlShell && !isWebRemoteControlMobileViewport}
+                openBeside={handleOpenSessionBeside}
               >
                 <WorkflowRunOpenProvider onOpenRun={handleOpenSidebarWorkflowRun}>
                   {renderWorkspaceSidebar()}
@@ -3025,10 +3182,10 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
             hasDesktopPanelInset
               ? sidebarAutoHideActive
                 ? isWindowsDesktop
-                  ? "px-1.5 pb-1.5"
+                  ? "px-2 pb-2"
                   : "px-1 pb-1"
                 : isWindowsDesktop
-                  ? "pr-1.5 pb-1.5"
+                  ? "pr-2 pb-2"
                   : "pr-1 pb-1"
               : "p-0",
             isWebRemoteControlShell &&
@@ -3042,10 +3199,12 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
                 // v12: with the auto-hide top bar this grey strip must NOT be a window-drag region. Electron
                 // swallows every pointer event over a drag region, so the top bar never saw the pointer on the grey
                 // bezel and only reacted at the very window edge. No-drag lets the 32px trigger zone work here too.
-                className={cn("w-full", topBarAutoHideActive && "bg-background-win-alt", topSpacerNoDrag ? "[app-region:no-drag]" : "[app-region:drag]", topBarAutoHideActive ? "h-0.5" : isWindowsDesktop ? "h-1.5" : "h-1")}
+                className={cn("w-full", topBarAutoHideActive && (isWindowsDesktop ? "bg-[var(--spark-frame-color)]" : "bg-background-win-alt"), topSpacerNoDrag ? "[app-region:no-drag]" : "[app-region:drag]", topBarAutoHideActive ? "h-0" : isWindowsDesktop ? "h-2" : "h-1")}
               />
             ) /* Fix the issue where the macOS top window control buttons were covered by the header and unclickable */
           }
+          {/* v76: on Windows the auto-hide bar is a region of the frame background above the card; the card's own rounded top corners sit against the frame colour below it. */}
+          {windowsFrameTopBar ? renderDesktopWorkspaceHeader("") : null}
           <ResizablePanelGroup
             layoutId="workspace-body-layout"
             panelIds={WORKSPACE_BODY_PANEL_IDS}
@@ -3107,79 +3266,16 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
                             }),
                         isTerminalVisible && "rounded-b-[var(--workspace-panel-radius)] border-b",
                         "border-[0.5px]",
-                        !isFullView && "shadow-xs",
+                        // Spark Zen bezel: no visible card border on Windows; the frame colour and shadow draw the edge.
+                        isWindowsDesktop && "border-transparent",
+                        !isFullView && (isWindowsDesktop ? "shadow-[0_2px_14px_rgba(0,0,0,0.45)]" : "shadow-xs"),
                         isWebRemoteControlShell &&
                           "max-md:rounded-none max-md:border-x-0 max-md:border-b-0",
                         // In full view the panel frame or floating frame carries border and rounding; the conversation frame no longer stacks another layer.
                         isFullView && "rounded-none border-0",
                       )}
                     >
-                      {shouldRenderWorkspaceHeader && !isFullView ? (
-                        <ScopedErrorBoundary
-                          scope="workspace-header"
-                          resetKeys={workspaceOnlyResetKeys}
-                          variant="compact"
-                          className="border-b"
-                        >
-                          <WorkspaceHeader
-                            reserveWindowControls={!isSidePaneVisible}
-                            variant={activeTaskId === null ? "draft" : "task"}
-                            draftDropTargetController={
-                              activeTaskId === null ? draftHeaderDropTargetController : undefined
-                            }
-                            readOnlyReason={workspaceReadOnlyReason}
-                            workspaceAbsPath={workspaceAbsPath}
-                            remoteSessionId={workspaceRemoteSessionId}
-                            workspaceIdentity={workspaceIdentity}
-                            remoteTarget={workspaceRemoteTarget}
-                            localWorkspacePath={workspaceLocalPathForRemoteMcpSync}
-                            projectName={projectName}
-                            activeTaskTitle={activeTaskTitle}
-                            activeTaskChangeSummary={activeTaskChangeSummary}
-                            hasUpdateReady={hasUpdateStatusButton}
-                            activeTaskId={activeTaskId}
-                            user={user}
-                            activeTraceId={activeTraceId}
-                            activeSessionId={activeSessionId}
-                            activeTaskProvider={activeTaskProvider}
-                            resolvedActiveTaskMeta={resolvedActiveTaskMeta}
-                            sessionLogPath={taskSessionFile.path}
-                            nativeSessionLogProvider={taskNativeSessionLogFile.provider}
-                            nativeSessionLogPath={taskNativeSessionLogFile.path}
-                            nativeSessionLogExists={taskNativeSessionLogFile.exists}
-                            nativeSessionLogLoading={taskNativeSessionLogFile.loading}
-                            providerWorkspaceConfigPath={providerConfigFile.path}
-                            providerWorkspaceConfigExists={providerConfigFile.exists}
-                            providerWorkspaceConfigLoading={providerConfigFile.loading}
-                            workspaceHeaderState={workspaceShellSparkState}
-                            gitSummary={gitState.summary}
-                            gitDirtyFileCount={gitDirtyFileCount}
-                            isMacDesktop={isMacDesktop}
-                            isMacFullscreen={isMacFullscreen}
-                            isWindowsDesktop={isWindowsDesktop}
-                            isWebRemoteControl={isWebRemoteControlShell}
-                            windowsWindowControlsRightPaddingPx={
-                              windowsWindowControlsRightPaddingPx
-                            }
-                            isDesktop={isDesktop}
-                            simplifyForNarrowRemote={simplifyHeaderForNarrowRemote}
-                            isSidebarVisible={isSidebarVisible || compactLeftGroup}
-                            isTerminalOpen={isTerminalOpen}
-                            isSidePaneOpen={isSidePaneOpen}
-                            onRefreshGit={handleRefreshGit}
-                            onToggleTerminal={handleToggleTerminal}
-                            onToggleBrowser={handleToggleBrowser}
-                            onToggleSidePane={handleToggleSidePane}
-                            toggleSidePaneShortcutLabel={toggleSidePaneShortcutLabel}
-                            onReloadSession={handleReloadSession}
-                            reloadSessionDisabled={workspaceSessionActionDisabled}
-                            reloadSessionPending={reloadSessionPending}
-                            onCreateTask={handleCreateTaskInChat}
-                            onOpenWorkspace={onOpenWorkspace}
-                            allowOpenWorkspace={allowOpenWorkspace}
-                          />
-                        </ScopedErrorBoundary>
-                      ) : null}
+                      {!windowsFrameTopBar ? renderDesktopWorkspaceHeader("border-b") : null}
                       {isWebRemoteControlShell ? (
                         <Button
                           type="button"
@@ -3456,6 +3552,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
         remoteTarget: workspaceRemoteTarget,
       }}
     >
+      <GlanceHost />
       <DesktopWindowFrame
         title={`Spark / ${getPathLeaf(workspaceAbsPath)}`}
         showHeader

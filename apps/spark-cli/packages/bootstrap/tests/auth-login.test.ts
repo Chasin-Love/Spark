@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@spark/contracts";
 import {
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   createSharedSparkCredentialStore,
 } from "@spark/adapters/auth";
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@spark/shared";
@@ -232,10 +232,10 @@ describe("ZCode CLI login", () => {
           name: "Alice",
         },
       });
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
         "jwt-token",
       );
       expect(
@@ -292,8 +292,8 @@ describe("ZCode CLI login", () => {
       const result = await logoutSparkCli({ credentialStore, env: TEST_ENV });
 
       expect(result.credentialsPath).toBe(credentialStore.filePath);
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBeNull();
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.activeProvider)).toBeNull();
       expect(
         await credentialStore.load(
           standaloneAccountIdentityCredentialKey(
@@ -317,7 +317,7 @@ describe("ZCode CLI login", () => {
     });
     try {
       await credentialStore.saveMany({
-        [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: "valid-oauth",
+        [SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]: "valid-oauth",
         [standaloneAccountIdentityCredentialKey(providerId)]: "user",
         ...(source ? { [standaloneAccountAuthSourceCredentialKey(providerId)]: source } : {}),
       });
@@ -327,7 +327,7 @@ describe("ZCode CLI login", () => {
       await expect(logoutSparkCli({ credentialStore, env: TEST_ENV })).resolves.toMatchObject({
         credentialsPath: credentialStore.filePath,
       });
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
       expect(
         await credentialStore.load(standaloneAccountIdentityCredentialKey(providerId)),
       ).toBeNull();
@@ -619,7 +619,7 @@ describe("ZCode CLI login", () => {
           expect(await readFile(credentialStore.filePath, "utf8")).toBe("{}");
           expect(await readFile(personalProviderConfigPath, "utf8")).toBe(originalConfig);
           await expect(loginSparkCli(options())).resolves.toMatchObject({ providerId });
-          expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBe(
+          expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.activeProvider)).toBe(
             providerId,
           );
           expect(await readFile(personalProviderConfigPath, "utf8")).not.toBe(originalConfig);

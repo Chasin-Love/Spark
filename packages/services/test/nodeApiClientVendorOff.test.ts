@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "@spark/shared";
+import { DEFAULT_SPARK_ENDPOINT_ORIGIN } from "@spark/shared";
 import { createNodeApiClient } from "../src/providers/api/nodeApiClient.js";
 
 describe("vendor gate in the node API client", () => {
@@ -9,7 +9,7 @@ describe("vendor gate in the node API client", () => {
       fetchImpl: fetchImpl as never,
       resolveSparkEndpointOrigin: async () => "http://127.0.0.1:9",
     });
-    await expect(client.request(`${DEFAULT_ZCODE_ENDPOINT_ORIGIN}/api/v1/anything`)).rejects.toThrow(/vendor endpoints are off/);
+    await expect(client.request(`${DEFAULT_SPARK_ENDPOINT_ORIGIN}/api/v1/anything`)).rejects.toThrow(/vendor endpoints are off/);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
   it("still calls other addresses normally", async () => {

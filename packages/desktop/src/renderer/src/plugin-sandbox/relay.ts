@@ -44,7 +44,7 @@ export function sanitizePluginSandboxIframeAllow(value: unknown): string {
 export const PLUGIN_SANDBOX_SHELL_HOST_PREFIX = "shell-";
 export const PLUGIN_SANDBOX_PLUGIN_HOST_PREFIX = "plugin-";
 
-/** Derive the sandboxId and the plugin iframe's origin / URL from the shell's own origin (zcode-sandbox://shell-<id>). */
+/** Derive the sandboxId and the plugin iframe's origin / URL from the shell's own origin (spark-sandbox://shell-<id>). */
 export function resolvePluginSandboxShellIdentity(origin: string): {
   sandboxId: string;
   pluginOrigin: string;

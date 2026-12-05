@@ -6,7 +6,7 @@ For the general contract, see [预装工具](README.md) (Preinstalled tools).
 
 The docx plugin calls `pandoc` in Bash to read Word document content: `-t plain` and `-t markdown` in `routes/read.md`, plus the post-edit content checks in `routes/edit.md` and `routes/format.md`. The plugin does not use Pandoc to generate deliverable files.
 
-`pandoc` is a preemptive entry. The command name the plugin calls is unchanged. When the command is not found, the plugin follows [工具不可用时的引导](README.md#插件调用规则) (Guidance when a tool is unavailable): on desktop it first prompts to check "Help → Preinstalled tools", then the user chooses to wait or continue the original way.
+`pandoc` is a preemptive entry. The command name the plugin calls is unchanged. When the command is not found, the plugin follows [工具不可用时的引导](README.md#plugin-calling-rules) (Guidance when a tool is unavailable): on desktop it first prompts to check "Help → Preinstalled tools", then the user chooses to wait or continue the original way.
 
 ## Source and versions
 
@@ -36,7 +36,7 @@ The docx plugin calls `pandoc` in Bash to read Word document content: `-t plain`
 
 - Run check: `pandoc --version`, and the output must contain `pandoc <version>`. 60-second timeout: on Windows, Defender scans the ~240 MB `pandoc.exe` before first execution, measured at 8.6-11.3 seconds (see the run-check step in the general spec); the old 10 seconds caused occasional failures on fresh installs.
 - The official macOS binary carries a Developer ID signature and hardened runtime, kept unchanged.
-- Windows signing: `windowsSigning` is `none`. The official `pandoc.exe` already has a valid signature (SignPath Foundation), kept unchanged. See the general spec's [Windows 签名](README.md#windows-签名) (Windows signing).
+- Windows signing: `windowsSigning` is `none`. The official `pandoc.exe` already has a valid signature (SignPath Foundation), kept unchanged. See the general spec's [Windows 签名](README.md#windows-signing) (Windows signing).
 
 ## License
 

@@ -258,7 +258,7 @@ workflow path selection
 ### 编译期常量
 
 - `packages/shared/src/env.ts` 新增 `ZCodeProductFlavor = "production" | "preview"`、`SPARK_PRODUCT_FLAVOR`、`normalizeZCodeProductFlavor(value, zcodeEnv)`。
-- `tsup.config.ts` / `vite.config.ts` 注入 `__ZCODE_PRODUCT_FLAVOR__`；未注入 define 的 bundle（web、CLI、测试）回落为"跟随 `SPARK_ENV`"的旧单轴语义。
+- `tsup.config.ts` / `vite.config.ts` 注入 `__SPARK_PRODUCT_FLAVOR__`；未注入 define 的 bundle（web、CLI、测试）回落为"跟随 `SPARK_ENV`"的旧单轴语义。
 - 打包后的应用**不能**依赖机器上的环境变量：身份和后端一样是编译期常量，主进程 / renderer 只读 `SPARK_PRODUCT_FLAVOR`。
 
 ### 改为按身份判断的位置
@@ -297,7 +297,7 @@ workflow path selection
 | --- | --- | --- | --- | --- |
 | ZPREVIEW-020 | `SPARK_ENV=production SPARK_PREVIEW_IDENTITY=1` | electron-builder 解析为 Preview 身份、无 `_TEST` 后缀 | `desktopProductIdentity.test.ts`、真实加载 `electron-builder.config.js` 四组组合 | verified |
 | ZPREVIEW-021 | `SPARK_ENV=test SPARK_PREVIEW_IDENTITY=0` | 仍是 Preview，开关不能生成测试后端的正式 `ZCode` | `desktopProductIdentity.test.ts` | verified |
-| ZPREVIEW-022 | renderer / shared 注入 `__ZCODE_PRODUCT_FLAVOR__=preview` + `__ZCODE_ENV__=production` | `SPARK_ENV=production`、`SPARK_PRODUCT_FLAVOR=preview`；更新入口隐藏 | `shared/test/env.test.ts`、`viteRendererConfig.test.ts`、`windowsCaptionMenuButton.test.ts` | verified |
+| ZPREVIEW-022 | renderer / shared 注入 `__SPARK_PRODUCT_FLAVOR__=preview` + `__SPARK_ENV__=production` | `SPARK_ENV=production`、`SPARK_PRODUCT_FLAVOR=preview`；更新入口隐藏 | `shared/test/env.test.ts`、`viteRendererConfig.test.ts`、`windowsCaptionMenuButton.test.ts` | verified |
 | ZPREVIEW-023 | 生产后端 Preview 缺少 Apple 凭据 | notarize fail-closed，寻找 `*mac-arm64.dmg`（无 `_TEST`） | `notarizeMacosScript.test.ts` | verified |
 | ZPREVIEW-024 | `publish-release.sh` 收到 `SPARK_PREVIEW_IDENTITY=1` | 退出 1，不读取密钥 | `publishReleaseScript.test.ts` | verified |
 | ZPREVIEW-025 | CI 配置 | `build:preview:production` 存在且 optional；三条身份规则写 Preview 目录且带签名变量；7 个 release gate 含身份条件 | `ciNodeVersionConfig.test.ts` | verified |

@@ -66,6 +66,7 @@ export interface WorkbenchGroupStore extends WorkbenchGroupSnapshot {
   ) => boolean;
   focusPane: (groupId: string, paneId: string) => void;
   closePane: (groupId: string, paneId: string) => void;
+  swapPanes: (groupId: string, paneA: string, paneB: string) => void;
   confirmRestoredPaneSession: (groupId: string, paneId: string) => void;
   bindPaneSession: (groupId: string, paneId: string, sessionId: string) => void;
   setSplitRatio: (groupId: string, splitId: string, ratio: number) => void;
@@ -267,6 +268,36 @@ export function splitWorkbenchGroupPane(
     focusedPaneId: next.focusedPaneId,
     updatedAt,
   };
+}
+
+/** Item 28: swap which chat sits in each of two panes. The layout (sizes, positions) and the focused pane stay put. */
+export function swapWorkbenchGroupPanes(
+  group: WorkbenchGroup,
+  paneA: string,
+  paneB: string,
+  updatedAt = Date.now(),
+): WorkbenchGroup {
+  if (paneA === paneB) {
+    return group;
+  }
+  const a = selectWorkbenchGroupPaneBinding(group, paneA);
+  const b = selectWorkbenchGroupPaneBinding(group, paneB);
+  if (!a || !b) {
+    return group;
+  }
+  const panes: Record<string, WorkbenchSessionBinding> = { ...group.panes };
+  let primaryBinding = group.primaryBinding;
+  for (const [paneId, binding] of [
+    [paneA, b],
+    [paneB, a],
+  ] as const) {
+    if (paneId === V4_PRIMARY_PANE_ID) {
+      primaryBinding = binding;
+    } else {
+      panes[paneId] = binding;
+    }
+  }
+  return { ...group, primaryBinding, panes, updatedAt };
 }
 
 export function closeWorkbenchGroupPane(
@@ -770,6 +801,20 @@ export const useWorkbenchGroupStore = create<WorkbenchGroupStore>()((set, get) =
         return removeGroup(state, groupId);
       }
       return nextGroup === group ? state : replaceGroup(state, nextGroup);
+    });
+  },
+
+  swapPanes: (groupId, paneA, paneB) => {
+    if (!workbenchGroupsEnabled()) {
+      return;
+    }
+    set((state) => {
+      const group = state.groups[groupId];
+      if (!group) {
+        return state;
+      }
+      const next = swapWorkbenchGroupPanes(group, paneA, paneB);
+      return next === group ? state : replaceGroup(state, next);
     });
   },
 

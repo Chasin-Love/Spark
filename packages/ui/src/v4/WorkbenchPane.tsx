@@ -4,7 +4,8 @@ import {
 } from "@/project-sidebar/RemoteConversationDisconnected.js";
 /* oxlint-disable eslint(max-lines) -- WorkbenchLeafPane centrally carries pane focus, the per-pane provider and the recovery guard; splitting would make the focus/session binding chain jump across files. */
 // Split-screen leaf pane: Focus layer shell + per-pane data surface wiring + recovery guard. Host = V4WorkspaceChatArea.
-import { memo, useCallback, useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, type CSSProperties, type DragEvent, type ReactNode } from "react";
+import { PANE_DRAG_MIME, usePaneSplitControls } from "@/v4/paneSplitControlsContext.js";
 import { TID_V4_PANE_SHELL, testId } from "@spark/shared/test-ids";
 import type {
   GitChangeSourceId,
@@ -88,9 +89,31 @@ const ChatPaneShell = memo(function ChatPaneShell({
   const handleFocusRequest = useCallback(() => {
     onFocusRequest(paneId);
   }, [onFocusRequest, paneId]);
+  const splitControls = usePaneSplitControls();
+  const handleDragOver = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      if (splitControls && event.dataTransfer.types.includes(PANE_DRAG_MIME)) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      }
+    },
+    [splitControls],
+  );
+  const handleDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      const from = event.dataTransfer.getData(PANE_DRAG_MIME);
+      if (splitControls && from) {
+        event.preventDefault();
+        splitControls.swapPanes(from, paneId);
+      }
+    },
+    [splitControls, paneId],
+  );
 
   return (
     <div
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
       data-testid={testId(TID_V4_PANE_SHELL, paneId)}
       data-pane-id={paneId}
       data-focused={focused ? "true" : "false"}
@@ -101,7 +124,9 @@ const ChatPaneShell = memo(function ChatPaneShell({
       className={cn(
         "absolute flex min-h-0 min-w-0 flex-col",
         hidden && "hidden",
-        showFocusIndicator && focused && "ring-1 ring-inset ring-[var(--color-brand)]",
+        showFocusIndicator && "rounded-lg p-[3px]",
+        showFocusIndicator && focused && "ring-2 ring-inset ring-[var(--color-brand)]",
+        showFocusIndicator && !focused && "ring-1 ring-inset ring-[var(--color-border)]",
       )}
     >
       {showFocusIndicator && !focused ? (

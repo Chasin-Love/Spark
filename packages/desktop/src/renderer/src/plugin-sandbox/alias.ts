@@ -35,6 +35,15 @@ window.addEventListener("message", (event) => {
   if (data && typeof data === "object" && data.jsonrpc === "2.0") runtime.markForeignApp();
 });
 
+Object.defineProperty(window, "spark", {
+  value: runtime.zcode,
+  writable: false,
+  configurable: false,
+  enumerable: true,
+});
+// LEGACY COMPAT (the only place `window.zcode` exists): old marketplace plugins built against the previous
+// vendor alias still read `window.zcode`. New plugins must use `window.spark`. This alias is deleted once the
+// installed-plugin base no longer needs it.
 Object.defineProperty(window, "zcode", {
   value: runtime.zcode,
   writable: false,

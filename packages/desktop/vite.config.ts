@@ -170,23 +170,23 @@ export default defineConfig(({ command, mode }) => {
   // `.env*` only provides link constants; the current product environment is injected as SPARK_ENV by the start script or CI.
   const env = loadEnv(mode, "../..", "");
   const repoRoot = resolve(__dirname, "../..");
-  const zcodeEnv = resolveSparkEnv(env.SPARK_ENV);
+  const sparkEnv = resolveSparkEnv(env.SPARK_ENV);
   // Installer identity and backend environment are separate axes; the renderer uses it to decide whether to show the update entry.
-  const zcodeProductFlavor = resolveDesktopProductFlavor({
+  const sparkProductFlavor = resolveDesktopProductFlavor({
     ...process.env,
     ...env,
-    SPARK_ENV: zcodeEnv,
+    SPARK_ENV: sparkEnv,
   });
   const e2eCoverageEnabled =
     env.SPARK_E2E_COVERAGE === "1" || process.env.SPARK_E2E_COVERAGE === "1";
   const e2eStoreBridgeEnabled =
-    env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" || process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1";
-  const zcodeEndpointOrigin = resolveSparkEndpointOrigin({
-    env: zcodeEnv,
+    env.VITE_SPARK_E2E_STORE_BRIDGE === "1" || process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1";
+  const sparkEndpointOrigin = resolveSparkEndpointOrigin({
+    env: sparkEnv,
     envBaseOrigin:
       env.SPARK_BASE_URL ??
       env.SPARK_ENDPOINT_ORIGIN ??
-      (zcodeEnv === "production" ? env.SPARK_PRODUCTION_BASE_URL : env.SPARK_TEST_BASE_URL),
+      (sparkEnv === "production" ? env.SPARK_PRODUCTION_BASE_URL : env.SPARK_TEST_BASE_URL),
   });
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
@@ -223,23 +223,23 @@ export default defineConfig(({ command, mode }) => {
     },
     server: { port: 5174, strictPort: true },
     define: {
-      __ZCODE_VERSION__: JSON.stringify(buildMetadata.appVersion),
-      __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
-      __ZCODE_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
-      __ZCODE_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
-      __ZCODE_ENV__: JSON.stringify(zcodeEnv),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify(zcodeProductFlavor),
+      __SPARK_VERSION__: JSON.stringify(buildMetadata.appVersion),
+      __SPARK_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
+      __SPARK_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
+      __SPARK_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
+      __SPARK_ENV__: JSON.stringify(sparkEnv),
+      __SPARK_PRODUCT_FLAVOR__: JSON.stringify(sparkProductFlavor),
       ...buildTimeConfigDefines,
-      __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(mode !== "production"),
-      "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify(zcodeEndpointOrigin),
-      // Compatible with the old renderer read name; new code uniformly reads VITE_ZCODE_BASE_URL.
-      "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify(zcodeEndpointOrigin),
+      __SPARK_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(mode !== "production"),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify(sparkEndpointOrigin),
+      // Compatible with the old renderer read name; new code uniformly reads VITE_SPARK_BASE_URL.
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify(sparkEndpointOrigin),
       "import.meta.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN": JSON.stringify(codingPlanWebviewOrigin),
       "import.meta.env.VITE_REWARDS_WEBVIEW_ORIGIN": JSON.stringify(
         env.VITE_REWARDS_WEBVIEW_ORIGIN ?? process.env.VITE_REWARDS_WEBVIEW_ORIGIN ?? "",
       ),
       // Bugfix: the E2E store bridge can only be opened by the WDIO-specific variable, avoiding mistaking a SPARK_ENV=test product environment for a test run state.
-      "import.meta.env.VITE_ZCODE_E2E_STORE_BRIDGE": JSON.stringify(
+      "import.meta.env.VITE_SPARK_E2E_STORE_BRIDGE": JSON.stringify(
         e2eStoreBridgeEnabled ? "1" : "",
       ),
     },
@@ -265,7 +265,7 @@ export default defineConfig(({ command, mode }) => {
           index: resolve(__dirname, "src/renderer/index.html"),
           "resource-manager": resolve(__dirname, "src/renderer/resource-manager.html"),
           "cua-permission-panel": resolve(__dirname, "src/renderer/cua-permission-panel.html"),
-          // The trusted shell of the plugin UI sandbox, served through zcode-sandbox://
+          // The trusted shell of the plugin UI sandbox, served through spark-sandbox://
           "plugin-sandbox": resolve(__dirname, "src/renderer/plugin-sandbox.html"),
         },
       },

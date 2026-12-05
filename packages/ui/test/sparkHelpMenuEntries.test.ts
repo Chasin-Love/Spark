@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SPARK_FEEDBACK_AVAILABLE } from "../src/lib/productDocs.js";
 
@@ -22,12 +22,9 @@ describe("Help menu shows only entries that work in Spark", () => {
     }
   });
   it("caption menu and quick-pick also hide them (source text, weak)", () => {
-    const cap = readFileSync(resolve(__dirname, "../src/WindowsCaptionMenuButton.tsx"), "utf8");
-    const flagAt = cap.indexOf("SPARK_FEEDBACK_AVAILABLE ?");
-    expect(flagAt).toBeGreaterThan(0);
-    for (const key of ["helpMenuActions.openIssueReport", "onSelect={openFeatureRequest}", "DesktopCommandIds.OpenCommunity"]) {
-      expect(cap.indexOf(key)).toBeGreaterThan(flagAt);
-    }
+    // v67: WindowsCaptionMenuButton.tsx was deleted in the authorized dead-code sweep;
+    // the surface is gone, so nothing there can show a dead entry.
+    expect(existsSync(resolve(__dirname, "../src/WindowsCaptionMenuButton.tsx"))).toBe(false);
     const qp = readFileSync(resolve(__dirname, "../src/quickpick/quickPickCommands.ts"), "utf8");
     expect(qp).toContain("if (SPARK_FEEDBACK_AVAILABLE) commands.push");
     expect(qp).toContain("SPARK_FEEDBACK_AVAILABLE && canOpenCommunity");

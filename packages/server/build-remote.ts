@@ -51,9 +51,9 @@ const buildResult = await build({
   define: {
     "import.meta.url": "__import_meta_url",
     "import.meta.dirname": "__import_meta_dirname",
-    __ZCODE_VERSION__: JSON.stringify(version),
-    __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
-    __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(sparkBuiltinProviderConfigJson),
+    __SPARK_VERSION__: JSON.stringify(version),
+    __SPARK_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
+    __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(sparkBuiltinProviderConfigJson),
   },
   metafile: true,
 });

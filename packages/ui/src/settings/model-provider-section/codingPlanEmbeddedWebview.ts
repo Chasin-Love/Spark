@@ -1,7 +1,7 @@
 import {
   BIGMODEL_PROVIDER_ID,
   BUILTIN_MODEL_PROVIDER_IDS,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   isTrustedCodingPlanWebviewOrigin,
   isZaiCodingPlanProviderId,
   normalizeSparkEndpointOrigin,
@@ -57,7 +57,7 @@ export interface ResolveCodingPlanEmbeddedOriginOptions {
   endpointOrigin: string;
   e2eStoreBridgeEnabled?: boolean;
   overrideOrigin?: string | null;
-  zcodeEnv?: SparkEnv;
+  sparkEnv?: SparkEnv;
 }
 
 export const CODING_PLAN_WEBVIEW_OVERRIDE_ENV_KEY = "VITE_CODING_PLAN_WEBVIEW_ORIGIN";
@@ -84,7 +84,7 @@ export function resolveCodingPlanEmbeddedOrigin({
   endpointOrigin,
   e2eStoreBridgeEnabled,
   overrideOrigin,
-  zcodeEnv = SPARK_ENV,
+  sparkEnv = SPARK_ENV,
 }: ResolveCodingPlanEmbeddedOriginOptions): string {
   const normalizedOverride = overrideOrigin?.trim();
   if (
@@ -94,13 +94,13 @@ export function resolveCodingPlanEmbeddedOrigin({
     return normalizeSparkEndpointOrigin(normalizedOverride);
   }
   // Bug cause: local development injects SPARK_ENV=production by default, and an unstarted local official-site page must not be opened based on Vite DEV alone.
-  if (dev && zcodeEnv === "test") {
+  if (dev && sparkEnv === "test") {
     return "http://localhost:3000";
   }
   const normalizedEndpointOrigin = normalizeSparkEndpointOrigin(endpointOrigin);
   return isTrustedCodingPlanWebviewOrigin(normalizedEndpointOrigin, { e2eStoreBridgeEnabled })
     ? normalizedEndpointOrigin
-    : DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+    : DEFAULT_SPARK_ENDPOINT_ORIGIN;
 }
 
 export function buildCodingPlanEmbeddedWebviewUrl({

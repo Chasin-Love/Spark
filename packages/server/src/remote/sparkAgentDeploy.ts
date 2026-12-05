@@ -126,7 +126,7 @@ async function shouldSkipSparkAgentDeploy(params: {
   }
 
   params.loggers.log(
-    `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: The artifact SHA ${params.expectedArtifactSha256} is already deployed, skipping`,
+    `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: The artifact SHA ${params.expectedArtifactSha256} is already deployed, skipping`,
   );
   return true;
 }
@@ -159,7 +159,7 @@ export async function deploySparkAgentRuntime(
   const runtime = SPARK_AGENT_RUNTIME;
   const componentId = provider;
   if (!isSelectedSparkAgentComponent(componentId, options.selectedResourcePackageIds)) {
-    loggers.log(`[zcode-agent-deploy] ${provider}: The resource package ${componentId} is not selected, skipping the check and deploy`);
+    loggers.log(`[spark-agent-deploy] ${provider}: The resource package ${componentId} is not selected, skipping the check and deploy`);
     return;
   }
 
@@ -167,7 +167,7 @@ export async function deploySparkAgentRuntime(
   // a shell script that calls the remote node to execute spark.cjs.
   const binaryName = runtime.resolveEntrySegments(env.platform).at(-1);
   if (!binaryName) {
-    loggers.logWarn(`[zcode-agent-deploy] ${provider}: Cannot resolve the agent entry name, skipping the deploy`);
+    loggers.logWarn(`[spark-agent-deploy] ${provider}: Cannot resolve the agent entry name, skipping the deploy`);
     return;
   }
 
@@ -204,7 +204,7 @@ export async function deploySparkAgentRuntime(
       (await options.installer.resolveComponentSha256?.(componentId)) ?? null;
   } catch (error) {
     loggers.logWarn(
-      `[zcode-agent-deploy] ${provider}: Failed to read the manifest SHA, will redeploy: ${String(error)}`,
+      `[spark-agent-deploy] ${provider}: Failed to read the manifest SHA, will redeploy: ${String(error)}`,
     );
   }
 
@@ -226,7 +226,7 @@ export async function deploySparkAgentRuntime(
     return;
   }
 
-  loggers.log(`[zcode-agent-deploy] ${provider}: Started deploying v${runtime.version}...`);
+  loggers.log(`[spark-agent-deploy] ${provider}: Started deploying v${runtime.version}...`);
   // a missing remote plugin only means the install is incomplete, not that the App version changed.
   // repairing a plugin within the same App version should reuse the already-verified component cache; only a forced deploy boundary re-downloads artifacts.
   const forceRefreshRuntimeAsset = Boolean(options.force);
@@ -287,5 +287,5 @@ export async function deploySparkAgentRuntime(
       platformArch: options.platformArch,
     });
   }
-  loggers.log(`[zcode-agent-deploy] ${provider}: Deploy finished v${runtime.version}`);
+  loggers.log(`[spark-agent-deploy] ${provider}: Deploy finished v${runtime.version}`);
 }

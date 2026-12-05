@@ -12,7 +12,8 @@ describe("patch 6: no vendor upsell and no vendor mark", () => {
   });
   it("the no-model banner no longer says Upgrade", () => {
     const en = read("ui/src/i18n/locales/en-US.ts");
-    expect(en).toContain('"chat.error.noAvailableModel": "No model available. Set a model."');
+    expect(en).toContain("No model yet. Add your own: an API key from a provider, or a local model such as Ollama.");
+    expect(en).toContain('"chat.error.setModels": "Add a model"');
     expect(en).not.toContain("Upgrade or set a custom model");
   });
   it("the empty-state watermark is the v12 logo, not the vendor Z outline", () => {
@@ -183,5 +184,14 @@ describe("patch 7c: office skill setup scripts do not fetch fonts from the vendo
     const s = readFileSync(resolve(pk, base, f), "utf8");
     expect(s).toMatch(/(FONT_CDN_BASE|FontCdnBase)\s*=\s*"http:\/\/127\.0\.0\.1:9\//);
     expect(s).toContain("SPARK_ALLOW_VENDOR_ENDPOINTS");
+  });
+});
+
+import ts from "typescript";
+describe("v26 locale file syntax", () => {
+  it("en-US.ts has no syntax errors (a stray comma once broke the desktop build while text tests still passed)", () => {
+    const src = readFileSync(new URL("../src/i18n/locales/en-US.ts", import.meta.url), "utf8");
+    const out = ts.transpileModule(src, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+    expect(out.diagnostics?.map((d) => ts.flattenDiagnosticMessageText(d.messageText, "\n"))).toEqual([]);
   });
 });

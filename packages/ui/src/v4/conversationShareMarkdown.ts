@@ -3,7 +3,7 @@ import {
   overlapsAssistantTextRanges,
   type AssistantTextRange,
 } from "@/lib/assistantDirectiveParser.js";
-import { extractSparkFileCitationDirectives } from "@/lib/zcodeFileCitation.js";
+import { extractSparkFileCitationDirectives } from "@/lib/sparkFileCitation.js";
 
 function resolveCitationFileName(path: string): string {
   const normalizedPath = path.trim().replaceAll("\\", "/");

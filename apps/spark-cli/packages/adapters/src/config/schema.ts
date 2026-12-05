@@ -180,16 +180,35 @@ const pluginsSchema = z.object({
 });
 
 export const LEGACY_CUA_PLUGIN_ID = "zcode-cua@zcode-plugins-official";
-export const CANONICAL_CUA_PLUGIN_ID = "computer-use@zcode-plugins-official";
+// LEGACY COMPAT: canonical CUA id under the previous official marketplace id.
+export const LEGACY_MARKETPLACE_CUA_PLUGIN_ID = "computer-use@zcode-plugins-official";
+export const CANONICAL_CUA_PLUGIN_ID = "computer-use@spark-plugins-official";
+export const LEGACY_OFFICIAL_MARKETPLACE_SUFFIX = "@zcode-plugins-official";
+export const OFFICIAL_MARKETPLACE_SUFFIX = "@spark-plugins-official";
 
 export function canonicalizePluginId(pluginId: string): string {
-  return pluginId === LEGACY_CUA_PLUGIN_ID ? CANONICAL_CUA_PLUGIN_ID : pluginId;
+  let id = pluginId;
+  // LEGACY COMPAT: plugins from the previous official marketplace id map to the new id space.
+  if (id.endsWith(LEGACY_OFFICIAL_MARKETPLACE_SUFFIX)) {
+    id = `${id.slice(0, -LEGACY_OFFICIAL_MARKETPLACE_SUFFIX.length)}${OFFICIAL_MARKETPLACE_SUFFIX}`;
+  }
+  if (id === LEGACY_CUA_PLUGIN_ID || id === LEGACY_MARKETPLACE_CUA_PLUGIN_ID) {
+    return CANONICAL_CUA_PLUGIN_ID;
+  }
+  return id;
 }
 
 export function pluginIdAliases(pluginId: string): readonly string[] {
-  return canonicalizePluginId(pluginId) === CANONICAL_CUA_PLUGIN_ID
-    ? [CANONICAL_CUA_PLUGIN_ID, LEGACY_CUA_PLUGIN_ID]
-    : [pluginId];
+  const canonical = canonicalizePluginId(pluginId);
+  if (canonical.endsWith(OFFICIAL_MARKETPLACE_SUFFIX)) {
+    const legacyMarketplaceId = `${canonical.slice(0, -OFFICIAL_MARKETPLACE_SUFFIX.length)}${LEGACY_OFFICIAL_MARKETPLACE_SUFFIX}`;
+    // LEGACY COMPAT: persisted settings may carry any earlier form of the id.
+    if (canonical === CANONICAL_CUA_PLUGIN_ID) {
+      return [canonical, legacyMarketplaceId, LEGACY_CUA_PLUGIN_ID];
+    }
+    return [canonical, legacyMarketplaceId];
+  }
+  return [canonical];
 }
 
 const skillToggleSchema = z.object({

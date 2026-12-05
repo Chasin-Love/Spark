@@ -12,7 +12,7 @@ import {
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
 } from "@spark/shared";
-import { createCoreHttpServer } from "../../../../../zcode-server-cli/src/server-core/http.js";
+import { createCoreHttpServer } from "../../../../../spark-server-cli/src/server-core/http.js";
 
 const testHome = process.env.HOME;
 if (!testHome || basename(testHome) !== "url-server")

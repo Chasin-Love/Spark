@@ -1082,7 +1082,7 @@ These places do not show the window, on purpose:
 
 ## Permissions inside a run
 
-来源显示为标题下方的独立描述，使用 `text-ui-base` 和次级文字色，不显示胶囊边框。完整名称自动换行，连续长标识也在容器内折行，不截断、不显示省略号。原生 title 保留来源类型。权限与提问共用此描述，深浅主题、桌面与窄屏遵循同一规则。
+The origin is shown as a standalone description below the title, using `text-ui-base` and the secondary text colour, with no pill border. The full name wraps; long unbroken identifiers also wrap inside the container, with no truncation and no ellipsis. The native `title` keeps the origin type. Permissions and questions share this description; light and dark themes, desktop and narrow screens all follow the same rule.
 
 A run's subagents work in the permission mode of the session that launched the run: Build,
 Edit, YOLO, Guarded or Auto. A subagent asks the user whenever the main agent would ask for

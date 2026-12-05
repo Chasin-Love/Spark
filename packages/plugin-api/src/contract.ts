@@ -1,4 +1,4 @@
-// @zcode-dev/plugin-api root entry (docs/plugins/extension-host.md §17.9): types for extension code.
+// @spark-dev/plugin-api root entry (docs/plugins/extension-host.md §17.9): types for extension code.
 // Only re-exports extension-host-protocol types, never a hand-written second copy; no runtime code.
 export type {
   // ctx and entry modules

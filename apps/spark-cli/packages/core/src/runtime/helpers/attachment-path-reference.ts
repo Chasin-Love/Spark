@@ -75,7 +75,8 @@ export function resolvedPathReferenceAttachment(
 }
 
 export function isDataOrArtifactUrl(content: string): boolean {
-  return content.startsWith("data:") || content.startsWith("zcode-artifact://");
+  // LEGACY COMPAT: references written before the scheme rename use the old scheme.
+  return content.startsWith("data:") || content.startsWith("spark-artifact://") || content.startsWith("zcode-artifact://");
 }
 
 export function isTextLikePath(path: string): boolean {

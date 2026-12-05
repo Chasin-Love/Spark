@@ -26,7 +26,7 @@ export const exampleSandboxHandle: PluginSandboxHandle = {
   },
   sandboxId: "sb-01",
   initId: 1,
-  shellUrl: "zcode-sandbox://shell-sb-01/",
+  shellUrl: "spark-sandbox://shell-sb-01/",
   partition: "persist:plugin-sandbox-v1-0123456789abcdef",
   // Fill in all resource-level fields a handle can carry: contract.test uses it to pass the host's strict reply schema, and a field left unsynced fails here.
   resourceMeta: {

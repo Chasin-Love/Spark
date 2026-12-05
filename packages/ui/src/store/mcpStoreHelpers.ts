@@ -12,7 +12,7 @@ export const MCP_DELETED_PRELOAD_KEY = "spark-mcp-deleted-preload";
 
 export const DEFAULT_MCP_CONFIG: McpConfig = {
   mcp: { mcpServers: {} },
-  zcodeagentmcp: { mcpServers: {}, projects: {} },
+  sparkagentmcp: { mcpServers: {}, projects: {} },
   claudeclimcp: { mcpServers: {}, projects: {} },
   geminiclimcp: { mcpServers: {}, projects: {} },
   codexclimcp: { mcpServers: {}, projects: {} },
@@ -88,7 +88,7 @@ function toIdKey(value: string): string {
 }
 
 export function makeServerId(source: McpSource, name: string, projectPath?: string, directorySource?: NonNullable<NativeMcpServerRecord["location"]>["source"]): string {
-  const sourceKey = source === "zcodeagentmcp" && directorySource && directorySource !== "zcode"
+  const sourceKey = source === "sparkagentmcp" && directorySource && directorySource !== "zcode"
     ? `${source}-${directorySource}`
     : source;
   return `${sourceKey}-${toIdKey(toScopeKey(projectPath))}-${toIdKey(name)}`;
@@ -168,4 +168,9 @@ export function getServerPriority(server: SparkMcpServer): number {
   if (server.scope === "workspace") return 2;
   if (server.scope === "user") return 1;
   return 0;
+}
+
+/** LEGACY COMPAT: server ids written before the source rename start with `zcodeagentmcp`; map them to the new prefix on read. */
+export function migrateLegacyMcpSourceId(id: string): string {
+  return id.startsWith("zcodeagentmcp") ? `sparkagentmcp${id.slice("zcodeagentmcp".length)}` : id;
 }

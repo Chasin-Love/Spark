@@ -1,7 +1,7 @@
 import { createConfig, type ConfigResult } from "@spark/adapters/config";
 import {
   createSharedSparkCredentialStore,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   type SharedSparkCredentialStore,
 } from "@spark/adapters/auth";
 import { createNodeHttpClientAdapter } from "@spark/adapters/http";
@@ -72,7 +72,7 @@ export function resolveProcessProviderEndpointRoutingPort(
     logger: options.logger.child({
       module: "adapters.model.provider_endpoint_routing",
     }),
-    readSparkJwt: () => credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken),
+    readSparkJwt: () => credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken),
     sourceHeaders: () =>
       createProviderEndpointRoutingSourceHeaders({
         appVersion: options.appVersion,

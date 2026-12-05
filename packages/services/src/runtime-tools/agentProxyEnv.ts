@@ -84,7 +84,7 @@ export function buildAgentRuntimeEnv(input: {
  *
  * Both sides' official MCP trust judgments share the same implementation from `@spark/shared`, but the **input**
  * used to diverge -- the host used `resolveRuntimeSparkEndpointOrigin(env, { overrideOrigin: settings
- * .zcodeEndpointOrigin })`, the agent had only `resolveRuntimeSparkEndpointOrigin(env)`, and the settings
+ * .sparkEndpointOrigin })`, the agent had only `resolveRuntimeSparkEndpointOrigin(env)`, and the settings
  * override was never passed down to the child process. When `SPARK_ENV=test` and the user configured a custom endpoint on the settings page, the origins computed on the two sides
  * necessarily differed, the official MCP of either origin would be rejected fail-closed by one side, and the log looked very much like
  * a misconfigured plugin url. A single-source implementation cannot save diverging inputs, so the input must be unified too.

@@ -75,7 +75,7 @@ const services = {
 };
 const platform = {
   pluginSandbox: {
-    setExecutionActive: window.zcodePluginSandbox?.setExecutionActive,
+    setExecutionActive: window.sparkPluginSandbox?.setExecutionActive,
     getOwnerWebContentsId: () => harness.owner(),
     disposeSandbox: (id: string, init: number) => harness.dispose(id, init),
     consumeUserGesture: async () => false,

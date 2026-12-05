@@ -16,7 +16,7 @@ import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboa
 import { sel } from "#e2e/helpers/selectors";
 import {
   CN_UNLINKED_E2E_USER_ID,
-  CN_UNLINKED_E2E_ZCODE_JWT,
+  CN_UNLINKED_E2E_SPARK_JWT,
   buildCnUnlinkedSessionCredentials,
 } from "#e2e/helpers/start-plan-cn-unlinked-fixture";
 import {
@@ -70,7 +70,7 @@ function buildLoginCredentials(provider: Exclude<LoginProvider, null>): Record<s
       user_id: CN_UNLINKED_E2E_USER_ID,
       name: "Region User",
     }),
-    zcodejwttoken: CN_UNLINKED_E2E_ZCODE_JWT,
+    zcodejwttoken: CN_UNLINKED_E2E_SPARK_JWT,
   };
 }
 

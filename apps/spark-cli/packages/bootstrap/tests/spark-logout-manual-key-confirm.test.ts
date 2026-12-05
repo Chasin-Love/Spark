@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import {
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   createSharedSparkCredentialStore,
 } from "@spark/adapters/auth";
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@spark/shared";
@@ -60,7 +60,7 @@ describe("Spark logout confirm wall for manually entered API keys", () => {
       expect(result.cancelled).toBe(true);
       expect(result.manualApiKeyCount).toBe(1);
       expect(await credentialStore.load(apiKeyKey)).toBe("hand-typed-key");
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe("tok");
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe("tok");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
@@ -79,7 +79,7 @@ describe("Spark logout confirm wall for manually entered API keys", () => {
       expect(result.cancelled).toBeFalsy();
       expect(result.manualApiKeyCount).toBe(1);
       expect(await credentialStore.load(apiKeyKey)).toBeNull();
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
     } finally {
       await rm(dir, { force: true, recursive: true });
     }

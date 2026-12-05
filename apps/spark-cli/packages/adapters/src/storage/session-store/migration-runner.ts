@@ -198,9 +198,12 @@ function ensureMigrationChecksum(
   id: string,
   applied: string,
   current: string,
+  legacyChecksums: readonly string[] | undefined,
   dbPath: string,
 ): void {
   if (applied === current) return;
+  // A ledger row matching a legacy checksum counts as applied: the SQL text drifted in an older shipped build, but its schema was already applied, so it must never run again.
+  if ((legacyChecksums ?? []).includes(applied)) return;
   throw new SqliteSessionMigrationError(
     `SQLite migration checksum mismatch for ${id}. Historical migrations are immutable; add a new migration instead.`,
     {
@@ -220,7 +223,13 @@ function inspectMigrationKind(db: DatabaseSync, dbPath: string): DatabaseMigrati
   for (const migration of SQLITE_MIGRATIONS) {
     const row = hasLedger ? readAppliedMigration(db, migration.id) : undefined;
     if (row)
-      ensureMigrationChecksum(migration.id, row.checksum, migrationChecksum(migration.sql), dbPath);
+      ensureMigrationChecksum(
+        migration.id,
+        row.checksum,
+        migrationChecksum(migration.sql),
+        migration.legacyChecksums,
+        dbPath,
+      );
     else pending = true;
   }
   if (!pending) return "none";

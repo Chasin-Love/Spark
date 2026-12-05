@@ -21,9 +21,9 @@ export const E2E_HOOK_TRUST_LABELS = {
 /** HK18: a declaration whose entry script does not exist has no reviewable content, so it cannot be trusted and is never executed (D24). */
 export const E2E_HOOK_TRUST_SCRIPT_MISSING_LABEL = "hook-trust-script-missing";
 
-const WORKSPACE_ZCODE_DIR = join(DEFAULT_WORKSPACE, ".spark");
-const CONFIG_PATH = join(WORKSPACE_ZCODE_DIR, "config.json");
-const RECORDER_PATH = join(WORKSPACE_ZCODE_DIR, "hook-trust-e2e-recorder.mjs");
+const WORKSPACE_SPARK_DIR = join(DEFAULT_WORKSPACE, ".spark");
+const CONFIG_PATH = join(WORKSPACE_SPARK_DIR, "config.json");
+const RECORDER_PATH = join(WORKSPACE_SPARK_DIR, "hook-trust-e2e-recorder.mjs");
 const EVIDENCE_DIR = join(DEFAULT_WORKSPACE, ".hook-trust-e2e");
 const EVIDENCE_PATH = join(EVIDENCE_DIR, "executions.jsonl");
 // The Trust store lives under the isolated E2E HOME (= DEFAULT_WORKSPACE's parent directory),
@@ -72,7 +72,7 @@ function missingScriptHook(): Record<string, unknown> {
 }
 
 export async function installHookTrustFixture(): Promise<void> {
-  await mkdir(WORKSPACE_ZCODE_DIR, { recursive: true });
+  await mkdir(WORKSPACE_SPARK_DIR, { recursive: true });
   await rm(EVIDENCE_DIR, { recursive: true, force: true });
 
   await writeFile(RECORDER_PATH, RECORDER_SOURCE, "utf8");

@@ -28,6 +28,9 @@ const OFFICIAL_BUILTIN_PLUGIN_NAMES = new Set([
 ]);
 
 const OFFICIAL_PLUGIN_PATH_MARKERS = [
+  "/spark-plugins-official/",
+  "\\spark-plugins-official\\",
+  // LEGACY COMPAT: skill paths of installs written before the marketplace rename.
   "/zcode-plugins-official/",
   "\\zcode-plugins-official\\",
   "/android-emulator-plugin/",

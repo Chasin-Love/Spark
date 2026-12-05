@@ -43,7 +43,7 @@ function parseDeviceIdFromArgs(): string {
 }
 
 // Expose the sync value before contextBridge is established, so the renderer can read it before React renders
-contextBridge.exposeInMainWorld("__ZCODE_DEVICE_ID__", parseDeviceIdFromArgs());
+contextBridge.exposeInMainWorld("__SPARK_DEVICE_ID__", parseDeviceIdFromArgs());
 
 import type {
   AppSettings,
@@ -285,7 +285,7 @@ window.addEventListener("DOMContentLoaded", updateRendererProcessTitle, {
  * Credential management has moved to the host process's ICredentialService,
  * accessed over MessagePort RPC, no longer through this bridge.
  */
-contextBridge.exposeInMainWorld("zcode", {
+contextBridge.exposeInMainWorld("spark", {
   executePreinstalledToolsCommand: async (command: PreinstalledToolsCommand): Promise<void> => {
     await ipcRenderer.invoke(
       PlatformChannels.ExecutePreinstalledToolsCommand,

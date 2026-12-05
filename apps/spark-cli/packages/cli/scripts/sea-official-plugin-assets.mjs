@@ -33,7 +33,7 @@ const officeViewerRuntimePaths = ["dist/server.mjs", "dist/ui/assets.json", "dis
 
 export const officialSeaPlugins = [
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "visualize",
     packageName: "@spark/visualize-plugin",
     requiresRuntime: false,
@@ -69,7 +69,7 @@ export const officialSeaPlugins = [
   {
     // The node_repl host: the shared runtime artifact of Browser Use and Computer Use, not a user-facing plugin itself
     // (no skill, no marketplace listing). It must always be embedded with the release, otherwise neither capability has a host to run on when enabled.
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "node-repl-host",
     packageName: "@spark/node-repl-host",
     requiresRuntime: true,
@@ -78,7 +78,7 @@ export const officialSeaPlugins = [
     version: "0.7.1",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "android-emulator",
     packageName: "@spark/android-emulator-plugin",
     requiresRuntime: true,
@@ -87,7 +87,7 @@ export const officialSeaPlugins = [
     version: "0.1.3",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "documents",
     packageName: "@spark/documents-plugin",
     // Since 0.2.0 it carries a view panel: SEA must validate the office-runtime-built server and panel assets before embedding.
@@ -103,7 +103,7 @@ export const officialSeaPlugins = [
     version: "0.2.10",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "image-search",
     packageName: "@spark/image-search-plugin",
     requiresRuntime: false,
@@ -113,7 +113,7 @@ export const officialSeaPlugins = [
     version: "0.2.0",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "pdf",
     packageName: "@spark/pdf-plugin",
     // Since 0.2.0 it carries a view panel: SEA must validate the office-runtime-built server and panel assets before embedding.
@@ -129,7 +129,7 @@ export const officialSeaPlugins = [
     version: "0.2.11",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "presentations",
     packageName: "@spark/presentations-plugin",
     // Since 0.2.0 it carries a view panel: SEA must validate the office-runtime-built server and panel assets before embedding.
@@ -145,7 +145,7 @@ export const officialSeaPlugins = [
     version: "0.2.10",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "spreadsheets",
     packageName: "@spark/spreadsheets-plugin",
     // Since 0.2.0 it carries a view panel: SEA must validate the office-runtime-built server and panel assets before embedding.
@@ -162,7 +162,7 @@ export const officialSeaPlugins = [
   },
   {
     // browser-use uses the real node_repl MCP runtime; SEA must validate and embed server.js.
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "browser-use",
     packageName: "@spark/browser-use-plugin",
     requiresRuntime: true,
@@ -175,7 +175,7 @@ export const officialSeaPlugins = [
     version: "0.5.2",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "ios-simulator",
     packageName: "@spark/ios-simulator-plugin",
     requiresRuntime: true,
@@ -184,7 +184,7 @@ export const officialSeaPlugins = [
     version: "0.1.0",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "restore-legacy-sessions",
     packageName: "@spark/restore-legacy-sessions-plugin",
     requiresRuntime: false,
@@ -192,7 +192,7 @@ export const officialSeaPlugins = [
     version: "0.1.0",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "skill-creator",
     packageName: "@spark/skill-creator-plugin",
     requiresRuntime: false,
@@ -200,7 +200,7 @@ export const officialSeaPlugins = [
     version: "0.1.0",
   },
   {
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "plugin-creator",
     packageName: "@spark/plugin-creator-plugin",
     requiresRuntime: false,
@@ -213,7 +213,7 @@ export const officialSeaPlugins = [
     // the runtime matches SEA assets exactly by (name, version); lagging here would keep the whole plugin from seeding under SEA
     // (the established lesson of browser-use 0.3.1, pinned by build-sea.test.mjs:564 across all four places).
     // 0.3.0: `/workflow` and the dynamic-workflows skill moved out of this plugin (see sea-bundled-skill-assets.mjs).
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "zcode-guide",
     packageName: "@spark/zcode-guide-plugin",
     requiresRuntime: false,
@@ -225,7 +225,7 @@ export const officialSeaPlugins = [
     // design: pure content type (skills + design resources + SessionStart hook), requiresRuntime:false.
     // requiredSeedPaths matches OFFICIAL_DESIGN_REQUIRED_SEED_PATHS of official-plugin-definitions.ts;
     // the version bumps in sync with package.json / plugin.json / definitions.
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "design",
     packageName: "@spark/design-plugin",
     requiresRuntime: false,
@@ -260,7 +260,7 @@ export const officialSeaPlugins = [
     // Only built into darwin / win SEA: the in-process broker needs the ax_native.node and sharp runtime seeded with the plugin,
     // see apps/spark-cli/docs/design/v2/cua-standalone-in-process-broker.md, the SEA release.
     collectRuntimeFiles: collectCuaRuntimeFiles,
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     name: "computer-use",
     packageName: "@spark/cua-plugin",
     requiredSeedPaths: [
@@ -269,7 +269,7 @@ export const officialSeaPlugins = [
       "skills/computer-use/SKILL.md",
     ],
     requiresRuntime: false,
-    rootPath: join("packages", "zcode-cua-plugin"),
+    rootPath: join("packages", "spark-cua-plugin"),
     targets: CUA_SEA_TARGETS,
     version: "0.6.6",
   },
@@ -379,7 +379,8 @@ export const collectSeaOfficialPluginAssets = async ({
 };
 
 function assertPluginRoot(pluginRoot, plugin) {
-  if (!existsSync(join(pluginRoot, ".zcode-plugin", "plugin.json"))) {
+  // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
+  if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(join(pluginRoot, marker, "plugin.json")))) {
     throw new Error(`Missing ${plugin.name} plugin manifest at ${pluginRoot}`);
   }
 }
@@ -433,6 +434,8 @@ const shouldSkipDirectory = (name) =>
 
 const includedTopLevelPaths = new Set([
   ".mcp.json",
+  ".spark-plugin",
+  // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
   ".zcode-plugin",
   "README.md",
   // SEA asset collection used to allow only skills/commands, leaving the judge subagent of document-skills out of the executable.

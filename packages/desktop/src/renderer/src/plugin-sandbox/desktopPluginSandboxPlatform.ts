@@ -8,10 +8,10 @@ import type {
 /**
  * The desktop renderer's plugin sandbox platform port: native operations delegate to the preload namespace, and the JSON-RPC port arrives from preload via
  * window.postMessage transfer (a MessagePort cannot cross contextBridge, same as remoteWorkspaceServicePortBridge).
- * An old preload without zcodePluginSandbox returns undefined, and the UI falls back to "plugin UI unsupported".
+ * An old preload without sparkPluginSandbox returns undefined, and the UI falls back to "plugin UI unsupported".
  */
 export function createDesktopPluginSandboxPlatform(): PluginSandboxPlatformPort | undefined {
-  const bridge = window.zcodePluginSandbox;
+  const bridge = window.sparkPluginSandbox;
   if (!bridge) return undefined;
   return {
     supportsRetainedMove: bridge.supportsRetainedMove,

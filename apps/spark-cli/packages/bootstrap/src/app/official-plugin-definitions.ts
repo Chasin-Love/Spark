@@ -114,7 +114,7 @@ export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
 // partial plugin with no diagnostics. Since 0.3.0, `/workflow` and the dynamic-workflows skill no longer ship with this plugin
 // (the command is compiled into the CLI, the skill moved to packages/bundled-skills, see docs/dynamic-workflow/authoring.md);
 // what is pinned here is the config-guide skill body.
-export const OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS = [
+export const OFFICIAL_SPARK_GUIDE_REQUIRED_SEED_PATHS = [
   "skills/zcode-configuration-guide/SKILL.md",
 ] as const;
 
@@ -432,7 +432,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       },
     },
     name: "zcode-guide",
-    requiredSeedPaths: OFFICIAL_ZCODE_GUIDE_REQUIRED_SEED_PATHS,
+    requiredSeedPaths: OFFICIAL_SPARK_GUIDE_REQUIRED_SEED_PATHS,
     rootCandidates: [
       "packages/zcode-guide-plugin",
       "../zcode-guide-plugin",
@@ -494,10 +494,10 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/zcode-cua/icon.png`,
     },
     rootCandidates: [
-      "packages/zcode-cua-plugin",
-      "../zcode-cua-plugin",
-      "../../zcode-cua-plugin",
-      "../../../zcode-cua-plugin",
+      "packages/spark-cua-plugin",
+      "../spark-cua-plugin",
+      "../../spark-cua-plugin",
+      "../../../spark-cua-plugin",
     ],
     requiredSeedPaths: OFFICIAL_CUA_REQUIRED_SEED_PATHS,
     // Bug root cause: the node_repl migration trimmed away the legacy MCP launcher together with the Sharp runtime the SDK still needs.

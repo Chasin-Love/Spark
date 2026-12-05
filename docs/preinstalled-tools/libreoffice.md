@@ -70,19 +70,19 @@ Document plugins use LibreOffice for document-to-PDF, PPT conversion, converting
 
 The four document plugins each carry an identical `scripts/zcode_libreoffice.py` and `scripts/libreoffice-profile/`. At runtime plugins do not look across plugin directories. The engineering gate checks that the four copies are byte-identical.
 
-Commands: `check`, `run -- <LibreOffice arguments>`, `recalc <file>`. The unified entry uses only the Python standard library, and runs on any Python 3.9 or above. Its own launch method is in the [Python spec](python.md#插件调用规则).
+Commands: `check`, `run -- <LibreOffice arguments>`, `recalc <file>`. The unified entry uses only the Python standard library, and runs on any Python 3.9 or above. Its own launch method is in the [Python spec](python.md#plugin-calling-rules).
 
 ### Finding the program
 
 ```text
-每次调用重新查找，不缓存
-1. PATH 上的 zcode-soffice（Windows 上按 PATHEXT 查找，即 zcode-soffice.exe）→ 预装版本
-2. 系统已装的 LibreOffice（不限版本，含开发版）→ 系统版本
-3. 都没有 → 引导
-     有 SPARK_PREINSTALLED_TOOLS_AVAILABLE：说明预装版本未就绪或已关闭，提示“帮助 → 预装工具”，
-                                      由用户选择等待、打开开关，或让 Agent 按 setup.md 安装
-     没有这个变量：按 setup.md 安装
-   安装后仍通过统一入口调用，不直接调用 soffice
+Look up on every call, no caching
+1. zcode-soffice on PATH (on Windows looked up by PATHEXT, i.e. zcode-soffice.exe) → preinstalled version
+2. A LibreOffice already installed on the system (any version, including development builds) → system version
+3. Neither found → guidance
+     SPARK_PREINSTALLED_TOOLS_AVAILABLE is set: the preinstalled version is not ready or has been turned off; point to "Help → Preinstalled tools",
+                                      and the user chooses to wait, turn the switch on, or have the Agent install per setup.md
+     The variable is not set: install per setup.md
+   After installing, still call through the unified entry, never soffice directly
 ```
 
 - When the system version is used, output its version and the reason the preinstalled version was not used: "未就绪或已关闭" (not ready or turned off), or "运行失败：<原因>" (run failed: <reason>).
@@ -124,7 +124,7 @@ Commands: `check`, `run -- <LibreOffice arguments>`, `recalc <file>`. The unifie
 ## Platform risks
 
 - Windows: confirm that the program extracted from the MSI runs without administrator rights and the bundled VC++ runtime takes effect; confirm that the shim entry passes file URL arguments containing spaces, Chinese characters and `%` correctly.
-- Windows signing: `windowsSigning` is `none`, see [Windows signing](README.md#windows-签名) in the general spec. On 2026-11-04 win32-x64 was checked: 231 PE files, and the 15 without signatures are only the Firebird database driver `fbintl.dll` and the launcher templates of pip and setuptools in the built-in Python, which document conversion does not load. This conclusion was verified on a machine with SAC enforcement mode on.
+- Windows signing: `windowsSigning` is `none`, see [Windows signing](README.md#windows-signing) in the general spec. On 2026-11-04 win32-x64 was checked: 231 PE files, and the 15 without signatures are only the Firebird database driver `fbintl.dll` and the launcher templates of pip and setuptools in the built-in Python, which document conversion does not load. This conclusion was verified on a machine with SAC enforcement mode on.
 - macOS: keep the symlinks, executable permissions and signature inside the `.app`; no Gatekeeper prompt appears on first run.
 - Linux: confirm the system shared library dependencies; the GLIBC requirement is no higher than 2.28.
 

@@ -39,6 +39,7 @@ import {
   SPLIT_VAR_PREFIX,
 } from "@/v4/workbenchLayout.js";
 import { useConversationPanePresentation } from "@/side-pane-full-view/index.js";
+import { PaneSplitControlsContext, type PaneSplitControls } from "@/v4/paneSplitControlsContext.js";
 import { WorkbenchLeafPane, type WorkbenchShellBinding } from "@/v4/WorkbenchPane.js";
 import { WorkbenchSplitDivider } from "@/v4/WorkbenchSplitDivider.js";
 import { type RegisterConversationDropTarget } from "@/v4/composer/conversationDropTarget.js";
@@ -48,6 +49,7 @@ import type {
 } from "@/v4/legacyChatViewTypes.js";
 import {
   closeWorkbenchGroupPane,
+  swapWorkbenchGroupPanes,
   selectWorkbenchGroupActiveBinding,
   selectWorkbenchGroupPaneBinding,
   useWorkbenchGroupStore,
@@ -199,6 +201,8 @@ export function V4WorkspaceChatArea({
   );
   const focusGroupPaneAction = useWorkbenchGroupStore((state) => state.focusPane);
   const closeGroupPaneAction = useWorkbenchGroupStore((state) => state.closePane);
+  const swapGroupPanesAction = useWorkbenchGroupStore((state) => state.swapPanes);
+  const deactivateGroupAction = useWorkbenchGroupStore((state) => state.deactivateActiveGroup);
   const confirmRestoredGroupPaneSessionAction = useWorkbenchGroupStore(
     (state) => state.confirmRestoredPaneSession,
   );
@@ -441,6 +445,29 @@ export function V4WorkspaceChatArea({
     ],
   );
 
+  // Item 28: swap by drag, and expand (unsplit) one pane to full size.
+  const paneSplitControls = useMemo<PaneSplitControls | null>(() => {
+    if (!activeGroup) {
+      return null;
+    }
+    return {
+      swapPanes: (fromPaneId, toPaneId) => {
+        const swapped = swapWorkbenchGroupPanes(activeGroup, fromPaneId, toPaneId);
+        if (swapped === activeGroup) {
+          return;
+        }
+        swapGroupPanesAction(activeGroup.id, fromPaneId, toPaneId);
+        // The focused pane keeps its place but now shows the other chat, so the shell follows it.
+        syncShellActiveSession(selectWorkbenchGroupActiveBinding(swapped));
+      },
+      expandPane: (paneId) => {
+        const binding = selectWorkbenchGroupPaneBinding(activeGroup, paneId);
+        syncShellActiveSession(binding);
+        deactivateGroupAction();
+      },
+    };
+  }, [activeGroup, deactivateGroupAction, swapGroupPanesAction, syncShellActiveSession]);
+
   const handleConfirmRestoredSession = useMemo(
     () => (paneId: string) => {
       if (activeGroup) {
@@ -521,6 +548,7 @@ export function V4WorkspaceChatArea({
   );
 
   return (
+    <PaneSplitControlsContext.Provider value={paneSplitControls}>
     <div ref={containerRef} style={containerStyle} className="relative h-full min-h-0 w-full">
       {layout.leaves.map((leaf) => (
         <WorkbenchLeafPane
@@ -559,5 +587,6 @@ export function V4WorkspaceChatArea({
         />
       ))}
     </div>
+    </PaneSplitControlsContext.Provider>
   );
 }

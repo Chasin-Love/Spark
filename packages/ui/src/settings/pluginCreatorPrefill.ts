@@ -3,7 +3,7 @@ import type { CreateTaskOptions } from "@/app-shell/types.js";
 import { buildSkillMentionMarkdown } from "@/mentions/mentionMarkdown.js";
 
 export const PLUGIN_CREATOR_SKILL = "plugin-creator";
-export const PLUGIN_CREATOR_ID = "plugin-creator@zcode-plugins-official";
+export const PLUGIN_CREATOR_ID = "plugin-creator@spark-plugins-official";
 
 export function buildPluginCreatorPrefill(skills: readonly SkillSummary[]): CreateTaskOptions {
   // The create entry trusts only official sources, and does not let user directories or same-named market skills intercept this product action.

@@ -37,7 +37,7 @@ interface DirectoryMcpDescriptor {
 }
 
 const SPARK_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
-  source: "zcodeagentmcp",
+  source: "sparkagentmcp",
   directorySource: "zcode",
   userConfigDirSegments: [".spark", "cli"],
   workspaceConfigDirSegments: [".spark"],
@@ -52,7 +52,7 @@ const ENABLED_KEY = "enabled";
 const LEGACY_ENABLE_KEY = "enable";
 
 const AGENTS_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
-  source: "zcodeagentmcp",
+  source: "sparkagentmcp",
   directorySource: "agents",
   userConfigDirSegments: [".agents"],
   workspaceConfigDirSegments: [".agents"],

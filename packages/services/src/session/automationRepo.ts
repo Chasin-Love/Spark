@@ -160,7 +160,14 @@ function rowToAutomation(row: AutomationRow): SparkAutomation {
     maxRuns: row.max_runs ?? undefined,
     endAt: row.end_at ?? undefined,
     scheduleRule: row.schedule_rule
-      ? (JSON.parse(row.schedule_rule) as SparkAutomation["scheduleRule"])
+      ? (() => {
+          // Spark: a dirty schedule_rule row must not break the whole automation list; treat it as unset.
+          try {
+            return JSON.parse(row.schedule_rule) as SparkAutomation["scheduleRule"];
+          } catch {
+            return undefined;
+          }
+        })()
       : undefined,
     ...(row.schedule_edited_by_user === 1 ? { scheduleEditedByUser: true } : {}),
     runCount: row.run_count,

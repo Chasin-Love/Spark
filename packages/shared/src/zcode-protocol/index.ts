@@ -2197,7 +2197,7 @@ export type SparkSessionRequestRuntimePreferencesParams = z.infer<
   typeof sparkSessionRequestRuntimePreferencesParamsSchema
 >;
 
-export const DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY = "preflight-v1" as const;
+export const DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY = "preflight-v1" as const;
 
 // 3.12.2: legacy is only for receiving compatibility with the old protocol; the Runtime always normalizes to the shared default policy above.
 export const sparkModelContextBudgetStrategySchema = z.enum(["legacy", "preflight-v1"]);
@@ -2220,7 +2220,7 @@ export const sparkSessionRuntimePreferencesResultSchema = z
     integratedTerminalShell: integratedTerminalShellSelectionSchema.optional(),
     // Compatible with old Hosts: when the field is missing, the current default policy is used at the protocol parsing boundary.
     modelContextBudgetStrategy: sparkModelContextBudgetStrategySchema.default(
-      DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
+      DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY,
     ),
   })
   .strict();

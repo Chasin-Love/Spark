@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractSparkFileCitationDirectives,
   projectSparkFileCitations,
-} from "@/lib/zcodeFileCitation";
+} from "@/lib/sparkFileCitation";
 import { projectAssistantCodeComments } from "@/lib/assistantCodeComment";
 
 describe("29 spark-file-citation is understood next to the old name", () => {

@@ -45,6 +45,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { usePlatform } from "@/hooks/usePlatform.js";
+import { useLocalProfile, type LocalProfile } from "@/lib/localProfile.js";
 import { useOpenRewards } from "@/rewards/RewardsProvider.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
@@ -82,9 +83,14 @@ function getSidebarProfileBadge(
   user: UserInfo | null | undefined,
   formatMessage: ReturnType<typeof useSparkIntl>["intl"]["formatMessage"],
   configuredAccountLabel?: string | null,
+  localProfile?: LocalProfile,
 ): string {
   if (user) {
     return getSidebarProfileName(user);
+  }
+  // v68: his local profile name counts as the account-holder name when signed out.
+  if (localProfile?.name) {
+    return localProfile.name;
   }
   // Providers the user configured themselves (API key, Ollama) count as an account.
   if (configuredAccountLabel) {
@@ -157,9 +163,16 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   const configuredAccountLabel = resolveConfiguredAccountLabel(
     accountSelectionRead.state.status === "ready" ? accountSelectionRead.state.view : null,
   );
-  const profileBadge = getSidebarProfileBadge(user, intl.formatMessage, configuredAccountLabel);
+  const localProfile = useLocalProfile();
+  const profileBadge = getSidebarProfileBadge(
+    user,
+    intl.formatMessage,
+    configuredAccountLabel,
+    localProfile,
+  );
   const avatarFallbackText = getAvatarFallbackText(user);
-  const avatarKey = user?.avatarUrl ?? user?.id ?? "guest";
+  const avatarKey =
+    user?.avatarUrl ?? user?.id ?? (localProfile.photoDataUrl ? "local-photo" : "guest");
   const showAuthRestoreLoading = !user && isRestoringOAuthSession;
   const usageSummaryState = useWorkspaceSidebarFooterUsageSummaryState({
     enabled: true,
@@ -178,10 +191,16 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooterCompon
   const profileContent = (
     <>
       <Avatar key={avatarKey} size="default">
-        {user?.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={profileBadge} /> : null}
+        {user?.avatarUrl ? (
+          <AvatarImage src={user.avatarUrl} alt={profileBadge} />
+        ) : localProfile.photoDataUrl ? (
+          <AvatarImage src={localProfile.photoDataUrl} alt={profileBadge} />
+        ) : null}
         <AvatarFallback className="bg-background text-foreground">
           {user ? (
             avatarFallbackText
+          ) : localProfile.name ? (
+            localProfile.name.trim()[0]?.toUpperCase()
           ) : showAuthRestoreLoading ? (
             <>
               {/* Bugfix: before OAuth startup restore settled, the footer used to show the logged-out avatar directly,

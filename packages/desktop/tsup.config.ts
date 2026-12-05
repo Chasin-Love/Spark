@@ -45,7 +45,7 @@ function loadEnvFiles(): Record<string, string> {
   // Real environment variables take highest priority
   if (process.env.SPARK_ENV) vars.SPARK_ENV = process.env.SPARK_ENV;
   if (process.env.SPARK_BASE_URL) vars.SPARK_BASE_URL = process.env.SPARK_BASE_URL;
-  if (process.env.VITE_ZCODE_BASE_URL) vars.VITE_ZCODE_BASE_URL = process.env.VITE_ZCODE_BASE_URL;
+  if (process.env.VITE_SPARK_BASE_URL) vars.VITE_SPARK_BASE_URL = process.env.VITE_SPARK_BASE_URL;
   // OAuth origin/client_id are read by the host runtime; the override entry is kept here for observing a unified env source during dev builds.
   if (process.env.ZAI_OAUTH_CLIENT_ID) vars.ZAI_OAUTH_CLIENT_ID = process.env.ZAI_OAUTH_CLIENT_ID;
   if (process.env.ZAI_OAUTH_ORIGIN) vars.ZAI_OAUTH_ORIGIN = process.env.ZAI_OAUTH_ORIGIN;
@@ -67,10 +67,10 @@ function loadEnvFiles(): Record<string, string> {
 }
 
 const env = loadEnvFiles();
-const { environment: zcodeEnv } = await loadBuiltinProviderConfig();
+const { environment: sparkEnv } = await loadBuiltinProviderConfig();
 // Installer identity and backend environment are separate axes: SPARK_PREVIEW_IDENTITY=1 lets a production-backend build still package and run as Spark Preview.
-const zcodeProductFlavor = resolveDesktopProductFlavor({ ...process.env, SPARK_ENV: zcodeEnv });
-console.log(`[tsup] SPARK_ENV=${zcodeEnv} SPARK_PRODUCT_FLAVOR=${zcodeProductFlavor}`);
+const sparkProductFlavor = resolveDesktopProductFlavor({ ...process.env, SPARK_ENV: sparkEnv });
+console.log(`[tsup] SPARK_ENV=${sparkEnv} SPARK_PRODUCT_FLAVOR=${sparkProductFlavor}`);
 
 function parseCsvEnv(value: string | undefined): string[] {
   return (value ?? "")
@@ -190,9 +190,9 @@ export function applyDesktopTsupEsbuildSecurityOptions(options: DesktopTsupEsbui
 const desktopTsupBundleSecurityOptions = resolveDesktopTsupBundleSecurityOptions();
 
 // 47e: the off-peak test gateway is dev/E2E code. Production builds (NODE_ENV=production) swap it for a stub
-// that cannot start. E2E builds always set VITE_ZCODE_E2E_STORE_BRIDGE=1, so they keep the real one.
+// that cannot start. E2E builds always set VITE_SPARK_E2E_STORE_BRIDGE=1, so they keep the real one.
 export function shouldStripOffPeakMockGateway(runtimeEnv: Record<string, string | undefined> = process.env): boolean {
-  return runtimeEnv.NODE_ENV === "production" && runtimeEnv.VITE_ZCODE_E2E_STORE_BRIDGE !== "1";
+  return runtimeEnv.NODE_ENV === "production" && runtimeEnv.VITE_SPARK_E2E_STORE_BRIDGE !== "1";
 }
 
 export function createOffPeakMockStripPlugin() {
@@ -214,28 +214,28 @@ const offPeakMockStripOptions = shouldStripOffPeakMockGateway()
 export function resolvePreinstalledToolsTestBuild(
   env: Record<string, string | undefined>,
 ): boolean {
-  return env.VITE_ZCODE_E2E_STORE_BRIDGE === "1";
+  return env.VITE_SPARK_E2E_STORE_BRIDGE === "1";
 }
 
 function createSharedDefines() {
   return {
-    __ZCODE_PREINSTALL_TEST_BUILD__: JSON.stringify(resolvePreinstalledToolsTestBuild(process.env)),
-    __ZCODE_VERSION__: JSON.stringify(buildMetadata.appVersion),
-    __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
-    __ZCODE_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
-    __ZCODE_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
-    __ZCODE_ENV__: JSON.stringify(zcodeEnv),
-    __ZCODE_PRODUCT_FLAVOR__: JSON.stringify(zcodeProductFlavor),
+    __SPARK_PREINSTALL_TEST_BUILD__: JSON.stringify(resolvePreinstalledToolsTestBuild(process.env)),
+    __SPARK_VERSION__: JSON.stringify(buildMetadata.appVersion),
+    __SPARK_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
+    __SPARK_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
+    __SPARK_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
+    __SPARK_ENV__: JSON.stringify(sparkEnv),
+    __SPARK_PRODUCT_FLAVOR__: JSON.stringify(sparkProductFlavor),
     ...buildTimeConfigDefines,
     // Computer Use Helper build identity - helperInstaller reads it to decide which Helper bundle to download.
     // When missing, the installer throws "Packaged Spark is missing its embedded Computer Use Helper build identity".
     // Injected via the SPARK_CUA_HELPER_BUILD_ID env at CI build time; empty in dev takes the fallback (the dev helper is not downloaded).
-    __ZCODE_CUA_HELPER_BUILD_ID__: JSON.stringify(
+    __SPARK_CUA_HELPER_BUILD_ID__: JSON.stringify(
       process.env.SPARK_CUA_HELPER_BUILD_ID?.trim() ?? "",
     ),
     // Bugfix: the remote runtime CDN root was previously hardcoded in the main bundle, so an OSS/CDN switch required a code change.
     // Now it is injected at build time from CI's CDN_DOMAIN/OSS_PATH_PREFIX; without configuration the old default is kept.
-    __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),
+    __SPARK_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),
   };
 }
 
@@ -244,7 +244,7 @@ function createMainDefines() {
     ...createSharedDefines(),
     // Official installers cannot inherit the GitLab Runner or developer terminal environment. Here only the low-privilege write config CI provides is
     // compiled into Desktop Main, then passed along the existing Main -> Host -> Agent security boundary.
-    __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: JSON.stringify(
+    __SPARK_PACKAGED_AGENT_TELEMETRY_ENV__: JSON.stringify(
       resolveBuildPackagedAgentTelemetryEnv(process.env),
     ),
   };
@@ -353,7 +353,7 @@ export default defineConfig([
   },
   {
     // The window.zcode / window.openai alias scripts inside the plugin iframe (a thin wrapper over the official ext-apps `App`): IIFE, browser platform,
-    // same-origin served by the zcode-sandbox:// protocol handler.
+    // same-origin served by the spark-sandbox:// protocol handler.
     name: "plugin-sandbox-alias",
     loader: { ".css": "text" },
     entry: {

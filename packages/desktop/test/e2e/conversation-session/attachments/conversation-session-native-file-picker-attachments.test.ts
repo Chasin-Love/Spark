@@ -268,7 +268,7 @@ async function getAttachmentDomSnapshot() {
 async function getAttachmentLimitWarningSnapshot() {
   return browser.execute(() => {
     const candidates = Array.from(
-      document.querySelectorAll<HTMLElement>("#zcode-toast-host .rounded-2xl"),
+      document.querySelectorAll<HTMLElement>("#spark-toast-host .rounded-2xl"),
     );
     const warning = candidates.find((element) => {
       const text = element.innerText.replace(/\u00a0/g, " ");

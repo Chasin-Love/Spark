@@ -65,5 +65,5 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1"
   },
-  "zcodeCuaPlaceholder": true
+  "sparkCuaPlaceholder": true
 }

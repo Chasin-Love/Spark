@@ -72,6 +72,8 @@ export interface ModelSelectGroupItem {
   key: string;
   value: string;
   name: string;
+  /** Full model address for hover when `name` is the shortened display form. */
+  title?: string;
   badgeLabel?: string;
   supportsVisionInput?: boolean;
 }
@@ -388,7 +390,7 @@ export const ModelConfigSelect = memo(function ModelConfigSelectComponent({
       const content = (
         <>
           <span className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
-            <span className="min-w-0 truncate" title={item.name}>
+            <span className="min-w-0 truncate" title={item.title ?? item.name}>
               {item.name}
             </span>
             {item.badgeLabel ? (

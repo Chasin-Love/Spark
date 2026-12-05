@@ -8,8 +8,8 @@ import {
   type LinuxDeepLinkRegistrationLogger,
 } from "./desktopLinuxXdg.js";
 
-const LINUX_DEEP_LINK_DESKTOP_FILE = "zcode.desktop";
-const LINUX_DEEP_LINK_MIME_TYPE = "x-scheme-handler/zcode";
+const LINUX_DEEP_LINK_DESKTOP_FILE = "spark.desktop";
+const LINUX_DEEP_LINK_MIME_TYPE = "x-scheme-handler/spark";
 // The system-level entry name varies with install form: current deb/rpm/pacman generate spark.desktop from executableName (Preview:
 // spark-preview.desktop), and historical versions generated zcode.desktop. All three are evidence of "system-installed",
 // so the shadowing cleanup of the user-level zcode.desktop and the xdg-mime default target must cover every candidate.
@@ -121,7 +121,7 @@ export function createLinuxDeepLinkDesktopEntry(params: {
   iconName?: string;
 }): string {
   const productName = params.productName ?? "Spark";
-  const iconName = params.iconName ?? "zcode";
+  const iconName = params.iconName ?? "spark";
   const command = {
     executablePath: params.executablePath,
     args: params.args ?? [],

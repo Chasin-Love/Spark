@@ -54,7 +54,7 @@ import type {
   PluginStoreListing,
   PluginPort,
 } from "@spark/contracts";
-import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE, isOfficialMarketplaceId } from "@spark/contracts";
+import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE, isOfficialMarketplaceId, isSparkOfficialMarketplaceId } from "@spark/contracts";
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   SPARK_CUA_OFFICIAL_PLUGIN_ID,
@@ -294,7 +294,7 @@ function countVisibleMarketplacePlugins(
   plugins: readonly { name: string }[] | undefined,
 ): number | undefined {
   if (!plugins) return undefined;
-  if (marketplaceId !== SPARK_OFFICIAL_PLUGIN_MARKETPLACE) return plugins.length;
+  if (!isSparkOfficialMarketplaceId(marketplaceId)) return plugins.length;
   return plugins.filter((entry) => entry.name !== OFFICIAL_NODE_REPL_HOST_PLUGIN_NAME).length;
 }
 
@@ -422,7 +422,7 @@ export async function getSparkPluginsOverview(
   const installedIds = new Set(installed.map((record) => record.id));
 
   // Each marketplace manifest is read only once: entries (catalog entries) and featured (curation list) are taken together.
-  // The built-in and CDN shards of zcode-plugins-official are already merged at the adapter layer into the single canonical manifest.
+  // The built-in and CDN shards of the official marketplace are already merged at the adapter layer into the single canonical manifest.
   const catalogs: Array<{
     summary: SparkMarketplaceSummaryData;
     entries: PluginMarketplaceEntry[];
@@ -825,7 +825,7 @@ async function installSparkMarketplacePluginLocked(
     options.marketplace,
   )?.plugins.find((entry) => entry.name === options.pluginName);
   const isSuppressedBundledOfficial =
-    options.marketplace === SPARK_OFFICIAL_PLUGIN_MARKETPLACE &&
+    isSparkOfficialMarketplaceId(options.marketplace) &&
     configResult.config.plugins.suppressedBuiltins.includes(pluginId) &&
     (bundledEntry?.source === "filesystem" || bundledEntry?.source === "sea");
   if (isSuppressedBundledOfficial) {
@@ -905,7 +905,7 @@ async function installSparkMarketplacePluginLocked(
       ],
     };
   }
-  if (options.marketplace === SPARK_OFFICIAL_PLUGIN_MARKETPLACE) {
+  if (isSparkOfficialMarketplaceId(options.marketplace)) {
     // The official marketplace reuses the id space of builtin plugins. If a same-named CDN plugin gets reinstalled,
     // clear the historical builtin suppression, otherwise the Runtime still misjudges the owned install as suppressed.
     for (const record of installed.installed) {
@@ -940,7 +940,7 @@ export const uninstallSparkMarketplacePlugin = pluginMutation(
       await resolvePluginContext(options);
     const pluginId = resolvePluginIdForMutation(options);
 
-    // The official CDN marketplace shares the zcode-plugins-official id space with builtin plugins, and its cache
+    // The official CDN marketplace shares the official-marketplace id space with builtin plugins, and its cache
     // also lives under the official cache. Looking at runtime source="official" first would misjudge a CDN plugin already
     // recorded in installed_plugins.json as builtin, writing only suppression without deleting the install record,
     // leaving the UI forever installed and uninstallable. The persisted install record is the authoritative evidence of marketplace ownership

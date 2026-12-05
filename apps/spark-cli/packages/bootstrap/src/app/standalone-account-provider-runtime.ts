@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   createCodingPlanApiKeyResolver,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   type SharedSparkCredentialStore,
 } from "@spark/adapters/auth";
 import { createNodeHttpClientAdapter } from "@spark/adapters/http";
@@ -96,8 +96,8 @@ export function standaloneAccountAuthSourceCredentialKey(providerId: string): st
 }
 function oauthCredentialKey(family: ProviderFamilyDomain): string {
   return family === "zai"
-    ? SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken
-    : SHARED_ZCODE_CREDENTIAL_KEYS.bigmodelAccessToken;
+    ? SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken
+    : SHARED_SPARK_CREDENTIAL_KEYS.bigmodelAccessToken;
 }
 
 /** Standalone Credential Store private keys; must never enter Provider Config, Model, or Protocol. */

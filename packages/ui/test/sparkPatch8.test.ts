@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readComposerRecent } from "../src/lib/composerRecent.js";
@@ -128,12 +128,12 @@ describe("patch 8: third-party vendor suggested prompts stay hidden without the 
     const m = await import("../src/v4/featureSuggestedPrompts.js");
     const pool = [...m.getRecommendedPromptPool(true), ...m.getRecommendedPromptPool(false)];
     const text = (i: (typeof pool)[number]) => `${i.plugin?.stableId ?? ""} ${i.prompt.en} ${i.prompt.cn}`;
-    expect(pool.some((i) => text(i).includes("browser-use@zcode-plugins-official"))).toBe(true);
-    expect(pool.some((i) => text(i).includes("pdf@zcode-plugins-official"))).toBe(true);
+    expect(pool.some((i) => text(i).includes("browser-use@spark-plugins-official"))).toBe(true);
+    expect(pool.some((i) => text(i).includes("pdf@spark-plugins-official"))).toBe(true);
     if (!VENDOR_UI_ENABLED) {
       for (const item of pool) {
         for (const id of ["wind", "hexin", "tianyancha", "lark-cli"]) {
-          expect(text(item)).not.toContain(`${id}@zcode-plugins-official`);
+          expect(text(item)).not.toContain(`${id}@spark-plugins-official`);
         }
       }
     }
@@ -243,7 +243,9 @@ describe("B7 highspeed slider look follows the vendor UI switch", () => {
 
 describe("B9/A11 provider fallback uses the shared identifier, display name is Spark Agent", () => {
   it("no hardcoded glm fallback in useBuiltinAgentCli", () => {
-    expect(read("ui/src/hooks/useBuiltinAgentCli.ts")).toMatch(/persistLastSelectedAgentProvider\(SPARK_AGENT_PROVIDER\)/);
+    // v67: useBuiltinAgentCli.ts was deleted in the authorized dead-code sweep; the
+    // fallback concern is gone with the file. Guard against silent return:
+    expect(existsSync(resolve(pk, "ui/src/hooks/useBuiltinAgentCli.ts"))).toBe(false);
     expect(read("shared/src/zcode-agent-policy.ts")).toMatch(/SPARK_AGENT_PROVIDER_LABEL = "Spark Agent"/);
   });
 });

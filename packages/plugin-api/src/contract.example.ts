@@ -4,10 +4,10 @@ import type {
   ExtensionContext,
   ExtensionModule,
   ExtensionCapabilityOutput,
-} from "@zcode-dev/plugin-api";
-import type { ManifestSlots } from "@zcode-dev/plugin-api/manifest";
-import type { ConversationRow } from "@zcode-dev/plugin-api/protocol-v4";
-import type { SessionActionInput, SessionRowsEvent } from "@zcode-dev/plugin-api/sessions";
+} from "@spark-dev/plugin-api";
+import type { ManifestSlots } from "@spark-dev/plugin-api/manifest";
+import type { ConversationRow } from "@spark-dev/plugin-api/protocol-v4";
+import type { SessionActionInput, SessionRowsEvent } from "@spark-dev/plugin-api/sessions";
 
 // Manifest top-level slots: one entry of the input-box state slot; clicking runs the command.
 export const exampleSlots = {

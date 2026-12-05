@@ -106,7 +106,7 @@ def _render_document(fragment: str, title: str) -> str:
 html>body{{padding:0}}</style>
 </head>
 <body>
-<script type="application/json" id="zcode-visualization-widget-state">__ZCODE_VISUALIZATION_WIDGET_STATE__</script>
+<script type="application/json" id="zcode-visualization-widget-state">__SPARK_VISUALIZATION_WIDGET_STATE__</script>
 <script>{host_bridge}</script>
 {inner_html}
 </body>

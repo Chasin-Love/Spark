@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { access, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import {
+import { canonicalizeOfficialPluginIdKeys, canonicalizeOfficialPluginIdList,
   createAgentStateId,
   createPluginAgentStateId,
   parsePluginSubagentModelSelectionOverrides,
@@ -418,14 +418,18 @@ async function readPluginConfig(options?: SubagentStorageOptions): Promise<Plugi
     const plugins = isRecord(parsed.plugins) ? parsed.plugins : {};
     const enabledPlugins = isRecord(plugins.enabledPlugins) ? plugins.enabledPlugins : {};
     return {
-      enabledPlugins: Object.fromEntries(
-        Object.entries(enabledPlugins).filter(
-          (entry): entry is [string, boolean] => typeof entry[1] === "boolean",
+      enabledPlugins: canonicalizeOfficialPluginIdKeys(
+        Object.fromEntries(
+          Object.entries(enabledPlugins).filter(
+            (entry): entry is [string, boolean] => typeof entry[1] === "boolean",
+          ),
         ),
       ),
-      suppressedBuiltins: Array.isArray(plugins.suppressedBuiltins)
-        ? plugins.suppressedBuiltins.filter((id): id is string => typeof id === "string")
-        : [],
+      suppressedBuiltins: canonicalizeOfficialPluginIdList(
+        Array.isArray(plugins.suppressedBuiltins)
+          ? plugins.suppressedBuiltins.filter((id): id is string => typeof id === "string")
+          : [],
+      ),
     };
   } catch {
     return { enabledPlugins: {}, suppressedBuiltins: [] };

@@ -45,7 +45,7 @@ export const SOURCE_SERVER_STOP_FAILED_ERROR_CODE = "source-server-stop-failed" 
 export const SOURCE_SERVER_CONTROL_UNRESPONSIVE_ERROR_CODE =
   "source-server-control-unresponsive" as const;
 
-export const PUBLIC_ZCODE_ERROR_CODES = [
+export const PUBLIC_SPARK_ERROR_CODES = [
   "remote-authentication-failed",
   // The server requires interactive verification after the password (for example a one-time code); currently only password, private key and SSH agent are supported.
   "remote-authentication-unsupported",
@@ -85,11 +85,11 @@ export const PUBLIC_ZCODE_ERROR_CODES = [
   SOURCE_SERVER_CONTROL_UNRESPONSIVE_ERROR_CODE,
 ] as const;
 
-export type PublicSparkErrorCode = (typeof PUBLIC_ZCODE_ERROR_CODES)[number];
+export type PublicSparkErrorCode = (typeof PUBLIC_SPARK_ERROR_CODES)[number];
 
-export const publicSparkErrorCodeSchema = z.enum(PUBLIC_ZCODE_ERROR_CODES);
+export const publicSparkErrorCodeSchema = z.enum(PUBLIC_SPARK_ERROR_CODES);
 
-const publicSparkErrorCodeSet = new Set<string>(PUBLIC_ZCODE_ERROR_CODES);
+const publicSparkErrorCodeSet = new Set<string>(PUBLIC_SPARK_ERROR_CODES);
 
 export function isPublicSparkErrorCode(value: unknown): value is PublicSparkErrorCode {
   return typeof value === "string" && publicSparkErrorCodeSet.has(value);

@@ -4,11 +4,12 @@ import { cp, lstat, mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { PluginSyncMarketplaceMirrorInspection } from "@spark/shared";
-import { PLUGIN_DATA_SYNC_MAX_ITEM_BYTES } from "@spark/shared";
+import { canonicalizeOfficialPluginId, PLUGIN_DATA_SYNC_MAX_ITEM_BYTES } from "@spark/shared";
 import type { IPluginSyncService } from "./pluginSync.js";
 import {
   createPluginSyncArchive,
   extractPluginSyncArchive,
+  LEGACY_PLUGIN_SYNC_METADATA_ARCHIVE_PATH,
   PLUGIN_SYNC_METADATA_ARCHIVE_PATH,
 } from "./pluginSyncArchive.js";
 import { normalizePluginSyncRelativePath, resolvePluginSyncPathWithin } from "./pluginSyncPath.js";
@@ -219,7 +220,7 @@ async function importMarketplaceSourceArchiveInternal(
   archive: Uint8Array,
   maxArchiveBytes: number,
 ) {
-  const tempRoot = join(tmpdir(), `zcode-plugin-marketplace-source-${randomUUID()}`);
+  const tempRoot = join(tmpdir(), `spark-plugin-marketplace-source-${randomUUID()}`);
   try {
     await extractPluginSyncArchive(archive, tempRoot, {
       maxExtractedBytes: maxArchiveBytes,
@@ -265,7 +266,8 @@ export async function readUserPluginConfigState(): Promise<UserPluginConfigState
   const enabledOverrides = new Map<string, boolean>();
   for (const [pluginId, enabled] of Object.entries(enabledPlugins)) {
     if (typeof enabled === "boolean") {
-      enabledOverrides.set(normalizePluginIdKey(pluginId), enabled);
+      // LEGACY COMPAT: persisted keys under the previous official marketplace id apply to the renamed plugins.
+      enabledOverrides.set(normalizePluginIdKey(canonicalizeOfficialPluginId(pluginId)), enabled);
     }
   }
   return {
@@ -279,7 +281,13 @@ async function readMarketplaceSourceArchiveMetadata(tempRoot: string): Promise<{
   directoryName: string;
   marketplaceId: string;
 }> {
-  const raw = await readFile(join(tempRoot, PLUGIN_SYNC_METADATA_ARCHIVE_PATH), "utf-8");
+  const raw = await readFile(
+    // LEGACY COMPAT: fall back to the pre-rename metadata name for archives written by older builds.
+    [PLUGIN_SYNC_METADATA_ARCHIVE_PATH, LEGACY_PLUGIN_SYNC_METADATA_ARCHIVE_PATH]
+      .map((name) => join(tempRoot, name))
+      .find((candidate) => existsSync(candidate)) ?? join(tempRoot, PLUGIN_SYNC_METADATA_ARCHIVE_PATH),
+    "utf-8",
+  );
   const parsed = JSON.parse(raw) as unknown;
   if (!isRecord(parsed) || !Array.isArray(parsed.marketplaceSources)) {
     throw new Error("invalid plugin marketplace source archive metadata");

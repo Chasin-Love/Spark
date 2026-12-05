@@ -27,7 +27,20 @@ import {
   User,
 } from "lucide-react";
 import { isSettingsSectionEnabled, type SettingsSectionId } from "@/lib/settingsNavigation.js";
+import { VENDOR_UI_ENABLED } from "@/vendorUiSwitch.js";
 import type { Theme } from "@/useTheme.js";
+
+// Vendor-account sections (share management, cross-device sync, remote devices) have no server in this copy;
+// hidden from navigation rather than deleted so a vendor-connected build brings them back with the same switch.
+const VENDOR_ACCOUNT_SECTION_IDS = new Set<SettingsSectionId>([
+  "shares",
+  "dataSync",
+  "remoteDevices",
+]);
+
+function isVendorAccountSectionVisible(sectionId: SettingsSectionId): boolean {
+  return VENDOR_UI_ENABLED || !VENDOR_ACCOUNT_SECTION_IDS.has(sectionId);
+}
 
 export const THEME_MODES: Array<{
   mode: Theme;
@@ -224,7 +237,10 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
 // Compatible with existing read-only consumers: the default config represents a Web view without desktop platform capabilities;
 // macOS/Windows/Linux must keep adding Computer Use dynamically through createSettingsPageConfig.
 export const SETTINGS_SECTIONS = BASE_SETTINGS_SECTIONS.filter(
-  (section) => section.id !== "computerUse" && isSettingsSectionEnabled(section.id),
+  (section) =>
+    section.id !== "computerUse" &&
+    isVendorAccountSectionVisible(section.id) &&
+    isSettingsSectionEnabled(section.id),
 );
 
 export interface SettingsPageConfigOptions {
@@ -241,6 +257,7 @@ export function createSettingsPageConfig({
   const showComputerUse = isDesktop || isMacDesktop || isWindowsDesktop;
   const settingsSections = BASE_SETTINGS_SECTIONS.filter((section) => {
     if (section.id === "computerUse" && !showComputerUse) return false;
+    if (!isVendorAccountSectionVisible(section.id)) return false;
     return isSettingsSectionEnabled(section.id);
   });
   const settingsSectionGroups = BASE_SETTINGS_SECTION_GROUPS.map((group) => ({

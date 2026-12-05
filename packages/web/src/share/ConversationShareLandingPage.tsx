@@ -100,7 +100,7 @@ interface Copy {
 }
 
 // the site's home page is itself the download entry; there is no /download path (a standalone download link would 404).
-// Vendor master switch: empty (link hidden) unless the build sets VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS=1.
+// Vendor master switch: empty (link hidden) unless the build sets VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1.
 const SPARK_DOWNLOAD_URL = resolveShareDownloadUrl(import.meta.env);
 
 const COPY: Record<ConversationShareLandingLocale, Copy> = {

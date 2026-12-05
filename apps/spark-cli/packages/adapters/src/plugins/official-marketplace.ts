@@ -3,7 +3,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { writePluginTextIfChanged } from "./helpers.js";
 import { isPluginStoreVisible } from "@spark/shared";
 import { withFileLock } from "@spark/shared/node";
-import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
+import { isSparkOfficialMarketplaceId, LEGACY_OFFICIAL_PLUGIN_MARKETPLACE, SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
 
 const BUNDLED_PARTITION_FILE = "bundled-marketplace.json";
 const CDN_PARTITION_FILE = "cdn-marketplace.json";
@@ -68,15 +68,20 @@ export function parseBundledOfficialPluginRoots(
   const bundledPartition = { manifest: value.manifest };
 
   const officialCacheRoot = resolve(storageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE);
+  // LEGACY COMPAT: a bundled manifest written before the marketplace rename points under the legacy cache root.
+  const legacyCacheRoot = resolve(storageRoot, "cache", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE);
   return readPluginEntries(bundledPartition.manifest).flatMap((plugin) => {
     const name = readPluginName(plugin);
     const cachePath = typeof plugin.cachePath === "string" ? plugin.cachePath : undefined;
     if (!name || !cachePath) return [];
 
-    const pluginCacheRoot = resolve(officialCacheRoot, name);
     const resolvedCachePath = resolve(cachePath);
+    const ancestorRoot = isStrictDescendant(resolve(officialCacheRoot, name), resolvedCachePath)
+      ? officialCacheRoot
+      : legacyCacheRoot;
+    const pluginCacheRoot = resolve(ancestorRoot, name);
     if (
-      !isStrictDescendant(officialCacheRoot, pluginCacheRoot) ||
+      !isStrictDescendant(ancestorRoot, pluginCacheRoot) ||
       !isStrictDescendant(pluginCacheRoot, resolvedCachePath)
     ) {
       return [];
@@ -87,7 +92,7 @@ export function parseBundledOfficialPluginRoots(
 
 async function rebuildOfficialMarketplace(storageRoot: string): Promise<Record<string, unknown>> {
   const bundledPartition = await readBundledPartition(storageRoot);
-  const cdnManifest = await readJsonRecord(partitionPath(storageRoot, CDN_PARTITION_FILE));
+  const cdnManifest = await readPartitionJson(storageRoot, CDN_PARTITION_FILE);
   const bundledManifest = bundledPartition?.manifest;
   // A retired plugin (such as zcode-site) is frozen in the CDN shard of an old install, and once the master switch is off no
   // successful refresh can overwrite it. It is removed unconditionally at merge, otherwise after seed cleanup the old row would be replayed on every startup.
@@ -117,7 +122,7 @@ async function rebuildOfficialMarketplace(storageRoot: string): Promise<Record<s
 async function readBundledPartition(
   storageRoot: string,
 ): Promise<BundledMarketplacePartition | undefined> {
-  const value = await readJsonRecord(partitionPath(storageRoot, BUNDLED_PARTITION_FILE));
+  const value = await readPartitionJson(storageRoot, BUNDLED_PARTITION_FILE);
   if (!value || value.version !== 1 || !isRecord(value.manifest)) return undefined;
   return {
     manifest: value.manifest,
@@ -158,7 +163,8 @@ function isStrictDescendant(parentPath: string, childPath: string): boolean {
 }
 
 function assertOfficialManifest(manifest: Record<string, unknown>): void {
-  if (manifest.name !== SPARK_OFFICIAL_PLUGIN_MARKETPLACE) {
+  // LEGACY COMPAT: a manifest written before the marketplace rename carries the legacy id.
+  if (typeof manifest.name !== "string" || !isSparkOfficialMarketplaceId(manifest.name)) {
     throw new Error(
       `Official marketplace manifest must be named ${SPARK_OFFICIAL_PLUGIN_MARKETPLACE}`,
     );
@@ -167,6 +173,22 @@ function assertOfficialManifest(manifest: Record<string, unknown>): void {
 
 function partitionPath(storageRoot: string, fileName: string): string {
   return join(storageRoot, "marketplaces", SPARK_OFFICIAL_PLUGIN_MARKETPLACE, fileName);
+}
+
+// LEGACY COMPAT: partition files written before the marketplace rename live under the legacy id folder.
+function legacyPartitionPath(storageRoot: string, fileName: string): string {
+  return join(storageRoot, "marketplaces", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE, fileName);
+}
+
+/** Reads a partition file from the current folder, falling back to the legacy folder (LEGACY COMPAT). */
+async function readPartitionJson(
+  storageRoot: string,
+  fileName: string,
+): Promise<Record<string, unknown> | undefined> {
+  return (
+    (await readJsonRecord(partitionPath(storageRoot, fileName))) ??
+    (await readJsonRecord(legacyPartitionPath(storageRoot, fileName)))
+  );
 }
 
 async function readJsonRecord(path: string): Promise<Record<string, unknown> | undefined> {

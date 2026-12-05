@@ -38,7 +38,10 @@ export function RewardsProvider({
     else
       await platform.openExternal(
         buildRewardsUrl(
-          resolveRewardsOrigin({ env: SPARK_ENV }),
+          resolveRewardsOrigin({
+            env: SPARK_ENV,
+            allowVendor: import.meta.env.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS === "1",
+          }),
           locale,
           resolveTheme(theme) === "dark" ? "zai-dark" : "zai-light",
         ),

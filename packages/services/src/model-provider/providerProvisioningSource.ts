@@ -30,6 +30,8 @@ export const PROVIDER_PROVISIONING_LEGACY_OAUTH_CREDENTIAL_KEYS = [
 /** The v3 OAuth session group; the old envelope is not allowed to declare newly added fields. */
 export const PROVIDER_PROVISIONING_OAUTH_CREDENTIAL_KEYS = [
   ...PROVIDER_PROVISIONING_LEGACY_OAUTH_CREDENTIAL_KEYS,
+  // The renamed JWT credential key; the pre-rename `zcodejwttoken` stays in the legacy list above.
+  "sparkjwttoken",
   OAUTH_SESSION_REVISION_KEY,
   OAUTH_LINKED_BIGMODEL_KEY,
   "oauth:zai_cn:access_token",

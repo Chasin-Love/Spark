@@ -1,12 +1,12 @@
 {
   // This package's own oxlint config: it must exist explicitly, otherwise running `pnpm --filter @spark/dynamic-workflow lint`
   // from the repo root resolves PATH to the root workspace's older oxlint (1.60), whose config auto-discovery walks up to the root .oxlintrc.json,
-  // and the root config's ignorePatterns contains "apps/zcode-cli", leaving this package with 0 lintable files and failing with exit 1.
+  // and the root config's ignorePatterns contains "apps/spark-cli", leaving this package with 0 lintable files and failing with exit 1.
   // Once this file is discovered nearby, rules still fully inherit the root config via extends; only the override below is specific to this package.
   //
   // Bugfix (2026-08-28, root pnpm lint broke after merging dwf-submit-repair-violations): the presence of this config file
   // makes `pnpm lint` (oxlint) run from the repo root sweep this package in through nested configs (the root ignorePatterns'
-  // "apps/zcode-cli" entry is overridden nearby by this file). Directories like tests/graphs are graph-body corpora
+  // "apps/spark-cli" entry is overridden nearby by this file). Directories like tests/graphs are graph-body corpora
   // fed to analyzeWorkflowScript - top-level return, top-level for-await, and bare agent() are not valid module syntax, and this package's package.json
   // lint script has always excluded them with --ignore-pattern. Previously this corpus exemption lived only in CLI arguments, not in the config file,
   // so the two lint entry points (root pnpm lint / package pnpm --filter lint) saw different worlds, and the root entry parsed the corpus as

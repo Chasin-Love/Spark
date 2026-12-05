@@ -6,6 +6,8 @@ export interface SqliteMigration {
   id: string;
   /** When a development-branch migration is renumbered later, the old bookkeeping is kept; all existing aliases must have the same SQL checksum. */
   previousIds?: readonly string[];
+  /** Checksums of the same migration's older published text. A ledger row matching one counts as applied and is never re-run: the text drifted (e.g. a shipped build with edited SQL), but the schema itself was already applied. Adding to this list is the ONLY allowed way to open a database whose recorded checksum no longer matches the current SQL text; editing historical SQL stays forbidden. */
+  legacyChecksums?: readonly string[];
   appVersion: string;
   sql: string;
   touchedTables: readonly string[];

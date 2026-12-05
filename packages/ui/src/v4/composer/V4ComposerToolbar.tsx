@@ -336,7 +336,7 @@ function resolveContextTeamUsageSourceFromEntitlementSnapshot({
       organizationId,
       projectId,
     },
-    label: `${familySpec?.id === "zai" ? "ZAI" : "BigModel"} - ${displayName}`,
+    label: `${familySpec?.id === "zai" ? "Global" : "China"} - ${displayName}`,
   };
 }
 
@@ -773,8 +773,8 @@ function V4ComposerModelControlsImpl({
         label:
           access.label ||
           (contextCodingPlanUsageProviderId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-            ? "Z.ai - Coding Plan"
-            : "BigModel - Coding Plan"),
+            ? "Coding Plan (global)"
+            : "Coding Plan (China)"),
       },
     ];
   }, [contextAccountProviderAccess, contextCodingPlanUsageProviderId, contextPlanConnection.kind]);

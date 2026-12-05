@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, realpath, rename, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import {
+import { canonicalizeOfficialPluginId,
   pickPortablePluginOptions,
   type DataSyncImportItem,
   type DataSyncImportResultItem,
@@ -441,7 +441,8 @@ async function registerCreatedPlugins(
         const id = manifest.pluginId;
         // Remove the old enabled override of the same id (differing case also counts), so the new item's effective state matches the source.
         for (const existingId of Object.keys(enabledPlugins)) {
-          if (normalizePluginIdKey(existingId) === normalizePluginIdKey(id)) {
+          // LEGACY COMPAT: also match persisted keys under the previous official marketplace id.
+          if (normalizePluginIdKey(canonicalizeOfficialPluginId(existingId)) === normalizePluginIdKey(canonicalizeOfficialPluginId(id))) {
             delete enabledPlugins[existingId];
           }
         }

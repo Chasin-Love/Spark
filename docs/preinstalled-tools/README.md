@@ -1,149 +1,149 @@
-# 预装工具
+# Preinstalled tools
 
 Status: ready-for-agent
 
-2026-10-29：本文是预装工具的通用规格，取代 [01 — LibreOffice 预装](../issues/document-tool-preinstall/01-libreoffice-preinstall.md) 中的公共合同。设计决定已逐项确认，2026-10-29 用户审阅通过。实施票见 [02～14](../issues/preinstalled-tools/02-agent-bin-entry-libreoffice.md)。本文同时作为本地 Issue，不另存重复正文。
+2026-10-29: This document is the general spec for preinstalled tools. It replaces the shared contract in [01 — LibreOffice preinstall](../issues/document-tool-preinstall/01-libreoffice-preinstall.md). The design decisions were confirmed one by one, and the user approved it on review on 2026-10-29. The implementation tickets are [02 to 14](../issues/preinstalled-tools/02-agent-bin-entry-libreoffice.md). This document is also the local Issue, with no separate duplicate body.
 
-| 规格                                                                               | 内容                                                    |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| [Python](python.md)                                                                | 解释器、预装包、附加区、插件调用写法                    |
-| [LibreOffice](libreoffice.md)                                                      | 官方包转换、随包字体、插件统一入口                      |
-| [Poppler](poppler.md)                                                              | pdftoppm 等命令、安装时改写路径、字体配置               |
-| [Pandoc](pandoc.md)                                                                | 官方二进制、各平台版本                                  |
-| [qpdf](qpdf.md)                                                                    | conda-forge 来源                                        |
-| [Agent 侧入口](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md) | `SPARK_PREINSTALLED_TOOLS_AVAILABLE`、PATH 与 Bash 快照 |
-| [文档类官方插件](../document-skills-plugin.md)                                     | 插件来源与依赖边界                                      |
-| [法务确认](../issues/preinstalled-tools/01-license-review.md)                      | 资源进入正式 catalog 前的待办                           |
+| Spec                                                                               | Content                                                                   |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Python](python.md)                                                                | Interpreter, preinstalled packages, overlay, how plugins call it          |
+| [LibreOffice](libreoffice.md)                                                      | Official package conversion, bundled fonts, unified plugin entry          |
+| [Poppler](poppler.md)                                                              | pdftoppm and other commands, path rewriting at install, font config       |
+| [Pandoc](pandoc.md)                                                                | Official binaries, per-platform versions                                  |
+| [qpdf](qpdf.md)                                                                    | conda-forge source                                                        |
+| [Agent-side entry](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md) | `SPARK_PREINSTALLED_TOOLS_AVAILABLE`, PATH and the Bash snapshot          |
+| [Official document plugins](../document-skills-plugin.md)                          | Plugin source and dependency boundary                                     |
+| [Legal review](../issues/preinstalled-tools/01-license-review.md)                  | To-do before a resource enters the official catalog                       |
 
-## 目标
+## Goal
 
-文档插件依赖 Python、Poppler、Pandoc、qpdf 和 LibreOffice。用户电脑上不一定有这些程序。Agent 在任务中途安装它们，任务会变慢，也容易失败。
+The document plugins depend on Python, Poppler, Pandoc, qpdf and LibreOffice. The user's computer does not necessarily have these programs. If the Agent installs them in the middle of a task, the task gets slower and is more likely to fail.
 
-Spark 在本机后台准备这些程序，供 Agent 使用。规则只有三条：
+Spark prepares these programs in the background on this machine for the Agent to use. There are only three rules:
 
-1. 某个工具的预装版本已就绪，且该工具的“Agent 使用预装版本”开关打开：Agent 用预装版本。
-2. 否则：Agent 用这台电脑上已有的程序。
-3. 两者都没有：插件先提示预装版本未就绪或已关闭，再由用户选择等待预装，或按插件原有方式处理（例如按 setup.md 安装）。五个工具的提示一致。
+1. The preinstalled version of a tool is ready, and that tool's "Agent uses the preinstalled version" switch is on: the Agent uses the preinstalled version.
+2. Otherwise: the Agent uses the program already on this computer.
+3. Neither exists: the plugin first says the preinstalled version is not ready or has been turned off, then the user chooses to wait for the preinstall or to handle it the plugin's original way (for example install per setup.md). The prompts of all five tools are the same.
 
-预装不替换插件依赖的工具和库，例如不把插件用的 Python 包换成别的包。插件的调用写法和工具缺失时的引导可以改。
+Preinstalling does not replace the tools and libraries the plugins depend on, for example it does not swap the Python packages a plugin uses for other packages. The way plugins call tools and the guidance when a tool is missing can change.
 
-增加一个工具时，只增加 catalog 条目、资源转换器和工具规格，不改预装链路的代码。链路代码中不出现按工具名写的分支。
+Adding a tool only adds a catalog entry, a resource converter and a tool spec, and does not change the code of the preinstall chain. No branch written by tool name appears in the chain code.
 
-## 本期工具
+## Tools in this phase
 
-| toolId        | 显示名      | 入口                                            | 入口方式 | 规格                             |
-| ------------- | ----------- | ----------------------------------------------- | -------- | -------------------------------- |
-| `python`      | Python      | `zcode-python`                                  | 专用     | [python.md](python.md)           |
-| `qpdf`        | qpdf        | `qpdf`                                          | 抢先     | [qpdf.md](qpdf.md)               |
-| `pandoc`      | Pandoc      | `pandoc`                                        | 抢先     | [pandoc.md](pandoc.md)           |
-| `poppler`     | Poppler     | `pdftoppm`、`pdftotext`、`pdfimages`、`pdfinfo` | 抢先     | [poppler.md](poppler.md)         |
-| `libreoffice` | LibreOffice | `zcode-soffice`                                 | 专用     | [libreoffice.md](libreoffice.md) |
+| toolId        | Display name | Entry                                           | Entry type | Spec                             |
+| ------------- | ------------ | ----------------------------------------------- | ---------- | -------------------------------- |
+| `python`      | Python       | `zcode-python`                                  | dedicated  | [python.md](python.md)           |
+| `qpdf`        | qpdf         | `qpdf`                                          | preemptive | [qpdf.md](qpdf.md)               |
+| `pandoc`      | Pandoc       | `pandoc`                                        | preemptive | [pandoc.md](pandoc.md)           |
+| `poppler`     | Poppler      | `pdftoppm`, `pdftotext`, `pdfimages`, `pdfinfo` | preemptive | [poppler.md](poppler.md)         |
+| `libreoffice` | LibreOffice  | `zcode-soffice`                                 | dedicated  | [libreoffice.md](libreoffice.md) |
 
-表中顺序就是 catalog 顺序、对话框卡片顺序和自动准备顺序。Python 排第一，因为插件脚本和 LibreOffice 统一入口都要用它。其余按体积从小到大排。
+The order in the table is the catalog order, the dialog card order and the automatic preparation order. Python comes first because the plugin scripts and the LibreOffice unified entry both need it. The rest are ordered from small to large by size.
 
-选择范围的规则：插件主流程实际调用的依赖要预装，即使插件没有列出或没有安装它。插件写明“先问用户再装”的可选依赖不预装。范围外的内容见“不在本期范围”。
+Rule for choosing the scope: a dependency the plugin main flows actually call must be preinstalled, even if the plugin does not list it or has not installed it. Optional dependencies that the plugin says to "ask the user before installing" are not preinstalled. For what is out of scope, see "Out of scope for this phase".
 
-## 术语
+## Terms
 
-- **工具**：一组相关程序，用 `toolId` 标识，例如 `poppler`。
-- **资源**：某个工具在一组平台上的一个固定版本归档，用 `resourceId` 标识。`resourceId` 对应的内容不变；内容变化必须使用新的 `resourceId`。
-- **catalog**：随 App 构建内置的工具与资源清单。
-- **入口**：固定入口目录 `bin/` 中的一个小脚本，把调用转给预装程序。
-  - **抢先入口**：入口名和系统命令名相同，例如 `pdftoppm`。`bin/` 排在 Agent PATH 最前，所以 Agent 先找到它。
-  - **专用入口**：入口名带 `zcode-` 前缀，例如 `zcode-python`。只有插件显式调用时才用到，不改变用户的 `python3`。
-- **发布身份**：`production`、`preview`、`development`。每个发布身份使用独立的根目录。身份由 runtime 环境与 product flavor 决定，不由后端环境决定。
-- **安装记录**：`tools/<toolId>/installation.json`。它是“这个工具当前装了哪个版本”的唯一事实。
-- **自动预装**：全局开关，默认开启。决定 App 启动时是否自动准备。
-- **Agent 使用预装版本**：每个工具一个开关，默认开启。决定 Agent 是否使用这个工具的预装版本。
+- **Tool**: a group of related programs, identified by `toolId`, for example `poppler`.
+- **Resource**: a fixed-version archive of a tool for a set of platforms, identified by `resourceId`. The content of a `resourceId` never changes; changed content must use a new `resourceId`.
+- **catalog**: the list of tools and resources built into the App at build time.
+- **Entry**: a small script in the fixed entry directory `bin/` that forwards the call to the preinstalled program.
+  - **Preemptive entry**: the entry name is the same as the system command name, for example `pdftoppm`. `bin/` is placed at the very front of the Agent PATH, so the Agent finds it first.
+  - **Dedicated entry**: the entry name has the `zcode-` prefix, for example `zcode-python`. It is used only when a plugin calls it explicitly, and does not change the user's `python3`.
+- **Release identity**: `production`, `preview`, `development`. Each release identity uses its own root directory. The identity is decided by the runtime environment and the product flavor, not by the backend environment.
+- **Install record**: `tools/<toolId>/installation.json`. It is the only source of truth for "which version of this tool is installed now".
+- **Auto preinstall**: a global switch, on by default. It decides whether preparation starts automatically when the App starts.
+- **Agent uses the preinstalled version**: one switch per tool, on by default. It decides whether the Agent uses the preinstalled version of this tool.
 
-## 事实源与派生结果
+## Sources of truth and derived results
 
 ```text
-唯一事实源（只由预装进程写）              派生结果（预装进程按左侧重建）
-catalog（App 内置，只读）            ──► 每个工具的目标资源
-设置：自动预装                       ──► App 启动时是否排队准备
-设置：每个工具的“Agent 使用预装版本” ─┐
-安装记录 tools/<id>/installation.json ─┴► bin/ 中该工具的入口
-                                          入口存在 = 记录有效且开关打开
-Agent PATH = bin/ + 原 PATH           ← Host 启动 Agent 时注入一次，之后不变
+Only sources of truth (written only by the preinstall process)    Derived results (rebuilt by the preinstall process from the left)
+catalog (built into the App, read-only)             ──► target resource of each tool
+Setting: auto preinstall                            ──► whether to queue preparation when the App starts
+Setting: each tool's "Agent uses the preinstalled version" ─┐
+Install record tools/<id>/installation.json         ─┴► that tool's entry in bin/
+                                                        entry exists = record valid and switch on
+Agent PATH = bin/ + original PATH                   ← injected once by the Host when it starts the Agent, unchanged afterwards
 ```
 
-- 入口只由“安装记录 + 开关”推导，不读取 catalog。App 升级后，旧版本的入口在新版本就绪前仍然有效（见“升级”）。
-- 安装记录保存入口定义。入口定义在发布时从资源清单复制过来，所以旧版本的入口仍按旧版本的定义生成。
-- Main、Host 和 UI 不保存“已安装”或“开关”的第二份事实。
+- Entries are derived only from "install record + switch" and do not read the catalog. After an App upgrade, the old version's entries stay valid until the new version is ready (see "Upgrade").
+- The install record stores the entry definitions. The entry definitions are copied from the resource manifest at release time, so the old version's entries are still generated by the old version's definitions.
+- Main, the Host and the UI do not keep a second copy of "installed" or "switch".
 
-## 目录
+## Directory
 
 ```text
-<数据根>/.spark/preinstalled-tools/<发布身份>/
-├─ bin/                                  固定入口目录，只由预装进程写
+<data root>/.spark/preinstalled-tools/<release identity>/
+├─ bin/                                  fixed entry directory, written only by the preinstall process
 │   pdftoppm pdftotext pdfimages pdfinfo qpdf pandoc zcode-python zcode-soffice
-│   （Windows 上每个入口是 <name>.exe 与 <name>.shim，另有 .retired/）
+│   (on Windows each entry is <name>.exe and <name>.shim, plus .retired/)
 └─ tools/<toolId>/
-    ├─ installation.json                 安装记录，即发布点
-    ├─ versions/<resourceId>/            版本目录：解压后的资源
-    └─ staging/                          临时区
+    ├─ installation.json                 install record, i.e. the release point
+    ├─ versions/<resourceId>/            version directory: the unpacked resource
+    └─ staging/                          temporary area
 ```
 
-- 数据根默认是用户主目录；自定义数据目录的规则不变。
-- 路径中没有 App 版本。App 升级时，某个工具的目标 `resourceId` 没变，就直接复用已有安装，不重新下载。
-- 每个工具的子树互相独立。准备、清理、删除和占用检查只作用于本工具。
-- 工具需要的可写目录放在自己的版本目录里，随版本创建和删除。例如 Python 的附加区，见 [Python 规格](python.md#附加区)。
+- The data root defaults to the user's home directory; the rules for a custom data directory are unchanged.
+- The path contains no App version. When the App upgrades and a tool's target `resourceId` is unchanged, the existing install is reused directly and nothing is downloaded again.
+- The subtree of each tool is independent of the others. Preparation, cleanup, deletion and in-use checks act only on this tool.
+- Writable directories a tool needs live inside its own version directory and are created and deleted with the version. For example Python's overlay, see the [Python spec](python.md#overlay).
 
-## Catalog 与资源清单
+## Catalog and resource manifest
 
-catalog 是一个工具列表。每个工具有 `toolId`、`displayName` 和若干资源。每个资源的清单字段如下。
+The catalog is a list of tools. Each tool has a `toolId`, a `displayName` and some resources. The manifest fields of each resource are as follows.
 
-| 字段                              | 含义                                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `toolId`、`resourceId`、`version` | 资源身份                                                                                                 |
-| `platforms`                       | 适用平台列表，每项是 `{platform, arch}`                                                                  |
-| `binaryArch`                      | 程序本身的架构。可以和适用平台不同，例如 x64 资源声明给 Windows arm64，靠系统仿真运行                    |
-| `archive`                         | 格式固定为 `tar.gz`；字节数、SHA-256、`path`（相对于下载基址的 POSIX 路径，见“下载地址”）                |
-| `installedSizeBytes`              | 解压后的字节数，也是解压时的上限                                                                         |
-| `requiredFiles`                   | 安装后必须存在的相对路径，必须包含全部入口目标                                                           |
-| `rewrite`                         | 可选。安装时要改写的文件：`{path, placeholder, mode}`，`mode` 为 `text`、`binary` 或 `binary-dir-prefix` |
-| `entries`                         | 入口列表：`{name, target, args, env}`。`env` 每项为 `set`、`default`（仅在调用方未设置时生效）或 `unset` |
-| `runtimeChecks`                   | 运行检查列表，至少一项：`{entry, args, expectedOutput, timeoutMs}`                                       |
+| Field                             | Meaning                                                                                                                                              |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolId`, `resourceId`, `version` | Resource identity                                                                                                                                    |
+| `platforms`                       | List of applicable platforms, each item is `{platform, arch}`                                                                                        |
+| `binaryArch`                      | Architecture of the program itself. It can differ from the applicable platform, for example an x64 resource declared for Windows arm64 and run through system emulation |
+| `archive`                         | Format is fixed to `tar.gz`; byte size, SHA-256, `path` (a POSIX path relative to the download base, see "Download address")                         |
+| `installedSizeBytes`              | Bytes after unpacking, also the upper limit during unpacking                                                                                         |
+| `requiredFiles`                   | Relative paths that must exist after install; must include all entry targets                                                                         |
+| `rewrite`                         | Optional. Files to rewrite at install: `{path, placeholder, mode}`, where `mode` is `text`, `binary` or `binary-dir-prefix`                         |
+| `entries`                         | List of entries: `{name, target, args, env}`. Each `env` item is `set`, `default` (takes effect only when the caller has not set it) or `unset`    |
+| `runtimeChecks`                   | List of run checks, at least one: `{entry, args, expectedOutput, timeoutMs}`                                                                         |
 
-路径字段都是资源内的 POSIX 相对路径，不得有空段、`.`、`..`、反斜杠或盘符。`args` 和 `env` 可以使用下列占位符，由预装进程在使用时替换：
+Path fields are all POSIX relative paths inside the resource, and may not contain empty segments, `.`, `..`, backslashes or drive letters. `args` and `env` may use the following placeholders, which the preinstall process replaces when used:
 
-| 占位符                                   | 值                                                          |
-| ---------------------------------------- | ----------------------------------------------------------- |
-| `${INSTALL_DIR}`、`${INSTALL_DIR_URL}`   | 版本目录的绝对路径，以及它的 file URL                       |
-| `${CHECK_TEMP_DIR}`、`${CHECK_TEMP_URL}` | 每次运行检查独立创建的临时目录及其 file URL，检查结束后删除 |
+| Placeholder                              | Value                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `${INSTALL_DIR}`, `${INSTALL_DIR_URL}`   | Absolute path of the version directory, and its file URL                                        |
+| `${CHECK_TEMP_DIR}`, `${CHECK_TEMP_URL}` | A temporary directory created separately for each run check, and its file URL; deleted after the check ends |
 
-`entries[].target` 是相对于版本目录的路径。`env` 每项使用 `{name, action, value}`，`action` 为 `set` 或 `default`；`unset` 使用 `{name, action}`，不带 `value`。`archive` 使用 `format`、`sizeBytes`、`sha256` 和 `path` 字段。
+`entries[].target` is a path relative to the version directory. Each `env` item uses `{name, action, value}`, where `action` is `set` or `default`; `unset` uses `{name, action}` without `value`. `archive` uses the fields `format`, `sizeBytes`, `sha256` and `path`.
 
-catalog 校验：
+Catalog validation:
 
-- `toolId` 唯一；同一工具在同一平台上最多只有一个资源。
-- 所有工具的入口名互不相同。名字以 `zcode-` 开头的是专用入口，其余是抢先入口。
-- `requiredFiles` 包含所有入口目标；`runtimeChecks[].entry` 必须是本资源的入口。
-- catalog 只接受 `archive.path`，不接受完整下载地址、显式下载列表或地域分组。
+- `toolId` is unique; one tool has at most one resource on the same platform.
+- Entry names of all tools are different from each other. Names starting with `zcode-` are dedicated entries, the rest are preemptive entries.
+- `requiredFiles` contains all entry targets; `runtimeChecks[].entry` must be an entry of this resource.
+- The catalog accepts only `archive.path`, and does not accept a full download address, an explicit download list or regional grouping.
 
-### 下载地址
+### Download address
 
-catalog 不写完整地址。下载地址由 Main 把 `archive.path` 拼到有序的下载基址列表上得到，每个基址一个候选：
+The catalog does not write full addresses. Main builds the download address by joining `archive.path` onto an ordered list of download bases, one candidate per base:
 
 ```text
-候选地址 = <基址>/<archive.path>（path 按段做 URL 编码）
+candidate address = <base>/<archive.path> (path is URL-encoded segment by segment)
 
-基址列表：
-  SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL 已设置 ──► 只用它（逗号分隔，按书写顺序）
-  未设置 ──► https://cdn-zcode.z.ai/zcode/preinstalled-tools
+Base list:
+  SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL is set ──► use only it (comma separated, in the written order)
+  not set ──► https://cdn-zcode.z.ai/zcode/preinstalled-tools
 ```
 
-- 2026-11-06 用户确认默认只使用 `cdn-zcode.z.ai`，不再按语言或时区选择 CDN。覆盖变量中的候选仍按配置顺序尝试，重复基址只保留第一次出现的位置。
-- 规则不区分 `SPARK_ENV` 和发布身份。需要从内网或其他服务器下载时，启动 App 前设置 `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL`。它与 `SPARK_REMOTE_ASSET_CDN_BASE_URL` 相互独立：远程资源按 App 版本分目录，预装资源按 `resourceId` 分目录。
-- 变量中有不合法的地址（不是 http 或 https，例如漏写协议）时，工具描述照常取自 catalog，所有工具的目标为 `null`，Main 写错误日志；不回退到官方基址，避免设置写错时静默改用公网。这不表示工具已移出 catalog：已安装的版本、入口和 Python 附加区保持不变，状态按“没有目标但有已安装版本”显示为 `ready`。
-- 服务器目录结构由发布命令决定，见“资源制作与发布”。官方 CDN 与内网服务器使用相同的结构，所以同一个 catalog 换基址即可下载。
+- On 2026-11-06 the user confirmed that by default only `cdn-zcode.z.ai` is used, and the CDN is no longer chosen by language or time zone. Candidates in the override variable are still tried in the configured order, and a repeated base keeps only its first position.
+- The rule does not distinguish `SPARK_ENV` or the release identity. To download from an intranet or another server, set `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL` before starting the App. It is independent of `SPARK_REMOTE_ASSET_CDN_BASE_URL`: remote assets are split into directories by App version, preinstalled resources by `resourceId`.
+- When the variable contains an invalid address (not http or https, for example the protocol is missing), tool descriptions are still taken from the catalog, the target of every tool is `null`, and Main writes an error log; it does not fall back to the official base, to avoid silently switching to the public network when the setting is wrong. This does not mean the tool has been removed from the catalog: the installed version, entries and Python overlay stay unchanged, and the status is shown as `ready` under "no target but an installed version".
+- The server directory structure is decided by the release command, see "Resource building and release". The official CDN and an intranet server use the same structure, so the same catalog can download by changing only the base.
 
-### 内置资源清单（2026-11-06）
+### Built-in resource manifest (2026-11-06)
 
-按用户确认接入已经上传并核对过大小、SHA-256 和 CDN 可访问性的 15 个归档。`catalog.json` 随 App 构建内置，保留资源描述中的身份、平台、运行检查、安装路径改写和摘要；只由发布规则补齐 `archive.path`，不在启动时下载远端清单。
+As confirmed by the user, 15 archives are wired in whose size, SHA-256 and CDN reachability have been uploaded and checked. `catalog.json` is built into the App, keeps the identity, platforms, run checks, install path rewrites and digests from the resource descriptions, and only has `archive.path` filled in by the release rule; no remote manifest is downloaded at startup.
 
-| 工具        | macOS arm64                               | macOS x64                               | Windows x64                            |
+| Tool        | macOS arm64                               | macOS x64                               | Windows x64                            |
 | ----------- | ----------------------------------------- | --------------------------------------- | -------------------------------------- |
 | Python      | `python-3.12.16-20261026-darwin-arm64-r1` | `python-3.12.16-20261026-darwin-x64-r2` | `python-3.12.16-20261026-win32-x64-r2` |
 | qpdf        | `qpdf-12.4.2-darwin-arm64-r1`             | `qpdf-12.4.2-darwin-x64-r1`             | `qpdf-12.4.2-win32-x64-r1`             |
@@ -151,506 +151,506 @@ catalog 不写完整地址。下载地址由 Main 把 `archive.path` 拼到有�
 | Poppler     | `poppler-26.10.0-darwin-arm64-r2`         | `poppler-26.10.0-darwin-x64-r1`         | `poppler-26.10.0-win32-x64-r1`         |
 | LibreOffice | `libreoffice-26.8.1-darwin-arm64-r2`      | `libreoffice-26.8.1-darwin-x64-r2`      | `libreoffice-26.8.1-win32-x64-r3`      |
 
-- 平台选择只依据资源已声明的 `platforms`。Windows arm64 仅有 Pandoc、Poppler 的 x64 仿真条目；本批没有 Linux 资源，不为缺失平台推导目标。
-- 复用现有串行准备、大小与 SHA-256 校验、运行检查和原子安装记录发布，不增加另一条安装路径。
-- 普通 E2E 显式注入五工具的空资源清单；资源类 E2E 使用各自夹具。仅真实 CDN 验收用例使用内置清单和默认 CDN，避免无关测试在启动时批量下载。
-- CDN 字节核对不替代各平台原生验收或法务结论；原有相关待办保留各自状态。
+- Platform selection relies only on the `platforms` the resource has declared. Windows arm64 has only x64 emulation entries for Pandoc and Poppler; this batch has no Linux resources, and no target is inferred for a missing platform.
+- Reuse the existing serial preparation, size and SHA-256 verification, run checks and atomic install-record publishing, and add no other install path.
+- Ordinary E2E explicitly injects an empty resource manifest for the five tools; resource-type E2E uses its own fixtures. Only the real-CDN acceptance cases use the built-in manifest and the default CDN, so that unrelated tests do not batch-download at startup.
+- Checking CDN bytes does not replace per-platform native acceptance or the legal conclusion; the related existing to-dos keep their own status.
 
-装配：
+Assembly:
 
-- Main 在 App 启动时读取内置 catalog，按当前 `process.platform` 和 `process.arch` 为每个工具选出资源，没有资源的工具目标为 `null`。
-- Main 按上一节生成下载地址。
-- Main 把装配结果交给预装进程。Host 不接收 catalog，也不等待这一步。
-- 内置 catalog 保留本期五个工具描述；没有可用资源的工具使用空 `resources`，不放示例地址或未验证的资源身份。本文的“无发布资源”不表示另设 UI 工具列表。
-- 仅在打开 E2E 编译开关的构建中，`SPARK_E2E_PREINSTALLED_TOOLS_CATALOG` 可以覆盖内置 catalog。生产构建即使继承了这个变量也忽略它。
-- catalog 本身无法读取或未通过校验时，清单不可用：Main 写错误日志，交给预装进程的工具列表为“不可用”，而不是空列表。工具归属未知，预装进程不清理无主入口，也不删除任何工具目录；对话框没有工具卡片。下次清单可用的启动再按正常规则对齐。空列表只表示 catalog 确实没有工具。
+- At App startup, Main reads the built-in catalog and, by the current `process.platform` and `process.arch`, picks a resource for each tool; a tool without a resource has target `null`.
+- Main builds the download addresses as described in the previous section.
+- Main hands the assembly result to the preinstall process. The Host does not receive the catalog and does not wait for this step.
+- The built-in catalog keeps the descriptions of the five tools of this phase; a tool without an available resource uses empty `resources`, with no example address or unverified resource identity. "No release resource" in this document does not mean a separate UI tool list.
+- Only in builds with the E2E compile switch on, `SPARK_E2E_PREINSTALLED_TOOLS_CATALOG` can override the built-in catalog. A production build ignores this variable even if it inherits it.
+- When the catalog itself cannot be read or fails validation, the manifest is unavailable: Main writes an error log, and the tool list handed to the preinstall process is "unavailable" rather than an empty list. Tool ownership is unknown, so the preinstall process does not clean up unowned entries and does not delete any tool directory; the dialog has no tool cards. The next startup where the manifest is available aligns again by the normal rules. An empty list only means the catalog really has no tools.
 
-## 进程与状态
+## Process and state
 
-预装进程沿用首期设计：
+The preinstall process continues the first-phase design:
 
-- 它是一个独立的常驻 utilityProcess。Main 在 App 启动时拉起它，退出时通知它收尾，并在窗口与它之间转发消息。Main 不保存预装状态。
-- 它不放在 Host 里，因为 Host 随窗口创建和销毁，本机工具不属于任何工作区。它也不放在 scheduler 里，因为 scheduler 不发 HTTP，下载故障也不能连带停掉定时任务。
-- 它在报告初始化完成后意外退出时，Main 重新拉起它。新进程清理 staging，重新核对磁盘，但不自动下载。
-- 它在报告初始化完成前就退出时（例如安装包损坏导致模块加载失败），视为启动失败。Main 不再拉起它，等待中和之后的查询与操作都以错误结束，直到下次 App 启动。立即重拉只会形成无上限的启动循环。对话框据此显示启动失败提示，见“UI”。
-- 仅在打开 E2E 编译开关的构建中，`SPARK_E2E_PREINSTALLED_TOOLS_EXIT_BEFORE_INIT=1` 让预装进程在初始化前退出，用于验证上一条（PT-30、PT-31）。生产构建即使继承了这个变量也忽略它。
-- 初始化时的目录或设置故障留在进程内，表现为可重试的失败状态，进程不退出，避免反复重启。
+- It is a separate resident utilityProcess. Main starts it at App startup, tells it to wrap up on exit, and forwards messages between the windows and it. Main keeps no preinstall state.
+- It is not placed in the Host, because the Host is created and destroyed with windows, and local tools do not belong to any workspace. It is also not placed in the scheduler, because the scheduler does not send HTTP, and a download fault must not stop scheduled tasks along with it.
+- When it exits unexpectedly after reporting initialization complete, Main starts it again. The new process cleans staging and re-checks the disk, but does not download automatically.
+- When it exits before reporting initialization complete (for example a damaged installer makes module loading fail), that counts as a startup failure. Main does not start it again, and pending and later queries and operations all end with errors until the next App start. Restarting immediately would only form an unbounded startup loop. The dialog shows a startup failure notice accordingly, see "UI".
+- Only in builds with the E2E compile switch on, `SPARK_E2E_PREINSTALLED_TOOLS_EXIT_BEFORE_INIT=1` makes the preinstall process exit before initialization, to verify the previous item (PT-30, PT-31). A production build ignores this variable even if it inherits it.
+- Directory or settings faults during initialization stay inside the process and show as a retryable failed state, and the process does not exit, to avoid repeated restarts.
 
-进程内部：
-
-```text
-预装进程（每个发布身份一个）
-├─ 设置：自动预装、每个工具的“Agent 使用预装版本”
-├─ 准备队列：串行，一次只执行一个工具
-├─ owner[python]       状态、在途操作、删除
-├─ owner[qpdf] …       同上
-└─ 入口维护：按“安装记录 + 开关”写 bin/
-        ▲ 命令 {type, toolId}              │ 完整状态 {autoInstallEnabled, tools[]}
-        └──────────── Main 转发 ◄──────────┘──► 对话框
-```
-
-每个工具的状态：
-
-| 字段              | 含义                                                                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toolId`          | 工具身份                                                                                                                                                              |
-| `target`          | 目标资源：`resourceId`、`version`、`archiveSizeBytes`、`installedSizeBytes`；无资源时为 `null`                                                                        |
-| `installed`       | 已安装资源：`resourceId`、`version`、`installedSizeBytes`；未安装时为 `null`                                                                                          |
-| `status`          | `ready`：已安装的就是目标，或没有目标但有已安装版本。`not-installed`：目标未安装，此时可能装着旧版本。`preparing`：目标在队列中或正在准备。`failed`：最近一次准备失败 |
-| `phase`           | `queued`、`downloading`、`verifying`、`extracting`、`checking`                                                                                                        |
-| `downloadedBytes` | 下载阶段的已下载字节数                                                                                                                                                |
-| `error`           | `network`、`interrupted`、`disk-space`、`checksum`、`extract`、`runtime`、`unsupported`                                                                               |
-| `deletionBlocked` | 最近一次删除因占用被拒绝                                                                                                                                              |
-| `agentEnabled`    | 该工具的“Agent 使用预装版本”开关                                                                                                                                      |
-| `entryOutOfSync`  | 入口尚未与已保存事实对齐；独立于准备错误，成功对齐后清除                                                                                                              |
-
-命令：`set-auto-install {enabled}`、`set-agent-enabled {toolId, enabled}`、`sync-entries {toolId}`、`prepare {toolId}`、`cancel {toolId}`、`delete {toolId}`。preload、Main 和预装进程三处都按 schema 校验；只有主窗口可以发送命令。
-
-- 任何变化都推送完整状态。窗口先订阅推送再查询初始快照；收到推送后，忽略迟到的初始快照。命令回执不覆盖推送的状态。
-- 两个开关都保存在现有本机设置中，只由预装进程写入：自动预装沿用 `preinstalledToolsAutoInstall`；每个工具的开关新增 `preinstalledToolsAgentDisabled`，内容是被关闭的 `toolId` 列表，缺省表示全部开启。保存走现有设置写队列。保存成功后立即更新内存中的唯一开关值，再对齐入口并推送状态；入口 IO 失败也不得恢复旧开关值。保存失败时保留原值，在对话框内提示重试，不弹 Toast。
-
-## 准备
-
-### 队列
-
-- 真正的 App 启动且自动预装开启时，把目标未安装的工具按 catalog 顺序加入队列。用户打开自动预装开关时也这样做。预装进程崩溃重启后不自动排队。
-- 用户点“下载”“更新”或“重试”时，把该工具加入队列。重复请求加入已有的在途操作，不重复下载。
-- 队列一次只执行一个工具，以免同时占满带宽和磁盘，空间检查也更准确。
-- “取消下载”只影响该工具：正在执行就中止，在队列中就移出。其他工具继续。
-- 关闭自动预装不取消已排队或正在进行的准备，只影响以后的 App 启动。
-- 删除请求等该工具的在途操作结束后再执行。
-
-### 安装事务
+Inside the process:
 
 ```text
-排队 → 下载（含校验） → 解压 → 改写与重签 → 移入版本目录 → 运行检查 → 写安装记录 → 写入口
-                                                                     ▲ 唯一发布点
-发布前失败或取消：删除本次的版本目录和 staging；已安装的旧版本不受影响，继续使用
-发布后入口对齐失败：保留记录和版本目录，标记 entryOutOfSync，等待重试或下一次入口维护
+Preinstall process (one per release identity)
+├─ Settings: auto preinstall, each tool's "Agent uses the preinstalled version"
+├─ Preparation queue: serial, one tool at a time
+├─ owner[python]       state, in-flight operation, deletion
+├─ owner[qpdf] …       same
+└─ Entry maintenance: write bin/ by "install record + switch"
+        ▲ command {type, toolId}              │ full state {autoInstallEnabled, tools[]}
+        └──────────── forwarded by Main ◄──────────┘──► dialog
 ```
 
-1. **平台检查**：当前平台不在 `platforms` 中时，下载前报告 `unsupported`。
-2. **空间检查**：读取 staging 所在文件系统的可用空间，至少需要归档字节数与解压字节数之和。任何阶段出现 ENOSPC，都报告 `disk-space`，不被阶段错误覆盖。
-3. **下载**：沿用首期的下载规则。
-   - 每次准备新建一个 Host 网络适配器实例，读取当前的代理、noProxy 和自定义 CA。同一次准备的所有候选地址共用这份网络设置。下次重试重新读取。
-   - 按排好的顺序尝试候选地址。每个候选都从零写一个新临时文件，并重新计算大小、SHA-256 和进度。失败就清理并尝试下一个；取消立即停止。
-   - 所有候选都失败时，报告最深入的错误：校验失败优先于中断，中断优先于连接失败。日志分别记录每次失败。
-   - 响应正常结束但大小或摘要不符，是 `checksum`；响应中途断开，是 `interrupted`。
-   - 不续传。取消、失败或退出后，下次从零开始。
-4. **解压**：流式解压 tar.gz。保留符号链接和可执行权限。拒绝越界路径、指向资源外的链接和不支持的条目类型。展开字节数超过 `installedSizeBytes` 时失败。格式或路径非法时报告 `extract`。
-5. **必需文件**：`requiredFiles` 缺失时报告 `checksum`。
-6. **改写与重签**：
-   - 对 `rewrite` 中的每个文件，把占位符替换为最终版本目录的绝对路径。`binary` 模式保留每个 NUL 终止字符串的完整后缀，替换其中所有占位符后，在整段末尾用 0 字节补齐原长度，不在路径前缀后插入 NUL。文件末尾没有 NUL 时，以文件末尾为该段边界。长度按 UTF-8 字节计算；版本目录路径比占位符长时报告 `unsupported`，并在日志中写明两个字节数。`text` 模式直接替换。
-   - `binary-dir-prefix` 模式把占位符原位换成版本目录的绝对路径，用 `/` 补足占位符的原长度，不移动后缀，也不写入 0 字节。每处占位符后面必须是 `/`、NUL 或文件末尾，否则打包失败。只能在 recipe 中逐个文件显式声明，转换器不能从 `has_prefix` 或等价元数据自动选择；未声明时保留原 `binary` 模式。本期 Windows 资源不能声明该模式，声明时打包失败。长度超出和 macOS 重签规则与 `binary` 相同。
-   - 在 macOS 上，改写过的 Mach-O 文件用 `codesign --force --sign -` 重新做 ad-hoc 签名。未改写的文件保留上游签名。
-   - 没有声明 `rewrite` 的资源跳过这一步。
-7. **移入版本目录**：把 staging 中的内容 rename 到 `versions/<resourceId>`。目标位置有无记录的残留时，先做占用检查再删除。
-   - Windows 上，rename 返回 `EPERM`、`EBUSY` 或 `EACCES` 时，等待后重试：等待时间从 50 毫秒起逐次加倍，单次最多 2 秒，从第一次失败算起最多 15 秒。每次重试写一条 warn 日志，包括错误码、第几次和已等待的时间。期间取消立即停止。15 秒后仍失败，按原错误报告 `runtime`。其他错误和其他平台不重试。
-   - 原因：Windows 上目录里只要有一个文件被别的程序打开，而且打开时没有允许删除，整个目录就不能改名。安全软件会在新文件写出后一段时间内打开它们扫描。2026-11-05 在一台装有金山毒霸铠甲防御和飞连安全模块（Defender 为被动模式）的 Windows 11 x64 上实测：Poppler 四次安装都在这一步失败，错误为 `EPERM`；用同样的归档解压后等 2 秒再改名，Poppler 5 次中 3 次、qpdf 5 次中 5 次失败，全部在重试后成功，最长等待 1594 毫秒。立即改名的 10 次都成功，说明占用在写完后稍晚才开始，所以解压耗时较长的资源更容易撞上。被哪个程序占用、占用的是文件还是目录，没有直接证据。见工单 ZCT-2118196504844603392。
-8. **运行检查**：按入口定义执行每一项检查。目标、参数和环境与入口完全相同，`${CHECK_TEMP_*}` 指向本次检查的临时目录。stdout 与 stderr 合并后必须包含 `expectedOutput`。超时、非零退出或输出不符都报告 `runtime`，包括通过系统仿真运行的资源。取消和超时都要结束整棵进程树：macOS 和 Linux 上检查在独立进程组中启动，超时或取消时结束整个进程组，因为入口 `exec` 成目标后，只结束直接子进程会留下目标派生的后代（例如 Linux LibreOffice 的 `soffice.bin`）；Windows 上入口是 shim，结束 shim 后，它的作业对象会结束目标及其后代（见 [Windows 入口 shim](windows-entry-shim.md#运行检查)）。调用在 stdout 与 stderr 关闭后才返回，之后再清理。主动脱离进程组的后代不在此范围内。失败日志记录资源的 `binaryArch` 和本机架构 `hostArch`，便于导出日志后排查；不根据这些失败结果推断仿真是否受支持，也不按工具区分错误。
-   - `timeoutMs` 必须容纳系统对新文件的首次安全检查。macOS 在首次加载新写入的程序和库时会逐个检查，期间进程停在 dyld 映射库的阶段，没有输出。2026-10-30 在 macOS 26.5.2（arm64）上实测：Poppler 的 `pdftoppm -v` 首次约 21～24 秒、再次 0.02 秒；Python 导入检查首次约 45～63 秒、再次约 1.8 秒。检查结果按文件缓存，目录改名后仍然有效。
-   - Windows 上 Microsoft Defender 实时防护在首次执行新写入的大程序时会先扫描完整个文件，期间进程不启动。2026-11-03 在 Windows 11（x64，Defender 默认设置）上实测：Pandoc 的 `pandoc.exe`（约 240 MB）运行检查有时约 0.24 秒，有时 9.2～10.04 秒；Defender 日志记录的对应扫描为 8593～11328 毫秒，结束时刻与检查结束时刻一致。原 10 秒上限因此偶发失败。何时跳过扫描、扫描结果在改名后是否仍然有效，未确认。
-   - 检查在最终版本目录中运行，所以检查通过后，入口第一次被调用时不再等待系统检查。不另做预热。
-9. **发布**：先用“临时文件 + rename”写安装记录，rename 的重试规则与第 7 步相同。安装记录是唯一发布点。然后由共用函数按安装记录和已保存的开关全量对齐该工具的入口；关闭时撤入口，打开时写入口。入口对齐失败只标记 `entryOutOfSync`，不撤回已发布的安装。
-10. **收尾**：删除 staging。发布后的收尾失败不撤回已发布的安装。
+State of each tool:
 
-阶段与 UI 的对应：步骤 3 是 `downloading`，摘要校验是 `verifying`，步骤 4～7 是 `extracting`，步骤 8 是 `checking`。
+| Field       | Meaning                                                                                                                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolId`    | Tool identity                                                                                                                                                                                                                            |
+| `target`    | Target resource: `resourceId`, `version`, `archiveSizeBytes`, `installedSizeBytes`; `null` when there is no resource                                                                                                                    |
+| `installed` | Installed resource: `resourceId`, `version`, `installedSizeBytes`; `null` when not installed                                                                                                                                             |
+| `status`    | `ready`: what is installed is the target, or there is no target but an installed version. `not-installed`: the target is not installed, and an old version may be installed at this point. `preparing`: the target is in the queue or being prepared. `failed`: the most recent preparation failed |
+| `phase`     | `queued`, `downloading`, `verifying`, `extracting`, `checking`                                                                                                                                                                           |
+| `downloadedBytes` | Bytes downloaded so far in the download phase                                                                                                                         |
+| `error`           | `network`, `interrupted`, `disk-space`, `checksum`, `extract`, `runtime`, `unsupported`                                                                               |
+| `deletionBlocked` | The most recent deletion was refused because the tool is in use                                                                                                       |
+| `agentEnabled`    | That tool's "Agent uses the preinstalled version" switch                                                                                                              |
+| `entryOutOfSync`  | The entries are not yet aligned with the saved facts; independent of preparation errors, cleared after a successful alignment                                         |
 
-安装记录字段：`schemaVersion`、`toolId`、`resourceId`、`version`、`platform`、`arch`、`installationDir`、`installedSizeBytes`、`requiredFiles`、`entries`（资源清单中的入口定义，占位符在写入口时替换）、`installedAt`。其中 `installedSizeBytes`、`requiredFiles` 和 `entries` 从发布时的资源清单复制，所以 App 升级后仍能核对和使用旧版本。读取时严格校验 schema，并核对 `installationDir` 是 `versions/<resourceId>`、记录中的 `requiredFiles` 都存在。
+Commands: `set-auto-install {enabled}`, `set-agent-enabled {toolId, enabled}`, `sync-entries {toolId}`, `prepare {toolId}`, `cancel {toolId}`, `delete {toolId}`. The preload, Main and the preinstall process all validate against the schema; only the main window may send commands.
 
-### 取消与发布的顺序
+- Every change pushes the full state. The window subscribes to pushes first and then queries the initial snapshot; after a push arrives, a late initial snapshot is ignored. A command receipt does not overwrite the pushed state.
+- Both switches are saved in the existing local settings and written only by the preinstall process: auto preinstall keeps using `preinstalledToolsAutoInstall`; the per-tool switch adds `preinstalledToolsAgentDisabled`, whose content is the list of `toolId`s that are turned off, with the default meaning all are on. Saving goes through the existing settings write queue. After a successful save, the single in-memory switch value is updated at once, then the entries are aligned and the state pushed; an entry IO failure must not restore the old switch value either. When saving fails, the original value is kept and the dialog prompts a retry, without a Toast.
 
-沿用首期规则：
+## Preparation
 
-- 在最后一次取消检查和准入发布之间，没有异步等待。
-- 已准入的发布不中途撤销。和它重叠的取消排在它的结果之后：写入成功就保持已就绪；写入失败就报告真实失败并清理。
-- 取消在准入发布之前到达时，中止操作；清理完成、释放旧操作后，才推送未安装状态，避免紧接着的重试加入已取消的旧操作。
-- 旧操作晚到的进度、错误或完成消息，不覆盖新操作的状态。
+### Queue
 
-## 升级
+- On a real App start with auto preinstall on, tools whose target is not installed are added to the queue in catalog order. The same is done when the user turns auto preinstall on. After the preinstall process crashes and restarts, nothing is queued automatically.
+- When the user clicks "Download", "Update" or "Retry", that tool is added to the queue. Repeated requests join the existing in-flight operation and do not download twice.
+- The queue runs one tool at a time, so bandwidth and disk are not used up at once and the space check is more accurate.
+- "Cancel download" affects only that tool: if it is running it is aborted, if it is in the queue it is removed. Other tools continue.
+- Turning auto preinstall off does not cancel queued or running preparation, and affects only later App starts.
+- A delete request runs after that tool's in-flight operation ends.
 
-新版本就绪前，Agent 继续用已安装的旧版本。
+### Install transaction
 
 ```text
-旧 App：python 记录 = r1，入口 zcode-python → r1
-新 App：catalog 中 python 的目标 = r2，其余工具目标不变
-  其余工具：记录 = 目标 → 不做任何事，入口一直可用
-  python：记录 r1 ≠ 目标 r2 → status = not-installed，installed = r1
-     自动预装开启 → 排队准备 r2；关闭 → 等用户点“更新”
-     准备期间：入口仍指向 r1，Agent 照常使用
-     r2 发布：原子替换安装记录 → 重写 zcode-python 指向 r2
-     下次真正的 App 启动：删除 r1 的版本目录（有进程占用就保留到以后）
+queued → download (with verification) → unpack → rewrite and re-sign → move into version directory → run check → write install record → write entries
+                                                                     ▲ the only release point
+Failure or cancel before release: delete this run's version directory and staging; the installed old version is not affected and stays in use
+Entry alignment failure after release: keep the record and the version directory, mark entryOutOfSync, and wait for a retry or the next entry maintenance
 ```
 
-- 新版本准备失败时，旧版本继续可用，卡片同时显示失败原因和当前使用的版本。
-- 升级期间使用的旧版本没有经过新 App 插件的验收。如果新插件依赖新版本的功能，调用会失败，由插件的回退处理：LibreOffice 换用系统版本重跑一次，Python 按 [Python 规格](python.md#出问题时)处理。
-- 本条取代 01 的决定 #12。
+1. **Platform check**: when the current platform is not in `platforms`, report `unsupported` before downloading.
+2. **Space check**: read the free space of the file system that holds staging; at least the sum of the archive bytes and the unpacked bytes is needed. ENOSPC in any phase is reported as `disk-space` and is not overwritten by a phase error.
+3. **Download**: continues the first-phase download rules.
+   - Each preparation creates a new Host network adapter instance and reads the current proxy, noProxy and custom CA. All candidate addresses in the same preparation share this network setting. The next retry reads it again.
+   - Candidate addresses are tried in the sorted order. Each candidate writes a new temporary file from zero and recomputes the size, SHA-256 and progress. A failure cleans up and tries the next one; a cancel stops at once.
+   - When all candidates fail, the deepest error is reported: a verification failure takes priority over an interruption, and an interruption over a connection failure. The log records each failure separately.
+   - A response that ends normally but whose size or digest does not match is `checksum`; a response cut off midway is `interrupted`.
+   - No resuming. After a cancel, failure or exit, the next run starts from zero.
+4. **Unpack**: stream-unpack the tar.gz. Keep symbolic links and executable permissions. Reject out-of-bounds paths, links that point outside the resource, and unsupported entry types. Fail when the expanded bytes exceed `installedSizeBytes`. An illegal format or path is reported as `extract`.
+5. **Required files**: a missing `requiredFiles` entry is reported as `checksum`.
+6. **Rewrite and re-sign**:
+   - For each file in `rewrite`, replace the placeholder with the absolute path of the final version directory. The `binary` mode keeps the full suffix of every NUL-terminated string, replaces all placeholders in it, then pads the end of the whole segment with 0 bytes up to the original length, and does not insert NUL after the path prefix. When the file has no NUL at its end, the end of the file is the segment boundary. Length is counted in UTF-8 bytes; when the version directory path is longer than the placeholder, report `unsupported` and write both byte counts to the log. The `text` mode replaces directly.
+   - The `binary-dir-prefix` mode replaces the placeholder in place with the absolute path of the version directory, pads the original length of the placeholder with `/`, does not move the suffix and writes no 0 bytes. After every placeholder there must be `/`, NUL or the end of the file, otherwise packaging fails. It can only be declared explicitly file by file in the recipe; the converter may not choose it automatically from `has_prefix` or equivalent metadata; when not declared, the original `binary` mode is kept. Windows resources in this phase cannot declare this mode, and packaging fails if one does. The overlong rule and the macOS re-signing rule are the same as for `binary`.
+   - On macOS, rewritten Mach-O files are re-signed ad hoc with `codesign --force --sign -`. Files that were not rewritten keep the upstream signature.
+   - Resources that declare no `rewrite` skip this step.
+7. **Move into the version directory**: rename the content in staging to `versions/<resourceId>`. When there is unrecorded leftover at the target location, do an in-use check first and then delete.
+   - On Windows, when rename returns `EPERM`, `EBUSY` or `EACCES`, wait and retry: the wait starts at 50 ms and doubles each time, at most 2 seconds per wait, at most 15 seconds in total counted from the first failure. Each retry writes a warn log with the error code, the attempt number and the time waited so far. A cancel during this stops at once. If it still fails after 15 seconds, report `runtime` with the original error. Other errors and other platforms do not retry.
+   - Reason: on Windows, if even one file in a directory is open in another program and was opened without allowing delete, the whole directory cannot be renamed. Security software opens newly written files to scan them for a while after they are written. Measured on 2026-11-05 on a Windows 11 x64 machine with Kingsoft Antivirus armor defense and the Lianfei security module (Defender in passive mode): all four Poppler installs failed at this step with `EPERM`; after unpacking the same archive and waiting 2 seconds before renaming, Poppler failed 3 times out of 5 and qpdf 5 out of 5, and all succeeded after retries, with the longest wait 1594 ms. The 10 immediate renames all succeeded, which shows the hold starts a little after the write finishes, so resources that take longer to unpack are more likely to hit it. There is no direct evidence of which program holds it, or whether it holds files or the directory. See ticket ZCT-2118196504844603392.
+8. **Run check**: run each check by the entry definition. The target, arguments and environment are exactly the same as the entry, and `${CHECK_TEMP_*}` points to this check's temporary directory. The merged stdout and stderr must contain `expectedOutput`. A timeout, a non-zero exit or a mismatched output is reported as `runtime`, including for resources that run through system emulation. A cancel and a timeout must both end the whole process tree: on macOS and Linux the check starts in its own process group, and on timeout or cancel the whole process group is ended, because after the entry `exec`s into the target, ending only the direct child would leave descendants the target spawned (for example `soffice.bin` of LibreOffice on Linux); on Windows the entry is a shim, and after the shim is ended, its job object ends the target and its descendants (see [Windows entry shim](windows-entry-shim.md#run-check)). The call returns only after stdout and stderr are closed, and cleanup follows. Descendants that deliberately leave the process group are out of scope. The failure log records the resource's `binaryArch` and the host architecture `hostArch`, to help troubleshooting from exported logs; it does not infer from these failures whether emulation is supported, and does not distinguish errors by tool.
+   - `timeoutMs` must allow for the system's first security check of new files. On first load of newly written programs and libraries, macOS checks them one by one, and during this the process stalls in the dyld library-mapping stage with no output. Measured on 2026-10-30 on macOS 26.5.2 (arm64): Poppler's `pdftoppm -v` takes about 21 to 24 seconds the first time and 0.02 seconds the next; the Python import check takes about 45 to 63 seconds the first time and about 1.8 seconds the next. The check result is cached per file and stays valid after the directory is renamed.
+   - On Windows, Microsoft Defender real-time protection scans the whole file first when a newly written large program runs for the first time, and the process does not start meanwhile. Measured on 2026-11-03 on Windows 11 (x64, Defender default settings): the run check of Pandoc's `pandoc.exe` (about 240 MB) sometimes takes about 0.24 seconds and sometimes 9.2 to 10.04 seconds; the matching scans in the Defender log took 8593 to 11328 ms, and their end time matches the check end time. The original 10-second limit therefore failed now and then. When scanning is skipped, and whether a scan result stays valid after a rename, has not been confirmed.
+   - The check runs in the final version directory, so after the check passes, the first call through the entry no longer waits for a system check. No separate warm-up is done.
+9. **Release**: first write the install record with "temp file + rename", with the same rename retry rule as step 7. The install record is the only release point. Then a shared function aligns that tool's entries in full by the install record and the saved switch; entries are withdrawn when off and written when on. A failed entry alignment only marks `entryOutOfSync` and does not revoke the published install.
+10. **Wrap-up**: delete staging. A wrap-up failure after release does not revoke the published install.
 
-## 入口
+Mapping of phases to the UI: step 3 is `downloading`, digest verification is `verifying`, steps 4 to 7 are `extracting`, and step 8 is `checking`.
 
-### 注入
+Install record fields: `schemaVersion`, `toolId`, `resourceId`, `version`, `platform`, `arch`, `installationDir`, `installedSizeBytes`, `requiredFiles`, `entries` (the entry definitions from the resource manifest, with placeholders replaced when the entries are written), `installedAt`. Of these, `installedSizeBytes`, `requiredFiles` and `entries` are copied from the resource manifest at release time, so the old version can still be checked and used after an App upgrade. On reading, the schema is checked strictly, and it is verified that `installationDir` is `versions/<resourceId>` and that every `requiredFiles` item in the record exists.
 
-- 桌面 Local Host 启动本机 Agent 时，把 `<发布根>/bin` 加到 Agent PATH 的最前面，并注入 `SPARK_PREINSTALLED_TOOLS_AVAILABLE=1`。路径由数据根和发布身份按固定规则算出，不依赖 catalog，也不等待预装进程。
-- 本机桌面总会注入。当前平台没有资源时，插件仍可能提示“帮助 → 预装工具”，对话框里显示“当前版本暂未提供此工具”。
-- 远端工作区（SSH、WSL、Docker）、Web 服务端和独立 CLI 不注入。Agent 进程管理在 spawn 边界只采用执行端 Host 给出的值，不继承 shell 或部署命令中的同名值。
-- Agent 侧的细节见 [Agent 侧入口](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md)。
+### Order of cancel and release
 
-### 入口文件
+Continues the first-phase rules:
 
-- 对齐成功时，入口存在，当且仅当该工具的安装记录核对通过，且“Agent 使用预装版本”开关打开。IO 失败造成的暂时差异由 `entryOutOfSync` 明确表示，不把派生结果当作第二份开关事实。
-- 入口内容由安装记录中的入口定义生成，目标用绝对路径。
-- POSIX：一个 sh 脚本，设置 `env` 后用 `exec` 运行目标并追加 `args`，再传入调用方参数。
-- Windows：每个入口是一个 shim 可执行文件 `<name>.exe` 加一份配置 `<name>.shim`。shim 读取配置，设置环境，启动目标，返回目标的退出码。所有调用方（Git Bash、PowerShell、cmd、Python 列表参数、Node `execFile`、MCP 的 cross-spawn）都按普通可执行文件找到它。没有 sh 入口和 `.cmd`。配置格式、shim 行为、写入与撤销顺序见 [Windows 入口 shim](windows-entry-shim.md)。
-- 每个入口文件都用“临时文件 + rename”写入。Windows 上运行中的 `.exe` 不能被覆盖，撤下和替换时先改名移走，见 [Windows 入口 shim](windows-entry-shim.md#bin-目录与入口维护)。
+- There is no asynchronous wait between the last cancel check and admitting the release.
+- An admitted release is not revoked midway. A cancel that overlaps with it is ordered after its result: if the write succeeds the tool stays ready; if the write fails, the real failure is reported and cleaned up.
+- When a cancel arrives before the release is admitted, the operation is aborted; the not-installed state is pushed only after cleanup is done and the old operation is released, so that an immediate retry does not join the cancelled old operation.
+- Progress, error or completion messages arriving late from an old operation do not overwrite the new operation's state.
 
-### 维护
+## Upgrade
 
-| 事件             | 入口操作                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| 预装进程初始化   | 按每个工具的“安装记录 + 开关”全量重建：写入应有的入口，删除多余的文件。记录无法核对的工具不保留入口 |
-| 发布新版本       | 先写安装记录，再按已保存开关全量对齐入口（打开时写入，关闭时撤销）                                  |
-| 关闭某工具的开关 | 保存设置后删除该工具的入口                                                                          |
-| 打开某工具的开关 | 保存设置后，如果有有效记录就写入口                                                                  |
-| 删除             | 先删入口，再做其他事（见“删除与清理”）                                                              |
-
-- 发布、开关、初始化及重试共用同一个按“安装记录 + 已保存开关”全量对齐单个工具入口的函数；失败标记的设置和清除均在该函数中完成，不按事件维护不同的开关副本。
-- 入口写入或删除失败时，不回滚安装记录或开关设置。预装进程把该工具标记为 `entryOutOfSync` 并推送完整状态，不复用准备失败的 `error`。
-- 卡片提示“开关已保存，但尚未生效，请重试。”，旁边提供独立“重试”按钮，不替换原有下载、更新或删除按钮；中英文文案进入国际化资源，不向用户暴露“入口”术语。日志记录工具、失败方向和 IO 错误。
-- 重试命令 `sync-entries {toolId}` 只按安装记录和已保存开关重建该工具的入口，不下载、不改设置。之后任何入口维护成功都清除标记；不加定时自动重试，后续发布、升级或初始化自然恢复时也必须使用已保存值。
-- 删除第一步撤入口失败时，删除中止，安装记录和版本目录保留，并显示同样提示。成功路径、占用检查、发布与版本回收顺序保持不变。
-
-写入顺序保证：任何一步崩溃后，最坏的结果是少了入口，不会出现指向已删除程序的入口。下次初始化重建即可恢复。这一点由写入顺序保证，不依赖等待时间。
-
-### 生效范围
-
-- 每条 Bash 命令都开一个新 shell，重新按 PATH 查找程序。所以入口的增删从 Agent 的下一条命令起生效，已打开的会话也一样，不需要重启 Agent。
-- 正在运行的命令不受影响。一条命令内部如果多次调用同一程序，shell 可能缓存了旧路径；入口在中途被删除时，这次调用会失败，下一条命令会恢复正常。
-- 覆盖：Agent 的 Bash 和后台 Bash、hooks、Agent 启动的 MCP stdio 服务（继承 Agent 环境，MCP 配置自行设置 PATH 时除外），以及它们启动的子进程，例如 pdf2image 调用的 `pdftoppm`。
-- 不覆盖：App 的终端面板、远端工作区、Web 服务端、独立 CLI。
-
-### 已知风险，需要实测
-
-- Windows Git Bash 的登录 profile 会改变 PATH 顺序（已实测），CLI 在快照和退回路径中恢复 `<bin>` 的最前位置，见 [Agent 侧入口](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md)。
-- 其他 shell 在 Bash 快照创建失败时，命令退回 `-c -l` 执行，rc 文件可能改变顺序（推断）。
-- Windows 原来的 `.cmd` 入口在真机上有两个问题：不经 shell 的调用方找不到入口；运行中删除入口时调用方得到退出码 1。经用户确认改用 shim，原因与实测见 [Windows 入口 shim](windows-entry-shim.md#为什么改)。shim 的参数透传、退出码、撤下与结束进程树，按该文的验收表在 Windows 真机上验证。
-
-## 删除与清理
-
-### 删除
+Until the new version is ready, the Agent keeps using the installed old version.
 
 ```text
-用户删除某个工具（确认框确认后）
- 1. 删除 bin/ 中该工具的入口               → 新的调用改用系统版本
- 2. 检查进程占用：程序路径在版本目录内的本用户进程
-    ├─ 有占用或无法确认 → 恢复入口；状态保持，卡片提示“正在被 Agent 使用”
-    └─ 无占用 → 3. 删除安装记录 → 4. 删除版本目录
+Old App: python record = r1, entry zcode-python → r1
+New App: python's target in the catalog = r2, other tools' targets unchanged
+  Other tools: record = target → do nothing, entries stay available
+  python: record r1 ≠ target r2 → status = not-installed, installed = r1
+     auto preinstall on → queue preparation of r2; off → wait for the user to click "Update"
+     During preparation: the entry still points to r1, and the Agent keeps using it
+     r2 published: atomically replace the install record → rewrite zcode-python to point to r2
+     Next real App start: delete r1's version directory (kept until later if a process is using it)
 ```
 
-- 删除只作用于这一个工具，回收它所有版本的目录。删除不改变两个开关。
-- 同一工具的准备、删除和清理由该工具的 owner 串行执行。App 单实例运行，每个发布身份只有一个预装进程，因此不需要磁盘上的锁或标记。
-- 进程占用检查沿用首期探针：macOS 用 `lsof` 检查映射，Linux 读 `/proc/<pid>/exe`，Windows 读进程的可执行路径。探针超时或失败都视为“无法确认”，不能据此允许删除。
-  - Windows 例外：系统进程和提权进程读不到路径（例如输入法 `ctfmon`），这类进程常驻，不能一律视为“无法确认”，否则工具永远删不掉。这时比对进程名：与版本目录内某个文件同名（不区分大小写）就算占用；否则不算。遗留风险：不覆盖读不到路径且程序已改名的进程。
-  - Linux 例外：ssh-agent 这类不可转储（non-dumpable）的本用户进程，读 `exe` 会被拒绝（EACCES）。这时改读 `/proc/<pid>/cmdline` 的 argv[0]：它是绝对路径，且按真实路径落在版本目录内，就算占用；否则不算。入口用绝对路径 `exec` 目标，所以经入口启动的程序 argv[0] 一定在版本目录内。读取 `exe` 的其他失败仍视为“无法确认”。
-- 遗留风险：某个调用已经找到入口、还没启动真正的程序时，正好执行到第 2 步。这次调用会报“找不到文件”，下一条命令会改用系统版本。LibreOffice 统一入口的“失败后用系统版本重跑一次”会接住这种情况。
-- 中途崩溃：安装记录删除前崩溃，工具仍然可用，下次初始化重建入口；安装记录删除后崩溃，残留目录由启动清理删除。
+- When preparing the new version fails, the old version stays usable, and the card shows both the failure reason and the version currently in use.
+- The old version used during an upgrade has not passed the acceptance of the new App's plugins. If a new plugin depends on a feature of the new version, the call fails, and the plugin's fallback handles it: LibreOffice reruns once with the system version, and Python is handled per the [Python spec](python.md#when-something-goes-wrong).
+- This item replaces decision #12 of 01.
 
-### 启动清理
+## Entry
 
-- 每次初始化都清空每个工具的 staging。
-- 真正的 App 启动时（预装进程崩溃重启不算），对每个工具执行同一条规则：只保留安装记录指向的版本目录；其余目录先做占用检查再删除，有占用就保留到以后。这条规则同时覆盖升级后的旧版本、删除中途的残留和安装中断的残留。
-- 当前 catalog 中没有的工具：撤销入口，再按同一规则删除它的全部目录。只有清单可用时才这样判断；下载基址不合法只让目标为 `null`，不算移出 catalog；清单不可用时不做这项清理。
-- “清除所有数据”不删除预装资源。资源管理器的存储页把它们单独归类显示，不提供清理。
+### Injection
 
-## 插件调用规则
+- When the desktop Local Host starts the local Agent, it puts `<release root>/bin` at the very front of the Agent PATH and injects `SPARK_PREINSTALLED_TOOLS_AVAILABLE=1`. The path is computed from the data root and the release identity by a fixed rule, does not depend on the catalog, and does not wait for the preinstall process.
+- The local desktop always injects it. When the current platform has no resource, plugins may still point to "Help → Preinstalled tools", and the dialog shows "This tool is not available in the current version".
+- Remote workspaces (SSH, WSL, Docker), the Web server and the standalone CLI do not inject. At the spawn boundary, Agent process management takes only the value given by the executing Host, and does not inherit the same-name value from the shell or deployment commands.
+- For Agent-side details see [Agent-side entry](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md).
 
-插件只改调用方式和缺失时的引导，不替换依赖。各工具的写法见对应规格。
+### Entry files
 
-- **抢先入口的工具**：插件继续使用原来的命令名。命令找不到时，按下面的“工具不可用时的引导”处理。
-- **Python**：运行脚本和安装包都用 `"$(command -v zcode-python || command -v python3)"`。PowerShell 脚本先找 `zcode-python`，再用原有的 Python 选择逻辑。工程门禁禁止 skills 中出现裸 `python` 或 `python3` 调用。见 [Python 规格](python.md#插件调用规则)。
-- **LibreOffice**：继续通过插件统一入口调用。见 [LibreOffice 规格](libreoffice.md#插件统一入口)。
-- **工具不可用时的引导**（五个工具一致；Poppler 包括 pdf2image 报告找不到 Poppler 的情况）：
-  - 有 `SPARK_PREINSTALLED_TOOLS_AVAILABLE` 时，先停下，不安装任何东西。说明“预装版本未就绪或已关闭，请在 帮助 → 预装工具 中查看”，再由用户选择：等待准备（或打开开关），或按插件原有方式继续，例如让 Agent 按 setup.md 或依赖说明安装，或换用插件已有的替代做法。
-  - 没有这个变量时，保持插件原有的安装引导。
-  - Agent 只知道“预装版本能不能用”，不区分“还没装好”和“开关已关闭”。准确状态在对话框中查看。
-- 不改系统提示词，不改 App ↔ Agent 协议，不新增 Agent 工具。不自动暂停、恢复或重发任务。工具就绪后由用户让 Agent 继续。
+- When alignment succeeds, an entry exists if and only if the tool's install record passes verification and the "Agent uses the preinstalled version" switch is on. A temporary difference caused by an IO failure is expressed explicitly by `entryOutOfSync`, and the derived result is not treated as a second copy of the switch fact.
+- The entry content is generated from the entry definition in the install record, and the target uses an absolute path.
+- POSIX: an sh script that sets `env`, then runs the target with `exec`, appends `args`, and then passes the caller's arguments.
+- Windows: each entry is a shim executable `<name>.exe` plus a config `<name>.shim`. The shim reads the config, sets the environment, starts the target and returns the target's exit code. Every caller (Git Bash, PowerShell, cmd, Python list arguments, Node `execFile`, MCP's cross-spawn) finds it as a plain executable. There is no sh entry and no `.cmd`. For the config format, shim behavior, and the write and withdraw order, see [Windows entry shim](windows-entry-shim.md).
+- Every entry file is written with "temp file + rename". On Windows a running `.exe` cannot be overwritten, so withdrawing and replacing first rename it away, see [Windows entry shim](windows-entry-shim.md#bin-directory-and-entry-maintenance).
+
+### Maintenance
+
+| Event                      | Entry operation                                                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Preinstall process initializes | Rebuild in full from each tool's "install record + switch": write the entries that should exist, delete extra files. A tool whose record cannot be verified keeps no entry |
+| New version published      | Write the install record first, then align the entries in full by the saved switch (write when on, withdraw when off)        |
+| A tool's switch turned off | Delete that tool's entries after saving the setting                                                                          |
+| A tool's switch turned on  | After saving the setting, write the entries if there is a valid record                                                       |
+| Delete                     | Delete the entries first, then do the rest (see "Deletion and cleanup")                                                      |
+
+- Publishing, switches, initialization and retries share one function that aligns a single tool's entries in full by "install record + saved switch"; setting and clearing the failure mark are both done in that function, and no different copies of the switch are kept per event.
+- When writing or deleting an entry fails, the install record or the switch setting is not rolled back. The preinstall process marks the tool `entryOutOfSync` and pushes the full state, and does not reuse the preparation failure `error`.
+- The card shows "The switch was saved but has not taken effect yet. Please retry.", with a separate "Retry" button next to it that does not replace the existing download, update or delete buttons; the English and Chinese copy goes into the internationalization resources, and the term "entry" is not exposed to the user. The log records the tool, the direction of the failure and the IO error.
+- The retry command `sync-entries {toolId}` only rebuilds that tool's entries from the install record and the saved switch, does not download and does not change settings. After that, any successful entry maintenance clears the mark; there is no timed automatic retry, and a later publish, upgrade or initialization that recovers naturally must also use the saved values.
+- When withdrawing the entries as the first step of deletion fails, the deletion is aborted, the install record and the version directory are kept, and the same prompt is shown. The success path, the in-use check, and the order of publishing and version reclaiming are unchanged.
+
+Write-order guarantee: after a crash at any step, the worst result is a missing entry, never an entry that points to a deleted program. The next initialization rebuilds it. This is guaranteed by the write order and does not depend on wait times.
+
+### Scope of effect
+
+- Every Bash command opens a new shell and looks programs up on PATH again. So adding or removing an entry takes effect from the Agent's next command, in already open sessions too, and the Agent does not need a restart.
+- A command that is already running is not affected. If one command calls the same program several times, the shell may have cached the old path; when the entry is deleted midway, that call fails and the next command is back to normal.
+- Covered: the Agent's Bash and background Bash, hooks, MCP stdio services started by the Agent (they inherit the Agent environment, except when the MCP config sets PATH itself), and the child processes they start, for example the `pdftoppm` called by pdf2image.
+- Not covered: the App's terminal panel, remote workspaces, the Web server, the standalone CLI.
+
+### Known risks, need real measurement
+
+- The login profile of Windows Git Bash changes the PATH order (measured). The CLI restores `<bin>` to the very front in the snapshot and in the fallback path, see [Agent-side entry](../../apps/spark-cli/docs/design/v2/preinstalled-document-tools.md).
+- On other shells, when creating the Bash snapshot fails, the command falls back to `-c -l`, and rc files may change the order (inference).
+- The old Windows `.cmd` entry had two problems on a real machine: callers that do not go through a shell cannot find the entry; and when the entry is deleted while running, the caller gets exit code 1. With the user's confirmation it was switched to a shim; for the reasons and measurements see [Windows entry shim](windows-entry-shim.md#why-the-change). The shim's argument pass-through, exit code, withdrawal and process-tree ending are verified on a real Windows machine by that document's acceptance table.
+
+## Deletion and cleanup
+
+### Deletion
+
+```text
+User deletes a tool (after confirming in the dialog)
+ 1. Delete that tool's entries in bin/               → new calls use the system version
+ 2. Check process use: this user's processes whose program path is inside the version directory
+    ├─ in use or cannot be confirmed → restore the entries; state unchanged, the card says "in use by the Agent"
+    └─ not in use → 3. delete the install record → 4. delete the version directory
+```
+
+- Deletion acts on this one tool only and reclaims the directories of all its versions. Deletion does not change the two switches.
+- Preparation, deletion and cleanup of the same tool are executed serially by that tool's owner. The App runs as a single instance and each release identity has only one preinstall process, so no lock or marker on disk is needed.
+- The in-use check continues the first-phase probes: macOS checks mappings with `lsof`, Linux reads `/proc/<pid>/exe`, and Windows reads the process's executable path. A probe timeout or failure counts as "cannot be confirmed" and cannot be used to allow deletion.
+  - Windows exception: system processes and elevated processes have unreadable paths (for example the input method `ctfmon`), and such processes are resident, so they cannot all count as "cannot be confirmed", or the tool could never be deleted. In that case the process name is compared: the same name as a file in the version directory (case-insensitive) counts as in use; otherwise it does not. Remaining risk: processes whose path cannot be read and whose program was renamed are not covered.
+  - Linux exception: non-dumpable processes of this user, such as ssh-agent, are refused when reading `exe` (EACCES). In that case argv[0] of `/proc/<pid>/cmdline` is read instead: if it is an absolute path and its real path falls inside the version directory, it counts as in use; otherwise it does not. The entry `exec`s the target with an absolute path, so the argv[0] of a program started through the entry is always inside the version directory. Other failures reading `exe` still count as "cannot be confirmed".
+- Remaining risk: a call has already found the entry and has not yet started the real program when step 2 runs. That call reports "file not found", and the next command uses the system version. The LibreOffice unified entry's "rerun once with the system version after a failure" catches this case.
+- Crash midway: a crash before the install record is deleted leaves the tool usable and the next initialization rebuilds the entries; a crash after the install record is deleted leaves a directory that startup cleanup deletes.
+
+### Startup cleanup
+
+- Every initialization empties each tool's staging.
+- On a real App start (a preinstall process crash restart does not count), the same rule runs for each tool: keep only the version directory the install record points to; other directories get an in-use check first and are then deleted, and are kept until later if in use. This rule covers old versions after an upgrade, leftovers of a deletion interrupted midway, and leftovers of an interrupted install.
+- Tools not in the current catalog: withdraw their entries, then delete all their directories by the same rule. This judgment is made only when the manifest is available; an invalid download base only makes the target `null` and does not count as leaving the catalog; when the manifest is unavailable, this cleanup is not done.
+- "Clear all data" does not delete preinstalled resources. The storage page of the resource manager lists them in a separate category and offers no cleanup for them.
+
+## Plugin calling rules
+
+Plugins change only how they call tools and the guidance when a tool is missing, and do not replace dependencies. For each tool's way of writing it, see its own spec.
+
+- **Tools with a preemptive entry**: plugins keep using the original command names. When a command is not found, handle it by "Guidance when a tool is unavailable" below.
+- **Python**: both running scripts and installing packages use `"$(command -v zcode-python || command -v python3)"`. PowerShell scripts look for `zcode-python` first, then use the existing Python selection logic. The engineering gate forbids bare `python` or `python3` calls in skills. See the [Python spec](python.md#plugin-calling-rules).
+- **LibreOffice**: keeps being called through the unified plugin entry. See the [LibreOffice spec](libreoffice.md#unified-plugin-entry).
+- **Guidance when a tool is unavailable** (the same for all five tools; for Poppler this includes the case where pdf2image reports that Poppler cannot be found):
+  - When `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is present, stop first and install nothing. Say "The preinstalled version is not ready or has been turned off; check it in Help → Preinstalled tools", and then the user chooses: wait for the preparation (or turn the switch on), or continue the plugin's original way, for example have the Agent install per setup.md or the dependency notes, or use an alternative the plugin already has.
+  - When the variable is absent, keep the plugin's original install guidance.
+  - The Agent only knows whether "the preinstalled version can be used", and does not distinguish "not installed yet" from "switch turned off". The exact state is checked in the dialog.
+- No change to the system prompt, no change to the App ↔ Agent protocol, no new Agent tools. Tasks are not paused, resumed or resent automatically. When the tool is ready, the user tells the Agent to continue.
 
 ## UI
 
-入口和布局沿用首期：
+The entry point and layout continue the first phase:
 
-- 右上角帮助菜单中，“预装工具”位于“资源管理器”之后。macOS 原生菜单栏不新增入口。
-- 不做主动提示：开始准备和准备失败都不弹 Toast；帮助菜单项不显示状态或标记。
-- 主窗口内的模态对话框，从上到下依次是：标题“预装工具”和说明“这些工具安装在本机，供文档任务使用。”；当前打开远端工作区时显示提示；“自动预装”开关；分隔线；每个工具一张卡片，顺序与 catalog 一致。
-- 每次打开对话框都读取一次完整状态，读取期间卡片区域显示“正在读取…”。读取以错误结束、且尚未收到状态推送时，结束读取，在卡片区域显示警示“预装工具未能启动。请重启 Spark 后再试；如果仍然失败，请通过“帮助 → 导出日志”反馈问题。”。这时没有工具卡片，“自动预装”开关不可用，也不提供重新读取的按钮：预装进程在下次 App 启动前不会恢复（见“进程与状态”）。之后收到状态推送时，按推送显示。
-- 对话框遵循 [DESIGN.md](../../DESIGN.md) 的颜色、状态映射、主题、国际化和键盘规则。
+- In the help menu at the top right, "Preinstalled tools" comes after "Resource manager". The macOS native menu bar gets no new entry.
+- No proactive prompts: neither the start of preparation nor a preparation failure shows a Toast; the help menu item shows no state or badge.
+- A modal dialog inside the main window, from top to bottom: the title "Preinstalled tools" and the note "These tools are installed on this machine and used by document tasks."; a notice when a remote workspace is currently open; the "Auto preinstall" switch; a divider; one card per tool, in the same order as the catalog.
+- Every time the dialog opens it reads the full state once, and during the read the card area shows "Reading…". When the read ends with an error and no state push has been received yet, the read ends and the card area shows the warning "Preinstalled tools could not start. Restart Spark and try again; if it still fails, report the problem through "Help → Export logs"." At this point there are no tool cards, the "Auto preinstall" switch is unavailable, and no re-read button is offered: the preinstall process does not recover before the next App start (see "Process and state"). When a state push arrives afterwards, it is shown as pushed.
+- The dialog follows the colors, state mapping, themes, internationalization and keyboard rules of [DESIGN.md](../../DESIGN.md).
 
-每张卡片从上到下依次是：
+Each card, from top to bottom:
 
-1. 工具名和状态标签。
-2. 用途说明，每个工具一句文案。
-3. 信息行和进度条（准备中时）。
-4. “Agent 使用预装版本”开关，说明为“关闭后，Agent 使用这台电脑上已有的 {name}。”
-5. 右下角的操作按钮。
+1. The tool name and a status label.
+2. A purpose note, one sentence of copy per tool.
+3. The info row and a progress bar (while preparing).
+4. The "Agent uses the preinstalled version" switch, with the description "When off, the Agent uses the {name} already on this computer."
+5. The action buttons at the bottom right.
 
-卡片显示（`{current}` 是已安装版本，`{version}` 是目标版本）：
+Card display (`{current}` is the installed version, `{version}` is the target version):
 
-| 情况                   | 状态标签         | 信息行                                                                          | 按钮       |
-| ---------------------- | ---------------- | ------------------------------------------------------------------------------- | ---------- |
-| 没有目标，未安装       | 未安装（中性）   | 当前版本暂未提供此工具。                                                        | 无         |
-| 没有目标，已安装       | 已就绪（成功）   | 当前版本暂未提供此工具。正在使用版本 {current}                                  | 删除       |
-| 未安装                 | 未安装（中性）   | 需要下载约 X MB，安装后约 Y GB                                                  | 下载       |
-| 有旧版本，新版本未安装 | 可更新（中性）   | 正在使用版本 {current}。新版本 {version} 需要下载约 X MB，安装后约 Y GB         | 更新、删除 |
-| 排队中                 | 准备中（进行中） | 等待其他工具准备完成…                                                           | 取消下载   |
-| 下载中                 | 准备中（进行中） | 进度条，加上“正在下载 已下载 / 总大小 MB”                                       | 取消下载   |
-| 校验、解压、检查       | 准备中（进行中） | 不显示百分比的滚动进度条，加上“正在校验文件…”、“正在解压…”或“正在检查能否运行…” | 取消下载   |
-| 已就绪                 | 已就绪（成功）   | 版本 {version} · 占用 Y GB                                                      | 删除       |
-| 准备失败               | 准备失败（失败） | 一句失败原因                                                                    | 重试       |
+| Case                                  | Status label            | Info row                                                                                                             | Buttons          |
+| ------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| No target, not installed              | Not installed (neutral) | This tool is not available in the current version.                                                                   | none             |
+| No target, installed                  | Ready (success)         | This tool is not available in the current version. Using version {current}                                           | Delete           |
+| Not installed                         | Not installed (neutral) | Needs a download of about X MB, about Y GB after install                                                             | Download         |
+| Old version, new version not installed | Update available (neutral) | Using version {current}. The new version {version} needs a download of about X MB, about Y GB after install       | Update, Delete   |
+| Queued                                | Preparing (in progress) | Waiting for other tools to finish preparing…                                                                         | Cancel download  |
+| Downloading                           | Preparing (in progress) | A progress bar, plus "Downloading downloaded / total MB"                                                             | Cancel download  |
+| Verifying, unpacking, checking        | Preparing (in progress) | A scrolling progress bar without a percentage, plus "Verifying files…", "Unpacking…" or "Checking that it can run…"  | Cancel download  |
+| Ready                                 | Ready (success)         | Version {version} · uses Y GB                                                                                        | Delete           |
+| Preparation failed                    | Preparation failed (failure) | One sentence with the failure reason                                                                            | Retry            |
 
-- 有旧版本时，准备中和准备失败的信息行末尾追加“正在使用版本 {current}”，准备失败时另加“删除”按钮。
-- “可更新”只是标签文案，状态仍是 `not-installed`：Agent 正在使用旧版本，卡片不能显示为“未安装”。
-- X、Y 和版本号取自资源清单和安装记录。
+- With an old version, the info row of preparing and failed states gets "Using version {current}" appended at the end, and a failed state also gets a "Delete" button.
+- "Update available" is only label copy; the state is still `not-installed`: the Agent is using the old version, so the card must not show "Not installed".
+- X, Y and the version numbers come from the resource manifest and the install record.
 
-失败原因文案沿用首期：
+The failure reason copy continues the first phase:
 
-| 原因          | 文案                                                             |
-| ------------- | ---------------------------------------------------------------- |
-| `network`     | 无法连接下载服务器。请检查网络或代理设置。                       |
-| `interrupted` | 下载中断，请重试。                                               |
-| `disk-space`  | 磁盘空间不足，需要约 Z GB 可用空间。（Z 为归档与展开字节数之和） |
-| `checksum`    | 下载的文件已损坏，请重试。                                       |
-| `extract`     | 解压失败，请重试。                                               |
-| `runtime`     | 工具无法在这台电脑上运行。请通过“帮助 → 导出日志”反馈问题。      |
-| `unsupported` | 暂不支持当前系统。                                               |
+| Reason        | Copy                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| `network`     | Cannot connect to the download server. Check the network or proxy settings.                |
+| `interrupted` | The download was interrupted. Please retry.                                                |
+| `disk-space`  | Not enough disk space, about Z GB of free space is needed. (Z is the archive plus the expanded bytes) |
+| `checksum`    | The downloaded file is damaged. Please retry.                                              |
+| `extract`     | Unpacking failed. Please retry.                                                       |
+| `runtime`     | The tool cannot run on this computer. Report the problem through "Help → Export logs". |
+| `unsupported` | The current system is not supported yet.                                              |
 
-删除：
+Deletion:
 
-- 确认框标题“删除 {name}？”，正文“将释放约 Y GB 磁盘空间。”
-- 自动预装开启时追加“自动预装开启时，下次启动 Spark 会重新下载。”
-- 工具可以追加一句自己的删除说明，例如 Python 为“Agent 额外安装的 Python 包也会删除。”
-- 按钮为“取消”和“删除”（危险样式）。
-- 被占用时，卡片内显示警示“{name} 正在被 Agent 使用，请稍后再试。”
+- The confirmation dialog title is "Delete {name}?", and the body is "This will free about Y GB of disk space."
+- When auto preinstall is on, append "While auto preinstall is on, Spark downloads it again at the next start."
+- A tool can append one sentence of its own deletion note, for example for Python: "Python packages the Agent installed will also be deleted."
+- The buttons are "Cancel" and "Delete" (danger style).
+- When the tool is in use, the card shows the warning "{name} is being used by the Agent. Please try again later."
 
-所有文案进入国际化资源，英文按相同含义翻译。每个工具的用途说明和删除说明使用以 `toolId` 区分的 key。
+All copy goes into the internationalization resources, and the English is translated with the same meaning. Each tool's purpose note and deletion note use keys distinguished by `toolId`.
 
-## 资源制作与发布
+## Resource building and release
 
-- 打包工具位于 `scripts/preinstalled-tools/`：`common/` 放公共能力（归档、摘要、发布清单、二进制结构检查、许可与来源汇总、构建前缀扫描）；每个工具一个目录，放转换器和 recipe。
-- recipe 固定全部输入：上游文件的 URL 与 SHA-256，可用时还有签名。转换器先产出不含下载地址的资源描述；发布命令补上 `archive.path`，生成 catalog 条目。
-- `archive.path` 固定为 `<toolId>/<resourceId>/<resourceId>.tar.gz`，由发布命令按资源身份生成，不接受手填。上传时归档放在每个基址下的这个路径。
-- 同一路径上传后不再修改。旧 `resourceId` 不删除，供仍在使用旧 catalog 的 App 版本下载。归档内容有任何变化都必须使用新的 `resourceId`。
-- `runtimeChecks` 写在资源描述和 catalog 中，不在归档里。只调整 `runtimeChecks`（例如超时）时，归档字节和 CDN 路径都不变，不换 `resourceId`；重新运行转换器，核对归档的大小与 SHA-256 与原值一致，再重新生成 catalog 条目。
-- conda 转换公共层同时读取旧 `info/has_prefix` 与新 `info/paths.json` 的 `prefix_placeholder` / `file_mode`。两种元数据同时存在时必须一致；裁剪后只为实际保留的文件生成 `rewrite`，不能留下指向已删除 pkgconfig、头文件等内容的声明。
-- conda 包内 recipe 只有 HTTP 源码地址时，输入 recipe 可用 `sourceArchives` 显式补充 HTTPS 资产（文件名、URL、大小、SHA-256）。只接受原地址同 host/path/query 的 HTTP → HTTPS 等价，摘要必须与原 recipe 一致，并实际下载或读取缓存核对大小与摘要；不自动猜地址、不允许任意换源。原 HTTP 地址保留在产物来源证明或核验日志，`SOURCES.json` 写已核对的 HTTPS 地址。
-- conda 许可优先取包内 `info/licenses/`；包将许可放在 `share/licenses/` 等载荷路径时，由 recipe 显式列出相对路径。缺少完整许可文本时，只能用固定官方 URL、大小和 SHA-256 的显式补充输入补齐；构建 recipe 自身的许可不能冒充库的许可，许可缺失仍拒绝制作。这不替代法务确认。
-- 打包时必须通过的检查，任一项失败就不产出：
-  - 资源根目录的身份文件 `zcode-tool-resource.json` 与 recipe 一致。运行时只依赖 catalog 中的 SHA-256，不再读取这个文件。
-  - 所有 Mach-O 的最低系统版本不高于 13.0（桌面最低支持的 macOS 版本）。
-  - 所有 ELF 需要的 GLIBC 不高于 2.28。
-  - 所有 PE 的架构与 `binaryArch` 一致。例外：recipe 可以把不会被加载执行的上游数据文件（例如启动器模板）声明为架构例外，每项写明精确相对路径、SHA-256、来源和用途，不允许通配符。
-    - 文件必须与已核对来源（官方签名或 recipe 固定的摘要）中的文件逐字节相同。上游升级导致摘要变化时，打包失败，重新审阅后才能更新 recipe。
-    - 只豁免架构一致性检查，其他打包检查照常执行。
-    - 入口目标、运行检查目标、`rewrite` 目标，以及从入口目标按导入表可达的依赖库，不能声明为例外。导入表不能穷尽动态加载的组件，其余运行时用途仍由声明和审阅核对。
-    - 声明的路径不存在、摘要不符，或文件本来就能通过架构检查、不需要例外时，打包失败。
-  - 资源中不出现本次打包环境的路径（staging、临时目录、缓存目录、用户主目录和用户名）。
-  - 已知的重定位占位符（例如 conda 的前缀占位符）只能出现在已声明 `rewrite` 的文件中。
-  - 上游构建路径：recipe 可以声明上游二进制中的诊断构建路径前缀，并写明来源。只有与已核对来源（官方签名或 recipe 固定的摘要）中的上游文件逐字节相同的文件可以包含这些前缀；打包时生成或添加的文件不能包含任何未声明的绝对构建路径。资源视图、`fonts.conf`、`pyvenv.cfg`、`constraints.txt` 和 `LICENSES/` 等生成或添加的文件不适用上游路径豁免。本次打包环境的路径与未声明的重定位占位符始终拒绝，不受豁免影响。
-  - Python 字节码（`.pyc`）是唯一可以继承上游路径豁免的生成文件，必须同时满足：
-    - 对应 `.py` 来自已核对来源（官方签名或 recipe 固定摘要），且文件未改动。
-    - 用资源自带的解释器、固定的编译参数（`unchecked-hash`、去打包前缀和优化级别）以及 `PYTHONHASHSEED=0` 独立重编译，结果与该 pyc 逐字节相同。
-    - pyc 中出现的每个上游路径前缀，都已在 recipe 中声明，并且也出现在对应 `.py` 中。
-    - 只有含已声明上游前缀、需要继承豁免的生成 pyc 才执行这项证明；不含构建路径的 pyc 走普通扫描。重编译结果不一致时打包失败，日志列出具体文件，不退回直接允许。
-    - 本次打包环境路径和未声明 `rewrite` 的占位符在 pyc 中仍一律拒绝；其他生成文件不能使用此例外。检查按 `.pyc` 文件格式放在公共层，不按工具名分支，不增加通用“派生文件”框架。
-  - 运行时不依赖构建路径，由运行检查和含空格与中文的安装路径验收证明，不以静态扫描为证明。
-  - 根目录有 `LICENSES/`（所有组件的许可证文本和 NOTICE）和 `SOURCES.json`（每个组件的上游源码地址与 SHA-256）。
-  - `requiredFiles` 全部存在；归档条目顺序、权限和时间固定，重复制作结果一致。需要 Windows 签名的资源，这一条作用在未签名的中间归档上，见“Windows 签名”。
-- GPL 组件的源码压缩包与资源一起上传到 CDN 存档。
-- 资源进入正式 catalog 前，必须拿到 [法务确认](../issues/preinstalled-tools/01-license-review.md) 的结论。开发和测试使用本地 loopback 资源服务，不受这一待办阻塞。
-- 每个工具的版本由我们固定，用插件验收通过后写入 recipe。升级任何一项，都要使用新的 `resourceId` 并重新验收。各平台可以使用不同版本，差异记录在 recipe 中。
-- 本期不自己编译任何资源。Windows 入口 shim 是 App 自己的代码，不属于资源。
+- The packaging tools live in `scripts/preinstalled-tools/`: `common/` holds shared capabilities (archives, digests, release manifest, binary structure checks, license and source summary, build prefix scan); each tool has one directory holding its converter and recipe.
+- The recipe pins all inputs: the URL and SHA-256 of upstream files, and signatures when available. The converter first produces a resource description without a download address; the release command adds `archive.path` and generates the catalog entry.
+- `archive.path` is fixed as `<toolId>/<resourceId>/<resourceId>.tar.gz`, generated by the release command from the resource identity, and hand-written values are not accepted. On upload, the archive is placed at this path under each base.
+- A path is not modified after upload. Old `resourceId`s are not deleted, so App versions that still use an old catalog can download them. Any change to the archive content must use a new `resourceId`.
+- `runtimeChecks` are written in the resource description and the catalog, not in the archive. When only `runtimeChecks` change (for example a timeout), the archive bytes and the CDN path stay the same and the `resourceId` is not changed; rerun the converter, check that the archive's size and SHA-256 match the original values, and regenerate the catalog entry.
+- The shared conda conversion layer reads both the old `info/has_prefix` and the new `prefix_placeholder` / `file_mode` of `info/paths.json`. When both kinds of metadata exist, they must agree; after trimming, `rewrite` is generated only for the files actually kept, and no declaration may remain that points to deleted pkgconfig, header files and the like.
+- When the recipe inside a conda package has only an HTTP source address, the input recipe can add HTTPS assets explicitly with `sourceArchives` (file name, URL, size, SHA-256). Only an HTTP → HTTPS equivalent with the same host/path/query as the original address is accepted, the digest must match the original recipe, and the size and digest must be checked by actually downloading or reading the cache; addresses are not guessed automatically and arbitrary source swaps are not allowed. The original HTTP address is kept in the artifact's source proof or verification log, and `SOURCES.json` writes the verified HTTPS address.
+- For conda licenses, `info/licenses/` inside the package comes first; when a package puts licenses in a payload path such as `share/licenses/`, the recipe lists the relative paths explicitly. When complete license text is missing, it can only be filled in with an explicit supplementary input of a fixed official URL, size and SHA-256; the license of the build recipe itself cannot pass for the library's license, and a missing license still refuses the build. This does not replace the legal review.
+- Checks that must pass at packaging time; if any one fails, nothing is produced:
+  - The resource root's identity file `zcode-tool-resource.json` matches the recipe. At run time only the SHA-256 in the catalog is relied on, and this file is no longer read.
+  - The minimum system version of every Mach-O is not above 13.0 (the lowest macOS version the desktop supports).
+  - The GLIBC required by every ELF is not above 2.28.
+  - The architecture of every PE matches `binaryArch`. Exception: the recipe can declare upstream data files that will not be loaded or executed (for example launcher templates) as architecture exceptions, each with the exact relative path, SHA-256, source and purpose, and no wildcards.
+    - The file must be byte-for-byte the same as the file from the verified source (official signature or a digest pinned by the recipe). When an upstream upgrade changes the digest, packaging fails, and the recipe can be updated only after a new review.
+    - Only the architecture consistency check is exempted; other packaging checks run as usual.
+    - Entry targets, run-check targets, `rewrite` targets, and dependency libraries reachable from entry targets through the import table cannot be declared as exceptions. The import table cannot cover dynamically loaded components, and the other runtime uses are still checked by declaration and review.
+    - When a declared path does not exist, the digest does not match, or the file would pass the architecture check anyway and needs no exception, packaging fails.
+  - No paths of this packaging environment appear in the resource (staging, temporary directory, cache directory, the user's home directory and user name).
+  - Known relocation placeholders (for example conda's prefix placeholder) may appear only in files that declare `rewrite`.
+  - Upstream build paths: the recipe can declare diagnostic build path prefixes inside upstream binaries and state the source. Only files that are byte-for-byte the same as the upstream file from the verified source (official signature or a digest pinned by the recipe) may contain these prefixes; files generated or added at packaging time may not contain any undeclared absolute build path. The upstream path exemption does not apply to generated or added files such as the resource view, `fonts.conf`, `pyvenv.cfg`, `constraints.txt` and `LICENSES/`. Paths of this packaging environment and undeclared relocation placeholders are always rejected and are not affected by the exemption.
+  - Python bytecode (`.pyc`) is the only generated file that may inherit the upstream path exemption, and it must meet all of these:
+    - The matching `.py` comes from a verified source (official signature or a digest pinned by the recipe), and the file is unchanged.
+    - Recompiling independently with the interpreter bundled in the resource, fixed compile parameters (`unchecked-hash`, strip the packaging prefix and the optimization level) and `PYTHONHASHSEED=0` gives a result byte-for-byte the same as this pyc.
+    - Every upstream path prefix that appears in the pyc is declared in the recipe and also appears in the matching `.py`.
+    - This proof is done only for generated pyc files that contain a declared upstream prefix and need to inherit the exemption; a pyc that contains no build path goes through the normal scan. When the recompile result differs, packaging fails and the log lists the specific files, and it does not fall back to allowing it directly.
+    - Paths of this packaging environment and placeholders without a declared `rewrite` are still always rejected in a pyc; other generated files cannot use this exception. The check is placed in the shared layer by the `.pyc` file format, does not branch by tool name, and adds no general "derived file" framework.
+  - Run time does not depend on build paths. This is proved by the run check and the acceptance of install paths with spaces and Chinese characters, not by a static scan.
+  - The root has `LICENSES/` (license texts and NOTICE of all components) and `SOURCES.json` (the upstream source address and SHA-256 of each component).
+  - All `requiredFiles` exist; the order, permissions and times of archive entries are fixed, so repeated builds give the same result. For resources that need Windows signing, this item applies to the unsigned intermediate archive, see "Windows signing".
+- Source tarballs of GPL components are uploaded to the CDN archive together with the resource.
+- Before a resource enters the official catalog, the conclusion of the [legal review](../issues/preinstalled-tools/01-license-review.md) must be obtained. Development and testing use a local loopback resource server and are not blocked by this to-do.
+- The version of each tool is fixed by us and written into the recipe after the plugin acceptance passes. Upgrading any one item must use a new `resourceId` and be accepted again. Platforms can use different versions, and the differences are recorded in the recipe.
+- This phase does not compile any resource ourselves. The Windows entry shim is the App's own code and is not a resource.
 
-### Windows 签名
+### Windows signing
 
-Windows 11 的智能应用控制（SAC）在强制模式下会拦截没有可信签名、也没有云端信誉的 exe、dll 和 pyd。资源中由上游提供、但没有签名的 PE 文件，用 App 的代码签名证书签名。签名不改变程序的功能。
+In enforcement mode, Smart App Control (SAC) on Windows 11 blocks exe, dll and pyd files that have no trusted signature and no cloud reputation. PE files in the resource that come from upstream but are unsigned are signed with the App's code-signing certificate. Signing does not change what the program does.
 
-**范围**：每个 Windows 资源的 recipe 用 `windowsSigning` 声明。
+**Scope**: the recipe of each Windows resource declares it with `windowsSigning`.
 
-| 值      | 含义                                    | 本期使用                                                                  |
-| ------- | --------------------------------------- | ------------------------------------------------------------------------- |
-| `zcode` | 签名步骤给资源中的 PE 文件签名          | Python、qpdf、Poppler                                                     |
-| `none`  | 不签名。必须写 `reason`，制作时原样保留 | Pandoc（官方程序已签名）；LibreOffice（没有签名的文件，文档转换不会加载） |
+| Value   | Meaning                                              | Used in this phase                                                                              |
+| ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `zcode` | The signing step signs the PE files in the resource  | Python, qpdf, Poppler                                                                           |
+| `none`  | Not signed. `reason` must be written, and files are kept as they are at build time | Pandoc (the official program is signed); LibreOffice (the unsigned files are not loaded by document conversion) |
 
-没有 `windowsSigning` 的 Windows recipe，制作失败。
+A Windows recipe without `windowsSigning` fails to build.
 
-**签哪些文件**（`zcode`）：
+**Which files are signed** (`zcode`):
 
-- 前两个字节是 `MZ` 的文件，并且没有有效的 Authenticode 签名。判断依据是文件内容，不是扩展名。
-- 已有有效签名的文件保留原签名，不重签，例如微软的 VC++ 运行库、Python Software Foundation 签名的文件。
-- 非 PE 文件不送进签名工具。CI 曾把非 PE 文件交给签名工具，SafeNet token 进入坏状态，同一个 job 里后面的签名全部失败。
-- recipe 可以用 `windowsSigning.exclude` 排除文件。每项写精确相对路径和原因，不允许通配符。只用于运行时会被复制并追加内容的模板文件，例如 pip 的启动器模板。追加内容会让签名失效，签名失效的程序比没有签名的程序更容易被拦截。声明的路径不存在、不是 PE 或已有有效签名时，签名步骤失败。是不是这类模板，由审阅 recipe 时核对。
-- Windows 资源的 `rewrite` 不能指向 PE 文件。安装时改写会破坏签名，所以打包失败。
+- Files whose first two bytes are `MZ` and that have no valid Authenticode signature. The basis is the file content, not the extension.
+- Files that already have a valid signature keep the original signature and are not re-signed, for example Microsoft's VC++ runtime and files signed by the Python Software Foundation.
+- Non-PE files are not sent to the signing tool. CI once handed non-PE files to the signing tool, the SafeNet token went into a bad state, and all later signing in the same job failed.
+- The recipe can exclude files with `windowsSigning.exclude`. Each item gives the exact relative path and the reason, and no wildcards are allowed. It is used only for template files that are copied and have content appended at run time, such as pip's launcher templates. Appended content invalidates the signature, and a program with an invalid signature is more likely to be blocked than an unsigned one. When a declared path does not exist, is not a PE or already has a valid signature, the signing step fails. Whether something is such a template is checked when the recipe is reviewed.
+- `rewrite` of a Windows resource cannot point to a PE file. Rewriting at install time would break the signature, so packaging fails.
 
-**流程**：
+**Flow**:
 
 ```text
-recipe ──► 转换器（任意 Windows 制作机）
-             │  执行全部打包检查
+recipe ──► converter (any Windows build machine)
+             │  runs all packaging checks
              ▼
-           未签名的中间归档 + 中间资源描述
-             │  制作两次，逐字节相同
+           unsigned intermediate archive + intermediate resource description
+             │  built twice, byte-for-byte the same
              ▼
-           签名步骤（CI 的 Windows 签名 runner，证书只在这里）
-             │  1. 解开中间归档
-             │  2. 逐个文件调用 scripts/sign-windows.ps1
-             │  3. 签名后的校验
-             │  4. 用固定的条目顺序、权限和时间重新打包
+           signing step (CI's Windows signing runner, the certificate exists only here)
+             │  1. unpack the intermediate archive
+             │  2. call scripts/sign-windows.ps1 for each file
+             │  3. post-signing verification
+             │  4. repack with fixed entry order, permissions and times
              ▼
-           最终归档 + 最终资源描述 ──► 发布命令 ──► catalog 条目
+           final archive + final resource description ──► release command ──► catalog entry
 ```
 
-- 中间归档和最终归档使用同一个 `resourceId`。只上传最终归档，中间归档不上传。
-- 签名调用 `scripts/sign-windows.ps1`。签名规则、重试和时间戳回退与 App 安装包相同。
-- 签名带时间戳，每次签名的结果都不同。最终归档不要求重复制作逐字节相同；可复现性由中间归档和下面的校验保证。
+- The intermediate archive and the final archive use the same `resourceId`. Only the final archive is uploaded; the intermediate archive is not.
+- Signing calls `scripts/sign-windows.ps1`. The signing rules, retries and timestamp fallback are the same as for the App installer.
+- Signing carries a timestamp, so the result differs every time. The final archive is not required to be byte-for-byte the same across repeated builds; reproducibility is guaranteed by the intermediate archive and the verification below.
 
-**签名后的校验**，任一项失败就不产出：
+**Post-signing verification**; if any one fails, nothing is produced:
 
-- 每个签过的文件，`Get-AuthenticodeSignature` 的状态为 `Valid`，并带时间戳。
-- 同一资源内所有签过的文件，签名证书的指纹相同。时间戳回退规则如果换了证书，在这里失败。
-- 去掉签名后，每个签过的文件与中间归档中的原文件逐字节相同。签名只能追加证书表，并修改 PE 头中的校验和与证书表目录项。
-- 其他文件和目录与中间归档逐字节相同。`requiredFiles`、`entries`、`rewrite` 和 `runtimeChecks` 不变。
-- 除 `exclude` 中的文件外，资源中不再有没有有效签名的 PE 文件。
+- For every signed file, the `Get-AuthenticodeSignature` status is `Valid` and it carries a timestamp.
+- All signed files in the same resource have the same signing certificate thumbprint. If the timestamp fallback rule switched certificates, it fails here.
+- After the signature is removed, every signed file is byte-for-byte the same as the original in the intermediate archive. Signing may only append the certificate table and modify the checksum in the PE header and the certificate table directory entry.
+- Other files and directories are byte-for-byte the same as in the intermediate archive. `requiredFiles`, `entries`, `rewrite` and `runtimeChecks` are unchanged.
+- Except for the files in `exclude`, the resource has no more PE files without a valid signature.
 
-**制作记录**：最终资源描述的 `provenance.windowsSigning` 记录：
+**Build record**: `provenance.windowsSigning` of the final resource description records:
 
-- 中间归档的大小和 SHA-256；
-- 签名证书的指纹；
-- 签过的文件、保留原签名的文件和排除的文件，各自按路径排序。
+- the size and SHA-256 of the intermediate archive;
+- the thumbprint of the signing certificate;
+- the signed files, the files that kept their original signature and the excluded files, each sorted by path.
 
-**发布**：`windowsSigning` 为 `zcode` 的 Windows 资源，资源描述中没有 `provenance.windowsSigning` 时，发布命令拒绝生成 catalog 条目。
+**Release**: for a Windows resource with `windowsSigning` set to `zcode`, when the resource description has no `provenance.windowsSigning`, the release command refuses to generate the catalog entry.
 
-**安装**：预装进程只核对 catalog 中的 SHA-256，不检查 Authenticode 签名。安装不改写 PE 文件，所以签名在用户电脑上保持有效。
+**Install**: the preinstall process only checks the SHA-256 in the catalog and does not check the Authenticode signature. Installation does not rewrite PE files, so the signature stays valid on the user's computer.
 
-**签名解决不了的问题**：
+**Problems signing cannot solve**:
 
-- 企业的 AppLocker 或 WDAC 策略。不过，预装工具和 App 用同一张证书签名，企业按发布者放行 App 时，预装工具也一起放行。
-- 第三方安全软件的隔离或提示。
-- Defender 扫描新文件的时间。
-- Python 附加区：Agent 后来用 pip 装的包，以及 pip 生成的命令启动器，都没有签名。在 SAC 强制模式下可能被拦截。
+- Enterprise AppLocker or WDAC policies. However, the preinstalled tools and the App are signed with the same certificate, so when an enterprise allows the App by publisher, the preinstalled tools are allowed along with it.
+- Quarantine or prompts from third-party security software.
+- The time Defender takes to scan new files.
+- The Python overlay: packages the Agent later installs with pip, and the command launchers pip generates, are unsigned. They may be blocked in SAC enforcement mode.
 
-## 安全与隔离
+## Security and isolation
 
-- catalog 随 App 内置，不在运行时下载清单。下载内容以 SHA-256 为准。
-- 安装和运行都不需要管理员权限，不写系统安装目录，不修改系统 PATH，不向系统字体目录安装字体，不修改用户的办公软件配置。
-- 正式版、预览版、开发版各用独立的发布根，不共享在途操作。
-- 抢先入口只影响 Agent 及其子进程，不影响用户自己的终端。用户可以按工具关闭“Agent 使用预装版本”。
-- 预装不向 SSH、WSL、Docker 或独立 CLI 部署。Web 和手机不新增管理入口；手机控制本机任务时，仍使用本机的执行环境。
+- The catalog is built into the App, and no manifest is downloaded at run time. Downloaded content is judged by SHA-256.
+- Neither install nor run needs administrator rights, nothing is written to system install directories, the system PATH is not modified, no fonts are installed into system font directories, and the user's office software configuration is not modified.
+- The production, preview and development builds each use their own release root and do not share in-flight operations.
+- Preemptive entries affect only the Agent and its child processes, not the user's own terminal. The user can turn off "Agent uses the preinstalled version" per tool.
+- Preinstalling is not deployed to SSH, WSL, Docker or the standalone CLI. Web and mobile get no new management entry; when mobile controls a local task, it still uses the local execution environment.
 
-## 测试与验收
+## Testing and acceptance
 
-### 主验收切面
+### Main acceptance surface
 
-- 以桌面 E2E 为主要外部切面：从帮助菜单和真实 App 启动触发准备，观察 UI、下载请求、目录、入口和 Agent 命令的结果。测试只操作公开入口，不直接修改 store 或私有状态。
-- 下载故障、慢速响应和并发请求使用现有的受控 HTTP 资源服务。小型测试资源只证明状态和交互；平台兼容、权限、字体、转换和公式重算必须使用真实资源。
-- 不新增 App 业务单测。工程工具的行为改动先补回归测试，再改实现。
+- Desktop E2E is the main external surface: preparation is triggered from the help menu and from a real App start, and the UI, download requests, directories, entries and Agent command results are observed. Tests operate only through public entry points and do not modify the store or private state directly.
+- Download faults, slow responses and concurrent requests use the existing controlled HTTP resource server. Small test resources only prove state and interaction; platform compatibility, permissions, fonts, conversion and formula recalculation must use real resources.
+- No new App business unit tests. For behavior changes in engineering tools, add a regression test first and then change the implementation.
 
-### 必要场景
+### Required scenarios
 
-以下是待实现的验收清单，不表示已有自动化覆盖。
+The following is the acceptance checklist to be implemented, and does not mean automation already covers it.
 
-| ID    | 前置条件与操作                                                               | 必须观察到的结果                                                                       |
-| ----- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| PT-01 | 干净目录、默认设置，启动 App                                                 | 按 catalog 顺序依次准备，同一时间只有一个工具在下载；主界面和聊天可用；不弹提示        |
-| PT-02 | 全部就绪，重启并切换工作区                                                   | 没有下载；入口保留；不同工作区使用同一份资源                                           |
-| PT-03 | 自动预装关闭，未安装，重启                                                   | 不自动下载；开关保持；手动下载可用且不改变开关                                         |
-| PT-04 | 下载中关闭自动预装                                                           | 当前和已排队的准备继续；下次启动不自动排队                                             |
-| PT-05 | 某工具下载中点取消，随后重试                                                 | 只有该工具停止；不发布半成品；队列继续下一个；重试重新下载                             |
-| PT-06 | 下载中退出 App，再启动                                                       | 未完成的资源不算就绪；staging 已清空；按开关决定是否重新下载                           |
-| PT-07 | 准备进行中重复点击下载或重试                                                 | 只有一次实际准备                                                                       |
-| PT-08 | 取消后立即重试，旧消息晚到                                                   | 旧进度、错误或完成消息不覆盖新操作                                                     |
-| PT-09 | 断网、断连、磁盘不足、错误摘要、非法归档、缺必需文件、平台不符、运行检查失败 | 对应失败文案与重试；无半成品入口；已安装的旧版本不受影响                               |
-| PT-10 | 代理与自定义 CA；主 CDN 不可达                                               | 使用现有网络设置；主候选失败后用备选；不绕过配置                                       |
-| PT-11 | 打开帮助菜单和对话框，关闭再打开                                             | 入口位置正确，菜单项无标记；每个工具一张卡片；关闭对话框不中断准备                     |
-| PT-12 | 中英文、深浅主题、小窗口、键盘操作                                           | 所有开关、进度、错误和按钮清晰可用                                                     |
-| PT-13 | 会话已建立 Bash 快照，之后工具就绪                                           | 原会话的下一条命令使用预装版本，无需重启                                               |
-| PT-14 | 关闭某工具的“Agent 使用预装版本”，再打开                                     | 关闭后下一条命令用系统版本，`command -v` 的结果与之一致，其他工具不受影响；打开后恢复  |
-| PT-15 | 预装未就绪，系统也没有                                                       | 插件说明预装版本未就绪或已关闭，提示查看对话框，由用户选择；不自动安装；五个工具一致   |
-| PT-16 | 预装未就绪，系统已有                                                         | 使用系统版本                                                                           |
-| PT-17 | 新 App 只改变一个工具的 `resourceId`                                         | 只下载这个工具；准备期间旧版本继续可用；发布后切换；下次启动删除旧版本；其他工具无下载 |
-| PT-18 | 删除空闲的工具；删除正在被调用的工具                                         | 空闲时入口先撤、记录和目录删除、开关不变；占用时入口恢复并显示占用提示                 |
-| PT-19 | 选中远端工作区；通过手机控制本机任务                                         | 对话框显示远端提示并管理本机；远端 Agent 没有入口目录和变量                            |
-| PT-20 | 正式版与预览版同时运行并各自准备                                             | 各自目录独立，互不覆盖                                                                 |
-| PT-21 | 清除所有数据；打开存储页                                                     | 预装资源保留；存储页单独显示，不提供清理                                               |
-| PT-22 | 下载或解压中预装进程崩溃                                                     | Main 重新拉起；不发布半成品；不自动重新下载；可重试                                    |
-| PT-23 | MCP stdio 服务和 hook 中执行入口命令                                         | 能找到入口；开关关闭后找不到                                                           |
-| PT-24 | catalog 为空，或当前平台没有资源                                             | 卡片显示“当前版本暂未提供此工具。”；没有下载请求                                       |
-| PT-25 | 初始化时目录或设置读取失败                                                   | 显示可重试的失败状态；聊天不受影响；进程不反复重启                                     |
-| PT-26 | Windows 上各类调用方经 shim 调用入口；撤下运行中的入口                       | 人工验证，见 [Windows 入口 shim](windows-entry-shim.md#验收)                           |
-| PT-27 | 已安装工具后，把 `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL` 写错再启动          | 五张卡片都没有目标；已安装版本、入口与 Python 附加区保留；错误日志；没有下载请求       |
-| PT-28 | 已安装工具后，catalog 无法读取或校验失败再启动                               | 错误日志；入口与工具目录保留；下次清单可用的启动恢复正常对齐                           |
-| PT-29 | 运行检查的目标派生后代，检查超时或被取消                                     | 检查返回时目标及其后代都已结束；检查目录已清理；报告 `runtime` 或取消                  |
-| PT-30 | 预装进程在报告初始化完成前退出（如进程文件损坏）                             | Main 只拉起一次，不循环重启；状态查询以错误结束，不挂起；聊天不受影响                  |
-| PT-31 | PT-30 之后打开对话框，关闭再打开                                             | 显示启动失败提示，不停在“正在读取…”；没有卡片，“自动预装”开关不可用                    |
+| ID    | Preconditions and operation                                                                   | What must be observed                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| PT-01 | Clean directory, default settings, start the App                                              | Prepare one by one in catalog order, with only one tool downloading at a time; the main UI and chat are usable; no prompt appears |
+| PT-02 | All ready, restart and switch workspace                                                       | No download; entries kept; different workspaces use the same resource                                          |
+| PT-03 | Auto preinstall off, not installed, restart                                                   | No automatic download; the switch stays; manual download works and does not change the switch                  |
+| PT-04 | Turn off auto preinstall during a download                                                    | Current and queued preparation continue; nothing is queued automatically at the next start                     |
+| PT-05 | Click cancel during one tool's download, then retry                                           | Only that tool stops; no half-finished product is published; the queue continues with the next; retry downloads again |
+| PT-06 | Quit the App during a download, then start it                                                 | An unfinished resource does not count as ready; staging is empty; the switch decides whether to download again |
+| PT-07 | Click download or retry repeatedly while preparing                                            | Only one actual preparation                                                                                    |
+| PT-08 | Retry right after a cancel, old messages arrive late                                          | Old progress, error or completion messages do not overwrite the new operation                                  |
+| PT-09 | Network down, disconnect, out of disk space, wrong digest, illegal archive, missing required file, platform mismatch, run check failure | The matching failure copy and retry; no half-finished entry; an installed old version is not affected |
+| PT-10 | Proxy and custom CA; the main CDN is unreachable                                              | The existing network settings are used; the fallback is used after the main candidate fails; the configuration is not bypassed |
+| PT-11 | Open the help menu and the dialog, close and reopen                                           | The entry is in the right place and the menu item has no badge; one card per tool; closing the dialog does not interrupt preparation |
+| PT-12 | Chinese and English, light and dark themes, small window, keyboard use                        | All switches, progress, errors and buttons are clear and usable                                                |
+| PT-13 | A session already has a Bash snapshot, then the tool becomes ready                            | The original session's next command uses the preinstalled version, with no restart                             |
+| PT-14 | Turn off a tool's "Agent uses the preinstalled version", then on again                        | After off, the next command uses the system version and the result of `command -v` agrees, other tools are not affected; after on, it recovers |
+| PT-15 | Preinstall not ready, and the system has none either                                          | The plugin says the preinstalled version is not ready or has been turned off, points to the dialog, and the user chooses; no automatic install; the same for all five tools |
+| PT-16 | Preinstall not ready, and the system has one                                                  | The system version is used                                                                                     |
+| PT-17 | The new App changes only one tool's `resourceId`                                              | Only this tool downloads; the old version stays usable during preparation; switch after publishing; delete the old version at the next start; no download for other tools |
+| PT-18 | Delete an idle tool; delete a tool that is being called                                       | When idle, entries are withdrawn first, the record and directory are deleted, and switches are unchanged; when in use, entries are restored and the in-use notice is shown |
+| PT-19 | A remote workspace is selected; mobile controls a local task                                  | The dialog shows the remote notice and manages the local machine; the remote Agent has no entry directory and variables |
+| PT-20 | Production and preview builds run at the same time and each prepare                           | Each has an independent directory and they do not overwrite each other                                         |
+| PT-21 | Clear all data; open the storage page                                                         | Preinstalled resources are kept; the storage page lists them separately and offers no cleanup                  |
+| PT-22 | The preinstall process crashes during download or unpacking                                   | Main starts it again; no half-finished product is published; no automatic re-download; can be retried          |
+| PT-23 | Run an entry command inside an MCP stdio service and a hook                                   | The entry is found; after the switch is turned off it is not found                                             |
+| PT-24 | The catalog is empty, or the current platform has no resource                                 | The card shows "This tool is not available in the current version."; no download request                       |
+| PT-25 | Reading the directory or settings fails at initialization                                     | A retryable failed state is shown; chat is not affected; the process does not restart repeatedly               |
+| PT-26 | Various callers on Windows call entries through the shim; withdraw an entry that is running   | Manual verification, see [Windows entry shim](windows-entry-shim.md#acceptance)                                      |
+| PT-27 | After tools are installed, set `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL` wrongly and start      | All five cards have no target; installed versions, entries and the Python overlay are kept; an error log; no download request |
+| PT-28 | After tools are installed, the catalog cannot be read or fails validation, then start         | Error log; entries and tool directories are kept; normal alignment recovers at the next start where the manifest is available |
+| PT-29 | The run-check target spawns descendants, and the check times out or is cancelled              | When the check returns, the target and its descendants have all ended; the check directory is cleaned; `runtime` or cancel is reported |
+| PT-30 | The preinstall process exits before reporting initialization complete (for example a damaged process file) | Main starts it only once and does not restart in a loop; the state query ends with an error and does not hang; chat is not affected |
+| PT-31 | After PT-30, open the dialog, close and reopen                                                | The startup failure notice is shown and does not stay on "Reading…"; no cards, the "Auto preinstall" switch is unavailable |
 
-各工具规格另有文档效果、字体和平台相关的验收。
+Each tool's spec has its own acceptance for document results, fonts and platform specifics.
 
-### 现有候选的维护
+### Maintenance of existing candidates
 
-下列待审核的桌面 E2E 候选按新合同改写，再改实现：`conversation-session-preinstalled-tools-{env,tracer,controls,faults,delete,release-isolation,clear-data,empty-catalog,startup,real-loopback,remote-context}`。`env` 改为断言入口目录与 PATH 顺序；`delete` 不再依赖调用标记；所有候选的状态断言改为按 `toolId` 读取。[用例目录](../conversation-session-case-catalog.md) 和覆盖矩阵同步更新。候选仍按 [E2E 用例生命周期](../../.agents/skills/e2e-case-lifecycle/SKILL.md) 推进，未经人工审核不转正。
+The following desktop E2E candidates pending review are rewritten to the new contract first, and then the implementation is changed: `conversation-session-preinstalled-tools-{env,tracer,controls,faults,delete,release-isolation,clear-data,empty-catalog,startup,real-loopback,remote-context}`. `env` is changed to assert the entry directory and the PATH order; `delete` no longer depends on the call marker; the state assertions of all candidates are changed to read by `toolId`. The [case catalog](../conversation-session-case-catalog.md) and the coverage matrix are updated in step. The candidates still move forward under the [E2E case lifecycle](../../.agents/skills/e2e-case-lifecycle/SKILL.md) and are not promoted without manual review.
 
-所有候选的夹具都通过 `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL` 把基址指向本地服务，catalog 只写 `archive.path`。这个变量在 App 启动时读取，同一个用例内不变。所以主／备候选用两个本地基址表示；代理与私有 CA 场景需要一个只能经代理访问的域名作为基址，单独放在 `conversation-session-preinstalled-tools-proxy` 候选中，不和 `faults` 共用一次启动。
+The fixtures of all candidates point the base address at a local server through `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL`, and the catalog writes only `archive.path`. This variable is read at App startup and does not change within one case. So primary and fallback candidates are expressed with two local bases; the proxy and private CA scenario needs a domain name that can be reached only through the proxy as the base, and it lives separately in the `conversation-session-preinstalled-tools-proxy` candidate and does not share one startup with `faults`.
 
-### 工程测试
+### Engineering tests
 
-- 打包公共检查：Mach-O 最低系统版本、GLIBC、PE 架构、构建路径与重定位占位符、许可与来源文件，各自先有失败用例。上游路径豁免按 recipe 的前缀、已核对来源和原始文件逐字节一致性核对；把上游路径写进打包生成的文件、把本次打包环境路径写进任意文件，都必须拒绝。来源固定摘要核对可用于诊断路径和架构模板，两者共用同一份原始文件来源与摘要事实。
-- PE 架构例外逐项核对精确路径、摘要、来源和用途；对禁止豁免的目标、摘要不符、路径不存在和不需要例外的文件，各有失败用例。不能按扩展名或非 Windows 平台整体跳过 PE 检查。
-- `.pyc` 上游路径例外覆盖失败用例：前缀未出现在源码中、源码已改动、不同编译参数导致字节不一致、包含本次打包路径，以及其他生成文件包含上游路径。不能只靠 pyc 头部、手填摘要或布尔标记放行。
-- catalog schema：重复 `toolId`、同平台多个资源、入口重名、入口目标不在必需文件中、不安全的 `archive.path`、完整地址或地域分组写法都被拒绝。下载地址按基址顺序生成，路径段经过 URL 编码。
-- CLI：Bash 快照建立后创建入口，下一条命令能找到；删除入口后回到系统程序；PATH 顺序在快照后保持不变。
-- 插件门禁：skills 中没有裸 `python` 或 `python3` 调用；四个文档插件中的统一入口和 profile 逐字节一致。
+- Shared packaging checks: the Mach-O minimum system version, GLIBC, PE architecture, build paths and relocation placeholders, and license and source files each have a failing case first. The upstream path exemption is checked by the recipe's prefix, the verified source and byte-for-byte consistency of the original file; writing an upstream path into a file generated at packaging time, or writing a path of this packaging environment into any file, must both be rejected. The pinned-digest check of a source can be used to diagnose paths and architecture templates, and the two share the same original-file source and digest facts.
+- PE architecture exceptions are checked item by item for exact path, digest, source and purpose; targets that may not be exempted, digest mismatches, missing paths and files that need no exception each have a failing case. The PE check cannot be skipped by extension or for non-Windows platforms as a whole.
+- The `.pyc` upstream path exception covers failing cases: a prefix that does not appear in the source, a changed source, bytes that differ because of different compile parameters, a pyc containing this packaging's path, and other generated files containing upstream paths. It cannot be let through by a pyc header, a hand-written digest or a boolean flag alone.
+- Catalog schema: duplicate `toolId`, several resources on the same platform, duplicate entry names, an entry target not in the required files, an unsafe `archive.path`, and full addresses or regional grouping are all rejected. Download addresses are generated in base order, and path segments are URL-encoded.
+- CLI: an entry created after the Bash snapshot is built is found by the next command; after the entry is deleted it returns to the system program; the PATH order stays unchanged after the snapshot.
+- Plugin gate: no bare `python` or `python3` calls in skills; the unified entries and profiles in the four document plugins are byte-for-byte the same.
 
-### 验证范围
+### Verification scope
 
-- 开发阶段只在本机 macOS arm64 上做完整验证：代码检查、桌面 E2E、CLI 测试和真实资源全链路。
-- 其他平台只做资源结构检查。Windows 入口、Git Bash PATH、x64 仿真和 Linux 运行，由人工或另起任务验证。完成前不宣称全平台完成。
+- During development, full verification is done only on this machine's macOS arm64: code checks, desktop E2E, CLI tests and the full real-resource chain.
+- Other platforms get only resource structure checks. The Windows entry, Git Bash PATH, x64 emulation and Linux running are verified manually or in a separate task. Full-platform completion is not claimed before that.
 
-## 实施顺序
+## Implementation order
 
-实施票为 `docs/issues/preinstalled-tools/` 下的 02～14，依赖关系写在各票的“Blocked by”中。下面是对应的步骤：
+The implementation tickets are 02 to 14 under `docs/issues/preinstalled-tools/`, with dependencies written in each ticket's "Blocked by". The steps below correspond to them:
 
-1. 规格：本文、各工具规格、CLI 规格（本次）。
-2. 契约与预装进程：catalog、记录和状态 schema 带 `toolId`；按工具分子树；每个工具一个 owner；串行队列；两个开关；入口派生；改写与重签；简化删除与清理；删除旧环境变量 `SPARK_PREINSTALLED_TOOLS_RECORD` 及调用标记、删除门、删除意图记录。同时维护小包 E2E 候选。
-3. 打包工具：抽出 `scripts/preinstalled-tools/common/`，迁移 LibreOffice 转换器；新增 Python、Poppler、Pandoc、qpdf 转换器；本机产出 macOS arm64 真实资源。
-4. Host：注入 PATH 与 `SPARK_PREINSTALLED_TOOLS_AVAILABLE`；Host 启动不再等待 Main 读取 catalog。
-5. 插件：按各工具规格修改调用写法和统一入口，增加工程门禁，升版。
-6. UI：多张卡片、开关、排队与升级文案、国际化。
-7. 本机 macOS arm64 真实资源全链路验收，包括 Poppler 的中文 PDF 验收。
+1. Specs: this document, each tool's spec, the CLI spec (this change).
+2. Contract and preinstall process: the catalog, record and state schema carry `toolId`; a subtree per tool; one owner per tool; a serial queue; two switches; entry derivation; rewrite and re-sign; simplified deletion and cleanup; delete the old environment variable `SPARK_PREINSTALLED_TOOLS_RECORD` together with the call marker, the delete gate and the deletion intent record. Maintain the small-package E2E candidates at the same time.
+3. Packaging tools: extract `scripts/preinstalled-tools/common/` and migrate the LibreOffice converter; add converters for Python, Poppler, Pandoc and qpdf; produce real macOS arm64 resources locally.
+4. Host: inject PATH and `SPARK_PREINSTALLED_TOOLS_AVAILABLE`; Host startup no longer waits for Main to read the catalog.
+5. Plugins: change the calling style and the unified entries per each tool's spec, add the engineering gate, and bump versions.
+6. UI: multiple cards, switches, queue and upgrade copy, internationalization.
+7. Full-chain acceptance of real resources on local macOS arm64, including Poppler's Chinese PDF acceptance.
 
-## 与 01 的差异
+## Differences from 01
 
-| 01 的规定                                                                                | 现在                                                                                                     |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 只预装 LibreOffice                                                                       | 预装五个工具，链路不区分工具                                                                             |
-| `SPARK_PREINSTALLED_TOOLS_RECORD` 指向 LibreOffice 的安装记录，统一入口读取并核对记录    | 固定入口目录放在 PATH 最前，另有 `SPARK_PREINSTALLED_TOOLS_AVAILABLE=1` 表示本机桌面；Agent 不读安装记录 |
-| 记录地址带目标身份：`records/<resourceId>/<version>-<platform>-<arch>/installation.json` | `tools/<toolId>/installation.json`                                                                       |
-| 调用标记 `usage/`、删除门、`deleting-record.json`、`installationId`                      | 删除。删除时先撤入口，再做进程占用检查                                                                   |
-| 启动时分三套清理规则                                                                     | 一条规则：只保留安装记录指向的目录                                                                       |
-| 决定 #12：新版本就绪前不再使用旧受管版本                                                 | 新版本就绪前继续用旧版本                                                                                 |
-| 决定 #4：插件改动先改上游插件仓库                                                        | 以本仓库为准                                                                                             |
-| 下载地址可用显式列表或地域分组                                                           | 只保存 `archive.path`；Main 按有序基址列表派生下载地址                                                   |
-| 安装时核对归档身份文件                                                                   | 打包和发布时核对                                                                                         |
-| 一个状态、一张卡片、命令不带工具身份                                                     | 每个工具一个状态和一张卡片，命令带 `toolId`                                                              |
-| 没有按工具的使用开关                                                                     | 每个工具有“Agent 使用预装版本”开关                                                                       |
-| 运行检查在通用代码中写死 LibreOffice 参数                                                | 运行检查按入口定义执行，参数来自 catalog                                                                 |
+| What 01 specified                                                                        | Now                                                                                                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Preinstall only LibreOffice                                                              | Preinstall five tools, and the chain does not distinguish tools                                                      |
+| `SPARK_PREINSTALLED_TOOLS_RECORD` points to LibreOffice's install record, and the unified entry reads and checks the record | A fixed entry directory at the very front of PATH, plus `SPARK_PREINSTALLED_TOOLS_AVAILABLE=1` to mean local desktop; the Agent does not read install records |
+| The record address carries the target identity: `records/<resourceId>/<version>-<platform>-<arch>/installation.json` | `tools/<toolId>/installation.json`                                                                  |
+| Call marker `usage/`, delete gate, `deleting-record.json`, `installationId`              | Deleted. On deletion, withdraw the entries first, then do the in-use process check                                   |
+| Three sets of cleanup rules at startup                                                   | One rule: keep only the directory the install record points to                                                       |
+| Decision #12: do not keep using the old managed version before the new version is ready  | Keep using the old version before the new version is ready                                                           |
+| Decision #4: plugin changes go to the upstream plugin repository first                   | This repository is authoritative                                                                                     |
+| Download addresses could use an explicit list or regional grouping                       | Only `archive.path` is stored; Main derives download addresses from an ordered base list                             |
+| Check the archive identity file at install time                                          | Checked at packaging and release time                                                                                |
+| One state, one card, commands without a tool identity                                    | One state and one card per tool, and commands carry `toolId`                                                         |
+| No per-tool usage switch                                                                 | Each tool has an "Agent uses the preinstalled version" switch                                                        |
+| The run check hard-codes LibreOffice parameters in common code                           | The run check runs by the entry definition, with parameters from the catalog                                         |
 
-## 不在本期范围
+## Out of scope for this phase
 
-- Node.js 与 npm 包，例如 docx、pptxgenjs、pdf-lib、playwright、sharp。下一期再做；本期的入口机制必须能直接覆盖它们。
-- 插件写明“先问用户”的可选依赖：tectonic、Chromium；只在表格中提到、没有调用的 Ghostscript、tesseract；需要 tesseract 本体的 pytesseract。
-- 主流程没有调用的 Python 包：markitdown、adjustText。
-- PyMuPDF：法务不通过，不预装。用户需要时，按插件流程用预装 Python 安装到附加区，见 [Python 规格](python.md#附加区)。
-- 独立的字体资源。LibreOffice 资源自带中文字体；插件现有的字体安装流程不变。
-- 依赖解析、用户选择版本、在线 catalog、独立于 App 发布的更新。
-- 放在 PATH 末尾的“兜底”入口方式。
-- 接管 `python3`、`node` 这类带包环境的通用命令。
-- 远端、Web、手机和独立 CLI 的部署与管理入口。
-- 任务自动暂停、恢复和重发；断点续传。
-- 修复文档插件已有的缺陷，见 [文档插件缺陷](../issues/document-plugin-defects/01-missing-html2pdf-script.md) 起的各张票。
+- Node.js and npm packages, for example docx, pptxgenjs, pdf-lib, playwright, sharp. To be done in the next phase; the entry mechanism of this phase must be able to cover them directly.
+- Optional dependencies that a plugin says to "ask the user first": tectonic, Chromium; Ghostscript and tesseract that are only mentioned in tables and never called; pytesseract, which needs tesseract itself.
+- Python packages that the main flows do not call: markitdown, adjustText.
+- PyMuPDF: legal review did not pass, not preinstalled. When the user needs it, it is installed into the overlay with the preinstalled Python per the plugin flow, see the [Python spec](python.md#overlay).
+- Standalone font resources. The LibreOffice resource carries its own Chinese fonts; the plugins' existing font install flow is unchanged.
+- Dependency resolution, user-chosen versions, an online catalog, and updates independent of App releases.
+- A "fallback" entry approach placed at the end of PATH.
+- Taking over general commands with package environments such as `python3` and `node`.
+- Deployment and management entries for remote, Web, mobile and the standalone CLI.
+- Automatic pause, resume and resend of tasks; resumable downloads.
+- Fixing existing defects of the document plugins, see the tickets starting at [document plugin defects](../issues/document-plugin-defects/01-missing-html2pdf-script.md).

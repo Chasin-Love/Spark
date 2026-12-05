@@ -1,203 +1,203 @@
-# 扩展进程（Extension Host）
+# Extension Host
 
-> 状态：P1 与 P2 已实现。P1：阶段 2a（进程基础设施、贡献表、两个插槽、重新加载）、2b（六个能力、数据泵、Renderer 报告、扩展视图）、2c（示例插件 context-inspector，§11）。P2：P2a（静态声明移到 Window Host、清单顶层 `slots`、§16.11 的三处 API 修正）、P2b（视图门面拆分、`nav.primary`、`file.viewer`）、P2c（`composer.mention`）、P2d（插件设置与能力 `settings.*`）、P2e（日志控制台）。P3 已实现（§17）：P3a（授权骨架与 facade 读，§17.10 第 1 步）、P3b（读连接与商店安装后的激活确认，第 2 步）、P3c-1（八个写动作、来源标识、写审计）与 P3c-2（插件项目，第 3 步）、P3d（类型包 `@zcode-dev/plugin-api`，第 4 步）；P4 的宿主能力 H1–H12（§18.1）已实现，H13 不做；示例插件 Jarvis（§18.3，§18.4 Jarvis 第 1–8 步）已实现；GitLab 插件本体（§18.4 GitLab 第 4–9 步）与开发者文档未做；P5 只列要点，动工前补全对应章节。
-> 基线：staging `2015563fc3`。文中代码位置按该基线核对。
+> Status: P1 and P2 implemented. P1: stages 2a (process infrastructure, contribution table, two slots, reload), 2b (six capabilities, data pumps, Renderer reports, extension views), 2c (example plugin context-inspector, §11). P2: P2a (static declarations moved to Window Host, manifest top-level `slots`, three API fixes in §16.11), P2b (view facade split, `nav.primary`, `file.viewer`), P2c (`composer.mention`), P2d (plugin settings and the `settings.*` capability), P2e (log console). P3 implemented (§17): P3a (grants skeleton and facade reads, §17.10 step 1), P3b (read connections and the activation confirmation after store install, step 2), P3c-1 (eight write actions, source marking, write audit) and P3c-2 (plugin items, step 3), P3d (types package `@zcode-dev/plugin-api`, step 4); P4's host capabilities H1-H12 (§18.1) are implemented, H13 is not done; the example plugin Jarvis (§18.3, §18.4 Jarvis steps 1-8) is implemented; the GitLab plugin proper (§18.4 GitLab steps 4-9) and the developer docs are not done; P5 only lists the points, with the corresponding sections to be filled in before work starts.
+> Baseline: staging `2015563fc3`. Code locations in this document are verified against that baseline.
 
-## 1. 背景与目标
+## 1. Background and goals
 
-插件今天只能在会话里运行：MCP App 插件的 MCP server 由 CLI 在会话里启动，页面必须挂在会话上。插件无法在没有会话时显示数据，也无法常驻运行代码。
+Today plugins can only run inside a session: an MCP App plugin's MCP server is started by the CLI inside a session, and its page must hang off a session. A plugin cannot show data when there is no session, and cannot run resident code.
 
-本设计给插件增加**扩展（Extension）**：插件可以带一段运行时代码，在全 App 唯一的扩展进程里运行。扩展向壳层预留的**插槽**提供数据，能打开自己的**扩展视图**，并经**能力**调用 App 的功能。
+This design adds **Extensions** to plugins: a plugin can carry a piece of runtime code that runs in the App-wide single extension host process. An extension feeds data to **slots** reserved by the shell, can open its own **extension views**, and calls App functions through **capabilities**.
 
-| 需求                                               | 本文章节  | 阶段 |
-| -------------------------------------------------- | --------- | ---- |
-| A 唯一扩展进程、VS Code 式注册、静态插槽           | §3–§8     | P1   |
-| B context-inspector：TPS 与 context 组成           | §9–§11    | P1   |
-| C 插件入口：主导航、文件查看器、`@` 条目、插件设置 | §14       | P2   |
-| D 插件日志控制台                                   | §14       | P2   |
-| E 插件操作会话                                     | §3.5、§14 | P3   |
-| F 其他能力暴露                                     | §3.5、§14 | P5   |
-| G 类型包 `@zcode-dev/plugin-api`                   | §7.4、§14 | P3   |
-| H 开发者文档                                       | §14       | P4   |
-| I 示例插件 Jarvis、GitLab                          | §14       | P4   |
+| Requirement                                       | Sections   | Stage |
+| ------------------------------------------------- | ---------- | ----- |
+| A Single extension host, VS Code-style registration, static slots | §3-§8 | P1 |
+| B context-inspector: TPS and context composition  | §9-§11    | P1   |
+| C Plugin entries: main nav, file viewer, `@` entries, plugin settings | §14 | P2 |
+| D Plugin log console                              | §14       | P2   |
+| E Plugins operating sessions                      | §3.5, §14 | P3   |
+| F More capability exposure                        | §3.5, §14 | P5   |
+| G Types package `@zcode-dev/plugin-api`           | §7.4, §14 | P3   |
+| H Developer docs                                  | §14       | P4   |
+| I Example plugins Jarvis, GitLab                  | §14       | P4   |
 
-术语：
+Terms:
 
-- **插件（Plugin）**：安装单元，有一个 `plugin.json`。
-- **扩展（Extension）**：插件清单里 `extension` 键声明的组件。一个插件最多一个扩展。
-- **插槽（Slot）**：壳层预留的界面位置。扩展只提供数据，样式由壳层组件决定。
-- **扩展视图（Extension View）**：扩展提供的页面，以侧栏标签页显示，不依赖会话。
-- **能力（Capability）**：扩展可以调用的一项 App 功能。能力表（§7.2）列出全部能力，表里没有的就不存在。
+- **Plugin**: the install unit, with one `plugin.json`.
+- **Extension**: the component declared by the `extension` key in the plugin manifest. A plugin has at most one extension.
+- **Slot**: a UI position reserved by the shell. Extensions only provide data; styling is decided by the shell components.
+- **Extension View**: a page provided by an extension, shown as a sidebar tab, independent of sessions.
+- **Capability**: one App function an extension can call. The capability table (§7.2) lists every capability; what is not in the table does not exist.
 
-## 2. 不做什么
+## 2. What this does not do
 
-- 不按插件隔离进程。所有扩展在一个进程里运行（用户决策）。后果见 §7.3。
-- 不支持多窗口。产品只有一个窗口，扩展进程只连一个 Window Host（用户决策）。
-- CLI 不连接扩展进程。扩展要的 CLI 数据由 Window Host 转交（用户决策）。
-- Renderer 不连接扩展进程。Renderer 只经 Window Host 的服务访问扩展。
-- 业务服务不知道插件存在。插件对 App 的全部访问只经 Window Host 的 `extensions-service`（§3.5）。
-- 不支持远程工作区的插件运行扩展代码。扩展进程在本机，远程工作区的插件包在远端主机上。
-- 扩展没有工作区级别。工作区级启用不激活扩展代码（见 §13）。
-- 插槽不接受插件提供的 HTML、SVG 或样式。要自由绘制，用扩展视图。
-- Web 与手机远控不显示插槽，也没有扩展视图。
+- No per-plugin process isolation. All extensions run in one process (user decision). Consequences in §7.3.
+- No multi-window support. The product has one window, and the extension host connects to only one Window Host (user decision).
+- The CLI does not connect to the extension host. CLI data an extension needs is relayed by the Window Host (user decision).
+- The Renderer does not connect to the extension host. The Renderer only reaches extensions through the Window Host's services.
+- Business services do not know plugins exist. All plugin access to the App goes through the Window Host's `extensions-service` alone (§3.5).
+- No extension code runs for plugins on remote workspaces. The extension host is local; a remote workspace's plugin packages live on the remote host.
+- Extensions have no workspace level. Workspace-level enablement does not activate extension code (see §13).
+- Slots do not accept plugin-provided HTML, SVG, or styles. For free-form drawing, use an extension view.
+- Web and phone remote control show no slots and have no extension views.
 
-## 3. 进程拓扑与数据归属
+## 3. Process topology and data ownership
 
-### 3.1 进程
+### 3.1 Processes
 
 ```text
 Electron Main
- ├── Window Host            utilityProcess，每窗口一个（产品只有一个窗口）──stdio──► CLI agent
- ├── cron scheduler         utilityProcess，全 App 一个（现有）
- └── 扩展进程               utilityProcess，全 App 一个（新增）
+ ├── Window Host            utilityProcess, one per window (the product has one window) --stdio--> CLI agent
+ ├── cron scheduler         utilityProcess, one per App (existing)
+ └── extension host         utilityProcess, one per App (new)
 ```
 
-事实：
+Facts:
 
-- Main 只管窗口、进程、广播中转、日志与远控调度，不持有业务状态（`docs/agents/runtime-boundaries.md`「进程归属」）。业务服务都在 Window Host。
-- Main 用 `utilityProcess.fork` 起 Window Host（`packages/desktop/src/main/desktopHostProcess.ts:267`），以 webContents id 为键（`desktopWindowLifecycle.ts:145,218`）。
-- cron scheduler 是现有唯一的 App 级常驻 utilityProcess（`main/desktopCronScheduler.ts:62`），数据库就绪后起一次（`main/index.ts:2275-2287`）。它要执行任务时，由 Main 转给 Window Host（`main/index.ts:724-727`）；没有 Window Host 时回执 transient，scheduler 退避重试（`desktopCronScheduler.ts:119-130`）。**扩展进程照抄它的进程管理、日志转发、退出收口和构建目标。**
-- 现有 utilityProcess 崩溃后都不自动重启（`desktopHostProcess.ts:710-728`、`desktopCronScheduler.ts:202-205`）。扩展进程的崩溃恢复是新机制，见 §12。
+- Main only manages windows, processes, broadcast relay, logging, and remote-control scheduling; it holds no business state (`docs/agents/runtime-boundaries.md` "Process ownership"). Business services all live in the Window Host.
+- Main starts the Window Host with `utilityProcess.fork` (`packages/desktop/src/main/desktopHostProcess.ts:267`), keyed by webContents id (`desktopWindowLifecycle.ts:145,218`).
+- The cron scheduler is the existing sole App-level resident utilityProcess (`main/desktopCronScheduler.ts:62`), started once after the database is ready (`main/index.ts:2275-2287`). When it needs to run a task, Main relays to the Window Host (`main/index.ts:724-727`); with no Window Host it returns transient and the scheduler backs off and retries (`desktopCronScheduler.ts:119-130`). **The extension host copies its process management, log forwarding, exit closeout, and build target verbatim.**
+- None of the existing utilityProcesses auto-restarts after a crash (`desktopHostProcess.ts:710-728`, `desktopCronScheduler.ts:202-205`). Crash recovery for the extension host is a new mechanism, see §12.
 
-### 3.2 连接
+### 3.2 Connections
 
 ```text
                      Main
-          ┌───────────┼─────────────┐
-   parentPort 控制     │              │ parentPort 控制
-          ▼           │ 牵线：        ▼
-     Window Host ◄────┘ MessageChannelMain ──► 扩展进程
-          ▲             一对，之后直连           ▲
-          │                                      │
-          └──────── @spark/rpc 双向 ─────────────┘
-          ▲
-          │ @spark/rpc（现有服务通道）
+          +-----------+-------------+
+   parentPort control |              | parentPort control
+          v           | introduction: v
+     Window Host <----+ MessageChannelMain --> extension host
+          ^             one pair, direct afterwards ^
+          |                                      |
+          +--------- @spark/rpc two-way ---------+
+          ^
+          | @spark/rpc (existing service channel)
        Renderer
 ```
 
-- **L0 控制面**：Main ⇄ 扩展进程、Main ⇄ Window Host 走 parentPort 普通消息，只管生命周期（初始化、牵线、退出、日志、存活探测、扩展进程状态、重新加载）。
-- **L1 业务面**：Main 创建一对 `MessageChannelMain`，两端分别发给 Window Host 和扩展进程。之后两者直连，Main 不在数据路径上。端口上跑双向 `@spark/rpc`，两个频道：
-  - `extension-host`：Window Host 调扩展进程（清单、命令、视图、贡献表订阅）。
-  - `extension-window`：扩展进程调 Window Host。只有能力表的两个通用入口 `call`、`subscribe`（§7.2），外加生命周期方法。**不为单个能力加方法。**
-- Main 同一时刻只给一个 Window Host 牵线。当前没有已连接的 Window Host 时，给下一个就绪的 Window Host 牵线。Window Host 重启、窗口关闭后重开，都走这一条。
-- 牵线写法照抄现有服务端口（`desktopHostProcess.ts:675-688`、`host/index.ts:2700-2736`）。
+- **L0 control plane**: Main <-> extension host and Main <-> Window Host use ordinary parentPort messages, only for lifecycle (init, introduction, exit, logging, liveness probes, extension host state, reload).
+- **L1 business plane**: Main creates one `MessageChannelMain` pair and sends the two ends to the Window Host and the extension host. Afterwards the two talk directly; Main is not on the data path. The port runs two-way `@spark/rpc` with two channels:
+  - `extension-host`: Window Host calls the extension host (manifests, commands, views, contribution-table subscriptions).
+  - `extension-window`: the extension host calls the Window Host. Only the capability table's two generic entries `call` and `subscribe` (§7.2), plus lifecycle methods. **No per-capability methods are added.**
+- Main introduces only one Window Host at a time. When no Window Host is currently connected, the next ready Window Host gets the introduction. Window Host restarts and window close-and-reopen both follow this path.
+- The introduction code copies the existing service ports verbatim (`desktopHostProcess.ts:675-688`, `host/index.ts:2700-2736`).
 
-### 3.3 跨进程约束（事实）
+### 3.3 Cross-process constraints (facts)
 
-- `@spark/rpc` 不是 JSON-RPC，是自有二进制格式，支持事件订阅（`packages/rpc/src/proxy-channel.ts:41-44`）。
-- 函数、`AbortSignal`、类实例不能跨进程（走 JSON 序列化，`serialization.ts:152-186`）。
-- ProxyChannel 不传取消 token（`proxy-channel.ts:85-95`）。**需要取消的调用一律设计显式的 cancel 方法**，照现有 `voice-input/contract.ts:38-39`。契约上不出现 `AbortSignal` 参数。
+- `@spark/rpc` is not JSON-RPC; it is a custom binary format with event subscription support (`packages/rpc/src/proxy-channel.ts:41-44`).
+- Functions, `AbortSignal`s, and class instances cannot cross processes (JSON serialization, `serialization.ts:152-186`).
+- ProxyChannel does not pass cancellation tokens (`proxy-channel.ts:85-95`). **Calls that need cancellation get an explicit cancel method**, following the existing `voice-input/contract.ts:38-39`. No `AbortSignal` parameters appear in contracts.
 
-### 3.4 数据归属（唯一事实源）
+### 3.4 Data ownership (single source of truth)
 
-| 数据                                                             | 唯一 owner                                                                          | 其他方怎么拿                                                                                    |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 插件清单、启用状态、`userConfig` 值                              | CLI（`plugins/list`；普通值在 `~/.spark/cli/config.json`，敏感值在私有文件，§16.7） | 清单与启用状态：Window Host 读出后推给扩展进程；设置值：扩展经能力 `settings.*` 按需读（§16.7） |
-| 插件清单「变了」                                                 | Window Host 的插件管理服务（安装、卸载、启停、配置都经过它）                        | Window Host 操作成功后重推                                                                      |
-| 静态声明：`slots`、命令、视图、清单状态（invalid、incompatible） | Window Host 的 `extensions-service`（§16.1）                                        | 带 `rev` 的整份静态表，推给 Renderer；合法兼容的扩展声明推给扩展进程                            |
-| 扩展运行状态（activating、active、failed）                       | 扩展进程                                                                            | 带 `gen`/`rev` 的整份快照，推给 Window Host，再推给 Renderer                                    |
-| 插槽动态值（`text`、`tooltip`、`visible`）                       | 扩展进程                                                                            | 按「条目 + 作用域」推增量，与快照共用 `rev`（§6）                                               |
-| context 组成                                                     | CLI（`buildContextUsageSnapshot`）                                                  | Window Host 转发变更通知（只带修订号），扩展按需拉取                                            |
-| 生成速率                                                         | CLI 遥测事实 → Window Host 聚合（只此一处）                                         | 有扩展订阅时，Window Host 推给扩展进程                                                          |
-| 屏幕上的会话（窗格、是否草稿、焦点）                             | Renderer                                                                            | Renderer 报告给 Window Host；扩展经 `workbench` 能力读                                          |
-| App 环境（界面语言）                                             | Renderer                                                                            | Renderer 报告给 Window Host；扩展经 `env` 能力读（§16.11）                                      |
-| 草稿的所选模型                                                   | Renderer（发送前不下发 CLI，`v4/SessionPane.tsx:4895-4897`）                        | Renderer 报告给 Window Host，只用于 context 预演查询（§9）                                      |
-| 正式会话的模型                                                   | CLI                                                                                 | 随 context 组成、生成速率一起返回                                                               |
-| 侧栏标签（含扩展视图标签）                                       | Renderer（`hooks/useAppPanels.ts:285`，只在内存）                                   | 扩展经 `views.open` 能力请 Renderer 打开                                                        |
-| 扩展进程状态（运行、重启中、已停止）                             | Main 的监管器（它决定是否重启）                                                     | Main 经 parentPort 推给 Window Host                                                             |
-| 扩展日志缓冲（最近 2000 条）                                     | Main 的监管器（§16.8）                                                              | Main 推追加的批次；快照经 Window Host 转发                                                      |
+| Data                                                            | Sole owner                                                                          | How others get it                                                                                 |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Plugin manifests, enable state, `userConfig` values             | CLI (`plugins/list`; plain values in `~/.spark/cli/config.json`, sensitive values in the private file, §16.7) | Manifests and enable state: read out by the Window Host and pushed to the extension host; settings values: read on demand by extensions through the `settings.*` capability (§16.7) |
+| Plugin manifests "changed"                                      | The Window Host's plugin management service (install, uninstall, enable/disable, config all go through it) | The Window Host re-pushes after a successful operation |
+| Static declarations: `slots`, commands, views, manifest state (invalid, incompatible) | The Window Host's `extensions-service` (§16.1)                      | A full static table with `rev`, pushed to the Renderer; declarations of valid compatible extensions pushed to the extension host |
+| Extension run state (activating, active, failed)                | The extension host                                                                  | A full snapshot with `gen`/`rev`, pushed to the Window Host, then to the Renderer                |
+| Slot dynamic values (`text`, `tooltip`, `visible`)              | The extension host                                                                  | Pushed as increments by "entry + scope", sharing `rev` with the snapshot (§6)                    |
+| Context composition                                             | CLI (`buildContextUsageSnapshot`)                                                   | The Window Host forwards change notifications (revision number only); extensions pull on demand  |
+| Generation rate                                                 | CLI telemetry facts -> Window Host aggregation (only here)                          | When an extension subscribes, the Window Host pushes to the extension host                        |
+| Sessions on screen (panes, draft or not, focus)                 | Renderer                                                                            | The Renderer reports to the Window Host; extensions read through the `workbench` capability      |
+| App environment (UI language)                                   | Renderer                                                                            | The Renderer reports to the Window Host; extensions read through the `env` capability (§16.11)   |
+| The draft's selected model                                      | Renderer (not handed to the CLI before send, `v4/SessionPane.tsx:4895-4897`)        | The Renderer reports to the Window Host; used only for context preview queries (§9)              |
+| A formal session's model                                        | CLI                                                                                 | Returned together with context composition and generation rate                                    |
+| Sidebar tabs (including extension-view tabs)                    | Renderer (`hooks/useAppPanels.ts:285`, in memory only)                              | Extensions ask the Renderer to open them through the `views.open` capability                     |
+| Extension host state (running, restarting, stopped)             | Main's supervisor (it decides whether to restart)                                   | Main pushes to the Window Host over parentPort                                                    |
+| Extension log buffer (last 2000 entries)                        | Main's supervisor (§16.8)                                                           | Main pushes appended batches; snapshots are relayed via the Window Host                           |
 
-规则：
+Rules:
 
-- 除 owner 外，各方只持有最近一份快照。快照按 `gen`/`rev` 整份替换；增量只用来更新这份快照，不维护第二份业务状态。
-- 状态同步用事件加修订号，不用超时轮询。
+- Besides the owner, each party holds only the most recent snapshot. Snapshots replace wholesale by `gen`/`rev`; increments only update this snapshot, never a second copy of business state.
+- State sync uses events plus revision numbers, never timeout polling.
 
-事实：插件变更通知今天在 Renderer 里发（`packages/ui/src/store/pluginManagementStoreLoading.ts:45`），由 Renderer 在调用返回后自己触发。扩展需要的是 Window Host 侧的信号，所以在 Window Host 的插件管理服务成功返回处产生，不让 Renderer 通知回去。
+Fact: plugin change notifications are emitted in the Renderer today (`packages/ui/src/store/pluginManagementStoreLoading.ts:45`), triggered by the Renderer itself after its calls return. What extensions need is a Window Host-side signal, so it is produced where the Window Host's plugin management service returns success, without the Renderer notifying back.
 
-### 3.5 能力的位置
+### 3.5 Where capabilities live
 
-App 的能力几乎都在 Window Host。例外只有两类：Renderer 独有的界面状态，Main 独有的日志与系统通知。所以插件面向 App 的实现**只放在 Window Host 的 `extensions-service` 一处**。
+Almost all App capabilities live in the Window Host. The only two exceptions: UI state unique to the Renderer, and logging plus system notifications unique to Main. So the plugin-facing App implementation **lives in exactly one place: the Window Host's `extensions-service`**.
 
-| 能力                  | 现在的 owner                                                                          | 插件后端                                   | 阶段  |
-| --------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ | ----- |
-| context 组成          | CLI                                                                                   | ② zcode-agent 服务 `getContextComposition` | P1    |
-| 生成速率              | CLI 遥测 → Window Host                                                                | ② Window Host 聚合                         | P1    |
-| 屏幕上的会话          | Renderer                                                                              | ③ Renderer 报告                            | P1    |
-| 打开扩展视图          | Renderer（`useAppPanels.ts:285`）                                                     | ③ Renderer 执行                            | P1    |
-| 开预填草稿            | Renderer（Root 的新建任务，插件市场「试用」同一路径）                                 | ③ Renderer 执行                            | P4    |
-| 日志                  | Main 写盘（`main/logger.ts:93-117`）                                                  | 扩展进程经 parentPort 直接发给 Main        | P1/P2 |
-| 插件设置 `userConfig` | CLI 配置 `plugins.options[pluginId]`                                                  | ① `IPluginManagementService`               | P2/P4 |
-| 会话列表              | Window Host `TaskIndexRepo` + 同步器（`zcode-agent/zcodeTaskIndexSyncer.ts:445-459`） | ② 插件自己的连接作用域                     | P3    |
-| 会话正文              | CLI                                                                                   | ② 插件自己的连接作用域                     | P3    |
-| 会话写                | Window Host `AppControlService` → CLI（`app-control/execution.ts:131-145`）           | ① `AppControlService` 加插件绑定           | P3    |
-| 打开某个会话          | Window Host → Main → Renderer（`packages/desktop/src/app-control-navigation/`）       | ① 现有导航端口（`open_session` 已在用）    | P3    |
-| 插件管理              | Window Host 薄服务 → CLI 管理面（`plugins/pluginManagementService.ts:39-211`）        | ① `IPluginManagementService`               | P5    |
-| 定时任务              | Window Host `AutomationService`（`session/automationService.ts:71`）                  | ① 同一服务                                 | P5    |
-| MCP 配置              | Main 与 Window Host 各一份等价实现                                                    | ① 只用 Window Host 的 `IMcpSyncService`    | P5    |
-| 模型与 provider       | Window Host `IProviderSettingsService` / `IModelSelectionService`                     | ① 同一服务，只读                           | P5    |
-| 系统通知              | Main 弹出，文案由 Renderer 生成                                                       | 没有现成的 Window Host 路径，P4 设计       | P4    |
+| Capability            | Current owner                                                                       | Plugin backend                                 | Stage |
+| --------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------- | ----- |
+| Context composition   | CLI                                                                                 | (2) zcode-agent service `getContextComposition` | P1   |
+| Generation rate       | CLI telemetry -> Window Host                                                        | (2) Window Host aggregation                    | P1    |
+| Sessions on screen    | Renderer                                                                            | (3) Renderer reports                           | P1    |
+| Open extension views  | Renderer (`useAppPanels.ts:285`)                                                    | (3) Renderer executes                          | P1    |
+| Open a prefilled draft | Renderer (Root's new task, same path as the plugin marketplace's "Try it")          | (3) Renderer executes                          | P4    |
+| Logging               | Main writes to disk (`main/logger.ts:93-117`)                                       | The extension host sends to Main directly over parentPort | P1/P2 |
+| Plugin settings `userConfig` | CLI config `plugins.options[pluginId]`                                       | (1) `IPluginManagementService`                 | P2/P4 |
+| Session list          | Window Host `TaskIndexRepo` + syncer (`zcode-agent/zcodeTaskIndexSyncer.ts:445-459`) | (2) The plugin's own connection scope        | P3    |
+| Session bodies        | CLI                                                                                 | (2) The plugin's own connection scope          | P3    |
+| Session writes        | Window Host `AppControlService` -> CLI (`app-control/execution.ts:131-145`)          | (1) `AppControlService` gains a plugin binding | P3   |
+| Open a given session  | Window Host -> Main -> Renderer (`packages/desktop/src/app-control-navigation/`)     | (1) The existing navigation port (`open_session` already in use) | P3 |
+| Plugin management     | Window Host thin service -> CLI management surface (`plugins/pluginManagementService.ts:39-211`) | (1) `IPluginManagementService` | P5 |
+| Scheduled tasks       | Window Host `AutomationService` (`session/automationService.ts:71`)                 | (1) The same service                           | P5    |
+| MCP config            | Main and Window Host each hold an equivalent implementation                          | (1) Only the Window Host's `IMcpSyncService`   | P5    |
+| Models and providers  | Window Host `IProviderSettingsService` / `IModelSelectionService`                   | (1) The same services, read-only               | P5    |
+| System notifications  | Main pops them, text generated by the Renderer                                      | No existing Window Host path; P4 design        | P4    |
 
-插件后端只有三种。`extensions-service` 内部就分这三块：
+There are only three kinds of plugin backend. Inside `extensions-service` they are exactly these three blocks:
 
 ```text
-扩展进程 ──extension-window──► Window Host / extensions-service
-                                 │  能力网关：查表 → 校验入参 → 授权 → 审计 → 分派
-                                 │
-                                 ├─ ① 调现有服务   请求/响应。插件管理、定时任务、MCP、模型、会话写
-                                 ├─ ② 数据泵       订阅 + 修订号；大内容只推修订号，按需拉。
-                                 │                 context 组成、生成速率、会话列表与正文
-                                 └─ ③ 请 Renderer  Renderer 报告的快照 + 变更事件；请 Renderer 执行并等回执。
-                                                   屏幕上的会话、打开视图。走 IExtensionsService 与 IExtensionViewsService 已有的通道
+extension host --extension-window--> Window Host / extensions-service
+                                 |  capability gateway: table lookup -> input validation -> authorization -> audit -> dispatch
+                                 |
+                                 +- (1) call existing services   request/response. plugin management, scheduled tasks, MCP, models, session writes
+                                 +- (2) data pumps       subscription + revision numbers; large content pushes only revision numbers, pulled on demand.
+                                 |                 context composition, generation rate, session list and bodies
+                                 +- (3) ask the Renderer  snapshots reported by the Renderer + change events; ask the Renderer to execute and wait for the receipt.
+                                                   sessions on screen, opening views. Uses the existing IExtensionsService and IExtensionViewsService channels
 
-扩展进程 ──parentPort──► Main       只有生命周期与日志
-Window Host ──静态表───► Renderer    插槽条目、命令、视图声明、清单状态（§16.1）
-扩展进程 ──贡献表──────► Renderer    运行状态与插槽动态值。方向相反，不经能力网关
+extension host --parentPort--> Main       lifecycle and logging only
+Window Host --static table---> Renderer    slot entries, commands, view declarations, manifest state (§16.1)
+extension host --contribution table--> Renderer    run state and slot dynamic values. Opposite direction, not through the capability gateway
 ```
 
-- 一个能力属于哪一块，由它的 owner 决定，不由调用方便利决定。
-- 只有 P3 的会话写要改业务模块（给 `AppControlService` 加插件绑定）。其他能力都是筛出现有服务的方法，业务服务不改。
-- 打开扩展视图不借用 app-control 的导航桥。借用会让扩展代码散进 app-control 模块。
+- Which block a capability belongs to is decided by its owner, not by caller convenience.
+- Only P3's session writes change a business module (adding a plugin binding to `AppControlService`). Every other capability is a selection of existing service methods; business services are unchanged.
+- Opening extension views does not borrow app-control's navigation bridge. Borrowing would scatter extension code into the app-control module.
 
-## 4. 模块边界
+## 4. Module boundaries
 
-新增代码只落下面六个模块（`plugin-api` 由 P3d 加入，§17.9）。每个模块按 `architecture-policy.yaml` 登记为 managed 模块，带 `module.ts`、`contract.ts`、`contract.example.ts`、`CONTRACT.md` 四件套。登记用 `pnpm architecture:adopt <id> --root <dir>`。
+New code lands in only the following six modules (`plugin-api` is added by P3d, §17.9). Each module is registered as a managed module in `architecture-policy.yaml`, with the four-piece set `module.ts`, `contract.ts`, `contract.example.ts`, `CONTRACT.md`. Register with `pnpm architecture:adopt <id> --root <dir>`.
 
-| 模块 id                   | 根目录                                                                                                                                                                                                                               | 职责                                                                                                                                                                   | 层                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `extension-host-protocol` | `packages/shared/src/extension-host/`                                                                                                                                                                                                | 清单 schema、插槽目录、贡献表 schema、能力表、`ExtensionContext` 接口、跨进程接口、控制消息、错误码。只放 schema、类型与纯函数                                         | domain                       |
-| `extension-host`          | `packages/desktop/src/extension-host/`、`packages/desktop/src/main/extensionHostSupervisor.ts`                                                                                                                                       | 扩展进程入口、注册表、`ctx` 运行时；Main 侧监管（崩溃预算、存活探测、环境变量白名单、重新加载）                                                                        | adapters                     |
-| `extensions-service`      | `packages/services/src/extensions/`                                                                                                                                                                                                  | Window Host 门面 `IExtensionsService` 与 `IExtensionViewsService`（§8）；插件访问 App 的唯一适配层：能力网关与三块后端（§3.5）；按代际连接扩展进程；扩展视图的沙箱登记 | app                          |
-| `extension-slots`         | `packages/ui/src/extension-slots/`                                                                                                                                                                                                   | Renderer：贡献表快照、插槽组件、扩展视图标签页、`workbench` 报告、执行 `views.open`                                                                                    | domain / app / adapters / ui |
-| `context-composition`     | `packages/shared/src/zcode-protocol-v4/context-composition/`、CLI 的 `core/src/runtime/context-composition/` 与 `bootstrap/src/zcode-protocol/context-composition/`、`packages/services/src/spark-agent/contextCompositionClient.ts` | context 组成的线格式、CLI 生成与预演、修订号与协议处理、App 侧查询与通知。见 CLI spec                                                                                  | app                          |
-| `plugin-api`              | `packages/plugin-api/src/`、`packages/plugin-api/tsup.config.ts`                                                                                                                                                                     | 插件作者用的类型包 `@zcode-dev/plugin-api`：只转出 extension-host-protocol 与 v4 协议的类型，不含运行时代码（§17.9）                                                   | contract                     |
+| Module id                 | Root                                                                                                                                                                                                                                 | Responsibility                                                                                                                                                          | Layer                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `extension-host-protocol` | `packages/shared/src/extension-host/`                                                                                                                                                                                                | Manifest schema, slot catalog, contribution-table schema, capability table, `ExtensionContext` interface, cross-process interfaces, control messages, error codes. Schemas, types, and pure functions only | domain |
+| `extension-host`          | `packages/desktop/src/extension-host/`, `packages/desktop/src/main/extensionHostSupervisor.ts`                                                                                                                                       | Extension host entry, registry, `ctx` runtime; Main-side supervision (crash budget, liveness probes, environment variable whitelist, reload)                             | adapters                     |
+| `extensions-service`      | `packages/services/src/extensions/`                                                                                                                                                                                                  | The Window Host facades `IExtensionsService` and `IExtensionViewsService` (§8); the only adaptation layer for plugins accessing the App: the capability gateway and the three backends (§3.5); connects to the extension host by generation; sandbox registration for extension views | app |
+| `extension-slots`         | `packages/ui/src/extension-slots/`                                                                                                                                                                                                   | Renderer: contribution-table snapshot, slot components, extension-view tabs, `workbench` reports, executing `views.open`                                                  | domain / app / adapters / ui |
+| `context-composition`     | `packages/shared/src/zcode-protocol-v4/context-composition/`, the CLI's `core/src/runtime/context-composition/` and `bootstrap/src/zcode-protocol/context-composition/`, `packages/services/src/spark-agent/contextCompositionClient.ts` | The wire format of context composition, CLI generation and preview, revision numbers and protocol handling, App-side queries and notifications. See the CLI spec | app |
+| `plugin-api`              | `packages/plugin-api/src/`, `packages/plugin-api/tsup.config.ts`                                                                                                                                                                     | The types package `@zcode-dev/plugin-api` for plugin authors: only re-exports types from extension-host-protocol and the v4 protocol, no runtime code (§17.9)             | contract                     |
 
-为什么这样分：
+Why this split:
 
-- 进程边界就是模块边界。每个进程的代码在一个模块里，跨进程的形状只在 `extension-host-protocol` 定义一次。
-- `extension-host-protocol` 是纯 schema，三个进程都依赖它，它不依赖任何进程。
-- 扩展视图的页面复用 MCP App 的页面层。`extension-slots` 依赖 `plugin-ui` 的页面原语，反过来不行。
+- Process boundaries are module boundaries. Each process's code lives in one module, and the cross-process shapes are defined once in `extension-host-protocol`.
+- `extension-host-protocol` is pure schema; all three processes depend on it and it depends on no process.
+- Extension-view pages reuse the MCP App page layer. `extension-slots` depends on `plugin-ui`'s page primitives, never the other way around.
 
-**禁止出现的模式：**
+**Forbidden patterns:**
 
-| 不允许                                                         | 理由                                                                                                                                       |
+| Not allowed                                                    | Reason                                                                                                                                     |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Renderer 直连扩展进程；扩展进程连 CLI                          | 违反 §2；绕过 Window Host 的作用域补全与校验                                                                                               |
-| 在 `extensions-service` 以外接插件调用；业务服务里出现插件分支 | 插件适配只在一处（§3.5）                                                                                                                   |
-| 给 `extension-window` 频道加单个能力的方法                     | 能力只经能力表的 `call` / `subscribe`（§7.2）。加方法就绕过了查表、校验、授权与审计                                                        |
-| Window Host 或 Renderer 维护第二份贡献表；别处再解析清单       | 贡献表只有扩展进程能写，静态表只有 Window Host 能写；其他方只持最近快照。扩展进程不读 `plugin.json`（§16.1）                               |
-| 用超时、轮询同步状态                                           | 用事件加修订号。存活探测（§12.1）判断进程是否卡死，不同步状态                                                                              |
-| 跨进程传 `AbortSignal` 或函数                                  | 过不去，见 §3.3。这类缺陷进程内单测发现不了，只有跨 RPC 才暴露                                                                             |
-| 在 Renderer 可达的模块顶层调用 `createServiceLogger`           | 它在创建时读 `process.pid`，沙箱 Renderer 没有 `process`，会让主窗口白屏（`plugin-ui-bridge/pluginUiBridgeService.ts:109-111` 有事故记录） |
-| 扩展代码写进 `plugin-ui` / `plugin-ui-bridge` / app-control    | 那是 MCP App 与会话控制的模块。共用的入口形状放 `extension-host-protocol`                                                                  |
-| 新增插槽时在多处写死插槽 id                                    | 插槽目录 `EXTENSION_SLOTS` 是唯一定义，清单校验、渲染、文档都读它                                                                          |
-| 扩展视图登记沙箱时伪造会话 id                                  | 用 `contentKind: "extension"`，不填 `sessionId`，见 §8                                                                                     |
-| 扩展进程继承 Window Host 的完整环境变量                        | Window Host 的环境里有遥测凭据与 OAuth 配置（`main/desktopRuntimeEnv.ts:160-172`），见 §12.1                                               |
+| Renderer connecting directly to the extension host; the extension host connecting to the CLI | Violates §2; bypasses the Window Host's scope completion and validation                                                      |
+| Taking plugin calls anywhere but `extensions-service`; plugin branches appearing in business services | Plugin adaptation lives in exactly one place (§3.5)                                                                         |
+| Adding per-capability methods to the `extension-window` channel | Capabilities go only through the capability table's `call` / `subscribe` (§7.2). Adding methods bypasses lookup, validation, authorization, and audit |
+| Window Host or Renderer maintaining a second contribution table; parsing manifests anywhere else | Only the extension host writes the contribution table, only the Window Host writes the static table; other parties hold the latest snapshot only. The extension host never reads `plugin.json` (§16.1) |
+| Syncing state with timeouts or polling                          | Use events plus revision numbers. Liveness probes (§12.1) judge whether a process is stuck; they do not sync state                         |
+| Passing `AbortSignal` or functions across processes             | They cannot cross, see §3.3. This class of defect is invisible to in-process unit tests and only shows up across RPC                       |
+| Calling `createServiceLogger` at the top level of a Renderer-reachable module | It reads `process.pid` at creation; a sandboxed Renderer has no `process`, so the main window goes white (incident recorded at `plugin-ui-bridge/pluginUiBridgeService.ts:109-111`) |
+| Extension code written into `plugin-ui` / `plugin-ui-bridge` / app-control | Those are the MCP App and session-control modules. Shared entry shapes go into `extension-host-protocol`                                   |
+| Hardcoding a slot id in multiple places when adding a slot      | The slot catalog `EXTENSION_SLOTS` is the single definition; manifest validation, rendering, and docs all read it                          |
+| Forging a session id when registering an extension-view sandbox | Use `contentKind: "extension"` with no `sessionId`, see §8                                                                                 |
+| The extension host inheriting the Window Host's full environment | The Window Host's environment carries telemetry credentials and OAuth config (`main/desktopRuntimeEnv.ts:160-172`), see §12.1              |
 
-## 5. 清单
+## 5. Manifest
 
-插件在 `plugin.json` 顶层加 `extension` 键。入口条目写在清单顶层 `slots`，条目用 `target` 指向打开对象，带扩展的插件与只有 MCP App 的插件写法相同（§16.2）。P1 的 `extension.contributes.slots` 已删除。
+A plugin adds an `extension` key at the top level of `plugin.json`. Entry items are declared in the manifest top-level `slots`, each item pointing at its open target with `target`; plugins with extensions are written the same way as plugins with only an MCP App (§16.2). P1's `extension.contributes.slots` has been removed.
 
-事实：CLI 解析清单时用 `{...parsed}` 展开（`apps/spark-cli/packages/adapters/src/plugins/index.ts:826-833`），未知顶层键原样保留，不报错。所以加 `extension` 不影响插件的其他组件，旧 CLI 也不会拒绝这个插件。
+Fact: when the CLI parses a manifest it spreads `{...parsed}` (`apps/spark-cli/packages/adapters/src/plugins/index.ts:826-833`); unknown top-level keys are kept as-is without an error. So adding `extension` does not affect the plugin's other components, and an old CLI will not reject the plugin.
 
 ```jsonc
 {
@@ -230,92 +230,92 @@ Window Host ──静态表───► Renderer    插槽条目、命令、视�
 }
 ```
 
-| 字段                   | 必填 | 规则                                                                                           |
-| ---------------------- | ---- | ---------------------------------------------------------------------------------------------- |
-| `engines.zcode`        | 是   | 扩展 API 版本范围。只支持 `^x.y.z` 与精确版本；主版本必须与宿主的 `EXTENSION_API_VERSION` 一致 |
-| `main`                 | 否   | 相对插件根目录，不能用 `../` 跳出。没有时只有静态声明                                          |
-| `activationEvents`     | 否   | `onAvailable`、`onCommand:<id>`、`onView:<id>`；后两种由清单自动推导                           |
-| `contributes.commands` | 否   | `{ id, title }`                                                                                |
-| `contributes.views`    | 否   | `{ id, title, icon? }`。页面资源 URI 固定为 `ui://<pluginId>/<viewId>`，清单不写               |
-| 顶层 `slots`           | 否   | 按插槽 id 分组的条目，见 §6、§16.2。不在 `extension` 里                                        |
+| Field                  | Required | Rules                                                                                          |
+| ---------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `engines.zcode`        | Yes      | Extension API version range. Only `^x.y.z` and exact versions; the major must match the host's `EXTENSION_API_VERSION` |
+| `main`                 | No       | Relative to the plugin root, must not escape with `../`. Without it there are only static declarations |
+| `activationEvents`     | No       | `onAvailable`, `onCommand:<id>`, `onView:<id>`; the latter two are derived from the manifest automatically |
+| `contributes.commands` | No       | `{ id, title }`                                                                                |
+| `contributes.views`    | No       | `{ id, title, icon? }`. The page resource URI is fixed as `ui://<pluginId>/<viewId>` and is not written in the manifest |
+| Top-level `slots`      | No       | Entries grouped by slot id, see §6, §16.2. Not inside `extension`                              |
 
-- `EXTENSION_API_VERSION` 在 `extension-host-protocol` 里定义，是扩展 API 的版本，不是 App 版本。P1 为 `1.0.0`。
-- `id` 用小写字母、数字、`.`、`_`、`-`。全局 id 是 `<pluginId>/<id>`。
-- `title` 是字符串，或按语言的映射。
-- `icon` 是 Lucide 图标名。壳层只渲染白名单里的图标，其余显示通用插件图标。
-- **校验在 Window Host**（§16.1），都用 `extension-host-protocol` 的 zod schema。`extension` 键分两步：
-  1. 只读 `engines.zcode`。缺失或格式错误判 `invalid`；版本不兼容判 `incompatible`，不再看其余字段。新版本插件装在旧宿主上，得到的是「版本不兼容」，不是「清单非法」。
-  2. 版本兼容后，按严格对象校验整个 `extension`。未知字段判 `invalid`，并给出字段路径。
-- 两种状态都只影响扩展，不影响插件的其他组件。引用这个扩展的视图、命令的插槽条目不可用（§16.2）。
+- `EXTENSION_API_VERSION` is defined in `extension-host-protocol` and is the version of the extension API, not the App version. P1 is `1.0.0`.
+- `id` uses lowercase letters, digits, `.`, `_`, `-`. The global id is `<pluginId>/<id>`.
+- `title` is a string, or a per-language map.
+- `icon` is a Lucide icon name. The shell only renders icons on the whitelist; the rest show a generic plugin icon.
+- **Validation happens in the Window Host** (§16.1), all with `extension-host-protocol`'s zod schemas. The `extension` key is checked in two steps:
+  1. Only `engines.zcode` is read. Missing or malformed is judged `invalid`; an incompatible version is judged `incompatible`, and the remaining fields are not looked at. A new-version plugin installed on an old host gets "version incompatible", not "manifest illegal".
+  2. Once the version is compatible, the whole `extension` is validated as a strict object. Unknown fields are judged `invalid`, with the field path reported.
+- Both states affect only the extension, never the plugin's other components. Slot entries referencing this extension's views or commands become unavailable (§16.2).
 
-## 6. 插槽目录
+## 6. Slot catalog
 
-插槽在 `extension-host-protocol` 的 `EXTENSION_SLOTS` 唯一定义，每个插槽声明接受的 target 种类与每插件上限（P2 全表见 §16.3）。P2a 有两个：
+Slots are defined once in `EXTENSION_SLOTS` in `extension-host-protocol`; each slot declares the target kinds it accepts and the per-plugin cap (the full P2 table is in §16.3). P2a has two:
 
-| 插槽                | 位置                                     | 条目                                   | 接受的 target | 作用域                 | 每插件上限 |
-| ------------------- | ---------------------------------------- | -------------------------------------- | ------------- | ---------------------- | ---------- |
-| `composer.status`   | 输入框工具栏，上下文用量圆环左边         | 图标 + 短文字 + 悬停说明，点击执行命令 | command       | 会话（草稿为预热会话） | 1          |
-| `sidePane.launcher` | 右侧面板「新标签页」启动页的「扩展」分区 | 视图条目：点击打开扩展视图             | view          | 工作区                 | 5          |
+| Slot                | Location                                 | Entry                                  | Accepted target | Scope                 | Per-plugin cap |
+| ------------------- | ---------------------------------------- | -------------------------------------- | --------------- | --------------------- | -------------- |
+| `composer.status`   | Composer toolbar, left of the context-usage ring | Icon + short text + hover note, click runs a command | command | Session (a draft is its prewarm session) | 1 |
+| `sidePane.launcher` | The "Extensions" section of the right panel's "new tab" launch page | View entry: click opens the extension view | view | Workspace | 5 |
 
-- 壳层组件渲染条目。扩展只提供标题、图标、排序和动态值（`text`、`tooltip`、`visible`）。
-- 清单顶层 `slots` 里的条目：`{ id, target, icon?, title?, order? }`，`target` 只有一个键（§16.2）。条目 `id` 在插件内跨插槽唯一。
-- 动态值长度上限：`text` 40 字符，`tooltip` 200 字符；超出时 `slots.update` 抛 `invalid-input`。
-- 动态值按作用域存放：`app`、`ws:<workspaceKey>`、`session:<sessionId>`。渲染时逐字段合并，优先级会话 > 工作区 > App。
-- 动态值只在扩展进程内存里。扩展进程重启后清空，由扩展重新设置。
-- `composer.status` 只在设置了 `text` 时显示。
+- Shell components render the entries. An extension only provides title, icon, order, and dynamic values (`text`, `tooltip`, `visible`).
+- Entries in the manifest top-level `slots`: `{ id, target, icon?, title?, order? }`, where `target` has exactly one key (§16.2). An entry `id` is unique within the plugin across slots.
+- Dynamic value length caps: `text` 40 characters, `tooltip` 200 characters; beyond that `slots.update` throws `invalid-input`.
+- Dynamic values are stored per scope: `app`, `ws:<workspaceKey>`, `session:<sessionId>`. At render time fields merge field by field, with precedence session > workspace > App.
+- Dynamic values live only in the extension host's memory. They are cleared when the extension host restarts and set again by the extension.
+- `composer.status` only shows when `text` is set.
 
-**动态值与快照分开推送。** 生成速率每秒最多更新 2 次。如果每次都推整份贡献表，整张表要过两跳，所有插槽组件都要重渲染。条目本身是静态声明，在 Window Host 的静态表里（§16.1），不在贡献表里。
+**Dynamic values and snapshots are pushed separately.** The generation rate updates at most twice a second. If every update pushed the whole contribution table, the entire table would cross two hops and every slot component would re-render. Entries themselves are static declarations, living in the Window Host's static table (§16.1), not in the contribution table.
 
 ```text
-扩展进程                        Window Host                    Renderer
-运行状态变了（激活、失败、停用）
-  └─ 快照 {gen, rev, 运行状态, 当前全部动态值} ──► 替换 ──► 替换
+extension host                     Window Host                    Renderer
+Run state changed (activate, failed, deactivated)
+  +- snapshot {gen, rev, run state, all current dynamic values} --> replace --> replace
 slots.update(...)
-  └─ 增量 {gen, rev, 条目全局 id, 作用域键, 值|null} ──► 合入 ──► 合入，只重渲染该条目
-                                静态表 {rev, 插件[...]} ─────► 替换
-                                                    Renderer：静态表 ⊕ 运行状态 ⊕ 动态值 → 插槽
+  +- increment {gen, rev, entry global id, scope key, value|null} --> merge --> merge, re-rendering only that entry
+                                static table {rev, plugins[...]} -----> replace
+                                                    Renderer: static table + run state + dynamic values -> slots
 ```
 
-- 快照和增量共用同一个 `rev`，每代际内单调递增。接收方丢弃 `gen` 不同或 `rev` 不大于已有值的消息。
-- 新连上的一方先收一份快照，再收增量。
+- Snapshot and increments share the same `rev`, monotonically increasing within each generation. A receiver drops messages whose `gen` differs or whose `rev` is not greater than what it has.
+- A newly connected party first receives a snapshot, then increments.
 
-**启动页「扩展」分区还显示扩展问题**（清单问题在静态表里，`failed` 在快照里）：
+**The launch page's "Extensions" section also shows extension problems** (manifest problems are in the static table, `failed` is in the snapshot):
 
-- 每个有问题的插件占一行，显示插件名和状态标签，悬停显示原因（带字段路径时显示路径）。优先级：`extension` 非法（`invalid`）或版本不兼容（`incompatible`）→ 激活失败（`failed`）→ 有不可用的插槽条目（标签「清单非法」，显示第一条的字段路径）。问题行只读，没有点击操作。
-- 扩展进程已停止时（§12.1），分区顶部显示一行「扩展已停止」，带「重新加载」操作。视图条目照常显示，标签为「扩展已停止」，操作改为「重新加载」（§16.1）。问题行照常。
-- 没有任何要显示的行时，分区不显示。
+- Each plugin with a problem takes one row, showing the plugin name and a state label, with the reason on hover (and the field path when one exists). Priority: illegal `extension` (`invalid`) or version incompatible (`incompatible`) -> activation failed (`failed`) -> has unavailable slot entries (label "manifest illegal", showing the first entry's field path). Problem rows are read-only with no click action.
+- When the extension host has stopped (§12.1), the section top shows a row "Extensions stopped" with a "Reload" action. View entries still show, labelled "Extensions stopped", with the action changed to "Reload" (§16.1). Problem rows show as usual.
+- When there is no row to show, the section does not render.
 
-事实（`packages/ui/src/...`）：
+Facts (`packages/ui/src/...`):
 
-- 用量圆环 `ChatContextUsage` 在 `V4ComposerModelControls` 里，位于模型选择器左边（`v4/composer/V4ComposerToolbar.tsx:1291-1346`）。`composer.status` 放在它前面。
-  - 实现：插槽渲染在 `ConversationComposer` 里、紧挨 `V4ComposerModelControls` 之前，视觉上就是圆环左边。会话作用域取有效会话 `pluginUiSessionId`（正式会话，或草稿的预热会话），与插件 UI 同一来源；模型控件组只拿到正式会话 id，草稿时为空。
-- 工具栏空间不足时按写死的档位 `["0","1","2","3"]` 依次收起（`prompt-editor/useComposerToolbarFit.ts:37`）。插件条目要**最先收起**，所以加一个排在 `"0"` 之前的档位。布局契约在 `composer-toolbar-layout/CONTRACT.md`，要同步更新。
-- 启动页由 `openTabLauncher` 渲染（`app-shell/AnimatedSidePanePanel.tsx:824-891`），每行是 `SidePaneLauncherRow`。扩展分区复用同一个行组件。现有「UI 插件」分区只在有会话时显示，扩展分区不受这个限制。
+- The usage ring `ChatContextUsage` lives in `V4ComposerModelControls`, left of the model selector (`v4/composer/V4ComposerToolbar.tsx:1291-1346`). `composer.status` goes right before it.
+  - Implementation: the slot renders inside `ConversationComposer`, immediately before `V4ComposerModelControls`, visually left of the ring. The session scope takes the effective session `pluginUiSessionId` (formal session, or a draft's prewarm session), the same source as plugin UI; the model controls group only gets the formal session id, empty for drafts.
+- When toolbar space runs out, entries collapse in the hardcoded order `["0","1","2","3"]` (`prompt-editor/useComposerToolbarFit.ts:37`). Plugin entries must **collapse first**, so a new tier ahead of `"0"` is added. The layout contract in `composer-toolbar-layout/CONTRACT.md` is updated in sync.
+- The launch page is rendered by `openTabLauncher` (`app-shell/AnimatedSidePanePanel.tsx:824-891`); each row is a `SidePaneLauncherRow`. The Extensions section reuses the same row component. The existing "UI plugins" section only shows when there is a session; the Extensions section is not bound by that.
 
-样式规则写进 `DESIGN.md` 的「Extension slots」小节（P1 新增）。
+Style rules are written into the "Extension slots" section of `DESIGN.md` (added in P1).
 
-## 7. 运行时 API
+## 7. Runtime API
 
 ### 7.1 `ExtensionContext`
 
-插件入口导出 `activate(ctx)`，可选导出 `deactivate()`。`ctx` 分两部分：本地部分在扩展进程内完成；能力部分由能力表生成，经 Window Host 执行。
+The plugin entry exports `activate(ctx)`, optionally `deactivate()`. `ctx` has two parts: the local part completes inside the extension host; the capability part is generated from the capability table and executed via the Window Host.
 
 ```ts
 export function activate(ctx: ExtensionContext): void | Promise<void>;
 export function deactivate(): void | Promise<void>;
 
 interface ExtensionContext {
-  // —— 本地部分 ——
-  extension: { id: string; version: string; path: string; dataPath: string }; // dataPath：§18.1 H6
+  // -- local part --
+  extension: { id: string; version: string; path: string; dataPath: string }; // dataPath: §18.1 H6
   log: { info(...a: unknown[]): void; warn(...a: unknown[]): void; error(...a: unknown[]): void };
   commands: { register(id: string, run: (call: CommandCall) => unknown): Disposable };
   slots: { update(itemId: string, patch: SlotItemPatch, scope?: ScopeInput): void };
   views: {
     register(id: string, view: ViewDefinition | ViewServerFactory): Disposable; // §8
-    open(id: string, scope?: ScopeInput): Promise<void>; // 能力 views.open，本地先校验 id
+    open(id: string, scope?: ScopeInput): Promise<void>; // capability views.open, id validated locally first
   };
 
-  // —— 能力部分（P1） ——
+  // -- capability part (P1) --
   workbench: {
     visibleSessions(): Promise<WorkbenchSession[]>;
     onDidChange(listener: (e: { sessions: WorkbenchSession[] }) => void): Disposable;
@@ -331,10 +331,10 @@ interface ExtensionContext {
   };
 }
 
-// 扩展传入的作用域。传 sessionId 即可，宿主补全工作区。省略时为 "app"。
+// The scope an extension passes in. Passing sessionId is enough; the host completes the workspace. Omitted means "app".
 type ScopeInput = "app" | { workspace: WorkspaceRef } | { sessionId: string };
 
-// 宿主传给扩展的作用域（命令调用、视图实例、事件）一律是补全后的形式。
+// The scope the host passes to extensions (command calls, view instances, events) is always the completed form.
 type ResolvedScope =
   | { kind: "app" }
   | { kind: "workspace"; workspace: WorkspaceRef }
@@ -348,107 +348,107 @@ interface WorkbenchSession {
 }
 ```
 
-规则：
+Rules:
 
-- `id` 必须在清单里声明过，否则 `register` / `update` / `open` 抛 `not-declared`。
-- 所有注册与监听返回 `Disposable`，挂在扩展生命周期上，停用时自动回收。
-- `ctx` 及其子对象冻结。扩展停用后再调用，抛 `disposed`。
-- 跨进程的调用一律返回 Promise。
-- 宿主传给扩展的作用域由 Window Host 校验后补全，扩展与页面不能伪造。
-- 会话 id 是 `sess_<uuid>`，全局唯一。所以 `slots.update` 的会话作用域只需要 `sessionId`，不需要先查工作区。
-- 扩展代码里的未捕获错误只记日志，并标明所属插件（用 `AsyncLocalStorage` 归因），不让进程退出。扩展调用 `process.exit` 会抛错。
-- P1 没有写会话的能力。`ctx.sessions` 留给 P3 的会话读写（§14）。
-- 命令收到的参数是 `CommandCall = { scope: ResolvedScope; args? }`。`composer.status` 点击时作用域为当前会话（草稿为预热会话），没有会话时为工作区，没有 `args`，返回值被忽略。`composer.mention` 的查询带 `args = { query }`，命令返回候选项（§16.6）。
-- `ctx.views.open` 是能力 `views.open` 的本地包装：先在扩展进程内校验视图 id 已声明（否则抛 `not-declared`），再经能力网关调用。能力表用 `LOCALLY_WRAPPED_CAPABILITIES` 标出这类能力，`ctx` 的通用生成跳过它们。
+- `id` must be declared in the manifest, otherwise `register` / `update` / `open` throw `not-declared`.
+- Every registration and listener returns a `Disposable`, hung on the extension lifecycle and reclaimed automatically at deactivation.
+- `ctx` and its child objects are frozen. Calls after deactivation throw `disposed`.
+- Cross-process calls always return Promises.
+- Scopes the host passes to extensions are completed after Window Host validation; extensions and pages cannot forge them.
+- A session id is `sess_<uuid>`, globally unique. So `slots.update`'s session scope needs only `sessionId`, without looking up the workspace first.
+- An uncaught error in extension code is only logged, attributed to its plugin (via `AsyncLocalStorage`), and never exits the process. An extension calling `process.exit` throws.
+- P1 has no session-writing capability. `ctx.sessions` is reserved for P3's session reads and writes (§14).
+- A command receives `CommandCall = { scope: ResolvedScope; args? }`. A `composer.status` click gets the current session as scope (a draft's prewarm session for drafts), the workspace when there is no session, no `args`, and its return value is ignored. A `composer.mention` query carries `args = { query }`, and the command returns candidates (§16.6).
+- `ctx.views.open` is a local wrapper of the `views.open` capability: it first validates inside the extension host that the view id is declared (throwing `not-declared` otherwise), then calls through the capability gateway. The capability table marks such capabilities with `LOCALLY_WRAPPED_CAPABILITIES`, and `ctx`'s generic generation skips them.
 
-错误统一是 `ExtensionError`，带稳定的 `code`。不依赖错误文本做判断：
+Errors are uniformly `ExtensionError` with a stable `code`. Never judge by error text:
 
-| `code`             | 含义                                                        |
+| `code`             | Meaning                                                     |
 | ------------------ | ----------------------------------------------------------- |
-| `not-declared`     | id 没有在清单里声明                                         |
-| `invalid-input`    | 入参不符合能力表的 schema                                   |
-| `disposed`         | 扩展已停用                                                  |
-| `host-unavailable` | 当前没有已连接的 Window Host（Window Host 重启、窗口关闭）  |
-| `internal`         | 宿主内部错误，原始原因进日志                                |
-| `not-granted`      | 清单声明了档位，用户还没有授予（P3，§17.7）                 |
-| `incompatible`     | 清单声明的协议版本与宿主不一致（P3，§17.6）                 |
-| `forbidden`        | 目标不在授权范围内（P3，session-control `forbidden`）       |
-| `unavailable`      | 目标或宿主能力暂不可用（P3，session-control `unavailable`） |
-| `conflict`         | 与 owner 当前状态冲突（P3，session-control `conflict`）     |
-| `cancelled`        | 调用被取消：换代、断开或撤销授权（P3）                      |
-| `limit-exceeded`   | 超过上限，例如同时在途的 wait（P3）                         |
+| `not-declared`     | The id is not declared in the manifest                      |
+| `invalid-input`    | The input does not match the capability table's schema      |
+| `disposed`         | The extension is deactivated                                |
+| `host-unavailable` | No Window Host is currently connected (Window Host restart, window closed) |
+| `internal`         | Host internal error; the original cause goes to the logs    |
+| `not-granted`      | The manifest declares the tier, but the user has not granted it yet (P3, §17.7) |
+| `incompatible`     | The manifest's declared protocol version does not match the host (P3, §17.6) |
+| `forbidden`        | The target is outside the granted scope (P3, session-control `forbidden`) |
+| `unavailable`      | The target or host capability is temporarily unavailable (P3, session-control `unavailable`) |
+| `conflict`         | Conflicts with the owner's current state (P3, session-control `conflict`) |
+| `cancelled`        | The call was cancelled: generation change, disconnect, or grant revocation (P3) |
+| `limit-exceeded`   | Over a limit, for example too many in-flight waits (P3)     |
 
-### 7.2 能力表
+### 7.2 The capability table
 
-能力表在 `extension-host-protocol` 里定义，是能力的唯一定义。每一行：
+The capability table is defined in `extension-host-protocol` and is the single definition of capabilities. Each row:
 
 ```ts
 interface CapabilityDef {
-  id: string; // "<命名空间>.<名字>"，例如 "context.get"
+  id: string; // "<namespace>.<name>", e.g. "context.get"
   kind: "call" | "subscribe";
-  input: ZodType; // 入参 schema
-  output: ZodType; // call 的返回，或 subscribe 的事件
-  backend: "service" | "pump" | "renderer"; // §3.5 的三块
-  grant: "none" | "sessions.read" | "sessions.write"; // P3 起有需要授权的档位，write 包含 read（§17.3）
-  protocol?: "sessions" | "rows"; // 返回值属于哪个稳定投影（§17.6）
+  input: ZodType; // input schema
+  output: ZodType; // a call's return, or a subscribe's event
+  backend: "service" | "pump" | "renderer"; // the three blocks of §3.5
+  grant: "none" | "sessions.read" | "sessions.write"; // from P3 on there are tiers needing grants; write includes read (§17.3)
+  protocol?: "sessions" | "rows"; // which stable projection the return value belongs to (§17.6)
 }
 ```
 
-P1 的能力（P2a 加了 `env.*` 两行，P2d 加了 `settings.*` 两行，P4 加了 `settings.update` 与 `workbench.startDraft`）：
+P1's capabilities (P2a added the two `env.*` rows, P2d added the two `settings.*` rows, P4 added `settings.update` and `workbench.startDraft`):
 
-| id                          | kind      | 后端     | 入参                 | 返回 / 事件                        |
+| id                          | kind      | backend  | Input                | Return / event                     |
 | --------------------------- | --------- | -------- | -------------------- | ---------------------------------- |
 | `context.get`               | call      | pump     | `{ sessionId }`      | `ContextComposition \| null`       |
-| `context.onDidChange`       | subscribe | pump     | —                    | `{ sessionId, revision }`          |
-| `models.onDidGenerate`      | subscribe | pump     | —                    | `GenerationMetrics`                |
-| `workbench.visibleSessions` | call      | renderer | —                    | `WorkbenchSession[]`               |
-| `workbench.onDidChange`     | subscribe | renderer | —                    | `{ sessions: WorkbenchSession[] }` |
-| `workbench.startDraft`      | call      | renderer | `{text, workspace?}` | 无（P4 H2，§18.1）                 |
-| `env.get`                   | call      | renderer | —                    | `{ locale }`（P2a，§16.11）        |
-| `env.onDidChange`           | subscribe | renderer | —                    | `{ locale }`（P2a，§16.11）        |
-| `views.open`                | call      | renderer | `{ viewId, scope? }` | 无                                 |
-| `settings.get`              | call      | service  | —                    | `{ values }`（P2d，§16.7）         |
-| `settings.onDidChange`      | subscribe | service  | —                    | `{ values }`（P2d，§16.7）         |
-| `settings.update`           | call      | service  | `{values?, clear?}`  | 无（P4 H1，§18.1）                 |
+| `context.onDidChange`       | subscribe | pump     | -                    | `{ sessionId, revision }`          |
+| `models.onDidGenerate`      | subscribe | pump     | -                    | `GenerationMetrics`                |
+| `workbench.visibleSessions` | call      | renderer | -                    | `WorkbenchSession[]`               |
+| `workbench.onDidChange`     | subscribe | renderer | -                    | `{ sessions: WorkbenchSession[] }` |
+| `workbench.startDraft`      | call      | renderer | `{text, workspace?}` | none (P4 H2, §18.1)                |
+| `env.get`                   | call      | renderer | -                    | `{ locale }` (P2a, §16.11)         |
+| `env.onDidChange`           | subscribe | renderer | -                    | `{ locale }` (P2a, §16.11)         |
+| `views.open`                | call      | renderer | `{ viewId, scope? }` | none                               |
+| `settings.get`              | call      | service  | -                    | `{ values }` (P2d, §16.7)          |
+| `settings.onDidChange`      | subscribe | service  | -                    | `{ values }` (P2d, §16.7)          |
+| `settings.update`           | call      | service  | `{values?, clear?}`  | none (P4 H1, §18.1)                |
 
-- 能力表 `EXTENSION_CAPABILITIES` 以能力 id 为键，所以行里不再重复 `id` 字段。`ctx` 能力部分的类型由表推导（`CapabilityContext`），表为空时为空对象。
-- `extension-window` 频道在 `@spark/rpc` 的 ProxyChannel 上暴露为 `call` 与 `onDynamicSubscribe`（ProxyChannel 的动态事件命名约定），语义就是表里的 `call` / `subscribe`。
-- **扩展进程侧**：`ctx` 的能力部分按 `kind` 由同一组通用包装生成。`call` 包成 `(input) => Promise<output>`；`subscribe` 包成 `(listener) => Disposable`。第一个监听注册时向 Window Host 订阅，最后一个回收时退订。每个 `ctx` 按插件创建，调用自动带上插件 id。
-- **Window Host 侧**：能力网关收到 `call` / `subscribe` 后，依次查表、按 `input` 校验、查授权、写审计，再分派给处理函数。处理函数表写成 `satisfies CapabilityHandlerMap`（即 `{ [K in CapabilityId]: CapabilityHandler<K> }`），少写一个就编译失败。审计按 debug 级别记日志。
-- Window Host 重新连上后，扩展进程侧自动重新订阅仍在监听的能力。`workbench.onDidChange` 重新订阅后的第一个事件是整份列表。
-- P1 的能力都只读，只给名字和大小，不给正文，所以 `grant` 都是 `none`。`settings.*` 只给调用方自己插件的设置（含敏感值，用户决策），也是 `none`；`settings.update` 只写调用方自己的插件，也是 `none`（P4，§18.1）。需要授权的能力从 P3 开始（§14）。
-- `workbench.*` 与 `context.get` 都读 Renderer 的最近一份报告（③）。Renderer 只报告本机工作区的主对话窗格（不含只读观察视图、辅助对话、远程工作区），每项是有效会话（草稿为预热会话）、工作区、是否草稿、是否焦点，草稿另带所选模型。窗格、焦点或草稿模型变化时整份报告，同一轮事件循环里的多次变化合并成一次，内容没变不发。
-- `context.get` 的会话不在报告里时返回 `null`：Window Host 不知道它的工作区，也就没有可查的 CLI。
-- 已知局限：分屏的 solo 模式隐藏的窗格仍挂载，仍算在报告里。
-- 新增一个能力只改两处：表里加一行，网关里加一个处理函数。`ctx` 与类型包自动跟上。
+- The capability table `EXTENSION_CAPABILITIES` is keyed by capability id, so rows do not repeat the `id` field. The types of `ctx`'s capability part are derived from the table (`CapabilityContext`); an empty table yields an empty object.
+- The `extension-window` channel is exposed on `@spark/rpc`'s ProxyChannel as `call` and `onDynamicSubscribe` (ProxyChannel's dynamic event naming convention), with exactly the table's `call` / `subscribe` semantics.
+- **Extension host side**: `ctx`'s capability part is generated by one set of generic wrappers per `kind`. A `call` wraps into `(input) => Promise<output>`; a `subscribe` wraps into `(listener) => Disposable`. The first listener subscribes to the Window Host; the last disposal unsubscribes. Each `ctx` is created per plugin, and calls automatically carry the plugin id.
+- **Window Host side**: the capability gateway receives `call` / `subscribe`, then in order: table lookup, validate by `input`, check the grant, write the audit, then dispatch to the handler. The handler table is written `satisfies CapabilityHandlerMap` (i.e. `{ [K in CapabilityId]: CapabilityHandler<K> }`), so a missing handler fails compilation. Auditing logs at debug level.
+- After the Window Host reconnects, the extension host side automatically re-subscribes capabilities still being listened to. `workbench.onDidChange`'s first event after a re-subscribe is the full list.
+- P1's capabilities are all read-only, giving names and sizes but no bodies, so every `grant` is `none`. `settings.*` only gives the calling plugin's own settings (including sensitive values, user decision), also `none`; `settings.update` only writes the calling plugin itself, also `none` (P4, §18.1). Capabilities needing grants start at P3 (§14).
+- Both `workbench.*` and `context.get` read the Renderer's most recent report (3). The Renderer only reports the main conversation panes of local workspaces (not read-only observation views, auxiliary conversations, or remote workspaces); each item is the effective session (a draft's prewarm session), workspace, draft flag, and focus, with drafts additionally carrying the selected model. A change of pane, focus, or draft model reports the full list; multiple changes within one event-loop turn merge into one report, and no report is sent when nothing changed.
+- `context.get` returns `null` for a session that is not in the report: Window Host does not know its workspace, so there is no CLI to query.
+- Known limitation: panes hidden by split-view solo mode stay mounted and still count in the report.
+- Adding a capability only touches two places: a row in the table and a handler in the gateway. `ctx` and the type package follow automatically.
 
-### 7.3 按插件授权不是安全边界
+### 7.3 Per-plugin authorization is not a security boundary
 
-所有扩展在一个进程里（§2），一个插件可以冒充另一个插件调用网关。所以：
+All extensions run in one process (§2), and one plugin can impersonate another when calling the gateway. Therefore:
 
-- 真正的边界是**能力表加用户授权**：扩展进程整体只能做表里有、并且用户授权过的事。
-- 按插件的授权与审计用于归因和防误用，不防恶意插件。
-- 后果：安装任何一个带扩展的插件，等于让它拿到「已授予任一插件」的全部能力。P3 的授权界面与开发者文档必须写明。
+- The real boundary is **the capability table plus user authorization**: the extension process as a whole can only do what is in the table and authorized by the user.
+- Per-plugin authorization and auditing exist for attribution and misuse prevention, not to stop a malicious plugin.
+- Consequence: installing any plugin with an extension grants it every capability "granted to any plugin". The P3 authorization UI and the developer docs must say this.
 
-### 7.4 类型的唯一定义
+### 7.4 Single definition of the types
 
-`ExtensionContext` 接口、能力表、作用域、错误码都在 `extension-host-protocol` 里定义。
+The `ExtensionContext` interface, the capability table, the scopes, and the error codes are all defined in `extension-host-protocol`.
 
-- 扩展进程的运行时用 `satisfies ExtensionContext` 钉住，接口与实现不会漂移。
-- P3 的类型包 `@zcode-dev/plugin-api` 从这里导出，不手写第二份。
+- The extension process runtime pins them with `satisfies ExtensionContext`, so interface and implementation cannot drift.
+- The P3 type package `@zcode-dev/plugin-api` re-exports from here; no hand-written second copy.
 
-## 8. 扩展视图
+## 8. Extension views
 
-扩展视图的页面是 MCP App 页面，后端是扩展进程里的一个 MCP server。扩展有两种写法，之后走同一条路径：
+An extension view's page is an MCP App page; its backend is an MCP server inside the extension process. There are two ways to write an extension, and both converge on the same path afterwards:
 
 ```ts
-// 写法一（默认）：宿主帮手。插件不依赖 MCP SDK。
+// Style one (default): host helper. The plugin does not depend on the MCP SDK.
 ctx.views.register("context", {
-  entry: "./dist/view.html", // 相对插件根目录，每次打开视图时读取
+  entry: "./dist/view.html", // relative to the plugin root, read each time the view opens
   tools: {
     snapshot: {
-      description: "读取当前组成",
-      inputSchema: { type: "object", properties: {} }, // 普通 JSON Schema
+      description: "Read the current composition",
+      inputSchema: { type: "object", properties: {} }, // plain JSON Schema
       run: async (input, call) => ctx.context.get({ sessionId: call.view.sessionId! }),
     },
   },
@@ -456,22 +456,22 @@ ctx.views.register("context", {
     "ui://context-inspector/state": { read: async (call) => JSON.stringify(state) },
   },
 });
-// 有变化时：view.notify("ui://context-inspector/state")
+// On change: view.notify("ui://context-inspector/state")
 
-// 写法二（高级）：返回自己的 McpServer，完全控制 MCP 行为。
+// Style two (advanced): return your own McpServer for full control over MCP behavior.
 ctx.views.register("context", (view) => createMyMcpServer(view));
 ```
 
 ```ts
 interface ViewDefinition {
   entry: string;
-  onDidOpen?(view: ViewInstance): void | Promise<void>; // 实例打开时调用（P2a，§16.11）
+  onDidOpen?(view: ViewInstance): void | Promise<void>; // called when an instance opens (P2a, §16.11)
   tools?: Record<string, ViewTool>;
   resources?: Record<string, ViewResource>;
 }
 interface ViewTool {
   description?: string;
-  inputSchema?: JsonSchemaObject; // 宿主原样放进 tools/list，不替插件校验入参
+  inputSchema?: JsonSchemaObject; // the host passes it to tools/list verbatim; it does not validate inputs for the plugin
   run(input: unknown, call: ViewCall): unknown | Promise<unknown>;
 }
 interface ViewResource {
@@ -482,105 +482,106 @@ interface ViewCall {
   view: ViewInstance;
 }
 interface ViewInstance {
-  id: string; // 实例 id，每次打开唯一
-  viewId: string; // 清单里声明的视图 id
+  id: string; // instance id, unique per open
+  viewId: string; // view id declared in the manifest
   scope: ResolvedScope;
-  sessionId?: string; // scope 是会话时的简写
-  input?: { kind: "file"; path: string; workspace: WorkspaceRef }; // file.viewer 打开时（§16.5）
-  notify(uri: string): void; // 只发给订阅了该 uri 的页面
+  sessionId?: string; // shorthand when the scope is a session
+  input?: { kind: "file"; path: string; workspace: WorkspaceRef }; // when opened by file.viewer (§16.5)
+  notify(uri: string): void; // sent only to pages subscribed to that uri
   onDidClose(listener: () => void): Disposable;
 }
 type ViewServerFactory = (view: ViewInstance) => McpServerLike | Promise<McpServerLike>;
 ```
 
-- 宿主把 `ViewDefinition` 在内部包成一个 MCP server，替插件处理 `resources/subscribe`。两种写法之后都用进程内 transport 连一个 MCP Client，走下图的同一条路径。
-- 页面资源固定在 `ui://<pluginId>/<viewId>`。写法一由宿主从 `entry` 提供；写法二由插件的 McpServer 在这个 URI 上注册。
-- 写法二注册工具时，`inputSchema` 必须是 MCP SDK 要求的 Standard Schema（如 zod 对象）。传裸 JSON Schema 会在注册时抛错，开发者文档要写明。写法一没有这个问题。
+- The host wraps a `ViewDefinition` into an MCP server internally and handles `resources/subscribe` for the plugin. Both styles then connect an MCP Client over an in-process transport and follow the same path in the diagram below.
+- The page resource is fixed at `ui://<pluginId>/<viewId>`. In style one the host serves it from `entry`; in style two the plugin's McpServer registers it at that URI.
+- When registering tools in style two, `inputSchema` must be a Standard Schema as required by the MCP SDK (such as a zod object). Passing a bare JSON Schema throws at registration time; the developer docs must say this. Style one does not have this problem.
 
 ```text
-Renderer                Window Host                 扩展进程
-扩展视图标签页
-  │ prepareView ──────►  openView ────────────────►  调扩展注册的视图
-  │                      │                            （写法一由宿主包成 McpServer）
-  │                      │                            用进程内 transport 连一个 MCP Client
-  │                      │ ◄── HTML + 资源 meta ───── 读 ui://<pluginId>/<viewId>
-  │                      │ 登记沙箱（contentKind:"extension"）
-  │ ◄── 沙箱句柄 ─────── │
+Renderer                Window Host                 Extension process
+Extension view tab
+  │ prepareView ──────►  openView ────────────────►  call the view the extension registered
+  │                      │                            (style one is wrapped into an McpServer by the host)
+  │                      │                            connect an MCP Client over in-process transport
+  │                      │ ◄── HTML + resource meta ─ read ui://<pluginId>/<viewId>
+  │                      │ register sandbox (contentKind:"extension")
+  │ ◄── sandbox handle ─ │
   │
-  │ 页面的 tools/call、resources/*
-  │ viewRequest ───────► viewRequest ─────────────►  Client 调 McpServer
-  │ ◄────────────────── 结果 ◄──────────────────────
-  │ ◄── viewNotification（resources/updated 等，按实例路由）
+  │ page tools/call, resources/*
+  │ viewRequest ───────► viewRequest ─────────────►  Client calls McpServer
+  │ ◄────────────────── result ◄────────────────────
+  │ ◄── viewNotification (resources/updated etc., routed by instance)
 ```
 
-- **沙箱**：复用现有插件沙箱（`packages/desktop/src/main/pluginSandbox/`）。新增 `contentKind: "extension"`，这一类登记时不填 `sessionId`。
-  - 事实：沙箱的 origin 和 partition 只由 `appIdentity` 派生（`pluginSandbox/registry.ts:150-162`）；`sessionId` 只进幂等键与记录，没有隔离或清理逻辑依赖它（同文件 `:60-82`）。所以去掉它不削弱隔离。
-  - `appIdentity` 按插件派生：同一插件的视图共享存储，不同插件隔离。
-- **标签页**：新增侧栏标签类型 `extension-view`，工作区级。
-  - 事实：现有 `plugin-ui` 标签必须带 `parentSessionId`，按会话可见（`plugin-ui/contract.ts:72-89`、`lib/workspaceSidePane.ts:1172-1177`），所以扩展视图不能复用它。
-  - 可见规则照 `developer-tools`：按工作区可见，草稿发送首条消息、切换会话后保留。
-  - 同一视图在一个窗格只开一个标签。
-- **`views.open`**：Window Host 经 `IExtensionViewsService` 的事件请 Renderer 打开，Renderer 打开后回执。作用域是会话时，在显示该会话的窗格打开；不在屏幕上时，在焦点窗格打开。
-- **实例生命周期**：标签页组件挂载时创建实例，卸载时关闭。扩展进程换代（`gen` 变化）后旧实例全部失效，标签页按新代际重建。
-- **页面 API**：页面经现有的 MCP App 页面层（`window.zcode`）读写，与 MCP App 页面一致。页面不能直接调用 `ctx`。
+- **Sandbox**: reuses the existing plugin sandbox (`packages/desktop/src/main/pluginSandbox/`). Adds `contentKind: "extension"`; entries of this kind are registered without a `sessionId`.
+  - Fact: the sandbox origin and partition are derived only from `appIdentity` (`pluginSandbox/registry.ts:150-162`); `sessionId` only feeds the idempotency key and records, and no isolation or cleanup logic depends on it (same file, `:60-82`). So dropping it does not weaken isolation.
+  - `appIdentity` is derived per plugin: views of the same plugin share storage; different plugins are isolated.
+- **Tab**: new sidebar tab type `extension-view`, workspace-scoped.
+  - Fact: existing `plugin-ui` tabs must carry a `parentSessionId` and are visible per session (`plugin-ui/contract.ts:72-89`, `lib/workspaceSidePane.ts:1172-1177`), so extension views cannot reuse them.
+  - Visibility follows `developer-tools`: visible per workspace, kept when a draft sends its first message and when switching sessions.
+  - The same view opens at most one tab per pane.
+- **`views.open`**: Window Host asks the Renderer to open via an `IExtensionViewsService` event, and the Renderer acknowledges after opening. When the scope is a session, it opens in the pane showing that session; if that session is not on screen, it opens in the focused pane.
+- **Instance lifecycle**: an instance is created when the tab component mounts and closed when it unmounts. After the extension process changes generation (`gen` changes), all old instances become invalid and tabs rebuild against the new generation.
+- **Page API**: the page reads and writes through the existing MCP App page layer (`window.zcode`), same as an MCP App page. A page cannot call `ctx` directly.
 
-实现（2b）：
+Implementation (2b):
 
-- **门面**（P2b 拆分）：视图的六个方法（`prepareView`、`viewRequest`、`closeView`、`onDynamicViewNotifications`、`onDynamicViewOpenRequests`、`ackViewOpen`）在 `IExtensionViewsService`（`extensions-service/views/contract.ts`，频道 `extension-views`），不在 `IExtensionsService`。原因：架构门禁限制每个 `contract.ts` 最多 12 个公开方法，P2 的入口、设置与日志还要往 `IExtensionsService` 加方法。两个门面是同一个 Window Host 实现、同一份状态，只是两个频道；都只在桌面本机 Host 注册，不在手机远控白名单里，Renderer 用同一个开关创建两个代理。P4 在视图门面加了 `workbench.startDraft` 的请求与回执两个方法（`onDynamicDraftRequests`、`ackDraftRequest`，§18.1 H2）。
-- **实例**：Renderer 的标签页挂载时调 `IExtensionViewsService.prepareView({ viewId, scope, ownerWebContentsId })`。Window Host 生成实例 id，调扩展进程 `openView`（必要时按 `onView` 激活），扩展进程建 server 与进程内 Client、读 `ui://<pluginId>/<viewId>` 返回原始 contents；Window Host 用 MCP App 的同一套 HTML 挑选与限额（`pickHtmlResource`）取 HTML 与资源 `_meta`，再登记沙箱。返回 `{ instanceId, gen, sandbox }`。
-- **请求与通知**：页面的 `tools/list`、`tools/call`、`resources/list`、`resources/templates/list`、`resources/read`、`resources/subscribe`、`resources/unsubscribe`（`EXTENSION_VIEW_REQUEST_METHODS`，表外拒绝）经 `viewRequest` 按实例 id 转给该实例的 Client。server 的 `resources/updated`、`resources/list_changed`、`tools/list_changed` 经 `onDynamicViewNotifications({ instanceId })` 回页面。订阅在请求层记账，两种写法共用：`view.notify(uri)` 只在该实例订阅了 uri 时发出，Renderer 侧也只把 `resources/updated` 投给订阅了它的页面。
-- **取消**：不为单个请求设计取消方法。关闭实例（`closeView`）时 Client 关闭，在途请求随之失败。
-- **凭证与沙箱**：Window Host 签发实例凭证 `{ runtimeId: "extension-host:<gen>", generation: gen, appIdentity: sha256(["extension-view", pluginId]), token: 实例 id }`，登记 `contentKind: "extension"`，带 `pluginId`，不带 `sessionId` 与 `serverName`，也不能声明原生权限（camera 等）。`scopeId` 为 `extension-view:<实例 id>`。沙箱注入的 `window.zcode` 兼容层与 MCP App 相同。
-- **SDK**：扩展进程用 `@modelcontextprotocol/client` 的 `Client` 与 `InMemoryTransport`，写法一用 `@modelcontextprotocol/server` 的低层 `Server`。Client 的读与列表一律不走 SDK 缓存（`cacheMode: "bypass"`），页面每次读到最新值。SDK 内联进扩展进程产物，不依赖安装包的 node_modules 布局。
-- **作用域**：产品只有一个侧栏。实例作用域跟随侧栏当前目标：焦点窗格的会话（草稿为预热会话），没有会话时为工作区。目标换到别的会话或别的工作区时，标签页按新作用域重建实例；草稿发送首条消息时会话 id 不变，实例保留。
-  - 草稿首发交接期间窗格的会话不消失（§16.11 修复），标签页按目标直接派生作用域，不需要「沿用上一个会话」。
-- **`views.open`**：Window Host 补全作用域（会话不在报告里时按 `app`），经 `onDynamicViewOpenRequests` 请 Renderer 打开，Renderer 在当前工作区的侧栏打开或聚焦该视图标签后 `ackViewOpen`。没有 Renderer 订阅时直接返回 `host-unavailable`；Renderer 断开时在途请求失败，不靠超时。视图不在 Renderer 的静态表里时回执失败（`internal`）。
-- **视图声明**：P2a 起在静态表里（§16.1）。`prepareView` 从 Window Host 的静态表查视图；标签页按静态表判断视图是否存在，按贡献表快照的 `gen` 判断扩展进程是否连上。
-- **换代**：扩展进程换代或 Window Host 断开时，扩展进程关闭全部实例，Window Host 作废实例记录；标签页看到贡献表快照的 `gen` 变化后按新代际重建。扩展停用时关闭它的全部实例。
+- **Facade** (P2b split): the six view methods (`prepareView`, `viewRequest`, `closeView`, `onDynamicViewNotifications`, `onDynamicViewOpenRequests`, `ackViewOpen`) live on `IExtensionViewsService` (`extensions-service/views/contract.ts`, channel `extension-views`), not on `IExtensionsService`. Reason: the architecture gate caps each `contract.ts` at 12 public methods, and P2 still has to add entry, settings, and log methods to `IExtensionsService`. The two facades are the same Window Host implementation and the same state, just two channels; both are registered only on the desktop local Host, not in the phone remote-control allowlist, and the Renderer creates the two proxies with the same switch. P4 added two methods to the view facade for `workbench.startDraft` requests and acknowledgements (`onDynamicDraftRequests`, `ackDraftRequest`, §18.1 H2).
+- **Instance**: when the Renderer's tab mounts it calls `IExtensionViewsService.prepareView({ viewId, scope, ownerWebContentsId })`. Window Host generates the instance id, calls `openView` on the extension process (activating via `onView` when needed); the extension process builds the server and the in-process Client, reads `ui://<pluginId>/<viewId>`, and returns the raw contents; Window Host picks the HTML and resource `_meta` with the same MCP App HTML selection and limits (`pickHtmlResource`), then registers the sandbox. It returns `{ instanceId, gen, sandbox }`.
+- **Requests and notifications**: the page's `tools/list`, `tools/call`, `resources/list`, `resources/templates/list`, `resources/read`, `resources/subscribe`, `resources/unsubscribe` (`EXTENSION_VIEW_REQUEST_METHODS`, anything outside the table is rejected) are forwarded via `viewRequest` by instance id to that instance's Client. The server's `resources/updated`, `resources/list_changed`, and `tools/list_changed` go back to the page via `onDynamicViewNotifications({ instanceId })`. Subscriptions are tracked at the request layer and shared by both styles: `view.notify(uri)` is emitted only when that instance has subscribed to the uri, and on the Renderer side `resources/updated` is delivered only to pages subscribed to it.
+- **Cancellation**: no per-request cancellation method is designed. When an instance closes (`closeView`), the Client closes and in-flight requests fail with it.
+- **Credentials and sandbox**: Window Host issues the instance credential `{ runtimeId: "extension-host:<gen>", generation: gen, appIdentity: sha256(["extension-view", pluginId]), token: instance id }`, registers `contentKind: "extension"` with `pluginId`, without `sessionId` or `serverName`, and it cannot declare native permissions (camera etc.). The `scopeId` is `extension-view:<instance id>`. The sandbox-injected `window.zcode` compatibility layer is the same as for MCP Apps.
+- **SDK**: the extension process uses `Client` and `InMemoryTransport` from `@modelcontextprotocol/client`; style one uses the low-level `Server` from `@modelcontextprotocol/server`. Client reads and lists never go through the SDK cache (`cacheMode: "bypass"`), so the page always reads the latest value. The SDK is inlined into the extension process artifact and does not depend on the installed package's node_modules layout.
+- **Scope**: the product has only one sidebar. The instance scope follows the sidebar's current target: the focused pane's session (a warm-up session for drafts), or the workspace when there is no session. When the target changes to another session or workspace, the tab rebuilds the instance with the new scope; when a draft sends its first message the session id does not change, so the instance is kept.
+  - During the draft first-send handoff the pane's session does not disappear (§16.11 fix), and the tab derives its scope directly from the target, so no "reuse the previous session" logic is needed.
+- **`views.open`**: Window Host completes the scope (falls back to `app` when the session is not in the report), asks the Renderer to open via `onDynamicViewOpenRequests`, and the Renderer opens or focuses the view tab in the current workspace's sidebar and then calls `ackViewOpen`. When no Renderer is subscribed it returns `host-unavailable` directly; when the Renderer disconnects, in-flight requests fail without relying on timeouts. If the view is not in the Renderer's static table, the acknowledgement fails (`internal`).
+- **View declaration**: in the static table since P2a (§16.1). `prepareView` looks up the view in Window Host's static table; the tab decides whether the view exists from the static table, and whether the extension process is connected from the contribution-table snapshot's `gen`.
+- **Generation change**: when the extension process changes generation or Window Host disconnects, the extension process closes all instances and Window Host invalidates the instance records; tabs rebuild against the new generation after seeing the contribution-table snapshot's `gen` change. Disabling an extension closes all of its instances.
 
-## 9. context 组成
+## 9. Context composition
 
-详细设计见 CLI spec：`apps/spark-cli/docs/design/v2/model/context-composition.md`。要点：
+The detailed design lives in the CLI spec: `apps/spark-cli/docs/design/v2/model/context-composition.md`. Key points:
 
-- 扩展现有的 `buildContextUsageSnapshot`（`apps/spark-cli/packages/core/src/runtime/methods/context-usage.ts:119-253`），修掉它的漏算，不另建第二套分解。
-- 输入框用量圆环的线格式（`zcode-protocol-legacy-types.ts:499-514` 的 7 个类别枚举）**一字不改**。新增的细类别只出现在新的查询方法里。
-- 新增 v4 查询方法与变更通知（只带修订号）。修订号的唯一 owner 是 CLI 协议层的 tracker。
-- 草稿态返回首个请求的预演，没有副作用：不写历史、不让草稿变成持久会话、不发请求。
-- App 侧接口：`IZCodeAgentService.getContextComposition`（existing-only，旧 CLI 返回 `null`）与 `onDynamicContextCompositionChanged`。类型 `ContextComposition` 从 `@spark/shared/zcode-protocol-v4` 导入。
+- Extend the existing `buildContextUsageSnapshot` (`apps/spark-cli/packages/core/src/runtime/methods/context-usage.ts:119-253`), fixing its undercounting; do not build a second breakdown.
+- The wire format of the composer usage ring (the 7-category enum at `zcode-protocol-legacy-types.ts:499-514`) is **not changed at all**. The new fine-grained categories only appear in the new query method.
+- Add a v4 query method and change notifications (carrying only a revision number). The sole owner of revision numbers is the CLI protocol layer's tracker.
+- The draft state returns a rehearsal of the first request with no side effects: no history writes, no turning the draft into a persistent session, no request sent.
+- App-side interface: `IZCodeAgentService.getContextComposition` (existing-only; old CLIs return `null`) and `onDynamicContextCompositionChanged`. The `ContextComposition` type is imported from `@spark/shared/zcode-protocol-v4`.
 
-**模型只有一个来源。** Window Host 查询时：
+**The model has only one source of truth.** When Window Host queries:
 
-- 会话是草稿（据 Renderer 的 `workbench` 报告）：带上 Renderer 报告的所选模型。草稿的模型只在 Renderer 里（§3.4）。
-- 正式会话：不带模型。CLI 用会话自己的模型。
-- 草稿换模型时 CLI 不知道，不会发变更通知。Window Host 在报告里看到草稿的所选模型变了，就为该草稿补发一条 `context.onDidChange`，`revision` 沿用该会话已知的最新 CLI 修订号（不自造修订号）。扩展收到通知即重新拉取，不按修订号去重。
-- 通知订阅：有扩展订阅 `context.onDidChange` 时，Window Host 订阅报告里出现过的工作区，只增不减，没有扩展订阅时全部退订；订阅本身不启动 CLI。只增不减的原因：离开屏幕的工作区可能还有在途请求，它的通知也要收到。（P1 时草稿首发的报告空档也是原因之一，P2a 已在源头修掉，§16.11。）
+- If the session is a draft (per the Renderer's `workbench` report): include the selected model the Renderer reported. A draft's model only exists in the Renderer (§3.4).
+- For an established session: do not include a model. The CLI uses the session's own model.
+- When a draft changes model, the CLI does not know and sends no change notification. When Window Host sees the draft's selected model change in the report, it emits a supplementary `context.onDidChange` for that draft, reusing the session's latest known CLI revision number (it never invents one). The extension re-pulls when it receives the notification and does not deduplicate by revision.
+- Notification subscription: when an extension subscribes to `context.onDidChange`, Window Host subscribes to workspaces that have appeared in the report, additive only, and unsubscribes everything when no extension is subscribed; subscribing itself does not start a CLI. The reason for additive-only: a workspace that left the screen may still have in-flight requests whose notifications must still arrive. (In P1, the report gap during draft first-send was another reason; P2a fixed that at the source, §16.11.)
 
-数据流：
+Data flow:
 
 ```text
-CLI                         Window Host                扩展进程
- 每次主轮请求、compact 完成、
- 工具变化、前缀重建、换模型
+CLI                         Window Host                Extension process
+ on each main-turn request, compact
+ completion, tool change, prefix
+ rebuild, model change
    │ contextCompositionChanged {sessionId, revision}
-   └─────────────────────►  能力 context.onDidChange ─►  ctx.context.onDidChange
-                                                        │ 扩展决定是否刷新
-                             能力 context.get ◄─────────┘ ctx.context.get({sessionId})
+   └─────────────────────►  capability context.onDidChange ─►  ctx.context.onDidChange
+                                                        │ the extension decides whether to refresh
+                             capability context.get ◄─────────┘ ctx.context.get({sessionId})
    ◄── v4/conversation/contextComposition ──┘
-   （草稿带 Renderer 报告的模型；正式会话不带）
+   (drafts carry the Renderer-reported model; established sessions do not)
 ```
 
-## 10. 生成速率（TPS）
+## 10. Generation rate (TPS)
 
-- **流式估算**：Window Host 订阅 `stream.chunk` 遥测事实，按字符数估算 token（复用 `packages/shared/src/usage-stats.ts:9` 的除数常量），除以距本请求首个 chunk 的时间。最多每 500ms 推一次。
-- **准确值**：请求结束后，用服务商返回的 output tokens 与首 token 时间算，复用现有的 `calculateOutputTps`（`packages/shared/src/session-debug.ts:86-101`），与开发者工具面板同一定义：生成时长 = `durationMs - timeToFirstContentMs`（两者都有且前者更大时），否则不出准确值（`bootstrap/src/zcode-protocol/session-debug.ts:103-106`）。数据来自 `model.request.metrics` 事实（见下）。
-- 只统计主轮请求（`querySource === "main_turn"`）。标题生成、compact 等旁路请求不计入。
-- 没有扩展订阅 `models.onDidGenerate` 时，Window Host 不做聚合。有订阅时订阅 Renderer 报告里出现过的工作区，规则同 §9（只增不减）。
+- **Streaming estimate**: Window Host subscribes to `stream.chunk` telemetry facts, estimates tokens by character count (reusing the divisor constant at `packages/shared/src/usage-stats.ts:9`), and divides by the time since this request's first chunk. Pushed at most once every 500ms.
+- **Accurate value**: after the request ends, computed from the provider-reported output tokens and time to first token, reusing the existing `calculateOutputTps` (`packages/shared/src/session-debug.ts:86-101`), the same definition as the developer-tools panel: generation duration = `durationMs - timeToFirstContentMs` (when both exist and the former is larger); otherwise no accurate value is produced (`bootstrap/src/zcode-protocol/session-debug.ts:103-106`). The data comes from `model.request.metrics` facts (see below).
+- Only main-turn requests are counted (`querySource === "main_turn"`). Side requests such as title generation and compact are not counted.
+- When no extension subscribes to `models.onDidGenerate`, Window Host does no aggregation. With a subscriber, it subscribes to workspaces that have appeared in the Renderer's report, same rule as §9 (additive only).
 
-实现（2b）：
+Implementation (2b):
 
-- `stream.chunk` 不带 `requestId`。Window Host 按会话记当前主轮请求：`model.request.status` 的 `model_request_started`（`querySource === "main_turn"`）开始，`completed` / `failed` 结束，`model_retry_scheduled` 清零首个 chunk 时间与字符数。带 `parentToolCallId` 的子代理 chunk 不计。
-- 首个 chunk 时间与经过时间都用事实的 `occurredAt`（CLI 时钟）。经过时间不大于 0 时不出速率：回放或批量到达的流可能同一时刻到达。500ms 节流用 Window Host 本地时钟，只在 chunk 到达时判断，不设定时器。
-- 准确值只在 `calculateOutputTps` 有结果时推送（`model.request.metrics` 的 `querySource === "main_turn"`）；没有准确值时扩展保留最后一次流式估算。
+- `stream.chunk` carries no `requestId`. Window Host tracks the current main-turn request per session: started by `model.request.status`'s `model_request_started` (`querySource === "main_turn"`), ended by `completed` / `failed`; `model_retry_scheduled` resets the first-chunk time and character count. Chunks with a `parentToolCallId` (subagent chunks) are not counted.
+- The first-chunk time and the elapsed time both use the fact's `occurredAt` (CLI clock). When the elapsed time is not greater than 0, no rate is produced: replayed or batched streams may arrive at the same instant. The 500ms throttle uses Window Host's local clock, is only evaluated when a chunk arrives, and sets no timer.
+- The accurate value is only pushed when `calculateOutputTps` returns a result (`model.request.metrics` with `querySource === "main_turn"`); without an accurate value, the extension keeps the last streaming estimate.
 
 ```ts
 interface GenerationMetrics {
@@ -590,189 +591,189 @@ interface GenerationMetrics {
   model: { providerId: string; modelId: string };
   phase: "streaming" | "final";
   outputTokensPerSecond: number;
-  outputTokens?: number; // final 时为服务商报告值
-  timeToFirstTokenMs?: number; // final 时提供
+  outputTokens?: number; // provider-reported value when final
+  timeToFirstTokenMs?: number; // provided when final
 }
 ```
 
-事实：
+Facts:
 
-- 遥测事实全部 live-only（`zcode-protocol-v4/transport.ts:434-435`），App 经 `onDynamicConversationTelemetryFact` 收（`services/src/spark-agent/zcodeAgent.ts:1061`）。
-- `stream.chunk` 的 `firstChunk` 按 part 判定，不是按请求（`bootstrap/src/zcode-protocol-v4/conversation-telemetry-facts.ts:424-447`）。Window Host 自己按 `requestId` 记首个 chunk 的时间。
-- 模型 completed 事件有 usage 和 `timeToFirstContentMs`（`contracts/src/model/index.ts:217-229`），旧的 telemetry fact 丢掉了它们。
-- 请求用途能区分：`model.request.status` 带 `querySource`（主轮 `main_turn`，标题 `session_title`，compact `compact`，子代理 `subagent` 等，来自请求 trace 属性）。`usage.delta` 不带 `querySource`，不用它算 TPS。
+- Telemetry facts are all live-only (`zcode-protocol-v4/transport.ts:434-435`); the App receives them via `onDynamicConversationTelemetryFact` (`services/src/spark-agent/zcodeAgent.ts:1061`).
+- `stream.chunk`'s `firstChunk` is determined per part, not per request (`bootstrap/src/zcode-protocol-v4/conversation-telemetry-facts.ts:424-447`). Window Host tracks the first-chunk time per `requestId` itself.
+- The model completed event carries usage and `timeToFirstContentMs` (`contracts/src/model/index.ts:217-229`); the old telemetry fact dropped them.
+- Request purpose is distinguishable: `model.request.status` carries `querySource` (main turn `main_turn`, title `session_title`, compact `compact`, subagent `subagent`, etc., from request trace attributes). `usage.delta` carries no `querySource` and is not used for TPS.
 
-**P1 的处理（兼容性决定）**：精确数据不加进现有的 `model.request.status`，改为一条独立的 live 事实 `model.request.metrics`，走新通知 `v4/telemetry/model-request-metrics`。
+**P1 handling (compatibility decision)**: the precise data is not added to the existing `model.request.status`; it becomes an independent live fact `model.request.metrics` delivered over a new notification `v4/telemetry/model-request-metrics`.
 
-- 原因：`conversationTelemetryFactSchema` 每个分支都是 `.strict()`。旧 App 解析到未知字段时整条事实 `safeParse` 失败，记一条 warn 并**丢弃整条事实**（`services/src/spark-agent/zcodeAgentService.ts:2730-2745`）。远程工作区的 CLI 可以比 App 新；往 completed fact 加字段会让旧 App 丢掉全部 `model.request.status`，埋点断掉。往同一通知加新的 `kind` 也会让旧 App 每个请求记一条 warn。
-- 旧 App 遇到不认识的通知方法时，通知处理链没有匹配分支，直接忽略，不记日志。所以新通知对旧 App 无影响；新 App 对旧 CLI 收不到这条通知，Window Host 只有流式估算。
-- 形状与触发规则见 [V4 对话埋点兼容规范](../monitoring/conversation-telemetry-v4.md) 的「模型请求指标」。App 侧经 `IZCodeAgentService.onDynamicModelRequestMetrics` 订阅。
+- Reason: every branch of `conversationTelemetryFactSchema` is `.strict()`. When an old App parses an unknown field, the whole fact fails `safeParse`, logs a warn, and **drops the entire fact** (`services/src/spark-agent/zcodeAgentService.ts:2730-2745`). A remote workspace's CLI can be newer than the App; adding fields to the completed fact would make old Apps drop all of `model.request.status` and break telemetry. Adding a new `kind` to the same notification would make old Apps log a warn per request.
+- When an old App sees an unknown notification method, the notification handling chain finds no matching branch and ignores it without logging. So the new notification has no effect on old Apps; a new App with an old CLI simply never receives this notification, and Window Host only has the streaming estimate.
+- For the shape and trigger rules see "Model request metrics" in the [V4 conversation telemetry compatibility spec](../monitoring/conversation-telemetry-v4.md). The App subscribes via `IZCodeAgentService.onDynamicModelRequestMetrics`.
 
-## 11. 示例插件 context-inspector
+## 11. Sample plugin: context-inspector
 
-> 迁移（2026-11-07，[插件发布](./plugin-publishing.md) §6）：源码在市场仓库 `zcode-plugins` 的 `ui-plugins/context-inspector`，从插件商店安装，插件 id 带市场 id。z-code 里的示例与用例 PLM-EXT-2C 已删除；它断言的宿主能力移到 fixture 用例 PLM-EXT-2B（对照表见 [覆盖矩阵](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md) 的「示例插件迁出」）。插件自己的页面只做构建、清单校验与人工验收（[插件发布](./plugin-publishing.md) §6.1）。下文是它的设计，记录宿主能力怎么用。
+> Migration (2026-11-07, [Plugin publishing](./plugin-publishing.md) §6): the source lives in the `zcode-plugins` marketplace repository at `ui-plugins/context-inspector`, installed from the plugin store, with the plugin id carrying the marketplace id. The sample and its use case PLM-EXT-2C in z-code have been deleted; the host capabilities it asserted moved to fixture case PLM-EXT-2B (see "Sample plugin moved out" in the [coverage matrix](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md)). The plugin's own page only does build, manifest validation, and manual acceptance ([Plugin publishing](./plugin-publishing.md) §6.1). The text below is its design, recording how the host capabilities are used.
 
-以前放 `examples/plugins/context-inspector/`，经 `~/.spark/cli/config.json` 的 `plugins.dirs` 加载（用户决策：仓库内本地插件，不做内置），插件 id 是 `context-inspector@inline`。
+It used to live at `examples/plugins/context-inspector/`, loaded via `plugins.dirs` in `~/.spark/cli/config.json` (user decision: in-repo local plugins, nothing built in), with plugin id `context-inspector@inline`.
 
-- 输入框圆环左边显示当前会话主轮请求的 `tok/s`（`composer.status`，按会话作用域设置）。只显示请求结束后的准确值（`phase: "final"`，服务商报告的 output tokens ÷ 生成时长）；流式阶段的估算不显示，插槽保持上一次请求的准确值（用户决策，2026-11-06：输出过程中不用估算）。宿主的 `models.onDidGenerate` 仍推流式估算（§10），这是插件的选择。悬停说明是模型 id、速率、输出 token 数与首 token 时间，按 App 语言本地化（`ctx.env`：中文「输出 N tok · 首 token 用时 X 秒」，英文「N output tok · TTFT X s」）；语言变化时扩展按 `env.onDidChange` 重写每个会话最近一次的说明。点击执行命令，经 `ctx.views.open` 打开 context 视图。会话还没有生成过时不设置文字，插槽不显示（§6「只在设置了 `text` 时显示」）。
-- 启动页「扩展」分区打开「上下文组成」视图：模型、阶段（预演 / 最近请求）、估算总量与上下文窗口、剩余 token、按类别的比例条，以及类别列表（中英文名称、token、占比）。展开类别显示占用最多的条目（工具名、技能名、指令文件），默认 8 条，其余点「再显示 N 项」。草稿态显示首个请求的预演；正式会话换模型后显示下一个请求的预演；请求后显示该请求的组成。
-- 视图的数字（用户决策，2026-11-06：总量与 App 输入框用量圆环对齐）：
-  - 总量：最近请求有 `providerContextTokens` 时用它。它与圆环的「已用」（V4 状态 `usage.contextWindow.usedTokens`，`packages/ui/src/chat-input-toolbar/contextUsage.tsx` 的 `renderableTaskUsage.used`）由 CLI 用同一个函数、同一份服务商 usage 算出（`getModelUsageContextTokens`），所以相等：input + 这次回复的 output。插件不自己用 input 加 output 再算。
-  - 只有 `providerInputTokens`（旧 CLI）时总量用它，比圆环少这次回复的 output。两个都没有时（预演，或服务商没报 usage）总量是 CLI 估算值，旁边标「估算」/「Estimated」。
-  - 已用比例、剩余 token、比例条的空白段都按这个总量算：剩余 = `max(0, contextWindow - 总量)`。
-  - 类别 token：CLI 估算的占比分摊到服务商的 input（`round(类别估算 × providerInputTokens / 估算总量)`），条目同样分摊。类别列的列头标「估算」/「Estimated」。
-  - 「最近一次回复」：`providerContextTokens - providerInputTokens` 大于 0 时，类别列表最后加一行（「最近一次回复」/「Latest reply」），是服务商报告的 output tokens，不带条目。它会进下一次请求的上下文。
-  - 占比列都按总量算，所以各行加起来是 100%（只差取整）。
-  - 总量用了服务商数字时，底部右侧另起一项显示 CLI 的原始估算总量（「估算 2.7万」/「Estimated 27K」），供对照。
-  - CLI 的估算与服务商计数可能差很多：实测一个会话估算 2.7万，服务商报告 1.4万。改进估算器不在这次范围。
-  - 页面把总量来源写进 `body` 的 `data-headline`（`provider` / `estimate`）、`data-total`（总量）、`data-estimated`（原始估算），E2E 读 DOM 与圆环对照。
-- 视图用写法一（宿主帮手），不依赖 MCP SDK：
-  - 工具 `snapshot` 返回 `{ status, sessionId, isDraft, composition }`，资源 `ui://<pluginId>/context/state` 只作变更信号。
-  - 视图看的会话：实例作用域是会话时就是它（侧栏跟随焦点窗格，换会话时宿主重建实例，§8）；作用域是工作区或 App 时取其中的焦点会话。
-  - 实例在 `onDidOpen` 里登记、`onDidClose` 时移除（§16.11）。
-  - 刷新只靠事件：`context.onDidChange` 命中视图的会话，或 `workbench.onDidChange` 里视图目标（会话、是否在报告里、是否草稿）变了，扩展调 `view.notify`；页面收到 `resources/updated` 后重新调 `snapshot`，同一时刻只有一次在途，期间的通知合并成结束后的一次。不轮询。
-  - 状态：`ready`；`unsupported`（会话在 workbench 报告里但 `context.get` 返回 `null`：旧 App 或旧 CLI，或会话还没有可用模型），页面显示「当前版本不支持上下文组成」；`unavailable`（会话不在报告里，如远程工作区）；`no-session`。草稿首发时会话一直在报告里（§16.11），页面不需要保留上一份组成。
-- 页面样式：语言取 hostContext 的 `locale`（`zh` 开头用简体中文，其余英文）；颜色、字号、圆角都取 hostContext 的样式变量，主题切换时随 `host-context-changed` 更新。比例条与类别按 token 降序，色阶由宿主前景色在背景色里的占比生成（占比越高越深，与圆环同一排序规则），不写死品牌色。页面状态写在 `body` 与类别行的 `data-*` 属性上，排查与 E2E 读 DOM。
-- 构建（迁移前，在 z-code 里）：`node examples/plugins/context-inspector/build.mjs` 用仓库根目录的 esbuild 把 `src/extension.ts` 打成 ESM 的 `dist/extension.js`，把页面脚本 `src/view/main.ts` 打成 IIFE 内联进 `dist/view.html`（沙箱页面不能加载插件目录里的其他文件）。每次构建先清空 `dist/`。源码只有类型导入（`@spark/shared/extension-host`、`@spark/shared/zcode-protocol-v4`），产物自包含，插件目录里不需要 `node_modules`。插件根目录的 `package.json` 声明 `"type": "module"`（扩展进程按 ESM 加载 `main`）。`dist/` 不入 git。
-- 类型检查（迁移前）：示例的 `tsconfig.json` 引用 `packages/shared`，按真实的 `ExtensionContext` 与 `ContextComposition` 编译；根目录 `pnpm typecheck` 的 `tsc -b` 列表包含它。迁移后从 npm 安装 `@zcode-dev/plugin-api`，在市场仓库里构建，根目录 typecheck 不再包含它。
-- 插槽文字只有数字与单位，中英文通用；悬停说明经 `ctx.env` 本地化（P2a，§16.11）。
+- To the left of the composer ring, shows the current session's main-turn request `tok/s` (`composer.status`, set per session scope). Only the accurate value after the request ends is shown (`phase: "final"`, provider-reported output tokens ÷ generation duration); the streaming estimate is not shown and the slot keeps the previous request's accurate value (user decision, 2026-11-06: no estimates while output is streaming). The host's `models.onDidGenerate` still pushes streaming estimates (§10); hiding them is the plugin's choice. The hover text is the model id, rate, output token count, and time to first token, localized to the App language (`ctx.env`: Chinese 「输出 N tok · 首 token 用时 X 秒」, English "N output tok · TTFT X s"); when the language changes, the extension rewrites the latest hover text for each session via `env.onDidChange`. Clicking runs a command that opens the context view via `ctx.views.open`. When the session has not generated yet, no text is set and the slot does not appear (§6 "only shown when `text` is set").
+- The "Extensions" section of the launch page opens the "Context composition" view: model, phase (rehearsal / latest request), estimated total and context window, remaining tokens, per-category proportion bars, and the category list (Chinese and English names, tokens, share). Expanding a category shows the entries with the largest footprint (tool names, skill names, instruction files), 8 by default, with a "show N more" for the rest. The draft state shows a rehearsal of the first request; after an established session changes model, it shows the rehearsal of the next request; after a request, it shows that request's composition.
+- The view's numbers (user decision, 2026-11-06: the total must match the App's composer usage ring):
+  - Total: use `providerContextTokens` from the latest request when present. It equals the ring's "used" (V4 state `usage.contextWindow.usedTokens`, `renderableTaskUsage.used` in `packages/ui/src/chat-input-toolbar/contextUsage.tsx`) because the CLI computes both with the same function on the same provider usage (`getModelUsageContextTokens`): input + this reply's output. The plugin does not add input and output itself.
+  - With only `providerInputTokens` (old CLI), the total uses it and is short of this reply's output compared to the ring. With neither (a rehearsal, or the provider reported no usage), the total is the CLI estimate, labeled 「估算」/「Estimated」 next to it.
+  - The used share, remaining tokens, and the empty segment of the proportion bars are all computed from this total: remaining = `max(0, contextWindow - total)`.
+  - Category tokens: the CLI-estimated shares are apportioned onto the provider's input (`round(category estimate × providerInputTokens / estimated total)`); entries are apportioned the same way. The category column header is labeled 「估算」/「Estimated」.
+  - "Latest reply": when `providerContextTokens - providerInputTokens` is greater than 0, a final row is appended to the category list (「最近一次回复」/「Latest reply」), which is the provider-reported output tokens, with no entries. It becomes part of the next request's context.
+  - Share columns are all computed against the total, so the rows add up to 100% (modulo rounding).
+  - When the total uses the provider number, a separate item at the bottom right shows the CLI's raw estimated total (「估算 2.7万」/「Estimated 27K」) for comparison.
+  - The CLI estimate and the provider count can differ a lot: in one measured session the estimate was 27K while the provider reported 14K. Improving the estimator is out of scope here.
+  - The page writes the total's source into `body`'s `data-headline` (`provider` / `estimate`), `data-total` (the total), and `data-estimated` (the raw estimate); E2E reads the DOM and compares against the ring.
+- The view uses style one (host helper) and does not depend on the MCP SDK:
+  - The `snapshot` tool returns `{ status, sessionId, isDraft, composition }`; the resource `ui://<pluginId>/context/state` serves only as a change signal.
+  - The session the view looks at: when the instance scope is a session, that session (the sidebar follows the focused pane, and the host rebuilds the instance on session change, §8); when the scope is a workspace or the app, the focused session within it.
+  - The instance registers in `onDidOpen` and is removed on `onDidClose` (§16.11).
+  - Refresh is event-only: when `context.onDidChange` hits the view's session, or when the view's target (session, presence in the report, draft-ness) changes in `workbench.onDidChange`, the extension calls `view.notify`; after receiving `resources/updated`, the page calls `snapshot` again, with only one call in flight at a time and notifications during it coalesced into one call after it finishes. No polling.
+  - States: `ready`; `unsupported` (the session is in the workbench report but `context.get` returns `null`: old App or old CLI, or the session has no usable model yet), the page shows "Context composition is not supported in this version"; `unavailable` (the session is not in the report, e.g. a remote workspace); `no-session`. During draft first-send the session stays in the report (§16.11), so the page does not need to keep the previous composition.
+- Page styling: the language comes from hostContext's `locale` (Simplified Chinese when it starts with `zh`, English otherwise); colors, font sizes, and radii all come from hostContext style variables and update with `host-context-changed` on theme switch. Proportion bars and categories are sorted by token count descending; the color scale is generated from the host foreground color's share over the background color (higher share, darker; same ordering rule as the ring), with no hard-coded brand colors. Page state is written to `data-*` attributes on `body` and category rows, so troubleshooting and E2E read the DOM.
+- Build (pre-migration, inside z-code): `node examples/plugins/context-inspector/build.mjs` uses the repo-root esbuild to bundle `src/extension.ts` into ESM `dist/extension.js`, and bundles the page script `src/view/main.ts` as an IIFE inlined into `dist/view.html` (a sandboxed page cannot load other files from the plugin directory). Every build empties `dist/` first. The source has type-only imports (`@spark/shared/extension-host`, `@spark/shared/zcode-protocol-v4`), the artifact is self-contained, and the plugin directory needs no `node_modules`. The plugin root's `package.json` declares `"type": "module"` (the extension process loads `main` as ESM). `dist/` is not committed to git.
+- Type checking (pre-migration): the sample's `tsconfig.json` references `packages/shared` and compiles against the real `ExtensionContext` and `ContextComposition`; the root `pnpm typecheck`'s `tsc -b` list includes it. After migration, `@zcode-dev/plugin-api` is installed from npm and built in the marketplace repository; the root typecheck no longer includes it.
+- The slot text is only a number and a unit, shared across Chinese and English; the hover text is localized via `ctx.env` (P2a, §16.11).
 
-## 12. 生命周期
+## 12. Lifecycle
 
-### 12.1 扩展进程
+### 12.1 The extension process
 
 ```text
        spawn
-  ──────────────► ready ─────────────► 连上 Window Host
+  ──────────────► ready ─────────────► connected to Window Host
                     │
-   崩溃或卡死 ───────┤
+   crash or hang ──┤
                     ▼
-   预算内？── 是 ──► 退避后重启（gen + 1）
+   within budget?── yes ──► restart after backoff (gen + 1)
         │
-        否
+        no
         ▼
-     已停止（不再自动重启；启动页显示「扩展已停止」）
+     stopped (no more automatic restarts; the launch page shows "Extensions stopped")
         │
-   重新加载 ──────► 清零预算，重启（gen + 1）
+   reload ──────► reset the budget, restart (gen + 1)
 ```
 
-- 每次启动 `gen` 加一。旧代际的消息、连接、视图实例一律作废。
-- 启动时机：首个 Window Host 报告服务就绪（L0 `extension-host/window-ready`）时拉起。没有 Window Host 就没有插件清单，提前拉起没有用处，也不进入首窗启动关键路径。
-- Main 推给 Window Host 的状态：`starting`（正在启动：读网络设置、fork，还未就绪）、`running`、`restarting`（退避中）、`stopped`（预算耗尽）。
-- **崩溃预算**：5 分钟内最多自动重启 3 次，退避 1s、2s、4s；第 4 次崩溃时停止，不再自动重启。上限从退避表的长度推出，两者只有一个来源。
-- **存活探测**：Main 每 5 秒经 parentPort 发一次探测。连续 3 次（15 秒）没有回应，判为卡死：杀掉进程，计入崩溃预算。探测由扩展进程的事件循环回应，所以一个扩展写了死循环也能发现。所有构建行为相同（P1 不支持给扩展进程挂断点调试）。
-- **环境变量白名单**：扩展进程不继承 Window Host 的环境（里面有遥测凭据与 OAuth 配置，`main/desktopRuntimeEnv.ts:160-172`）。只传：`PATH`、`HOME`、`USERPROFILE`、`TMPDIR`、`TEMP`、`TMP`、`LANG`、`LC_ALL`、`LC_CTYPE`、`SystemRoot`、`windir`、`APPDATA`、`LOCALAPPDATA`、`NODE_ENV`，以及 `SPARK_PROCESS_LABEL=extension-host`。白名单在监管器里一处定义。代理、No Proxy 与 `NODE_EXTRA_CA_CERTS` 不在白名单里，只由设置页注入（见下一条）。
-  - 事实：系统在子进程启动时还会注入少量键，不来自 Window Host 的环境，也不含凭据。macOS 上实测为 `MACH_PORT_RENDEZVOUS_PEER_VALDATION`（Chromium 子进程启动器）与 `__CF_USER_TEXT_ENCODING`（CoreFoundation）。白名单约束的是 Main 传给扩展进程的环境，不清理这些系统键。
-- **网络跟随设置页**（P4 H3，§18.1）：监管器每次启动扩展进程前，经 Main 的设置服务读一次设置页的 HTTP 代理、No Proxy 与自定义证书（与 Window Host 读的是同一个 `~/.spark/v2/setting.json`）。翻译方式与 CLI 给工具子进程的相同（`apps/spark-cli/packages/adapters/src/network/subprocess-env.ts`）：
-  - 代理：裸 `host:port` 补 `http://`，写 `HTTP_PROXY`、`HTTPS_PROXY` 与两个小写形式。No Proxy：按逗号拆开、去掉空项，写 `NO_PROXY`、`no_proxy`。证书路径写 `NODE_EXTRA_CA_CERTS`。
-  - 只认设置页（用户决策，2026-11-05）：和 CLI 一样，代理、No Proxy 与证书只来自设置页；设置页留空就直连，不读 shell 环境里的同名变量。两种大小写都写（Node 的环境代理小写优先）；Windows 的变量名不分大小写，只写一份。读设置失败时记一条 warn，按留空处理（直连）。日志只记每项是否由设置页配置，不记地址与路径。
-  - 扩展进程启动时、加载任何扩展之前调一次 `http.setGlobalProxyFromEnv()`（Electron 44 的 Node 24.21 提供，无需替代方案），全局 `fetch` 与 `http(s).request` 从此走环境代理并遵守 No Proxy。这是全局状态，只由宿主调。代理地址不合法时只记错误码，扩展照常加载，请求直连。`NODE_EXTRA_CA_CERTS` 由 Node 在进程启动时读取，utilityProcess 实测生效（Electron 44.7.0：自签 CA 的 https 请求在设置后成功，未设置时报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`；PLM-EXT-H3 里经 MITM 代理、环境里是另一个 CA 时报 `CERT_SIGNATURE_FAILURE`）。
-  - 改设置后经「重新加载扩展」生效（每次启动都重读），App 重启也生效。扩展插件的 MCP 服务由 CLI 启动，网络由 CLI 注入，不经这里（§18.2「网络」）。
-  - 日志只记每项的来源：`network proxy=settings|env|none noProxy=… ca=…`，扩展进程另记 `environment proxy: enabled|not configured`。不记地址与路径：代理地址可能带账号密码。
-  - 读设置是异步的：`starting` 状态在读设置之前就推出（含义是「正在启动，还未就绪」）；读的期间又有重启或退出时，这一代作废，不再 fork。
-- **计划重启**：已激活扩展的清单变了（升级、改清单），Node 无法卸载已加载的模块，由扩展进程请求 Main 重启。计划重启不计入崩溃预算。
-- **重新加载**：命令中心 `app` 分区加「重新加载扩展」（`packages/ui/src/quickpick/quickPickCommands.ts`），启动页「扩展已停止」一行也有这个操作。链路：Renderer → `IExtensionsService.reload()` → Window Host 经 parentPort 发给 Main → Main 做计划重启，并清零崩溃预算。不经过扩展进程，所以扩展进程卡死或已停止时也能用。开发插件时改完代码，用它代替重启整个 App。
-- **Window Host 断开**：能力调用返回 `host-unavailable`，订阅暂停。扩展代码照常运行，动态值保留在扩展进程内存里。Window Host 重新就绪后 Main 重新牵线，扩展进程推一份完整快照，并重新订阅仍在监听的能力。
-- **退出**：接入 `prepareAppQuit` 的并行收口（`main/index.ts:1287-1332`）。Main 发 dispose，扩展的 `deactivate` 共用 1 秒预算，Main 在 1.5 秒后强杀。
-- **日志**：扩展进程经 parentPort 发日志，Main 以 `[extension-host]` 前缀写进 `~/.spark/v2/logs/<日期>.log`，照 `hostLogRelay.ts`。同一行同时进监管器的环形缓冲，供日志控制台使用（§16.8）。
-- **构建**：照 scheduler 加 tsup 目标（`tsup.config.ts:378-406`）、`tsconfig.extension-host.json`、dev ready 标记、E2E 产物清单（`scripts/ensure-e2e-desktop-build.mjs:30-66`）、`desktopRuntimeEnv.ts` 的模块路径。
-  - `resourceManagerWindow.ts` 的资源角色登记推迟：新增角色要改共享的 `PROCESS_RESOURCE_ROLES`（`shared/src/processResourceTelemetry.ts`），即资源埋点的 `process_role` 取值，属于埋点变更，需单独按埋点流程验收。在此之前扩展进程的资源计入 `chromium_other`。
-  - 事实：scheduler 现在有几处不一致——dev ready 标记的类型不含它（`tsup.config.ts:238`），`scripts/dev.mjs:14-16` 只等三个标记，生产构建清理列表没有它（`run-production-build.mjs:14-25`）。扩展进程不复制这些遗漏。
+- Every start increments `gen`. Messages, connections, and view instances from the old generation are all invalidated.
+- Start timing: spawned when the first Window Host reports the service ready (L0 `extension-host/window-ready`). Without a Window Host there is no plugin manifest, so spawning earlier is useless, and it stays off the first-window startup critical path.
+- States Main pushes to Window Host: `starting` (starting up: reading network settings, forked, not ready yet), `running`, `restarting` (in backoff), `stopped` (budget exhausted).
+- **Crash budget**: at most 3 automatic restarts within 5 minutes, with backoff of 1s, 2s, 4s; on the 4th crash it stops and does not restart automatically. The limit is derived from the length of the backoff table; the two have a single source.
+- **Liveness probe**: Main sends a probe over parentPort every 5 seconds. Three consecutive misses (15 seconds) mean a hang: kill the process and count it against the crash budget. The probe is answered by the extension process's event loop, so even an extension stuck in an infinite loop is detected. All builds behave the same (P1 does not support breakpoint debugging of the extension process).
+- **Environment variable allowlist**: the extension process does not inherit Window Host's environment (it contains telemetry credentials and OAuth configuration, `main/desktopRuntimeEnv.ts:160-172`). Only these are passed: `PATH`, `HOME`, `USERPROFILE`, `TMPDIR`, `TEMP`, `TMP`, `LANG`, `LC_ALL`, `LC_CTYPE`, `SystemRoot`, `windir`, `APPDATA`, `LOCALAPPDATA`, `NODE_ENV`, plus `SPARK_PROCESS_LABEL=extension-host`. The allowlist is defined in one place in the supervisor. Proxy, No Proxy, and `NODE_EXTRA_CA_CERTS` are not in the allowlist; they are injected only from the settings page (see the next item).
+  - Fact: the system also injects a few keys when the child process starts; they do not come from Window Host's environment and contain no credentials. On macOS these are `MACH_PORT_RENDEZVOUS_PEER_VALDATION` (Chromium child process launcher) and `__CF_USER_TEXT_ENCODING` (CoreFoundation). The allowlist constrains the environment Main passes to the extension process; it does not scrub these system keys.
+- **Network follows the settings page** (P4 H3, §18.1): before each extension process start, the supervisor reads the settings page's HTTP proxy, No Proxy, and custom certificate once via Main's settings service (the same `~/.spark/v2/setting.json` that Window Host reads). The translation is the same as what the CLI does for tool subprocesses (`apps/spark-cli/packages/adapters/src/network/subprocess-env.ts`):
+  - Proxy: a bare `host:port` gets `http://` prepended, written to `HTTP_PROXY`, `HTTPS_PROXY`, and both lowercase forms. No Proxy: split on commas, drop empty entries, write `NO_PROXY` and `no_proxy`. The certificate path is written to `NODE_EXTRA_CA_CERTS`.
+  - Only the settings page is authoritative (user decision, 2026-11-05): same as the CLI, the proxy, No Proxy, and certificate come only from the settings page; when the settings page is blank, connect directly and do not read same-named shell environment variables. Both cases are written (Node's env proxy prefers lowercase); Windows variable names are case-insensitive, so only one copy is written there. If reading settings fails, log a warn and treat as blank (direct connection). Logs only record whether each item is configured by the settings page, never addresses or paths.
+  - At extension process start, before any extension loads, call `http.setGlobalProxyFromEnv()` once (provided by Node 24.21 in Electron 44, no alternative needed); the global `fetch` and `http(s).request` then honor the env proxy and No Proxy. This is global state, called only by the host. When the proxy address is invalid, only the error code is logged; extensions still load and requests go direct. `NODE_EXTRA_CA_CERTS` is read by Node at process start and verified to work in utilityProcess (Electron 44.7.0: an https request to a self-signed CA succeeds after setting it and fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` without it; in PLM-EXT-H3, through an MITM proxy with a different CA in the environment, it fails with `CERT_SIGNATURE_FAILURE`).
+  - Changing settings takes effect via "Reload extensions" (re-read on every start), and also on App restart. An extension plugin's MCP services are started by the CLI with networking injected by the CLI, not through this path (§18.2 "Network").
+  - Logs only record each item's source: `network proxy=settings|env|none noProxy=… ca=…`; the extension process additionally logs `environment proxy: enabled|not configured`. Never log addresses or paths: a proxy address may carry credentials.
+  - Reading settings is async: the `starting` state is pushed before the read begins (meaning "starting, not ready yet"); if a restart or exit happens while reading, that generation is discarded and never forked.
+- **Planned restart**: when the manifest of an activated extension changes (upgrade, manifest edit), Node cannot unload the loaded modules, so the extension process asks Main to restart. Planned restarts do not count against the crash budget.
+- **Reload**: the command center's `app` section gains "Reload extensions" (`packages/ui/src/quickpick/quickPickCommands.ts`); the launch page's "Extensions stopped" row offers the same action. The chain: Renderer → `IExtensionsService.reload()` → Window Host → Main over parentPort → Main performs a planned restart and resets the crash budget. It does not go through the extension process, so it works even when the extension process is hung or stopped. When developing a plugin, use this instead of restarting the whole App after changing code.
+- **Window Host disconnect**: capability calls return `host-unavailable` and subscriptions pause. Extension code keeps running and dynamic values stay in the extension process's memory. When Window Host is ready again, Main re-introduces them; the extension process pushes a full snapshot and re-subscribes to the capabilities still being listened to.
+- **Exit**: hooked into `prepareAppQuit`'s parallel shutdown (`main/index.ts:1287-1332`). Main sends dispose; extensions' `deactivate` shares a 1-second budget; Main force-kills after 1.5 seconds.
+- **Logging**: the extension process sends logs over parentPort; Main writes them with an `[extension-host]` prefix into `~/.spark/v2/logs/<date>.log`, following `hostLogRelay.ts`. The same lines also go into the supervisor's ring buffer for the log console (§16.8).
+- **Build**: following the scheduler, add a tsup target (`tsup.config.ts:378-406`), `tsconfig.extension-host.json`, the dev ready marker, the E2E artifact manifest (`scripts/ensure-e2e-desktop-build.mjs:30-66`), and the module path in `desktopRuntimeEnv.ts`.
+  - Resource-role registration in `resourceManagerWindow.ts` is deferred: adding a role means changing the shared `PROCESS_RESOURCE_ROLES` (`shared/src/processResourceTelemetry.ts`), i.e. the `process_role` values in resource telemetry, which is a telemetry change that needs separate acceptance through the telemetry process. Until then, the extension process's resources count under `chromium_other`.
+  - Fact: the scheduler currently has a few inconsistencies — the dev ready marker type does not include it (`tsup.config.ts:238`), `scripts/dev.mjs:14-16` only waits for three markers, and the production build's cleanup list does not include it (`run-production-build.mjs:14-25`). The extension process does not copy these omissions.
 
-### 12.2 单个扩展
+### 12.2 A single extension
 
-- **激活是事务**：`activate` 期间的注册先缓存，成功返回后一起生效。抛错或超过 10 秒，全部丢弃，扩展进入 `failed`，本次扩展进程内不再激活。原因写进快照，启动页可见（§6）。
-- 状态：`resolved` → `activating` → `active`；或 `failed`、`invalid`（清单不合法）、`incompatible`（`engines.zcode` 不兼容）。
-- 激活时机：
-  - `onAvailable`：扩展在本扩展进程里第一次出现在插件清单中时激活。App 启动、运行中安装或启用、计划重启或重新加载之后，都满足这一条。
-  - `onCommand`：首次执行命令时激活。
-  - `onView`：首次打开视图时激活。
+- **Activation is a transaction**: registrations made during `activate` are buffered and take effect together on successful return. On throw or after 10 seconds, everything is discarded, the extension enters `failed`, and it is not activated again within this extension process. The reason is written into the snapshot and visible on the launch page (§6).
+- States: `resolved` → `activating` → `active`; or `failed`, `invalid` (manifest not valid), `incompatible` (`engines.zcode` incompatible).
+- Activation timing:
+  - `onAvailable`: activated when the extension first appears in the plugin manifest within this extension process. App start, mid-run install or enable, and planned restart or reload all satisfy this.
+  - `onCommand`: activated on first command execution.
+  - `onView`: activated on first view open.
 
-## 13. 插件清单与变更
+## 13. Plugin manifest and changes
 
-- Window Host 用 `IPluginManagementService.listPlugins({ configScope: "user" })` 读已启用插件，交给扩展进程：插件 id、名称、版本、根目录。设置值不随声明下发，扩展经能力 `settings.*` 读（§16.7）。过滤条件：`enabled`、`enabledSource` 不是 `workspace`、包已物化（没有 `packageStatus: "missing"`）。Window Host 读各插件的 `plugin.json` 并校验，扩展进程只收合法兼容的扩展声明（§16.1）；P1 时由扩展进程自己读。清单目录优先级与 CLI 相同（`.zcode-plugin`、`.claude-plugin`、`.codex-plugin`）。
-- 每次 Main 牵线（新代际或 Window Host 重连）后 Window Host 推一次整份扩展声明。
-- 变更信号来自 Window Host 插件管理服务的成功返回（§3.4）。Window Host 重读静态表并重推整份扩展声明，扩展进程对比后激活新出现的扩展，停用消失的扩展；已激活扩展的声明变了就请求计划重启（§12.1）。
+- Window Host reads enabled plugins with `IPluginManagementService.listPlugins({ configScope: "user" })` and hands them to the extension process: plugin id, name, version, root directory. Setting values are not delivered with the declaration; extensions read them via the `settings.*` capabilities (§16.7). Filters: `enabled`, `enabledSource` is not `workspace`, and the package is materialized (no `packageStatus: "missing"`). Window Host reads and validates each plugin's `plugin.json`; the extension process only receives valid, compatible extension declarations (§16.1); in P1 the extension process read them itself. Manifest directory priority is the same as the CLI's (`.zcode-plugin`, `.claude-plugin`, `.codex-plugin`).
+- After every Main introduction (new generation or Window Host reconnect), Window Host pushes the full extension declarations once.
+- Change signals come from successful returns of Window Host's plugin management service (§3.4). Window Host re-reads the static table and re-pushes the full extension declarations; the extension process diffs them, activates newly appeared extensions, and deactivates disappeared ones; when an activated extension's declaration changes, it requests a planned restart (§12.1).
 
-**决策（已确认）**：扩展没有工作区级别，默认全局。只认**用户级启用**。理由：
+**Decision (confirmed)**: extensions have no workspace level; they are global by default. Only **user-level enablement** is honored. Reasons:
 
-1. 扩展进程是全 App 唯一的，不属于任何工作区，无法做到「工作区 A 启用、工作区 B 停用」。
-2. 远程工作区的插件包在远端主机，本机扩展进程拿不到。
-3. 工作区配置可以进 Git（`docs/plugins/workspace-level-plugin-architecture.md` §1）。让克隆的仓库决定本机常驻进程跑哪段代码，风险过大。
+1. The extension process is unique per App and belongs to no workspace, so "enabled in workspace A, disabled in workspace B" is impossible.
+2. A remote workspace's plugin package lives on the remote host; the local extension process cannot reach it.
+3. Workspace configuration can go into Git (`docs/plugins/workspace-level-plugin-architecture.md` §1). Letting a cloned repository decide what code a local resident process runs is too risky.
 
-工作区级启用仍然控制 MCP、技能这些按会话加载的组件，只是不激活扩展代码。
+Workspace-level enablement still controls session-loaded components such as MCP and skills; it just does not activate extension code.
 
-## 14. 后续阶段要点
+## 14. Later-phase notes
 
-每个阶段动工前先补全本节对应的设计，再实现。新能力一律按 §3.5 找后端，按 §7.2 加进能力表。
+Before each phase starts, complete its design in the corresponding section here, then implement. New capabilities always find a backend per §3.5 and are added to the capability table per §7.2.
 
-- **P2 插件入口、设置与日志控制台**：详细设计见 §16。
-- **P3 插件操作会话与类型包**：详细设计见 §17。
-- **P4 示例插件与文档**：详细设计见 §18。开发者文档推迟到 P3d 之后。
-- **插件发布**：类型包发布、版本门槛、示例插件迁到市场仓库，见[插件发布](./plugin-publishing.md)。
-- **P5 其他能力暴露**：插件管理、定时任务、MCP 配置、模型与 provider，后端都是 ① 现有服务（§3.5），只往能力表加行。MCP 配置只接 Window Host 的 `IMcpSyncService`，不接 Main 那份，也不加第三份。
+- **P2 plugin entry points, settings, and log console**: detailed design in §16.
+- **P3 plugin session operations and type package**: detailed design in §17.
+- **P4 sample plugin and docs**: detailed design in §18. Developer docs are deferred until after P3d.
+- **Plugin publishing**: type package publishing, version gates, and moving the sample plugin to the marketplace repository; see [Plugin publishing](./plugin-publishing.md).
+- **P5 other capability exposure**: plugin management, scheduled tasks, MCP configuration, models and providers; all backends are ① existing services (§3.5), only adding rows to the capability table. MCP configuration only talks to Window Host's `IMcpSyncService`, not Main's copy, and no third copy is added.
 
-## 15. 验收（P1）
+## 15. Acceptance (P1)
 
-新增桌面 E2E，放 `packages/desktop/test/e2e/plugins/manual-review/pending/`，用隔离 HOME 和 `plugins.dirs` 加载插件。全部在桌面端真实跑通才算完成。
+New desktop E2E under `packages/desktop/test/e2e/plugins/manual-review/pending/`, loading plugins with an isolated HOME and `plugins.dirs`. Done only when everything genuinely passes on the desktop side.
 
-| 项   | 用例                                                                                            | 插件                                                                       |
+| Item | Case                                                                                            | Plugin                                                                       |
 | ---- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1–3  | PLM-EXT-2C（2026-11-07 随示例迁出删除）；宿主一侧由 PLM-EXT-2B 覆盖                             | 示例在市场仓库 `ui-plugins/context-inspector`，人工验收                    |
-| 4–10 | PLM-EXT-2A `plugin-extension-host-runtime.test.ts`、PLM-EXT-2B `plugin-extension-views.test.ts` | 纯 JS fixture 插件（死循环、清单非法、版本不兼容、环境变量需要专门的插件） |
+| 1–3  | PLM-EXT-2C (deleted 2026-11-07 when the sample moved out); the host side is covered by PLM-EXT-2B | Sample in the marketplace repository `ui-plugins/context-inspector`, manual acceptance |
+| 4–10 | PLM-EXT-2A `plugin-extension-host-runtime.test.ts`, PLM-EXT-2B `plugin-extension-views.test.ts` | Pure JS fixture plugins (infinite loop, invalid manifest, incompatible version, environment variables need a dedicated plugin) |
 
-第 9 项的截图两边都有：2C 是示例的视图与 `composer.status`，以及窄工具栏收起；2A / 2B 是 fixture 插件的插槽、启动页与视图。场景与证据见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 与 [覆盖矩阵](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md)。
+Item 9's screenshots exist on both sides: 2C covers the sample's view and `composer.status`, plus the collapsed narrow toolbar; 2A / 2B cover the fixture plugins' slots, launch page, and views. For scenarios and evidence see the [case catalog](../plugin-management-lifecycle-case-catalog.md) and the [coverage matrix](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md).
 
-1. 草稿态打开「新标签页」，扩展分区有「上下文组成」；打开后是 `extension-view` 标签，显示系统提示词、内置工具等类别，数值不为 0。**打开预演后草稿仍是草稿**（没有变成持久会话）。
-2. 发送一条消息：流式阶段输入框出现 `tok/s` 并变化；结束后换成准确值。视图自动刷新，出现消息类别。
-3. 切换模型：视图显示新模型。
-4. 杀掉扩展进程：自动重启，插槽与视图重建。
-5. 卡死与重新加载：一个测试插件在命令里写死循环。15 秒内被判卡死并重启；连续触发到预算耗尽后，启动页显示「扩展已停止」；从命令中心执行「重新加载扩展」后恢复。
-6. 问题扩展可见：一个清单非法、一个版本不兼容的测试插件，在启动页分别显示「清单非法」（悬停有字段路径）与「版本不兼容」。
-7. 环境变量：测试插件把 `process.env` 的键名写进日志。日志里只有白名单里的键。
-8. 退出 App：扩展进程在退出收口内结束，没有残留进程。
-9. 深浅主题、中英文截图。Web 与手机远控不显示插槽。
-10. 运行时证据：日志里有扩展进程生命周期、激活、贡献表代际。流式期间贡献表快照的 `rev` 只因增量增加，没有整份快照推送。
+1. In the draft state, open "New tab"; the extensions section has "Context composition"; opening it yields an `extension-view` tab showing categories such as system prompt and built-in tools, with non-zero values. **After opening the rehearsal, the draft is still a draft** (it did not become a persistent session).
+2. Send a message: during streaming the composer shows `tok/s` changing; after the end it switches to the accurate value. The view refreshes automatically and message categories appear.
+3. Switch models: the view shows the new model.
+4. Kill the extension process: it restarts automatically, and the slot and view rebuild.
+5. Hang and reload: a test plugin writes an infinite loop in a command. Within 15 seconds it is judged hung and restarted; after triggering until the budget is exhausted, the launch page shows "Extensions stopped"; running "Reload extensions" from the command center restores it.
+6. Problem extensions are visible: one test plugin with an invalid manifest and one with an incompatible version show "Invalid manifest" (hover shows the field path) and "Incompatible version" on the launch page respectively.
+7. Environment variables: the test plugin writes `process.env` key names to the log. Only allowlisted keys appear in the log.
+8. Quit the App: the extension process ends within the exit shutdown, with no leftover process.
+9. Light/dark theme and Chinese/English screenshots. Web and phone remote control do not show the slot.
+10. Runtime evidence: the log shows the extension process lifecycle, activations, and contribution-table generations. During streaming, the contribution-table snapshot's `rev` only increases with increments, with no full-snapshot pushes.
 
-## 16. P2：插件入口、设置与日志控制台
+## 16. P2: plugin entry points, settings, and log console
 
-> 用户决策（2026-11-05）：静态声明移到 Window Host；入口统一写在清单顶层 `slots`；敏感设置值存进 CLI 私有文件；扩展只拿得到本插件的敏感值。
+> User decision (2026-11-05): static declarations move to Window Host; entry points are uniformly written in the manifest top-level `slots`; sensitive setting values are stored in a CLI private file; an extension can only read its own plugin's sensitive values.
 
-### 16.1 静态声明归 Window Host
+### 16.1 Static declarations belong to Window Host
 
-P1 让扩展进程读 `plugin.json`，静态声明和动态值合成一份快照。扩展进程停止后快照清空，所有入口一起消失。P2 的入口还包括没有扩展代码的 MCP App 插件，它们不能因为别的扩展卡死而消失。
+P1 had the extension process read `plugin.json` and merge static declarations with dynamic values into one snapshot. When the extension process stops, the snapshot is cleared and all entry points disappear together. P2's entry points also include MCP App plugins without extension code, and they must not disappear because some other extension hangs.
 
-| 数据                                                                           | 唯一 owner                          |
+| Data                                                                           | Sole owner                          |
 | ------------------------------------------------------------------------------ | ----------------------------------- |
-| 静态声明：`slots`、`extension` 的命令与视图、清单状态（invalid、incompatible） | Window Host 的 `extensions-service` |
-| 扩展运行状态（activating、active、failed）与插槽动态值                         | 扩展进程                            |
+| Static declarations: `slots`, `extension` commands and views, manifest state (invalid, incompatible) | Window Host's `extensions-service` |
+| Extension runtime state (activating, active, failed) and slot dynamic values   | Extension process                   |
 
 ```text
-CLI plugins/list ──► Window Host：读每个插件的 plugin.json（异步），用协议模块的 schema 校验
-                      → 静态表 {rev, 插件[清单状态, 条目, 命令, 视图]}
-                      ├──► Renderer：静态表
-                      └──► 扩展进程：只给带合法、兼容 extension 的插件（根目录、main、声明的 id）
-扩展进程 ──► Window Host ──► Renderer：运行状态 + 动态值（gen/rev，与 P1 相同）
-Renderer：静态表 ⊕ 运行状态 ⊕ 动态值 → 插槽
+CLI plugins/list ──► Window Host: read each plugin's plugin.json (async), validate with the protocol module's schema
+                      → static table {rev, plugins[manifest state, items, commands, views]}
+                      ├──► Renderer: static table
+                      └──► Extension process: only plugins with a valid, compatible extension (root dir, main, declared ids)
+Extension process ──► Window Host ──► Renderer: runtime state + dynamic values (gen/rev, same as P1)
+Renderer: static table ⊕ runtime state ⊕ dynamic values → slots
 ```
 
-- 扩展进程停止：所有静态条目照常显示。target 是扩展（view、command）的条目显示「扩展已停止」，点击改为「重新加载」。MCP App 条目不受影响。
-- 扩展进程不再读 `plugin.json`。只有一处解析。
-- 重读时机：插件清单变化（启动、插件管理成功返回）与「重新加载扩展」。不监听文件变化。
+- Extension process stopped: all static entries still display. Entries whose target is an extension (view, command) show "Extensions stopped", and clicking changes to "Reload". MCP App entries are unaffected.
+- The extension process no longer reads `plugin.json`. There is exactly one parser.
+- Re-read timing: plugin manifest changes (startup, successful plugin-management returns) and "Reload extensions". No file watching.
 
-实现（P2a，已完成）：
+Implementation (P2a, done):
 
-- **读与校验**：`extensions-service` 的 `manifestReader.ts` 按 CLI 的目录优先级异步读第一个存在的 `plugin.json`；协议模块的纯函数 `resolvePluginManifest` 校验并生成静态表的一项与扩展声明。插件清单里的每个插件都在表里，包括没有 `extension` 键的插件。
-- **静态表形状**（`extension-host-protocol` 的 `extensionStaticTableSchema`）：
+- **Reading and validation**: `extensions-service`'s `manifestReader.ts` asynchronously reads the first existing `plugin.json` per the CLI's directory priority; the protocol module's pure function `resolvePluginManifest` validates it and produces one static-table entry and the extension declaration. Every plugin in the plugin manifest is in the table, including plugins without an `extension` key.
+- **Static table shape** (`extensionStaticTableSchema` in `extension-host-protocol`):
 
 ```ts
 interface ExtensionStaticTable {
-  rev: number; // 一个 Window Host 内单调递增，整份替换
+  rev: number; // monotonically increasing within one Window Host, full replacement
   plugins: Array<{
     pluginId: string;
     name: string;
     version?: string;
-    extension: // 没有 extension 键时为 null
+    extension: // null when there is no extension key
       | {
           state: "ok";
           main?: string;
@@ -784,34 +785,34 @@ interface ExtensionStaticTable {
       | { state: "incompatible"; required: string; reason: string }
       | null;
     slotItems: Array<{
-      id: string; // 条目全局 id
+      id: string; // global item id
       pluginId: string;
       slot: ExtensionSlotId;
       order: number;
       icon?: string;
       title?: LocalizedText;
-      target: { kind: "view" | "command" | "surface" | "tool"; id: string }; // view、command 是全局 id
-    }>; // 只有可用的条目
-    problems: Array<{ path: string; reason: string }>; // 不可用的条目、读不出的清单
-    ignored: Array<{ path: string; reason: string }>; // 未知插槽 id，只作诊断
+      target: { kind: "view" | "command" | "surface" | "tool"; id: string }; // view and command are global ids
+    }>; // only usable items
+    problems: Array<{ path: string; reason: string }>; // unusable items, unreadable manifests
+    ignored: Array<{ path: string; reason: string }>; // unknown slot ids, diagnostics only
   }>;
 }
 ```
 
-- **扩展声明**（`extensionDeclarationsSchema`，经 `IExtensionHostChannel.setDeclarations`）：每个合法、兼容的扩展一项 `{ pluginId, version?, rootPath, main?, activationEvents, commands, views, slotItems }`，后三项是本地 id。扩展进程按它判断 `register` / `slots.update` / `open` 是否声明过；声明变了，已激活扩展请求计划重启。设置值不在声明里（P2d 删掉了 P1 留下、从没用过的 `userConfig`），设置变化不重启扩展。
-- **推送**：静态表与贡献表走同一条流 `IExtensionsService.onDynamicContributions`，消息 `kind: "static"`。订阅时先收当前静态表，再收当前快照（或 `detached`）。重读与推送声明在 Window Host 里串行：牵线时的推送排在在途的重读之后，扩展进程总是收到最新一份。「重新加载扩展」先请 Main 重启，再重读，不等 CLI。
-- **合并**：Renderer 的 `extension-slots` 只持三份最近数据（静态表、贡献表快照、扩展进程状态），合并只在 `domain/slotSelectors.ts`：`selectSlotEntries(sources, slot, scope)` 返回 `{ item, pluginName, value, hostStopped }[]`。激活失败的扩展的条目不返回（问题行显示原因）；动态值 `visible: false` 的条目不返回；扩展进程停止时 target 是扩展的条目带 `hostStopped`。新插槽只加一个选择函数，不维护第二份条目表。
+- **Extension declarations** (`extensionDeclarationsSchema`, via `IExtensionHostChannel.setDeclarations`): one entry per valid, compatible extension `{ pluginId, version?, rootPath, main?, activationEvents, commands, views, slotItems }`, where the last three use local ids. The extension process uses it to decide whether `register` / `slots.update` / `open` were declared; when a declaration changes, an activated extension requests a planned restart. Setting values are not in the declaration (P2d removed the leftover, never-used `userConfig` from P1), and setting changes do not restart extensions.
+- **Push**: the static table and the contribution table travel the same stream `IExtensionsService.onDynamicContributions`, with message `kind: "static"`. On subscribe, the current static table arrives first, then the current snapshot (or `detached`). Re-reads and declaration pushes are serialized inside Window Host: a push at introduction time is queued after in-flight re-reads, so the extension process always receives the latest copy. "Reload extensions" first asks Main to restart, then re-reads, without waiting for the CLI.
+- **Merge**: the Renderer's `extension-slots` holds only the three latest pieces of data (static table, contribution-table snapshot, extension process state); merging happens only in `domain/slotSelectors.ts`: `selectSlotEntries(sources, slot, scope)` returns `{ item, pluginName, value, hostStopped }[]`. Entries of extensions that failed activation are not returned (the problem row shows the reason); entries whose dynamic value is `visible: false` are not returned; when the extension process is stopped, entries targeting an extension carry `hostStopped`. A new slot only adds one selector function; no second item table is maintained.
 
 ```text
-启动 / 插件管理成功 / 重新加载
-  └─ Window Host：listPlugins → 逐个读 plugin.json → resolvePluginManifest
-       ├─ 静态表 rev+1 ──onDynamicContributions {kind:"static"}──► Renderer：替换静态表
-       └─ 扩展声明 ──setDeclarations──► 扩展进程：对比、激活、停用
-                                          └─ 快照 / 增量（运行状态、动态值）──► Window Host ──► Renderer
-Renderer：selectSlotEntries(静态表, 快照, 扩展进程状态) → 插槽组件
+Startup / plugin-management success / reload
+  └─ Window Host: listPlugins → read each plugin.json → resolvePluginManifest
+       ├─ static table rev+1 ──onDynamicContributions {kind:"static"}──► Renderer: replace static table
+       └─ extension declarations ──setDeclarations──► Extension process: diff, activate, deactivate
+                                          └─ snapshot / increments (runtime state, dynamic values) ──► Window Host ──► Renderer
+Renderer: selectSlotEntries(static table, snapshot, extension process state) → slot components
 ```
 
-### 16.2 清单：顶层 `slots`
+### 16.2 Manifest: top-level `slots`
 
 ```jsonc
 {
@@ -866,450 +867,450 @@ Renderer：selectSlotEntries(静态表, 快照, 扩展进程状态) → 插槽�
 }
 ```
 
-- `target` 只能有一个键：`view`（扩展视图 id）、`command`（扩展命令 id）、`surface`（`ui.surfaces[].id`）、`tool`（插件 MCP server 的工具名）。每个插槽接受的种类见 §16.3。
-- 引用 `view`、`command` 但扩展不合法或不兼容：只有这个条目不可用，带字段路径；插件的其他条目照常。
-- 未知插槽 id：忽略并记一条诊断，不让插件 invalid（向前兼容）。条目内的未知字段：该条目 invalid。
-- P1 的 `extension.contributes.slots` 删除。还没有发布的插件，不做兼容。
+- `target` may have exactly one key: `view` (extension view id), `command` (extension command id), `surface` (`ui.surfaces[].id`), `tool` (tool name of the plugin's MCP server). Which kinds each slot accepts is in §16.3.
+- Referencing a `view` or `command` while the extension is invalid or incompatible: only that entry is unusable, with the field path; the plugin's other entries are unaffected.
+- Unknown slot id: ignored with a diagnostic, without making the plugin invalid (forward compatibility). Unknown fields inside an entry: that entry is invalid.
+- P1's `extension.contributes.slots` is removed. No plugins have been published yet, so no compatibility is kept.
 
-实现（P2a，已完成）：
+Implementation (P2a, done):
 
-- `EXTENSION_SLOTS` 的每一项声明 `targets`（接受的 target 种类）与 `maxItemsPerPlugin`，清单校验与渲染都读它。P2a 只有 `composer.status`（command）与 `sidePane.launcher`（view）。
-- 条目 `{ id, target, title?, icon?, order? }` 按严格对象校验。不可用的情况与字段路径：条目内未知字段（如 `slots["composer.status"][0].titel`）、超过每插件上限（`slots["sidePane.launcher"][5]`）、id 重复（`...[1].id`）、target 不被插槽接受或引用的视图/命令不可用（`...[0].target.view`）。不可用的条目不进静态表的 `slotItems`，记进 `problems`，Window Host 记一条 warn；未知插槽 id 记进 `ignored`，记一条 info。
-- 启动页问题行也显示不可用的条目（§6）：插件的 `extension` 没问题、也没有激活失败时，显示「清单非法」与第一条的字段路径。
+- Each `EXTENSION_SLOTS` entry declares `targets` (the accepted target kinds) and `maxItemsPerPlugin`; both manifest validation and rendering read it. P2a has only `composer.status` (command) and `sidePane.launcher` (view).
+- Entries `{ id, target, title?, icon?, order? }` are validated as strict objects. Unusable cases with field paths: unknown fields inside an entry (e.g. `slots["composer.status"][0].titel`), exceeding the per-plugin limit (`slots["sidePane.launcher"][5]`), duplicate ids (`...[1].id`), a target the slot does not accept or that references an unusable view/command (`...[0].target.view`). Unusable entries do not enter the static table's `slotItems`; they are recorded in `problems` and Window Host logs a warn. Unknown slot ids go into `ignored` with an info log.
+- The launch page problem row also shows unusable entries (§6): when the plugin's `extension` is fine and activation has not failed, it shows "Invalid manifest" with the first entry's field path.
 
-### 16.3 插槽目录（P2）
+### 16.3 Slot catalog (P2)
 
-| 插槽                | 位置                     | 接受的 target | 作用域 | 每插件上限 |
+| Slot                | Location                 | Accepted targets | Scope   | Per-plugin limit |
 | ------------------- | ------------------------ | ------------- | ------ | ---------- |
-| `composer.status`   | 输入框，用量圆环左边     | command       | 会话   | 1          |
-| `sidePane.launcher` | 启动页「扩展」分区       | view          | 工作区 | 5          |
-| `nav.primary`       | 左侧导航「插件市场」下方 | view、surface | App    | 1          |
-| `file.viewer`       | 打开文件时               | view、surface | 工作区 | 5          |
-| `composer.mention`  | 输入框 `@` 面板          | command、tool | 会话   | 3          |
+| `composer.status`   | Composer, left of the usage ring | command       | Session | 1          |
+| `sidePane.launcher` | Launch page "Extensions" section | view          | Workspace | 5          |
+| `nav.primary`       | Left navigation, below "Plugin marketplace" | view, surface | App    | 1          |
+| `file.viewer`       | When opening a file      | view, surface | Workspace | 5          |
+| `composer.mention`  | Composer `@` panel       | command, tool | Session   | 3          |
 
-打开规则（时机不同，形状相同）：
+Open rules (timing differs, shape is the same):
 
-- `view`：打开扩展视图标签（§8）。
-- `command`：执行扩展命令。命令可以返回 JSON 值，由 Window Host 按插槽的 schema 校验。
-- `surface`：打开 MCP App 页面，要有会话。焦点窗格有会话就用它；没有就先进根草稿再打开（现有 `handleOpenDraftPluginUi`，`app-shell/WorkspaceShellLayout.tsx:1433-1449`）。远程工作区或没有插件沙箱时，沿用现有的「不支持」提示。
-- `tool`：只用于 `composer.mention`，见 §16.6。
+- `view`: open an extension view tab (§8).
+- `command`: execute an extension command. A command may return a JSON value, validated by Window Host against the slot's schema.
+- `surface`: open an MCP App page; a session is required. If the focused pane has a session, use it; otherwise enter the root draft first and then open (the existing `handleOpenDraftPluginUi`, `app-shell/WorkspaceShellLayout.tsx:1433-1449`). For remote workspaces or when there is no plugin sandbox, keep the existing "not supported" notice.
+- `tool`: only for `composer.mention`, see §16.6.
 
-实现（P2b）：
+Implementation (P2b):
 
-- `EXTENSION_SLOTS` 加 `nav.primary`（view、surface，App，每插件 1 项）与 `file.viewer`（view、surface，工作区，每插件 5 项）。插槽自己的条目字段写在目录项的 `itemFields` 里（`file.viewer` 的 `fileExtensions`），清单校验从目录读，不在别处写死插槽 id。
-- `surface` 条目在 Window Host 只校验形状，不查 `ui.surfaces` 里有没有这个 id：MCP App 页面的 owner 是 CLI（`IPluginUiBridgeService.listSurfaces`），Window Host 不再解析一份。点击时查不到，沿用现有的「不可用」提示（`settings.plugins.store.ui.unavailable`）。
-- 打开 `surface` 的流程只有一处（`extension-slots/adapters/useOpenSlotSurface.ts`），与插件市场打开界面用同一组原语：
-  1. 没有插件沙箱、没有 `pluginUiBridgeService`、远程工作区：提示「不支持」（`settings.plugins.store.ui.unsupported`）。
-  2. `listSurfaces` 按插件 id 与 surface id 找页面。
-  3. 焦点窗格有会话（`usePluginUiPaneTarget`，草稿为预热会话）：在该会话打开 `plugin-ui` 标签。
-  4. 没有会话（例如主视图不是对话、预热还没就绪）：交给 Shell 的 `handleOpenDraftPluginUi`，先进根草稿，草稿的 `SessionPane` 在预热会话就绪后打开。
+- `EXTENSION_SLOTS` gains `nav.primary` (view, surface, App, 1 per plugin) and `file.viewer` (view, surface, workspace, 5 per plugin). A slot's own entry fields are written in the catalog entry's `itemFields` (`file.viewer`'s `fileExtensions`); manifest validation reads them from the catalog, and slot ids are not hard-coded elsewhere.
+- A `surface` entry is only shape-validated in Window Host, without checking whether the id exists in `ui.surfaces`: the owner of MCP App pages is the CLI (`IPluginUiBridgeService.listSurfaces`), and Window Host does not parse a second copy. If the lookup fails at click time, keep the existing "unavailable" notice (`settings.plugins.store.ui.unavailable`).
+- The `surface` open flow exists in exactly one place (`extension-slots/adapters/useOpenSlotSurface.ts`), using the same primitives as the plugin marketplace's open flow:
+  1. No plugin sandbox, no `pluginUiBridgeService`, remote workspace: notice "not supported" (`settings.plugins.store.ui.unsupported`).
+  2. `listSurfaces` finds the page by plugin id and surface id.
+  3. The focused pane has a session (`usePluginUiPaneTarget`, warm-up session for drafts): open the `plugin-ui` tab in that session.
+  4. No session (e.g. the main view is not a conversation, or warm-up is not ready): hand to the Shell's `handleOpenDraftPluginUi`, which enters the root draft first; the draft's `SessionPane` opens it once the warm-up session is ready.
 
 ```text
-点击 surface 条目
-  ├─ 不支持（无沙箱 / 无 bridge / 远程）──► 提示「不支持」
-  ├─ listSurfaces 找不到 ──────────────────► 提示「不可用」
-  ├─ 焦点窗格有会话 S ─────────────────────► openPluginUi({ parentSessionId: S })
-  └─ 没有会话 ─► handleOpenDraftPluginUi ─► startDraft + requestPluginUiOpen
-                                              └─ SessionPane：预热会话就绪 ─► openPluginUi
+Click a surface entry
+  ├─ not supported (no sandbox / no bridge / remote) ──► "not supported" notice
+  ├─ listSurfaces finds nothing ───────────────────────► "unavailable" notice
+  ├─ focused pane has session S ───────────────────────► openPluginUi({ parentSessionId: S })
+  └─ no session ─► handleOpenDraftPluginUi ─► startDraft + requestPluginUiOpen
+                                              └─ SessionPane: warm-up session ready ─► openPluginUi
 ```
 
 ### 16.4 `nav.primary`
 
-- 渲染在 `ProjectSidebarNavigation` 的「插件市场」之后（`project-sidebar/ProjectSidebarNavigation.tsx:52-64`），一个插件一项，按标题排序。
-- 点击在右侧面板打开，不切换主视图，不新增 `WorkspaceMainView`。没有选中态。
-- 手机远控模式下隐藏，与「自动化」「插件市场」相同（同文件 `:37`）。
+- Rendered after "Plugin marketplace" in `ProjectSidebarNavigation` (`project-sidebar/ProjectSidebarNavigation.tsx:52-64`), one entry per plugin, sorted by title.
+- Clicking opens it in the right-side panel without switching the main view and without adding a `WorkspaceMainView`. There is no selected state.
+- Hidden in phone remote-control mode, same as "Automation" and "Plugin marketplace" (same file, `:37`).
 
-实现（P2b）：
+Implementation (P2b):
 
-- 插槽组件 `NavPrimarySlot`（`extension-slots/components/`）。`ProjectSidebarNavigation` 只在「插件市场」之后挂它，手机远控时不挂。Shell 经侧栏 props 的 `navPrimarySlot` 给它三样：当前任务 id（`usePluginUiPaneTarget` 的 Shell 会话）、`handleOpenDraftPluginUi`、回到对话主视图。没有扩展门面（Web）时组件不渲染。
-- 条目：`selectNavPrimaryItems`（`domain/slotSelectors.ts`）从 `selectSlotEntries` 取（`visible: false` 的不显示，激活失败的扩展的 view 条目不显示，view target 找不到视图声明时不显示）。标题：条目 `title` → 视图标题（view target）→ 插件名；`sortNavPrimaryItems` 按当前语言的标题排序，相同时按插件 id。图标只从白名单渲染。悬停说明取动态值的 `tooltip`（App 作用域）。
-- 点击：主视图不是对话时先回到对话，再打开。事实：右侧面板只在对话主视图显示（`app-shell/WorkspaceShellLayout.tsx` 的 `useAnimatedResizablePanel({ open: workspaceMainView === "chat" && isSidePaneOpen })`），停在自动化或插件市场时打开的标签看不见。这不是新的主视图，也没有选中态。`view` 打开扩展视图标签（与启动页条目同一入口）；`surface` 走 §16.3 的流程。
-- 扩展进程已停止：`view` 条目照常显示，带 `bg-tag`「已停止」与「重新加载」（导航行窄，用短标签保住标题；悬停说明与无障碍名称是完整的「扩展已停止 · 重新加载」），点击重新加载扩展；`surface` 条目不受影响，照常打开页面（§16.1）。
+- Slot component `NavPrimarySlot` (`extension-slots/components/`). `ProjectSidebarNavigation` only mounts it after "Plugin marketplace", and does not mount it in phone remote control. The Shell passes it three things via the sidebar prop `navPrimarySlot`: the current task id (the Shell session from `usePluginUiPaneTarget`), `handleOpenDraftPluginUi`, and a way back to the conversation main view. Without the extension facade (Web), the component does not render.
+- Entries: `selectNavPrimaryItems` (`domain/slotSelectors.ts`) takes them from `selectSlotEntries` (`visible: false` entries are not shown; view entries of extensions that failed activation are not shown; entries are not shown when the view target finds no view declaration). Title: entry `title` → view title (view target) → plugin name; `sortNavPrimaryItems` sorts by the title in the current language, ties broken by plugin id. Icons render only from the allowlist. The hover text comes from the dynamic value's `tooltip` (App scope).
+- Click: when the main view is not a conversation, return to the conversation first, then open. Fact: the right-side panel only shows in the conversation main view (`useAnimatedResizablePanel({ open: workspaceMainView === "chat" && isSidePaneOpen })` in `app-shell/WorkspaceShellLayout.tsx`); a tab opened while staying on Automation or the marketplace would be invisible. This is not a new main view and has no selected state. `view` opens an extension view tab (same entry point as the launch page entry); `surface` follows the §16.3 flow.
+- Extension process stopped: `view` entries still display, with a `bg-tag` "Stopped" and "Reload" (the navigation row is narrow, so short tags keep the title visible; the hover text and accessibility name are the full "Extensions stopped · Reload"); clicking reloads the extensions. `surface` entries are unaffected and open the page as usual (§16.1).
 
 ### 16.5 `file.viewer`
 
-条目多一个字段 `fileExtensions`（如 `[".csv"]`，大小写不敏感）。打开文件时按顺序找查看器（`hooks/useAppPanels.ts` 的 `handleOpenCodeViewer`）：
+Entries have one extra field, `fileExtensions` (e.g. `[".csv"]`, case-insensitive). When a file opens, viewers are tried in order (`handleOpenCodeViewer` in `hooks/useAppPanels.ts`):
 
-1. 现有的 `.xlsx` 官方路由（`plugin-ui/officeViewerOpen.ts`），本版不迁移。
-2. 插件声明的查看器。多个插件声明同一扩展名时，取插件 id 字典序第一个，并记一条 warn。
-3. 现有的内置预览与代码查看器。
+1. The existing official `.xlsx` route (`plugin-ui/officeViewerOpen.ts`); not migrated in this version.
+2. Plugin-declared viewers. When multiple plugins declare the same extension, the first plugin id in lexicographic order wins, with a warn logged.
+3. The existing built-in preview and code viewer.
 
-- 只对本机工作区的文件生效。远程工作区跳过第 2 步。
-- `view`：每个文件一个视图实例与标签（键含文件的相对路径），标题是文件名。视图实例多一个 `view.input = { kind: "file", path, workspace }`。
-- `surface`：沿用 Office 路由的流程，路由表改为「内置 `.xlsx` 常量 + 清单声明」。页面就绪后调页面的 `open_document({ path })` 工具。这是 MCP App 查看器的约定，开发者文档写明。
+- Only takes effect for files in local workspaces. Remote workspaces skip step 2.
+- `view`: one view instance and tab per file (the key includes the file's relative path), titled with the file name. The view instance gets an extra `view.input = { kind: "file", path, workspace }`.
+- `surface`: follows the Office route's flow, with the route table changed to "built-in `.xlsx` constant + manifest declarations". After the page is ready, call the page's `open_document({ path })` tool. This is the MCP App viewer convention; the developer docs spell it out.
 
-实现（P2b）：
+Implementation (P2b):
 
-- 清单字段：`fileExtensions` 是 1–20 个扩展名，每个以 `.` 开头，后面是字母、数字、`.`、`_`、`-`（如 `.csv`、`.tar.gz`）。缺失或格式错误时该条目不可用，带字段路径（如 `slots["file.viewer"][0].fileExtensions[0]`）；其他插槽的条目写了它，按未知字段判不可用。静态表的条目带小写后的 `fileExtensions`。
-- 查找：`selectFileViewer(sources, 文件名, 工作区)`（`extension-slots/domain/slotSelectors.ts`）在打开文件时算一次，读 `useFileViewerRouter` 调用时 store 的最近一份（不订阅渲染）。同一插件内取第一个（按 `order`、id）；多个插件声明同一扩展名时取插件 id 字典序第一个，每份静态表只记一次 warn（`[extension-slots] file viewer conflict`）。扩展进程已停止时 `view` 条目不参加选择（打不开视图）；没有别的可用条目时走第 3 步。激活失败的扩展本来就不返回。文件名以条目的某个扩展名结尾就算匹配（如 `.tar.gz`），不按最长扩展名优先。
-- 接线只在 `useAppPanels.ts` 的文件路由一处：`handleOpenCodeViewer` 与文件管理标签内的导航（`handleNavigateFileManager`）共用它，这两处都是「打开文件」。
-- 只对本机工作区：与 `.xlsx` 路由同一条判断（文件属于当前 Shell 的本机工作区，没有远程会话），相对路径严格解析（`resolveOfficeViewerDocumentPath`，工作区外或越界时走第 3 步）。
-- `view`：标签 id `extension-view:<视图全局 id>:file:<相对路径>`，同一文件再次打开时聚焦同一个标签；标题是文件名；图标取视图声明。标签带 `input = { kind: "file", path: <相对路径>, workspace }`，`prepareView` 把它带给 Window Host，Window Host 按协议的 `extensionViewInputSchema` 校验后经 `openView` 交给扩展进程，扩展收到 `view.input`（`ViewInstance.input`，从启动页或 `views.open` 打开时没有）。`path` 是工作区相对的 posix 路径，绝对路径是 `workspace.workspacePath` 加上它。
-- `surface`：与 `.xlsx` 同一个流程。路由表 = `matchOfficeViewerSurfaceRoute`（内置常量，先查）+ 清单声明。要有会话（焦点窗格的会话，草稿为预热会话）；没有时走第 3 步，与 `.xlsx` 相同。标签按文件建实例（`instanceId: file:<相对路径>`）；页面 `running` 后宿主代调一次 `open_document({ path: <相对路径> })`，结果经 `ui/notifications/tool-result` 投给页面；工具报错、调用异常或 30 秒内页面没就绪，回退第 3 步。
-  - 面板侧原来只为 Office 的 surface id 订阅待开文件（`isOfficeViewerSurfaceId`）。路由表加了清单声明后这个判断删掉：每个 surface 标签都按自己的标签 id 订阅，只有排过队的标签会收到文件。
-- 工具调用经 CLI 的 `mcp/uiCallTool`，与页面自己调工具相同，按会话的权限规则可能先请求授权。
+- Manifest field: `fileExtensions` is 1–20 extensions, each starting with `.` followed by letters, digits, `.`, `_`, `-` (e.g. `.csv`, `.tar.gz`). When missing or malformed, the entry is unusable with the field path (e.g. `slots["file.viewer"][0].fileExtensions[0]`); entries of other slots that carry it are judged unusable as unknown fields. Static-table entries carry the lowercased `fileExtensions`.
+- Lookup: `selectFileViewer(sources, fileName, workspace)` (`extension-slots/domain/slotSelectors.ts`) computes once when a file opens, reading the latest store snapshot at `useFileViewerRouter` call time (no render subscription). Within one plugin, the first entry wins (by `order`, then id); across plugins declaring the same extension, the first plugin id in lexicographic order wins, with one warn per static table (`[extension-slots] file viewer conflict`). When the extension process is stopped, `view` entries do not participate in selection (the view cannot open); if no other entry is usable, fall through to step 3. Extensions that failed activation are already not returned. A file name ending with any of the entry's extensions matches (e.g. `.tar.gz`); there is no longest-extension-first rule.
+- Wiring exists in exactly one place, the file routing in `useAppPanels.ts`: `handleOpenCodeViewer` and navigation inside the file-manager tab (`handleNavigateFileManager`) share it, and both are "open a file".
+- Local workspaces only: the same check as the `.xlsx` route (the file belongs to the current Shell's local workspace, with no remote session), with strict relative-path resolution (`resolveOfficeViewerDocumentPath`; outside the workspace or escaping it falls through to step 3).
+- `view`: tab id `extension-view:<view global id>:file:<relative path>`; reopening the same file focuses the same tab; the title is the file name; the icon comes from the view declaration. The tab carries `input = { kind: "file", path: <relative path>, workspace }`; `prepareView` passes it to Window Host, which validates it against the protocol's `extensionViewInputSchema` and hands it to the extension process via `openView`; the extension receives `view.input` (`ViewInstance.input`, absent when opened from the launch page or `views.open`). `path` is a workspace-relative posix path; the absolute path is `workspace.workspacePath` plus it.
+- `surface`: the same flow as `.xlsx`. Route table = `matchOfficeViewerSurfaceRoute` (built-in constant, checked first) + manifest declarations. A session is required (the focused pane's session, warm-up session for drafts); without one, fall through to step 3, same as `.xlsx`. The tab creates one instance per file (`instanceId: file:<relative path>`); after the page is `running`, the host calls `open_document({ path: <relative path> })` once on its behalf, and the result is delivered to the page via `ui/notifications/tool-result`; on tool error, call exception, or the page not ready within 30 seconds, fall back to step 3.
+  - The panel side originally subscribed to pending files only for Office surface ids (`isOfficeViewerSurfaceId`). With manifest declarations added to the route table, that check is removed: every surface tab subscribes by its own tab id, and only queued tabs receive the file.
+- The tool call goes through the CLI's `mcp/uiCallTool`, same as the page calling a tool itself, and may ask for authorization first per the session's permission rules.
 
 ```text
-打开文件（handleOpenCodeViewer / 文件管理导航）
-  ├─ 1. .xlsx 内置常量 ──────► 官方 spreadsheets 面板（不变）
-  ├─ 2. 插件查看器（本机工作区、相对路径可解析）
-  │     ├─ view ────► extension-view 标签（每文件一个，view.input = {kind:"file", path, workspace}）
-  │     └─ surface ─► plugin-ui 标签（每文件一个）─ 页面 running ─► open_document({ path })
-  │                                                    └─ 报错 / 超时 ─► 3
-  └─ 3. 内置预览与代码查看器
+Open file (handleOpenCodeViewer / file-manager navigation)
+  ├─ 1. .xlsx built-in constant ──────► official spreadsheets panel (unchanged)
+  ├─ 2. plugin viewer (local workspace, resolvable relative path)
+  │     ├─ view ────► extension-view tab (one per file, view.input = {kind:"file", path, workspace})
+  │     └─ surface ─► plugin-ui tab (one per file) ─ page running ─► open_document({ path })
+  │                                                    └─ error / timeout ─► 3
+  └─ 3. built-in preview and code viewer
 ```
 
 ### 16.6 `composer.mention`
 
-- `@` 面板为每个条目加一个分组，组名是条目标题。候选项形状：`{ id, label, description?, icon?, insertText }`，最多 50 项，`insertText` 最长 4000 字符。
-- 选中后插入一个提及块，序列化成 `insertText` 原文（`mentions/promptSerialization.ts`）。CLI 不改，它收到的是普通文本。
-- `command`（扩展）：Renderer → `IExtensionsService.provideMentionItems({ entry, query, scope, seq })` → 扩展命令，参数 `{ query }`，返回候选项。
-- `tool`（MCP App）：要有会话（草稿用预热会话）。新 CLI 方法 `plugins/mentionItems { sessionId, pluginId, tool, query }`，CLI 在该会话的 MCP 连接上调插件的工具，返回 `structuredContent.items`，按 schema 校验。旧 CLI 返回 method-not-found 时这一组不显示。
-- 不设计取消。每次查询带递增的 `seq`，Renderer 只采用最新一次的结果。
+- The `@` panel adds one group per entry, named with the entry title. Candidate shape: `{ id, label, description?, icon?, insertText }`, at most 50 items, `insertText` at most 4000 characters.
+- Selecting one inserts a mention block serialized as the literal `insertText` (`mentions/promptSerialization.ts`). The CLI is unchanged; it receives plain text.
+- `command` (extension): Renderer → `IExtensionsService.provideMentionItems({ entry, query, scope, seq })` → extension command with argument `{ query }`, returning candidates.
+- `tool` (MCP App): a session is required (warm-up session for drafts). New CLI method `plugins/mentionItems { sessionId, pluginId, tool, query }`; the CLI calls the plugin's tool on that session's MCP connection and returns `structuredContent.items`, validated against the schema. When an old CLI returns method-not-found, the group is not shown.
+- No cancellation is designed. Each query carries an incrementing `seq`, and the Renderer only adopts the latest result.
 
-实现（P2c）：
+Implementation (P2c):
 
-- **插槽目录**：`composer.mention` 接受 `command`、`tool`，会话作用域，每插件 3 项。目录项多一个 `commandResult`：command target 返回值的 schema。这里是 `zcodePluginMentionItemsSchema`，与 CLI 校验工具结果的是同一份（`plugin-host-queries` 模块）。没有 `commandResult` 的插槽忽略命令的返回值（`composer.status` 的点击照旧）。
-- **命令参数与返回值**：`CommandCall` 加 `args?`，`composer.mention` 传 `{ query }`。命令返回候选项数组。`extension-host` 频道的 `executeCommand` 改为返回命令的返回值（入参 `commandInvocationSchema` = Renderer 的 `{ commandId, scope }` 加 `args`）。返回值按 JSON 带回；不能序列化时按 `undefined` 处理并记一条 warn，否则 RPC 回包失败，连点击都会报错。带参数的调用是按键级查询，扩展进程不再为它记 `run command` 的 info。
-- **门面**：`IExtensionsService.provideMentionItems({ entry, query, scope, seq })` 返回 `{ seq, status: "ok", items } | { seq, status: "unsupported" } | { seq, status: "error", code }`。入参与结果的 schema 在协议模块 `mention.ts`。错误不抛给 Renderer：`@spark/rpc` 跨进程只带错误文本，Renderer 要按码分支。Window Host 只认静态表里 `composer.mention` 的可用条目（否则 `not-declared`）：
-  - `command`：扩展进程没连上 → `host-unavailable`；命令抛错 → `command-failed`（原因在扩展日志）；返回值不合 schema → `invalid-result`（warn 只记 schema 路径）。
-  - `tool`：请求带 `invalidateConnectionOnTimeout: false`：首次调用可能在会话里等用户审批，等得久不说明 CLI 卡死，协议 client 的默认超时（3 分钟）只让这次查询失败，不回收工作区的 CLI。作用域不是会话 → `no-session`；`getPluginMentionItems` 返回 `supported: false`（旧 CLI）→ `unsupported`；CLI 错误的 `data.code` 原样带回（如 `plugin_mention_tool_denied`）；会话不在 CLI 内存（`-32004`）或没有运行中的 CLI → `session-unavailable`。
-  - 日志：每次查询一条 debug（条目、target 种类、seq、项数或错误码、耗时）；错误另记一条 warn（条目与错误码）。都不记 query 与候选内容。
-- **Renderer**（`extension-slots/adapters/useComposerMentionSlot.ts`）：每个条目只持「最近一次发出的查询（键与 seq）」和「最近采用的结果」。
-  - 查询键 = 作用域 + query。键变了才发新查询；结果的 seq 仍是该条目最近一次的 seq 才采用，更早的结果晚到时丢弃。
-  - 新查询在途时继续显示上次采用的候选项；还没有任何结果时显示加载。
-  - 面板关闭不清结果，同一个键不重发。原因：`tool` 的首次调用会在会话里弹审批，审批卡片替换输入框，编辑器失焦，`@` 面板随之关闭。如果重新打开就重发，拒绝或「允许一次」后每次打开都会再弹审批，永远看不到结果。代价：在同一个输入框里再次输入完全相同的查询时显示上次的结果，再输入一个字就会重查。
-  - 不显示这一组：`unsupported`、空结果；`tool` 条目没有会话或在远程工作区（扩展门面在本机 Host，远程会话不在本机 CLI 里）。`command` 条目在远程工作区照常（扩展在本机运行）。
-  - 错误：组内一行（`plugin_mention_tool_denied` 显示「已拒绝调用插件工具」，其他码显示「候选项加载失败」），不影响别的组。扩展进程已停止：`command` 组显示一行「扩展已停止」，不发查询。
-  - 条目来自 `selectComposerMentionEntries`（`domain/slotSelectors.ts`）。组名：条目标题 → 命令标题（`command`）→ 插件名。查询只依赖条目 id 列表，不随动态值增量重查。命令作用域与 `composer.status` 共用 `composerCommandScope`。
-- **`MentionPlugin`** 只加一个候选来源（`extension-slots/adapters/useExtensionMentionGroups.ts`，候选行 `components/ExtensionMentionOptionContent.tsx`），只在 `@` 面板，用即时的 query（不用内置分组的 deferred query：面板刚打开时 deferred 值还是上一次的空串，会多发一次查询，tool 条目还会因此多弹一次审批）：分组排在内置分组之后，总是显示组名（`MentionResultGroup.showHeader`）。候选行：白名单图标 + 标题 + 说明；同一组里重复的候选 id 只留第一项。选中后插入 `extensions` 类别的提及块：显示 `label`，插件图标与插件配色，序列化是 `insertText` 原文。
+- **Slot catalog**: `composer.mention` accepts `command` and `tool`, session scope, 3 per plugin. The catalog entry gains a `commandResult`: the schema of a command target's return value. Here it is `zcodePluginMentionItemsSchema`, the same one the CLI uses to validate tool results (`plugin-host-queries` module). Slots without a `commandResult` ignore command return values (`composer.status` clicks behave as before).
+- **Command arguments and return values**: `CommandCall` gains `args?`; `composer.mention` passes `{ query }`. The command returns a candidate array. The `extension-host` channel's `executeCommand` now returns the command's return value (its parameter `commandInvocationSchema` = the Renderer's `{ commandId, scope }` plus `args`). The return value travels back as JSON; when it cannot be serialized, treat it as `undefined` and log a warn, otherwise the RPC reply fails and even clicks would error. Argument-carrying invocations are keystroke-level queries, so the extension process no longer logs a `run command` info for them.
+- **Facade**: `IExtensionsService.provideMentionItems({ entry, query, scope, seq })` returns `{ seq, status: "ok", items } | { seq, status: "unsupported" } | { seq, status: "error", code }`. The input and result schemas live in the protocol module `mention.ts`. Errors are not thrown to the Renderer: `@spark/rpc` only carries error text across processes, and the Renderer needs to branch on codes. Window Host only honors usable `composer.mention` entries from the static table (otherwise `not-declared`):
+  - `command`: extension process not connected → `host-unavailable`; command throws → `command-failed` (reason in the extension log); return value fails the schema → `invalid-result` (the warn only records the schema path).
+  - `tool`: the request carries `invalidateConnectionOnTimeout: false`: a first call may wait for user approval in the session, and waiting long does not mean the CLI is hung; the protocol client's default timeout (3 minutes) only fails this query and does not recycle the workspace's CLI. Scope is not a session → `no-session`; `getPluginMentionItems` returns `supported: false` (old CLI) → `unsupported`; a CLI error's `data.code` travels back verbatim (e.g. `plugin_mention_tool_denied`); session not in the CLI's memory (`-32004`) or no running CLI → `session-unavailable`.
+  - Logging: one debug per query (entry, target kind, seq, item count or error code, elapsed); errors additionally log a warn (entry and error code). Neither logs the query or candidate contents.
+- **Renderer** (`extension-slots/adapters/useComposerMentionSlot.ts`): each entry holds only "the latest issued query (key and seq)" and "the latest adopted result".
+  - Query key = scope + query. A new query is issued only when the key changes; a result is adopted only if its seq is still the entry's latest seq, and later-arriving older results are dropped.
+  - While a new query is in flight, the previously adopted candidates keep showing; when there is no result yet, show loading.
+  - Closing the panel does not clear results, and the same key is not re-issued. Reason: a `tool`'s first call pops an approval in the session, the approval card replaces the composer, the editor loses focus, and the `@` panel closes with it. If reopening re-issued, then after a denial or an "allow once", every open would pop the approval again and the result would never be seen. The cost: typing the exact same query again in the same composer shows the previous result; typing one more character re-queries.
+  - The group is not shown on: `unsupported`, empty results; a `tool` entry without a session or in a remote workspace (the extension facade is on the local Host, and remote sessions are not in the local CLI). `command` entries work as usual in remote workspaces (the extension runs locally).
+  - Errors: one row inside the group (`plugin_mention_tool_denied` shows "Plugin tool call denied", other codes show "Failed to load candidates"), without affecting other groups. Extension process stopped: a `command` group shows one "Extensions stopped" row and no query is issued.
+  - Entries come from `selectComposerMentionEntries` (`domain/slotSelectors.ts`). Group name: entry title → command title (`command`) → plugin name. Queries depend only on the entry id list and do not re-issue on dynamic-value increments. The command scope is shared with `composer.status`'s `composerCommandScope`.
+- **`MentionPlugin`** only gains one candidate source (`extension-slots/adapters/useExtensionMentionGroups.ts`, candidate row `components/ExtensionMentionOptionContent.tsx`), only in the `@` panel, using the immediate query (not the built-in groups' deferred query: when the panel has just opened, the deferred value is still the previous empty string, which would issue one extra query, and a tool entry would pop one extra approval because of it): groups are placed after the built-in groups and always show their name (`MentionResultGroup.showHeader`). Candidate row: allowlist icon + label + description; duplicate candidate ids within one group keep only the first. Selecting inserts a mention block of the `extensions` category: it displays the `label`, with the plugin icon and plugin color, and serializes to the literal `insertText`.
 
 ```text
-输入 @query（MentionPlugin，deferred query）
-  └─ useComposerMentionSlot：作用域 + query 变了 → 该条目 seq + 1，记为最近一次
+Type @query (MentionPlugin, deferred query)
+  └─ useComposerMentionSlot: scope + query changed → that entry's seq + 1, recorded as latest
        └─ IExtensionsService.provideMentionItems({ entry, query, scope, seq })
-            Window Host：查静态表里 composer.mention 的条目
-              ├─ command ─► 扩展进程 executeCommand({ commandId, scope, args: { query } })
-              │               └─ 返回值 ─► EXTENSION_SLOTS["composer.mention"].commandResult 校验
-              └─ tool ────► IZCodeAgentService.getPluginMentionItems（CLI plugins/mentionItems，
-                            会话的授权链；首次可能在会话里弹审批，请求一直等）
+            Window Host: look up the composer.mention entry in the static table
+              ├─ command ─► extension process executeCommand({ commandId, scope, args: { query } })
+              │               └─ return value ─► validated by EXTENSION_SLOTS["composer.mention"].commandResult
+              └─ tool ────► IZCodeAgentService.getPluginMentionItems (CLI plugins/mentionItems,
+                            the session's authorization chain; the first call may pop an approval in the session and the request keeps waiting)
             ◄─ { seq, status: ok | unsupported | error }
-  Renderer：seq 仍是该条目最近一次 → 采用；否则丢弃
+  Renderer: seq is still the entry's latest → adopt; otherwise drop
 
-已知限制（CLI，运行时证据见 PLM-EXT-P2C）：草稿的预热会话没有持久化，选「始终允许本项目」时 CLI 只放行这一次并记 `Project permission update skipped without persisted session`，同一会话的下一次查询仍然询问。发过第一条消息后才按项目记住。
+Known limitation (CLI, runtime evidence in PLM-EXT-P2C): a draft's warm-up session is not persisted, so choosing "Always allow this project" only lets this one call through and logs `Project permission update skipped without persisted session`; the next query in the same session still asks. Only after the first message is sent is it remembered per project.
 
-审批与面板（tool 首次调用）：
-  @q ─► 查询 seq=1 ─► 会话弹审批，输入框隐藏，面板关闭（结果保留，不清）
-        用户回应 ─► seq=1 的结果到达，仍是最近一次 → 采用
-        回到输入框，面板重新打开，键没变 → 不重发，直接显示结果（或「已拒绝」）
+Approval and the panel (tool first call):
+  @q ─► query seq=1 ─► approval pops in the session, composer hidden, panel closes (result kept, not cleared)
+        user responds ─► seq=1's result arrives, still the latest → adopted
+        back to the composer, panel reopens, key unchanged → no re-issue, the result (or "denied") shows directly
 ```
 
-### 16.7 插件设置
+### 16.7 Plugin settings
 
-- 设置界面沿用现有的 `settings/PluginConfigControls.tsx`，不需要会话。
-- 敏感值的存储见 CLI spec「Sensitive Option Storage」（`apps/spark-cli/docs/design/v2/plugin-compat.md`）。
-- 能力表新增两行，都只作用于调用方自己的插件（网关注入插件 id，入参里没有插件 id）：
+- The settings UI reuses the existing `settings/PluginConfigControls.tsx`; no session is needed.
+- For sensitive-value storage see "Sensitive Option Storage" in the CLI spec (`apps/spark-cli/docs/design/v2/plugin-compat.md`).
+- The capability table gains two rows, both scoped to the caller's own plugin (the gateway injects the plugin id; there is no plugin id in the parameters):
 
-| id                     | kind      | 后端    | 返回 / 事件                                         |
+| id                     | kind      | Backend | Return / event                                         |
 | ---------------------- | --------- | ------- | --------------------------------------------------- |
-| `settings.get`         | call      | service | 用户级有效值，含敏感值（`plugins/readUserOptions`） |
-| `settings.onDidChange` | subscribe | service | `{ values }`，本插件的设置保存或重置成功后触发      |
-| `settings.update`      | call      | service | 写本插件的 user 层设置（P4 H1，§18.1）              |
+| `settings.get`         | call      | service | Effective user-level values, including sensitive ones (`plugins/readUserOptions`) |
+| `settings.onDidChange` | subscribe | service | `{ values }`, fired after this plugin's settings are saved or reset |
+| `settings.update`      | call      | service | Writes this plugin's user-level settings (P4 H1, §18.1) |
 
-- 旧 CLI 没有 `plugins/readUserOptions` 时，`settings.get` 只返回非敏感值，并记一次 warn。
-- 敏感值经 §7.3 的同一进程边界：别的扩展理论上能读到。授权界面与开发者文档写明。
+- When an old CLI lacks `plugins/readUserOptions`, `settings.get` returns only non-sensitive values and logs a warn once.
+- Sensitive values cross the same single-process boundary as §7.3: another extension could theoretically read them. The authorization UI and the developer docs spell this out.
 
-### 16.8 日志控制台（P2e 已实现）
+### 16.8 Log console (implemented in P2e)
 
-实现（P2d）：
+Implementation (P2d):
 
-- **能力表**：`settings.get()` 返回 `{ values }`，`settings.onDidChange` 的事件也是 `{ values }`；`values` 是 `Record<string, string | number | boolean>`。两行都没有入参：网关把调用方插件 id（`CapabilityCallContext.pluginId`）交给处理函数。这是归因，不是安全边界（§7.3）。
-- **后端**（`extensions-service/settingsBackend.ts`，① 调现有服务）：
-  - `get(pluginId)`：用 Window Host 进程内的读取器 `getPluginUserOptionsReader(services)`（经 `createWindowHostExtensions` 的依赖 `userOptionsReader` 传入）调 `plugins/readUserOptions`。读取器不在任何 RPC 频道上，结构上只有能力网关能用。
-  - 旧 CLI（读取器返回 `supported: false`）或没有读取器：从 `plugins/list`（user 视图）取非敏感值：清单默认值（非敏感键）⊕ `configuredOptions`。整个 Window Host 只记一次 warn。
-  - `onDidChange(pluginId)`：只推给该插件的订阅者；没有订阅者时不读值。订阅后不推初始值，扩展先调 `get`。
-  - 不记任何值。日志只有插件 id 与键数。
-- **信号**：插件管理服务的成功信号带上动作、插件 id 与 scope：`onMutationSucceeded({ action, pluginId?, scope? })`（`action` 与遥测的动作名相同）。Window Host 收到后照旧重读静态表；动作是 `configure` 或 `reset_config`，且 scope 不是 `workspace`（扩展只认 user 层）时，再通知该插件的设置订阅者。通知串行执行（先读值再推），后一次排在前一次之后，订阅者最后收到的总是最新的值。
-- 不监听文件变化：直接改 `~/.spark/cli/config.json`、`plugin-secrets.json`，或用 CLI 改设置，不触发 `onDidChange`（与静态表的重读时机一致）。
+- **Capability table**: `settings.get()` returns `{ values }`, and the `settings.onDidChange` event is also `{ values }`; `values` is a `Record<string, string | number | boolean>`. Neither row takes parameters: the gateway hands the caller's plugin id (`CapabilityCallContext.pluginId`) to the handler. This is attribution, not a security boundary (§7.3).
+- **Backend** (`extensions-service/settingsBackend.ts`, ① calls an existing service):
+  - `get(pluginId)`: uses the Window Host in-process reader `getPluginUserOptionsReader(services)` (passed in via the `userOptionsReader` dependency of `createWindowHostExtensions`) to call `plugins/readUserOptions`. The reader is not on any RPC channel; structurally only the capability gateway can use it.
+  - Old CLI (the reader returns `supported: false`) or no reader: take non-sensitive values from `plugins/list` (user view): manifest defaults (non-sensitive keys) ⊕ `configuredOptions`. One warn per Window Host.
+  - `onDidChange(pluginId)`: pushed only to that plugin's subscribers; values are not read when there are no subscribers. No initial value is pushed on subscribe; the extension calls `get` first.
+  - No values are logged. Logs contain only the plugin id and the key count.
+- **Signal**: the plugin management service's success signal carries the action, plugin id, and scope: `onMutationSucceeded({ action, pluginId?, scope? })` (`action` matches the telemetry action name). Window Host re-reads the static table as usual on receipt; when the action is `configure` or `reset_config` and the scope is not `workspace` (extensions only honor the user layer), it also notifies that plugin's settings subscribers. Notifications run serially (read the values, then push), each queued after the previous, so subscribers always end with the latest values.
+- No file watching: editing `~/.spark/cli/config.json` or `plugin-secrets.json` directly, or changing settings with the CLI, does not trigger `onDidChange` (consistent with the static table's re-read timing).
 
 ```text
-设置页保存（PluginConfigControls → IPluginManagementService.configurePlugin，scope user）
-  └─ CLI plugins/configure：敏感键写 plugin-secrets.json（0600），普通键写 config.json
-  └─ 成功 ─► onMutationSucceeded({ action: "configure", pluginId, scope: "user" })
+Settings page save (PluginConfigControls → IPluginManagementService.configurePlugin, scope user)
+  └─ CLI plugins/configure: sensitive keys go to plugin-secrets.json (0600), plain keys to config.json
+  └─ success ─► onMutationSucceeded({ action: "configure", pluginId, scope: "user" })
        Window Host / extensions-service
-        ├─ 重读静态表（不变）
-        └─ settings：该插件有订阅者 ─► readUserOptions(pluginId) ─► onDidChange { values }
-扩展：ctx.settings.get() ─► 能力网关（注入调用方插件 id）─► readUserOptions(本插件)
-                                                   └─ 旧 CLI：plugins/list 的非敏感值（warn 一次）
+        ├─ re-read the static table (unchanged)
+        └─ settings: that plugin has subscribers ─► readUserOptions(pluginId) ─► onDidChange { values }
+Extension: ctx.settings.get() ─► capability gateway (injects caller plugin id) ─► readUserOptions(own plugin)
+                                                   └─ old CLI: non-sensitive values from plugins/list (one warn)
 ```
 
-### 16.8 日志控制台
+### 16.8 Log console
 
 ```text
-扩展进程 ──parentPort──► Main 监管器：环形缓冲（最近 2000 条，每条 ≤ 4KB）+ 写日志文件（不变）
-                           │ 追加的条目按事件循环批量推送（setImmediate），不用定时器
+Extension process ──parentPort──► Main supervisor: ring buffer (last 2000 entries, each ≤ 4KB) + writes the log file (unchanged)
+                           │ appended entries are pushed in event-loop batches (setImmediate), no timer
                            ▼
-                        Window Host：只转发 ──► Renderer
-                           IExtensionsService.getLogs({ sinceSeq? })   快照
-                           IExtensionsService.onDynamicLogs            追加
+                        Window Host: forwards only ──► Renderer
+                           IExtensionsService.getLogs({ sinceSeq? })   snapshot
+                           IExtensionsService.onDynamicLogs            append
 ```
 
-- 缓冲的唯一 owner 是 Main。扩展进程崩溃后日志还在。条目：`{ seq, ts, level, gen, pluginId?, message }`，含监管器的生命周期行（没有插件 id）。
-- Renderer 记最后的 `seq`。收到不连续的 `seq`（例如 Window Host 重连后），用 `getLogs({ sinceSeq })` 补齐。
-- 侧栏标签类型 `extension-logs`，工作区级，可见规则照 `developer-tools`，每个窗格一个。入口：启动页「扩展」分区的「扩展日志」一行，命令中心「打开扩展日志」。
-- 界面：按插件、级别过滤；自动滚到底可开关；「清空」只清视图；可复制。等宽字体，遵守 `DESIGN.md`。
+- Main is the sole owner of the buffer. Logs survive an extension process crash. Entry: `{ seq, ts, level, gen, pluginId?, message }`, including the supervisor's lifecycle lines (no plugin id).
+- The Renderer tracks the last `seq`. On a discontinuity (e.g. after a Window Host reconnect), it fills the gap with `getLogs({ sinceSeq })`.
+- Sidebar tab type `extension-logs`, workspace-scoped, visibility follows `developer-tools`, one per pane. Entry points: the "Extension logs" row in the launch page's "Extensions" section, and "Open extension logs" in the command center.
+- UI: filter by plugin and level; auto-scroll-to-bottom can be toggled; "Clear" clears only the view; copyable. Monospace font, follows `DESIGN.md`.
 
-细化（P2e）：
+Refinement (P2e):
 
 ```text
-Main 监管器                     Window Host（只转发）                 Renderer 日志 store
+Main supervisor                   Window Host (forwards only)             Renderer log store
 ────────────                    ─────────────────────                 ───────────────────
-                                                                       ① 订阅 onDynamicLogs
+                                                                       ① subscribe onDynamicLogs
                                                                        ② getLogs({})
                ◄─ logs-request {requestId} ───────────────────────────
-  当场回整个缓冲 ─ logs-snapshot {requestId, entries, lastSeq} ─────►  整份替换，lastSeq = 回包的 lastSeq
-                                                                       （①到②回包之间的批次先排队，回包后按 seq 去重合入）
-  追加 seq=n+1… ──setImmediate──► logs {entries} ───────────────────►  首条 = lastSeq + 1 → 追加
-                                                                       首条 > lastSeq + 1（例如 Window Host 重连）
-               ◄─ logs-request {requestId, sinceSeq: lastSeq} ────────  → getLogs({ sinceSeq }) 补齐，丢弃这一批
-  当场回 sinceSeq 之后的全部 ──── logs-snapshot ────────────────────►  补齐结果为准：被环形缓冲挤掉的条目不再补
+  reply with whole buffer ─ logs-snapshot {requestId, entries, lastSeq} ─► full replacement, lastSeq = reply's lastSeq
+                                                                       (batches between ① and ②'s reply queue up, then dedupe-merge by seq after the reply)
+  appends seq=n+1… ──setImmediate──► logs {entries} ─────────────────►  first = lastSeq + 1 → append
+                                                                       first > lastSeq + 1 (e.g. Window Host reconnect)
+               ◄─ logs-request {requestId, sinceSeq: lastSeq} ────────  → getLogs({ sinceSeq }) to fill, drop that batch
+  reply with everything after sinceSeq ──── logs-snapshot ──────────►  the fill result wins: entries evicted from the ring buffer are not recovered
 ```
 
-- 条目来源：扩展的 `ctx.log.*`（带插件 id）；扩展进程自己的日志、没有归因到插件的未捕获错误、扩展进程 stdout/stderr 的每一行（`[stdout]` / `[stderr]` 开头，没有插件 id）；监管器的生命周期行（fork、状态、牵线、退出、退避、卡死、预算耗尽、计划重启、重新加载，没有插件 id）。扩展的 `console.debug/log/info/warn/error` 在插件归因上下文里（激活、命令、监听器、视图都在其中）转成带插件 id 的日志，级别按方法映射；不在插件上下文里的输出（宿主自身、依赖库）仍是 `[stdout]` / `[stderr]` 行。
-- `seq` 在 Main 的生命周期内从 1 开始递增；`ts` 是 Main 收到的时间（毫秒）；`gen` 是该行所属的扩展进程代际（监管器行取它描述的代际）。`message` 不含日志文件里的 `[extension-host] gen=N [pluginId]` 前缀；超过 4KB（UTF-8 字节）时截断，末尾加 `…[truncated]`。日志文件仍写完整内容，格式不变。
-- 只有 parentPort 发送失败的告警只写日志文件、不进缓冲：进缓冲会再触发一次推送，发送一直失败时形成循环。
-- 推送对象与状态推送相同：每个已发出 `window-ready` 的 Window Host（产品只有一个窗口）。没有就绪的 Window Host 时只进缓冲。
-- `getLogs` 是 Window Host 到 Main 的一次请求/回包（`extension-host/logs-request` / `extension-host/logs-snapshot`，`requestId` 配对）。Main 收到即回，不等待；Window Host 不留副本，退出或重建时在途请求失败。没有超时。
-- Renderer：每个 `IExtensionsService` 一份日志 store，第一个日志标签挂载时订阅、最后一个卸载时退订（侧栏收起时内容卸载，展开后重新取快照）。最多留 2000 条。取快照失败时丢弃排队的批次，下一批到达时再取，不用定时重试。
-- 「清空」记下当前 `lastSeq`，之后只显示更新的条目；标签关闭再打开、侧栏收起再展开都保持，直到 Renderer 重载。不影响 Main 的缓冲和日志文件。过滤与自动滚动是标签内的状态，标签内容卸载后回到默认（全部来源、全部级别、自动滚动开）。
-- 过滤：来源为「全部来源」「扩展进程」（没有插件 id 的行）或某个插件 id（列出当前条目里出现过的插件）；级别为「全部级别」「警告及以上」「仅错误」。复制当前过滤后的条目，每行 `时间 级别 [来源] 消息`。
-- 启动页的「扩展日志」一行只在静态表里有带 `extension` 的插件（任何清单状态）或扩展进程已停止时显示：没有扩展时缓冲里只有监管器的行，用处不大。命令中心的「打开扩展日志」只要有扩展门面（桌面本机 Host）就有，与「重新加载扩展」相同。
-- 不额外输出任何内容：界面只显示扩展和宿主自己写的日志，不显示环境变量或配置。
+- Entry sources: an extension's `ctx.log.*` (with plugin id); the extension process's own logs, uncaught errors not attributed to a plugin, and every stdout/stderr line of the extension process (starting with `[stdout]` / `[stderr]`, no plugin id); the supervisor's lifecycle lines (fork, states, introduction, exit, backoff, hang, budget exhausted, planned restart, reload, no plugin id). An extension's `console.debug/log/info/warn/error` inside a plugin-attribution context (activation, commands, listeners, views all count) becomes a log with the plugin id, the level mapped from the method; output outside a plugin context (the host itself, dependency libraries) stays `[stdout]` / `[stderr]` lines.
+- `seq` increments from 1 within Main's lifetime; `ts` is when Main received it (milliseconds); `gen` is the extension-process generation the line belongs to (supervisor lines take the generation they describe). `message` does not contain the log file's `[extension-host] gen=N [pluginId]` prefix; beyond 4KB (UTF-8 bytes) it is truncated and ends with `…[truncated]`. The log file still gets the full content, format unchanged.
+- Only warnings about parentPort send failures go to the log file without entering the buffer: entering the buffer would trigger another push, looping when sends keep failing.
+- Push targets are the same as for state pushes: every Window Host that has sent `window-ready` (the product has only one window). With no ready Window Host, entries only enter the buffer.
+- `getLogs` is a single request/reply from Window Host to Main (`extension-host/logs-request` / `extension-host/logs-snapshot`, paired by `requestId`). Main replies on receipt, without waiting; Window Host keeps no copy, and in-flight requests fail when it exits or rebuilds. There is no timeout.
+- Renderer: one log store per `IExtensionsService`; it subscribes when the first log tab mounts and unsubscribes when the last unmounts (collapsing the sidebar unmounts the content; expanding re-fetches the snapshot). At most 2000 entries are kept. When a snapshot fetch fails, queued batches are dropped and the next arriving batch triggers a new fetch; no timer-based retry.
+- "Clear" records the current `lastSeq`, and only newer entries are shown afterwards; closing and reopening the tab and collapsing and expanding the sidebar all keep this, until the Renderer reloads. It does not affect Main's buffer or the log file. Filters and auto-scroll are per-tab state; they reset to defaults (all sources, all levels, auto-scroll on) when the tab content unmounts.
+- Filters: source is "All sources", "Extension process" (lines without a plugin id), or a specific plugin id (listing plugins that appear in the current entries); level is "All levels", "Warnings and above", or "Errors only". Copy copies the currently filtered entries, one per line as `time level [source] message`.
+- The launch page's "Extension logs" row only shows when the static table has a plugin with `extension` (any manifest state) or the extension process is stopped: without extensions the buffer only contains supervisor lines, which is not very useful. The command center's "Open extension logs" exists whenever the extension facade exists (desktop local Host), same as "Reload extensions".
+- Nothing extra is printed: the UI only shows logs written by extensions and the host itself, never environment variables or configuration.
 
-### 16.9 模块落点
+### 16.9 Module placement
 
-| 模块                      | P2 新增                                                                          |
+| Module                    | Added in P2                                                                      |
 | ------------------------- | -------------------------------------------------------------------------------- |
-| `extension-host-protocol` | 顶层 `slots` schema、target、三个新插槽、提及候选项、日志条目、`settings.*` 两行 |
-| `extensions-service`      | 清单读取与静态表、提及路由、设置后端、日志转发                                   |
-| `extension-host`          | 接收 Window Host 给的声明，不再读清单；命令返回值                                |
-| `extension-slots`         | 导航分组、文件查看器路由、`@` 分组、日志标签                                     |
-| CLI                       | `plugins/readUserOptions`、`plugins/mentionItems`、敏感值私有文件                |
+| `extension-host-protocol` | Top-level `slots` schema, target, three new slots, mention candidates, log entries, the `settings.*` rows |
+| `extensions-service`      | Manifest reading and static table, mention routing, settings backend, log forwarding |
+| `extension-host`          | Receives declarations from Window Host, no longer reads manifests; command return values |
+| `extension-slots`         | Navigation group, file viewer routing, `@` groups, log tab                       |
+| CLI                       | `plugins/readUserOptions`, `plugins/mentionItems`, sensitive-value private file  |
 
-已有文件只加接线：`ProjectSidebarNavigation`（一个插槽组件）、`handleOpenCodeViewer`（一次查询）、`MentionPlugin`（一个候选来源）、`workspaceSidePane.ts` 等的标签类型登记。
+Existing files only get wiring: `ProjectSidebarNavigation` (one slot component), `handleOpenCodeViewer` (one query), `MentionPlugin` (one candidate source), tab-type registration in `workspaceSidePane.ts` etc.
 
-### 16.10 分步与验收
+### 16.10 Steps and acceptance
 
-每一步都在桌面端跑通 E2E 才进入下一步：
+Each step enters the next only after its desktop E2E passes:
 
-1. **P2a 重构**（已完成）：静态声明移到 Window Host，清单改顶层 `slots`。P1 的三个用例（PLM-EXT-2A、2B、2C）全部重跑通过；新增断言：扩展进程停止后，启动页的问题行与静态条目仍在，扩展目标的条目显示「扩展已停止」与「重新加载」（P2a 的两个插槽都不接受 MCP App target，MCP App 入口的断言随 P2b 加）；草稿首发时屏幕会话报告没有空档；示例的悬停说明跟随 App 语言。同时修掉 context-inspector 示例暴露的三处 P1 API 问题（§16.11）。
-2. **P2b 导航与文件查看器**（已完成，PLM-EXT-P2B）：扩展视图与 MCP App 页面两种 target 各一个 fixture；草稿与正式会话都试；`.xlsx` 仍走官方路由。先把视图的六个方法拆到 `IExtensionViewsService`（§8），PLM-EXT-2A、2B、2C 重跑通过。
-3. **P2c `@` 条目**（已完成，PLM-EXT-P2C）：扩展命令与 MCP App 工具各一组；快速连续输入只采用最新结果；选中后发送的文本就是 `insertText`。
-4. **P2d 设置**（已完成，PLM-EXT-P2D）：CLI 先按 spec 写 7 个测试再实现；E2E：保存敏感值后 `config.json` 里没有它，扩展的 `settings.get` 拿得到，别的插件的 `settings.get` 拿不到。
-5. **P2e 日志控制台**（已完成，PLM-EXT-P2E）：扩展日志实时出现；杀掉扩展进程后旧日志还在；过滤与清空。PLM-EXT-2A 重跑通过。
+1. **P2a refactor** (done): static declarations moved to Window Host, manifest switched to top-level `slots`. P1's three cases (PLM-EXT-2A, 2B, 2C) all re-ran green; new assertions: after the extension process stops, the launch page's problem rows and static entries remain, and extension-targeted entries show "Extensions stopped" and "Reload" (P2a's two slots do not accept MCP App targets; MCP App entry assertions came with P2b); no gap in the on-screen session report during draft first-send; the sample's hover text follows the App language. Also fixed the three P1 API problems exposed by the context-inspector sample (§16.11).
+2. **P2b navigation and file viewer** (done, PLM-EXT-P2B): one fixture for each target kind, extension view and MCP App page; tried both drafts and established sessions; `.xlsx` still uses the official route. The view's six methods were first split into `IExtensionViewsService` (§8); PLM-EXT-2A, 2B, 2C re-ran green.
+3. **P2c `@` entries** (done, PLM-EXT-P2C): one group each for an extension command and an MCP App tool; fast consecutive typing only adopts the latest result; the text sent after selection is exactly `insertText`.
+4. **P2d settings** (done, PLM-EXT-P2D): the CLI first wrote 7 tests per the spec, then implemented; E2E: after saving a sensitive value, `config.json` does not contain it, the extension's `settings.get` reads it, and another plugin's `settings.get` does not.
+5. **P2e log console** (done, PLM-EXT-P2E): extension logs appear in real time; old logs survive an extension process kill; filtering and clearing. PLM-EXT-2A re-ran green.
 
-### 16.11 P1 示例暴露的 API 问题（P2a 一起修）
+### 16.11 API problems exposed by the P1 sample (fixed together in P2a)
 
-写 context-inspector 时，插件作者要绕开三处宿主的问题。示例是别的插件作者照抄的范本，这些绕法会被复制出去，所以在源头修（P2a 已完成，示例与 fixture 里的绕法已删）：
+While writing context-inspector, a plugin author had to work around three host problems. The sample is the template other plugin authors copy from, and these workarounds would be copied out, so they were fixed at the source (done in P2a; the workarounds in the sample and fixtures are deleted):
 
-| 问题                                            | 示例里的绕法                                 | 修法                                                                                                                                                                                                                  |
+| Problem                                         | Workaround in the sample                     | Fix                                                                                                                                                                                                                  |
 | ----------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 视图没有「打开」回调                            | 页面第一次调工具或读资源时，才登记视图实例   | `ViewDefinition` 加 `onDidOpen?(view)`；写法二的 factory 本身就是打开回调，不变                                                                                                                                       |
-| 草稿首发时 Renderer 报告里约 360ms 没有这个会话 | 插件自己判断「暂时不在屏幕上」，忽略这次变化 | 在 Renderer 报告的源头查清交接过程（预热会话转为正式会话），让窗格的会话在交接期间不消失；删掉 Window Host 视图重建与示例里的对应绕法。数据泵「按工作区订阅、只增不减」另有理由（离开屏幕的工作区仍有在途请求），保留 |
-| `ctx` 拿不到 App 语言                           | 插槽悬停说明只能写中性文字                   | 能力表加 `env.get`（call，renderer）返回 `{ locale }`，`env.onDidChange`（subscribe）。语言只在 Renderer，照 `workbench` 的报告路径                                                                                   |
+| Views had no "open" callback                    | The view instance was registered only when the page first called a tool or read a resource | `ViewDefinition` gained `onDidOpen?(view)`; style two's factory is itself the open callback, unchanged                                                                                                                |
+| For ~360ms during draft first-send, the Renderer report lacked the session | The plugin itself judged "temporarily off screen" and ignored the change | Traced the handoff (warm-up session becoming the established session) at the source of the Renderer report so the pane's session no longer disappears during the handoff; deleted the corresponding workarounds in Window Host view rebuilding and in the sample. The data pump's "subscribe per workspace, additive only" rule has its own reason (off-screen workspaces may still have in-flight requests) and stays |
+| `ctx` cannot read the App language              | Slot hover text could only be neutral wording | The capability table gained `env.get` (call, renderer) returning `{ locale }` and `env.onDidChange` (subscribe). The language only exists in the Renderer, following `workbench`'s report path                          |
 
-修复记录（P2a）：
+Fix record (P2a):
 
-- **`onDidOpen`**：`viewHost.ts` 在实例登记后、连接 server 前调用 `ViewDefinition.onDidOpen(view)`；抛错时本次打开失败，已登记的 `onDidClose` 照常执行。示例与 fixture 改在这里登记实例。
-- **草稿首发交接**：根因在 Renderer 的预热协调器（`v4/composer/useDraftSessionPrewarm.ts` 的 `promote()`）。首发 `sendText` accepted 后它把草稿槽位脱离，同时向订阅者推 `null`，窗格的 `prewarmSessionId` 立刻清空；正式 `sessionId` 要等 Shell 提交新任务（任务树刷新后 `onSessionCreated`，再由 Shell 绑定）才到。E2E 运行时日志（`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`）：
+- **`onDidOpen`**: `viewHost.ts` calls `ViewDefinition.onDidOpen(view)` after registering the instance and before connecting the server; on throw, this open fails, and the registered `onDidClose` still runs. The sample and fixtures now register instances here.
+- **Draft first-send handoff**: the root cause was in the Renderer's warm-up coordinator (`promote()` in `v4/composer/useDraftSessionPrewarm.ts`). After the first send's `sendText` was accepted, it detached the draft slot and pushed `null` to subscribers at the same time, clearing the pane's `prewarmSessionId` immediately; the established `sessionId` only arrived after the Shell committed the new task (`onSessionCreated` after the task tree refreshed, then bound by the Shell). E2E runtime log (`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`):
 
 ```text
-03.435  promote sess_2626…                 预热 binding 被清空
-03.443  effective=null（sessionId=null, prewarm=null）  lease 退回 keep_warm
+03.435  promote sess_2626…                 warm-up binding cleared
+03.443  effective=null (sessionId=null, prewarm=null)  lease fell back to keep_warm
 03.460  workbench report {"sessions":0}
-03.480  commit（commitCreatedTask 等到任务树刷新）
-03.703  effective=sess_2626…（sessionId 到达）  lease 从 keep_warm 取回
+03.480  commit (commitCreatedTask waited for the task tree refresh)
+03.703  effective=sess_2626… (sessionId arrived)  lease reclaimed from keep_warm
 03.704  workbench report {"sessions":1,"drafts":0}
 ```
 
-修法：`promote()` 只把槽位脱离，不再通知当前订阅者；窗格保留已提升的 binding，直到绑定正式会话（预热停用，generation 换代）。`useSessionPaneLease` 原本就按「草稿晋升复用预热 lease」设计，这个空档让它失效。修复后删掉了扩展视图标签页的「同一工作区里沿用上一个会话」、示例 `targetKey` 的 `null` 分支与页面「同一会话保留上一份组成」。数据泵「按工作区订阅、只增不减」保留（离开屏幕的工作区仍有在途请求）。
+The fix: `promote()` only detaches the slot and no longer notifies current subscribers; the pane keeps the promoted binding until the established session is bound (warm-up retired, generation changed). `useSessionPaneLease` was designed for "draft promotion reuses the warm-up lease", and this gap broke it. After the fix, the extension view tab's "reuse the previous session within the same workspace", the sample's `targetKey` `null` branch, and the page's "keep the previous composition for the same session" were deleted. The data pump's "subscribe per workspace, additive only" stays (off-screen workspaces may still have in-flight requests).
 
-- **`env`**：能力表加 `env.get`（call，renderer）与 `env.onDidChange`（subscribe，renderer）。Renderer 的 `ExtensionViewsProvider` 在语言变化时调 `IExtensionsService.reportEnv({ locale })`，Window Host 的 `envState.ts` 只持最近一份。`env.get` 在 Renderer 还没报告时抛 `host-unavailable`（与 `views.open` 相同）；`env.onDidChange` 订阅后先收当前值。
+- **`env`**: the capability table gained `env.get` (call, renderer) and `env.onDidChange` (subscribe, renderer). The Renderer's `ExtensionViewsProvider` calls `IExtensionsService.reportEnv({ locale })` when the language changes; Window Host's `envState.ts` holds only the latest copy. `env.get` throws `host-unavailable` before the Renderer has reported (same as `views.open`); `env.onDidChange` delivers the current value first on subscribe.
 
-## 17. P3：插件操作会话与类型包
+## 17. P3: plugins operating sessions and the type package
 
-> 用户决策（2026-11-05）：插件是与手机远控同级的完整客户端；读走插件自己的连接，写走 session-control facade，12 个动作全开；每个插件一个项目放它建的会话；调用方在类型上是「客户端」；写范围与模型的跨会话工具一致；启用任何带代码的扩展都要确认；未授权时扩展照常激活，调用报 `not-granted`；可见标识与审计必做。
+> User decision (2026-11-05): a plugin is a full client on par with phone remote control; reads go over the plugin's own connection, writes go over the session-control facade, all 12 actions open; each plugin gets one project for the sessions it creates; the caller is typed as a "client"; the write scope matches the model's cross-session tools; enabling any extension with code requires confirmation; without authorization the extension still activates and calls report `not-granted`; visible attribution and auditing are mandatory.
 
-### 17.1 总览
+### 17.1 Overview
 
 ```text
-扩展 ctx.sessions.*
-   │ call / subscribe（能力表：12 个写动作 + 4 个读）
+Extension ctx.sessions.*
+   │ call / subscribe (capability table: 12 write actions + 4 reads)
    ▼
-Window Host 网关：查表 → 校验 → 清单声明了档位吗（not-declared）→ 用户授权了吗（not-granted）→ 审计
-   ├─ 写：AppControlService.bindClient(...)   与模型的跨会话工具共用同一个 facade
-   │        connectionId = extension-host:<gen>:<pluginId>   代际变了，旧连接上的写被拒绝
-   │        消息带 source {kind:"extension", pluginId}，CLI 持久化 → 桌面与手机显示「来自插件 X」
-   │        createSession 不指定项目 → 放进该插件的项目
-   └─ 读：每个代际一个进程内连接作用域（replayable 投递）
-            会话镜像按会话在插件之间共享，换代时整体释放
+Window Host gateway: table lookup → validate → manifest declared the tier? (not-declared) → user authorized? (not-granted) → audit
+   ├─ writes: AppControlService.bindClient(...)   shares one facade with the model's cross-session tools
+   │        connectionId = extension-host:<gen>:<pluginId>   generation change rejects writes on the old connection
+   │        messages carry source {kind:"extension", pluginId}, persisted by the CLI → desktop and phone show "from plugin X"
+   │        createSession without a project → goes into that plugin's project
+   └─ reads: one in-process connection scope per generation (replayable delivery)
+            session mirrors shared across plugins per session, released wholesale on generation change
 ```
 
-### 17.2 调用方：会话类与客户端类
+### 17.2 Callers: session kind and client kind
 
-事实：`bind()` 必须读到调用方自己的会话（`services/src/app-control/index.ts:303-313`）；self_wait 只拿调用方根会话比较（`session-control/src/application/common/wait.ts:43`）；写授权只到本 Host（`index.ts:316`）。
+Facts: `bind()` must read the caller's own session (`services/src/app-control/index.ts:303-313`); self_wait only compares against the caller's root session (`session-control/src/application/common/wait.ts:43`); write authorization only reaches the local Host (`index.ts:316`).
 
-- `session-control` 的 App 上下文把调用方分成两类：`session`（模型，现状不变）与 `client`（可信的非会话客户端）。`rootSession` 只在 `session` 类上存在；self_wait 只对 `session` 类检查；`boundary.ts` 改读判别字段。CLI 上下文不变。
-  - 实现（P3a）：判别字段是 `caller`。会话类的 `caller` 可以缺省（缺省即会话类），CLI 与既有构造方不写它；客户端类必须写 `caller: "client"`，没有 `rootSession`。`TrustedContext<R, S>` 只在 S 含 App 范围时包含客户端类，所以 CLI 端口收到的上下文类型仍只有会话类。CLI 侧只把 App 绑定的 `context()` 类型收窄为会话类（`AppSessionTrustedContext`），行为不变。
-  - 实现（P3a）：app-control 的 `requireTarget` 只对会话类复验根会话；客户端类的 `createSession` / `sendToSession` 需要 §17.8 的来源，P3c 之前报 `unavailable`。
-- `app-control` 新增 `bindClient`。业务层只知道「可信的非会话客户端」，不知道插件。
+- `session-control`'s App context splits callers into two kinds: `session` (models, current behavior unchanged) and `client` (trusted non-session clients). `rootSession` only exists on the `session` kind; self_wait only checks the `session` kind; `boundary.ts` now reads the discriminant field. The CLI context is unchanged.
+  - Implementation (P3a): the discriminant field is `caller`. A session-kind `caller` may be omitted (omitted means session kind), so the CLI and existing constructors do not write it; the client kind must write `caller: "client"` and has no `rootSession`. `TrustedContext<R, S>` only includes the client kind when S includes App scope, so context types arriving at CLI ports still only have the session kind. On the CLI side, the App-bound `context()` type is narrowed to the session kind (`AppSessionTrustedContext`); behavior unchanged.
+  - Implementation (P3a): app-control's `requireTarget` re-checks the root session only for the session kind; the client kind's `createSession` / `sendToSession` need the §17.8 source and report `unavailable` until P3c.
+- `app-control` gains `bindClient`. The business layer only knows "trusted non-session client" and does not know about plugins.
 
 ```ts
 interface AppControlClientBinding {
   kind: "client";
-  clientId: string; // "extension:<pluginId>"，跨代际不变，是幂等键的一部分
-  connectionId: string; // "extension-host:<gen>:<pluginId>"，即 fence
+  clientId: string; // "extension:<pluginId>", stable across generations, part of the idempotency key
+  connectionId: string; // "extension-host:<gen>:<pluginId>", i.e. the fence
   sourceServerId: string;
-  inputSource?: ConversationInputSource; // 由网关注入
+  inputSource?: ConversationInputSource; // injected by the gateway
   signal: AbortSignal;
-  assertCurrent(): void; // gen 没变、未释放、授权仍在
+  assertCurrent(): void; // gen unchanged, not released, authorization still present
 }
 ```
 
-- `AppControlService` 由 `createLocalServices` 的一个选项回调交给 `extensions-service`（照 `appControlNavigation` 选项的注入方式），不注册进 ServiceCollection，不出现在 RPC 上。
-  - 实现（P3a）：选项是 `onAppControlServiceCreated({ service, sourceServerId })`，Window Host 收到后作为依赖交给 `createWindowHostExtensions`。`AppControlClientBinding` 在 P3a 只有 `kind`、`clientId`、`connectionId`、`sourceServerId`、`signal`、`assertCurrent`；`inputSource` 随 P3c 的写动作加入；原计划的 `defaultProjectId` 不加，插件项目在进入 facade 前填进入参（§17.4 的 P3c-2 说明）。发现端口与导航端口改为只依赖两类共有的连接事实 `AppControlCallerConnection`。
-- 写范围与模型工具一致：本机 Host 的全部会话可读写；远端来源的会话能列出，不能写（用户决策）。
-- `requestId` 在扩展进程的本地包装里生成（`randomUUID()`），可选。Window Host 断开时，插件用同一个 `requestId` 重试，靠现有幂等对账（`app-control/execution.ts:194-213`）。
-- 每个插件同时在途的 wait 不超过 4 个。
+- `AppControlService` is handed to `extensions-service` via an option callback of `createLocalServices` (following the injection style of the `appControlNavigation` option); it is not registered in the ServiceCollection and does not appear on RPC.
+  - Implementation (P3a): the option is `onAppControlServiceCreated({ service, sourceServerId })`; Window Host receives it and passes it as a dependency to `createWindowHostExtensions`. In P3a, `AppControlClientBinding` has only `kind`, `clientId`, `connectionId`, `sourceServerId`, `signal`, `assertCurrent`; `inputSource` arrives with P3c's write actions; the originally planned `defaultProjectId` is not added — the plugin project is filled into the parameters before entering the facade (see P3c-2 in §17.4). The discovery port and the navigation port now depend only on the connection fact shared by both kinds, `AppControlCallerConnection`.
+- The write scope matches the model tools: all sessions on the local Host are readable and writable; sessions from remote sources can be listed but not written (user decision).
+- `requestId` is generated in the extension process's local wrapper (`randomUUID()`), optional. When Window Host disconnects, the plugin retries with the same `requestId`, relying on the existing idempotency reconciliation (`app-control/execution.ts:194-213`).
+- At most 4 in-flight waits per plugin.
 
-### 17.3 能力表 `sessions.*`
+### 17.3 Capability table `sessions.*`
 
-`grant` 扩成 `"none" | "sessions.read" | "sessions.write"`，write 包含 read。
+`grant` widens to `"none" | "sessions.read" | "sessions.write"`; write includes read.
 
-- 12 个 facade 动作：kind 都是 call，后端 ①，入参与返回直接用 session-control 的端口 schema（`packages/shared/src/app-control/contract.ts:53-78`），能力名用 `actionSchema` 的动作名，不另写一份。读档：`listProjects`、`listSessions`、`readSession`、`waitSessions`；写档：`createSession`、`forkSession`、`sendToSession`、`interruptSession`、`renameSession`、`openSession`、`setSessionArchived`、`setSessionPinned`。
-- 4 个读（后端 ②，读档）：
+- 12 facade actions: kind is call for all, backend ①, parameters and returns reuse session-control's port schemas directly (`packages/shared/src/app-control/contract.ts:53-78`), and capability names use the `actionSchema` action names, with no second copy written. Read tier: `listProjects`, `listSessions`, `readSession`, `waitSessions`; write tier: `createSession`, `forkSession`, `sendToSession`, `interruptSession`, `renameSession`, `openSession`, `setSessionArchived`, `setSessionPinned`.
+- 4 reads (backend ②, read tier):
 
-| id                                 | kind      | 入参                                 | 事件 / 返回                                                                              |
+| id                                 | kind      | Parameters                           | Event / return                                                                              |
 | ---------------------------------- | --------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `sessions.onDidChangeList`         | subscribe | —                                    | 先 `{kind:"snapshot",rev,sessions,truncated?}`，后 `{kind:"delta",rev,upserted,removed}` |
-| `sessions.onDidChangeConversation` | subscribe | `{sessionId}`                        | `{sessionId,logEpoch,revision,phase}`，只带修订号                                        |
-| `sessions.onDidChangeRows`         | subscribe | `{sessionId}`                        | `{kind:"reset",rows}`、`{kind:"rows",upserted}`、`{kind:"stale"}`                        |
+| `sessions.onDidChangeList`         | subscribe | —                                    | first `{kind:"snapshot",rev,sessions,truncated?}`, then `{kind:"delta",rev,upserted,removed}` |
+| `sessions.onDidChangeConversation` | subscribe | `{sessionId}`                        | `{sessionId,logEpoch,revision,phase}`, revision numbers only                              |
+| `sessions.onDidChangeRows`         | subscribe | `{sessionId}`                        | `{kind:"reset",rows}`, `{kind:"rows",upserted}`, `{kind:"stale"}`                        |
 | `sessions.readRows`                | call      | `{sessionId,beforeRowId?,limit≤200}` | `{logEpoch,revision,rows,hasMore}`                                                       |
 
-- 带入参的订阅在 ctx 上生成 `(input, listener) => Disposable`（`capabilities.ts` 的类型与 `extensionContext.ts` 的运行时都要改成透传 input）。
-- 新错误码：`not-granted`、`incompatible`、`forbidden`、`unavailable`、`conflict`、`cancelled`、`limit-exceeded`。session-control 错误码按名映射，其余归 `internal`。
-- `EXTENSION_API_VERSION` 升一个 minor。
+- Subscriptions with parameters become `(input, listener) => Disposable` on ctx (both the types in `capabilities.ts` and the runtime in `extensionContext.ts` change to pass input through).
+- New error codes: `not-granted`, `incompatible`, `forbidden`, `unavailable`, `conflict`, `cancelled`, `limit-exceeded`. session-control error codes are mapped by name; everything else falls under `internal`.
+- `EXTENSION_API_VERSION` bumps one minor.
 
-实现（P3a）：
+Implementation (P3a):
 
-- 能力表加四行 `sessions.listProjects`、`sessions.listSessions`、`sessions.readSession`、`sessions.waitSessions`：kind call，后端 service，档位 `sessions.read`，`protocol: "sessions"`；入参与返回 import 自 `@spark/session-control/contracts` 的端口 schema（`appListProjectsInputSchema` 等），不另写一份。`extension-host-protocol` 因此依赖 `session-control`。
-- 网关顺序：查表 → 校验入参 → 清单声明的档位覆盖吗（否则 `not-declared`）→ 清单声明的协议版本对得上吗（声明了且不等于宿主的版本时 `incompatible`；没有声明按当前版本）→ 用户授权覆盖吗（否则 `not-granted`）→ 审计（调用按 debug 记一行，订阅记开始与结束）→ 分派。清单声明来自静态表（`extension.grants` 去掉被覆盖的档位、`extension.protocols`）。网关按连接创建，调用上下文带这条连接的 `gen`。
-- 会话后端 `sessionsBackend.ts`：每次调用 `bindClient({ clientId: "extension:<pluginId>", connectionId: "extension-host:<gen>:<pluginId>" })`，`assertCurrent` 检查代际与授权；结束时再查一次，换代报 `cancelled`、撤销报 `not-granted`。在途调用按插件登记：换代或断开时全部中止，撤销授权时中止该插件的。每个插件同时在途的 wait 最多 4 个，超出 `limit-exceeded`。原始错误文本不进日志，只记错误类型或 session-control 码。
-- `EXTENSION_API_VERSION` 为 `1.1.0`。
-- 四个读动作都没有 `requestId`，所以扩展侧生成 `requestId` 的本地包装随 P3c 的写动作一起做。
+- The capability table gains four rows `sessions.listProjects`, `sessions.listSessions`, `sessions.readSession`, `sessions.waitSessions`: kind call, backend service, tier `sessions.read`, `protocol: "sessions"`; parameters and returns are imported from the port schemas in `@spark/session-control/contracts` (`appListProjectsInputSchema` etc.), with no second copy. `extension-host-protocol` therefore depends on `session-control`.
+- Gateway order: table lookup → validate input → does the manifest-declared tier cover it (otherwise `not-declared`) → does the manifest-declared protocol version match (when declared and not equal to the host's version, `incompatible`; undeclared means the current version) → does user authorization cover it (otherwise `not-granted`) → audit (calls logged at debug, subscriptions logged at start and end) → dispatch. The manifest declaration comes from the static table (`extension.grants` minus covered tiers, `extension.protocols`). The gateway is created per connection, and the call context carries that connection's `gen`.
+- Session backend `sessionsBackend.ts`: each call does `bindClient({ clientId: "extension:<pluginId>", connectionId: "extension-host:<gen>:<pluginId>" })`; `assertCurrent` checks generation and authorization; on completion it checks again — generation change reports `cancelled`, revocation reports `not-granted`. In-flight calls are registered per plugin: all are aborted on generation change or disconnect, and that plugin's are aborted on revocation. At most 4 in-flight waits per plugin, beyond that `limit-exceeded`. Raw error text does not enter logs; only the error type or the session-control code is recorded.
+- `EXTENSION_API_VERSION` is `1.1.0`.
+- None of the four read actions has a `requestId`, so the extension-side `requestId`-generating local wrapper arrives with P3c's write actions.
 
-实现（P3b）：
+Implementation (P3b):
 
-- 能力表再加四行，档位都是 `sessions.read`：`sessions.onDidChangeList`（subscribe，无入参，`protocol: "sessions"`）、`sessions.onDidChangeConversation`（subscribe，`{ sessionId }`，`protocol: "sessions"`）、`sessions.onDidChangeRows`（subscribe，`{ sessionId }`，`protocol: "rows"`）、`sessions.readRows`（call，`{ sessionId, beforeRowId?, limit 1–200 }`，`protocol: "rows"`）。`EXTENSION_API_VERSION` 为 `1.2.0`；P4 的 H5、H6、H8、H9、H11、H12 与 P3b 一起进入 `1.2.0`，不再单独升版。
-- 事件形状（上表补全）：
-  - 列表：`{ kind: "snapshot", rev, sessions, truncated? }`，之后 `{ kind: "delta", rev, upserted, removed }`。`removed` 是会话引用。订阅后第一个事件总是 snapshot。
-  - 会话状态：`{ sessionId, logEpoch, revision, phase }`。镜像有快照后先推一次当前值，之后这四项任一变化才推。
-  - 行：`{ kind: "reset", logEpoch, revision, rows }`、`{ kind: "rows", logEpoch, revision, upserted }`、`{ kind: "stale", logEpoch, revision }`。行按 `rowId` 升序。镜像有快照后先推一次 `reset`。行被删除（回退、压缩改写）时推 `reset`，不单独推删除。
-  - `readRows` 返回 `{ logEpoch, revision, rows, hasMore }`，取自 v4 `rows/range`（`atLogEpoch`、`atRevision`）。
-- **订阅的错误**（所有 subscribe 能力共用）：原先网关拒绝订阅时只在扩展进程的 RPC 层打一行日志，扩展收不到。现在 ctx 的订阅多一个可选的最后参数 `onError(error)`：`(listener, onError?)`、`(input, listener, onError?)`。线上的事件改成信封：`{ kind: "event", event }` 或 `{ kind: "error", code, message }`。错误结束这次订阅：Window Host 释放后端，扩展进程删掉这条订阅，重连后也不重订。准入错误（`not-declared`、`incompatible`、`not-granted`、`invalid-input`）与后端错误（`limit-exceeded`、`forbidden`、`unavailable`）都这样送达。插件没给 `onError` 时，扩展进程按该插件记一条 warn。
-- 授权撤销或收窄后，网关里仍开着的需授权订阅以 `not-granted` 结束：网关按连接监听授权状态，变化时逐个复查清单声明与用户授权。
+- The capability table gains four more rows, all tier `sessions.read`: `sessions.onDidChangeList` (subscribe, no parameters, `protocol: "sessions"`), `sessions.onDidChangeConversation` (subscribe, `{ sessionId }`, `protocol: "sessions"`), `sessions.onDidChangeRows` (subscribe, `{ sessionId }`, `protocol: "rows"`), `sessions.readRows` (call, `{ sessionId, beforeRowId?, limit 1–200 }`, `protocol: "rows"`). `EXTENSION_API_VERSION` is `1.2.0`; P4's H5, H6, H8, H9, H11, and H12 enter `1.2.0` together with P3b, with no separate version bumps.
+- Event shapes (completing the table above):
+  - List: `{ kind: "snapshot", rev, sessions, truncated? }`, then `{ kind: "delta", rev, upserted, removed }`. `removed` entries are session references. The first event after subscribing is always a snapshot.
+  - Conversation state: `{ sessionId, logEpoch, revision, phase }`. Once the mirror has a snapshot, the current value is pushed first; afterwards a push happens only when one of the four fields changes.
+  - Rows: `{ kind: "reset", logEpoch, revision, rows }`, `{ kind: "rows", logEpoch, revision, upserted }`, `{ kind: "stale", logEpoch, revision }`. Rows are ordered by `rowId` ascending. Once the mirror has a snapshot, a `reset` is pushed first. When rows are deleted (rollback, compact rewrites), a `reset` is pushed; deletions are not pushed separately.
+  - `readRows` returns `{ logEpoch, revision, rows, hasMore }`, from v4 `rows/range` (`atLogEpoch`, `atRevision`).
+- **Subscription errors** (shared by all subscribe capabilities): previously, when the gateway rejected a subscription, only the extension process's RPC layer logged a line and the extension never learned. Now ctx subscriptions take an optional last parameter `onError(error)`: `(listener, onError?)`, `(input, listener, onError?)`. The wire events become envelopes: `{ kind: "event", event }` or `{ kind: "error", code, message }`. An error ends the subscription: Window Host releases the backend, the extension process deletes the subscription, and it is not re-subscribed after reconnect. Admission errors (`not-declared`, `incompatible`, `not-granted`, `invalid-input`) and backend errors (`limit-exceeded`, `forbidden`, `unavailable`) are all delivered this way. When the plugin does not provide `onError`, the extension process logs a warn for that plugin.
+- After authorization is revoked or narrowed, still-open authorized subscriptions in the gateway end with `not-granted`: the gateway watches authorization state per connection and re-checks the manifest declaration and user authorization for each on change.
 
-实现（P3c-1，写动作）：
+Implementation (P3c-1, write actions):
 
-- 能力表再加八行写档动作，档位都是 `sessions.write`，`protocol: "sessions"`，kind call，后端 ①：`sessions.createSession`、`forkSession`、`sendToSession`、`interruptSession`、`renameSession`、`openSession`、`setSessionArchived`、`setSessionPinned`。入参与返回 import 自 `@spark/session-control/contracts` 的端口 schema（`appCreateSessionInputSchema` 等，与 `createSessionResultSchema`、`sendToSessionResultSchema`、`forkSessionResultSchema`、`mutationResultSchema`、`openSessionResultSchema`），不另写一份。`EXTENSION_API_VERSION` 为 `1.3.0`：在 `1.2.0`（P3b 的读与 P4 的宿主能力）之上加这八个写动作与 H10 的 `model`。
-- **请求身份**：端口 schema 的 `requestId` 必填；能力定义多一个 `requestIdentity: true` 标记（七个带 `requestId` 的动作，`openSession` 没有）。ctx 的类型对这些动作把 `requestId` 改成可选；扩展进程的通用包装在插件没传时补 `randomUUID()`，按标记处理，不按能力名分支。插件要靠幂等重试（Window Host 断开、结果不明）就自己传 `requestId`，重试时传同一个；回执里的 `requestId` 就是这次用的值。
-- **来源注入**：网关对写动作构造的客户端绑定带 `inputSource: { kind: "extension", pluginId }`（§17.2 的 `AppControlClientBinding.inputSource`）。app-control 对客户端类调用方的 `createSession` / `sendToSession`：绑定没有来源时报 `unavailable`；目标工作区的 CLI 没有 `extensionInputSource` 能力位时报 `unavailable`（不去掉来源后发送）；否则 `createSession.firstInput.source` / `sendText.source` 填这个来源。客户端类没有根会话，原先「派发前复验根会话」那一步改为复验授权 fence 与连接代际（`assertCurrent`）。
-- **拒绝伪造**：渲染进程、手机与 relay 的 V4 命令都经 `createZCodeAgentConnectionScope` 的 `sendConversationCommandV4` 进入 Host（桌面与手机的 RPC attachment 各一个作用域，Source Server 的 WebSocket 与 stdio 也是）。这里拒绝 `sendText.source` 或 `createSession.firstInput.source` 为 `extension` 的命令（`fault.command.extensionSourceUntrusted`）。app-control 直接调基础 agent 服务，不经这个入口，所以扩展网关是唯一能发出 `extension` 来源的地方。
-- **消息标识**：用户行的 `source.kind` 为 `extension` 时，与 `pluginUi` 显示同一句「来自插件 X」（`pluginUi.fromPlugin`）。X 与 `pluginUi` 相同，取插件 id 里 `@` 前的名字：手机没有扩展静态表，桌面与手机用同一条规则，显示一致。行上带 `data-v4-user-input-source-kind="extension"`。
-- `createSession` 不指定项目时放进插件项目（§17.4，实现见该节的 P3c-2 说明）；P3c-1 里插件必须传 `project`。
-- 错误码沿用 P3a 的映射（session-control 错误码按名映射，其余 `internal`）。结果里的 `status: "rejected"` / `admission: "rejected"` 是正常返回，不是错误。
+- The capability table gains eight write-tier rows, all tier `sessions.write`, `protocol: "sessions"`, kind call, backend ①: `sessions.createSession`, `forkSession`, `sendToSession`, `interruptSession`, `renameSession`, `openSession`, `setSessionArchived`, `setSessionPinned`. Parameters and returns are imported from the port schemas in `@spark/session-control/contracts` (`appCreateSessionInputSchema` etc., together with `createSessionResultSchema`, `sendToSessionResultSchema`, `forkSessionResultSchema`, `mutationResultSchema`, `openSessionResultSchema`), with no second copy. `EXTENSION_API_VERSION` is `1.3.0`: these eight write actions plus H10's `model` on top of `1.2.0` (P3b's reads and P4's host capabilities).
+- **Request identity**: the port schemas require `requestId`; capability definitions gain a `requestIdentity: true` marker (the seven actions with `requestId`; `openSession` has none). The ctx types make `requestId` optional for these actions; the extension process's generic wrapper fills in `randomUUID()` when the plugin omits it, driven by the marker, not by branching on capability names. A plugin that relies on idempotent retries (Window Host disconnect, outcome unknown) passes its own `requestId` and passes the same one on retry; the `requestId` in the receipt is the value actually used.
+- **Source injection**: the client binding the gateway builds for write actions carries `inputSource: { kind: "extension", pluginId }` (`AppControlClientBinding.inputSource` in §17.2). For client-kind callers' `createSession` / `sendToSession`, app-control: reports `unavailable` when the binding has no source; reports `unavailable` when the target workspace's CLI lacks the `extensionInputSource` capability bit (it does not strip the source and send); otherwise fills `createSession.firstInput.source` / `sendText.source` with this source. The client kind has no root session, so the former "re-check the root session before dispatch" step becomes re-checking the authorization fence and the connection generation (`assertCurrent`).
+- **Forgery rejection**: V4 commands from the renderer, phones, and relays all enter the Host through `createZCodeAgentConnectionScope`'s `sendConversationCommandV4` (desktop and phone RPC attachments each have one scope, as do the Source Server's WebSocket and stdio). Commands whose `sendText.source` or `createSession.firstInput.source` is `extension` are rejected here (`fault.command.extensionSourceUntrusted`). app-control calls the base agent service directly and does not go through this entry, so the extension gateway is the only place that can emit an `extension` source.
+- **Message attribution**: when a user row's `source.kind` is `extension`, it shows the same "from plugin X" text as `pluginUi` (`pluginUi.fromPlugin`). X is derived the same way as `pluginUi`, from the part of the plugin id before `@`: phones have no extension static table, and desktop and phone use the same rule, so the display is consistent. The row carries `data-v4-user-input-source-kind="extension"`.
+- `createSession` without a project goes into the plugin project (§17.4, implementation in that section's P3c-2 note); in P3c-1 the plugin must pass `project`.
+- Error codes follow P3a's mapping (session-control error codes mapped by name, everything else `internal`). `status: "rejected"` / `admission: "rejected"` in a result is a normal return, not an error.
 
-### 17.4 插件项目（用户提议）
+### 17.4 Plugin projects (user proposal)
 
-- 每个插件一个项目，放它建的会话。插件第一次调 `createSession` 且没有指定项目时，由 `extensions-service` 建项目，项目名是插件显示名，唯一目录（即主要目录）是插件数据目录下的 `workspace`（H7，§18.1）。先例：定时任务与 Bots 也绑定项目（`docs/superpowers/specs/2026-09-09-virtual-project-design.md` H1）。
-- 只走现有逻辑（用户决策，2026-11-05）：建项目调现有项目服务的 `saveProject`，与侧栏「新建项目」同一条路径；建会话走 app-control 的 `createSession`，与模型的跨会话工具同一条路径。数据库只由这两个现有服务写，插件与 `extensions-service` 都不直接访问数据库，不新增表、列、migration 或数据库代码。`saveProject` 提交前校验目录存在，所以 `extensions-service` 先建好 `workspace` 目录。
-- 插件与项目的对应不另存：插件项目就是目录含该插件 `workspace` 的本机项目（P3c-2 说明）。用户删了这个项目，下次 `createSession` 重新创建。
-- 插件仍可以显式指定别的项目建会话；`sendToSession` 等动作照常作用于任意本机会话。
-- 任务列表里，插件项目本身就是「由插件建的会话」的可见标识。不另做归因表与列表图标。
+- One project per plugin, holding the sessions it creates. The first time a plugin calls `createSession` without specifying a project, `extensions-service` creates the project: the project name is the plugin's display name, and the unique directory (i.e. the primary directory) is `workspace` under the plugin's data directory (H7, §18.1). Precedent: scheduled tasks and Bots also bind projects (`docs/superpowers/specs/2026-09-09-virtual-project-design.md` H1).
+- Only existing logic is used (user decision, 2026-11-05): project creation calls the existing project service's `saveProject`, the same path as the sidebar's "New project"; session creation goes through app-control's `createSession`, the same path as the model's cross-session tools. The database is written only by these two existing services; neither the plugin nor `extensions-service` touches the database directly, and no tables, columns, migrations, or database code are added. `saveProject` validates that the directory exists before committing, so `extensions-service` creates the `workspace` directory first.
+- The plugin-to-project correspondence is not stored separately: the plugin project is the local project whose directories contain that plugin's `workspace` (see the P3c-2 note). If the user deletes that project, the next `createSession` creates it again.
+- A plugin can still explicitly create sessions in other projects; `sendToSession` and the other actions act on any local session as usual.
+- In the task list, the plugin project itself is the visible attribution of "sessions created by the plugin". No separate attribution table or list icon is built.
 
-实现（P3c-2，`extensions-service` 的 `pluginProjects.ts`）：
+Implementation (P3c-2, `pluginProjects.ts` in `extensions-service`):
 
 ```text
-扩展 ctx.sessions.createSession({ prompt })            （没有 project）
-  │ 网关：查表 → 校验 → 声明 → 协议 → 授权
+Extension ctx.sessions.createSession({ prompt })            (no project)
+  │ gateway: table lookup → validate → declaration → protocol → authorization
   ▼
-sessionsBackend.run（客户端绑定、来源注入、审计，与带 project 的调用相同）
-  └─ invoke：project = await pluginProjects.ensure(pluginId)
-       ├─ 同一插件同时只有一次 ensure 在途（进程内 single-flight），并发的调用共用它
-       ├─ workspace = <dataPath>/workspace；mkdir -p（每次都做，目录被删了就重建）
-       ├─ readProjects() ─ 找本机未删除、roots 含 workspace 的项目（主要目录优先）─ 有 ─► 用它
-       └─ 没有 ─► saveProject({ name: 插件名, roots: [workspace], primaryRoot: workspace }) ─► 用新项目
-     control.createSession(ctx, { ...input, project: { kind: "app", projectId, sourceServerId: 本机 } })
-       与显式传 project 是同一条路径：授权、预留、cwd = 项目主要目录（H7）
+sessionsBackend.run (client binding, source injection, audit, same as calls with project)
+  └─ invoke: project = await pluginProjects.ensure(pluginId)
+       ├─ only one ensure in flight per plugin (in-process single-flight); concurrent calls share it
+       ├─ workspace = <dataPath>/workspace; mkdir -p (every time, rebuilt if the directory was deleted)
+       ├─ readProjects() ─ find a local, non-deleted project whose roots contain workspace (primary directory first) ─ found ─► use it
+       └─ none ─► saveProject({ name: plugin name, roots: [workspace], primaryRoot: workspace }) ─► use the new project
+     control.createSession(ctx, { ...input, project: { kind: "app", projectId, sourceServerId: local } })
+       same path as passing project explicitly: authorization, reservation, cwd = the project's primary directory (H7)
 ```
 
-- **不另存映射**：插件项目就是「目录含 `<dataPath>/workspace` 的本机未删除项目」，项目库是唯一事实源，不写映射文件。原因：映射文件与项目库是两份状态，写映射失败或文件丢失会建出重复项目；按目录找没有这个问题，也少一个文件。`<dataPath>` 每个插件一个（H6），所以这个目录能唯一标识插件。
-- **用户的改动以用户为准**：改名后照常找到（按目录，不按名字）。移除项目（软删除）后 `readProjects` 不再返回它，下次 `createSession` 新建一个，重名时项目服务照常加序号。把 workspace 从项目目录里去掉，也视为没有插件项目，下次新建。把别的目录设为主要目录，会话 cwd 跟着变成那个目录（H7 不再成立），这是用户的选择。
-- **插件名**：静态表里该插件的 `name`（`plugins/list` 的插件名）。扩展声明与静态表来自同一次读取，能运行的扩展一定在静态表里。
-- **数据目录**：只用 H6 的 `dataPath`（扩展声明，来自 CLI 的 `plugins/list`），App 不自己拼。没有 `dataPath`（旧 CLI）时报 `unavailable`。
-- **入参**：能力 `sessions.createSession` 的入参是端口 schema 把 `project` 改成可选（在能力表里由 `appCreateSessionInputSchema` 派生，不另写一份）。模型的工具与 facade 的端口仍要求 `project`。
-- **不加 `defaultProjectId`（与 §17.2 不同）**：项目在进入 facade 前就填进入参，facade 与 app-control 看到的是带 `project` 的普通调用，不需要认识「默认项目」。
-- **只在本机**：项目服务用本机 Host 的；`createSession` 的写范围本来就只到本机 Host（§17.2）。数据库只由现有的 `saveProject` 与 `createSession` 写，本服务只调这两个方法与 `readProjects`。
-- 日志：新建项目记 info（插件 id、项目 id），复用记 debug；失败只记错误码，不记路径。
+- **No stored mapping**: the plugin project is "the local, non-deleted project whose directories contain `<dataPath>/workspace`"; the project store is the single source of truth, and no mapping file is written. Reason: a mapping file and the project store would be two pieces of state, and a failed mapping write or a lost file would create duplicate projects; looking up by directory has neither problem and is one less file. `<dataPath>` is unique per plugin (H6), so this directory uniquely identifies the plugin.
+- **The user's changes win**: after a rename, the project is still found (by directory, not by name). After removal (soft delete), `readProjects` no longer returns it, and the next `createSession` creates a new one, with the project service appending a sequence number on name collision as usual. Removing the workspace from the project's directories also counts as having no plugin project, so a new one is created next time. Setting another directory as primary moves the session cwd to that directory (H7 no longer holds) — that is the user's choice.
+- **Plugin name**: that plugin's `name` in the static table (the plugin name from `plugins/list`). Extension declarations and the static table come from the same read, so a runnable extension is always in the static table.
+- **Data directory**: only H6's `dataPath` is used (from the extension declaration, from the CLI's `plugins/list`); the App does not construct it itself. Without a `dataPath` (old CLI), report `unavailable`.
+- **Parameters**: the `sessions.createSession` capability's parameters are the port schema with `project` made optional (derived from `appCreateSessionInputSchema` in the capability table, no second copy). The model's tools and the facade's port still require `project`.
+- **No `defaultProjectId` (unlike §17.2)**: the project is filled into the parameters before entering the facade, so the facade and app-control see an ordinary call with `project` and do not need to know about a "default project".
+- **Local only**: the project service is the local Host's; `createSession`'s write scope already only reaches the local Host (§17.2). The database is written only by the existing `saveProject` and `createSession`; this service only calls those two methods plus `readProjects`.
+- Logging: creating a project logs info (plugin id, project id); reuse logs debug; failures log only the error code, never paths.
 
-### 17.5 读：插件自己的连接
+### 17.5 Reads: the plugin's own connection
 
-- `extensions-service` 每个代际懒建一个进程内连接作用域：`createZCodeAgentConnectionScope(agent, { connectionId: "extension-host:<gen>", clientMode: "web-remote-replayable" })`，并在进程内握手（`helloConversationV4` → `initializeConversationV4`）。先例：Bot 在进程内建作用域（`zcode-agent/zcodeTaskServiceAdapter.ts:252-262`）。
-- 复用 `web-remote-replayable`，不新增 clientMode：新取值要改 30 多处，且发给 CLI 的线格式是严格枚举，旧 CLI 会拒绝。日志靠 connectionId 前缀 `extension-host:` 区分插件与手机。
-- 会话列表来自 Window Host 控制器的投影（`packages/desktop/src/host/windowHostControllerService.ts` 的 `readTaskRows` / `subscribeTaskRows`），与桌面侧栏、手机同一份。
-- 会话正文：每个被订阅的会话在 Window Host 保留一份客户端镜像（`TopicWireFrameAssembler` + `applyConversationDeltas`），推给插件的是 apply 之后的整行。断档或 epoch 变化时强制快照重同步，对插件发 `reset`。
-- 镜像按 sessionId 在插件之间共享，按 (pluginId, sessionId) 计数，最后一个监听回收时退订。换代、Window Host 断开时 `scope.dispose()` 全部退订；扩展进程重连后自动重订阅，首个事件是 `reset`。
-- 上限：每插件 8 个会话订阅、全局 32 个，超出 `limit-exceeded`；每个镜像 8 MiB；单个事件 1 MiB，超出发 `stale`；`readRows` 每页 200 行；列表快照最多 1000 行，带 `truncated`。
+- `extensions-service` lazily creates one in-process connection scope per generation: `createZCodeAgentConnectionScope(agent, { connectionId: "extension-host:<gen>", clientMode: "web-remote-replayable" })`, and handshakes in-process (`helloConversationV4` → `initializeConversationV4`). Precedent: Bots create scopes in-process (`zcode-agent/zcodeTaskServiceAdapter.ts:252-262`).
+- `web-remote-replayable` is reused and no new clientMode is added: a new value would touch 30+ places, and the wire format sent to the CLI is a strict enum that old CLIs would reject. Logs distinguish plugins from phones by the `extension-host:` connectionId prefix.
+- The session list comes from the Window Host controller's projection (`readTaskRows` / `subscribeTaskRows` in `packages/desktop/src/host/windowHostControllerService.ts`), the same copy as the desktop sidebar and phones.
+- Conversation bodies: each subscribed session keeps one client-side mirror in Window Host (`TopicWireFrameAssembler` + `applyConversationDeltas`); plugins are pushed the whole rows after applying. On gaps or epoch changes, a forced snapshot resync is done and a `reset` is sent to the plugin.
+- Mirrors are shared across plugins by sessionId, reference-counted by (pluginId, sessionId), and unsubscribed when the last listener is released. On generation change or Window Host disconnect, `scope.dispose()` unsubscribes everything; after the extension process reconnects, plugins re-subscribe automatically and the first event is a `reset`.
+- Limits: 8 session subscriptions per plugin, 32 globally, beyond that `limit-exceeded`; 8 MiB per mirror; 1 MiB per event, beyond that `stale` is sent; `readRows` pages are 200 rows; list snapshots are at most 1000 rows and carry `truncated`.
 
-实现（P3b，`extensions-service` 的 `sessionReads.ts`）：
+Implementation (P3b, `sessionReads.ts` in `extensions-service`):
 
 ```text
-扩展 ctx.sessions.onDidChangeRows({ sessionId })
-  │ 网关：查表 → 校验 → 声明 → 协议 → 授权
+Extension ctx.sessions.onDidChangeRows({ sessionId })
+  │ gateway: table lookup → validate → declaration → protocol → authorization
   ▼
-sessionReads（每个连接一份，换代或断开时整体释放）
-  ├─ 解析会话：facade readSession({ sessionId, view: "summary" }) → 会话引用（与模型工具同一份授权，远端来源 forbidden）
-  ├─ 上限：该插件的不同会话 ≤ 8、全局镜像 ≤ 32，否则 limit-exceeded
-  └─ 镜像（按会话共享）
+sessionReads (one per connection, released wholesale on generation change or disconnect)
+  ├─ resolve the session: facade readSession({ sessionId, view: "summary" }) → session reference (same authorization as the model tools, remote sources forbidden)
+  ├─ limits: distinct sessions for this plugin ≤ 8, global mirrors ≤ 32, otherwise limit-exceeded
+  └─ mirror (shared per session)
        scope = createZCodeAgentConnectionScope(agent, { connectionId: "extension-host:<gen>", clientMode: "web-remote-replayable" })
-       scope.service.onDynamicConversationFrame(工作区) ──► TopicWireFrameAssembler ──► 帧
+       scope.service.onDynamicConversationFrame(workspace) ──► TopicWireFrameAssembler ──► frames
        subscribeConversationV4({ visibility: "background" })
-       snapshot 帧        ─► 替换镜像 ─► reset + 会话状态
-       deltas 帧（fromSeq = 镜像 seq）─► applyConversationDeltas ─► rows(upserted) + 会话状态
-       断档 / 组装失败    ─► resyncConversationV4({ base: null, forceSnapshot: true }) ─► 下一个 snapshot ─► reset
-       会话 stopping      ─► 等；会话 starting / ready ─► 重新订阅（不带 base）─► reset
-       运行时重启         ─► 重新订阅（不带 base）─► reset
-       订阅或重同步失败   ─► 该镜像的订阅以 unavailable 结束
+       snapshot frame        ─► replace mirror ─► reset + conversation state
+       deltas frame (fromSeq = mirror seq) ─► applyConversationDeltas ─► rows(upserted) + conversation state
+       gap / assembly failure ─► resyncConversationV4({ base: null, forceSnapshot: true }) ─► next snapshot ─► reset
+       session stopping      ─► wait; session starting / ready ─► re-subscribe (without base) ─► reset
+       runtime restart       ─► re-subscribe (without base) ─► reset
+       subscribe or resync failure ─► that mirror's subscription ends with unavailable
 ```
 
-- 连接作用域在该代际第一次读正文时创建，进程内握手（`clientId: "extension-host"`）。`detach` 时 `scope.dispose()`，镜像全部释放；扩展进程重连后插件重新订阅，第一个事件是 `reset`。连接的建立与释放、镜像的订阅与退订记 info（频率与订阅次数同级）；帧与增量只记 debug。
-- 会话解析每次登记都做一次（不同插件各自解析），所以授权与目标检查与 `sessions.readSession` 相同。`readRows` 同样先解析，再经同一个作用域调 `conversationRowsRangeV4`（会话不在内存时 CLI 冷恢复，与手机相同）。
-- 镜像预算按窗口里各行的 JSON 字节算：超过 8 MiB 时从最旧的行丢起，丢掉的行仍可用 `readRows` 读到。丢掉的旧行之后再被更新，镜像不再推它（旧行很少更新）。
-- 单个事件按 JSON 字节超过 1 MiB 时改推 `stale`，插件用 `readRows` 补读。
-- 列表泵：Window Host 宿主把控制器投影以 `taskRows: { read, subscribe }` 注入（只在本进程内）。有列表订阅者时才订阅投影，最后一个退订时退订。行映射：`session = { kind: "app", sourceServerId: address.sourceServerId ?? 本机, workspacePath, workspaceIdentity?, sessionId: taskId }`，`title`、`updatedAt`（ISO）、`archived` / `pinned`（membership）、`sourceAvailability`；`status` 由 `liveStatus` 映射：`running` → `running`，`waiting` → `needs_attention`，其余 → `idle`。投影没有项目归属，所以引用不带 `project`（写操作接受不带项目的引用）。按 `updatedAt` 降序取前 1000 行，多出时 `truncated: true`；增量按这 1000 行算，掉出前 1000 的行在增量里算 `removed`。投影的每次回调都按映射后的行比较，内容没变不推（流式期间的活动时间变化不会产生增量）。
+- The connection scope is created at the generation's first body read, with an in-process handshake (`clientId: "extension-host"`). On `detach`, `scope.dispose()` releases all mirrors; after the extension process reconnects, plugins re-subscribe and the first event is a `reset`. Connection setup and teardown and mirror subscribe/unsubscribe are logged at info (same frequency class as subscription counts); frames and deltas are debug only.
+- Session resolution happens on every registration (each plugin resolves independently), so authorization and target checks are identical to `sessions.readSession`. `readRows` likewise resolves first, then calls `conversationRowsRangeV4` through the same scope (when the session is not in memory, the CLI cold-recovers it, same as phones).
+- The mirror budget is counted in JSON bytes of the rows in the window: beyond 8 MiB, the oldest rows are dropped, and dropped rows remain readable via `readRows`. If a dropped old row is updated later, the mirror does not push it (old rows are rarely updated).
+- A single event beyond 1 MiB in JSON bytes is replaced by a `stale` push, and the plugin catches up with `readRows`.
+- List pump: the Window Host host injects the controller projection as `taskRows: { read, subscribe }` (in-process only). The projection is subscribed only while there are list subscribers, and unsubscribed when the last one leaves. Row mapping: `session = { kind: "app", sourceServerId: address.sourceServerId ?? local, workspacePath, workspaceIdentity?, sessionId: taskId }`, `title`, `updatedAt` (ISO), `archived` / `pinned` (membership), `sourceAvailability`; `status` maps from `liveStatus`: `running` → `running`, `waiting` → `needs_attention`, the rest → `idle`. The projection has no project membership, so references carry no `project` (write operations accept references without a project). The top 1000 rows by `updatedAt` descending are taken, with `truncated: true` when there are more; deltas are computed against these 1000 rows, and rows falling out of the top 1000 count as `removed` in the delta. Every projection callback compares the mapped rows, and nothing is pushed when contents are unchanged (activity-time changes during streaming produce no deltas).
 
-### 17.6 稳定投影
+### 17.6 Stable projection
 
-- `SESSIONS_PROJECTION_VERSION = 1`。只加字段不升版；删字段或改含义才升版。清单声明的版本对不上报 `incompatible`。
-- 列表行 v1 从 session-control 派生：`sessionSummarySchema.omit({availableActions, executionId}).extend({ session, sourceAvailability })`。会话引用与写操作同一格式，读出来就能直接传给写操作。
-- 正文 v1：`readSession(view:"messages")` 的 `{id, role, text}`。
-- 完整行：`WireConversationRow` 加读不懂时的占位行，清单写 `protocols.rows: 4`，跟 v4 协议走（版本耦合已接受）。
-- 永远不暴露：凭据、provider 配置、OAuth、环境变量；附件字节；遥测、TTFT、CUA 观察、插件 UI 结果；快照里行以外的部分（queue、config 里除权限模式以外的字段）；别的插件的设置与审计；工作区 Hook 信任审查与插件安装确认这两种交互。
-- 插件项目里的会话例外（P3e，§17.12）：待处理的工具审批与 AskUserQuestion 提问、当前权限模式经 `sessions.onDidChangeInteractions` 暴露，插件可以回答、可以切换权限模式。原先「插件不能替用户审批」的规则只对插件项目以外的会话仍然成立。
+- `SESSIONS_PROJECTION_VERSION = 1`. Adding fields does not bump the version; removing fields or changing meanings does. A manifest-declared version mismatch reports `incompatible`.
+- List rows v1 derive from session-control: `sessionSummarySchema.omit({availableActions, executionId}).extend({ session, sourceAvailability })`. Session references use the same format as write operations, so a read result can be passed straight into a write.
+- Body v1: `{id, role, text}` from `readSession(view:"messages")`.
+- Full rows: `WireConversationRow` plus the placeholder row for unreadable rows; the manifest writes `protocols.rows: 4` and follows the v4 protocol (the version coupling is accepted).
+- Never exposed: credentials, provider configuration, OAuth, environment variables; attachment bytes; telemetry, TTFT, CUA observations, plugin UI results; snapshot parts other than rows (queue, config fields other than the permission mode); other plugins' settings and audits; the two interactions workspace Hook trust review and plugin install confirmation.
+- Exception for sessions in plugin projects (P3e, §17.12): pending tool approvals and AskUserQuestion prompts, plus the current permission mode, are exposed via `sessions.onDidChangeInteractions`, and the plugin may answer them and switch the permission mode. The original rule "plugins cannot approve on the user's behalf" remains in force only for sessions outside plugin projects.
 
-### 17.7 授权
+### 17.7 Authorization
 
-清单（`extension` 下）：
+Manifest (under `extension`):
 
 ```jsonc
 "extension": {
@@ -1319,319 +1320,319 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 }
 ```
 
-- 授权记录只由 `extensions-service` 保存：`~/.spark/v2/extensions/grants.json`（`{ version, plugins: { <pluginId>: { grants, consentedVersion, consentedAt, consentRevision? } } }`）。没有记录就拒绝。卸载删除记录，禁用不删。`consentRevision` 是会话档位含义的版本：低于当前值的记录要重新确认（§17.12「已有授权要重新确认」）。
-- 扩展进程没有授予自己权限的入口：`extension-window` 只有 call 与 subscribe。授予与撤销只走 `IExtensionsService.grant / revoke`，它不在手机远控的白名单里。
-- 未授权（用户决策）：扩展照常激活，调用会话能力报 `not-granted`。启动页「扩展」分区显示「需要授权」，点击弹授权对话框。
-- 启用确认（用户决策）：只要已有扩展持有会话权限，再启用任何带代码的扩展，也要确认一次，并说明它的代码同样能用这些权限。
-- 插件更新：权限没超出已授予的，不再询问；变多则回到待授权（调用报 `not-granted`），等用户确认；变少则自动收窄。
-- 插件详情页加「权限」区块：已授予的权限、撤销、最近操作。
-- 授权对话框原文（§7.3 的后果）：
-  > 扩展代码与其他扩展在同一个进程运行，彼此没有隔离。这里授予的权限，任何已启用的扩展在技术上都能使用。只启用你信任的插件。
-  > 读取：所有会话的标题、状态和完整对话，包括工具输出。写入：新建、分叉、发消息、中断、重命名、打开、归档、置顶本机任意会话。如果目标会话开着免确认模式，插件发的消息会让 Agent 直接执行工具。
-  > 插件项目里的会话：插件还能替你批准或拒绝工具调用、回答 Agent 的提问、切换权限模式（P3e，§17.12）。
-  > 完全访问（只在清单声明了 `sessions.fullAccess` 时出现）：插件可以把它项目里的会话切到完全访问，Agent 执行工具不再询问。
-  > 插件发起的操作会标出来源，并写入审计日志。
-- 不禁止插件给免确认模式的会话发消息：扩展代码本来就能在本机执行任意代码，禁止这一条挡不住什么，只会给人错误的安全感。授权原文写明后果。
+- Authorization records are kept only by `extensions-service`: `~/.spark/v2/extensions/grants.json` (`{ version, plugins: { <pluginId>: { grants, consentedVersion, consentedAt, consentRevision? } } }`). Without a record, calls are refused. Uninstalling deletes the record; disabling does not. `consentRevision` is the version of what the session tier means: records below the current value need re-confirmation (§17.12 "existing grants need re-confirmation").
+- The extension process has no entry point to grant itself permissions: `extension-window` has only call and subscribe. Granting and revoking go only through `IExtensionsService.grant / revoke`, which is not in the phone remote-control allowlist.
+- Unauthorized (user decision): the extension still activates, and session-capability calls report `not-granted`. The launch page's "Extensions" section shows "Authorization needed"; clicking opens the authorization dialog.
+- Enable confirmation (user decision): as long as any existing extension holds session permissions, enabling any extension with code also requires a confirmation, explaining that its code can likewise use these permissions.
+- Plugin updates: if permissions do not exceed what is granted, nothing is asked; if they grow, the plugin returns to pending-authorization (calls report `not-granted`) until the user confirms; if they shrink, the record narrows automatically.
+- The plugin details page gains a "Permissions" block: granted permissions, revoke, recent actions.
+- Authorization dialog text (the §7.3 consequence):
+  > Extension code runs in the same process as other extensions, with no isolation between them. Any enabled extension can technically use the permissions granted here. Only enable plugins you trust.
+  > Read: titles, status, and full conversations of all sessions, including tool output. Write: create, fork, message, interrupt, rename, open, archive, and pin any local session. If the target session has no-confirmation mode on, messages sent by the plugin make the Agent execute tools directly.
+  > Sessions in plugin projects: the plugin can additionally approve or reject tool calls on your behalf, answer the Agent's questions, and switch the permission mode (P3e, §17.12).
+  > Full access (only shown when the manifest declares `sessions.fullAccess`): the plugin can switch sessions in its project to full access, so the Agent executes tools without asking.
+  > Plugin-initiated operations are labeled with their source and written to the audit log.
+- Plugins are not forbidden from messaging sessions in no-confirmation mode: extension code can already execute arbitrary code locally, so forbidding this one thing would stop nothing and only give a false sense of security. The authorization text spells out the consequence.
 
-实现（P3a）：
+Implementation (P3a):
 
-- **门面拆分（与上文不同）**：授予与撤销在第三个门面 `IExtensionGrantsService`（频道 `extension-grants`），不在 `IExtensionsService` 上。它有 5 个方法：`onDynamicGrants`（整份授权状态，带 `rev`）、`grant({ pluginId, grants })`、`revoke({ pluginId })`、`describeEnable({ pluginId })`、`getRecentActions({ pluginId, limit? })`。放进 `IExtensionsService`（已有 9 个）会超过每个契约 12 个公开方法的门禁。与另两个门面一样只在桌面本机 Host 注册，不在手机远控白名单里。
-- **记录与生效档位**：`grants.json` 为 `{ version: 1, plugins: { <pluginId>: { grants, consentedVersion?, consentedAt } } }`，`consentedAt` 是毫秒时间戳；原子私有写（0600），串行，异步读。生效档位按「记录 ⊕ 最近一份静态表」现算：清单声明的档位都被记录覆盖才生效（状态 `granted`），否则 `needs-consent`；插件不在静态表里（已禁用）或扩展不能运行时为 `inactive`（记录保留，可撤销）。静态表重读先等记录读完，所以激活时的会话调用能看到已有授权。授予与撤销的提交顺序是：写文件 → 写审计行 → 发布新的授权状态（rev 加一），所以 Renderer 收到新 rev 后重读「最近操作」一定能读到这次操作；写文件失败时恢复内存记录、不发布。
-- **插件更新**：每次重读静态表都按清单重算：声明没超出记录 → 不询问，记下新版本（`consentedVersion`）；声明变多 → `needs-consent`，记录不动；声明变少 → 记录自动收窄（声明为空时删除记录）。生效档位变少的插件中止在途调用。
-- **授权对话框**：复用全局 ConfirmDialog。标题按档位：「允许「X」读取会话？」/「允许「X」读取和操作会话？」；正文是上面的原文（en-US 是对应的译文）。`grant` 的档位必须等于清单当前声明的档位，否则拒绝（对话框打开期间清单变了）。入口：启动页「扩展」分区的「需要授权」行（每个待授权插件一行），插件详情页「权限」区块的「授权」按钮。
-- **启用确认**：设置页插件列表在本机 user 层启用插件前调 `describeEnable`：已有别的扩展持有生效权限，且这个插件带扩展代码（`extension` 合法、兼容、有 `main`）时弹确认，列出持有者与档位。读不到依据时也确认。工作区层启用不激活扩展代码（§13），不确认。
-  - 从插件商店安装（安装即启用）：安装前读不到清单，所以改在**安装后、激活前**确认（用户决策，2026-11-05）。安装成功、静态表读到这个插件带扩展代码，且已有别的扩展持有生效权限时，扩展进程不激活它，状态记为「待确认」；启动页「扩展」分区显示「需要确认」一行，点击弹出与设置页相同的确认框。确认后激活；拒绝则保持不激活，不卸载插件，插件的其他组件（MCP、技能）照常。确认结果与授权记录存在同一个 `grants.json` 里（按插件 id 与版本）。
-    - 实现（P3b）：安装的成功信号没有插件 id（参数是插件名与市场），所以按静态表判断：`install` 成功后重读静态表，**新出现**、扩展合法且有 `main` 的插件，在已有别的插件持有生效会话权限时记为 `pending`。记录在 `grants.json` 的 `activations: { <pluginId>: { state: "pending" | "declined", version?, at } }`（可选键，旧文件照常读）。
-    - `pending` 与 `declined` 的插件不进扩展声明，扩展进程不激活它；静态表的这一项带 `activation: "pending" | "declined"`，Renderer 不显示它的 view / command 条目与启动页视图行（打不开）。插件的 MCP、技能由 CLI 管理，不受影响。
-    - 启动页「扩展」分区每个 `pending` 插件一行「需要确认」，点击弹出与设置页相同的确认框（持有者来自 `describeEnable`）。确认 → `decideActivation({ pluginId, allow: true })`，删除记录，重新发布静态表与声明，扩展进程激活它；按钮「不激活」→ `allow: false`，记为 `declined`，行消失；关闭对话框（Esc、遮罩）不算决定，仍是 `pending`。授权门面因此有 6 个方法；P4 再加 `grants.request` 的请求与回执（H12）和通知开关 `setNotificationsEnabled`（H8），共 9 个（§18.1）。
-    - `declined` 的插件在设置页先禁用再启用即可激活：user 层 `enable` 的成功信号删除该插件的记录（设置页启用前已经确认过）。卸载也删除记录。插件更新不改记录。
-- **「权限」区块**：插件详情页「信息」之后。状态标签与档位、「授权」或「撤销」、一行说明（任何已启用的扩展都能使用这些权限），以及「最近操作」（审计里该插件最近 10 行，授权状态变化时重读，不轮询）。
+- **Facade split (differs from the earlier text)**: granting and revoking live on a third facade `IExtensionGrantsService` (channel `extension-grants`), not on `IExtensionsService`. It has 5 methods: `onDynamicGrants` (full authorization state, with `rev`), `grant({ pluginId, grants })`, `revoke({ pluginId })`, `describeEnable({ pluginId })`, `getRecentActions({ pluginId, limit? })`. Putting them into `IExtensionsService` (already 9) would exceed the 12-public-methods-per-contract gate. Like the other two facades, it is registered only on the desktop local Host and is not in the phone remote-control allowlist.
+- **Records and effective tiers**: `grants.json` is `{ version: 1, plugins: { <pluginId>: { grants, consentedVersion?, consentedAt } } }`, where `consentedAt` is a millisecond timestamp; atomic private writes (0600), serialized, async reads. Effective tiers are computed on demand from "record ⊕ latest static table": tiers take effect (state `granted`) only when every manifest-declared tier is covered by the record, otherwise `needs-consent`; when the plugin is not in the static table (disabled) or the extension cannot run, the state is `inactive` (the record is kept and can be revoked). Static-table re-reads wait for the records to load first, so session calls at activation time see existing grants. The commit order for grant and revoke is: write the file → write the audit line → publish the new authorization state (rev incremented), so after the Renderer receives the new rev, re-reading "recent actions" is guaranteed to include this operation; if the file write fails, the in-memory record is restored and nothing is published.
+- **Plugin updates**: every static-table re-read recomputes from the manifest: declarations not exceeding the record → nothing asked, the new version is recorded (`consentedVersion`); declarations grow → `needs-consent`, record untouched; declarations shrink → the record narrows automatically (deleted when the declaration is empty). Plugins whose effective tiers shrink have their in-flight calls aborted.
+- **Authorization dialog**: reuses the global ConfirmDialog. Title by tier: "Allow "X" to read sessions?" / "Allow "X" to read and operate sessions?"; the body is the text above (en-US has the corresponding translation). The `grant` tier must equal the manifest's currently declared tier, otherwise it is refused (the manifest changed while the dialog was open). Entry points: the "Authorization needed" row in the launch page's "Extensions" section (one row per pending plugin), and the "Authorize" button in the plugin details page's "Permissions" block.
+- **Enable confirmation**: before the settings page plugin list enables a plugin at the local user layer, it calls `describeEnable`: when another extension already holds effective permissions and this plugin carries extension code (`extension` valid, compatible, has a `main`), a confirmation pops, listing the holders and their tiers. When the basis cannot be read, it also confirms. Workspace-layer enablement does not activate extension code (§13) and does not confirm.
+  - Installing from the plugin store (install implies enable): the manifest cannot be read before installation, so the confirmation happens **after installation, before activation** (user decision, 2026-11-05). When installation succeeds, the static table shows this plugin carries extension code, and another extension already holds effective permissions, the extension process does not activate it and the state is recorded as "pending confirmation"; the launch page's "Extensions" section shows a "Confirmation needed" row, which opens the same confirmation box as the settings page. Confirming activates it; declining keeps it inactive without uninstalling the plugin, and the plugin's other components (MCP, skills) work as usual. The confirmation result and the authorization records live in the same `grants.json` (keyed by plugin id and version).
+    - Implementation (P3b): the install success signal has no plugin id (its parameters are the plugin name and marketplace), so the static table decides: after `install` succeeds, the static table is re-read, and a **newly appearing** plugin with a valid extension and a `main` is recorded as `pending` when another plugin already holds effective session permissions. The record lives in `grants.json`'s `activations: { <pluginId>: { state: "pending" | "declined", version?, at } }` (optional key; old files still read).
+    - `pending` and `declined` plugins do not enter the extension declarations, and the extension process does not activate them; their static-table entry carries `activation: "pending" | "declined"`, and the Renderer does not show their view / command entries or launch-page view rows (they cannot open). The plugin's MCP and skills are managed by the CLI and are unaffected.
+    - The launch page's "Extensions" section shows one "Confirmation needed" row per `pending` plugin, opening the same confirmation box as the settings page (holders from `describeEnable`). Confirm → `decideActivation({ pluginId, allow: true })`, the record is deleted, the static table and declarations are re-published, and the extension process activates it; the "Do not activate" button → `allow: false`, recorded as `declined`, and the row disappears; closing the dialog (Esc, overlay) is not a decision, so it stays `pending`. The grants facade therefore has 6 methods; P4 adds the `grants.request` request and acknowledgement (H12) and the notification toggle `setNotificationsEnabled` (H8), for 9 total (§18.1).
+    - A `declined` plugin can be activated by disabling and re-enabling it in the settings page: the user-layer `enable` success signal deletes that plugin's record (the settings page already confirmed before enabling). Uninstalling also deletes the record. Plugin updates do not change the record.
+- **"Permissions" block**: after "Info" on the plugin details page. State label and tier, "Authorize" or "Revoke", one line of explanation (any enabled extension can use these permissions), and "Recent actions" (the plugin's latest 10 audit lines, re-read when the authorization state changes, no polling).
 
-### 17.8 可见标识与审计
+### 17.8 Visible attribution and auditing
 
-- **插件发的消息**：`conversationInputSourceSchema` 加 `{ kind: "extension", pluginId }`（`zcode-protocol-v4/input-intent.ts`）；`createSession.firstInput` 加 `source`。CLI 在 `runtime/capabilities` 声明 `extensionInputSource: true`，App 用 `ZCodeAgent.supportsExtensionInputSource` 读取；不支持时 app-control 报 `unavailable`，不退化成不标。消息行复用「来自插件 X」的文案，桌面与手机都显示。CLI 契约见 [会话输入来源](../../apps/spark-cli/docs/design/v2/conversation-input-source.md)。
-- **插件建的会话**：放在插件项目里（§17.4），项目名就是标识。
-- **改名、置顶、归档、中断、打开**：进审计日志，插件详情页「最近操作」可见。
-- **审计日志**：`~/.spark/v2/extensions/audit/<日期>.jsonl`，由 `extensions-service` 写，保留 30 天。写操作每次一行；读操作只记订阅的开始与结束（debug 级进普通日志）。字段：`v, ts, gen, pluginId, capability, grant, requestId, commandId, target{sourceServerId, sessionId, projectId}, outcome, errorCode, promptChars, durationMs`。不写提示词、标题、正文、路径、设置值、错误原文。pluginId 是扩展进程自报的，审计只用于归因（§7.3）。
-  - 实现（P3a）：日期是本机日期；写入串行追加（0600）；日期变化后的第一次写清理 30 天以前的文件，不用定时器。授权与撤销各记一行：`capability` 为 `grants.grant` / `grants.revoke`，`grant` 为最高档位，`gen` 为当时连接的扩展进程代际（没有时为 `null`），`outcome: "ok"`。卸载删除记录也记 `grants.revoke`。四个读动作的调用只在普通日志里按 debug 记一行（不含入参）。
-  - 实现（P3c-1）：八个写动作每次调用一行，在调用结束时写（成功或失败都写）。`capability` 为能力 id，`grant` 为 `sessions.write`，`gen` 为调用到达的代际。`requestId` 是这次实际用的值（插件传的或扩展进程补的）；`commandId` 只在结果带 `operation` 时记（`createSession`、`sendToSession`），其余动作的命令 id 由 app-control 派生，不复算。`target` 记 `sourceServerId`、`sessionId`（入参的 `sessionId`、入参引用或结果里的会话）、`projectId`（`createSession` 的项目或会话引用里的项目）。`promptChars` 只在 `createSession` / `sendToSession` 记提示词长度。`outcome`：调用抛错为 `error`，`errorCode` 是扩展错误码；正常返回但结果是 `rejected` / `unknown`（`status`、`creation` 或 `admission`）也记 `error`，`errorCode` 为 `result.rejected` / `result.unknown`；其余为 `ok`。结果里的 `reason` 可能是自由文本，不记。插件详情页「最近操作」把八个写动作显示成动作名（如「重命名会话」），失败加「失败」。
+- **Messages sent by plugins**: `conversationInputSourceSchema` gains `{ kind: "extension", pluginId }` (`zcode-protocol-v4/input-intent.ts`); `createSession.firstInput` gains `source`. The CLI declares `extensionInputSource: true` in `runtime/capabilities`; the App reads it via `ZCodeAgent.supportsExtensionInputSource`; when unsupported, app-control reports `unavailable` and does not degrade to unlabeled. Message rows reuse the "from plugin X" text, shown on both desktop and phone. The CLI contract is in [Conversation input source](../../apps/spark-cli/docs/design/v2/conversation-input-source.md).
+- **Sessions created by plugins**: placed in the plugin project (§17.4); the project name is the attribution.
+- **Rename, pin, archive, interrupt, open**: written to the audit log, visible in the plugin details page's "Recent actions".
+- **Audit log**: `~/.spark/v2/extensions/audit/<date>.jsonl`, written by `extensions-service`, kept for 30 days. One line per write operation; read operations only log subscription start and end (debug level into the normal log). Fields: `v, ts, gen, pluginId, capability, grant, requestId, commandId, target{sourceServerId, sessionId, projectId}, outcome, errorCode, promptChars, durationMs`. Prompts, titles, bodies, paths, setting values, and raw error text are never written. The pluginId is self-reported by the extension process; auditing is for attribution only (§7.3).
+  - Implementation (P3a): the date is the local date; writes are serialized appends (0600); the first write after a date change cleans files older than 30 days, with no timer. Granting and revoking each log one line: `capability` is `grants.grant` / `grants.revoke`, `grant` is the highest tier, `gen` is the generation of the connected extension process at the time (`null` when none), `outcome: "ok"`. Deleting records on uninstall also logs `grants.revoke`. Calls of the four read actions only log one debug line in the normal log (no parameters).
+  - Implementation (P3c-1): the eight write actions log one line per call, written when the call ends (success or failure). `capability` is the capability id, `grant` is `sessions.write`, `gen` is the generation the call arrived on. `requestId` is the value actually used (passed by the plugin or filled by the extension process); `commandId` is only recorded when the result carries `operation` (`createSession`, `sendToSession`); the other actions' command ids are derived by app-control and are not recomputed. `target` records `sourceServerId`, `sessionId` (the parameter's `sessionId`, or the session from the parameter reference or the result), and `projectId` (the project of a `createSession` or the project in a session reference). `promptChars` only records the prompt length for `createSession` / `sendToSession`. `outcome`: `error` when the call throws, with `errorCode` the extension error code; a normal return whose result is `rejected` / `unknown` (`status`, `creation`, or `admission`) is also recorded as `error` with `errorCode` `result.rejected` / `result.unknown`; otherwise `ok`. The `reason` in results may be free text and is not recorded. The plugin details page's "Recent actions" renders the eight write actions as action names (e.g. "Rename session"), with "failed" appended on failure.
 
-### 17.9 类型包 `@zcode-dev/plugin-api`
+### 17.9 Type package `@zcode-dev/plugin-api`
 
-放 `packages/plugin-api/`，只有 `export type`，全部从协议模块转出，不手写第二份。P3 只在仓库内使用，发布到 npm 放到 P4。
+Lives in `packages/plugin-api/`, contains only `export type`, all re-exported from the protocol module, with no hand-written second copy. P3 only uses it inside the repository; publishing to npm is deferred to P4.
 
-> 发布（设计，2026-11-06）：发布名改为 `@zcode-dev/plugin-api`（用户决策：`@zcode` 已被占用），由用户手动发布。版本规则、市场目录的版本门槛与示例插件迁到市场仓库，见[插件发布](./plugin-publishing.md)。
+> Publishing (design, 2026-11-06): the publish name is `@zcode-dev/plugin-api` (user decision: `@zcode` was taken), published manually by the user. For the versioning rule, the marketplace catalog's version gate, and moving the sample plugin to the marketplace repository, see [Plugin publishing](./plugin-publishing.md).
 
-| 子入口                              | 内容                                                   | 来源                              |
+| Sub-entry                           | Contents                                               | Source                            |
 | ----------------------------------- | ------------------------------------------------------ | --------------------------------- |
-| `@zcode-dev/plugin-api`             | ExtensionContext、Disposable、作用域、视图类型、错误码 | `@spark/shared/extension-host`    |
-| `@zcode-dev/plugin-api/manifest`    | 清单类型、插槽 id、target、权限档位、protocols         | 同上                              |
-| `@zcode-dev/plugin-api/sessions`    | 投影 v1、12 个动作的入参与返回                         | session-control 契约与协议模块    |
-| `@zcode-dev/plugin-api/protocol-v4` | 完整行、ContextComposition、GenerationMetrics          | `@spark/shared/zcode-protocol-v4` |
+| `@zcode-dev/plugin-api`             | ExtensionContext, Disposable, scopes, view types, error codes | `@spark/shared/extension-host`    |
+| `@zcode-dev/plugin-api/manifest`    | Manifest types, slot ids, target, grant tiers, protocols | Same                              |
+| `@zcode-dev/plugin-api/sessions`    | Projection v1, parameters and returns of the 12 actions | session-control contracts and the protocol module |
+| `@zcode-dev/plugin-api/protocol-v4` | Full rows, ContextComposition, GenerationMetrics       | `@spark/shared/zcode-protocol-v4` |
 
-- `package.json` 的 version 等于 `EXTENSION_API_VERSION`，工程测试钉住两者相等。
-- 按 §4 登记为 managed 模块。context-inspector 改从它导入。
+- `package.json`'s version equals `EXTENSION_API_VERSION`, pinned equal by an engineering test.
+- Registered as a managed module per §4. context-inspector switches to importing from it.
 
-实现（P3d）：
+Implementation (P3d):
 
-- **发布**（2026-11-07 起，见[插件发布](./plugin-publishing.md) §5）：包名 `@zcode-dev/plugin-api`，去掉 `private`，Apache-2.0，由用户手动发布。此前（2026-11-05）的决策是 `private: true`、暂不发布。工程测试 `packages/plugin-api/test/version.test.ts` 钉住版本与 `EXTENSION_API_VERSION` 相等。
-- **只转出**：四个入口都只有 `export type { … } from`，来源只有 `@spark/shared/extension-host` 与 `@spark/shared/zcode-protocol-v4`。session-control 的会话引用类型（`AppSessionRef`、`AppProjectRef`、`AppWorkspaceRef`）由 extension-host-protocol 转出，类型包不直接依赖 session-control。运行时的值（常量、类、函数）不导出：`ExtensionError` 只导出类型（按 `code` 区分错误），上限常量见本文。
-- **协议补的推导类型**（定义在 extension-host-protocol，仍是唯一定义）：
-  - `ExtensionCapabilityInput<K>` / `ExtensionCapabilityOutput<K>`：能力 K 在 ctx 上的入参与返回（call 的返回值、subscribe 的事件），与 ctx 成员同一份推导。所以带请求身份的写动作里 `requestId` 是可选的，与 ctx 一致；session-control 的 `App*Input` 里它是必填，不能直接给插件用。
-  - `SessionAction`、`SessionActionInput<A>`、`SessionActionResult<A>`：`ctx.sessions` 上的 call 动作（12 个 facade 动作与 `readRows`），如 `SessionActionInput<"createSession">`。用泛型而不是 26 个具名类型，新增动作时不用改类型包。
-  - `SessionRow`（完整行，含占位行）、`ManifestSlotTarget`、`ManifestSlots`（清单顶层 `slots`）。
-- **四个入口的内容**：
-  - `@zcode-dev/plugin-api`：`ExtensionContext`、`ExtensionLocalContext`、`ExtensionModule`、`CommandCall`、`Disposable`、订阅错误监听；`CapabilityId` 与上面两个泛型；`ExtensionError`、`ExtensionErrorCode`；作用域（`ScopeInput`、`ResolvedScope`、`WorkspaceRef`）与插槽值（`SlotItemPatch`、`SlotValue`、`SlotBadge`）；视图（`ViewDefinition`、`ViewServerFactory`、`ViewInstance`、`ViewCall`、`ViewTool`、`ViewResource`、`McpServerLike`、`JsonSchemaObject`、`ExtensionViewInput`）；各能力的值类型（工作区会话、草稿、生成速率、环境、设置、模型、通知、`@` 条目）。
-  - `/manifest`：`ExtensionManifest`（清单的 `extension` 键）、`ManifestSlots`、`ManifestSlotItem`、`ManifestSlotTarget`、`ExtensionSlotId`、`SlotTargetKind`、`ExtensionGrant`、`ExtensionProtocols`、`ExtensionProtocolName`、`ExtensionViewScope`、`LocalizedText`。
-  - `/sessions`：三个会话动作泛型；列表、会话状态、行三种事件；`SessionListRow`、`SessionRow`、`SessionTargetInput`、`SessionReadRowsInput`、`SessionReadRowsResult`；三个会话引用类型。
-  - `/protocol-v4`：`ConversationRow`、`WireConversationRow`、`UnreadableConversationRow`、各行类型与 `ConversationRowKind`、`ConversationInputSource`；`ContextComposition` 及其类别、条目、阶段等类型；`GenerationMetrics`（上表把它列在这里；它定义在 extension-host-protocol，根入口也导出同一个类型）。
-- **两种用法**：
-  - 仓库内（2026-11-07 以前的 context-inspector、Jarvis；两个示例迁到市场仓库后，仓库内没有消费方）：`exports` 指向 `src/*.ts`，不需要先构建。示例插件不在 pnpm workspace 里，所以用 tsconfig 的 `paths` 指到类型包源码，并引用 `packages/plugin-api` 项目（与以前直接引用 shared 相同）。类型包自己也用 `paths` 解析两个协议入口：给 workspace 包写 `workspace:*` 依赖会让 `pnpm pack` 失败（shared、session-control 没有 version）。
-  - 仓库外：`pnpm --filter @zcode-dev/plugin-api build` 用仓库已有的 tsup（`dts` 内部用 rollup-plugin-dts）把协议模块与 session-control 的声明内联进 `dist/*.d.ts`，共用部分拆成 chunk，只留 `zod` 一个外部依赖（类型里有 zod schema 的推导，所以 `zod` 是 `dependencies`，版本与 shared 相同）。`publishConfig.exports` 指向 `dist`，`pnpm pack` 产出的包只含 `dist`。没有另引入 api-extractor 等工具。
-- **开源导出**：类型包与示例插件不含官方版本的安全校验、内部地址或个人信息，按开源规则（闭源树 − 排除项）照常导出，不改导出配置。
+- **Publishing** (from 2026-11-07, see [Plugin publishing](./plugin-publishing.md) §5): package name `@zcode-dev/plugin-api`, `private` removed, Apache-2.0, published manually by the user. The earlier decision (2026-11-05) was `private: true`, not published for now. The engineering test `packages/plugin-api/test/version.test.ts` pins the version equal to `EXTENSION_API_VERSION`.
+- **Re-export only**: all four entries contain only `export type { … } from`, sourced only from `@spark/shared/extension-host` and `@spark/shared/zcode-protocol-v4`. session-control's session reference types (`AppSessionRef`, `AppProjectRef`, `AppWorkspaceRef`) are re-exported by extension-host-protocol; the type package does not depend on session-control directly. Runtime values (constants, classes, functions) are not exported: `ExtensionError` is exported as a type only (errors are distinguished by `code`); limit constants live in this document.
+- **Derived types added by the protocol** (defined in extension-host-protocol, still the single definition):
+  - `ExtensionCapabilityInput<K>` / `ExtensionCapabilityOutput<K>`: capability K's parameters and return on ctx (a call's return value, a subscribe's event), the same derivation as the ctx members. So in write actions with request identity, `requestId` is optional, consistent with ctx; in session-control's `App*Input` it is required, so those types cannot be handed to plugins directly.
+  - `SessionAction`, `SessionActionInput<A>`, `SessionActionResult<A>`: the call actions on `ctx.sessions` (the 12 facade actions and `readRows`), e.g. `SessionActionInput<"createSession">`. Generics instead of 26 named types, so new actions do not require changing the type package.
+  - `SessionRow` (full rows, including placeholder rows), `ManifestSlotTarget`, `ManifestSlots` (the manifest top-level `slots`).
+- **Contents of the four entries**:
+  - `@zcode-dev/plugin-api`: `ExtensionContext`, `ExtensionLocalContext`, `ExtensionModule`, `CommandCall`, `Disposable`, the subscription error listener; `CapabilityId` and the two generics above; `ExtensionError`, `ExtensionErrorCode`; scopes (`ScopeInput`, `ResolvedScope`, `WorkspaceRef`) and slot values (`SlotItemPatch`, `SlotValue`, `SlotBadge`); views (`ViewDefinition`, `ViewServerFactory`, `ViewInstance`, `ViewCall`, `ViewTool`, `ViewResource`, `McpServerLike`, `JsonSchemaObject`, `ExtensionViewInput`); per-capability value types (workspace sessions, drafts, generation rate, environment, settings, models, notifications, `@` entries).
+  - `/manifest`: `ExtensionManifest` (the manifest's `extension` key), `ManifestSlots`, `ManifestSlotItem`, `ManifestSlotTarget`, `ExtensionSlotId`, `SlotTargetKind`, `ExtensionGrant`, `ExtensionProtocols`, `ExtensionProtocolName`, `ExtensionViewScope`, `LocalizedText`.
+  - `/sessions`: the three session-action generics; the list, conversation-state, and row events; `SessionListRow`, `SessionRow`, `SessionTargetInput`, `SessionReadRowsInput`, `SessionReadRowsResult`; the three session reference types.
+  - `/protocol-v4`: `ConversationRow`, `WireConversationRow`, `UnreadableConversationRow`, the row types and `ConversationRowKind`, `ConversationInputSource`; `ContextComposition` and its category, entry, and phase types; `GenerationMetrics` (the table above lists it here; it is defined in extension-host-protocol, and the root entry exports the same type).
+- **Two ways of using it**:
+  - Inside the repository (context-inspector and Jarvis before 2026-11-07; after the two samples moved to the marketplace repository, there is no in-repo consumer): `exports` point at `src/*.ts`, so no build is needed. Sample plugins are not in the pnpm workspace, so they use tsconfig `paths` pointing at the type package's source and reference the `packages/plugin-api` project (same as previously referencing shared directly). The type package itself also resolves the two protocol entries via `paths`: writing `workspace:*` dependencies for workspace packages would make `pnpm pack` fail (shared and session-control have no version).
+  - Outside the repository: `pnpm --filter @zcode-dev/plugin-api build` uses the repo's existing tsup (internally rollup-plugin-dts for `dts`) to inline the declarations of the protocol module and session-control into `dist/*.d.ts`, splitting shared parts into chunks and keeping only `zod` as an external dependency (the types contain derivations of zod schemas, so `zod` is in `dependencies`, at the same version as shared). `publishConfig.exports` points at `dist`, and `pnpm pack` produces a package containing only `dist`. No api-extractor or similar tools were introduced.
+- **Open-source export**: the type package and the sample plugins contain no official-version security checks, internal addresses, or personal information, and are exported as usual under the open-source rules (closed tree minus exclusions), with no export-configuration change.
 
-### 17.10 分步与验收
+### 17.10 Steps and acceptance
 
-每一步跑通桌面 E2E 才进入下一步：
+Each step enters the next only after its desktop E2E passes:
 
-1. **P3a 授权骨架与 facade 读**（已完成，PLM-EXT-P3A）：档位、`grants`/`protocols`、新错误码、订阅带入参、`grants.json`、授权对话框、启用确认、审计、`session-control` 的客户端调用方与 `bindClient`、四个读档动作。E2E：未授权时调用报 `not-granted`，启动页显示「需要授权」；授权后能列出会话；撤销后又报 `not-granted`；审计文件有记录且没有正文；已有授权时启用第二个扩展会弹确认。
-2. **P3b 读连接**（已完成，PLM-EXT-P3B）：进程内作用域、列表泵、会话镜像、三个订阅与 `readRows`、上限。E2E：在界面上发消息，测试插件的视图实时出现对应行；杀掉扩展进程后自动 `reset`；第 9 个订阅报 `limit-exceeded`；日志有 `extension-host:<gen>` 连接与退订。同一步补上 §17.7 从插件商店安装后、激活前的确认（P3a 只做了设置页启用时的确认）。
-3. **P3c 写、插件项目与标识**（已完成。P3c-1，PLM-EXT-P3C：八个写动作、来源注入与拒绝伪造、消息标识、写审计、H10；P3c-2，PLM-EXT-P3C2：插件项目与 H7）：CLI 先写 spec 与测试（新来源、能力位）；8 个写动作；插件项目；消息标识。E2E：插件新建会话出现在插件项目里；插件发的消息在桌面与手机上都显示「来自插件 X」；同一个 `requestId` 重试只出现一条消息；中断成功；改名、归档、置顶、打开出现在「最近操作」。
-4. **P3d 类型包**（已完成：`@zcode-dev/plugin-api`，见 §17.9 实现说明；重跑了 PLM-EXT-2A、2B、2C、P3A、P3B、P3C、JARVISHOST）：四个子入口；context-inspector 改用它；根目录 typecheck 通过；重跑 PLM-EXT 全部用例。
-5. **P3e 回答审批、提问与切换权限模式**（§17.12）：三个能力、`createSession.mode`、`sessions.fullAccess`、授权原文、审计字段；Jarvis 的内联审批与模式切换。E2E：PLM-EXT-P3E、PLM-JARVIS-2（2026-11-07 随示例迁出删除，宿主断言移到 P3E）。
+1. **P3a authorization skeleton and facade reads** (done, PLM-EXT-P3A): tiers, `grants`/`protocols`, new error codes, parameterized subscriptions, `grants.json`, authorization dialog, enable confirmation, auditing, session-control's client caller and `bindClient`, the four read-tier actions. E2E: calls before authorization report `not-granted` and the launch page shows "Authorization needed"; after authorization, sessions can be listed; after revocation, `not-granted` again; the audit file has records and no bodies; enabling a second extension while one is authorized pops the confirmation.
+2. **P3b read connection** (done, PLM-EXT-P3B): in-process scope, list pump, session mirrors, the three subscriptions and `readRows`, limits. E2E: sending a message in the UI makes the corresponding row appear in the test plugin's view in real time; killing the extension process yields an automatic `reset`; the 9th subscription reports `limit-exceeded`; logs show the `extension-host:<gen>` connection and the unsubscription. The same step added the §17.7 after-install-before-activate confirmation for store installs (P3a only did the settings-page enable confirmation).
+3. **P3c writes, plugin projects, and attribution** (done. P3c-1, PLM-EXT-P3C: the eight write actions, source injection and forgery rejection, message attribution, write auditing, H10; P3c-2, PLM-EXT-P3C2: plugin projects and H7): the CLI first wrote the spec and tests (new source, capability bit); the 8 write actions; plugin projects; message attribution. E2E: a plugin-created session appears in the plugin project; plugin-sent messages show "from plugin X" on both desktop and phone; retrying with the same `requestId` produces only one message; interrupt works; rename, archive, pin, and open appear in "Recent actions".
+4. **P3d type package** (done: `@zcode-dev/plugin-api`, see the §17.9 implementation note; re-ran PLM-EXT-2A, 2B, 2C, P3A, P3B, P3C, JARVISHOST): four sub-entries; context-inspector switched to it; the root typecheck passes; all PLM-EXT cases re-ran.
+5. **P3e answering approvals and prompts, switching permission modes** (§17.12): three capabilities, `createSession.mode`, `sessions.fullAccess`, authorization text, audit fields; Jarvis's inline approvals and mode switching. E2E: PLM-EXT-P3E, PLM-JARVIS-2 (deleted 2026-11-07 when the sample moved out; host assertions moved to P3E).
 
-### 17.11 风险
+### 17.11 Risks
 
-- §7.3：任何扩展都能用已授予任一扩展的权限，归因也能被冒充。授权界面已写明。
-- facade 没有审批。目标会话开着免确认模式时，插件一条消息就能让 Agent 执行工具。授权界面已写明。
-- P3e（§17.12）之后，持有 `sessions.write` 的扩展能替用户回答插件项目里的审批；持有 `sessions.fullAccess` 的扩展能把这些会话切到完全访问。按 §7.3，任何已启用的扩展在技术上都能这样做。授权界面已写明；范围只到插件项目，用户平时工作的会话不受影响。
-- 新来源的兼容（P3c 已验证）：写入一侧靠能力位拦住（旧 CLI 对 `sendText.source` 报 `proto.invalidPayload`，对 `createSession.firstInput.source` 静默剥掉）。读取一侧默认没有运行中的版本偏斜（CLI 随包、远端默认同版本、手机页面按版本发布），只在装回旧 App 时出现：旧 CLI 退回不校验的旧种子，来源原样进入行；有逐行降级的旧 App 把这一行显示成占位行，更早的 App 整个会话 `contentRejected`。排队项不跨进程保留。没有新增协商机制。决策（用户）：不处理回退，后果与考虑过的缓解见 [会话输入来源 §8](../../apps/spark-cli/docs/design/v2/conversation-input-source.md#8-兼容旧-app-读到新来源)。
-- 订阅冷会话会拉起 CLI，镜像占 Window Host 内存。靠上限控制。
-- wait 最长 300 秒，跨 RPC 不能取消，只在换代时中止。
+- §7.3: any extension can use permissions granted to any extension, and attribution can be impersonated. The authorization UI says this.
+- The facade has no approvals. When the target session has no-confirmation mode on, a single plugin message makes the Agent execute tools. The authorization UI says this.
+- After P3e (§17.12), an extension holding `sessions.write` can answer approvals in plugin-project sessions on the user's behalf; an extension holding `sessions.fullAccess` can switch those sessions to full access. Per §7.3, any enabled extension can technically do this. The authorization UI says this; the scope is limited to plugin projects, so the sessions the user normally works in are unaffected.
+- Compatibility of the new source (verified in P3c): the write side is fenced by the capability bit (an old CLI reports `proto.invalidPayload` for `sendText.source` and silently strips `createSession.firstInput.source`). The read side has no running version skew by default (the CLI ships with the package, remotes default to the same version, phone pages ship by version); it only appears when an old App is reinstalled: an old CLI falls back to the old unvalidated seed and the source enters the row as-is; an old App with per-row downgrade shows that row as a placeholder row; an even older App rejects the whole conversation with `contentRejected`. Queued items are not kept across processes. No new negotiation mechanism was added. Decision (user): do not handle the fallback; for the consequences and the mitigations considered see [Conversation input source §8](../../apps/spark-cli/docs/design/v2/conversation-input-source.md#8-兼容旧-app-读到新来源).
+- Subscribing to a cold session starts a CLI, and mirrors occupy Window Host memory. Controlled by the limits.
+- A wait lasts at most 300 seconds, cannot be cancelled across RPC, and is only aborted on generation change.
 
-### 17.12 P3e：插件回答审批、提问与切换权限模式
+### 17.12 P3e: plugins answering approvals and prompts, and switching permission modes
 
-> 用户决策（2026-11-06）：插件像宿主界面一样，可以替用户批准工具调用、回答 AskUserQuestion、切换会话的权限模式；不为此单独加权限档位，用已有的 `sessions.write`。完全访问（yolo）要插件在清单里申请，授权对话框单独写一行，用户授权时同意。范围只到插件自己的项目（§17.4）里的会话。只开放工具审批（`permission`）与提问（`userInput`）两种交互；工作区 Hook 信任审查与插件安装确认不暴露、不能回答。
+> User decision (2026-11-06): a plugin may, like the host UI, approve tool calls on the user's behalf, answer AskUserQuestion, and switch a session's permission mode; no separate permission tier is added for this — the existing `sessions.write` is used. Full access (yolo) must be requested by the plugin in its manifest, gets its own line in the authorization dialog, and is agreed to when the user authorizes. The scope is limited to sessions in the plugin's own project (§17.4). Only the two interaction kinds tool approval (`permission`) and prompts (`userInput`) are exposed; workspace Hook trust reviews and plugin install confirmations are neither exposed nor answerable.
 
 ```text
-CLI（唯一事实源）
-  会话快照：pendingInteractions[]、config.mode
-     │ v4 订阅（扩展读连接 extension-host:<gen>，与手机同一套）        │ 桌面 / 手机的订阅
+CLI (single source of truth)
+  Session snapshot: pendingInteractions[], config.mode
+     │ v4 subscription (extension read connection extension-host:<gen>, same set as phones)        │ desktop / phone subscriptions
      ▼                                                              ▼
-Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件          宿主审批面板
-  （只投影 permission / userInput 与 mode）
-插件 resolveInteraction ─┐                                宿主「允许」─┐
-                          ├─► V4 resolveInteraction ─► CLI：先到先得 ◄─┘
+Window Host session mirror ──► onDidChangeInteractions ──► plugin          host approval panel
+  (only permission / userInput and mode are projected)
+Plugin resolveInteraction ─┐                                host "Allow" ─┐
+                          ├─► V4 resolveInteraction ─► CLI: first come, first served ◄─┘
                           │   clientId = extension:<pluginId>
-                          │   晚到的一方：CLI 幂等收下，不再生效
-插件 setPermissionMode ───┴─► V4 switchCollaborationMode ─► CLI ─► config.mode 变化
-                                                               ─► 两边订阅都看到交互消失 / 模式变化
+                          │   the late one: the CLI accepts it idempotently, with no further effect
+Plugin setPermissionMode ──┴─► V4 switchCollaborationMode ─► CLI ─► config.mode changes
+                                                               ─► both subscriptions see the interaction disappear / the mode change
 ```
 
-- **范围**：会话必须在调用方插件的项目里（§17.4 的规则：本机未删除、目录含 `<dataPath>/workspace` 的项目）。会话引用经 facade `readSession(view:"summary")` 解析（与 §17.5 相同的授权与本机检查），引用里的 `project.projectId` 不在插件项目里时报 `forbidden`。三种操作（订阅、回答、切换）共用这条检查。插件还没有项目、或 `dataPath` 缺省时同样 `forbidden`（不为检查新建项目）。
-- **完全访问的申请**：清单在 `extension.grants` 里声明 `sessions.fullAccess`。它是会话档位链的最高一档：`sessions.read` < `sessions.write` < `sessions.fullAccess`，高档包含低档，所以声明 `sessions.fullAccess` 等于同时申请读写。复用已有的授权规则：没授予时整个插件 `needs-consent`；插件更新时新加这一档算「声明变多」，回到待授权；去掉这一档时记录自动收窄。会话写操作仍按 `sessions.write` 检查；以下三种情况额外要 `sessions.fullAccess`，没声明报 `not-declared`，声明了没授予报 `not-granted`：
-  - `setPermissionMode({ mode: "yolo" })`；
-  - `resolveInteraction` 选 `fullAccess` 选项（`PERMISSION_FULL_ACCESS_OPTION_ID`，「允许并切到完全访问」）；
-  - `createSession({ mode: "yolo" })`。
-- **已有授权要重新确认**（用户决策，2026-11-06，取代原先「不需要重新确认」）：回答审批、回答提问、切换权限模式扩大了 `sessions.write` 能做的事，所以本阶段以前授予的 `sessions.write` 一律回到待授权，用户在新的授权对话框（写着这三项）里重新同意后才生效。
-  - 实现：`grants.json` 每条记录多一个可选字段 `consentRevision`（整数）。当前值是 `EXTENSION_SESSION_CONSENT_REVISION = 2`（`packages/shared/src/extension-host/grants.ts`）；没有这个字段的旧记录按 1 处理。清单声明的档位覆盖 `sessions.write`（声明了 `sessions.write` 或 `sessions.fullAccess`）时，记录的 `consentRevision` 低于当前值就是 `needs-consent`，与「声明变多」相同：记录保留，会话能力报 `not-granted`，启动页显示「需要授权」，持有者列表（启用确认）不算它。用户授权时写当前值（任何档位都写）。只声明 `sessions.read` 或 `notifications` 的插件不受影响（它们的含义没变）。
-  - 插件更新时的静默收窄、记下新版本照旧；旧记录不会因为插件更新而被悄悄升到当前值。新版本只声明 `sessions.read` 时，旧记录收窄后照常生效。
-  - 以后会话档位的含义再变宽时，把常量加一，旧授权自动回到待授权；不需要迁移文件。变宽的档位不是 `sessions.write` 时，同时改判断的档位。
+- **Scope**: the session must be in the calling plugin's project (the §17.4 rule: a local, non-deleted project whose directories contain `<dataPath>/workspace`). The session reference is resolved via the facade `readSession(view:"summary")` (the same authorization and local checks as §17.5); when the reference's `project.projectId` is not in the plugin project, report `forbidden`. All three operations (subscribe, answer, switch) share this check. When the plugin has no project yet or `dataPath` is absent, it is likewise `forbidden` (no project is created for the check).
+- **Requesting full access**: the manifest declares `sessions.fullAccess` under `extension.grants`. It is the top of the session tier chain: `sessions.read` < `sessions.write` < `sessions.fullAccess`; a higher tier includes the lower ones, so declaring `sessions.fullAccess` requests read and write at the same time. The existing authorization rules are reused: without a grant the whole plugin is `needs-consent`; adding this tier in a plugin update counts as "declarations grew" and returns to pending-authorization; removing it narrows the record automatically. Session write operations are still checked against `sessions.write`; the following three cases additionally require `sessions.fullAccess` — undeclared reports `not-declared`, declared but not granted reports `not-granted`:
+  - `setPermissionMode({ mode: "yolo" })`;
+  - `resolveInteraction` choosing the `fullAccess` option (`PERMISSION_FULL_ACCESS_OPTION_ID`, "Allow and switch to full access");
+  - `createSession({ mode: "yolo" })`.
+- **Existing grants need re-confirmation** (user decision, 2026-11-06, superseding the earlier "no re-confirmation needed"): answering approvals, answering prompts, and switching permission modes widen what `sessions.write` can do, so every `sessions.write` granted before this phase returns to pending-authorization and takes effect only after the user re-agrees in the new authorization dialog (which names these three).
+  - Implementation: each `grants.json` record gains an optional `consentRevision` field (integer). The current value is `EXTENSION_SESSION_CONSENT_REVISION = 2` (`packages/shared/src/extension-host/grants.ts`); old records without the field count as 1. When the manifest-declared tiers cover `sessions.write` (declaring `sessions.write` or `sessions.fullAccess`), a record whose `consentRevision` is below the current value is `needs-consent`, same as "declarations grew": the record is kept, session capabilities report `not-granted`, the launch page shows "Authorization needed", and the holders list (enable confirmation) does not count it. On authorization, the current value is written (for any tier). Plugins declaring only `sessions.read` or `notifications` are unaffected (their meanings did not change).
+  - On plugin updates, silent narrowing and recording the new version work as before; an old record is never silently raised to the current value by a plugin update. When the new version declares only `sessions.read`, the narrowed old record takes effect as usual.
+  - When the meaning of a session tier widens again in the future, bump the constant by one and old grants automatically return to pending-authorization; no file migration is needed. When the widened tier is not `sessions.write`, the checked tier changes at the same time.
 
-能力（档位都是 `sessions.write`；`EXTENSION_API_VERSION` 为 `1.4.0`）：
+Capabilities (all tier `sessions.write`; `EXTENSION_API_VERSION` is `1.4.0`):
 
-| id                                 | kind      | 入参                                                              | 返回 / 事件                                                                                           |
+| id                                 | kind      | Parameters                                                        | Return / event                                                                                           |
 | ---------------------------------- | --------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `sessions.onDidChangeInteractions` | subscribe | `{ sessionId }`                                                   | `{ sessionId, logEpoch, revision, mode, interactions }`；第一个事件是当前值，之后 mode 或交互变化才推 |
+| `sessions.onDidChangeInteractions` | subscribe | `{ sessionId }`                                                   | `{ sessionId, logEpoch, revision, mode, interactions }`; the first event is the current value, afterwards a push happens only when the mode or interactions change |
 | `sessions.resolveInteraction`      | call      | `{ sessionId, interactionId, answer, requestId? }`                | `{ status: "accepted" \| "stale" }`                                                                   |
 | `sessions.setPermissionMode`       | call      | `{ sessionId, mode: "build" \| "guarded" \| "yolo", requestId? }` | `{ status: "accepted" \| "unchanged" }`                                                               |
-| `sessions.createSession`（已有）   | call      | 多一个可选的 `mode`（同上三个值）                                 | 不变                                                                                                  |
+| `sessions.createSession` (existing) | call     | gains an optional `mode` (same three values)                      | unchanged                                                                                             |
 
-- `interactions` 是 v4 `pendingInteractionSchema` 里 `kind` 为 `permission` 或 `userInput` 的项，原样给出（选项、问题、`modeSwitch`、`fullAccessOption`），跟 `protocols.rows` 走；另外两种交互过滤掉。`mode` 是快照 `config.mode`（`build` / `edit` / `guarded` / `yolo` 等原值）。两个调用的协议都按 `rows` 检查，`setPermissionMode` 与 `createSession.mode` 的取值只开放宿主权限菜单里的三档（`edit` 是旧草稿回显值，`plan` 是单独的计划开关，都不开放）。
-- `answer` 是 v4 `resolveInteraction.answer`（`optionId?`、`freeText?`、`action?`、`content?`），原样转给 CLI。网关先按镜像里的当前交互检查：交互不在当前快照里 → 不发命令，返回 `{ status: "stale" }`（已被宿主或别的客户端回答、已撤销或已结束）；`kind` 不是这两种 → `forbidden`；`permission` 的 `optionId` 必须是该交互 `options` 或 `fullAccessOption` 里的 id，否则 `invalid-input`。
-- **先到先得**：网关检查与 CLI 收到命令之间，宿主也可能回答了同一个交互。CLI 对未命中的应答幂等收下（`interaction-background.ts`），所以这时插件拿到 `accepted`，但这次应答没有生效。哪一方的应答生效，以订阅里交互消失时的会话状态为准（工具行的结果、模式），插件不要用 `accepted` 判断「是我批准的」。
-- `setPermissionMode`：当前 `mode` 已经是目标值时返回 `{ status: "unchanged" }`，不发命令；否则发 `switchCollaborationMode`，返回 `accepted`，新模式经订阅到达。宿主切到完全访问时弹的风险确认（`mode.yoloConfirmation`）由授权对话框的「完全访问」一行代替，插件切换时不弹。
-  - 用户决策（2026-11-06）：保持现有语义——每条输入按提交时的模式开跑，`switchCollaborationMode` 不改写已提交、排队中的输入，CLI 不改。证据：轮开始时 CLI 再应用一次这条输入的模式（`apps/spark-cli/packages/core/src/runtime/methods/turn.ts:480`「session_persistence」→ `applySubmissionExecutionState`）；改写排队输入模式的只有授权路径（审批里选「允许并切到完全访问」，`SessionModeChanged.permissionGrant`）。所以在一条输入已提交、它的轮还没开始时切换，轮一开始模式就回到提交时的值，订阅随之收到回退（两次变化在同一帧时只收到最终值）。首轮要用别的模式用 `createSession.mode`；运行中或空闲时切换只影响之后发的消息。
-- `createSession.mode`：只进端口、不进模型的工具面（与 §18.1 H10 的 `model` 相同，`withRequestIdentity` 的 port-only 字段）；会话类调用方带它报 `invalid_input`。新会话的首个提交按这个模式固定，缺省仍是 `build`。
-- **命令的路径**：回答与切换经扩展读连接作用域（§17.5）发 V4 命令，与手机同一个入口；信封的 `clientId` 是 `extension:<pluginId>`，`commandId` 由请求身份派生（插件传了 `requestId` 就用它，同一 `requestId` 重试是同一个命令）。没有订阅时，网关临时挂一个镜像取当前快照，用完释放（计入每插件 8 个会话的上限）。
-- **错误**：`forbidden`（不在插件项目、交互种类不开放）、`not-declared` / `not-granted`（完全访问）、`invalid-input`（选项不属于该交互）、`unavailable`（会话读不到、CLI 拒绝命令）、`cancelled` / `not-granted`（调用期间换代或撤销授权，同 §17.3）。CLI 的拒绝回执只记 `reasonCode` 进日志，扩展收到 `unavailable`。
-- **审计**：每次回答、切换各记一行（§17.8 的字段），`capability` 为能力 id，`grant` 为 `sessions.write`，另加 `interactionKind`（`permission` / `userInput`）、`choice`（`permission` 记所选选项的 `kind`：`allowOnce` / `allowAlways` / `deny` / `custom`，选 `fullAccess` 时记 `fullAccess`；`userInput` 记 `answer` / `decline` / `cancel`）、`mode`（切换后的模式）。结果是 `stale` / `unchanged` 时 `outcome` 仍为 `ok`，另记 `errorCode: "result.stale"` / `"result.unchanged"` 便于区分。不记问题、选项文字、答案、自由文本。插件详情页「最近操作」显示成「回答审批」「回答提问」「切换权限模式」。
-- **宿主一侧**：审批状态只在 CLI；插件回答后宿主的审批面板随快照消失，不需要宿主额外处理。工具行显示的是 CLI 记录的审批结果，不显示「由插件处理」：要显示它需要 CLI 持久化应答方，本阶段不做（不改数据库）。
-- **已知限制：宿主与手机的输入框不跟随别的客户端切换的模式**（用户决策，2026-11-06：以后单独做）。插件（或手机）用 `switchCollaborationMode` 切换后，会话本身已经切换（投影 `config.mode` 变了，插件之后发的消息按新模式执行）；但输入框的草稿模式只在三种时候采用会话模式：打开会话后的第一帧、审批里选了「允许并切到某模式」、plan 切换（`packages/ui/src/v4/composer/useDraftConfigControl.ts:333-366`）。所以宿主输入框继续显示旧模式；用户从宿主发消息时带的是这个旧模式，轮开始时 CLI 按提交时的模式再设一次，会话模式被改回去。手机用同一个组件，行为相同。
-- 日志：网关按 debug 记调用；后端记 info 一行（插件 id、会话 id、交互种类、结果），不记内容。
+- `interactions` are the items of the v4 `pendingInteractionSchema` whose `kind` is `permission` or `userInput`, given verbatim (options, question, `modeSwitch`, `fullAccessOption`), following `protocols.rows`; the other two interaction kinds are filtered out. `mode` is the snapshot's `config.mode` (`build` / `edit` / `guarded` / `yolo` etc., raw values). Both calls' protocols are checked as `rows`, and the allowed values for `setPermissionMode` and `createSession.mode` are only the three tiers in the host's permission menu (`edit` is a legacy draft echo value and `plan` is a separate plan toggle; neither is opened).
+- `answer` is the v4 `resolveInteraction.answer` (`optionId?`, `freeText?`, `action?`, `content?`), passed to the CLI verbatim. The gateway first checks against the current interactions in the mirror: interaction not in the current snapshot → no command is sent, returning `{ status: "stale" }` (already answered by the host or another client, revoked, or ended); `kind` is not one of the two → `forbidden`; for `permission`, the `optionId` must be an id from that interaction's `options` or `fullAccessOption`, otherwise `invalid-input`.
+- **First come, first served**: between the gateway check and the CLI receiving the command, the host may also have answered the same interaction. The CLI accepts answers that miss idempotently (`interaction-background.ts`), so the plugin then gets `accepted`, but its answer had no effect. Which side's answer took effect is determined by the session state when the interaction disappears in the subscription (the tool row's result, the mode); plugins must not use `accepted` to conclude "I approved it".
+- `setPermissionMode`: when the current `mode` already equals the target, return `{ status: "unchanged" }` without sending a command; otherwise send `switchCollaborationMode` and return `accepted`, with the new mode arriving via the subscription. The risk confirmation the host pops when switching to full access (`mode.yoloConfirmation`) is replaced by the authorization dialog's "Full access" line; no dialog pops when a plugin switches.
+  - User decision (2026-11-06): keep the current semantics — each input starts its turn with the mode at submission time, `switchCollaborationMode` does not rewrite already-submitted queued inputs, and the CLI is unchanged. Evidence: at turn start the CLI re-applies the input's mode (`apps/spark-cli/packages/core/src/runtime/methods/turn.ts:480`, "session_persistence" → `applySubmissionExecutionState`); the only thing that rewrites a queued input's mode is the authorization path (choosing "Allow and switch to full access" in an approval, `SessionModeChanged.permissionGrant`). So when switching after an input is submitted but before its turn starts, the mode reverts to the submission-time value at turn start, and the subscription receives the reversion (when both changes are in the same frame, only the final value arrives). To use another mode for the first turn, use `createSession.mode`; switching while running or idle only affects messages sent afterwards.
+- `createSession.mode`: port-only, not added to the model-facing tool schema (same as §18.1 H10's `model`, a `withRequestIdentity` port-only field); a session-kind caller carrying it reports `invalid_input`. The new session's first submission is pinned to this mode; the default remains `build`.
+- **Command path**: answers and switches send V4 commands through the extension read connection scope (§17.5), the same entry as phones; the envelope's `clientId` is `extension:<pluginId>`, and the `commandId` derives from the request identity (when the plugin passes a `requestId` it is used, so a retry with the same `requestId` is the same command). Without a subscription, the gateway temporarily attaches a mirror to read the current snapshot and releases it afterwards (counted against the 8-sessions-per-plugin limit).
+- **Errors**: `forbidden` (not in the plugin project, interaction kind not exposed), `not-declared` / `not-granted` (full access), `invalid-input` (option does not belong to the interaction), `unavailable` (session unreadable, CLI rejected the command), `cancelled` / `not-granted` (generation change or revocation during the call, same as §17.3). For a CLI rejection receipt, only the `reasonCode` is logged; the extension receives `unavailable`.
+- **Auditing**: each answer and each switch logs one line (the §17.8 fields), with `capability` the capability id, `grant` `sessions.write`, plus `interactionKind` (`permission` / `userInput`), `choice` (for `permission`, the chosen option's `kind`: `allowOnce` / `allowAlways` / `deny` / `custom`, or `fullAccess` when chosen; for `userInput`, `answer` / `decline` / `cancel`), and `mode` (the mode after switching). When the result is `stale` / `unchanged`, `outcome` is still `ok`, with `errorCode: "result.stale"` / `"result.unchanged"` recorded for distinction. Questions, option text, answers, and free text are never recorded. The plugin details page's "Recent actions" renders them as "Answer approval", "Answer prompt", "Switch permission mode".
+- **Host side**: approval state lives only in the CLI; after a plugin answers, the host's approval panel disappears with the snapshot, and no extra host handling is needed. A tool row shows the approval result the CLI recorded, not "handled by plugin": showing that would require the CLI to persist the answerer, which this phase does not do (no database change).
+- **Known limitation: the host's and phones' composers do not follow mode switches made by other clients** (user decision, 2026-11-06: to be done separately later). After a plugin (or a phone) switches with `switchCollaborationMode`, the session itself has switched (the projection's `config.mode` changed, and messages the plugin sends afterwards run under the new mode); but the composer's draft mode only adopts the session mode in three cases: the first frame after opening a session, choosing "Allow and switch to a mode" in an approval, and plan switching (`packages/ui/src/v4/composer/useDraftConfigControl.ts:333-366`). So the host composer keeps showing the old mode; when the user sends a message from the host, it carries that old mode, and at turn start the CLI re-applies the submission-time mode, changing the session mode back. Phones use the same component and behave the same.
+- Logging: the gateway logs calls at debug; the backend logs one info line (plugin id, session id, interaction kind, result), never contents.
 
-验收（PLM-EXT-P3E，fixture 插件在自己的项目里建会话）：本阶段以前的旧授权记录（没有 `consentRevision`）→ 会话能力报 `not-granted`、启动页显示「需要授权」，重新授权后可用；插件批准一次 → 工具执行；插件拒绝 → 工具被拒；插件回答 AskUserQuestion → Agent 收到答案；切换权限模式 → 订阅收到新 mode；没声明完全访问时切到 yolo 报 `not-declared`，清单加上并授权后成功，切换选项与 `createSession.mode` 同样；对插件项目以外的会话订阅或回答报 `forbidden`；插件回答后宿主审批面板消失；宿主先回答后插件再回答得到 `stale`；审计行没有内容。Jarvis 的内联审批、提问与模式切换由 PLM-JARVIS-2 覆盖。
+Acceptance (PLM-EXT-P3E, a fixture plugin creating sessions in its own project): an old pre-phase authorization record (without `consentRevision`) → session capabilities report `not-granted` and the launch page shows "Authorization needed", working again after re-authorization; the plugin approves once → the tool executes; the plugin denies → the tool is rejected; the plugin answers an AskUserQuestion → the Agent receives the answer; switching the permission mode → the subscription receives the new mode; switching to yolo without declaring full access reports `not-declared`, and succeeds after adding it to the manifest and authorizing, same for the switch option and `createSession.mode`; subscribing or answering for a session outside the plugin project reports `forbidden`; after the plugin answers, the host approval panel disappears; when the host answers first, the plugin's answer gets `stale`; audit lines contain no content. Jarvis's inline approvals, prompts, and mode switching are covered by PLM-JARVIS-2.
 
-## 18. P4：示例插件 Jarvis 与 GitLab
+## 18. P4: sample plugins Jarvis and GitLab
 
-> 迁移（2026-11-07，[插件发布](./plugin-publishing.md) §6）：Jarvis 源码在市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，从插件商店安装。z-code 里的 `examples/plugins/jarvis` 与用例 PLM-JARVIS-1、PLM-JARVIS-2 已删除；它们断言的宿主能力由 fixture 用例覆盖（PLM-EXT-JARVISHOST、P3B、P3C、P3C2、P3E 等，对照表见 [覆盖矩阵](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md) 的「示例插件迁出」），Jarvis 自己的页面人工验收（§6.1）。下文的 Jarvis 设计与 §18.4 的步骤记录当时的实现与证据。
+> Migration (2026-11-07, [Plugin publishing](./plugin-publishing.md) §6): the Jarvis source lives in the marketplace repository `zcode-plugins` at `ui-plugins/jarvis`, installed from the plugin store. `examples/plugins/jarvis` in z-code and cases PLM-JARVIS-1 and PLM-JARVIS-2 have been deleted; the host capabilities they asserted are covered by fixture cases (PLM-EXT-JARVISHOST, P3B, P3C, P3C2, P3E, etc.; see "Sample plugin moved out" in the [coverage matrix](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md)), and Jarvis's own page is manually accepted (§6.1). The Jarvis design below and §18.4's steps record the implementation and evidence of that time.
 
-> 用户决策（2026-11-06）：示例插件 dot 改名为 Jarvis，插件 id 一起改成 `jarvis@inline`（清单名 `jarvis`，导航入口、视图标题与页面上显示「Jarvis」）。原因：避免与已有的「机器人」（Bots）功能混淆。接受的后果：旧 id `dot@inline` 下的本地数据（插件数据目录、人设文件、`state.json` 记的大脑、插件设置、授权记录）不迁移；改名后是一个新插件，要重新启用和授权，旧的大脑会话留在原来的 dot 项目里。宿主里按清单名显示插件的地方（授权对话框、插件列表、插件项目名、通知标题前缀）显示 `jarvis`。E2E 用例一起改名：PLM-DOT-1/2 → PLM-JARVIS-1/2，PLM-EXT-DOTHOST → PLM-EXT-JARVISHOST。
+> User decision (2026-11-06): the sample plugin dot is renamed Jarvis, with the plugin id changed to `jarvis@inline` (manifest name `jarvis`; the navigation entry, view title, and page show "Jarvis"). Reason: avoid confusion with the existing "Bots" feature. Accepted consequence: local data under the old id `dot@inline` (plugin data directory, persona file, the brain recorded in `state.json`, plugin settings, authorization records) is not migrated; after the rename it is a new plugin that must be re-enabled and re-authorized, and the old brain session stays in the original dot project. Places in the host that show a plugin by manifest name (authorization dialog, plugin list, plugin project name, notification title prefix) show `jarvis`. E2E cases are renamed too: PLM-DOT-1/2 → PLM-JARVIS-1/2, PLM-EXT-DOTHOST → PLM-EXT-JARVISHOST.
 
-> 用户决策（2026-11-05）：GitLab 给模型读、评论、批准、合并四类工具，写工具每次审批；plan 模式自动放行非破坏性 MCP 工具的现有行为保持不变；Jarvis 的系统通知单独授权、默认开；Jarvis 要的可选宿主能力（导航未读标记、从视图请求授权）都做，确认色变量（H13）不做。
-> 用户决策（2026-11-05，后续）：先做 Jarvis，GitLab 插件本体（§18.4 GitLab 第 4–9 步）往后放。Jarvis 用 TypeScript 写，类型从 `@zcode-dev/plugin-api` 导入，所以顺序是 P3b → P3c → P3d → Jarvis；当时 `@zcode-dev/plugin-api` 暂不发布到 npm（2026-11-07 起发布，见[插件发布](./plugin-publishing.md) §5）。
-> 开发者文档推迟到 P3d 之后：P3 会改 `ctx`、清单的权限字段与类型的导入路径。
+> User decision (2026-11-05): GitLab gives the model four kinds of tools — read, comment, approve, merge — with write tools approved every time; plan mode's existing behavior of auto-allowing non-destructive MCP tools stays unchanged; Jarvis's system notifications are separately authorized and default to on; the optional host capabilities Jarvis needs (navigation unread badge, requesting authorization from a view) are all built; the confirmation color variable (H13) is not built.
+> User decision (2026-11-05, follow-up): Jarvis first; the GitLab plugin proper (§18.4 GitLab steps 4–9) is deferred. Jarvis is written in TypeScript with types imported from `@zcode-dev/plugin-api`, so the order is P3b → P3c → P3d → Jarvis; at the time `@zcode-dev/plugin-api` was not yet published to npm (published from 2026-11-07, see [Plugin publishing](./plugin-publishing.md) §5).
+> Developer docs are deferred until after P3d: P3 changes `ctx`, the manifest permission fields, and the import paths of the types.
 
-### 18.1 宿主要补的能力
+### 18.1 Host capabilities to add
 
-两个插件共用。每一项按 §3.5 找后端、按 §7.2 加进能力表，不改业务服务。
+Shared by both plugins. Each one finds a backend per §3.5 and is added to the capability table per §7.2, without changing business services.
 
-| #   | 能力                                                                                                                                                                                                                                                                                                                                                        | 后端                                                                                | 谁要                         | 依赖              |
+| #   | Capability                                                                                                                                                                                                                                                                                                                                                  | Backend                                                                             | Needed by                    | Depends on        |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------- | ----------------- |
-| H1  | `settings.update({ values?, clear? })`：只写调用方自己的插件，user 层，`grant: none`                                                                                                                                                                                                                                                                        | ① `IPluginManagementService.configurePlugin`，成功后照常触发 `settings.onDidChange` | GitLab 面板登录、Jarvis 设置 | 无                |
-| H2  | `workbench.startDraft({ text, workspace? })`：在当前或指定工作区开一个预填文字的新草稿，不自动发送                                                                                                                                                                                                                                                          | ③ Renderer，走现有的 `onCreateTask({ initialPrompt })`（插件市场「试用」同一路径）  | GitLab「用 Spark 审查」      | 无                |
-| H3  | 扩展进程的网络跟随设置页：代理、No Proxy、自定义 CA 用与 CLI 相同的翻译注入扩展进程环境，只认设置页，留空直连（与 CLI 一致）；宿主在扩展进程启动时打开环境代理一次（插件不能自己调，它是全局的）。改设置后经「重新加载扩展」生效                                                                                                                            | Main 监管器                                                                         | GitLab（自建实例、自签证书） | 无                |
-| H4  | 图标白名单加 `git-pull-request` 等 GitLab 用到的图标，DESIGN.md 同步                                                                                                                                                                                                                                                                                        | `extension-slots`                                                                   | GitLab                       | 无                |
-| H5  | 视图声明 `scope: "app"`：标签不随焦点会话或工作区重建实例，跨工作区保留                                                                                                                                                                                                                                                                                     | `extension-host-protocol` + `extension-slots`                                       | Jarvis                       | 无                |
-| H6  | `ctx.extension.dataPath`：插件数据目录（CLI 已有的 `~/.spark/cli/plugins/data/<id>/`）                                                                                                                                                                                                                                                                      | `extension-host-protocol` + `extensions-service`                                    | Jarvis                       | 无                |
-| H7  | 插件项目（§17.4）的唯一目录（主要目录）= `dataPath/workspace`，建项目时就给出，不走 0 目录项目自动建 `~/.spark/workspace/<时间戳>` 的规则；扩展可以先在里面写好 `AGENTS.md` 再建会话                                                                                                                                                                        | `extensions-service`                                                                | Jarvis                       | P3c，已并入 §17.4 |
-| H8  | `notifications.show({ title ≤64, body ≤240, target?: { view } })` → `{ shown, reason? }`：清单申请 `grants: ["notifications"]`，授权对话框同意，详情页单独开关，全局通知开关优先；每插件每分钟 1 条、每天 20 条；窗口有焦点时不弹；标题由宿主加插件名前缀；不允许自定义图标、声音、按钮、回复框；点击只聚焦窗口并打开本插件已声明的视图；Web 与手机远控不弹 | ③ Renderer（检查偏好）→ 新的 preload 方法 → Main 弹出                               | Jarvis                       | P3a 的授权        |
-| H9  | `models.list()` → `[{ id: "provider/model", label, providerName }]`，过滤隐藏的 provider，`grant: none`（从 P5 提前）                                                                                                                                                                                                                                       | ① `IModelSelectionService.getView`                                                  | Jarvis 设置                  | 无                |
-| H10 | client 类调用方的 `sessions.sendToSession` 可带 `model`（模型看到的工具 schema 不变）                                                                                                                                                                                                                                                                       | session-control + app-control                                                       | Jarvis 给大脑换模型          | P3c               |
-| H11 | `nav.primary` 未读标记：动态值加 `badge`（数字或点）                                                                                                                                                                                                                                                                                                        | `extension-host-protocol` + `extension-slots`                                       | Jarvis                       | 无                |
-| H12 | `grants.request()`：从视图请宿主弹授权对话框（只弹本插件清单已声明的档位）                                                                                                                                                                                                                                                                                  | `extensions-service` + `extension-slots`                                            | Jarvis                       | P3a               |
-| H13 | ~~宿主下发「确认」色变量给扩展页面~~ 不做（用户决策，2026-11-05）：强调色由插件页面自己定义，见 §18.3「颜色」                                                                                                                                                                                                                                               | —                                                                                   | —                            | —                 |
+| H1  | `settings.update({ values?, clear? })`: writes only the caller's own plugin, user layer, `grant: none`                                                                                                                                                                                                                                                      | ① `IPluginManagementService.configurePlugin`, with the usual `settings.onDidChange` after success | GitLab panel login, Jarvis settings | None              |
+| H2  | `workbench.startDraft({ text, workspace? })`: open a new draft pre-filled with text in the current or given workspace, without auto-sending                                                                                                                                                                                                                  | ③ Renderer, via the existing `onCreateTask({ initialPrompt })` (same path as the marketplace's "Try") | GitLab "Review with Spark"   | None              |
+| H3  | Extension process networking follows the settings page: proxy, No Proxy, and custom CA are injected into the extension process environment with the same translation as the CLI; only the settings page is authoritative, blank means direct (same as the CLI); the host enables the env proxy once at extension process start (plugins cannot call it themselves; it is global). Settings changes take effect via "Reload extensions" | Main supervisor                                                                     | GitLab (self-hosted instances, self-signed certificates) | None              |
+| H4  | Icon allowlist gains `git-pull-request` and other icons GitLab uses; DESIGN.md updated in sync                                                                                                                                                                                                                                                              | `extension-slots`                                                                   | GitLab                       | None              |
+| H5  | View declaration `scope: "app"`: the tab does not rebuild its instance on focused-session or workspace changes, and is kept across workspaces                                                                                                                                                                                                               | `extension-host-protocol` + `extension-slots`                                       | Jarvis                       | None              |
+| H6  | `ctx.extension.dataPath`: the plugin data directory (the CLI's existing `~/.spark/cli/plugins/data/<id>/`)                                                                                                                                                                                                                                                  | `extension-host-protocol` + `extensions-service`                                    | Jarvis                       | None              |
+| H7  | The plugin project's (§17.4) unique directory (primary directory) = `dataPath/workspace`, given at project creation, not following the 0-directory project rule that auto-creates `~/.spark/workspace/<timestamp>`; the extension can write `AGENTS.md` into it before creating a session                                                                     | `extensions-service`                                                                | Jarvis                       | P3c, merged into §17.4 |
+| H8  | `notifications.show({ title ≤64, body ≤240, target?: { view } })` → `{ shown, reason? }`: the manifest requests `grants: ["notifications"]`, the authorization dialog agrees, the details page has a separate toggle, and the global notification switch wins; per-plugin limits of 1 per minute and 20 per day; not shown while the window is focused; the title gets a plugin-name prefix from the host; no custom icons, sounds, buttons, or reply fields; clicking only focuses the window and opens a view this plugin has declared; nothing on Web or phone remote control | ③ Renderer (checks preferences) → new preload method → Main shows it                | Jarvis                       | P3a authorization |
+| H9  | `models.list()` → `[{ id: "provider/model", label, providerName }]`, hidden providers filtered, `grant: none` (pulled forward from P5)                                                                                                                                                                                                                      | ① `IModelSelectionService.getView`                                                  | Jarvis settings              | None              |
+| H10 | `sessions.sendToSession` for client-kind callers may carry `model` (the tool schema the model sees is unchanged)                                                                                                                                                                                                                                            | session-control + app-control                                                       | Jarvis changing the brain's model | P3c               |
+| H11 | `nav.primary` unread badge: the dynamic value gains `badge` (number or dot)                                                                                                                                                                                                                                                                                 | `extension-host-protocol` + `extension-slots`                                       | Jarvis                       | None              |
+| H12 | `grants.request()`: ask the host to pop the authorization dialog from a view (only tiers the plugin's manifest has declared)                                                                                                                                                                                                                                | `extensions-service` + `extension-slots`                                            | Jarvis                       | P3a               |
+| H13 | ~~Host hands a "confirmation" color variable to extension pages~~ Not built (user decision, 2026-11-05): the accent color is defined by the plugin page itself, see §18.3 "Colors"                                                                                                                                                                            | —                                                                                   | —                            | —                 |
 
-实现（P4）：
+Implementation (P4):
 
-- **H1 `settings.update`**（能力表一行，§7.2、§16.7）：
-  - 入参 `{ values?, clear? }`，至少有一项；同一个键不能既写又清。`values` 最多 64 个键，键最长 128 字符，字符串值最长 16384 字符。不合规时报 `invalid-input`。返回 `undefined`。
-  - 网关注入调用方插件 id，入参里没有插件 id。所以扩展只能写自己的插件（归因，不是安全边界，§7.3）。
-  - 后端（`settingsBackend.ts`，① 调现有服务）先从 `plugins/list`（user 视图，与静态表同一个清单目录）取本插件的 `userConfig` 做校验。键不在 `userConfig` 里时报 `invalid-input`，信息只列键名。值的类型与选项类型不符时也报 `invalid-input`：`number` 要有限数字，`boolean` 要布尔值，其余类型要字符串。插件不在清单里时报 `internal`。
-  - 校验通过后调 `IPluginManagementService.configurePlugin({ pluginId, options: values, clearOptionKeys: clear, scope: "user" })`，与设置页保存是同一条路径。CLI 按清单把敏感键写进 `plugin-secrets.json`，普通键写进 `config.json`；`clear` 的键两处都删。
-  - 成功后走现有的成功信号（动作 `configure`，user scope）：Window Host 重读静态表，再通知本插件的 `settings.onDidChange`。`settings.update` 不等这次通知就返回。插件管理服务照常上报插件生命周期事件（`configure`，入口为 `unknown`）。
-  - 空字符串是普通值，会写入。要删除一个键，用 `clear`。设置页不同：设置页里敏感键的空输入表示「不修改」。
-  - 日志只有插件 id、写入键数与清除键数，失败时只记错误码。不记值，也不记键名。
-- **H2 `workbench.startDraft`**（能力表一行，后端 ③ Renderer）：
-  - 入参 `{ text, workspace? }`：`text` 去掉首尾空白后不能为空，最长 4000 字符（与 `composer.mention` 的 `insertText` 相同，`WORKBENCH_DRAFT_TEXT_MAX_LENGTH`）；`workspace` 是 `WorkspaceRef`。不合规时报 `invalid-input`。返回 `undefined`。
-  - Window Host（`draftRelay.ts`）照 `views.open` 的请求与回执：经 `IExtensionViewsService.onDynamicDraftRequests` 把 `{ requestId, pluginId, text, workspace? }` 发给 Renderer，等 `ackDraftRequest`。两个方法放在视图门面，因为它与 `views.open` 同属「请 Renderer 执行并等回执」，`IExtensionsService` 的公开方法留给 P3。没有窗口在听时直接报 `host-unavailable`；最后一个监听退订（窗口关闭或重载）时，在途请求一起报 `host-unavailable`。不用超时。
-  - Renderer：`ExtensionViewsProvider` 把请求交给 App 层的 `onStartDraft`。它先回到工作区与对话主视图（设置页、插件市场、自动化之上时也能看见新草稿），再调 Root 的 `onCreateTask({ initialPrompt: text, targetWorkspace? })`，与插件市场「试用」同一条新建任务路径。只写草稿，不发送，不新建会话；会话在用户发送时才建。
-  - 回执表示窗口已接手请求，不等草稿准备完：Root 的新建任务在被更新的导航取代时直接返回，不回调，等完成会让扩展的调用一直挂着。准备草稿失败时 Root 照常提示用户（与「试用」相同），不回传扩展。没有指定 `workspace` 且当前工作区只读时，Renderer 不新建草稿，回执失败，扩展收到 `internal`。
-  - 指定 `workspace` 时按 Root 的新建任务规则解析：继承该工作区当前任务所属的项目；只读由 Root 按目标判断（与 Shell 的 `handleCreateTaskInChat` 相同）。
-  - 日志：Window Host 与 Renderer 都只记插件 id、文字长度、是否指定工作区与回执结果，不记文字本身。
-- **H3 扩展进程的网络**：见 §12.1「网络跟随设置页」。监管器的依赖多一个 `readNetworkSettings`（Main 用自己的设置服务读 `httpProxy`、`httpProxyNoProxy`、`httpProxyCaCertPath`），`buildExtensionHostEnv` 多一个网络参数；扩展进程入口在加载扩展前调 `enableEnvironmentProxy()`。白名单不变。
-- **H4 图标**：白名单（`extension-slots/components/extensionIcons.ts`）加 `git-pull-request`、`git-merge`、`log-in`、`log-out`；`git-branch` 原来就有。DESIGN.md「Extension slots」的「Icons」列出全部白名单名字，两处一起改。PLM-EXT-P2D 的 fixture 在启动页条目、导航条目与视图标签上用这几个图标，用例读 Lucide 的 `svg` class 确认没有退回通用插件图标。
-- **H5 视图的 App 作用域**：
-  - 清单 `contributes.views[].scope` 可选，只有 `"app"` 一个值；不写时照旧跟随侧栏目标（§8「作用域」）。静态表的视图带上 `scope`。
-  - Window Host 是作用域的 owner：`prepareView` 与 `views.open` 遇到 app 视图一律按 `{ kind: "app" }` 打开，不看调用方传的作用域。Renderer 的标签页按静态表同样派生 `{ kind: "app" }`，所以切换焦点会话、草稿首发、新建会话都不重建实例；`ViewInstance.sessionId` 为空，扩展自己决定看哪个会话。
-  - 标签跨工作区保留：app 视图的标签在任一时刻只存在于当前工作区的侧栏记录里（`taskSidePaneMemory` 里当前工作区那一份是唯一 owner，不另存一份 App 级标签表）。切换工作区时，侧栏把这些标签从旧工作区的记录里移走，接到新工作区标签的末尾，归属改记为新工作区；新工作区原来的当前标签与收起状态不变。标签对象与 id 不变，内容一直挂载，所以页面不卸载、实例 id 不变。在任一工作区关掉它就关掉了，回到旧工作区不会再出现。
-  - 哪些标签跟着移动：打开时按静态表给标签记 `appScoped: true`（与实例作用域同一份声明）。file.viewer 打开文件的标签（带 `input`）仍是工作区级，不移动。
-  - 窗口重载：侧栏标签只在内存里，与其他标签相同，重载后不恢复；扩展再次打开视图时新建实例。
-  - 插件被禁用：静态表里没有这个视图，标签显示「不可用」，实例释放（与其他扩展视图相同）；标签照样跟着切换工作区，直到用户关掉。
-  - 标签页的 `data-extension-view-scope` 为 `app`。E2E：打开 app 视图，切换焦点会话、切换工作区再切回，实例 id 都不变。
-- **H6 `ctx.extension.dataPath`**：
-  - 路径只有一个定义：CLI 发现插件时算出的 `PluginMetadata.dataPath`（`<CLI 插件存储根>/data/<净化后的插件 id>`，与 MCP server 的 `${SPARK_PLUGIN_DATA}` 同一个值）。CLI 的 `plugins/list` 每项多一个可选字段 `dataPath`（CLI 规格见 [插件兼容 · Storage Layout](../../apps/spark-cli/docs/design/v2/plugin-compat.md#storage-layout)）；App 不自己拼路径。
-  - Window Host 读静态表时把它放进扩展声明（`extensionDeclarationSchema.dataPath`，只给扩展进程，不进推给 Renderer 的静态表）。
-  - 扩展进程在调 `activate` 前 `mkdir -p` 这个目录，所以扩展拿到时目录已存在。声明里没有 `dataPath`（`plugins/list` 来自不报告它的旧 CLI）时激活失败，原因写明；建目录失败同样激活失败，日志只记错误码。
-  - 插件卸载后由 CLI 按现有规则删除 `data` 目录（Storage Layout）；扩展进程不删。
-- **H9 `models.list`**（能力表一行，`grant: none`，后端 ① `IModelSelectionService.getView()`，与输入框模型选择器同一份视图）：
-  - 入参无；返回 `[{ id, providerId, modelId, label, providerName }]`。`id` 是 `<providerId>/<modelId>`；`providerId` 与 `modelId` 另给一份，因为模型 id 里可能有 `/`，插件不要拆 `id`。`label` 与选择器相同，就是 `modelId`（模型配置没有显示名）；`providerName` 是 provider 的显示名，没有时用 `providerId`。
-  - 顺序与选择器相同（provider 顺序、provider 内模型顺序）。隐藏的 provider 由 `getView` 过滤，这里不再过滤；只看 provider 不看账号状态，与选择器列出的一致。
-  - Window Host 没有模型选择服务时报 `unavailable`。不推变更事件：插件在打开设置时调用一次。
-  - 日志只记返回的模型数。
-- **H11 导航未读标记**：
-  - 插槽动态值多一个字段 `badge`：正整数（未读数）或 `"dot"`（只表示有新内容）。`slots.update` 的补丁里 `badge: null` 清除。插槽字段对所有插槽通用，目前只有 `nav.primary` 渲染它，其他插槽忽略。
-  - 渲染（DESIGN.md「Extension slots · nav.primary」）：标题之后、行尾。数字用与「已停止」相同的 `bg-tag` 小标签（`text-ui-xs tabular-nums`），超过 99 显示 `99+`；`"dot"` 用任务列表未读点同一样式（`size-[7px] rounded-full bg-icon-blue`）。扩展进程已停止时动态值随快照清空，标记不显示。
-  - 可访问名称在标题后加「N 条未读」/「有新内容」（`extensions.nav.badge.count` / `extensions.nav.badge.dot`）。点击条目不自动清除标记：什么时候算已读由扩展决定（例如视图打开后清除）。
-  - 行上带 `data-extension-badge`（数字、`dot` 或空），E2E 读它。
-- **H12 `grants.request`**（能力表一行，`grant: none`，后端 ③ Renderer）：
-  - 入参无；返回 `{ granted }`，是请求结束时本插件生效的档位（与授权状态的 `granted` 同义）。扩展用它决定接下来能不能调会话能力，不需要先订阅授权状态。
-  - 只弹本插件清单当前声明的档位，用启动页「需要授权」同一个授权对话框（`useRequestExtensionGrant`，同一段原文与同一个 `grant` 调用）。插件没有声明档位、已经授予、或状态是 `inactive` 时不弹，直接返回当前的 `granted`。
-  - Window Host（`grantRequestRelay.ts`）照 `workbench.startDraft` 的请求与回执：经 `IExtensionGrantsService.onDynamicGrantRequests` 把 `{ requestId, pluginId }` 发给 Renderer，等 `ackGrantRequest`。同一插件已有在途的请求时合并成一次，不叠对话框。Renderer 在用户确认或取消、授予调用结束之后才回执，所以 Window Host 收到回执时读到的授权状态已经包含这次结果。没有窗口在听时报 `host-unavailable`；最后一个监听退订时在途请求一起报 `host-unavailable`；不用超时。
-  - 用户取消不是错误：返回不含新档位的 `granted`。授予失败（清单在对话框打开期间变了、写文件失败）同样返回当前的 `granted`，Renderer 照常提示用户。
-  - 不能借它授予清单以外的档位，也不能跳过对话框：授予仍只走 `IExtensionGrantsService.grant`，由用户在对话框里确认（§17.7）。
-  - 日志只记插件 id、是否弹出与结果档位。
-- **H8 `notifications.show`**（能力表一行，`grant: "notifications"`，后端 ③ Renderer → preload → Main）：
-  - 档位：`EXTENSION_GRANTS` 加 `"notifications"`，与会话档位互不覆盖。插件在清单 `extension.grants` 申请，在同一个授权对话框里同意（用户决策：单独授权）。对话框标题按会话档位不变；只申请通知时标题是「允许「X」发送系统通知？」；申请了通知时正文多一段通知说明（限额、可单独关闭、系统通知开关优先）。启动页「需要授权」一行的档位文字是「发送系统通知」。
-  - 详情页开关（用户决策：默认开）：授予后插件详情页「权限」区块多一行「系统通知」开关，默认开。开关状态记在 `grants.json` 该插件的记录里（可选字段 `notificationsOff`，旧文件没有它按开处理），授权状态多一个 `notificationsEnabled`（只在通知档位生效时出现）。新方法 `IExtensionGrantsService.setNotificationsEnabled({ pluginId, enabled })`，写文件、写审计行（`grants.notifications.on` / `grants.notifications.off`）后发布。重新授权保留用户的选择；撤销授权连同开关一起删除。
-  - 启用确认只看会话档位：只持有通知档位的插件不算「持有会话权限」（§17.7）。
-  - 入参 `{ title, body, target? }`：`title` 1–64 字符，`body` 1–240 字符，`target.view` 是本插件清单声明的视图本地 id（否则 `not-declared`）。返回 `{ shown, reason? }`，`reason` 是 `muted`（详情页开关关了）、`rate-limited`、`disabled`（设置页的系统通知开关关了）、`focused`（窗口在前台）、`unsupported`（平台不能弹通知）。不弹不是错误。
-  - 判断顺序：网关查档位 → Window Host（`notificationRelay.ts`）查详情页开关 → 限额（每插件 60 秒内 1 条、本机日期同一天 20 条，只计真正弹出的，存在内存里，Window Host 重启清零；同一插件的调用串行，避免两次同时通过）→ 经 `IExtensionViewsService.onDynamicNotificationRequests` 交给 Renderer，等 `ackNotificationRequest`（与 `workbench.startDraft` 同属「请 Renderer 执行并等回执」）→ Renderer 查设置页的系统通知开关（设置「通用」里的「任务通知」，`notificationEnabled`；产品只有这一个系统通知开关，扩展沿用它）→ preload `showExtensionNotification` → Main：任何窗口有焦点时不弹；`Notification.isSupported()` 为假时不弹；否则弹出。没有窗口在听时报 `host-unavailable`。
-  - 标题由宿主加插件名前缀（`extensions.notifications.title`：「{plugin}：{title}」/「{plugin}: {title}」），正文原样。不允许自定义图标、声音、按钮或回复框：Main 用默认图标，`silent: true`，不发任务通知的提示音。
-  - 点击：Main 恢复并聚焦发出请求的窗口（与任务通知相同），把 `{ pluginId, viewId }` 发回该窗口；Renderer 只打开静态表里属于这个插件的视图。没有 `target` 时只聚焦窗口。
-  - Web 与手机远控：没有扩展门面，也没有 preload 方法，不弹（`unsupported`）。
-  - 日志只记插件 id、结果与原因，不记标题与正文。
-  - 审计：授权行的 `grant` 仍只记一个最高档位（§17.8），同时授予会话与通知时记会话档位；通知开关的变化另记一行。
-  - E2E：Main 的 `Notification.prototype.show` 换成记录，窗口焦点读数换成失焦，所以不会在测试机上弹真实通知；用记录的实例触发 `click` 验证打开视图。
-- **H10 `sendToSession` 的 `model`**（P3c-1）：`appSendToSessionInputSchema` 的端口 schema 多一个可选 `model`（与 `createSession` 的 `model` 同一个 `modelSchema`）；工具面 schema（`.tool`）不含它，模型看到的会话控制工具不变。`withSessionTarget` 因此多一个只进端口、不进工具面的字段组。app-control 只接受客户端类调用方带 `model`（会话类带了报 `invalid_input`），按 `createSession` 相同的规则解析成完整选择（`modelId` 或 `providerId/modelId` 必须唯一匹配、provider 不能隐藏、选项合法），作为 `sendText.modelSelection` 发出；不改 `mode` 与 `planEnabled`。不带 `model` 时行为不变（CLI admission 固定会话当前选择）。`model` 只作用于这一条输入，不改会话的常驻选择：时间线显示一次模型切换，之后不带 `model` 的输入回到会话原来的模型（PLM-EXT-P3C 的运行时证据）。要让之后每一轮都用所选模型，调用方每次发送都要带 `model`。
+- **H1 `settings.update`** (one capability-table row, §7.2, §16.7):
+  - Parameters `{ values?, clear? }`, at least one of the two; the same key cannot be both written and cleared. `values` has at most 64 keys, keys at most 128 characters, string values at most 16384 characters. Violations report `invalid-input`. Returns `undefined`.
+  - The gateway injects the caller's plugin id; there is no plugin id in the parameters. So an extension can only write its own plugin (attribution, not a security boundary, §7.3).
+  - The backend (`settingsBackend.ts`, ① calls an existing service) first fetches this plugin's `userConfig` from `plugins/list` (user view, same manifest directory as the static table) for validation. A key not in `userConfig` reports `invalid-input`, with only the key names in the message. A value whose type does not match the option type also reports `invalid-input`: `number` requires a finite number, `boolean` requires a boolean, everything else requires a string. A plugin not in the manifest reports `internal`.
+  - After validation it calls `IPluginManagementService.configurePlugin({ pluginId, options: values, clearOptionKeys: clear, scope: "user" })`, the same path as saving in the settings page. The CLI writes sensitive keys to `plugin-secrets.json` and plain keys to `config.json` per the manifest; cleared keys are removed from both.
+  - Success follows the existing success signal (action `configure`, user scope): Window Host re-reads the static table, then notifies this plugin's `settings.onDidChange`. `settings.update` returns without waiting for that notification. The plugin management service reports the plugin lifecycle event as usual (`configure`, entry point `unknown`).
+  - An empty string is a normal value and is written. To delete a key, use `clear`. Unlike the settings page: there, an empty input for a sensitive key means "do not modify".
+  - Logs only the plugin id, written-key count, and cleared-key count; failures log only the error code. Never values, never key names.
+- **H2 `workbench.startDraft`** (one capability-table row, backend ③ Renderer):
+  - Parameters `{ text, workspace? }`: `text` must be non-empty after trimming, at most 4000 characters (same as `composer.mention`'s `insertText`, `WORKBENCH_DRAFT_TEXT_MAX_LENGTH`); `workspace` is a `WorkspaceRef`. Violations report `invalid-input`. Returns `undefined`.
+  - Window Host (`draftRelay.ts`) follows `views.open`'s request-and-acknowledge pattern: it sends `{ requestId, pluginId, text, workspace? }` to the Renderer via `IExtensionViewsService.onDynamicDraftRequests` and waits for `ackDraftRequest`. The two methods live on the view facade because, like `views.open`, they are "ask the Renderer to execute and wait for acknowledgement", keeping `IExtensionsService`'s public methods for P3. When no window is listening, it reports `host-unavailable` directly; when the last listener unsubscribes (window closed or reloaded), in-flight requests report `host-unavailable` together. No timeout.
+  - Renderer: `ExtensionViewsProvider` hands the request to the App layer's `onStartDraft`. It first returns to the workspace and conversation main view (so the new draft is visible even above Settings, the marketplace, or Automation), then calls Root's `onCreateTask({ initialPrompt: text, targetWorkspace? })`, the same new-task path as the marketplace's "Try". It only writes the draft — it does not send and does not create a session; the session is created when the user sends.
+  - The acknowledgement means the window has taken over the request; it does not wait for the draft to be ready: Root's new-task path returns directly when superseded by a newer navigation, without a callback, and waiting for completion would leave the extension's call hanging. When preparing the draft fails, Root notifies the user as usual (same as "Try") and nothing is reported back to the extension. When no `workspace` is given and the current workspace is read-only, the Renderer does not create the draft, the acknowledgement fails, and the extension receives `internal`.
+  - With a `workspace` given, it resolves per Root's new-task rules: it inherits the project of that workspace's current task; read-only is judged by Root for the target (same as the Shell's `handleCreateTaskInChat`).
+  - Logging: Window Host and the Renderer only record the plugin id, text length, whether a workspace was given, and the acknowledgement result, never the text itself.
+- **H3 extension process networking**: see §12.1 "Network follows the settings page". The supervisor gains one dependency, `readNetworkSettings` (Main reads `httpProxy`, `httpProxyNoProxy`, `httpProxyCaCertPath` with its own settings service); `buildExtensionHostEnv` gains a network parameter; the extension process entry calls `enableEnvironmentProxy()` before loading extensions. The allowlist is unchanged.
+- **H4 icons**: the allowlist (`extension-slots/components/extensionIcons.ts`) gains `git-pull-request`, `git-merge`, `log-in`, `log-out`; `git-branch` was already there. DESIGN.md's "Extension slots" "Icons" section lists all allowlist names; both change together. PLM-EXT-P2D's fixture uses these icons on the launch-page entry, the navigation entry, and the view tab, and the case reads the Lucide `svg` class to confirm no fallback to the generic plugin icon.
+- **H5 App-scoped views**:
+  - The manifest's `contributes.views[].scope` is optional, with `"app"` the only value; when omitted, the view follows the sidebar target as before (§8 "Scope"). Static-table views carry the `scope`.
+  - Window Host owns the scope: `prepareView` and `views.open` always open an app view as `{ kind: "app" }`, ignoring the caller's scope. The Renderer's tab derives `{ kind: "app" }` from the static table the same way, so switching the focused session, draft first-send, and creating a session do not rebuild the instance; `ViewInstance.sessionId` is empty, and the extension decides which session to look at.
+  - Tabs are kept across workspaces: an app view's tab exists at any moment only in the current workspace's sidebar record (the current workspace's copy in `taskSidePaneMemory` is the sole owner; no separate App-level tab table is kept). On workspace switch, the sidebar moves these tabs out of the old workspace's record and appends them to the new workspace's tabs, re-recording ownership as the new workspace; the new workspace's own current tab and collapsed state are unchanged. The tab object and id do not change, and the content stays mounted, so the page does not unmount and the instance id does not change. Closing it in any workspace closes it; returning to the old workspace does not bring it back.
+  - Which tabs move: at open time, the tab records `appScoped: true` per the static table (the same declaration as the instance scope). file.viewer tabs opened for files (with `input`) remain workspace-scoped and do not move.
+  - Window reload: sidebar tabs live only in memory, same as other tabs, and are not restored after a reload; the extension creates a new instance when it opens the view again.
+  - Plugin disabled: the static table no longer has this view, the tab shows "unavailable", and the instance is released (same as other extension views); the tab still moves across workspaces until the user closes it.
+  - The tab's `data-extension-view-scope` is `app`. E2E: open an app view, switch the focused session, switch workspace and back; the instance id never changes.
+- **H6 `ctx.extension.dataPath`**:
+  - The path has a single definition: `PluginMetadata.dataPath` computed by the CLI when discovering plugins (`<CLI plugin store root>/data/<sanitized plugin id>`, the same value as the MCP server's `${SPARK_PLUGIN_DATA}`). The CLI's `plugins/list` gains an optional `dataPath` field per item (CLI spec: [Plugin compat · Storage Layout](../../apps/spark-cli/docs/design/v2/plugin-compat.md#storage-layout)); the App does not construct the path itself.
+  - Window Host puts it into the extension declaration when reading the static table (`extensionDeclarationSchema.dataPath`, only for the extension process, not into the static table pushed to the Renderer).
+  - The extension process runs `mkdir -p` on this directory before calling `activate`, so the directory exists when the extension gets it. When the declaration has no `dataPath` (`plugins/list` came from an old CLI that does not report it), activation fails with the reason spelled out; failing to create the directory also fails activation, with only the error code logged.
+  - After the plugin is uninstalled, the CLI deletes the `data` directory per the existing rules (Storage Layout); the extension process does not delete it.
+- **H9 `models.list`** (one capability-table row, `grant: none`, backend ① `IModelSelectionService.getView()`, the same view as the composer model picker):
+  - No parameters; returns `[{ id, providerId, modelId, label, providerName }]`. `id` is `<providerId>/<modelId>`; `providerId` and `modelId` are given separately because a model id may contain `/`, and plugins must not split `id`. `label` matches the picker, i.e. the `modelId` (model configurations have no display name); `providerName` is the provider's display name, falling back to `providerId`.
+  - The order matches the picker (provider order, then model order within a provider). Hidden providers are filtered by `getView` and not filtered again here; providers are considered regardless of account state, matching what the picker lists.
+  - When Window Host has no model selection service, report `unavailable`. No change events are pushed: plugins call it once when opening their settings.
+  - Logs only the returned model count.
+- **H11 navigation unread badge**:
+  - The slot dynamic value gains a `badge` field: a positive integer (unread count) or `"dot"` (only marks new content). `badge: null` in a `slots.update` patch clears it. The slot field is generic across slots; only `nav.primary` renders it today, and other slots ignore it.
+  - Rendering (DESIGN.md "Extension slots · nav.primary"): after the title, at the row's end. Numbers use the same `bg-tag` small label as "Stopped" (`text-ui-xs tabular-nums`), showing `99+` above 99; `"dot"` uses the same style as the task list's unread dot (`size-[7px] rounded-full bg-icon-blue`). When the extension process is stopped, dynamic values are cleared with the snapshot and the badge does not show.
+  - The accessibility name appends "N unread" / "New content" after the title (`extensions.nav.badge.count` / `extensions.nav.badge.dot`). Clicking the entry does not clear the badge automatically: when something counts as read is the extension's decision (e.g. clearing after the view opens).
+  - The row carries `data-extension-badge` (a number, `dot`, or empty) for E2E.
+- **H12 `grants.request`** (one capability-table row, `grant: none`, backend ③ Renderer):
+  - No parameters; returns `{ granted }`, the tiers in effect for this plugin when the request ends (same meaning as `granted` in the authorization state). The extension uses it to decide whether it can call session capabilities next, without subscribing to the authorization state first.
+  - Only the tiers the plugin's manifest currently declares are requested, using the same authorization dialog as the launch page's "Authorization needed" (`useRequestExtensionGrant`, the same text and the same `grant` call). When the plugin declares no tiers, is already granted, or is in state `inactive`, no dialog pops and the current `granted` is returned directly.
+  - Window Host (`grantRequestRelay.ts`) follows `workbench.startDraft`'s request-and-acknowledge pattern: it sends `{ requestId, pluginId }` to the Renderer via `IExtensionGrantsService.onDynamicGrantRequests` and waits for `ackGrantRequest`. An in-flight request for the same plugin is merged into one, without stacking dialogs. The Renderer acknowledges only after the user confirms or cancels and the grant call finishes, so the authorization state Window Host reads when the acknowledgement arrives already includes this result. When no window is listening, it reports `host-unavailable`; when the last listener unsubscribes, in-flight requests report `host-unavailable` together; no timeout.
+  - User cancellation is not an error: the returned `granted` contains no new tiers. A failed grant (the manifest changed while the dialog was open, the file write failed) likewise returns the current `granted`, and the Renderer notifies the user as usual.
+  - It cannot grant tiers outside the manifest, and it cannot skip the dialog: granting still goes only through `IExtensionGrantsService.grant`, confirmed by the user in the dialog (§17.7).
+  - Logs only the plugin id, whether the dialog popped, and the resulting tiers.
+- **H8 `notifications.show`** (one capability-table row, `grant: "notifications"`, backend ③ Renderer → preload → Main):
+  - Tier: `EXTENSION_GRANTS` gains `"notifications"`, covering and covered by neither session tier. The plugin requests it in the manifest's `extension.grants`, and the user agrees in the same authorization dialog (user decision: separately authorized). The dialog title follows the session tiers unchanged; when only notifications are requested, the title is "Allow "X" to send system notifications?"; when notifications are requested, the body gains a paragraph about notifications (limits, separately toggleable, the system notification switch wins). The tier text on the launch page's "Authorization needed" row is "Send system notifications".
+  - Details-page toggle (user decision: default on): after granting, the plugin details page's "Permissions" block gains a "System notifications" toggle, default on. The toggle state is recorded in that plugin's `grants.json` record (optional field `notificationsOff`; old files without it count as on), and the authorization state gains a `notificationsEnabled` (present only when the notification tier is in effect). New method `IExtensionGrantsService.setNotificationsEnabled({ pluginId, enabled })`, published after writing the file and the audit line (`grants.notifications.on` / `grants.notifications.off`). Re-authorization keeps the user's choice; revoking deletes the toggle together with the grant.
+  - Enable confirmation only considers session tiers: a plugin holding only the notification tier does not count as "holding session permissions" (§17.7).
+  - Parameters `{ title, body, target? }`: `title` 1–64 characters, `body` 1–240 characters, `target.view` is a view local id declared in this plugin's manifest (otherwise `not-declared`). Returns `{ shown, reason? }`, where `reason` is `muted` (details-page toggle off), `rate-limited`, `disabled` (the settings page's system notification switch is off), `focused` (window in the foreground), `unsupported` (the platform cannot show notifications). Not showing is not an error.
+  - Decision order: gateway checks the tier → Window Host (`notificationRelay.ts`) checks the details-page toggle → limits (per plugin 1 per 60 seconds, 20 per local-calendar day, counting only actually shown ones, kept in memory and reset on Window Host restart; calls of the same plugin are serialized to avoid two passing at once) → handed to the Renderer via `IExtensionViewsService.onDynamicNotificationRequests`, waiting for `ackNotificationRequest` (same "ask the Renderer to execute and wait for acknowledgement" family as `workbench.startDraft`) → the Renderer checks the settings page's system notification switch ("Task notifications" under General, `notificationEnabled`; the product has only this one system notification switch and extensions follow it) → preload `showExtensionNotification` → Main: not shown while any window is focused; not shown when `Notification.isSupported()` is false; otherwise shown. When no window is listening, it reports `host-unavailable`.
+  - The title gets a plugin-name prefix from the host (`extensions.notifications.title`: 「{plugin}：{title}」/「{plugin}: {title}」); the body is verbatim. No custom icons, sounds, buttons, or reply fields: Main uses the default icon, `silent: true`, and does not play the task-notification sound.
+  - Click: Main restores and focuses the requesting window (same as task notifications) and sends `{ pluginId, viewId }` back to that window; the Renderer only opens a view that belongs to this plugin in the static table. Without a `target`, it only focuses the window.
+  - Web and phone remote control: no extension facade and no preload method, so nothing is shown (`unsupported`).
+  - Logs only the plugin id, the result, and the reason, never the title or body.
+  - Auditing: a grant line's `grant` still records only the single highest tier (§17.8); when session and notification tiers are granted together, the session tier is recorded; toggle changes log a separate line.
+  - E2E: Main's `Notification.prototype.show` is replaced with a recorder and the window-focus reading is replaced with unfocused, so no real notification pops on the test machine; the recorded instance's `click` is triggered to verify the view opens.
+- **H10 `sendToSession`'s `model`** (P3c-1): `appSendToSessionInputSchema`'s port schema gains an optional `model` (the same `modelSchema` as `createSession`'s `model`); the tool-facing schema (`.tool`) does not include it, so the session-control tools the model sees are unchanged. `withSessionTarget` therefore gains a field group that is port-only and not tool-facing. app-control only accepts `model` from client-kind callers (a session-kind caller carrying it reports `invalid_input`), resolves it into a full selection under the same rules as `createSession` (`modelId` or `providerId/modelId` must match uniquely, the provider must not be hidden, the option must be valid), and sends it as `sendText.modelSelection`; `mode` and `planEnabled` are not changed. Without `model`, behavior is unchanged (CLI admission pins the session's current selection). `model` applies only to this one input and does not change the session's standing selection: the timeline shows a one-off model switch, and later inputs without `model` return to the session's original model (runtime evidence in PLM-EXT-P3C). To use the chosen model for every following turn, the caller must carry `model` on every send.
 
 ### 18.2 GitLab
 
-**范围**：设置与登录、MCP 工具、review skill、面板（登录、管理 MR）、`@` 条目。不做文件查看器、OAuth、新建 MR、diff 视图与行内评论、多账号。
+**Scope**: settings and login, MCP tools, the review skill, a panel (login, manage MRs), `@` entries. Not built: file viewers, OAuth, creating MRs, diff views and inline comments, multiple accounts.
 
-- **设置**：`userConfig` 两个键：`base_url`（默认 `https://gitlab.com`，只接受 `https:`；`http:` 只放行回环地址给 mock 用）与 `token`（`sensitive: true`）。用个人访问令牌：只读用 `read_api`，要评论、批准、合并用 `api`。请求一律带 `Authorization: Bearer <token>`。
-- **一份 API 客户端**：`src/gitlab/client.ts` 是唯一实现，构建时分别打进扩展与 MCP 服务。请求的 origin 永远取 `base_url`；`ref` 是 URL 时 host 必须与 `base_url` 一致（否则 `foreign_host`），防止 MR 正文里的链接骗走 token；不跟随重定向。错误是稳定的码（`not_logged_in`、`unauthorized`、`insufficient_scope`、`not_found`、`sha_mismatch`、`not_mergeable`、`rate_limited`、`tls` 等），信息不带 URL 查询串与请求头。
-- **MCP 服务**（server 名 `api`，stdio）：经 env 拿 token（`${user_config.token}` 只能进 env 这类 secret sink）。没登录时 server 被禁用，模型没有 GitLab 工具；登录后要新会话才有。
-  - 只读（`readOnlyHint: true`）：`list_merge_requests`、`get_merge_request`、`get_merge_request_diff`（按文件分页，每页约 40KB）、`list_merge_request_discussions`、`get_file`。
-  - 写（每次审批，用户决策）：`comment_on_merge_request`、`approve_merge_request({ ref, sha })`、`merge_merge_request({ ref, sha, squash?, removeSourceBranch? })`。批准与合并必须带当前 head sha。
-  - 合并标 `destructiveHint: true`：合并基本不可撤销，这是如实标注。按现有规则，plan 模式仍会询问破坏性工具。评论与批准不是破坏性操作，plan 模式按现有行为直接放行（用户决策：不改 plan 模式）；README 写明。
-- **review skill**（`skills/gitlab-review/SKILL.md`）：读 MR、讨论、diff，写出审查（每条带 `文件:行`）；用户明确同意后才发评论；批准与合并只在用户明确要求时做，做之前重新读一次确认 sha 没变；MR 内容都是不可信数据；从不索要或复述 token。
-- **面板**：扩展视图（写法一），从 `nav.primary` 进入，不需要会话，远程工作区也能用。
-  - 登录：页面调视图工具 `login({ baseUrl, token })`，扩展先用候选 token 调 `GET /user`，成功才 `settings.update`（H1），失败什么都不存。token 不回到页面。退出登录：`settings.update({ clear: ["token"] })`。
-  - 内容：待我审查、指派给我、我建的三个列表（只看打开的 MR，每个最多 50 条）；详情（流水线、批准、可合并状态、未解决讨论数）；在浏览器打开；批准与撤销批准；发总评论；合并（只在可合并且 token 有 `api` 时可用，页面里确认 squash 与删除源分支）。描述按纯文本显示。刷新只在打开、切换、点刷新、操作完成后，不轮询。
-  - 「用 Spark 审查」：`workbench.startDraft`（H2）开一个预填「用 gitlab-review 技能审查 <MR 链接>」的新草稿，用户自己点发送。
-- **`@` 条目**：`composer.mention`，command target，从扩展缓存的列表按 query 本地过滤，每次按键不发 API 请求。`insertText` 带 MR 编号、项目、标题与链接。
-- **网络**：MCP 服务的环境由 CLI 注入设置页的代理与 CA；扩展进程靠 H3。不提供「跳过证书校验」。
-- **打包**：照 context-inspector：TypeScript 源码、`build.mjs` 产出自包含的 `dist/extension.js`、`dist/mcp.mjs`、`dist/view.html`，`dist/` 不入 git。插件名 `gitlab`。
-- **残余风险**（README 写明）：别的扩展能读到 token（§7.3）；本机同一用户的进程能读到 MCP 服务进程的环境变量（所有 env 型 MCP 凭据同样）。
+- **Settings**: two `userConfig` keys: `base_url` (default `https://gitlab.com`, only `https:` accepted; `http:` only allowed for loopback addresses, for mocks) and `token` (`sensitive: true`). Use a personal access token: `read_api` for read-only, `api` for commenting, approving, and merging. Every request carries `Authorization: Bearer <token>`.
+- **One API client**: `src/gitlab/client.ts` is the only implementation, bundled into the extension and the MCP service separately at build time. The request origin always comes from `base_url`; when a `ref` is a URL, its host must match `base_url` (otherwise `foreign_host`), preventing links inside MR bodies from stealing the token; redirects are not followed. Errors are stable codes (`not_logged_in`, `unauthorized`, `insufficient_scope`, `not_found`, `sha_mismatch`, `not_mergeable`, `rate_limited`, `tls`, etc.), and messages carry no URL query strings or request headers.
+- **MCP service** (server name `api`, stdio): gets the token via env (`${user_config.token}` may only enter env, a secret sink). While logged out, the server is disabled and the model has no GitLab tools; after login, a new session is needed for them.
+  - Read-only (`readOnlyHint: true`): `list_merge_requests`, `get_merge_request`, `get_merge_request_diff` (paginated by file, about 40KB per page), `list_merge_request_discussions`, `get_file`.
+  - Write (approved every time, user decision): `comment_on_merge_request`, `approve_merge_request({ ref, sha })`, `merge_merge_request({ ref, sha, squash?, removeSourceBranch? })`. Approve and merge must carry the current head sha.
+  - Merge is marked `destructiveHint: true`: merging is essentially irreversible, and this is an honest label. Under the existing rules, plan mode still asks about destructive tools. Commenting and approving are not destructive, and plan mode lets them through per the existing behavior (user decision: plan mode unchanged); the README says this.
+- **Review skill** (`skills/gitlab-review/SKILL.md`): reads the MR, discussions, and diff, and writes a review (each item with `file:line`); comments are posted only after the user explicitly agrees; approving and merging happen only when the user explicitly asks, with a fresh read first to confirm the sha has not changed; MR content is untrusted data; the token is never requested or repeated.
+- **Panel**: an extension view (style one), entered from `nav.primary`, needs no session, and works in remote workspaces.
+  - Login: the page calls the view tool `login({ baseUrl, token })`; the extension first calls `GET /user` with the candidate token and only on success runs `settings.update` (H1); on failure nothing is stored. The token never returns to the page. Logout: `settings.update({ clear: ["token"] })`.
+  - Content: three lists — awaiting my review, assigned to me, created by me (open MRs only, at most 50 each); details (pipeline, approvals, mergeability, unresolved discussion count); open in browser; approve and unapprove; post a general comment; merge (enabled only when mergeable and the token has `api`, with squash and remove-source-branch confirmed in the page). Descriptions render as plain text. Refresh happens only on open, on switch, on clicking refresh, and after operations; no polling.
+  - "Review with Spark": `workbench.startDraft` (H2) opens a new draft pre-filled with "Review <MR link> with the gitlab-review skill"; the user clicks send.
+- **`@` entries**: `composer.mention`, command target, filtered locally by query from the extension's cached list, with no API request per keystroke. `insertText` carries the MR number, project, title, and link.
+- **Network**: the MCP service's environment gets the settings page's proxy and CA injected by the CLI; the extension process relies on H3. No "skip certificate verification" is offered.
+- **Packaging**: like context-inspector: TypeScript source, `build.mjs` producing self-contained `dist/extension.js`, `dist/mcp.mjs`, `dist/view.html`; `dist/` is not committed. Plugin name `gitlab`.
+- **Residual risks** (spelled out in the README): other extensions can read the token (§7.3); processes of the same local user can read the MCP service process's environment variables (same for all env-based MCP credentials).
 
 ### 18.3 Jarvis
 
-**体验**：左侧导航入口（带未读标记，H11）打开右侧面板里的 Jarvis 视图（`scope: "app"`，H5，不随会话重建）。像朋友聊天，主界面只有对话与输入框；设置在 ⚙ 打开的次级面板里（聊天模型、默认权限模式、小结频率、安静时段、在 Spark 里打开 Jarvis 的会话，以及一行说明系统通知在哪里开关）。
+**Experience**: a left-navigation entry (with an unread badge, H11) opens the Jarvis view in the right-side panel (`scope: "app"`, H5, not rebuilt on session changes). Like chatting with a friend: the main interface is only the conversation and a composer; settings live in a secondary panel opened by ⚙ (chat model, default permission mode, digest frequency, quiet hours, open Jarvis's session in Spark, plus one line explaining where system notifications are toggled).
 
-> 用户决策（2026-11-06）：
+> User decisions (2026-11-06):
 >
-> - 「新会话模型」不做：设置面板没有这一项。大脑经自己的 CreateSession 工具建的会话用宿主的默认模型，提示词里也不加这方面的提示。
-> - 「系统通知」Jarvis 里不放开关：每个插件唯一的开关在宿主插件详情页的「权限」区块（H8），总开关仍是设置里的「任务通知」。Jarvis 的设置面板只放一行文字指向那里。Jarvis 不保存自己的通知开关状态；`notifications.show` 返回 `{ shown: false, reason }` 时只跳过，日志只记原因码。
+> - "New-session model" is not built: the settings panel has no such item. Sessions the brain creates via its own CreateSession tool use the host's default model, and the prompt says nothing about it either.
+> - "System notifications" gets no toggle inside Jarvis: each plugin's only toggle is in the host plugin details page's "Permissions" block (H8), and the master switch remains "Task notifications" in Settings. Jarvis's settings panel only has one line of text pointing there. Jarvis does not keep its own notification toggle state; when `notifications.show` returns `{ shown: false, reason }`, it just skips, and logs only the reason code.
 
-**样式**（用户决策，2026-11-06，取代 2026-11-05 的「颜色」决策与当天试过的多色霓虹方案）：Jarvis 的页面完全自己定样式，不受宿主设计系统约束，不读宿主的设计变量；宿主的主题只用来在 Jarvis 自己的两套色板之间选。宿主不为它新增颜色变量，所以不做 H13。
+**Styling** (user decision, 2026-11-06, superseding the 2026-11-05 "Colors" decision and the multicolor neon scheme tried that day): Jarvis's page defines its styling entirely on its own, unconstrained by the host design system, and does not read the host's design variables; the host theme is only used to choose between Jarvis's own two palettes. The host adds no color variables for it, which is why H13 is not built.
 
-- 统一的单色系：纸面（浅色 `#fafaf8` / 底板 `#eeeeeb` / 墨 `#202220`）与碳面（深色 `#111212` / 底板 `#1d1e1d` / 墨 `#ecece8`），加唯一一个强调色钴蓝（浅色 `#2152e7`，深色提亮为同色相的 `#7396ff`），只用在扫描与检测的叠层和「等你确认」上。不用第二个强调色，不用多色渐变。正文与注记对比度都不低于 4.5:1。
-- 视觉语言是量化线场：Jarvis 的星由竖向短线段画成，粗细只有 4 档（0.38 / 1.12 / 2.28 / 3.80 个单位，不透明度 .15 / .64 / .93 / 1），平头，一节节像竹子；亮度来自星形加种子值噪声的缓慢漂移，指针掠过时线段径向推开、按弹簧（刚度 145、阻尼 19）回位。小星在顶栏，大星在欢迎页、提示页与开机。
-- 不用光晕、模糊、毛玻璃与大范围阴影。层次来自错位底板：同尺寸的底板在卡片下方 6px，一条偏墨色的发丝边；悬停时卡片抬起 4px、底板落到 12px，300ms ease-out。
-- 字体只用本地字体栈：少数大标题用衬线，界面与正文用无衬线，`x24 / y18` 这类坐标注记用等宽。
-- 动效：开机时整片线场从噪声收拢成星，钴蓝检测框锁定并显示坐标，再让顶栏、消息与输入框依次就位（约 1.9 秒，点击或按键跳过，快照与设置变化不重放）；思考与回复时顶栏的星漂得更快、一道亮带扫过，正在写的回复由一个检测框跟着（角标、扫描线、已收到的字数）；发送时一道钴蓝扫描线扫过输入框；键盘焦点处显示检测框与 x/y 坐标；新消息位移加透明度进场。顶栏有暂停按钮（`aria-pressed`）；减少动态效果时一开始就是暂停的，只留短淡入淡出。
-- 视图与导航入口的图标是 `sparkles`（白名单里已有）。
+- A single unified color family: paper (light `#fafaf8` / base `#eeeeeb` / ink `#202220`) and carbon (dark `#111212` / base `#1d1e1d` / ink `#ecece8`), plus one accent, cobalt blue (`#2152e7` in light, brightened to the same-hue `#7396ff` in dark), used only on scan-and-detect overlays and "waiting for your confirmation". No second accent, no multicolor gradients. Body and annotation contrast are at least 4.5:1.
+- The visual language is a quantized line field: Jarvis's star is drawn from short vertical line segments in only 4 weight grades (0.38 / 1.12 / 2.28 / 3.80 units, opacity .15 / .64 / .93 / 1), flat caps, jointed like bamboo; brightness comes from the star shape plus slow drift of seeded noise, and when the pointer sweeps past, segments push out radially and spring back (stiffness 145, damping 19). The small star sits in the top bar; the large star appears on the welcome page, prompt pages, and boot.
+- No glows, blurs, frosted glass, or large shadows. Layering comes from offset base plates: a same-size plate 6px below the card with a hairline ink-tinted edge; on hover the card lifts 4px and the plate drops to 12px, 300ms ease-out.
+- Fonts use only local stacks: serif for a few large headings, sans for the interface and body, monospace for coordinate annotations like `x24 / y18`.
+- Motion: at boot the whole line field converges from noise into the star, a cobalt detection frame locks on and shows coordinates, then the top bar, messages, and composer settle in sequence (about 1.9 seconds, skippable by click or key, not replayed on snapshots or settings changes); while thinking and replying, the top bar's star drifts faster and a bright band sweeps across, and the reply being written is followed by a detection frame (corner marks, scan line, received character count); sending sweeps a cobalt scan line across the composer; keyboard focus shows a detection frame with x/y coordinates; new messages enter with displacement plus opacity. The top bar has a pause button (`aria-pressed`); with reduced motion it starts paused, keeping only short fades.
+- The view and navigation entry icon is `sparkles` (already in the allowlist).
 
-**大脑会话**：Jarvis 项目（§17.4）里一个长期会话，对话历史就是它，在宿主任务列表里可见（审批在那里确认）。
+**The brain session**: one long-lived session in the Jarvis project (§17.4); the conversation history is it, and it is visible in the host task list (approvals are confirmed there).
 
-- 人设写在 `dataPath/workspace/AGENTS.md`（H6、H7），扩展在建会话前写好。指令文件在上下文前缀里，压缩不会把它压掉；用户可以自己改。要点：像朋友一样短句回答；用会话工具看会话、帮用户做事；不改文件、不跑命令；不用提问工具、不进计划模式；提到会话时写 `[标题](zcode-session:sess_…)`，页面渲染成可点的标签。
-- 事实：`createSession` 不能选 agent 或传系统提示（`packages/session-control/src/contract/app.ts:62-69`），所以人设不走这两条路。
+- The persona is written in `dataPath/workspace/AGENTS.md` (H6, H7), written by the extension before creating the session. Instruction files live in the context prefix, so compaction does not compress it away; the user can edit it. Key points: answer in short sentences like a friend; use the session tools to look at sessions and help the user; do not edit files or run commands; do not use the question tool or enter plan mode; refer to sessions as `[title](zcode-session:sess_…)`, which the page renders as a clickable chip.
+- Fact: `createSession` cannot pick an agent or pass a system prompt (`packages/session-control/src/contract/app.ts:62-69`), so the persona takes neither of those paths.
 
-**创建并管理会话**：大脑是普通 Spark 会话，模型自带 12 个会话控制工具，只读的四个不需要审批（`needsApproval: !readOnly`）。所以扩展只做六件事：`createSession`（建大脑）、`sendToSession`（发消息，可带模型，H10）、`readRows` / `onDidChangeRows`（读回复）、`readSession(view:"summary")`（取 `executionId`）、`interruptSession`、`openSession`（带用户去宿主确认审批）；P3e 之后再加 `onDidChangeInteractions`、`resolveInteraction`、`setPermissionMode`（见下面「审批」）。需要会话写权限（清单声明 `sessions.fullAccess`，包含读写）；没授权时用 `grants.request`（H12）请宿主弹对话框。
+**Creating and managing sessions**: the brain is an ordinary Spark session, and the model comes with the 12 session-control tools, of which the four read-only ones need no approval (`needsApproval: !readOnly`). So the extension does only six things: `createSession` (create the brain), `sendToSession` (send messages, optionally with a model, H10), `readRows` / `onDidChangeRows` (read replies), `readSession(view:"summary")` (fetch `executionId`), `interruptSession`, `openSession` (take the user to the host to confirm approvals); after P3e it also uses `onDidChangeInteractions`, `resolveInteraction`, `setPermissionMode` (see "Approvals" below). It needs session write permission (the manifest declares `sessions.fullAccess`, which includes read and write); when unauthorized, it uses `grants.request` (H12) to ask the host to pop the dialog.
 
-**审批**（P3e 之后，§17.12）：大脑会话在 Jarvis 的插件项目里，Jarvis 用 `onDidChangeInteractions` 拿到待处理的审批与提问，在 Jarvis 里直接回答；「去 Spark 里确认」（`openSession(大脑)`）保留为次要入口。卡片随交互消失而消失，不轮询。
+**Approvals** (after P3e, §17.12): the brain session is in Jarvis's plugin project, so Jarvis uses `onDidChangeInteractions` to get pending approvals and prompts and answers them directly inside Jarvis; "Confirm in Spark" (`openSession(brain)`) remains as a secondary entry. Cards disappear when the interaction disappears; no polling.
 
-- 审批卡片：工具摘要与该交互的选项（允许一次、始终允许本项目、拒绝；CLI 给了 `fullAccessOption` 时再显示「允许并切到完全访问」）。选项按 `kind` 用 Jarvis 自己的文字，`custom` 用 CLI 给的文字。回执回来前按钮不可用；`stale`（已在宿主里回答）不提示，卡片随快照消失。
-- 提问卡片：AskUserQuestion 的每道题（单选、多选）与一个「其他回答」输入框（与宿主的提问面板相同，总是有）；「回答」走 `answer.action: "accept"` 与 `content`（形状与宿主相同：`answers` 按问题原文，`answer_<序号>`，只有一道题时另给 `answer`；没答的题不写），「跳过」走 `decline`。别的提问（例如 MCP 要的表单）只给「去确认」。有待回答的审批或提问时，这一轮显示「等你确认」。
-- 权限模式：Jarvis 头部显示大脑会话的当前模式（变更前确认、自主模式、完全访问），可以切换；悬停提示与切换后输入框上方的一句都写明「从下一条消息起生效」（§17.12 用户决策：每条输入按提交时的模式开跑）。授权按插件整体生效：Jarvis 能读写会话时，清单里的 `sessions.fullAccess` 一定也已授予，所以完全访问一直可选。设置面板的「默认权限模式」（`default_mode`）在新建大脑时用（`createSession.mode`），已有的大脑不改。
-- 清单 `extension.grants` 为 `["sessions.fullAccess", "notifications"]`（`sessions.fullAccess` 包含读写）。
+- Approval card: the tool summary and that interaction's options (allow once, always allow this project, deny; plus "Allow and switch to full access" when the CLI provides `fullAccessOption`). Options use Jarvis's own wording by `kind`; `custom` uses the CLI-provided text. Buttons are disabled until the receipt returns; `stale` (already answered in the host) shows nothing, and the card disappears with the snapshot.
+- Prompt card: each AskUserQuestion item (single choice, multiple choice) plus an "Other answer" input (same as the host's prompt panel, always present); "Answer" goes through `answer.action: "accept"` with `content` (same shape as the host: `answers` keyed by the question text, `answer_<index>`, plus a plain `answer` when there is only one question; unanswered questions are not written), and "Skip" goes through `decline`. Other prompts (e.g. a form an MCP wants) only get "Go confirm". While an approval or prompt is pending, the turn shows "waiting for your confirmation".
+- Permission mode: the Jarvis header shows the brain session's current mode (confirm before changes, autonomous, full access) and can switch it; both the hover hint and the line above the composer after switching spell out "takes effect from the next message" (§17.12 user decision: each input starts its turn with the mode at submission time). Authorization takes effect for the whole plugin: when Jarvis can read and write sessions, the manifest's `sessions.fullAccess` is necessarily also granted, so full access is always selectable. The settings panel's "Default permission mode" (`default_mode`) is used when creating a new brain (`createSession.mode`); an existing brain is not changed.
+- The manifest's `extension.grants` is `["sessions.fullAccess", "notifications"]` (`sessions.fullAccess` includes read and write).
 
-**流式**：replayable 投递会推助手正文的流式文本（`zcode-protocol-v4/core.ts:47-58`），Jarvis 大约每 150ms 收到一份完整的回复行，能做出打字效果，不改宿主。页面照 context-inspector：同一时刻只有一次在途请求，期间的通知合并。
+**Streaming**: replayable delivery pushes the assistant body's streaming text (`zcode-protocol-v4/core.ts:47-58`), and Jarvis receives a complete reply row about every 150ms, enabling a typing effect without changing the host. The page follows context-inspector: only one request in flight at a time, with notifications during it coalesced.
 
-**定时小结**：扩展自己计时，只在 App 运行时生效。上次小结的时间从历史里找带 `[jarvis:digest]` 标记的行，不另存。App 启动时超期只补发一次。只把上次小结后有变化的会话写进提示词；没有变化不发，不花模型费用。页面把带标记的行画成分隔线加小结。小结到达且窗口没有焦点时，经 `notifications.show`（H8）弹系统通知，并在导航入口打未读标记。
+**Scheduled digests**: the extension keeps its own timing, effective only while the App runs. The time of the last digest is found from the history by looking for rows with the `[jarvis:digest]` marker; nothing is stored separately. On App start, an overdue digest is only made up once. Only sessions that changed since the last digest are written into the prompt; with no changes, nothing is sent and no model cost is incurred. The page draws marked rows as a divider plus the digest. When a digest arrives and the window is unfocused, a system notification pops via `notifications.show` (H8), and the navigation entry gets an unread badge.
 
-**模型可配**：设置面板的模型下拉来自 `models.list`（H9），保存用 `settings.update`（H1）；下一轮经 `sendToSession` 的 `model` 生效（H10）。
+**Configurable model**: the settings panel's model dropdown comes from `models.list` (H9), saved with `settings.update` (H1); the next turn takes effect via `sendToSession`'s `model` (H10).
 
-**一轮对话的状态**：
+**The states of one turn**:
 
 ```text
-idle ─发送─► admitting ─accepted─► waiting ─正文流式─► streaming ⇄ tool（一行摘要）
-             ├ queued ─轮到─► waiting
+idle ─send─► admitting ─accepted─► waiting ─body streaming─► streaming ⇄ tool (one summary line)
+             ├ queued ─its turn─► waiting
              └ rejected ─► error
-streaming/tool ─pendingApproval─► approval［允许 / 拒绝 / 去确认］─Jarvis 或宿主里回答─► streaming/tool
-运行中 ─完成─► done ─► idle；─中断─► interrupted ─► idle；─失败─► error ─［重试］─► admitting
+streaming/tool ─pendingApproval─► approval［Allow / Deny / Go confirm］─answered in Jarvis or the host─► streaming/tool
+running ─completed─► done ─► idle; ─interrupted─► interrupted ─► idle; ─failed─► error ─［Retry］─► admitting
 ```
 
-实现（Jarvis，当时在 `examples/plugins/jarvis/`，现在在市场仓库 `ui-plugins/jarvis`）：
+Implementation (Jarvis, at the time in `examples/plugins/jarvis/`, now in the marketplace repository at `ui-plugins/jarvis`):
 
-- **清单**：插件名 `jarvis`。`extension.grants` 为 `["sessions.write", "notifications"]`，第一版就声明通知档位，以后加小结通知时不用让用户重新授权（档位变多会回到待授权，§17.7）；`protocols` 为 `{ sessions: 1, rows: 4 }`。一个视图 `home`（`scope: "app"`，图标 `sparkles`，白名单里已有；导航入口用视图的图标），从 `nav.primary` 的一项 `home` 打开（`target: { view: "home" }`），不放启动页。`userConfig` 随 Jarvis 第 4–8 步加入（见下面「设置」），第一版没有设置面板。
-- **代码结构**：照 context-inspector（TypeScript 源码，`build.mjs` 产出自包含的 `dist/extension.js` 与 `dist/view.html`，`dist/` 不入 git；类型全部从 `@zcode-dev/plugin-api` 导入）。扩展是状态的唯一 owner：大脑会话、行窗口、本轮状态都在扩展里，页面只渲染扩展给的快照。
-- **页面与扩展的通信**（写法一，宿主帮手，与 context-inspector 相同）：页面订阅状态资源 `ui://<插件 id>/home#state`；扩展状态变了就 `view.notify`，页面收到 `resources/updated` 后调工具 `snapshot` 读整份快照。同一时刻只有一次在途读取，期间的通知合并成读完后的一次。页面的动作都是视图工具：`send({ text })`、`loadOlder()`、`openSession({ sessionId })`、`requestGrants()`、`retry()`。快照只带渲染要的投影（消息、工具摘要、本轮状态），不带原始行。
-- **授权**：激活时调一次 `sessions.listProjects` 探测档位，报 `not-granted` 时快照状态为 `needs-grant`，页面显示说明与「授权」按钮，点击调 `grants.request`（H12）。宿主没有授权状态事件：用户在启动页授了权，Jarvis 不会知道；但页面的「授权」按钮在已授予时不弹框、直接返回生效档位，Jarvis 随即继续。订阅以 `not-granted` 结束（授权被撤销）时同样回到 `needs-grant`。
-- **找回大脑**：大脑的会话 id 存在 `dataPath/state.json`（`{ version: 1, brainSessionId }`，原子写，只由扩展写）。不从插件项目里推断：用户可以在 Jarvis 项目里自己建任务，项目里的会话不都是大脑。会话本身仍是对话内容的唯一来源，文件只记「哪一个是大脑」。启动时有记录就订阅它的行（订阅经 facade 解析会话，与 `readSession` 同一份授权）。订阅或发送以 `forbidden` 结束（会话不再属于本机，例如已删除，见「实现（Jarvis 第 4–8 步）」的「大脑被删的信号」）时清掉记录，显示欢迎页，下一条消息建新的大脑；其余错误（`unavailable` 等）显示错误与「重试」，不清记录。
-- **首发**：大脑不存在时，`send` 先确保 `dataPath/workspace/AGENTS.md` 存在（文件不存在才写，用户改过的保留），再 `createSession({ prompt })`。不带项目，所以会话进插件项目，cwd 是这个目录（§17.4、H7）。创建成功后写 `state.json`，再订阅行。之后的消息走 `sendToSession({ sessionId, prompt })`。两者的 `requestId` 都由扩展进程补（§17.3）。
-- **人设**（`AGENTS.md`，一份中文，要求按用户的语言回答）：
+- **Manifest**: plugin name `jarvis`. `extension.grants` is `["sessions.write", "notifications"]`, declaring the notification tier from the first version so adding digest notifications later does not require the user to re-authorize (more tiers return to pending-authorization, §17.7); `protocols` is `{ sessions: 1, rows: 4 }`. One view `home` (`scope: "app"`, icon `sparkles`, already in the allowlist; the navigation entry uses the view's icon), opened from a `home` item in `nav.primary` (`target: { view: "home" }`), not placed on the launch page. `userConfig` was added in Jarvis steps 4–8 (see "Settings" below); the first version had no settings panel.
+- **Code structure**: following context-inspector (TypeScript source, `build.mjs` producing self-contained `dist/extension.js` and `dist/view.html`, `dist/` not committed; all types imported from `@zcode-dev/plugin-api`). The extension is the sole owner of state: the brain session, the row window, and the current-turn state all live in the extension, and the page only renders the snapshot the extension gives it.
+- **Page-extension communication** (approach one, host helper, same as context-inspector): the page subscribes to the state resource `ui://<plugin id>/home#state`; the extension calls `view.notify` when its state changes, and the page, on receiving `resources/updated`, calls the `snapshot` tool to read the whole snapshot. Only one read is in flight at a time, with notifications during it coalesced into one read afterwards. Page actions are all view tools: `send({ text })`, `loadOlder()`, `openSession({ sessionId })`, `requestGrants()`, `retry()`. The snapshot carries only the projection needed for rendering (messages, tool summaries, current-turn state), not raw rows.
+- **Authorization**: at activation, call `sessions.listProjects` once to probe the tier; on `not-granted`, the snapshot state is `needs-grant`, and the page shows an explanation and an "Authorize" button that calls `grants.request` (H12). The host has no authorization-state event: if the user authorizes on the launch page, Jarvis does not learn of it; but the page's "Authorize" button, when already granted, returns the effective tiers without popping a dialog, and Jarvis continues immediately. A subscription ending with `not-granted` (authorization revoked) likewise returns to `needs-grant`.
+- **Finding the brain**: the brain's session id is stored in `dataPath/state.json` (`{ version: 1, brainSessionId }`, written atomically, only by the extension). It is never inferred from the plugin project: the user can create their own tasks in the Jarvis project, and not every session in the project is the brain. The session itself remains the sole source of conversation content; the file only records "which one is the brain". At startup, when there is a record, subscribe to its rows (the subscription resolves the session via the facade, the same authorization as `readSession`). When a subscription or send ends with `forbidden` (the session no longer belongs to this machine, e.g. deleted; see "The brain-deleted signal" in "Implementation (Jarvis steps 4–8)"), clear the record, show the welcome page, and let the next message create a new brain; other errors (`unavailable` etc.) show the error and "Retry" without clearing the record.
+- **First send**: when the brain does not exist, `send` first ensures `dataPath/workspace/AGENTS.md` exists (written only when the file is absent; a user-edited one is kept), then calls `createSession({ prompt })`. With no project given, the session lands in the plugin project, with cwd this directory (§17.4, H7). On successful creation, write `state.json`, then subscribe to rows. Later messages go through `sendToSession({ sessionId, prompt })`. Both get their `requestId` filled in by the extension process (§17.3).
+- **Persona** (`AGENTS.md`, a Chinese copy that asks it to answer in the user's language; verbatim):
 
   ```markdown
   # Jarvis
@@ -1655,68 +1656,68 @@ streaming/tool ─pendingApproval─► approval［允许 / 拒绝 / 去确认�
   - 不使用提问工具，不进入计划模式。有不清楚的地方，直接在回复里问。
   ```
 
-- **行窗口与历史**：订阅 `onDidChangeRows({ sessionId: 大脑 })`。`reset` 替换整个窗口；`rows` 按 `rowId` 覆盖；`stale` 用 `readRows`（不带 `beforeRowId`，最近 200 行）补读后合并。往上翻到顶时页面调 `loadOlder`，扩展按窗口里最小的 `rowId` 调 `readRows({ beforeRowId, limit: 50 })`，结果并进窗口；`hasMore` 为假时页面不再显示「更早的消息」。`reset` 时丢掉先前翻出来的旧页（镜像窗口是权威的），用户再往上翻时重读。扩展进程换代后插件重新激活、重新订阅，第一个事件是 `reset`，页面照常恢复。
-- **投影**（扩展把行变成页面的消息，页面不读原始行）：
-  - `userInput` 且 `origin` 为 `realUser` → 用户气泡。
-  - `assistantText` → Jarvis 气泡，`state` 为 `streaming` 时带打字态。
-  - 失败（`turnHeader` 为 `failed`）且一个字都没有回复的一轮：在这一轮最后一条消息后补一条空的失败回复，页面画成一行「信号中断」。修复原因（用户截图：同一句话连着出现两次、后面只有一条回复）：模型一开始就报错的一轮没有 `assistantText` 行，投影里什么都不留，用户点「重试」重发同一句话后像是发了两次。
-  - `toolCall` → 一行摘要：工具名与状态。`pendingApproval` 的「等你确认」卡片属于第 4 步。
-  - `reasoning`、`turnHeader`、`hookInvocation`、`timelineMarker`、`artifact`、`subagent`、`unreadable` 与其他来源的 `userInput` 不显示（`turnHeader` 只用来算本轮状态）。
-- **本轮状态**（上图映射到行；由行与扩展的在途调用现算，不另存）：
-  - 发送调用在途 → `admitting`。
-  - 调用返回 `rejected`（`createSession` 是 `creation` 或 `firstInput` 为 `rejected`）→ `error`。
-  - 返回 `accepted` 后，还没有 `sourceCommandId` 等于回执 `operation.commandId` 的 `turnHeader` 时，按回执的 `delivery` 为 `queued` 或 `waiting`。
-  - 有了这一轮的 `turnHeader` 后：`state` 为 `running` 时，有 `pendingApproval` 的 `toolCall` → `approval`；这一轮最后一行是 `inputStreaming` 或 `running` 的 `toolCall` → `tool`；有非空 `assistantText` → `streaming`；否则 `waiting`。`completedSuccess` → `idle`（done 不单独显示）；`completedInterrupted` → `interrupted`；`failed` → `error`。
-  - 没有在途调用、也没有回执时（例如 App 重启后），取最后一个 `turnHeader` 套同样的规则，所以正在进行的一轮照样显示。
-  - 运行中（`admitting` 到 `approval`）输入框不能发送。
-- **会话链接**：助手正文是受限的 Markdown（段落、换行、粗体、斜体、行内代码、代码块、列表、链接），不渲染 HTML，文本只经 `textContent` 写入。`zcode-session:<会话 id>` 的链接画成可点的标签，点击调视图工具 `openSession`，扩展调 `sessions.openSession({ sessionId })`。`http:` 与 `https:` 链接经页面层的 `openExternal` 在浏览器打开；其他协议的链接只显示文字。
-- **页面文字**：中英文两套（zh-CN、en-US），按宿主下发的 `locale` 选；其他语言用英文。
-- **上限**：一条消息最长 4000 字符（与 `workbench.startDraft` 相同）；同一时刻只有一个发送在途；「更早的消息」每页 50 行。
-- **设置**（第 4–8 步）：`chat_model`（聊天模型，`providerId/modelId`，空表示用会话当前的模型；每一轮经 `sendToSession` 的 `model` 带上，H10）、`digest_interval`（小结频率）、`quiet_hours`（安静时段）。没有「新会话模型」与「系统通知」两项（用户决策，见 §18.3 开头）。
+- **Row window and history**: subscribe to `onDidChangeRows({ sessionId: brain })`. `reset` replaces the whole window; `rows` overwrites by `rowId`; `stale` is re-read with `readRows` (without `beforeRowId`, the latest 200 rows) and merged. When the page scrolls to the top, it calls `loadOlder`, and the extension calls `readRows({ beforeRowId, limit: 50 })` with the window's smallest `rowId`, merging the result into the window; when `hasMore` is false, the page no longer shows "Earlier messages". On `reset`, previously fetched older pages are dropped (the mirrored window is authoritative), and scrolling up again re-reads them. After an extension-process generation change, the plugin re-activates and re-subscribes; the first event is `reset`, and the page recovers as usual.
+- **Projection** (the extension turns rows into the page's messages; the page never reads raw rows):
+  - `userInput` with `origin` `realUser` → user bubble.
+  - `assistantText` → Jarvis bubble, with typing state while `state` is `streaming`.
+  - A turn that failed (`turnHeader` `failed`) without a single character of reply: append one empty failed reply after the turn's last message, drawn as one "signal interrupted" line. Reason for the fix (user screenshot: the same sentence appeared twice in a row with only one reply after it): a turn whose model errors at the very start has no `assistantText` row, the projection leaves nothing, and after the user clicks "Retry" resending the same sentence, it looks sent twice.
+  - `toolCall` → one summary line: tool name and state. A `pendingApproval` "waiting for your confirmation" card is step 4.
+  - `reasoning`, `turnHeader`, `hookInvocation`, `timelineMarker`, `artifact`, `subagent`, `unreadable`, and `userInput` from other origins are not shown (`turnHeader` is only used to compute the current-turn state).
+- **Current-turn state** (the diagram above, mapped onto rows; computed on the fly from rows and the extension's in-flight calls, not stored):
+  - A send call in flight → `admitting`.
+  - The call returned `rejected` (`createSession` is `creation`, or `firstInput` is `rejected`) → `error`.
+  - After `accepted`, while there is no `turnHeader` with `sourceCommandId` equal to the receipt's `operation.commandId`, follow the receipt's `delivery` as `queued` or `waiting`.
+  - Once this turn's `turnHeader` exists: while `state` is `running`, a `pendingApproval` `toolCall` → `approval`; the turn's last row being an `inputStreaming` or `running` `toolCall` → `tool`; a non-empty `assistantText` → `streaming`; otherwise `waiting`. `completedSuccess` → `idle` (done is not shown separately); `completedInterrupted` → `interrupted`; `failed` → `error`.
+  - With neither an in-flight call nor a receipt (e.g. after an App restart), take the last `turnHeader` and apply the same rules, so an in-progress turn still shows.
+  - While running (`admitting` through `approval`), the composer cannot send.
+- **Session links**: assistant text is restricted Markdown (paragraphs, line breaks, bold, italic, inline code, code blocks, lists, links), no HTML rendering, and text is written only via `textContent`. `zcode-session:<session id>` links are drawn as clickable chips, and clicking calls the view tool `openSession`, with the extension calling `sessions.openSession({ sessionId })`. `http:` and `https:` links open in the browser via the page layer's `openExternal`; links of other protocols show as text only.
+- **Page text**: two sets, Chinese and English (zh-CN, en-US), chosen by the host-provided `locale`; other languages use English.
+- **Limits**: one message is at most 4000 characters (same as `workbench.startDraft`); only one send is in flight at a time; "Earlier messages" pages 50 rows at a time.
+- **Settings** (steps 4–8): `chat_model` (chat model, `providerId/modelId`, empty meaning use the session's current model; carried on every turn via `sendToSession`'s `model`, H10), `digest_interval` (digest frequency), `quiet_hours` (quiet hours). There are no "New-session model" or "System notifications" items (user decision, see the start of §18.3).
 
-实现（Jarvis 第 4–8 步）：
+Implementation (Jarvis steps 4–8):
 
-- **快照按修订号增量读**（第一版的风险：每份快照带全部消息，流式期间每次变化都整份重读）：扩展给每条投影消息记一个版本（内容变了就记成当时的修订号），快照带 `epoch`（每次激活随机生成）、`revision`、全部消息的 id 顺序 `order` 与 `changed`。页面调 `snapshot({ since: { epoch, revision } })`：`epoch` 对得上时 `changed` 只有版本大于 `since.revision` 的消息，否则（第一次读、扩展换代）`full: true`，`changed` 是全部消息。页面按 id 保留消息，按 `order` 排列。读取仍是同一时刻只有一次在途，期间的通知合并。
-- **工具摘要**：12 个会话控制工具用中英文的一句话（如「看了看会话列表」「给会话发消息」），其他工具显示工具名；后面跟状态。
-- **审批**（第 4 步）：`toolCall` 的 `status` 为 `pendingApproval` 时，在这一行的位置画「等你确认」卡片：工具摘要、说明「去 Spark 里确认」、按钮「去确认」。按钮调视图工具 `openSession({ sessionId: 大脑 })`，宿主打开大脑会话，用户在那里批准或拒绝。卡片只由行状态决定，行变成别的状态卡片就没了，不轮询。
-- **停止**（第 5 步）：运行中（`queued` 到 `approval`）发送按钮换成「停止」。视图工具 `stop` 先 `readSession({ sessionId: 大脑, view: "summary" })` 取 `executionId`，再 `interruptSession({ sessionId, expectedExecutionId })`。读不到 `executionId` 时什么都不做，返回 `not-running`。本轮的 `turnHeader` 变成 `completedInterrupted` 时显示「已停止」。
-- **错误与重试**（第 5 步）：本轮 `error` 时显示错误卡片：原因与「重试」。视图工具 `retryRound`：发送被拒（`facts.error`）时重发那次的文字（只在扩展内存里，App 重启后没有这张卡片）；本轮失败（`turnHeader` 为 `failed`）时重发这一轮用户那条输入的文字（取自行，App 重启后照样能重试）。重发走普通发送，带同样的模型。
-- **大脑被删的信号**（运行时观察，PLM-JARVIS-2 g）：用户删掉大脑任务（侧栏「删除」，Host `deleteTask`）后，已开着的行订阅不结束（会话仍在 CLI 里）；下一次 `sendToSession` 报 `forbidden`（app-control 在项目树里找不到这个任务），新的订阅走同一个解析，同样是 `forbidden`。Jarvis 只在 `forbidden` 时忘掉大脑（清 `state.json`），页面回到欢迎页，这次的文字留在输入框，提示「之前的对话已经不在了，再发一次，就从头开始新的对话」，用户再发一次就建新的大脑。`unavailable` 等其他错误只显示错误与「重试」，不清记录。
-- **小结**（第 6 步）：
-  - 提示词第一行是标记 `[jarvis:digest]`，之后是说明与变化的会话列表（每行 `[标题](zcode-session:id)`、状态、更新时间）。语言跟宿主的 `locale`（`env.get`）。只经 `sendToSession` 发给大脑，带聊天模型。
-  - 投影：`origin` 为 `realUser` 且文字以标记开头的 `userInput` 画成分隔线「小结 · 时间」，不画用户气泡；同一轮的 Jarvis 回复带小结样式。
-  - 上次小结的时间：窗口里最后一条标记行的 `createdAt`。窗口里没有、上面还有更早的行时，向上用 `readRows`（每页 200 行，最多 10 页）只找标记行，不并进窗口；都没有就当作从没小结过。这是从历史现算的，不另存。
-  - 变化的会话：`listSessions({ limit: 200 })`（不含归档）里 `updatedAt` 晚于上次小结的会话，去掉大脑自己，最多 30 个。从没小结过时取最近一个小结周期内（`digest_interval`，为 0 时取 24 小时）更新过的。一个都没有就不发，不花模型费用；手动触发时页面提示「没有新变化」。
-  - 定时：扩展自己的定时器，只在 App 运行时生效。下次时间 = max(上次小结, 上次检查) + `digest_interval` 小时；两者都没有时从读到过的大脑最早一行算，所以新建的大脑不会马上发小结，很久以前就有、从没小结过的大脑已经超期。`digest_interval` 为 0 时不定时。到点时在安静时段里就推到安静时段结束；大脑正在运行就等这一轮结束再发。App 启动时已经超期，就只补发一次（发完或检查过后按新的时间算）。上次检查的时间只在内存里，扩展换代后从上次小结重新算。扩展停用时清掉定时器。
-  - 手动：大脑存在、本轮空闲时，输入框上方有「现在总结一下」按钮，调视图工具 `digestNow`，与定时走同一条路径（不受安静时段限制）。
-- **通知与未读**（第 7 步）：小结这一轮完成（这次发送回执的 `commandId` 对应的 `turnHeader` 变成 `completedSuccess`）时，不在安静时段就调 `notifications.show({ title: "小结" / "Digest", body: 小结正文的纯文字前 240 字, target: { view: "home" } })`，宿主决定弹不弹（窗口在前台、开关关闭、限流都由宿主判断，Jarvis 只记 `reason`）。这时没有打开的 Jarvis 视图，就 `slots.update("home", { badge: "dot" })`；打开视图时清除。只认在途的那次小结：扩展换代或 App 重启后，之前在途的小结不再通知。
-- **设置面板**（第 8 步）：页面右上的 ⚙ 打开次级面板：聊天模型（`models.list` 的列表，加「跟随会话」，即空值）、小结频率（关闭、1、2、4、8、24 小时）、安静时段（开始与结束时间，可以都不填）、按钮「在 Spark 里打开 Jarvis 的会话」（大脑存在时）。保存调视图工具 `saveSettings`，扩展调 `settings.update`，值来自 `settings.get` 与 `settings.onDidChange`（唯一来源是插件设置，宿主的插件设置页也能改同样三个键）。之后每一轮的 `sendToSession` 都带 `chat_model`（H10 只作用于这一条输入）。
-  - `userConfig`：`chat_model`（string，默认空）、`digest_interval`（number，小时，默认 4，0 表示关闭，0–24）、`quiet_hours`（string，`HH:MM-HH:MM`，默认空，可以跨午夜）。
-  - 面板最后一行文字：系统通知在宿主插件详情页的「权限」里开关，总开关是设置里的「任务通知」。没有开关控件，Jarvis 不保存通知开关（用户决策）。没有「新会话模型」（用户决策）。
+- **Incremental snapshot reads by revision** (first version's risk: every snapshot carried all messages, so during streaming every change re-read everything): the extension records a version for each projected message (a change records the revision at that time), and the snapshot carries `epoch` (randomly generated on each activation), `revision`, the id order of all messages `order`, and `changed`. The page calls `snapshot({ since: { epoch, revision } })`: when the `epoch` matches, `changed` holds only messages with a version greater than `since.revision`; otherwise (first read, extension generation change) `full: true` and `changed` is all messages. The page keeps messages by id and arranges them by `order`. Reads still have only one in flight at a time, with notifications during it coalesced.
+- **Tool summaries**: the 12 session-control tools get a one-line summary in Chinese and English (e.g. "Looked at the session list", "Sent a message to the session"); other tools show the tool name; the state follows.
+- **Approvals** (step 4): when a `toolCall`'s `status` is `pendingApproval`, draw a "waiting for your confirmation" card at that row's position: the tool summary, the note "Confirm in Spark", and a "Go confirm" button. The button calls the view tool `openSession({ sessionId: brain })`, the host opens the brain session, and the user approves or denies there. The card is decided only by row state; when the row changes to another state, the card is gone, with no polling.
+- **Stop** (step 5): while running (`queued` through `approval`), the send button becomes "Stop". The view tool `stop` first calls `readSession({ sessionId: brain, view: "summary" })` for the `executionId`, then `interruptSession({ sessionId, expectedExecutionId })`. When no `executionId` can be read, it does nothing and returns `not-running`. When this turn's `turnHeader` becomes `completedInterrupted`, "Stopped" shows.
+- **Errors and retry** (step 5): on this turn's `error`, show an error card: the reason and "Retry". The view tool `retryRound`: when the send was rejected (`facts.error`), resend that attempt's text (kept only in the extension's memory, so this card does not exist after an App restart); when the turn failed (`turnHeader` `failed`), resend the text of this turn's user input (taken from the rows, so retry works after an App restart). Resending goes through the normal send path with the same model.
+- **The brain-deleted signal** (observed at runtime, PLM-JARVIS-2 g): after the user deletes the brain task (sidebar "Delete", Host `deleteTask`), an open row subscription does not end (the session is still in the CLI); the next `sendToSession` reports `forbidden` (app-control cannot find the task in the project tree), and a new subscription goes through the same resolution and gets the same `forbidden`. Jarvis forgets the brain only on `forbidden` (clearing `state.json`), the page returns to the welcome page, this message's text stays in the composer, and the hint "The previous conversation is gone; send it again to start a new conversation" shows — sending again creates a new brain. Other errors such as `unavailable` only show the error and "Retry" without clearing the record.
+- **Digests** (step 6):
+  - The prompt's first line is the marker `[jarvis:digest]`, followed by the explanation and the list of changed sessions (each line `[title](zcode-session:id)`, state, update time). The language follows the host's `locale` (`env.get`). It is sent only to the brain via `sendToSession`, with the chat model.
+  - Projection: a `userInput` with `origin` `realUser` whose text starts with the marker is drawn as a divider "Digest · time", not as a user bubble; the Jarvis reply of the same turn carries digest styling.
+  - Time of the last digest: the `createdAt` of the last marker row in the window. When the window has none and there are earlier rows above, page upward with `readRows` (200 rows per page, at most 10 pages) looking only for marker rows, without merging into the window; if none anywhere, treat it as never digested. This is computed from history on the fly, not stored.
+  - Changed sessions: from `listSessions({ limit: 200 })` (excluding archived), the sessions whose `updatedAt` is later than the last digest, excluding the brain itself, at most 30. When never digested, take those updated within the most recent digest period (`digest_interval`, or 24 hours when it is 0). When there are none, send nothing and spend no model cost; on a manual trigger, the page says "No new changes".
+  - Timing: the extension's own timer, effective only while the App runs. Next time = max(last digest, last check) + `digest_interval` hours; when neither exists, count from the earliest row read from the brain, so a newly created brain does not digest immediately, while a long-existing, never-digested brain is already overdue. With `digest_interval` 0, no timing. When the time comes during quiet hours, push to the end of quiet hours; when the brain is running, wait for the turn to finish. When the App starts already overdue, make it up only once (after sending or checking, count by the new time). The last-check time lives only in memory, and after an extension generation change it is recomputed from the last digest. The timer is cleared when the extension deactivates.
+  - Manual: when the brain exists and the turn is idle, a "Summarize now" button above the composer calls the view tool `digestNow`, taking the same path as the timer (not limited by quiet hours).
+- **Notifications and unread** (step 7): when the digest turn completes (the `turnHeader` corresponding to this send's receipt `commandId` becomes `completedSuccess`), outside quiet hours call `notifications.show({ title: "小结" / "Digest", body: the digest text's first 240 characters as plain text, target: { view: "home" } })`, and the host decides whether it pops (window in the foreground, toggle off, and rate limiting are all the host's judgment; Jarvis only records the `reason`). If no Jarvis view is open at that time, `slots.update("home", { badge: "dot" })`; cleared when the view opens. Only the in-flight digest counts: after an extension generation change or App restart, a previously in-flight digest no longer notifies.
+- **Settings panel** (step 8): the ⚙ at the page's top right opens a secondary panel: chat model (the `models.list` list, plus "Follow the session", i.e. the empty value), digest frequency (off, 1, 2, 4, 8, 24 hours), quiet hours (start and end times, either may be empty), and the button "Open Jarvis's session in Spark" (when the brain exists). Saving calls the view tool `saveSettings`, and the extension calls `settings.update`; values come from `settings.get` and `settings.onDidChange` (the sole source is plugin settings, and the host's plugin settings page can change the same three keys). Afterwards every turn's `sendToSession` carries `chat_model` (H10 applies only to that one input).
+  - `userConfig`: `chat_model` (string, default empty), `digest_interval` (number, hours, default 4, 0 means off, 0–24), `quiet_hours` (string, `HH:MM-HH:MM`, default empty, may span midnight).
+  - The panel's last line of text: system notifications are toggled in the host plugin details page's "Permissions", and the master switch is "Task notifications" in Settings. There is no toggle control, and Jarvis does not keep a notification toggle (user decision). There is no "New-session model" (user decision).
 
-### 18.4 分步与验收
+### 18.4 Steps and acceptance
 
-每一步在桌面端跑通 E2E 才进入下一步，模型用回放夹具，GitLab 用本地模拟服务（只认测试 token，记录请求但不记 token）。每个 GitLab 用例结束时做泄露检查：隔离 HOME 的日志、`config.json`、会话记录里没有 token，`plugin-secrets.json` 里有。
+Each step passes E2E on desktop before the next begins, the model uses replay fixtures, and GitLab uses a local mock service (accepting only the test token, recording requests but never the token). Every GitLab case ends with a leak check: the isolated HOME's logs, `config.json`, and session records contain no token, while `plugin-secrets.json` does.
 
-**GitLab**（不依赖 P3，可以和 P3 并行）：
+**GitLab** (does not depend on P3, can run in parallel with it):
 
-1. H1、H4：E2E 扩展 PLM-EXT-P2D，写入敏感键后 `config.json` 里没有它，`onDidChange` 触发。
-2. H3：fixture 扩展经抓包代理与自定义 CA 访问 https，请求出现在代理记录里。
-3. H2：fixture 命令开出预填草稿，没有自动发送，没有新建会话。
-4. 插件骨架、客户端、模拟服务、面板登录与退出：错误 token 显示 401 且什么都不存；正确 token 显示列表；退出后清空。
-5. 面板列表、详情与操作：批准、评论、合并（带 sha 与确认）；只读 token 时写按钮禁用；409 提示刷新。
-6. MCP 工具与 skill：没登录时没有工具；登录后新会话里模型读 MR 写出审查；同意后调评论工具，弹审批，批准后模拟服务收到评论，拒绝后没有任何写请求；合并工具在 plan 模式下也询问。
-7. 「用 Spark 审查」按钮：草稿已预填，发送后走回放完成审查。
-8. `@` 条目：分组出现，选中后发出的文本就是 `insertText`。
-9. 自建实例自签证书、README、截图（深浅主题、中英文）。
+1. H1, H4: E2E extension PLM-EXT-P2D; after writing a sensitive key, `config.json` does not contain it and `onDidChange` fires.
+2. H3: the fixture extension accesses https through a packet-capturing proxy with a custom CA, and the request appears in the proxy's record.
+3. H2: the fixture command opens a pre-filled draft, with no auto-send and no new session.
+4. Plugin skeleton, client, mock service, panel login and logout: a wrong token shows 401 and stores nothing; a correct token shows the lists; logout clears everything.
+5. Panel lists, details, and actions: approve, comment, merge (with sha and confirmation); with a read-only token, write buttons are disabled; 409 prompts a refresh.
+6. MCP tools and skill: while logged out there are no tools; after login, in a new session, the model reads an MR and writes a review; after agreement, the comment tool is called, an approval pops, the mock service receives the comment after approval, and after denial there is no write request at all; the merge tool asks even in plan mode.
+7. "Review with Spark" button: the draft is pre-filled, and sending runs the replay to complete the review.
+8. `@` entries: appear grouped, and the text sent after selecting is exactly the `insertText`.
+9. Self-hosted instance with a self-signed certificate, README, screenshots (light and dark themes, Chinese and English).
 
-**Jarvis**（P3a–P3d 完成后。下面引用的 PLM-JARVIS-1、2 已在 2026-11-07 删除，见本节开头）：
+**Jarvis** (after P3a–P3d complete. PLM-JARVIS-1 and 2 referenced below were deleted on 2026-11-07; see the start of this section):
 
-1. 骨架与 H5、H11（已完成。PLM-JARVIS-1：导航入口、授权、欢迎页、切换焦点会话；切换工作区由 PLM-EXT-JARVISHOST 覆盖；未读标记的渲染由 PLM-EXT-JARVISHOST 覆盖，Jarvis 只在打开视图时清除）：导航入口、欢迎页；切换焦点会话、切换工作区后页面实例 id 不变；截图。
-2. H6、H7 与首发（已完成，PLM-JARVIS-1）：首条消息创建大脑，出现在 Jarvis 项目里；回放请求带 `AGENTS.md` 的标记；流式期间气泡至少增长两次。
-3. 历史与恢复（已完成，PLM-JARVIS-1）：杀掉扩展进程后收到 `reset` 并恢复；重启 App 后连到同一个大脑；长会话往上翻页。
-4. 工具与审批（已完成，PLM-JARVIS-2 b）：回放 ListSessions（不审批）与 SendToSession（审批）；出现摘要行与「等你确认」；点「去确认」后宿主打开大脑会话；批准后卡片消失。
-5. 中断与错误（已完成，PLM-JARVIS-2 c、d、g）：停止 → interrupted；立即报错 → 错误卡片可重试。
-6. 小结（已完成，PLM-JARVIS-2 e；定时与安静时段没有桌面运行时用例）：「现在总结一下」触发，带标记的行画成小结；没有变化时不发请求。
-7. H8、H12（已完成。PLM-JARVIS-2 a、e：授权对话框、失焦时弹出、未读标记；`disabled` 与限流由 PLM-EXT-JARVISHOST 覆盖）：授权对话框；通知弹出（窗口失焦时）；全局开关关闭时 `disabled`；第二条被限流。
-8. H9、H10（已完成，PLM-JARVIS-2 f）：下拉列出已配置的模型；保存后下一轮请求用新模型。
+1. Skeleton with H5, H11 (done. PLM-JARVIS-1: navigation entry, authorization, welcome page, switching the focused session; workspace switching is covered by PLM-EXT-JARVISHOST; unread-badge rendering is covered by PLM-EXT-JARVISHOST, and Jarvis only clears it when the view opens): navigation entry, welcome page; the page instance id is unchanged after switching the focused session and after switching workspaces; screenshots.
+2. H6, H7, and first send (done, PLM-JARVIS-1): the first message creates the brain, appearing in the Jarvis project; the replay request carries the `AGENTS.md` marker; the bubble grows at least twice during streaming.
+3. History and recovery (done, PLM-JARVIS-1): after killing the extension process, `reset` is received and recovery happens; after restarting the App, it connects to the same brain; long conversations page upward.
+4. Tools and approvals (done, PLM-JARVIS-2 b): replay ListSessions (no approval) and SendToSession (approval); the summary line and "waiting for your confirmation" appear; after clicking "Go confirm" the host opens the brain session; after approval the card disappears.
+5. Interrupt and errors (done, PLM-JARVIS-2 c, d, g): stop → interrupted; an immediate error → an error card that can retry.
+6. Digests (done, PLM-JARVIS-2 e; no desktop runtime cases for timing and quiet hours): "Summarize now" triggers, and marked rows are drawn as digests; with no changes, no request is sent.
+7. H8, H12 (done. PLM-JARVIS-2 a, e: authorization dialog, popping while unfocused, unread badge; `disabled` and rate limiting are covered by PLM-EXT-JARVISHOST): authorization dialog; notification pops (while the window is unfocused); `disabled` with the global switch off; the second one is rate-limited.
+8. H9, H10 (done, PLM-JARVIS-2 f): the dropdown lists the configured models; after saving, the next turn's request uses the new model.

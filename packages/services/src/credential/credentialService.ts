@@ -28,6 +28,26 @@ import { getCredentialsFilePath } from "../paths.js";
 
 const logger = createServiceLogger("credentialService");
 
+// LEGACY COMPAT: credentials written before the key rename may still live under the old
+// `zcodejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
+// also removes the legacy entry, so the old name is never written again.
+const LEGACY_CREDENTIAL_KEY_ALIASES: Readonly<Record<string, string>> = {
+  sparkjwttoken: "zcodejwttoken",
+};
+
+function resolveWithLegacyAlias(creds: Record<string, string>, key: string): string | undefined {
+  const value = creds[key];
+  if (value !== undefined) return value;
+  const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+  return legacyKey === undefined ? undefined : creds[legacyKey];
+}
+
+function deleteWithLegacyAlias(creds: Record<string, string>, key: string): void {
+  const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+  if (legacyKey !== undefined) delete creds[legacyKey];
+  delete creds[key];
+}
+
 function getCredentialsFile() {
   return getCredentialsFilePath();
 }
@@ -298,10 +318,10 @@ export function createCredentialService(
       const creds = await readCurrent(credentialsFile);
       return Object.fromEntries(
         await Promise.all(
-          validatedKeys.map(async (key) => [
-            key,
-            creds[key] === undefined ? null : await cipherProvider.decrypt(creds[key]),
-          ]),
+          validatedKeys.map(async (key) => {
+            const rawValue = resolveWithLegacyAlias(creds, key);
+            return [key, rawValue === undefined ? null : await cipherProvider.decrypt(rawValue)];
+          }),
         ),
       );
     },
@@ -333,14 +353,19 @@ export function createCredentialService(
           const creds = await readCurrentLocked(credentialsFile);
           // The comparison and whole-group replacement share the cross-process lock; an old network result cannot overwrite a new login already completed by another process.
           for (const [key, value] of expected) {
+            const rawCurrent = resolveWithLegacyAlias(creds, key);
             const current =
-              creds[key] === undefined ? null : await cipherProvider.decrypt(creds[key]);
+              rawCurrent === undefined ? null : await cipherProvider.decrypt(rawCurrent);
             if (current !== value) return false;
           }
           options?.assertCurrent?.();
           for (const [key, value] of entries) {
-            if (value === null) delete creds[key];
-            else creds[key] = value;
+            if (value === null) deleteWithLegacyAlias(creds, key);
+            else {
+              creds[key] = value;
+              const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+              if (legacyKey !== undefined) delete creds[legacyKey];
+            }
           }
           await writeAll(credentialsFile, creds);
           return true;
@@ -385,7 +410,7 @@ export function createCredentialService(
       const cipherProvider = cipherForFile(credentialsFile);
       const validatedKey = credentialKeySchema.parse(key);
       const creds = await readCurrent(credentialsFile);
-      const rawValue = creds[validatedKey];
+      const rawValue = resolveWithLegacyAlias(creds, validatedKey);
       if (rawValue === undefined) {
         return null;
       }
@@ -408,6 +433,9 @@ export function createCredentialService(
           // A request may become invalid while waiting for the file lock, so it cannot rely only on the generation check the caller did before entering IO.
           assertCurrent?.();
           creds[validatedKey] = encryptedValue;
+          // LEGACY COMPAT: writing the new name retires the pre-rename copy.
+          const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[validatedKey];
+          if (legacyKey !== undefined) delete creds[legacyKey];
           await writeAll(credentialsFile, creds);
         });
       });
@@ -445,7 +473,7 @@ export function createCredentialService(
       await withCredentialFileMutation(credentialsFile, async () => {
         const creds = await readCurrentLocked(credentialsFile);
         assertCurrent?.();
-        delete creds[validatedKey];
+        deleteWithLegacyAlias(creds, validatedKey);
         await writeAll(credentialsFile, creds);
       });
       notifyMutation({ operation: "delete", keys: [validatedKey] });
@@ -461,7 +489,7 @@ export function createCredentialService(
       let saved = false;
       const current = await withCredentialFileMutation(credentialsFile, async () => {
         const creds = await readCurrentLocked(credentialsFile);
-        const existing = creds[validatedKey];
+        const existing = resolveWithLegacyAlias(creds, validatedKey);
         if (existing !== undefined) {
           return await cipherProvider.decrypt(existing);
         }
@@ -481,11 +509,11 @@ export function createCredentialService(
       // Shares the recovery barrier with conditional save; an old delete cannot run the comparison again in a new-generation store.
       const deleted = await withCredentialFileMutation(credentialsFile, async () => {
         const creds = await readCurrentLocked(credentialsFile);
-        const existing = creds[validatedKey];
+        const existing = resolveWithLegacyAlias(creds, validatedKey);
         if (existing === undefined || (await cipherProvider.decrypt(existing)) !== expected) {
           return false;
         }
-        delete creds[validatedKey];
+        deleteWithLegacyAlias(creds, validatedKey);
         await writeAll(credentialsFile, creds);
         return true;
       });

@@ -15,7 +15,7 @@ import type {
   SkillsListResult,
   SkillsCapability,
 } from "@spark/shared";
-import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@spark/shared";
+import { LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID, canonicalizeOfficialPluginIdKeys, canonicalizeOfficialPluginIdList, DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@spark/shared";
 import type { ISkillsService } from "./skills.js";
 import { SKILL_FILE_NAME, walkSkillMarkdownPaths } from "./skillDiscoveryWalk.js";
 import { readInstalledPluginRoots } from "#src/plugins/installedPluginRoots.js";
@@ -44,7 +44,7 @@ const SKILL_CLI_SETTINGS_DIR = join(resolveUserHomeDir(), ".spark", "cli");
 const SKILL_CLI_CONFIG_FILE = join(SKILL_CLI_SETTINGS_DIR, "config.json");
 const GIT_MARKER = ".git";
 const HOME_PREFIX = "~/";
-const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
+const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
 const ZCODE_PLUGIN_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
@@ -614,9 +614,9 @@ function readPluginConfigFromConfig(config: Record<string, unknown>): PluginConf
   return {
     dirs: readStringArray(plugins.dirs),
     enabled: typeof plugins.enabled === "boolean" ? plugins.enabled : true,
-    enabledPlugins: readBooleanRecord(plugins.enabledPlugins),
+    enabledPlugins: canonicalizeOfficialPluginIdKeys(readBooleanRecord(plugins.enabledPlugins)),
     storageDir: readStorageDirFromConfig(config),
-    suppressedBuiltins: readStringArray(plugins.suppressedBuiltins),
+    suppressedBuiltins: canonicalizeOfficialPluginIdList(readStringArray(plugins.suppressedBuiltins)),
   };
 }
 
@@ -685,19 +685,28 @@ function resolveInside(rootPath: string, rawPath: string): string | null {
 }
 
 async function scanOfficialPluginCacheRoots(pluginStorageRoot: string): Promise<string[]> {
-  const cacheRoot = join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE);
+  // LEGACY COMPAT: caches written before the marketplace rename live under the legacy id folder;
+  // scan the current folder first, then the legacy one, with the current folder winning per plugin name.
+  const cacheRoots = [
+    join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE),
+    join(pluginStorageRoot, "cache", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID),
+  ];
+  const seenPluginNames = new Set<string>();
+  const allRoots: string[] = [];
+  for (const cacheRoot of cacheRoots) {
   let pluginEntries: Dirent[] = [];
   try {
     pluginEntries = await readdir(cacheRoot, { withFileTypes: true });
   } catch {
-    return [];
+    continue;
   }
 
-  const roots: string[] = [];
   for (const pluginEntry of pluginEntries) {
     if (!pluginEntry.isDirectory()) {
       continue;
     }
+    if (seenPluginNames.has(pluginEntry.name)) continue;
+    seenPluginNames.add(pluginEntry.name);
     const pluginDir = join(cacheRoot, pluginEntry.name);
     let versionEntries: Dirent[] = [];
     try {
@@ -707,11 +716,12 @@ async function scanOfficialPluginCacheRoots(pluginStorageRoot: string): Promise<
     }
     for (const versionEntry of versionEntries) {
       if (versionEntry.isDirectory()) {
-        roots.push(join(pluginDir, versionEntry.name));
+        allRoots.push(join(pluginDir, versionEntry.name));
       }
     }
   }
-  return roots.sort((left, right) => left.localeCompare(right));
+  }
+  return allRoots.sort((left, right) => left.localeCompare(right));
 }
 
 async function readPluginManifest(rootPath: string): Promise<PluginManifestSummary | null> {

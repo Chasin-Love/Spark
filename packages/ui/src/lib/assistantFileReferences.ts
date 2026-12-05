@@ -8,7 +8,7 @@ import { MEDIA_PREVIEW_FORMATS } from "@spark/shared";
 import {
   extractSparkFileCitationDirectives,
   resolveSparkFileCitationPreviewKind,
-} from "@/lib/zcodeFileCitation.js";
+} from "@/lib/sparkFileCitation.js";
 import {
   isBalancedAssistantPathQuotePair,
   isAssistantPathQuoteCharacter,
@@ -246,7 +246,7 @@ export function extractAssistantFileReferences(
     if (overlapsRanges(start, end, protectedRanges)) continue;
 
     // A `~/...` in ordinary body text is a shell path shown to the user, not a stable preview-card reference.
-    // An explicit zcode-file-citation is still handled by the dedicated branch above.
+    // An explicit spark-file-citation is still handled by the dedicated branch above.
     if (/^~[\\/]/.test(raw)) {
       protectedRanges.push([start, end]);
       continue;

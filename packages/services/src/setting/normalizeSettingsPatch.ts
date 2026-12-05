@@ -69,12 +69,12 @@ export function normalizeSettingsPatch(patch: Partial<AppSettings>): Partial<App
   }
 
   if (
-    "zcodeEndpointOrigin" in normalizedPatch &&
-    typeof normalizedPatch.zcodeEndpointOrigin === "string"
+    "sparkEndpointOrigin" in normalizedPatch &&
+    typeof normalizedPatch.sparkEndpointOrigin === "string"
   ) {
     // Non-production endpoint overrides must support clearing via Reset; when RPC/JSON is unreliable with undefined, an empty string also returns to the default production domain.
-    const trimmedSparkEndpointOrigin = normalizedPatch.zcodeEndpointOrigin.trim();
-    normalizedPatch.zcodeEndpointOrigin =
+    const trimmedSparkEndpointOrigin = normalizedPatch.sparkEndpointOrigin.trim();
+    normalizedPatch.sparkEndpointOrigin =
       trimmedSparkEndpointOrigin.length > 0 ? trimmedSparkEndpointOrigin : undefined;
   }
 

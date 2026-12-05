@@ -206,13 +206,13 @@ describe("手机新建任务的目录失效反馈", () => {
             theme,
           );
           await page.waitForFunction(
-            () => !document.getElementById("zcode-toast-host")?.textContent?.trim(),
+            () => !document.getElementById("spark-toast-host")?.textContent?.trim(),
           );
           await page.getByTestId("task-new-button").tap();
-          const toast = page.locator("#zcode-toast-host").getByText(reason, { exact: true });
+          const toast = page.locator("#spark-toast-host").getByText(reason, { exact: true });
           await toast.waitFor();
           await page.waitForFunction(() => {
-            const toast = document.querySelector("#zcode-toast-host .opacity-100");
+            const toast = document.querySelector("#spark-toast-host .opacity-100");
             return toast && getComputedStyle(toast).opacity === "1";
           });
           expect(await readDraft()).toEqual(before);

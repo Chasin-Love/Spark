@@ -5,7 +5,7 @@ import {
 } from "@spark/shared/preinstalled-tools";
 import preinstalledToolCatalog from "@desktop/preinstalled-tools/catalog.json" with { type: "json" };
 
-declare const __ZCODE_PREINSTALL_TEST_BUILD__: boolean;
+declare const __SPARK_PREINSTALL_TEST_BUILD__: boolean;
 
 const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://cdn-zcode.z.ai/zcode/preinstalled-tools";
 const PREINSTALLED_TOOLS_CDN_BASE_URL_ENV = "SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL";
@@ -35,7 +35,7 @@ export async function loadPreinstalledToolsCatalog(logger: {
 }): Promise<PreinstalledToolConfiguration[] | null> {
   try {
     const catalog: unknown =
-      __ZCODE_PREINSTALL_TEST_BUILD__ && process.env.SPARK_E2E_PREINSTALLED_TOOLS_CATALOG
+      __SPARK_PREINSTALL_TEST_BUILD__ && process.env.SPARK_E2E_PREINSTALLED_TOOLS_CATALOG
         ? JSON.parse(await readFile(process.env.SPARK_E2E_PREINSTALLED_TOOLS_CATALOG, "utf8"))
         : preinstalledToolCatalog;
     const { tools, downloadBaseUrlsError } = resolvePreinstalledToolsCatalog(

@@ -69,7 +69,7 @@ for para in paras:
 
 ```bash
 # Convert to PDF first
-"$(command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf input.docx
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf input.docx
 
 # Then to images
 pdftoppm -png -r 200 input.pdf page

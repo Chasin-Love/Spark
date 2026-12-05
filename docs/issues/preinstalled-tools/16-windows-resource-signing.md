@@ -4,7 +4,7 @@ Status: needs-info
 
 ## Parent
 
-[Preinstalled Tools](../../preinstalled-tools/README.md). Rules are in the general spec's [Windows Signing](../../preinstalled-tools/README.md#windows-签名), and the Windows signing notes of [Python](../../preinstalled-tools/python.md#windows-签名), [qpdf](../../preinstalled-tools/qpdf.md), [Poppler](../../preinstalled-tools/poppler.md), [Pandoc](../../preinstalled-tools/pandoc.md), [LibreOffice](../../preinstalled-tools/libreoffice.md#平台风险).
+[Preinstalled Tools](../../preinstalled-tools/README.md). Rules are in the general spec's [Windows Signing](../../preinstalled-tools/README.md#windows-signing), and the Windows signing notes of [Python](../../preinstalled-tools/python.md#windows-signing), [qpdf](../../preinstalled-tools/qpdf.md), [Poppler](../../preinstalled-tools/poppler.md), [Pandoc](../../preinstalled-tools/pandoc.md), [LibreOffice](../../preinstalled-tools/libreoffice.md#platform-risks).
 
 ## Background
 

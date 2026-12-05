@@ -53,9 +53,9 @@ describe("desktop renderer Vite dependency aliases", () => {
       );
 
       expect(result?.config.define).toMatchObject({
-        "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify("https://zcode.z.ai"),
-        "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
-        __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(false),
+        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+        "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
+        __SPARK_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(false),
       });
     },
   );
@@ -72,7 +72,7 @@ describe("desktop renderer Vite dependency aliases", () => {
       "silent",
     );
     expect(result?.config.define).toMatchObject({
-      "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify("http://127.0.0.1:9"),
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("http://127.0.0.1:9"),
     });
   });
 
@@ -93,10 +93,10 @@ describe("desktop renderer Vite dependency aliases", () => {
     );
 
     expect(result?.config.define).toMatchObject({
-      __ZCODE_ENV__: JSON.stringify("production"),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("production"),
-      __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(true),
-      "import.meta.env.VITE_ZCODE_E2E_STORE_BRIDGE": JSON.stringify(""),
+      __SPARK_ENV__: JSON.stringify("production"),
+      __SPARK_PRODUCT_FLAVOR__: JSON.stringify("production"),
+      __SPARK_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(true),
+      "import.meta.env.VITE_SPARK_E2E_STORE_BRIDGE": JSON.stringify(""),
     });
   });
 
@@ -122,7 +122,7 @@ describe("desktop renderer Vite dependency aliases", () => {
 
   it("injects the E2E store bridge only from the runner flag", async () => {
     vi.stubEnv("SPARK_ENV", "test");
-    vi.stubEnv("VITE_ZCODE_E2E_STORE_BRIDGE", "1");
+    vi.stubEnv("VITE_SPARK_E2E_STORE_BRIDGE", "1");
     const desktopRoot = resolve(import.meta.dirname, "..");
     const configFile = resolve(desktopRoot, "vite.config.ts");
     const result = await loadConfigFromFile(
@@ -138,9 +138,9 @@ describe("desktop renderer Vite dependency aliases", () => {
     );
 
     expect(result?.config.define).toMatchObject({
-      __ZCODE_ENV__: JSON.stringify("test"),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("preview"),
-      "import.meta.env.VITE_ZCODE_E2E_STORE_BRIDGE": JSON.stringify("1"),
+      __SPARK_ENV__: JSON.stringify("test"),
+      __SPARK_PRODUCT_FLAVOR__: JSON.stringify("preview"),
+      "import.meta.env.VITE_SPARK_E2E_STORE_BRIDGE": JSON.stringify("1"),
     });
   });
 
@@ -162,8 +162,8 @@ describe("desktop renderer Vite dependency aliases", () => {
     );
 
     expect(result?.config.define).toMatchObject({
-      __ZCODE_ENV__: JSON.stringify("production"),
-      __ZCODE_PRODUCT_FLAVOR__: JSON.stringify("preview"),
+      __SPARK_ENV__: JSON.stringify("production"),
+      __SPARK_PRODUCT_FLAVOR__: JSON.stringify("preview"),
     });
   });
 });

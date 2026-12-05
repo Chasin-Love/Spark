@@ -7,10 +7,10 @@ export function installPluginSandboxHostBridge(): void {
   const supportsRetainedMove =
     contextBridge.executeInMainWorld({ func: enableSandboxRetainedMoves }) === true;
   /**
-   * The plugin UI sandbox: a separate namespace, not in window.zcode. Exposes only explicit sandbox operations;
+   * The plugin UI sandbox: a separate namespace, not in window.spark. Exposes only explicit sandbox operations;
    * ports cannot cross contextBridge, so they go through the window.postMessage transfer below.
    */
-  contextBridge.exposeInMainWorld("zcodePluginSandbox", {
+  contextBridge.exposeInMainWorld("sparkPluginSandbox", {
     supportsRetainedMove,
     setExecutionActive: (sandboxId: string, initId: number, active: boolean) =>
       ipcRenderer.invoke(

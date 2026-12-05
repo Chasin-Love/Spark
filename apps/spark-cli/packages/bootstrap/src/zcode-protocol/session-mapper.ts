@@ -181,7 +181,8 @@ function snapshotFilePartArtifactUri(
   const metadataArtifactUri =
     typeof part.metadata?.artifactUri === "string" ? part.metadata.artifactUri : undefined;
   const artifactUri = metadataArtifactUri ?? part.url;
-  return artifactUri.startsWith("zcode-artifact://") ? artifactUri : undefined;
+  // LEGACY COMPAT: attachments saved before the scheme rename use the old scheme.
+  return artifactUri.startsWith("spark-artifact://") || artifactUri.startsWith("zcode-artifact://") ? artifactUri : undefined;
 }
 
 function dataUrlFromSnapshotArtifact(

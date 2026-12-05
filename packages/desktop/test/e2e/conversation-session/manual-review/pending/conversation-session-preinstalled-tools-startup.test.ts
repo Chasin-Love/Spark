@@ -73,7 +73,7 @@ describe("预装初始化失败恢复（待审核）", () => {
       available: string;
     };
     expect(first.exists).toBe(false);
-    expect(first.entryPath).toContain(join("bin", "zcode-soffice"));
+    expect(first.entryPath).toContain(join("bin", "spark-soffice"));
     expect(await readFile(oldRecord, "utf8")).toBe("readable-old-target");
     expect(await readFile(legacy, "utf8")).toBe("readable-legacy-target");
     const sessionId = (await getV4PaneSnapshot()).sessionId;

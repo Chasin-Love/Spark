@@ -1,6 +1,6 @@
 import {
   ApiError,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   isInertEndpointOrigin,
   normalizeSparkEndpointOrigin,
   rewriteSparkEndpointUrl,
@@ -159,7 +159,7 @@ function withSparkEndpointHeaders(
     });
   }
 
-  if (next.get("HTTP-Referer") === DEFAULT_ZCODE_ENDPOINT_ORIGIN) {
+  if (next.get("HTTP-Referer") === DEFAULT_SPARK_ENDPOINT_ORIGIN) {
     next.set("HTTP-Referer", endpointOrigin);
   }
   return next;
@@ -293,7 +293,7 @@ export class NodeApiClient implements ApiClient {
     const endpointOrigin = this.resolveSparkEndpointOrigin
       ? await this.resolveSparkEndpointOrigin()
       : undefined;
-    const activeEndpointOrigin = endpointOrigin ?? DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+    const activeEndpointOrigin = endpointOrigin ?? DEFAULT_SPARK_ENDPOINT_ORIGIN;
     const requestInput = rewriteSparkEndpointUrl(input, activeEndpointOrigin);
     const url = resolveUrl(requestInput);
     // Spark: the vendor gate swaps vendor addresses for an inert loopback address. Nothing listens

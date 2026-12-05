@@ -732,7 +732,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-const DEFAULT_BOT_ZCODE_PROVIDER: SparkProvider = SPARK_AGENT_PROVIDER;
+const DEFAULT_BOT_SPARK_PROVIDER: SparkProvider = SPARK_AGENT_PROVIDER;
 // #76 (his pick, 16-A): private phone bots START in "guarded" (runs like yolo but asks once
 // before dangerous shell commands such as rm -rf or force push). /mode can switch it, he can
 // choose yolo himself. Nothing is locked any more.
@@ -2590,7 +2590,7 @@ export function createBotsService(
     provider?: SparkProvider,
   ): Promise<BotDraftOptions> {
     const requestedProvider = normalizeAgentProviderToSparkAgent(
-      provider ?? DEFAULT_BOT_ZCODE_PROVIDER,
+      provider ?? DEFAULT_BOT_SPARK_PROVIDER,
     );
     if (context.workspaceIdentity && !(await isRemoteWorkspaceConnected(context))) {
       // Bugfix: when the remote is disconnected, initializing a draft must not quietly request a remote Spark Agent runtime either.

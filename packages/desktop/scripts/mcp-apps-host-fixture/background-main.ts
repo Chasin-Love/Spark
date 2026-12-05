@@ -198,14 +198,14 @@ app
         const handle = env.handles.get(win.webContents.id);
         await assert.rejects(
           ui(
-            `window.zcodePluginSandbox.setExecutionActive(${JSON.stringify(handle.sandboxId)}, ${handle.initId + 1}, true)`,
+            `window.sparkPluginSandbox.setExecutionActive(${JSON.stringify(handle.sandboxId)}, ${handle.initId + 1}, true)`,
           ),
           /no longer available/,
         );
         const foreign = await env.createWindow(scope, "web");
         await assert.rejects(
           foreign.webContents.executeJavaScript(
-            `window.zcodePluginSandbox.setExecutionActive(${JSON.stringify(handle.sandboxId)}, ${handle.initId}, true)`,
+            `window.sparkPluginSandbox.setExecutionActive(${JSON.stringify(handle.sandboxId)}, ${handle.initId}, true)`,
           ),
           /no longer available/,
         );
@@ -269,7 +269,7 @@ app
           "目标执行不能唤醒同窗空闲 guest",
         );
         await ui(
-          `window.zcodePluginSandbox.disposeSandbox(${JSON.stringify(siblingHandle.sandboxId)}, ${siblingHandle.initId})`,
+          `window.sparkPluginSandbox.disposeSandbox(${JSON.stringify(siblingHandle.sandboxId)}, ${siblingHandle.initId})`,
         );
         await ui("document.querySelector('#idle-sibling').remove()");
         await writeFile(

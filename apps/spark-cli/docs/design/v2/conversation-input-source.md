@@ -15,7 +15,7 @@ and the two must be consistent.
 | `pluginUi`  | `pluginId`, `toolCallId`                    | The plugin UI sends on the user's behalf via `ui/message`                                                          |
 | `genUi`     | `path`, `title?`                            | An interactive view sends on the user's behalf                                                                     |
 | `session`   | `sessionId`, `title?` (`title` is legacy read-only data) | App Host: injected as the calling session by app-control when the model sends across sessions |
-| `extension` | `pluginId`                                  | App Host: the extension gateway sends on behalf of a plugin ([Extension host section 17.8](../../../../../docs/plugins/extension-host.md#178-visible-identity-and-audit)) |
+| `extension` | `pluginId`                                  | App Host: the extension gateway sends on behalf of a plugin ([Extension host section 17.8](../../../../../docs/plugins/extension-host.md#178-visible-attribution-and-auditing)) |
 
 - Each is a strict object: one extra field or one missing required field, and the whole command is rejected as `proto.invalidPayload`.
 - `extension.pluginId` is a non-empty string, with the same value rules as `pluginUi.pluginId`. It comes from the extension process's self-report and is only for display and attribution, not a basis for authorization (extension host section 7.3).

@@ -2,7 +2,7 @@
  * Hooks barrel export
  *
  * Hooks for all services and platform operations are exported from here.
- * Components should access services through hooks, and no longer use services.* or window.zcode.* directly.
+ * Components should access services through hooks, and no longer use services.* or window.spark.* directly.
  */
 
 // Service context

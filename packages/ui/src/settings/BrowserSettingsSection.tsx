@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog.js";
+import { WindowsChromeImportConsentDialog } from "@/settings/WindowsChromeImportConsentDialog.js";
 import { Switch } from "@/components/ui/switch.js";
 import { toast } from "@/components/ui/toast.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
@@ -22,13 +23,14 @@ import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/sparkDraftSk
 import { logger } from "@/logger.js";
 import { startUserAction } from "@/lib/userActionTelemetry.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
+import { BrowserSearchEngineSetting } from "@/settings/BrowserSearchEngineSetting.js";
 import { FileTreeHtmlOpenSetting } from "@/settings/FileTreeHtmlOpenSetting.js";
 import { usePluginManagementStore } from "@/store/pluginManagementStore.js";
 import { useSkillStore } from "@/store/skillStore.js";
 import { clearBrowserRecentVisits } from "@/store/browserRecentVisitsStore.js";
 import { formatImportSummary } from "./browserImportSummary.js";
 
-const OFFICIAL_BROWSER_USE_PLUGIN_ID = "browser-use@zcode-plugins-official";
+const OFFICIAL_BROWSER_USE_PLUGIN_ID = "browser-use@spark-plugins-official";
 
 interface BrowserSettingsSectionProps {
   isDesktop: boolean;
@@ -96,6 +98,8 @@ export function BrowserSettingsSection({
   const skillStoreWorkspaceIdentity = useSkillStore((state) => state.workspaceIdentity);
   const [pendingOperation, setPendingOperation] = useState<BrowserDataOperation>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [importConsentOpen, setImportConsentOpen] = useState(false);
+  const [importConsentChecked, setImportConsentChecked] = useState(false);
   const [importSitesText, setImportSitesText] = useState("");
   const [lastImportResult, setLastImportResult] = useState<ChromeBrowserDataImportResult | null>(
     null,
@@ -281,7 +285,10 @@ export function BrowserSettingsSection({
                   operation="import"
                   pendingOperation={pendingOperation}
                   disabled={operationDisabled}
-                  onClick={() => void handleImport()}
+                  onClick={() => {
+                    setImportConsentChecked(false);
+                    setImportConsentOpen(true);
+                  }}
                 >
                   {intl.formatMessage({ id: "settings.browser.import.action" })}
                 </BrowserOperationButton>
@@ -324,6 +331,7 @@ export function BrowserSettingsSection({
             {intl.formatMessage({ id: "settings.browser.open.section" })}
           </div>
           <SettingsGroupCard>
+            <BrowserSearchEngineSetting />
             <FileTreeHtmlOpenSetting />
           </SettingsGroupCard>
         </section>
@@ -413,6 +421,20 @@ export function BrowserSettingsSection({
           />
         </SettingsGroupCard>
       </section>
+
+      <WindowsChromeImportConsentDialog
+        open={importConsentOpen}
+        onOpenChange={setImportConsentOpen}
+        checked={importConsentChecked}
+        onCheckedChange={setImportConsentChecked}
+        importing={pendingOperation === "import"}
+        windowsAdminPath={false}
+        onConfirm={() => {
+          setImportConsentOpen(false);
+          setImportConsentChecked(false);
+          void handleImport();
+        }}
+      />
 
       <AlertDialog open={confirmClearAll} onOpenChange={setConfirmClearAll}>
         <AlertDialogContent>

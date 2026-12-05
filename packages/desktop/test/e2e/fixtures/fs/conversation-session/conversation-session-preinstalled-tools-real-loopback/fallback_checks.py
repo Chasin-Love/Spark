@@ -70,12 +70,12 @@ def shim_config(mode):
 async def main():
     bin_dir = Path(CONFIG["root"]) / "bin"
     # Windows 入口是 shim：exe 不变，改写同名 .shim 配置即可换目标；其他平台替换 sh 脚本。
-    entry = bin_dir / ("zcode-soffice.shim" if WINDOWS else "zcode-soffice")
+    entry = bin_dir / ("spark-soffice.shim" if WINDOWS else "spark-soffice")
     original = entry.read_bytes()
     backup = ROOT / ("original-soffice-entry.exe" if WINDOWS else "original-soffice-entry")
     if WINDOWS:
         # 备份是完整入口（shim 副本加原配置）；配置写的是绝对路径，放在夹具目录也能运行。
-        shutil.copyfile(bin_dir / "zcode-soffice.exe", backup)
+        shutil.copyfile(bin_dir / "spark-soffice.exe", backup)
         backup.with_suffix(".shim").write_bytes(original)
     else:
         backup.write_bytes(original)
@@ -92,7 +92,7 @@ async def main():
     system_dir.mkdir(exist_ok=True)
     # 系统 shim 只记录次数并委托真实系统应用；不修改官方应用目录。
     if WINDOWS:
-        shutil.copyfile(bin_dir / "zcode-soffice.exe", system_dir / "soffice.exe")
+        shutil.copyfile(bin_dir / "spark-soffice.exe", system_dir / "soffice.exe")
         (system_dir / "soffice.shim").write_text(shim_config("system"), encoding="utf-8")
     else:
         system_entry = system_dir / "soffice"

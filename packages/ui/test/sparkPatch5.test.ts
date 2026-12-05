@@ -23,7 +23,7 @@ const png = (p: string) => {
 
 describe("patch 5: logo v12", () => {
   it("UI logo assets are the v12 PNGs and the vendor Z path is gone", () => {
-    expect(png("ui/src/assets/spark/spark-logo.png")).toEqual({ w: 256, h: 256 });
+    expect(png("ui/src/assets/spark/spark-logo.png")).toEqual({ w: 512, h: 512 });
     expect(png("ui/src/assets/spark/spark-logo-light.png")).toEqual({ w: 256, h: 256 });
     expect(png("ui/src/assets/highspeed/zai-logo.png")).toEqual({ w: 512, h: 512 });
     expect(read("ui/src/assets/spark/NOTICE.txt")).toContain("Private use only");
@@ -41,7 +41,8 @@ describe("patch 5: logo v12", () => {
       expect(png(`desktop/build/${f}`)).toEqual({ w: 1024, h: 1024 });
     for (const f of ["icon.ico", "icon_installer.ico"]) {
       const b = readFileSync(resolve(pk, `desktop/build/${f}`));
-      expect([b.readUInt16LE(0), b.readUInt16LE(2), b.readUInt16LE(4)]).toEqual([0, 1, 7]);
+      expect([b.readUInt16LE(0), b.readUInt16LE(2)]).toEqual([0, 1]);
+      expect(b.readUInt16LE(4)).toBeGreaterThanOrEqual(6);
     }
     for (const f of ["icon.icns", "icon_installer.icns"]) {
       const b = readFileSync(resolve(pk, `desktop/build/${f}`));

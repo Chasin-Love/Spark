@@ -171,7 +171,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-python",
+            "name": "spark-python",
             "target": "overlay/bin/python",
             "args": [],
             "env": [
@@ -194,16 +194,16 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": [
               "-c",
-              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"
+              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('spark-python-ok')"
             ],
-            "expectedOutput": "zcode-python-ok",
+            "expectedOutput": "spark-python-ok",
             "timeoutMs": 180000
           },
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": ["-m", "pip", "--version"],
             "expectedOutput": "pip",
             "timeoutMs": 30000
@@ -384,7 +384,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-python",
+            "name": "spark-python",
             "target": "overlay/bin/python",
             "args": [],
             "env": [
@@ -407,16 +407,16 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": [
               "-c",
-              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"
+              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('spark-python-ok')"
             ],
-            "expectedOutput": "zcode-python-ok",
+            "expectedOutput": "spark-python-ok",
             "timeoutMs": 180000
           },
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": ["-m", "pip", "--version"],
             "expectedOutput": "pip",
             "timeoutMs": 30000
@@ -602,7 +602,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-python",
+            "name": "spark-python",
             "target": "overlay/Scripts/python.exe",
             "args": [],
             "env": [
@@ -625,16 +625,16 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": [
               "-c",
-              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"
+              "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('spark-python-ok')"
             ],
-            "expectedOutput": "zcode-python-ok",
+            "expectedOutput": "spark-python-ok",
             "timeoutMs": 180000
           },
           {
-            "entry": "zcode-python",
+            "entry": "spark-python",
             "args": ["-m", "pip", "--version"],
             "expectedOutput": "pip",
             "timeoutMs": 30000
@@ -2469,7 +2469,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-soffice",
+            "name": "spark-soffice",
             "target": "LibreOffice.app/Contents/MacOS/soffice",
             "args": ["-env:BRAND_BASE_DIR=${INSTALL_DIR_URL}/resource-base"],
             "env": [
@@ -2483,7 +2483,7 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-soffice",
+            "entry": "spark-soffice",
             "args": [
               "-env:UserInstallation=${CHECK_TEMP_URL}/profile",
               "--headless",
@@ -2530,7 +2530,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-soffice",
+            "name": "spark-soffice",
             "target": "LibreOffice.app/Contents/MacOS/soffice",
             "args": ["-env:BRAND_BASE_DIR=${INSTALL_DIR_URL}/resource-base"],
             "env": [
@@ -2544,7 +2544,7 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-soffice",
+            "entry": "spark-soffice",
             "args": [
               "-env:UserInstallation=${CHECK_TEMP_URL}/profile",
               "--headless",
@@ -2605,7 +2605,7 @@
         ],
         "entries": [
           {
-            "name": "zcode-soffice",
+            "name": "spark-soffice",
             "target": "LibreOffice/program/soffice.com",
             "args": [],
             "env": []
@@ -2613,7 +2613,7 @@
         ],
         "runtimeChecks": [
           {
-            "entry": "zcode-soffice",
+            "entry": "spark-soffice",
             "args": [
               "-env:UserInstallation=${CHECK_TEMP_URL}/profile",
               "--headless",

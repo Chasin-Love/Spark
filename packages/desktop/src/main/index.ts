@@ -93,10 +93,10 @@ import {
   SPARK_ENV,
   SPARK_PRODUCT_FLAVOR,
   SPARK_AUTO_UPDATE_ENABLED,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   DEFAULT_LOCALE,
   toZhOrEnLocale,
-  TEST_ZCODE_ENDPOINT_ORIGIN,
+  TEST_SPARK_ENDPOINT_ORIGIN,
   SPARK_VERSION,
   buildSparkEndpointUrls,
   resolveWebRemoteControlRelayWsUrl,
@@ -862,7 +862,7 @@ async function resolveCurrentSparkEndpointOrigin() {
   return resolveSparkEndpointOrigin({
     env: SPARK_ENV,
     envBaseOrigin: resolveSparkEndpointEnvBaseOrigin(hostProcessLocalEnv),
-    overrideOrigin: (await mainSettingService.get()).zcodeEndpointOrigin,
+    overrideOrigin: (await mainSettingService.get()).sparkEndpointOrigin,
     gateEnv: { ...hostProcessLocalEnv, ...process.env },
   });
 }
@@ -1011,7 +1011,7 @@ const webRemoteControlSharedHostAttachments = createWebRemoteControlSharedHostAt
 const deviceMid = ensureDesktopDeviceMidSync();
 // Help and rollout share the current credential source but each maintains its own trimmed config cache.
 const readHelpConfig = createDesktopHelpConfigReader({
-  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
+  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
   appVersion: SPARK_VERSION || app.getVersion(),
   deviceMid,
   getClientLanguage: () => currentApplicationLocale,
@@ -1020,7 +1020,7 @@ const readHelpConfig = createDesktopHelpConfigReader({
 // The same /api/v1/client/configs fetcher serves both rollouts (request params and auth are identical,
 // each caching/deduping independently, and the server distinguishes features by data.configs.<key>).
 const electronClientConfigsFetcher = createElectronDesktopContextPromptConfigFetcher({
-  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
+  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
   appVersion: SPARK_VERSION || app.getVersion(),
   deviceMid,
   getClientLanguage: () => currentApplicationLocale,
@@ -1056,7 +1056,7 @@ const armsUserIdentitySync = createArmsUserIdentitySync({
 });
 const webRemoteControlAppVersion = SPARK_VERSION || app.getVersion();
 // Vendor master switch: the static default origin is the inert address unless SPARK_ALLOW_VENDOR_ENDPOINTS=1.
-const gatedDefaultSparkEndpointOrigin = gateVendorOrigin(DEFAULT_ZCODE_ENDPOINT_ORIGIN, {
+const gatedDefaultSparkEndpointOrigin = gateVendorOrigin(DEFAULT_SPARK_ENDPOINT_ORIGIN, {
   ...hostProcessLocalEnv,
   ...process.env,
 });
@@ -1846,10 +1846,10 @@ async function resolveSparkEndpointSelection(): Promise<"production" | "test" | 
     return "production";
   }
   const origin = await resolveCurrentSparkEndpointOrigin();
-  if (origin === DEFAULT_ZCODE_ENDPOINT_ORIGIN) {
+  if (origin === DEFAULT_SPARK_ENDPOINT_ORIGIN) {
     return "production";
   }
-  if (origin === TEST_ZCODE_ENDPOINT_ORIGIN) {
+  if (origin === TEST_SPARK_ENDPOINT_ORIGIN) {
     return "test";
   }
   return "custom";
@@ -2097,7 +2097,7 @@ function openUpdateStatusWindow() {
       `[auto-update] update status window shown visible=${win.isVisible()} focused=${win.isFocused()} bounds=${JSON.stringify(win.getBounds())}`,
     );
   };
-  // The update status window also mounts the window.zcode preload, and its navigation guard shares the main window's judgment.
+  // The update status window also mounts the window.spark preload, and its navigation guard shares the main window's judgment.
   guardWindowNavigation(win.webContents, logger);
   win.webContents.on("dom-ready", () => {
     logger.info("[auto-update] update status window dom-ready");
@@ -2402,6 +2402,10 @@ app.on("second-instance", (_event, argv, _workingDirectory, additionalData) => {
       win.show();
     }
     win.focus();
+  } else if (app.isReady()) {
+    // Item 14: a second launch found the first instance alive but with no window (tray-only or window creation failed).
+    // Before this, the second launch quit silently and nothing appeared, so the user had to kill the process by hand.
+    void primaryWindowCoordinator.ensurePrimaryWindow("second-instance-no-window");
   }
 });
 
@@ -2612,7 +2616,7 @@ app.whenReady().then(async () => {
     locale: currentApplicationLocale,
     deviceMid,
     resolveEndpointOrigin: resolveCurrentSparkEndpointOrigin,
-    resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
+    resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
     updateFeedSource: resolveUpdateFeedSourceFromStartupConfig({
       argv: process.argv,
       env: process.env,
@@ -2959,7 +2963,7 @@ app.whenReady().then(async () => {
   const forceUpdateGuardResult =
     false && SPARK_PRODUCT_FLAVOR === "production" && !skipForceUpdateForLocalDevRuntime // Spark: a forced update must never block startup
       ? await maybeBlockStartupForForceUpdate({
-          resolveZcodeJwtToken: () => autoUpdateCredentialService.load("zcodejwttoken"),
+          resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
           locale: currentApplicationLocale,
           logger,
           endpointOrigin: await resolveCurrentSparkEndpointOrigin(),

@@ -69,7 +69,8 @@ function visitStrings(value: unknown, visitor: (value: string) => void): void {
 }
 
 function assertSafeString(value: string): void {
-  if (/^zcode-artifact:\/\//iu.test(value)) {
+  // LEGACY COMPAT: references written before the scheme rename use the old scheme.
+  if (/^(?:spark|zcode)-artifact:\/\//iu.test(value)) {
     throwProjectionError(
       "artifact_protocol_not_ready",
       "Artifact references must be represented by formal conversation artifact rows",
@@ -97,7 +98,7 @@ function projectToolDisplay(row: ToolCallRow) {
 }
 
 function isPublicArtifactRef(value: string): boolean {
-  return /^zcode-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u.test(value);
+  return /^(?:spark|zcode)-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u.test(value);
 }
 
 function assertTerminalAndSafe(rows: WireConversationRow[]): void {
@@ -414,7 +415,7 @@ function projectRow(
         mimeType: row.mimeType,
         sizeBytes: row.sizeBytes,
         sha256: row.sha256,
-        ref: `zcode-artifact://share/${artifactVersionId}`,
+        ref: `spark-artifact://share/${artifactVersionId}`,
         state: row.state,
       };
     }
@@ -574,7 +575,7 @@ export function assertConversationSharePublicProjection(input: {
     } else if (row.kind === "artifact") {
       if (
         !PUBLIC_ARTIFACT_ID.test(row.artifactVersionId) ||
-        row.ref !== `zcode-artifact://share/${row.artifactVersionId}`
+        row.ref !== `spark-artifact://share/${row.artifactVersionId}` && row.ref !== `zcode-artifact://share/${row.artifactVersionId}`
       ) {
         throwProjectionError(
           "invalid_conversation",

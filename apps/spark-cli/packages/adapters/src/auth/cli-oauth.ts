@@ -3,7 +3,7 @@ import { assertVendorEndpointAllowed } from "./vendor-endpoint-guard.js";
 import type { HttpClientPort, HttpClientRunOptions, TraceContext } from "@spark/contracts";
 import { gateVendorOrigin } from "@spark/shared";
 
-const DEFAULT_ZCODE_OAUTH_BASE_URL = "https://zcode.z.ai/api/v1";
+const DEFAULT_SPARK_OAUTH_BASE_URL = "https://zcode.z.ai/api/v1";
 export type CliOAuthProviderId = "zai" | "bigmodel";
 const POLL_TOKEN_BYTES = 32;
 const JSON_CONTENT_TYPE = "application/json";
@@ -82,7 +82,7 @@ export function createCliOAuthClient(options: CliOAuthClientOptions): CliOAuthCl
   // Vendor master switch: without SPARK_ALLOW_VENDOR_ENDPOINTS=1 the default vendor base URL
   // resolves to the inert loopback address, so a stray call fails at once instead of reaching the vendor.
   const baseUrl = normalizeBaseUrl(
-    gateVendorOrigin(options.baseUrl ?? DEFAULT_ZCODE_OAUTH_BASE_URL, process.env),
+    gateVendorOrigin(options.baseUrl ?? DEFAULT_SPARK_OAUTH_BASE_URL, process.env),
   );
   const encoder = new TextEncoder();
 

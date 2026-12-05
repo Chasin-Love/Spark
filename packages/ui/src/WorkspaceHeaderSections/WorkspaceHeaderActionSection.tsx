@@ -35,9 +35,8 @@ export function WorkspaceHeaderActionSection({
     <div
       className={cn(
         "flex shrink-0 items-center [app-region:no-drag]",
-        // The Windows header content area has p-2; a plain toolbar button's hover covers only 32px of height.
-        // The title-bar button needs to offset that vertical padding, keeping the same 48px hover surface as native window controls / the right-side menu.
-        useWindowsCaptionSpacing ? "-my-2 h-12 gap-0" : "gap-0.5",
+        // The title-bar row keeps a 40px hover surface inside the 36px floating bar (v67: was 48px in the 40px bar).
+        useWindowsCaptionSpacing ? "-my-0.5 h-10 gap-0" : "gap-0.5",
       )}
     >
       {variant === "task" ? (

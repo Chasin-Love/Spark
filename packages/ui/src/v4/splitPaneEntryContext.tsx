@@ -3,20 +3,26 @@
 // use context rather than layer-by-layer props: the session item drag source is shared by several sidebar Sections, and the judgment source converges in one place in WorkspaceShellLayout.
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
+import type { WorkbenchSessionTarget } from "@/v4/workbenchSessionPlacement.js";
+
 interface V4SplitPaneEntryContextValue {
   readonly enabled: boolean;
+  /** v39: "Open beside" on a chat; opens it in a second pane to the right of the focused one. */
+  readonly openBeside?: (target: WorkbenchSessionTarget) => void;
 }
 
 const V4SplitPaneEntryContext = createContext<V4SplitPaneEntryContextValue>({ enabled: false });
 
 export function V4SplitPaneEntryProvider({
   enabled,
+  openBeside,
   children,
 }: {
   enabled: boolean;
+  openBeside?: (target: WorkbenchSessionTarget) => void;
   children: ReactNode;
 }) {
-  const value = useMemo<V4SplitPaneEntryContextValue>(() => ({ enabled }), [enabled]);
+  const value = useMemo<V4SplitPaneEntryContextValue>(() => ({ enabled, openBeside }), [enabled, openBeside]);
   return (
     <V4SplitPaneEntryContext.Provider value={value}>{children}</V4SplitPaneEntryContext.Provider>
   );

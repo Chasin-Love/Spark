@@ -9,6 +9,7 @@ import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { toast } from "@/components/ui/toast.js";
 import { logger } from "@/logger.js";
+import { FAVOURITES_KEY, dropFavourite, toggleFavourite, updateOrganise } from "@/lib/sparkChatOrganise.js";
 
 /** UI command adaptation: reuses the original Host entry, and after success handles only this window's display, saving no session facts. */
 export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<void>) {
@@ -59,11 +60,19 @@ export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<
           await refresh();
           return result ?? null;
         };
+        // v114 (item 24): "Pin task" also puts the task in the Pinned tile grid (and unpin removes the tile).
+        const syncTile = () =>
+          updateOrganise(FAVOURITES_KEY, (o) =>
+            o.favourites.includes(task.taskId) === pinned ? o : toggleFavourite(o, task.taskId),
+          );
         if (onPin) {
           await onPin(task, pinned, commit);
+          syncTile();
           return null;
         }
-        return await commit();
+        const result = await commit();
+        syncTile();
+        return result;
       } catch (error) {
         report("pin", error);
         return null;
@@ -75,7 +84,10 @@ export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<
     try {
       const result = await mutate({ kind: "archive", archived: !task.archived });
       // The refactor missed the UI cleanup after archiving, so the sidebar entry disappeared while the main area kept showing it; keep the same semantics as the Header.
-      if (!task.archived) removeTaskState(task.workspacePath, task.taskId, task.workspaceIdentity);
+      if (!task.archived) {
+        removeTaskState(task.workspacePath, task.taskId, task.workspaceIdentity);
+        dropFavourite(task.taskId);
+      }
       await refresh();
       return result ?? null;
     } catch (error) {
@@ -83,6 +95,17 @@ export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<
       return null;
     }
   }, [mutate, refresh, task, removeTaskState, report]);
+  // v44: used by the Clear button and its Undo; the caller refreshes once.
+  const setArchived = useCallback(
+    async (archived: boolean) => {
+      await mutate({ kind: "archive", archived });
+      if (archived) {
+        removeTaskState(task.workspacePath, task.taskId, task.workspaceIdentity);
+        dropFavourite(task.taskId);
+      }
+    },
+    [mutate, removeTaskState, task.workspacePath, task.taskId, task.workspaceIdentity],
+  );
   // Spark: Delete = a safe copy goes to ~/.spark/v2/trash first, then the task is hidden. Nothing is erased.
   const remove = useCallback(async () => {
     try {
@@ -93,6 +116,7 @@ export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<
       if (!ok) return null;
       await mutate({ kind: "delete" });
       removeTaskState(task.workspacePath, task.taskId, task.workspaceIdentity);
+      dropFavourite(task.taskId);
       await refresh();
       return null;
     } catch (error) {
@@ -115,5 +139,5 @@ export function useProjectTaskActions(task: ProjectTask, refresh: () => Promise<
     },
     [mutate, refresh, task.unreadAt, report],
   );
-  return { remoteSessionId, rename, pin, archive, remove, unread };
+  return { remoteSessionId, rename, pin, archive, setArchived, remove, unread };
 }

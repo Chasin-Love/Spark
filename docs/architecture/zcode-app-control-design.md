@@ -793,7 +793,7 @@ await control.sendToSession(trustedContext, {
 });
 ```
 
-`trustedContext` 不来自工具 JSON。跨 RPC 时宿主从实际连接重建它。App 上下文的调用方分两类：模型工具是会话类（带根会话，self_wait 按它检查）；扩展等可信的非会话客户端是客户端类（没有根会话，由 Host 的 `bindClient` 构造，见[扩展进程设计 §17.2](../plugins/extension-host.md#172-调用方会话类与客户端类)）。`CliSessionRef` 与 `AppSessionRef` 使用不同静态类型及 wire 判别字段，入口严格解析；单靠 TypeScript brand 不能阻止伪造或越权。
+`trustedContext` 不来自工具 JSON。跨 RPC 时宿主从实际连接重建它。App 上下文的调用方分两类：模型工具是会话类（带根会话，self_wait 按它检查）；扩展等可信的非会话客户端是客户端类（没有根会话，由 Host 的 `bindClient` 构造，见[扩展进程设计 §17.2](../plugins/extension-host.md#172-callers-session-kind-and-client-kind)）。`CliSessionRef` 与 `AppSessionRef` 使用不同静态类型及 wire 判别字段，入口严格解析；单靠 TypeScript brand 不能阻止伪造或越权。
 
 Access 返回当前 scope 与连接代际，结果不作为可持久复用的许可证。App 的权限事实归 Host，执行事实归 CLI：Host 在派发前从同一权威项目快照检查调用者与目标归属，并校验当前连接；此次通过构成该命令的授权决定。随后 CLI 在原准入点处理幂等、队列、revision 和 execution guard，不接管项目权限数据库。CLI 独立模式则由已持有 roots 的 manager 校验来源和 owner 代际。
 

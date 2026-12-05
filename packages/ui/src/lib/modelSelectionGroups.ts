@@ -8,6 +8,7 @@ import {
 import type { ModelSelectionView } from "@spark/services";
 import type { ModelSelectGroup } from "@/ModelConfigSelect.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/sparkCustomModelValue.js";
+import { formatModelDisplayName } from "@/lib/modelDisplayName.js";
 import { shouldShowModelVisionBadge } from "@/lib/modelVisionBadge.js";
 
 export interface ModelProviderGroupLabelOptions {
@@ -63,7 +64,9 @@ export function buildRegistryModelSelectGroups(
         items: provider.models.map(({ modelId, config }) => ({
           key: `registry-provider:${provider.providerId}:${modelId}`,
           value: encodeCustomModelValue(provider.providerId, modelId),
-          name: modelId,
+          // Short display name (v67); the full model address stays on hover.
+          name: formatModelDisplayName(modelId),
+          title: modelId,
           ...(shouldShowModelVisionBadge(
             modelId,
             config.properties?.inputFormat?.supportsImage,

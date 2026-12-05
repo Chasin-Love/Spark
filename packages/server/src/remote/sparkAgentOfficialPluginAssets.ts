@@ -5,7 +5,7 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME = "packages";
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
   "android-emulator-plugin",
   "browser-use-plugin",
-  "zcode-cua-plugin",
+  "spark-cua-plugin",
   "documents-plugin",
   "pdf-plugin",
   "presentations-plugin",
@@ -22,6 +22,8 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS = [
   ".mcp.json",
+  ".spark-plugin",
+  // LEGACY COMPAT: pre-rename plugin trees still carry this marker; keep copying it so old remotes keep working.
   ".zcode-plugin",
   "README.md",
   // dev-mode remote plugin copying uses its own allowlist; missing agents would silently lose sub-agents on the remote only.
@@ -55,7 +57,7 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [
   "bundled-skills/skills/dynamic-workflows/patterns.md",
   "bundled-skills/skills/dynamic-workflows/examples.md",
   ...REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES.map(
-    (packageName) => `${packageName}/.zcode-plugin/plugin.json`,
+    (packageName) => `${packageName}/.spark-plugin/plugin.json`,
   ),
   // validating only the Browser Use manifest would misjudge a broken directory that has "just the plugin shell"
   // as reusable. Production remote, dev-mode remote and release-source validation share this required-asset contract.
@@ -149,9 +151,9 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [
   "design-plugin/hooks/hooks.json",
   "design-plugin/hooks/run-hook.cmd",
   "design-plugin/hooks/design-rules",
-  "zcode-cua-plugin/docs/computer-use.md",
-  "zcode-cua-plugin/scripts/computer-use-client.mjs",
-  "zcode-cua-plugin/skills/computer-use/SKILL.md",
+  "spark-cua-plugin/docs/computer-use.md",
+  "spark-cua-plugin/scripts/computer-use-client.mjs",
+  "spark-cua-plugin/skills/computer-use/SKILL.md",
 ] as const;
 
 export function buildRemoteAgentOfficialPluginDir(remoteProviderDir: string): string {

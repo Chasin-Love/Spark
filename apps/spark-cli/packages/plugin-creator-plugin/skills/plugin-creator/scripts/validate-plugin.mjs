@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { spawn } from "node:child_process";
@@ -14,7 +15,12 @@ function outside(root, path) {
 export async function preflightPlugin(path) {
   const root = await realpath(path);
   const errors = [];
-  const manifestPath = await realpath(join(root, ".zcode-plugin", "plugin.json"));
+  // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
+  const manifestPath = await realpath(
+    [".spark-plugin", ".zcode-plugin"]
+      .map((marker) => join(root, marker, "plugin.json"))
+      .find((candidate) => existsSync(candidate)) ?? join(root, ".spark-plugin", "plugin.json"),
+  );
   if (outside(root, manifestPath)) return ["Manifest symlink escapes outside plugin"];
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const resources = [];

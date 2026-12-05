@@ -32,58 +32,58 @@ type DesktopBrowserPlatformBridge = Pick<
 // Rebase integration: keeping the browser bridge inlined in the renderer entry would push the entry past the max-lines gate.
 // The standalone object only does preload delegation and old-bridge compatibility fallback; it holds no Browser business state.
 export const desktopBrowserPlatformBridge = {
-  getPathForFile: (file) => window.zcode.getPathForFile?.(file) ?? null,
+  getPathForFile: (file) => window.spark.getPathForFile?.(file) ?? null,
   saveFile: (payload) =>
-    window.zcode.saveFile?.(payload) ?? Promise.resolve({ success: false, error: "not_supported" }),
+    window.spark.saveFile?.(payload) ?? Promise.resolve({ success: false, error: "not_supported" }),
   // Conditionally defined, not a failure fallback: the UI does capability detection by method presence, and under an old preload it must stay undefined
-  printPageToPdf: window.zcode.printPageToPdf ? () => window.zcode.printPageToPdf!() : undefined,
+  printPageToPdf: window.spark.printPageToPdf ? () => window.spark.printPageToPdf!() : undefined,
   // Like printPageToPdf, capability existence follows what preload provides, and the UI uses it to decide whether to show voice input.
   microphone:
-    window.zcode.ensureMicrophoneAccess &&
-    window.zcode.resetMicrophoneAccess &&
-    window.zcode.openMicrophoneSettings
+    window.spark.ensureMicrophoneAccess &&
+    window.spark.resetMicrophoneAccess &&
+    window.spark.openMicrophoneSettings
       ? {
-          ensureAccess: () => window.zcode.ensureMicrophoneAccess!(),
-          resetAccess: () => window.zcode.resetMicrophoneAccess!(),
-          openSettings: (target) => window.zcode.openMicrophoneSettings!(target),
+          ensureAccess: () => window.spark.ensureMicrophoneAccess!(),
+          resetAccess: () => window.spark.resetMicrophoneAccess!(),
+          openSettings: (target) => window.spark.openMicrophoneSettings!(target),
         }
       : undefined,
   onBrowserViewDownloadStarted: (handler) =>
-    window.zcode.onBrowserViewDownloadStarted?.(handler) ?? (() => {}),
-  captureBrowserGuestPage: window.zcode.captureBrowserGuestPage
-    ? (payload) => window.zcode.captureBrowserGuestPage!(payload)
+    window.spark.onBrowserViewDownloadStarted?.(handler) ?? (() => {}),
+  captureBrowserGuestPage: window.spark.captureBrowserGuestPage
+    ? (payload) => window.spark.captureBrowserGuestPage!(payload)
     : undefined,
-  onBrowserViewReady: (handler) => window.zcode.onBrowserViewReady?.(handler) ?? (() => {}),
-  onBrowserViewOperation: (handler) => window.zcode.onBrowserViewOperation?.(handler) ?? (() => {}),
+  onBrowserViewReady: (handler) => window.spark.onBrowserViewReady?.(handler) ?? (() => {}),
+  onBrowserViewOperation: (handler) => window.spark.onBrowserViewOperation?.(handler) ?? (() => {}),
   onBrowserViewViewportChanged: (handler) =>
-    window.zcode.onBrowserViewViewportChanged?.(handler) ?? (() => {}),
+    window.spark.onBrowserViewViewportChanged?.(handler) ?? (() => {}),
   onBrowserViewVisibility: (handler) =>
-    window.zcode.onBrowserViewVisibility?.(handler) ?? (() => {}),
-  onBrowserViewCloseTab: (handler) => window.zcode.onBrowserViewCloseTab?.(handler) ?? (() => {}),
-  onBrowserViewSuspend: (handler) => window.zcode.onBrowserViewSuspend?.(handler) ?? (() => {}),
-  onBrowserViewRestore: (handler) => window.zcode.onBrowserViewRestore?.(handler) ?? (() => {}),
-  browserViewLoadUrl: (payload) => window.zcode.browserViewLoadUrl!(payload),
+    window.spark.onBrowserViewVisibility?.(handler) ?? (() => {}),
+  onBrowserViewCloseTab: (handler) => window.spark.onBrowserViewCloseTab?.(handler) ?? (() => {}),
+  onBrowserViewSuspend: (handler) => window.spark.onBrowserViewSuspend?.(handler) ?? (() => {}),
+  onBrowserViewRestore: (handler) => window.spark.onBrowserViewRestore?.(handler) ?? (() => {}),
+  browserViewLoadUrl: (payload) => window.spark.browserViewLoadUrl!(payload),
   browserViewAttachGuest: (payload) =>
-    window.zcode.browserViewAttachGuest?.(payload) ??
+    window.spark.browserViewAttachGuest?.(payload) ??
     Promise.resolve({ ok: false, reason: "not-found", recoveryRequested: false }),
   browserViewDetachGuest: (payload) =>
-    window.zcode.browserViewDetachGuest?.(payload) ?? Promise.resolve(false),
+    window.spark.browserViewDetachGuest?.(payload) ?? Promise.resolve(false),
   browserViewCloseTab: (payload) =>
-    window.zcode.browserViewCloseTab?.(payload) ?? Promise.resolve(),
+    window.spark.browserViewCloseTab?.(payload) ?? Promise.resolve(),
   browserViewReportResidency: (payload) =>
-    window.zcode.browserViewReportResidency?.(payload) ?? Promise.resolve(),
+    window.spark.browserViewReportResidency?.(payload) ?? Promise.resolve(),
   browserViewPromoteDraftTabs: (payload) =>
-    window.zcode.browserViewPromoteDraftTabs?.(payload) ?? Promise.resolve([]),
+    window.spark.browserViewPromoteDraftTabs?.(payload) ?? Promise.resolve([]),
   browserViewSuspendReady: (payload) =>
-    window.zcode.browserViewSuspendReady?.(payload) ?? Promise.resolve(),
+    window.spark.browserViewSuspendReady?.(payload) ?? Promise.resolve(),
   browserViewEnsureResident: (payload) =>
-    window.zcode.browserViewEnsureResident?.(payload) ?? Promise.resolve(),
+    window.spark.browserViewEnsureResident?.(payload) ?? Promise.resolve(),
   browserViewRestoreTabs: (payload) =>
-    window.zcode.browserViewRestoreTabs?.(payload) ?? Promise.resolve([]),
+    window.spark.browserViewRestoreTabs?.(payload) ?? Promise.resolve([]),
   browserViewUpdateViewport: (payload) =>
-    window.zcode.browserViewUpdateViewport?.(payload) ?? Promise.resolve(),
+    window.spark.browserViewUpdateViewport?.(payload) ?? Promise.resolve(),
   importChromeBrowserData: (options) =>
-    window.zcode.importChromeBrowserData?.(options) ??
+    window.spark.importChromeBrowserData?.(options) ??
     Promise.resolve({
       success: false,
       cookies: { imported: 0, skipped: 0, failed: 0 },
@@ -96,6 +96,6 @@ export const desktopBrowserPlatformBridge = {
       error: "unsupported",
     }),
   clearEmbeddedBrowserData: (mode) =>
-    window.zcode.clearEmbeddedBrowserData?.(mode) ??
+    window.spark.clearEmbeddedBrowserData?.(mode) ??
     Promise.resolve({ success: false, error: "unsupported" }),
 } satisfies DesktopBrowserPlatformBridge;

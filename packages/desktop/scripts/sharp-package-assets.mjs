@@ -166,8 +166,12 @@ function copyRuntimePackage(sourceRoot, targetRoot) {
  */
 export function isSharpRequiredByComputerUse({ desktopPackageRoot }) {
   for (let dir = resolve(desktopPackageRoot); ; dir = dirname(dir)) {
-    const manifestPath = resolve(dir, "node_modules", "@zcode", "zcode-cua", "package.json");
-    if (existsSync(manifestPath)) {
+    // Probe the current package name first, then the pre-rename closed-source layout.
+    const manifestPath = [
+      resolve(dir, "node_modules", "@spark", "cua", "package.json"),
+      resolve(dir, "node_modules", "@zcode", "zcode-cua", "package.json"),
+    ].find((candidate) => existsSync(candidate));
+    if (manifestPath) {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
       return ["dependencies", "optionalDependencies", "peerDependencies"].some(
         (field) => typeof manifest[field]?.sharp === "string",

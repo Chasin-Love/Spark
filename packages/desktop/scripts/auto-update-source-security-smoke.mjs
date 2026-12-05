@@ -186,7 +186,7 @@ async function listen(label) {
           contents:
             "export * from " +
             JSON.stringify(resolve(repoRoot, "packages/shared/src/index.ts")) +
-            '; export { origin as DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "security-smoke-origin";',
+            '; export { origin as DEFAULT_SPARK_ENDPOINT_ORIGIN } from "security-smoke-origin";',
           resolveDir: desktopDir,
         }));
       },

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -8,7 +9,10 @@ import { join } from "node:path";
  * (such as pdf-plugin) and can no longer be derived from the directory name, otherwise the panel resource address would not match the resourceUri declared in the manifest.
  */
 export async function readPluginName(pluginRoot) {
-  const manifestPath = join(pluginRoot, ".zcode-plugin", "plugin.json");
+  // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
+const manifestPath = [".spark-plugin", ".zcode-plugin"]
+  .map((marker) => join(pluginRoot, marker, "plugin.json"))
+  .find((candidate) => existsSync(candidate)) ?? join(pluginRoot, ".spark-plugin", "plugin.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   if (typeof manifest.name !== "string" || manifest.name.length === 0)
     throw new Error(`${manifestPath}: 缺少插件 name`);

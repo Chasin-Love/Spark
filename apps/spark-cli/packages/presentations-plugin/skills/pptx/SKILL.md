@@ -10,9 +10,9 @@ license: Proprietary. LICENSE.txt has complete terms
 
 ## LibreOffice preflight
 
-Before the first Python command, if neither `zcode-python` nor a system Python is available, follow [Python setup](env_setup/setup.md#python-interpreter-selection). On desktop, report that preinstalled Python is not ready or is disabled and let the user choose waiting, enabling it, or system installation. The same setup guide covers a selected preinstalled interpreter or package installation failure.
+Before the first Python command, if neither `spark-python` nor a system Python is available, follow [Python setup](env_setup/setup.md#python-interpreter-selection). On desktop, report that preinstalled Python is not ready or is disabled and let the user choose waiting, enabling it, or system installation. The same setup guide covers a selected preinstalled interpreter or package installation failure.
 
-Set `PPTX_SKILL_DIR` to this Skill's returned base directory. Run `"$(command -v zcode-python || command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` before a conversion or recalculation.
+Set `PPTX_SKILL_DIR` to this Skill's returned base directory. Run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` before a conversion or recalculation.
 The [launcher contract](../../scripts/README.md) defines managed/system lookup, isolated profiles and failure handling. Report a managed failure and use any available system version. If neither is usable on desktop, preserve completed files and let the user choose waiting or Agent installation using [setup guidance](env_setup/libreoffice-unmanaged.md). The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. Keep using the unified launcher after installation so later managed readiness takes priority. Other dependency setup remains unchanged.
 
 In one sentence: **don't make boring slides.** Bullet points on a white background are forgettable.
@@ -170,7 +170,7 @@ PPTX → images is **two steps** — `pdftoppm` reads PDF, not `.pptx`, so Libre
 
 ```bash
 # Step 1: PPTX → PDF (LibreOffice; also the command for any "export deck as PDF" request)
-"$(command -v zcode-python || command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf --outdir <out_dir> deck.pptx
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf --outdir <out_dir> deck.pptx
 
 # Step 2: PDF → per-slide PNGs
 pdftoppm -png -r 150 <out_dir>/deck.pdf <out_dir>/slide
@@ -672,13 +672,13 @@ Skip `word_wrap = False`: it makes text overflow the box invisibly in PowerPoint
 
 Required dependencies (should already be installed):
 
-- **markitdown**: `"$(command -v zcode-python || command -v python3)" -m pip install "markitdown[pptx]"` (text extraction)
+- **markitdown**: `"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install "markitdown[pptx]"` (text extraction)
 - **pptxgenjs**: `npm install -g pptxgenjs` (creating presentations)
 - **playwright**: `npm install -g playwright@1.50.0` (HTML rendering)
 - **sharp**: `npm install -g sharp` (SVG rasterization and image processing)
 - **LibreOffice**: PDF conversion through the unified launcher; see the execution modes below.
 - **Poppler**: `sudo apt-get install poppler-utils` (pdftoppm)
-- **defusedxml**: `"$(command -v zcode-python || command -v python3)" -m pip install defusedxml` (secure XML parsing)
+- **defusedxml**: `"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install defusedxml` (secure XML parsing)
 
 ### Poppler
 

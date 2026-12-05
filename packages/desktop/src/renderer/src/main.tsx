@@ -47,7 +47,7 @@ import {
 } from "./remoteWorkspaceServicePortBridge.js";
 
 type DesktopRendererImportMetaEnv = {
-  VITE_ZCODE_E2E_STORE_BRIDGE?: string;
+  VITE_SPARK_E2E_STORE_BRIDGE?: string;
 };
 
 startPerformanceTimelineCleanup();
@@ -59,18 +59,18 @@ const launchMarks: LaunchMarks | null = parseLaunchMarks(
 );
 (
   window as Window & {
-    __ZCODE_RENDERER_START__?: number;
-    __ZCODE_LAUNCH_MARKS__?: LaunchMarks | null;
+    __SPARK_RENDERER_START__?: number;
+    __SPARK_LAUNCH_MARKS__?: LaunchMarks | null;
   }
-).__ZCODE_RENDERER_START__ = rendererStartedAt;
-(window as Window & { __ZCODE_LAUNCH_MARKS__?: LaunchMarks | null }).__ZCODE_LAUNCH_MARKS__ =
+).__SPARK_RENDERER_START__ = rendererStartedAt;
+(window as Window & { __SPARK_LAUNCH_MARKS__?: LaunchMarks | null }).__SPARK_LAUNCH_MARKS__ =
   launchMarks;
 registerE2EStoreBridgesIfEnabled();
 
 function registerE2EStoreBridgesIfEnabled() {
   const env = ((import.meta as ImportMeta & { env?: DesktopRendererImportMetaEnv }).env ??
     {}) as DesktopRendererImportMetaEnv;
-  if (env.VITE_ZCODE_E2E_STORE_BRIDGE !== "1") {
+  if (env.VITE_SPARK_E2E_STORE_BRIDGE !== "1") {
     return;
   }
 
@@ -120,9 +120,9 @@ document.documentElement.classList.toggle("platform-linux-desktop", isLinuxDeskt
 const isLocalDevelopmentRuntime =
   (
     globalThis as typeof globalThis & {
-      __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__?: boolean;
+      __SPARK_LOCAL_DEVELOPMENT_RUNTIME__?: boolean;
     }
-  ).__ZCODE_LOCAL_DEVELOPMENT_RUNTIME__ === true;
+  ).__SPARK_LOCAL_DEVELOPMENT_RUNTIME__ === true;
 
 function readBooleanFlag(name: string, defaultValue: boolean): boolean {
   const value = new URLSearchParams(window.location.search).get(name);
@@ -280,7 +280,7 @@ function flushPendingRemoteWorkspaceServicePorts(): void {
 function StartupReadyNotifier() {
   useEffect(() => {
     // T5: React's first commit. Feeds startup's phased timing, the react_commit segment.
-    (window as Window & { __ZCODE_REACT_COMMIT_AT__?: number }).__ZCODE_REACT_COMMIT_AT__ =
+    (window as Window & { __SPARK_REACT_COMMIT_AT__?: number }).__SPARK_REACT_COMMIT_AT__ =
       Date.now();
     // When the HTML startup shell's pop animation ends, React's first screen may not have committed yet, and removing the shell directly would expose blankness.
     // Here index.html is notified after React commits, and the startup shell then uniformly judges both animation and React ready before exiting.

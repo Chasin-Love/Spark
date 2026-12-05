@@ -601,7 +601,8 @@ function defaultLogEpoch(): string {
 }
 
 function artifactRefBelongsToSession(ref: string, sessionId: string): boolean {
-  return ref.startsWith(`zcode-artifact://${encodeURIComponent(sessionId)}/`);
+  // LEGACY COMPAT: references written before the scheme rename use the old scheme (same length).
+  return ref.startsWith(`spark-artifact://${encodeURIComponent(sessionId)}/`) || ref.startsWith(`zcode-artifact://${encodeURIComponent(sessionId)}/`);
 }
 
 /** The error-code set of an attachment "definitely not existing" at the filesystem layer. */
@@ -785,6 +786,18 @@ export class ConversationV4Gateway {
           // would be rebuilt into the worktree path by the stored cwd.
           // An old title handover may resume before the subscription starts. Reusing the two-phase opening lets a later history subscription
           // read the first frame; the migration command still waits on the same READY, building no extra publisher or execution instance.
+          if (this.host.loadPersistedMessages)
+            await this.prepareSessionHistory(envelope.sessionId, envelope.workspace);
+          await this.ensureColdReadyPublisher(envelope.sessionId, undefined, envelope.workspace);
+        }
+        if (
+          envelope.sessionId &&
+          (envelope.type === "sendText" || envelope.type === "sendGoalCommand") &&
+          !this.host.sessionExists(envelope.sessionId)
+        ) {
+          // Idle auto-release (resident pool) may unload a persisted session while its window stays open;
+          // the next message must transparently reload it instead of failing on a missing runtime record.
+          // Same two-phase opening as rename/delete: history first, then the shared READY watermark.
           if (this.host.loadPersistedMessages)
             await this.prepareSessionHistory(envelope.sessionId, envelope.workspace);
           await this.ensureColdReadyPublisher(envelope.sessionId, undefined, envelope.workspace);

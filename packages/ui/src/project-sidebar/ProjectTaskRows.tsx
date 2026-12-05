@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useContext, useMemo, useState } from "react";
+import { Fragment, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectTask, ProjectSidebarProps } from "@/project-sidebar/contract.js";
 import { TaskGroupTaskMenu } from "@/project-sidebar/TaskGroupTaskMenu.js";
 import { TaskList } from "@/TaskList.js";
@@ -9,6 +9,26 @@ import { compareProjectTaskRows } from "@/project-sidebar/view.js";
 import { useSparkSessionStore } from "@/store/sparkSessionStore.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { timelineDateHeadings } from "@/project-sidebar/timelineDates.js";
+import { registerTaskArchiver, getTaskArchiver, selectClearable } from "@/lib/sparkTaskArchiveRegistry.js";
+import { toast } from "@/components/ui/toast.js";
+import { useSparkChatOrganise } from "@/hooks/useSparkChatOrganise.js";
+import {
+  addFolder,
+  deleteFolder,
+  groupTasks,
+  moveToFolder,
+  newFolderId,
+  renameFolder,
+  toggleFavourite,
+  toggleFolder,
+  FAVOURITES_KEY,
+} from "@/lib/sparkChatOrganise.js";
+import { ChatsPlusMenu, FolderHeader, OrganiseMenuItems, SectionLabel } from "@/ChatOrganiserParts.js";
+import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
+import { SplitGroupRow } from "@/project-sidebar/SplitGroupRow.js";
+import { planSplitGroupEntries } from "@/project-sidebar/splitGroupEntries.js";
+import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { useV4SplitPaneEntry } from "@/v4/splitPaneEntryContext.js";
 
 const EMPTY: ProjectTask[] = [];
 export const ProjectTaskRow = memo(function Row({
@@ -18,7 +38,11 @@ export const ProjectTaskRow = memo(function Row({
   variant,
   showFiles,
   renameOnDoubleClick = true,
+  orgKey,
+  onFolderCreated,
 }: {
+  orgKey?: string;
+  onFolderCreated?: (folderId: string) => void;
   task: ProjectTask;
   onSelect: ProjectSidebarProps["onSelectTask"];
   refresh(): Promise<void>;
@@ -27,7 +51,10 @@ export const ProjectTaskRow = memo(function Row({
   renameOnDoubleClick?: boolean;
 }) {
   const presentation = useContext(ProjectTaskListContext);
-  const { remoteSessionId, rename, pin, archive, remove, unread } = useProjectTaskActions(task, refresh);
+  const { remoteSessionId, rename, pin, archive, setArchived, remove, unread } = useProjectTaskActions(task, refresh);
+  useEffect(() => {
+    registerTaskArchiver(task.taskId, setArchived);
+  }, [task.taskId, setArchived]);
   const workspaceKey = task.workspaceIdentity?.trim() || task.workspacePath;
   // Reason: if each row subscribed to the full activeTaskId, all rows of the same workspace would update with selection; subscribe only to its own selected state.
   const isActive = useSparkSessionStore(
@@ -44,7 +71,44 @@ export const ProjectTaskRow = memo(function Row({
     [presentation.onOpenTaskFiles, task, remoteSessionId],
   );
   // Reason: inline JSX creates a new reference every time, invalidating the memo comparison of TaskList.
-  const organizationActions = useMemo(() => <TaskGroupTaskMenu task={task} />, [task]);
+  // v38: favourites (all projects) and folders (this list) join the right-click menu.
+  const [folderOrg, updateFolders] = useSparkChatOrganise(orgKey ?? workspaceKey);
+  const [favOrg, updateFavs] = useSparkChatOrganise(FAVOURITES_KEY);
+  const openBeside = useV4SplitPaneEntry().openBeside;
+  const organizationActions = useMemo(
+    () => (
+      <>
+        <OrganiseMenuItems
+          taskId={task.taskId}
+          onOpenBeside={
+            openBeside && !isActive
+              ? () =>
+                  openBeside({
+                    workspacePath: task.workspacePath,
+                    ...(task.workspaceIdentity?.trim() ? { workspaceIdentity: task.workspaceIdentity } : {}),
+                    ...(remoteSessionId ? { remoteSessionId } : {}),
+                    sessionId: task.taskId,
+                  })
+              : undefined
+          }
+          folderOrg={folderOrg}
+          favourites={favOrg.favourites}
+          onToggleFavourite={() => updateFavs((o) => toggleFavourite(o, task.taskId))}
+          onMove={(folderId) => updateFolders((o) => moveToFolder(o, task.taskId, folderId))}
+          onMoveToNewFolder={() => {
+            const id = newFolderId(folderOrg.folders);
+            updateFolders((o) => {
+              const created = addFolder(o, "New folder");
+              return moveToFolder(created.next, task.taskId, created.id);
+            });
+            onFolderCreated?.(id);
+          }}
+        />
+        <TaskGroupTaskMenu task={task} />
+      </>
+    ),
+    [task, folderOrg, favOrg.favourites, updateFavs, updateFolders, onFolderCreated, openBeside, isActive, remoteSessionId],
+  );
   // Project identity details are carried only by the project entry; session rows use the task card and do not reuse the project details.
   return (
     // Each row renders TaskList independently, and the outer spacing keeps the selected and hover backgrounds from sticking together.
@@ -109,9 +173,112 @@ export function ProjectTaskRows({
     () => [...tasks].sort((a, b) => compareProjectTaskRows(a, b, kind)),
     [tasks, kind],
   );
+  // v38: folders apply to the plain project lists only (not pinned, timeline, unread).
+  const foldersEnabled = kind === "project";
+  const orgKey = useMemo(() => {
+    const keys = new Set(tasks.map((task) => task.workspaceIdentity?.trim() || task.workspacePath));
+    return keys.size === 1 ? [...keys][0] : "home";
+  }, [tasks]);
+  const [organise, updateOrganise] = useSparkChatOrganise(orgKey);
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
+  const draggingTaskIdRef = useRef<string | null>(null);
+  const grouped = useMemo(
+    () => (foldersEnabled ? groupTasks(ordered, organise) : null),
+    [foldersEnabled, ordered, organise],
+  );
+  const listed = grouped ? grouped.loose : ordered;
+  // v44 Clear (Zen idea): archive the chats that are neither favourite, pinned nor in a folder; Undo restores them.
+  const [favForClear] = useSparkChatOrganise(FAVOURITES_KEY);
+  const clearable = useMemo(
+    () => (grouped ? selectClearable(grouped.loose, favForClear.favourites) : []),
+    [grouped, favForClear.favourites],
+  );
+  const clearChats = useCallback(async () => {
+    const ids = clearable.map((t) => t.taskId);
+    // Only the visible rows are mounted (5 at first); show all so every chat has registered its archive function.
+    setLimit(Math.max(ids.length + 5, 5));
+    // v52: wait until every row has registered its archive function (up to 3 s) instead of a fixed 450 ms.
+    for (let waited = 0; waited < 3000 && ids.some((id) => !getTaskArchiver(id)); waited += 150) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    const done: string[] = [];
+    for (const id of ids) {
+      const fn = getTaskArchiver(id);
+      if (!fn) continue;
+      try {
+        await fn(true);
+        done.push(id);
+      } catch {
+        // keep going; the toast reports how many worked
+      }
+    }
+    await refresh();
+    toast(`${done.length} chats archived. Favourites, pinned and folders stay. A schedule tied to an archived chat is paused; Undo does not resume it.`, {
+      durationMs: 8000,
+      actionLabel: "Undo",
+      onAction: () => {
+        void (async () => {
+          for (const id of done) {
+            try {
+              await getTaskArchiver(id)?.(false);
+            } catch {
+              // ignore
+            }
+          }
+          await refresh();
+        })();
+      },
+    });
+  }, [clearable, refresh]);
   const visible =
-    kind === "pinned" ? (showAll ? ordered : ordered.slice(0, 20)) : ordered.slice(0, limit);
-  const hasMore = kind === "pinned" ? ordered.length > 20 : ordered.length > limit;
+    kind === "pinned" ? (showAll ? ordered : ordered.slice(0, 20)) : listed.slice(0, limit);
+  const hasMore = kind === "pinned" ? ordered.length > 20 : listed.length > limit;
+  const splitIndex = useWorkbenchGroupStore((state) => state.sessionIndex);
+  const splitGroups = useWorkbenchGroupStore((state) => state.groups);
+  const splitPlan = useMemo(
+    () => planSplitGroupEntries(visible, splitIndex, splitGroups),
+    [visible, splitIndex, splitGroups],
+  );
+  // Item 29: the + asks what to create. New chat lands in this list's project (or the current one when the list mixes projects).
+  const listContext = useContext(ProjectTaskListContext);
+  const projectGroups = useOptionalProjectDirectory()?.groups ?? null;
+  const newChat = useCallback(() => {
+    const first = tasks[0];
+    const sameWorkspace =
+      first && new Set(tasks.map((t) => t.workspaceIdentity?.trim() || t.workspacePath)).size === 1;
+    if (first && sameWorkspace) {
+      listContext.onCreateTask?.({
+        targetWorkspace: {
+          ...(first.hostId !== "local" ? { hostId: first.hostId } : {}),
+          workspacePath: first.workspacePath,
+          ...(first.workspaceIdentity?.trim() ? { workspaceIdentity: first.workspaceIdentity } : {}),
+        },
+      });
+    } else {
+      listContext.onCreateTask?.();
+    }
+  }, [tasks, listContext]);
+  const newGroup = useCallback(() => {
+    if (!projectGroups) return;
+    void projectGroups
+      .save({ title: intl.formatMessage({ id: "taskGroup.defaultTitle" }) })
+      .catch(() => {
+        toast(intl.formatMessage({ id: "taskGroup.createFailed" }));
+        void projectGroups.refresh();
+      });
+  }, [projectGroups, intl]);
+  const renderRow = (task: ProjectTask) => (
+    <ProjectTaskRow
+      key={JSON.stringify([task.hostId, task.workspaceIdentity?.trim() || task.workspacePath, task.taskId])}
+      task={task}
+      onSelect={onSelect}
+      refresh={refresh}
+      variant="default"
+      showFiles={false}
+      orgKey={foldersEnabled ? orgKey : undefined}
+      onFolderCreated={foldersEnabled ? setEditingFolderId : undefined}
+    />
+  );
   const headings = chronological
     ? timelineDateHeadings(
         visible.map((task) => task.updatedAt),
@@ -133,6 +300,13 @@ export function ProjectTaskRows({
     );
   return (
     <div
+      onDragStartCapture={(e) => {
+        const li = (e.target as HTMLElement).closest?.("[data-task-id]");
+        draggingTaskIdRef.current = li?.getAttribute("data-task-id") ?? null;
+      }}
+      onDragEnd={() => {
+        draggingTaskIdRef.current = null;
+      }}
       className={kind === "pinned" || chronological ? "px-2" : undefined}
       data-testid={
         kind === "pinned"
@@ -144,9 +318,68 @@ export function ProjectTaskRows({
     >
       {kind === "pinned" ? (
         // Reason: the refactor missed the outer spacing of the original pinned area, and downgraded the section title to the auxiliary font size.
-        <h3 className="px-2.5 py-1 text-ui-base font-medium text-foreground-subtlest">
+        <h3 className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-foreground-subtlest">
           {intl.formatMessage({ id: "taskList.pinnedSection" })}
         </h3>
+      ) : null}
+      {foldersEnabled ? (
+        <SectionLabel
+          action={
+            <span className="flex items-center gap-1">
+              {clearable.length > 0 ? (
+                <button
+                  type="button"
+                  data-testid="spark-clear-chats"
+                  title="Archive every chat that is not a favourite, pinned or in a folder. You can undo."
+                  onClick={clearChats}
+                  className="rounded-md px-1.5 text-[10px] font-semibold normal-case tracking-normal text-foreground-subtle outline-none hover:bg-surface-hover hover:text-foreground"
+                >
+                  Clear {clearable.length}
+                </button>
+              ) : null}
+              <ChatsPlusMenu
+                onNewChat={newChat}
+                onNewFolder={() => {
+                  setEditingFolderId(newFolderId(organise.folders));
+                  updateOrganise((o) => addFolder(o, "New folder").next);
+                }}
+                onNewGroup={projectGroups?.available ? newGroup : undefined}
+              />
+            </span>
+          }
+        >
+          Chats
+        </SectionLabel>
+      ) : null}
+      {grouped && organise.folders.length > 0 ? (
+        <div
+          data-testid="spark-folders"
+          className="pb-1"
+        >
+          {organise.folders.map((folder) => (
+            <div key={folder.id}>
+              <FolderHeader
+                folder={folder}
+                count={grouped.byFolder[folder.id]?.length ?? 0}
+                startEditing={editingFolderId === folder.id}
+                onToggle={() => updateOrganise((o) => toggleFolder(o, folder.id))}
+                onRename={(name) => {
+                  setEditingFolderId(null);
+                  updateOrganise((o) => renameFolder(o, folder.id, name));
+                }}
+                onDelete={() => updateOrganise((o) => deleteFolder(o, folder.id))}
+                onDropTask={() => {
+                  const id = draggingTaskIdRef.current;
+                  draggingTaskIdRef.current = null;
+                  if (id) updateOrganise((o) => moveToFolder(o, id, folder.id));
+                }}
+              />
+              {folder.open ? (
+                <div className="pl-3">{(grouped.byFolder[folder.id] ?? []).map(renderRow)}</div>
+              ) : null}
+            </div>
+          ))}
+        </div>
       ) : null}
       {visible.map((task, index) => (
         // The date title and the rows share the full task key; an update across date segments must not remount the task row being operated on.
@@ -165,15 +398,25 @@ export function ProjectTaskRows({
               {intl.formatMessage({ id: headings[index].id }, headings[index].values)}
             </h3>
           ) : null}
+          {splitPlan.leaders.get(task.taskId) ? (
+            <SplitGroupRow
+              groupId={splitPlan.leaders.get(task.taskId)!.groupId}
+              members={splitPlan.leaders.get(task.taskId)!.members}
+            />
+          ) : null}
+          <div className={splitPlan.folded.has(task.taskId) ? "hidden" : undefined}>
           <ProjectTaskRow
             task={task}
             onSelect={onSelect}
             refresh={refresh}
             variant={chronological ? "timeline" : "default"}
+            orgKey={foldersEnabled ? orgKey : undefined}
+            onFolderCreated={foldersEnabled ? setEditingFolderId : undefined}
             showFiles={kind === "pinned"}
             // Clicking by unread first clears the unread and removes the row, leaving the second click no target; this view keeps right-click rename.
             renameOnDoubleClick={kind !== "unread"}
           />
+          </div>
         </Fragment>
       ))}
       {hasMore ? (

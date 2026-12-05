@@ -50,7 +50,7 @@ export interface ResolvedWSLIdentity {
 
 const WSL_COMMAND = "wsl.exe";
 const WSL_EXEC_MAX_BUFFER = 8 * 1024 * 1024;
-const WSL_IDENTITY_SENTINEL = "__ZCODE_WSL_IDENTITY__";
+const WSL_IDENTITY_SENTINEL = "__SPARK_WSL_IDENTITY__";
 // Bug cause: identity probing once used `bash -lc` with line-based parsing; echo from the profile landed before the identity output and was written
 // into the device Profile as distro/user, so every later connection reported "no WSL distro named ...". Identity relies only on
 // WSL-injected $WSL_DISTRO_NAME, id and $HOME, no login environment needed; sentinels fence off any other output from wsl.exe or the shell.

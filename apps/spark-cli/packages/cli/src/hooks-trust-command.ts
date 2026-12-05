@@ -11,11 +11,11 @@ import type { RunContext } from "@spark/shared-types";
 import type { RunDependencies } from "./cli-types.js";
 
 const USAGE = `Usage:
-  zcode hooks trust status [--workspace <path-or-identity>] [--json]
-  zcode hooks trust review [--workspace <path-or-identity>] [--json]
-  zcode hooks trust grant --workspace <path-or-identity> --hook-digest <sha256> [--hook-digest <sha256> ...]
-  zcode hooks trust grant --workspace <path-or-identity> --all-current --bundle-digest <sha256>
-  zcode hooks trust revoke --workspace <path-or-identity> [--hook-digest <sha256> ... | --all]
+  spark hooks trust status [--workspace <path-or-identity>] [--json]
+  spark hooks trust review [--workspace <path-or-identity>] [--json]
+  spark hooks trust grant --workspace <path-or-identity> --hook-digest <sha256> [--hook-digest <sha256> ...]
+  spark hooks trust grant --workspace <path-or-identity> --all-current --bundle-digest <sha256>
+  spark hooks trust revoke --workspace <path-or-identity> [--hook-digest <sha256> ... | --all]
 `;
 
 type Inspect = typeof inspectWorkspaceHookTrust;
@@ -179,7 +179,7 @@ function formatHuman(status: WorkspaceHookTrustCliStatus, action: string): strin
   if (status.reasonCode === "workspace_hooks_pending_trust" && status.bundleDigest) {
     lines.push(
       "Pretrust exact declarations with:",
-      `  zcode hooks trust grant --workspace ${quote(workspaceTrustCommandArgument(status))} --hook-digest <sha256>`,
+      `  spark hooks trust grant --workspace ${quote(workspaceTrustCommandArgument(status))} --hook-digest <sha256>`,
     );
     // With enabled entries whose entry is unavailable, --all-current is necessarily rejected and no longer recommended.
     if (
@@ -187,7 +187,7 @@ function formatHuman(status: WorkspaceHookTrustCliStatus, action: string): strin
     ) {
       lines.push(
         "Or trust every currently enabled declaration in this exact bundle with:",
-        `  zcode hooks trust grant --workspace ${quote(workspaceTrustCommandArgument(status))} --all-current --bundle-digest ${status.bundleDigest}`,
+        `  spark hooks trust grant --workspace ${quote(workspaceTrustCommandArgument(status))} --all-current --bundle-digest ${status.bundleDigest}`,
       );
     }
   }

@@ -30,7 +30,7 @@ import {
   createCliOAuthClient,
   createCliOAuthPollToken,
   openUrlInBrowser,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   type CliOAuthClient,
   type SharedSparkCredentialStore,
 } from "@spark/adapters";
@@ -171,15 +171,15 @@ export async function loginSparkCli(
           const committed = await credentialStore.updateMany(
             {
               ...Object.fromEntries(
-                Object.values(SHARED_ZCODE_CREDENTIAL_KEYS).map((key) => [key, null]),
+                Object.values(SHARED_SPARK_CREDENTIAL_KEYS).map((key) => [key, null]),
               ),
-              [SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider]: providerId,
-              [SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken]: readyData.token,
-              [SHARED_ZCODE_CREDENTIAL_KEYS.bigmodelAccessToken]: readyData.accessToken,
+              [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: providerId,
+              [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: readyData.token,
+              [SHARED_SPARK_CREDENTIAL_KEYS.bigmodelAccessToken]: readyData.accessToken,
               ...(readyData.refreshToken
-                ? { [SHARED_ZCODE_CREDENTIAL_KEYS.bigmodelRefreshToken]: readyData.refreshToken }
+                ? { [SHARED_SPARK_CREDENTIAL_KEYS.bigmodelRefreshToken]: readyData.refreshToken }
                 : {}),
-              [SHARED_ZCODE_CREDENTIAL_KEYS.bigmodelUserInfo]: JSON.stringify({
+              [SHARED_SPARK_CREDENTIAL_KEYS.bigmodelUserInfo]: JSON.stringify({
                 id: accountIdentity,
                 username: displayName,
                 displayName,
@@ -405,7 +405,7 @@ export async function logoutSparkCli(
       : [];
   });
   const keys = [
-    ...Object.values(SHARED_ZCODE_CREDENTIAL_KEYS),
+    ...Object.values(SHARED_SPARK_CREDENTIAL_KEYS),
     ...identityKeys,
     ...sourceKeys,
     ...dynamicApiKeyKeys,

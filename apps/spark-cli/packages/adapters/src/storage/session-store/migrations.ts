@@ -988,6 +988,8 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
     id: "0025_session_permanent_deletion",
     appVersion: "0.17.1",
     touchedTables: ["session_purge", "session_runtime_presence"],
+    // Databases written before the dual-scheme purge fix (and by the vendor 3.x app) recorded the pre-rename, single-scheme SQL text; the schema and triggers it created are already applied, so that recorded checksum counts as applied. The dual-scheme triggers themselves are converged by 0027 below.
+    legacyChecksums: ["608f3ea3aad458679a4b377968413575749f2231c88133765a088564fc20691e"],
     apply(db) {
       // When the structure already exists but the migration is not recorded, only the missing objects are filled in, keeping the delete credentials and existing triggers.
       // The original SQL is already published and takes part in the checksum, and the guard is used only for execution, so that an already upgraded database does not fail verification.
@@ -1093,7 +1095,9 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
             (action) => `
         create trigger session_purge_reference_${table}_${column}_${action} before ${action}${action === "update" ? ` of ${column}` : ""} on ${table}
         when exists(select 1 from session_purge where state='deleting'
-          and instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0)
+          and (instr(new.${column}, 'spark-artifact://' || session_id || '/')>0
+            -- LEGACY COMPAT: rows written before the scheme rename use the old scheme.
+            or instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0))
         begin select raise(abort, 'session-data.deleting'); end;
       `,
           ),
@@ -1108,5 +1112,63 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
     // The full activity history is queried by parent session; without the index it would synchronously scan the runs and actors of other sessions.
     // Append a migration without modifying the already published SQL, preserving existing data and checksums.
     sql: `create index if not exists dwf_run_parent_session_idx on dwf_run(parent_session_id);`,
+  },
+  {
+    id: "0027_session_purge_reference_triggers_dual_scheme",
+    appVersion: "0.17.4",
+    touchedTables: [
+      "dwf_run",
+      "workflow_run",
+      "dwf_node",
+      "dwf_event",
+      "dwf_actor",
+      "workflow_activity",
+      "workflow_event",
+      "part",
+      "message",
+      "session_entry",
+      "session_input",
+      "session",
+      "input_history",
+    ],
+    // Databases whose 0025 ran with the pre-rename text hold reference triggers that match only the old zcode-artifact:// scheme; this converges every database to the dual-scheme triggers. Historical SQL stays frozen: this is a new migration, and drop+create makes it idempotent for databases that already have the dual-scheme triggers.
+    sql: `${[
+      ["dwf_run", "args_json"],
+      ["dwf_run", "result_json"],
+      ["dwf_run", "failure_json"],
+      ["workflow_run", "args_json"],
+      ["workflow_run", "stats_json"],
+      ["workflow_run", "failure_json"],
+      ["dwf_node", "input_json"],
+      ["dwf_node", "result_json"],
+      ["dwf_node", "error_json"],
+      ["dwf_event", "payload_json"],
+      ["dwf_actor", "persona_json"],
+      ["workflow_activity", "prompt"],
+      ["workflow_activity", "opts_json"],
+      ["workflow_activity", "result_json"],
+      ["workflow_activity", "error_json"],
+      ["workflow_event", "payload_json"],
+      ["part", "data"],
+      ["message", "data"],
+      ["session_entry", "data"],
+      ["session_input", "payload"],
+      ["session", "revert"],
+      ["input_history", "attachments"],
+    ]
+      .flatMap(([table, column]) =>
+        ["insert", "update"].map(
+          (action) => `
+      drop trigger if exists session_purge_reference_${table}_${column}_${action};
+      create trigger session_purge_reference_${table}_${column}_${action} before ${action}${action === "update" ? ` of ${column}` : ""} on ${table}
+      when exists(select 1 from session_purge where state='deleting'
+        and (instr(new.${column}, 'spark-artifact://' || session_id || '/')>0
+          -- LEGACY COMPAT: rows written before the scheme rename use the old scheme.
+          or instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0))
+      begin select raise(abort, 'session-data.deleting'); end;
+    `,
+        ),
+      )
+      .join("\n")}`,
   },
 ];

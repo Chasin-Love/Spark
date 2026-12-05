@@ -75,7 +75,7 @@ export function isPluginSandboxPermissionGranted(input: {
   return !PROMPTED.has(input.permission) || input.consented.has(input.permission);
 }
 
-/** The requesting frame URL must be `zcode-sandbox://plugin-<appIdentity>`; the shell or any other source returns null (denied). */
+/** The requesting frame URL must be `spark-sandbox://plugin-<appIdentity>`; the shell or any other source returns null (denied). */
 export function readPluginSandboxIdFromPluginUrl(url: string | undefined): string | null {
   if (!url) return null;
   let parsed: URL;

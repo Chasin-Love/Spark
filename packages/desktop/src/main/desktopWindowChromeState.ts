@@ -30,10 +30,36 @@ export function resolveDesktopWindowChromeState(
   isMaximized: boolean,
   platform: NodeJS.Platform = process.platform,
   platformRelease: string = readPlatformRelease(),
+  overscan: DesktopWindowChromeState["overscan"] = null,
 ): DesktopWindowChromeState {
   return {
     isMaximized,
+    overscan,
     macOSMajorVersion: resolveMacOSMajorVersion(platform, platformRelease),
     supportsNativeRoundedCorners: supportsNativeWindowsRoundedCorners(platform, platformRelease),
+  };
+}
+
+const MAX_OVERSCAN_DIP = 24;
+
+/** Hidden pixels of a maximized window on each side, measured against the display work area. Null when not applicable. */
+export function measureMaximizedOverscan(
+  win: {
+    isMaximized(): boolean;
+    getContentBounds(): { x: number; y: number; width: number; height: number };
+  },
+  workArea: { x: number; y: number; width: number; height: number } | null,
+  platform: NodeJS.Platform = process.platform,
+): DesktopWindowChromeState["overscan"] {
+  if (platform !== "win32" || !workArea || !win.isMaximized()) return null;
+  const b = win.getContentBounds();
+  const clamp = (v: number) => Math.max(0, Math.min(MAX_OVERSCAN_DIP, Math.round(v)));
+  return {
+    left: clamp(workArea.x - b.x),
+    top: clamp(workArea.y - b.y),
+    right: clamp(b.x + b.width - (workArea.x + workArea.width)),
+    bottom: clamp(b.y + b.height - (workArea.y + workArea.height)),
+    contentWidth: b.width,
+    contentHeight: b.height,
   };
 }

@@ -13,7 +13,7 @@ import { loadBuiltinProviderConfig } from "../../../scripts/builtin-provider-con
 describe("server cli tsup config", () => {
   it("embeds the selected environment's Built-in config used by Server Core", async () => {
     const expected = await loadBuiltinProviderConfig();
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
+    expect(JSON.parse(SERVER_CLI_DEFINES.__SPARK_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
       expected.content,
     );
   });
@@ -23,10 +23,10 @@ describe("server cli tsup config", () => {
       readFileSync(resolve(import.meta.dirname, "../../../package.json"), "utf8"),
     ) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
 
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_VERSION__)).toBe(rootPackageJson.version);
+    expect(JSON.parse(SERVER_CLI_DEFINES.__SPARK_VERSION__)).toBe(rootPackageJson.version);
     // without this define, shared's SPARK_MIN_COMPATIBLE_VERSION would fall back to the product version,
     // and Desktop<->remote Server compatibility judging would lose its independent floor.
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_MIN_COMPATIBLE_VERSION__)).toBe(
+    expect(JSON.parse(SERVER_CLI_DEFINES.__SPARK_MIN_COMPATIBLE_VERSION__)).toBe(
       rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
     );
   });

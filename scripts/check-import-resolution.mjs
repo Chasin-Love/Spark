@@ -50,6 +50,14 @@ const EXCEPTIONS = [
   // awaiting decision (TRASH LAW: nothing deleted without his yes).
   "apps/spark-cli/packages/adapters/tests/mounted-recovery-hook-focused.test.ts",
   "apps/spark-cli/packages/adapters/tests/workspace-config-hook-focused.test.ts",
+  // v59: test-only imports of packages declared nowhere and installed nowhere
+  // in this copy: "@ai-sdk/provider" (x3) and an @opentelemetry generated
+  // path. App code is unaffected; same class as the history-merge leftovers
+  // above. REPORTED; awaiting his keep-or-repair call (TRASH LAW).
+  "apps/spark-cli/packages/adapters/tests/project-token-network-retry.test.ts",
+  "apps/spark-cli/packages/adapters/tests/project-token-retry.test.ts",
+  "apps/spark-cli/packages/adapters/tests/project-token-runner-recovery.test.ts",
+  "apps/spark-cli/packages/telemetry/tests/otlp-integration.test.ts",
   // 7az43: self-generating bytecode fixture; the test writes value.cjs /
   // value.mjs at runtime before requiring/importing them.
   "packages/desktop/test/desktopAgentBytecode.test.ts",
@@ -58,6 +66,12 @@ const EXCEPTIONS = [
   // in NO tree (upstream included). REPORTED to user with repair/trash plan;
   // awaiting decision.
   "packages/ui/test/browser/manual-review/pending/share-failure.fixture.tsx",
+  // v67: pending manual-review fixtures for components deleted in the authorized
+  // dead-code sweep (accordion, OffPeakNewTaskEntry, MessageChangeSummaryPanel).
+  // Candidates for deletion at his next yes (TRASH LAW: not in the 179 he approved).
+  "packages/ui/test/browser/manual-review/pending/collapsible-measurement.fixture.tsx",
+  "packages/ui/test/browser/manual-review/pending/offpeak-team-entry.fixture.tsx",
+  "packages/ui/test/browser/manual-review/pending/preview-card-actions.fixture.tsx",
 ];
 
 // Fallback aliases from vitest.config.ts resolve.alias (root) and
@@ -70,9 +84,10 @@ const FALLBACK_ALIASES = [
 ];
 
 // Wire names that are identifiers, never renamed (standing rule).
-// "@zcode-dev/plugin-api" is upstream's own published plugin-API package
-// name, self-contained, byte-identical to pinned upstream.
-const ALLOWED_EXTERNAL = new Set(["@zcode-dev/plugin-api"]);
+// "@spark-dev/plugin-api" is our plugin-API types package (packages/plugin-api).
+// LEGACY COMPAT: "@zcode-dev/plugin-api" is the previous published name; plugins built
+// against it keep working because the two are byte-identical types.
+const ALLOWED_EXTERNAL = new Set(["@spark-dev/plugin-api", "@zcode-dev/plugin-api"]);
 const ALLOWED_PREFIX = ["node:", "virtual:", "astro:"];
 
 const NODE_BUILTINS = new Set([

@@ -7,7 +7,22 @@ export interface DefaultPluginMarketplace {
   lastUpdated?: string;
 }
 
-export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
+export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID = "spark-plugins-official";
+
+// LEGACY COMPAT: previous canonical marketplace id. User settings written before the rename
+// (marketplace registrations, enabled-plugin keys like `name@zcode-plugins-official`) and the
+// on-disk plugin cache folder still carry it; read both, write only the new id.
+export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
+
+/** True for the official Spark marketplace under either its current or its legacy id. */
+export function isSparkOfficialMarketplaceId(id: string): boolean {
+  return id === SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID || id === LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID;
+}
+
+/** Maps a possibly legacy official marketplace id to the current canonical id; other ids pass through. */
+export function canonicalOfficialMarketplaceId(id: string): string {
+  return id === LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID ? SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID : id;
+}
 
 /**
  * The Claude Code official marketplace (GitHub git source). It is not a hard dependency of Spark: when GitHub is unreachable the refresh necessarily fails,
@@ -17,19 +32,19 @@ export const CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID = "claude-plugins-official";
 
 /** Shared by the Settings three kinds of resource discovery; the Bootstrap unit test mechanically checks it against the defaultEnabled of the official definitions. */
 export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set([
-  "browser-use@zcode-plugins-official",
-  "image-search@zcode-plugins-official",
-  "documents@zcode-plugins-official",
-  "pdf@zcode-plugins-official",
-  "presentations@zcode-plugins-official",
-  "spreadsheets@zcode-plugins-official",
+  "browser-use@spark-plugins-official",
+  "image-search@spark-plugins-official",
+  "documents@spark-plugins-official",
+  "pdf@spark-plugins-official",
+  "presentations@spark-plugins-official",
+  "spreadsheets@spark-plugins-official",
   // The node_repl host: it does not enter the marketplace, is not exposed to the user, and contributes no skill/command/subagent, but must
   // always be available -- the registration gate of node_repl is 'either Browser Use or Computer Use is enabled', and the host itself
   // does not take part in that judgment. Browser Use is on by default, and if the host were off by default it would mean there is no host from the start.
-  "node-repl-host@zcode-plugins-official",
-  "skill-creator@zcode-plugins-official",
-  "plugin-creator@zcode-plugins-official",
-  "zcode-guide@zcode-plugins-official",
+  "node-repl-host@spark-plugins-official",
+  "skill-creator@spark-plugins-official",
+  "plugin-creator@spark-plugins-official",
+  "zcode-guide@spark-plugins-official",
   // Computer control and the interactive view are off by default, so computer-use and visualize are not in this list.
   // This set must correspond one to one with the plugins marked defaultEnabled in official-plugin-definitions.ts,
   // and the bootstrap unit test 'the Settings default-enabled set matches the CLI's official plugin declarations' mechanically checks the two.
@@ -45,7 +60,7 @@ export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [
       ? "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json"
       : "http://127.0.0.1:9/zcode/official-plugin/marketplace.json",
     name: SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID,
-    description: "Official Spark plugins marketplace: built-in and community plugins for ZCode.",
+    description: "Official Spark plugins marketplace: built-in and community plugins for Spark.",
     pluginCount: 0,
   },
   // Spark ships no third-party catalog. The user adds plugin sources in the plugin store (Add marketplace).
@@ -55,7 +70,8 @@ export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [
 export const PUBLIC_STORE_MARKETPLACE_IDS = [SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID] as const;
 
 export function isPublicStoreMarketplaceId(id: string): boolean {
-  return (PUBLIC_STORE_MARKETPLACE_IDS as readonly string[]).includes(id);
+  // LEGACY COMPAT: the previous official id is treated as the same public store entry.
+  return (PUBLIC_STORE_MARKETPLACE_IDS as readonly string[]).includes(id) || id === LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID;
 }
 
 /**
@@ -94,4 +110,33 @@ export function shouldShowMarketplaceRefreshFailure(marketplace: {
 }): boolean {
   if (marketplace.id === CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID) return false;
   return !isSparkCatalogOff([marketplace]);
+}
+
+/** LEGACY COMPAT: plugin ids under the previous official marketplace id map to the new id space; other ids pass through. */
+export function canonicalizeOfficialPluginId(pluginId: string): string {
+  const legacySuffix = `@${LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID}`;
+  return pluginId.endsWith(legacySuffix)
+    ? `${pluginId.slice(0, -legacySuffix.length)}@${SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID}`
+    : pluginId;
+}
+
+/**
+ * LEGACY COMPAT: rewrites legacy official-marketplace keys of a persisted record to the canonical ids.
+ * When both forms of a key are present the canonical entry wins.
+ */
+export function canonicalizeOfficialPluginIdKeys<T>(record: Record<string, T>): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (canonicalizeOfficialPluginId(key) === key) out[key] = value;
+  }
+  for (const [key, value] of Object.entries(record)) {
+    const canonical = canonicalizeOfficialPluginId(key);
+    if (canonical !== key && !(canonical in out)) out[canonical] = value;
+  }
+  return out;
+}
+
+/** LEGACY COMPAT: rewrites legacy official-marketplace ids in a persisted string list to the canonical ids. */
+export function canonicalizeOfficialPluginIdList(ids: string[]): string[] {
+  return ids.map((id) => canonicalizeOfficialPluginId(id));
 }

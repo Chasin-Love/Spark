@@ -66,6 +66,7 @@ export class NodePersonalProviderConfigRepository implements PersonalProviderCon
       const snapshot = await this.#readCurrent();
       this.#lastGood = snapshot;
       this.#observedRevision ??= snapshot.revision;
+      await this.#saveDiskCopy();
       return snapshot;
     } catch (error) {
       // Spark R1: with no last-good copy yet, a read failure must not become "no providers".
@@ -83,7 +84,7 @@ export class NodePersonalProviderConfigRepository implements PersonalProviderCon
           }
         }
       }
-      const snapshot = this.#recoverInvalidFile(error);
+      const snapshot = await this.#recoverInvalidFile(error);
       this.#observedRevision ??= snapshot.revision;
       return snapshot;
     } finally {
@@ -187,12 +188,43 @@ export class NodePersonalProviderConfigRepository implements PersonalProviderCon
     return snapshotFromUpdate(decodeProviderConfigFile(file.value));
   }
 
-  #recoverInvalidFile(error: unknown): ProviderConfigLayerSnapshot {
+  async #recoverInvalidFile(error: unknown): Promise<ProviderConfigLayerSnapshot> {
     // An invalid canonical file must be kept as-is, never backed up and overwritten with empty config; this process only degrades to
     // an in-memory empty Overlay and waits for the user to fix the original file.
     this.#reportRecovery({ error });
     if (this.#lastGood) return this.#lastGood;
+    // Spark: after a restart there is no in-memory copy, so fall back to the last readable copy kept next to the file.
+    const fromDisk = await this.#readDiskCopy();
+    if (fromDisk) {
+      this.#lastGood = fromDisk;
+      return fromDisk;
+    }
     return snapshotFromUpdate(emptyUpdate());
+  }
+
+  /** Best effort: keep the last readable provider config next to the file (same private permissions). Never throws. */
+  async #saveDiskCopy(): Promise<void> {
+    try {
+      const text = await readFile(this.#filePath, "utf8");
+      const target = lastGoodProviderConfigPath(this.#filePath);
+      try {
+        if ((await readFile(target, "utf8")) === text) return;
+      } catch {
+        // no copy yet
+      }
+      await atomicWritePrivateTextFile(target, text);
+    } catch {
+      // The copy is an extra safety net only and must never change how a readable file loads.
+    }
+  }
+
+  async #readDiskCopy(): Promise<ProviderConfigLayerSnapshot | null> {
+    try {
+      const text = await readFile(lastGoodProviderConfigPath(this.#filePath), "utf8");
+      return snapshotFromUpdate(decodeProviderConfigFile(JSON.parse(text) as unknown));
+    } catch {
+      return null;
+    }
   }
 
   #reportRecovery(event: PersonalProviderConfigRecoveryEvent): void {
@@ -257,6 +289,10 @@ export class NodePersonalProviderConfigRepository implements PersonalProviderCon
   #assertNotDisposed(): void {
     if (this.#disposed) throw new Error("NodePersonalProviderConfigRepository is already disposed");
   }
+}
+
+export function lastGoodProviderConfigPath(filePath: string): string {
+  return `${filePath}.last-good`;
 }
 
 export function createNodePersonalProviderConfigRepository(

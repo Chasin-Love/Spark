@@ -10,16 +10,23 @@ import {
 const BIGMODEL_USERINFO_PATH = "/api/biz/customer/getCustomerInfo";
 const BIGMODEL_AUTHORIZE_PATH = "/login";
 
+// Vendor master switch: the static fallback config names vendor hosts only when
+// SPARK_ALLOW_VENDOR_ENDPOINTS=1; every real path resolves through the gated runtime factory below.
+const VENDOR_ENDPOINTS_ON =
+  typeof process !== "undefined" && process.env?.SPARK_ALLOW_VENDOR_ENDPOINTS === "1";
+const INERT = "http://127.0.0.1:9";
+
 export const BIGMODEL_OAUTH_PROVIDER_CONFIG: Omit<OAuthProviderRuntimeConfig, "appSecret"> = {
   id: BIGMODEL_PROVIDER_ID,
   displayName: "BigModel",
   enabled: true,
   order: 0,
-  authorizeUrl: "https://bigmodel.cn/login",
-  tokenUrl: "https://zcode.z.ai/api/v1/oauth/token",
+  authorizeUrl: VENDOR_ENDPOINTS_ON ? "https://bigmodel.cn/login" : `${INERT}/login`,
+  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://zcode.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
+  // buildBigModelApiUrl gates on the env object it is given; without the switch this fallback is already inert.
   userinfoUrl: buildBigModelApiUrl({ SPARK_ENV: "production" }, BIGMODEL_USERINFO_PATH),
   appId: "zcode",
-  redirectUri: "zcode://oauth/callback",
+  redirectUri: "spark://oauth/callback",
 };
 
 export function createBigModelProviderRuntimeConfig(

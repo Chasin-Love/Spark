@@ -10,8 +10,8 @@ const execFileAsync = promisify(execFile);
 const LINUX_SUDO_PROBE_TIMEOUT_MS = 3_000;
 import {
   DEFAULT_LOCALE,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
-  TEST_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
+  TEST_SPARK_ENDPOINT_ORIGIN,
   isInertEndpointOrigin,
   PlatformChannels,
   SPARK_VERSION,
@@ -922,7 +922,7 @@ function applyManifestUpdateProvider(options: InitAutoUpdaterOptions): void {
   autoUpdater.setFeedURL({
     provider: "custom",
     updateProvider: ManifestUpdateProvider,
-    endpointOrigin: DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+    endpointOrigin: DEFAULT_SPARK_ENDPOINT_ORIGIN,
     ...(manifestUrl ? { manifestUrl } : {}),
     releasePlatform: getElectronReleasePlatform(),
     deviceMid: options.deviceMid,
@@ -943,10 +943,10 @@ function applyManifestUpdateProvider(options: InitAutoUpdaterOptions): void {
       // A generic backend override is not an update publishing authorization; the production build only allows the existing official HTTPS entry.
       if (
         app.isPackaged &&
-        origin !== DEFAULT_ZCODE_ENDPOINT_ORIGIN &&
-        origin !== TEST_ZCODE_ENDPOINT_ORIGIN
+        origin !== DEFAULT_SPARK_ENDPOINT_ORIGIN &&
+        origin !== TEST_SPARK_ENDPOINT_ORIGIN
       ) {
-        return DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+        return DEFAULT_SPARK_ENDPOINT_ORIGIN;
       }
       return origin;
     },

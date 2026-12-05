@@ -1,16 +1,16 @@
 # Conversation Session Decision Answers Status
 
-Goal: check whether the product answer draft is ready to write back. Here "ready" only means the answers draft is filled in, not that catalog/coverage writeback is complete.
+目标：检查产品答案草稿是否已经足够回写。这里的 ready 只代表 answers 草稿已填齐，不代表 catalog/coverage 已完成回写。
 
-Generation command:
+生成命令：
 
 ```bash
 node scripts/audit-conversation-session-case-coverage.mjs --check --answers-status-md
 ```
 
-## Current status
+## 当前状态
 
-| Metric | Current value |
+| 指标 | 当前值 |
 | --- | ---: |
 | Expected questions | 36 |
 | Draft rows | 36 |

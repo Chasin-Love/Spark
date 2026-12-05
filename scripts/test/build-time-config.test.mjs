@@ -71,9 +71,9 @@ test("define 以 JSON 字面量注入", () => {
       autoUpdateEnabled: true,
     }),
     {
-      __ZCODE_ARMS_RUM_ENDPOINT__: '"https://rum.example.com/x"',
-      __ZCODE_TELEMETRY_REPORT_ENDPOINT__: '""',
-      __ZCODE_AUTO_UPDATE_ENABLED__: "true",
+      __SPARK_ARMS_RUM_ENDPOINT__: '"https://rum.example.com/x"',
+      __SPARK_TELEMETRY_REPORT_ENDPOINT__: '""',
+      __SPARK_AUTO_UPDATE_ENABLED__: "true",
     },
   );
 });

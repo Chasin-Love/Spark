@@ -230,7 +230,7 @@ export async function evaluateInViewPage<T>(
       const guest = electron.webContents.fromId(id);
       if (!guest || guest.isDestroyed()) return null;
       const frame = guest.mainFrame.framesInSubtree.find((candidate) =>
-        candidate.url.startsWith("zcode-sandbox://plugin-"),
+        candidate.url.startsWith("spark-sandbox://plugin-"),
       );
       if (!frame) return null;
       return frame.executeJavaScript(source);

@@ -1348,7 +1348,7 @@ function ConversationTurnGroupImpl({
     () =>
       codeCommentCardsEnabled &&
       assistantRawCopyText !== undefined &&
-      // Cards stay consistent with the zcode-file-citation preview cards: during streaming only the body is projected,
+      // Cards stay consistent with the spark-file-citation preview cards: during streaming only the body is projected,
       // and only a terminal row generates a card, to avoid a running card appearing first and then rolling back because the model continues writing.
       (latestAssistantTextRow?.state === "complete" ||
         latestAssistantTextRow?.state === "interrupted")

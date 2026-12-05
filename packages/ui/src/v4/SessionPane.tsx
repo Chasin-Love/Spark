@@ -6744,6 +6744,7 @@ export function SessionPane({
         ) : null}
         <ConversationHeader
           title={snapshot?.meta.title ?? ""}
+          paneId={paneId}
           onClosePane={onClosePane}
           workspaceBadge={workspaceBadge}
         />

@@ -6,7 +6,7 @@ export type BuiltinSparkSlashCommandHelpEntry = {
   usage: string;
 };
 
-export const BUILTIN_ZCODE_SLASH_COMMAND_HELP_ENTRIES: readonly BuiltinSparkSlashCommandHelpEntry[] = [
+export const BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES: readonly BuiltinSparkSlashCommandHelpEntry[] = [
   {
     details: [
       "Shows command-center help locally without creating a session or sending a model prompt.",

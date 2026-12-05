@@ -1,7 +1,7 @@
 // Spark item 31: model-visible bundled skill/command text must say Spark, not ZCode.
 // Protected (load-bearing, never renamed): real identifiers (zcode-python,
 // spark_libreoffice.py, zcode-plugins-official, zcode.json, .zcode-site.json,
-// mcp__* tool names, skill `name:` frontmatter), the window.zcode bridge global,
+// mcp__* tool names, skill `name:` frontmatter), the window.spark bridge global,
 // the vendor service name "ZCode Sites", Apache 4(b) "Modified by ZCode" notices,
 // and historical references to old ACP-era Spark sessions being restored.
 import { readFileSync, readdirSync, statSync } from "node:fs";

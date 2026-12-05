@@ -463,7 +463,7 @@ function rowTurnOrdinal(
 }
 
 function hasUnsupportedArtifactReference(value: unknown): boolean {
-  if (typeof value === "string") return /^zcode-artifact:\/\//iu.test(value);
+  if (typeof value === "string") return /^(?:spark|zcode)-artifact:\/\//iu.test(value); // LEGACY COMPAT: refs written before the scheme rename use the old scheme.
   if (Array.isArray(value)) return value.some(hasUnsupportedArtifactReference);
   if (!value || typeof value !== "object") return false;
   return Object.entries(value as Record<string, unknown>).some(([key, entry]) =>

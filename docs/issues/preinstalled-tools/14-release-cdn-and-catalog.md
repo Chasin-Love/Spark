@@ -38,7 +38,7 @@ This ticket takes over the real-CDN part of the old ticket [Document tool preins
 
 ## This integration
 
-- For resource scope and versions see the [built-in resource list](../../preinstalled-tools/README.md#内置资源清单2026-11-06). This round uses only the already-uploaded bytes, with no repacking and no rewriting of resource identity.
+- For resource scope and versions see the [built-in resource list](../../preinstalled-tools/README.md#built-in-resource-manifest-2026-11-06). This round uses only the already-uploaded bytes, with no repacking and no rewriting of resource identity.
 - Upload verification is done: 30 files, 1835783848 bytes, with all objects' size, CRC64 and CDN access passing; the archive SHA-256 matches the resource descriptions.
 - Legal review and other platforms' native acceptance are still tracked per the linked tickets, and are not auto-marked done because of the CDN upload or this code integration.
 

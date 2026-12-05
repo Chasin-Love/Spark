@@ -14,9 +14,9 @@ interface ImportMetaEnv {
   readonly VITE_WEB_REMOTE_ALLOW_DEV_RETURN_TO?: string;
 // in multi-version OSS publishing the asset base carries a version directory; page routing is given explicitly by this variable.
   readonly VITE_WEB_REMOTE_CONTROL_ROUTE_PATH?: string;
-  readonly VITE_ZCODE_BASE_URL?: string;
-  readonly VITE_ZCODE_ENDPOINT_ORIGIN?: string;
-  readonly VITE_ZCODE_WEB_REMOTE_CONTROL_RELAY_WS_URL?: string;
+  readonly VITE_SPARK_BASE_URL?: string;
+  readonly VITE_SPARK_ENDPOINT_ORIGIN?: string;
+  readonly VITE_SPARK_WEB_REMOTE_CONTROL_RELAY_WS_URL?: string;
 }
 
 interface ImportMeta {

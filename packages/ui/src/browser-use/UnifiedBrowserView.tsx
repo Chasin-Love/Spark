@@ -1,4 +1,5 @@
 /* oxlint-disable eslint(max-lines) -- UnifiedBrowserView centrally maintains the stable webview's navigation, events and guest lifecycle; the horizontal-scroll chain has sunk into its own hook. */
+import { browserSearchTemplate } from "@/lib/browserSearchEngine.js";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type {
   BrowserViewScreenshotSurfacePreparePayload,
@@ -43,7 +44,7 @@ import {
   displayBrowserUrl,
   isDefaultBrowserOpenableUrl,
   isRecoverableBrowserGuestExitReason,
-  normalizeBrowserUrl,
+  resolveBrowserInput,
   safeWebviewCall,
   type BrowserState,
 } from "@/embeddedBrowserHelpers.js";
@@ -960,7 +961,7 @@ export function UnifiedBrowserView({
   // ---- navigation (human goes through main's admission; if not ready, queued for consumption at dom-ready) ----
   const openUrl = useCallback(
     async (input: string, source: "toolbar" | "restore" | "request" = "toolbar") => {
-      const nextUrl = normalizeBrowserUrl(input);
+      const nextUrl = resolveBrowserInput(input, browserSearchTemplate());
       if (!nextUrl) {
         setBrowserState((prev) => ({
           ...prev,

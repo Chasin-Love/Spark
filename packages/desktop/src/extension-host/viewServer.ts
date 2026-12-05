@@ -9,7 +9,7 @@ import { runAsPlugin } from "#src/extension-host/runtime.js";
 // Uses the low-level Server: the plugin's inputSchema is plain JSON Schema, and the host passes it to tools/list as-is without validating inputs for the plugin.
 // resources/subscribe is answered by the host; subscription bookkeeping and view.notify filtering live in viewHost (the request layer), shared by both styles.
 
-const SERVER_INFO = { name: "zcode-extension-view", version: "1" } as const;
+const SERVER_INFO = { name: "spark-extension-view", version: "1" } as const;
 const DEFAULT_RESOURCE_MIME_TYPE = "text/plain";
 
 function describe(error: unknown): string {

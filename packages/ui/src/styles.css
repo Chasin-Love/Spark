@@ -87,6 +87,16 @@ body,
 }
 
 :root {
+  /* Spark: the window frame colour (the 8px gutter around the content card on Windows). Lavender for testing; change only this line. */
+  --spark-frame-color: #afb0cc;
+  --spark-frame-sidebar-bg: var(--spark-frame-color);
+  /* v34: ink and pills are set from the frame colour at runtime (lib/sparkFrameColor.ts); these are the lavender defaults. */
+  --spark-sidebar-ink: #1b1b2a;
+  --spark-pill-hover: rgba(255, 255, 255, 0.5);
+  --spark-pill-active: rgba(255, 255, 255, 0.85);
+  --spark-pill-surface: rgba(255, 255, 255, 0.35);
+  /* v35: surface of the floating sidebar: the frame colour nudged toward the pill colour, so it reads as its own page. */
+  --spark-floating-sidebar-bg: color-mix(in oklab, var(--spark-frame-color) 84%, var(--spark-pill-active));
   --shadow-composer-soft: 0 0 #0000;
   --shadow-status-panel: 0 4px 20px rgb(0 0 0 / 8%);
   --ui-font-size: 14px;
@@ -2528,3 +2538,24 @@ body {
   + :is(.summary-hover-text, :has(.summary-hover-text)):not([data-consecutive-summary-group]) {
   padding-top: 0;
 }
+
+
+/* v33: sidebars that sit on the lavender frame (Windows). Dark readable text, light pill for hover and active, like Zen.
+   Scoped by custom properties, so popups and tooltips (portals) keep the normal theme. Change --spark-frame-color to retint. */
+[data-spark-frame-sidebar] {
+  --color-foreground: var(--spark-sidebar-ink);
+  --color-foreground-subtle: color-mix(in oklab, var(--spark-sidebar-ink) 78%, transparent);
+  --color-foreground-subtlest: color-mix(in oklab, var(--spark-sidebar-ink) 72%, transparent);
+  --color-remote-foreground-muted: color-mix(in oklab, var(--spark-sidebar-ink) 80%, transparent);
+  --color-border: color-mix(in oklab, var(--spark-sidebar-ink) 16%, transparent);
+  --color-border-hover: color-mix(in oklab, var(--spark-sidebar-ink) 24%, transparent);
+  --color-surface: var(--spark-pill-surface);
+  --color-surface-hover: var(--spark-pill-hover);
+  --color-hover: var(--spark-pill-hover);
+  --color-selected: var(--spark-pill-active);
+  color: var(--spark-sidebar-ink);
+}
+
+/* v38 sidebar polish: even 9px pills for chat rows inside the framed sidebar, dim small section labels. */
+[data-spark-frame-sidebar] li[data-task-id] { border-radius: 9px; }
+[data-spark-frame-sidebar] [data-spark-section-label] { letter-spacing: 0.06em; }

@@ -1515,8 +1515,8 @@ const koKR: Record<string, string> = {
   "login.oauth.loadingProviders": "계정 공급자 로드 중...",
   "login.oauth.noProviders": "현재 사용 가능한 계정 공급자가 없습니다. 잠시 후 다시 시도하세요.",
   "login.oauth.button": "{provider}(으)로 계속",
-  "login.oauth.button.zai": "Z.ai에 연결",
-  "login.oauth.button.bigmodel": "BigModel에 연결",
+  "login.oauth.button.zai": "제공업체 계정 연결 (글로벌)",
+  "login.oauth.button.bigmodel": "제공업체 계정 연결 (중국)",
   "login.oauth.regionTag.zai": "글로벌",
   "login.oauth.regionTag.bigmodel": "CN",
   "login.oauth.waiting": "{provider} 인증 대기 중...",
@@ -1535,8 +1535,8 @@ const koKR: Record<string, string> = {
   "login.apiKey.title": "API Key",
   "login.apiKey.placeholder": "API Key 입력",
   "login.apiKey.providerLabel": "API Key 공급자",
-  "login.apiKey.provider.zai": "Z.ai",
-  "login.apiKey.provider.bigmodel": "BigModel",
+  "login.apiKey.provider.zai": "제공업체 (글로벌)",
+  "login.apiKey.provider.bigmodel": "제공업체 (중국)",
   "login.apiKey.getApiKey": "API Key 받기",
   "login.apiKey.cancel": "취소",
   "login.apiKey.continue": "계속",
@@ -3255,6 +3255,12 @@ const koKR: Record<string, string> = {
   "v4Pane.deleteSession": "세션 삭제",
   "v4Pane.closePane": "패널 닫기",
   "v4Pane.closePaneTitle": "패널 닫기(세션은 계속 실행됨)",
+  "v4Pane.swapHandle": "Drag to swap panes",
+  "v4Pane.swapHandleTitle": "Drag onto the other pane to swap them",
+  "v4Pane.expandPane": "Unsplit and expand",
+  "v4Pane.expandPaneTitle": "Unsplit: show this chat full size",
+  "sidebar.splitGroupEntry": "Split view",
+  "sidebar.splitGroupEntryTitle": "Open this split view",
   "v4Pane.remote": "원격",
   "taskList.markAsUnreadFailed": "작업을 읽지 않음으로 표시할 수 없습니다",
   "taskList.feedback": "문제 신고",
@@ -4205,7 +4211,7 @@ const koKR: Record<string, string> = {
     "{provider} / {model}을(를) 저장하지 못했습니다: {error}",
   "settings.modelProvider.cancel": "취소",
   "settings.modelProvider.name": "이름",
-  "settings.modelProvider.namePlaceholder": "예: Z.ai GLM",
+  "settings.modelProvider.namePlaceholder": "예: 내 제공업체",
   "settings.modelProvider.addProviderTitle": "모델 공급자 추가",
   "settings.modelProvider.addProviderDescription":
     "사용자 지정 API 엔드포인트와 초기 모델을 구성합니다.",
@@ -4216,7 +4222,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.catalogProviderEmpty": "공급자를 찾을 수 없습니다",
   "settings.modelProvider.addProviderAction": "공급자 추가",
   "settings.modelProvider.templatePickerTitle": "공급자 추가",
-  "settings.modelProvider.templateGroup.zhipu": "Zhipu",
+  "settings.modelProvider.templateGroup.zhipu": "Coding Plan 제공업체",
   "settings.modelProvider.templateGroup.other": "기타",
   "settings.modelProvider.templateGroup.all": "모든 프로바이더",
   "settings.modelProvider.templatePickerBack": "공급자 세부 정보로 돌아가기",
@@ -4323,8 +4329,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.status.teamUnavailable":
     "팀 플랜이 할당되지 않았습니다. 팀 관리자에게 문의하세요.",
   "settings.modelProvider.codingPlan.status.unsupported": "아직 지원되지 않음",
-  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint":
-    "이 BigModel 계정은 아직 등록되지 않았습니다. 먼저 등록하세요.",
+  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint": "이 제공업체 계정은 아직 등록되지 않았습니다. 먼저 등록하세요.",
   "settings.modelProvider.codingPlan.bigmodel.registerAction": "등록",
   "settings.modelProvider.codingPlan.description.disconnected":
     "Coding Plan 이용 권한을 보려면 연결하세요.",
@@ -4436,8 +4441,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.refreshNow": "지금 새로고침",
   "settings.modelProvider.codingPlan.purchase.done": "완료",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle": "팀 플랜에 멤버 할당",
-  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "BigModel 팀 플랜 관리 페이지에서 본인 또는 다른 멤버를 추가하세요. 할당되면 Spark에서 팀 할당량을 사용할 수 있습니다.",
+  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription": "제공업체의 팀 플랜 관리 페이지에서 본인 또는 다른 멤버를 추가하세요. 할당되면 Spark에서 팀 할당량을 사용할 수 있습니다.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "팀 플랜 관리",
   "settings.modelProvider.codingPlan.manage": "관리",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -4455,7 +4459,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.startPlan.pendingUntil": "대기 중: {date}까지",
   "settings.modelProvider.startPlan.refreshEntitlement": "이용 권한 새로고침",
   "settings.modelProvider.startPlan.expiresAt": "만료일: {date}",
-  "settings.modelProvider.codingPlan.openApiKeyProvider": "BigModel - API Key 열기",
+  "settings.modelProvider.codingPlan.openApiKeyProvider": "제공업체 열기 - API 키",
   "settings.modelProvider.codingPlan.plansTitle": "Coding Plan",
   "settings.modelProvider.codingPlan.billingDiscountInfo.open": "150% 할당량 이벤트 자세히 보기",
   "settings.modelProvider.codingPlan.audience.personal": "개인",
@@ -4492,8 +4496,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.productsEmptyDescription":
     "{provider}에서 이 계정에 대해 구매 가능한 Coding Plan 상품을 반환하지 않았습니다.",
   "settings.modelProvider.codingPlan.dynamicUnsupportedTitle": "동적 요금제를 사용할 수 없습니다",
-  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription":
-    "앱 내 구독은 현재 Z.ai / BigModel Coding Plan에만 연결되어 있습니다.",
+  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription": "앱 내 구독은 현재 하나의 Coding Plan 제공업체에만 연결되어 있습니다.",
   "settings.modelProvider.codingPlan.priceUnavailable": "가격 정보 없음",
   "settings.modelProvider.codingPlan.systemBusy": "시스템이 혼잡합니다. 잠시 후 다시 시도하세요.",
   "settings.modelProvider.codingPlan.subscriptionBusy": "구독 혼잡",
@@ -4502,8 +4505,7 @@ const koKR: Record<string, string> = {
     "완료되지 않은 주문이 있습니다. 새로 구매하기 전에 해당 주문을 완료하거나 취소하세요.",
   "settings.modelProvider.codingPlan.paymentTimeout":
     "결제가 아직 진행 중입니다. 결제 페이지가 완료되면 Coding Plan 상태를 다시 확인하세요.",
-  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Z.ai 글로벌 요금제는 Alipay 서명 절차가 아닌 PayPal 또는 Z.ai 공식 결제 페이지를 통해 결제해야 합니다.",
+  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired": "글로벌 요금제는 Alipay 서명 절차가 아닌 PayPal 또는 제공업체 공식 결제 페이지를 통해 결제해야 합니다.",
   "settings.modelProvider.codingPlan.paypalSetupRequired":
     "결제를 계속하기 전에 PayPal을 승인하세요.",
   "settings.modelProvider.codingPlan.paypalApproveUrlMissing":
@@ -4520,7 +4522,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.securityVerificationFailed":
     "보안 인증에 실패했습니다. 잠시 후 다시 시도하세요.",
   "settings.modelProvider.codingPlan.start.loginEnable": "연결하여 사용",
-  "settings.modelProvider.codingPlan.start.loginTrial": "Z.ai 연결",
+  "settings.modelProvider.codingPlan.start.loginTrial": "계정 연결",
   "settings.modelProvider.codingPlan.start.enabled": "사용 중",
   "settings.modelProvider.codingPlan.start.freeBadge": "무료",
   "settings.modelProvider.codingPlan.start.freeEquityTitle": "무료 플랜 시작",
@@ -4586,8 +4588,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.durationInputUnit.year": "년",
   "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "10% 할인",
   "settings.modelProvider.codingPlan.enterprise.calculating": "계산 중",
-  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "BigModel에서 팀 요금제 가격을 불러오는 중입니다.",
+  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription": "제공업체에서 팀 요금제 가격을 불러오는 중입니다.",
   "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
     "현재 이용 가능한 팀 요금제 상품이 없습니다.",
   "settings.modelProvider.codingPlan.enterprise.productsError": "팀 요금제를 불러올 수 없습니다",
@@ -4618,8 +4619,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.calculateDescription":
     "주문 견적이 준비되면 결제 금액이 업데이트됩니다.",
   "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "결제 안내",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "잔액 및 증정 차감액은 BigModel에서 산정합니다. 연속 구독은 필요한 최소 제3자 결제 금액을 유지해야 합니다.",
+  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription": "잔액 및 증정 차감액은 제공업체에서 산정합니다. 연속 구독은 필요한 최소 제3자 결제 금액을 유지해야 합니다.",
   "settings.modelProvider.codingPlan.enterprise.amountDetails": "금액 상세",
   "settings.modelProvider.codingPlan.enterprise.seatQuantity": "좌석 수",
   "settings.modelProvider.codingPlan.enterprise.seatCountValue": "{count}석",
@@ -4645,8 +4645,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.pendingOrderProductMissing":
     "이 미결제 주문의 요금제를 찾을 수 없습니다. 요금제를 새로고침한 후 다시 시도하세요.",
   "settings.modelProvider.codingPlan.overseasPayment.title": "{product} 글로벌 결제",
-  "settings.modelProvider.codingPlan.overseasPayment.description":
-    "결제 금액: {price}. PayPal을 선택하거나 Z.ai 공식 결제 페이지에서 계속하세요.",
+  "settings.modelProvider.codingPlan.overseasPayment.description": "결제 금액: {price}. PayPal을 선택하거나 제공업체 공식 결제 페이지에서 계속하세요.",
   "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
   "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
     "PayPal 승인을 연 다음 이곳으로 돌아와 계속하세요.",
@@ -4724,8 +4723,7 @@ const koKR: Record<string, string> = {
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicyBetween": " 및 ",
   "settings.modelProvider.codingPlan.overseasPayment.policyLink": "정책",
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "귀하는 다음에 따라 취소할 때까지 Z.ai가 위 금액을 지금 그리고 구독 요금제에 따라 반복적으로 카드에 청구하는 데 동의합니다: ",
+  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix": "귀하는 다음에 따라 취소할 때까지 제공업체가 위 금액을 지금 그리고 구독 요금제에 따라 반복적으로 카드에 청구하는 데 동의합니다: ",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "약관",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": ".",
   "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix":
@@ -4980,8 +4978,7 @@ const koKR: Record<string, string> = {
   "settings.usage.entitlementPolicyHint":
     "할당량 값은 현재 사용 가이드를 따르며 플랫폼 정책에 따라 변경될 수 있습니다.",
   "settings.usage.entitlementLoginRequired": "로그인 필요",
-  "settings.usage.entitlementNotConfigured":
-    "할당량 조회에 사용할 수 있는 Z.ai 또는 BigModel Coding Plan 계정이 연결되어 있지 않습니다. 먼저 Coding Plan 계정을 연결하세요.",
+  "settings.usage.entitlementNotConfigured": "할당량 조회에 사용할 수 있는 Coding Plan 계정이 연결되어 있지 않습니다. 먼저 Coding Plan 계정을 연결하세요.",
   "settings.usage.entitlementStatusActive": "활성",
   "settings.usage.entitlementStatusError": "오류",
   "settings.usage.entitlementStatusLoading": "불러오는 중",
@@ -5130,8 +5127,7 @@ const koKR: Record<string, string> = {
   "settings.usage.tokenTotal": "총 토큰 사용량",
   "settings.usage.timesUnit": "회",
   "settings.usage.codingPlanNotConfiguredTitle": "Coding Plan이 연결되어 있지 않습니다",
-  "settings.usage.codingPlanNotConfiguredDescription":
-    "플랜 할당량, 모델 사용량, 도구 사용량을 보려면 모델 설정에서 Z.ai 또는 BigModel Coding Plan 공급자를 연결하세요.",
+  "settings.usage.codingPlanNotConfiguredDescription": "플랜 할당량, 모델 사용량, 도구 사용량을 보려면 모델 설정에서 Coding Plan 제공업체를 연결하세요.",
   "settings.usage.codingPlanCurrentConnectionTitle": "현재 연결은 Coding Plan을 사용하지 않습니다",
   "settings.usage.codingPlanCurrentConnectionDescription":
     "할당량과 사용량을 여기서 보려면 워크스페이스 모델 연결을 개인 플랜 또는 팀 플랜으로 전환하세요.",
@@ -5149,8 +5145,7 @@ const koKR: Record<string, string> = {
   "settings.usage.dayLabel.mon": "월",
   "settings.usage.dayLabel.wed": "수",
   "settings.usage.dayLabel.fri": "금",
-  "settings.modelProvider.presetDescription":
-    "OAuth 지원 구성을 제공하는 Z.ai 및 BigModel 내장 공급자입니다.",
+  "settings.modelProvider.presetDescription": "OAuth 지원 구성을 제공하는 내장 제공업체입니다.",
   "settings.modelProvider.presetEmpty":
     "아직 동기화되지 않았습니다. 먼저 OAuth 로그인을 완료하세요.",
   "settings.modelProvider.customTitle": "사용자 지정 공급자",
@@ -5803,9 +5798,9 @@ const koKR: Record<string, string> = {
   "settings.hooks.title": "훅",
   "settings.workspaceFileSearch.title": "워크스페이스 검색 범위",
   "settings.workspaceFileSearch.description":
-    "워크스페이스 파일 검색 범위를 정하는 .zcodeignore 규칙(gitignore 구문)을 편집합니다. 저장 후 다음 검색부터 적용됩니다.",
+    "워크스페이스 파일 검색 범위를 정하는 .sparkignore 규칙(gitignore 구문)을 편집합니다. 저장 후 다음 검색부터 적용됩니다.",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore가 아직 없습니다. 아래 내용은 초기 미리 보기(.gitignore 복사본 + 기본 제외 항목)이며, 저장한 후에만 워크스페이스에 기록됩니다.",
+    ".sparkignore가 아직 없습니다. 아래 내용은 초기 미리 보기(.gitignore 복사본 + 기본 제외 항목)이며, 저장한 후에만 워크스페이스에 기록됩니다.",
   "settings.workspaceFileSearch.editorLabel": "워크스페이스 검색 무시 규칙 편집기",
   "settings.workspaceFileSearch.save": "저장",
   "settings.workspaceFileSearch.saved": "저장되었습니다. 다음 검색부터 적용됩니다",
@@ -5817,7 +5812,7 @@ const koKR: Record<string, string> = {
     "섹션 작업을 적용하지 못했습니다. 로그를 확인하세요",
   "settings.workspaceFileSearch.reveal": "파일 위치 표시",
   "settings.workspaceFileSearch.revealHint":
-    "먼저 저장하세요. .zcodeignore는 워크스페이스 루트에 있습니다",
+    "먼저 저장하세요. .sparkignore는 워크스페이스 루트에 있습니다",
   "settings.workspaceFileSearch.unsaved": "저장되지 않은 변경 사항",
   "settings.workspaceFileSearch.noWorkspace":
     "열린 워크스페이스가 없어 검색 무시 규칙을 구성할 수 없습니다.",
@@ -8261,6 +8256,14 @@ const koKR: Record<string, string> = {
   "automations.form.title.label": "작업 제목",
   "automations.form.title.placeholder": "예: 일일 스탠드업 요약",
   "automations.form.project.localRequired": "먼저 로컬 프로젝트를 여세요",
+  "automations.form.project.createAction": "프로젝트 만들기",
+  "automations.form.project.scratchAction": "임시 프로젝트 사용",
+  "automations.form.project.emptyHint": "예약 작업은 로컬 프로젝트 안에서 실행됩니다. 먼저 프로젝트를 만든 다음 여기서 선택하세요.",
+  "automations.form.model.selectProjectFirst": "모델을 선택하려면 먼저 프로젝트를 선택하세요.",
+  "automations.form.model.waitingRemote": "원격 연결을 기다리는 중…",
+  "automations.form.model.loadFailed": "모델 목록을 불러오지 못했습니다.",
+  "automations.form.model.emptyHint": "사용 가능한 모델이 없습니다. 먼저 제공업체를 추가하세요.",
+  "automations.form.model.addProviderAction": "제공업체 추가",
   "automations.form.schedule.label": "일정",
   "automations.form.schedule.preview": "실행: {summary}",
   "automations.form.schedule.at": "시각",
@@ -8269,6 +8272,7 @@ const koKR: Record<string, string> = {
   "automations.form.schedule.minutePrefix": "매시",
   "automations.form.schedule.minuteSuffix": "분",
   "automations.form.schedule.weekdaysLabel": "요일 선택",
+  "automations.form.schedule.windowHint": "예약된 작업은 Spark 창이 열려 있는 동안에만 실행됩니다.",
   "automations.customRepeat.title": "사용자 지정 반복",
   "automations.customRepeat.frequency": "반복 빈도",
   "automations.customRepeat.ends": "종료",

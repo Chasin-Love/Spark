@@ -80,8 +80,8 @@ void (async () => {
         return prompt;
       },
       platform: {
-        supportsRetainedMove: window.zcodePluginSandbox?.supportsRetainedMove,
-        copyImage: (request) => window.zcodePluginSandbox!.copyImage!(request),
+        supportsRetainedMove: window.sparkPluginSandbox?.supportsRetainedMove,
+        copyImage: (request) => window.sparkPluginSandbox!.copyImage!(request),
         getOwnerWebContentsId: () => harness.owner(),
         disposeSandbox: (id, init) => harness.dispose(id, init),
         consumeUserGesture: () => harness.gesture(),

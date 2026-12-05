@@ -9,7 +9,7 @@
 # Installs only dependencies required by the PDF skill.
 set -euo pipefail
 # Prefer the preinstalled entry; when it exists but fails to run, keep it and let the user decide whether to switch.
-PY="$(command -v zcode-python || command -v python3)" || PY=""
+PY="$(command -v spark-python || command -v zcode-python || command -v python3)" || PY=""
 # Without an interpreter the Python bootstrap script cannot run; offer the desktop choice first, avoiding auto-install or downloads.
 if [ -z "$PY" ] && [ -n "${SPARK_PREINSTALLED_TOOLS_AVAILABLE:-}" ]; then
     echo "The preinstalled version is not ready or is disabled; check Help → Preinstalled tools."

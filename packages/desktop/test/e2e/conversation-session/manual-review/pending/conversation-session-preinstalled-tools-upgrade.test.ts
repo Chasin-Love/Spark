@@ -206,10 +206,10 @@ describe("预装工具升级与启动清理（待审核）", () => {
     );
     expect(await $(card()).getText()).toContain("正在使用版本 26.8.1");
     expect(await $(`${card()} [data-testid="preinstalled-tools-delete"]`).isDisplayed()).toBe(true);
-    const publicEntry = preinstalledEntryPath(join(root, "bin"), "zcode-soffice");
+    const publicEntry = preinstalledEntryPath(join(root, "bin"), "spark-soffice");
     expect(
       (
-        await executePreinstalledEntry(join(root, "bin"), "zcode-soffice", ["--fixture-location"])
+        await executePreinstalledEntry(join(root, "bin"), "spark-soffice", ["--fixture-location"])
       ).stdout.trim(),
     ).toBe(join(previous.installationDir, preinstalledFixtureTarget("libreoffice")));
     expect(JSON.parse(await readFile(recordPath, "utf8")).resourceId).toBe(previous.resourceId);

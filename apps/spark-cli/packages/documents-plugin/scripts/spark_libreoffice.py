@@ -241,7 +241,7 @@ async def _prepare_recalculation(profile: Path, filename: Path):
     macro = profile / 'user/basic/Standard/Spark.xba'
     text = await asyncio.to_thread(macro.read_text, encoding='utf-8')
     # file URLs encode quotes and Chinese; do not splice raw filenames into Basic code.
-    text = text.replace('__ZCODE_INPUT_URI__', source.as_uri()).replace('__ZCODE_RECEIPT_URI__', receipt.as_uri())
+    text = text.replace('__SPARK_INPUT_URI__', source.as_uri()).replace('__SPARK_RECEIPT_URI__', receipt.as_uri())
     await asyncio.to_thread(macro.write_text, text, encoding='utf-8')
     return receipt
 
@@ -290,8 +290,9 @@ async def run_libreoffice(
     outputs = tuple(Path(output) for output in temporary_outputs)
     managed_error = None
     reason = '未就绪或已关闭'
-    # The Windows entry is a shim (zcode-soffice.exe), found via PATHEXT; other platforms use an sh script.
-    entry = await asyncio.to_thread(shutil.which, 'zcode-soffice', path=env.get('PATH', ''))
+    # The Windows entry is a shim (spark-soffice.exe), found via PATHEXT; other platforms use an sh script.
+    # Fall back to the pre-rename zcode-soffice entry: existing installs keep it until the entry rewrite runs.
+    entry = await asyncio.to_thread(shutil.which, 'spark-soffice', path=env.get('PATH', '')) or await asyncio.to_thread(shutil.which, 'zcode-soffice', path=env.get('PATH', ''))
     if entry:
         try:
             executable = Path(entry)

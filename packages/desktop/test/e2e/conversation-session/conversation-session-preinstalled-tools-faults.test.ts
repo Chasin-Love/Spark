@@ -127,7 +127,7 @@ describe("预装工具下载故障与网络策略（待审核）", () => {
       await $('[data-testid="preinstalled-tools-retry"]').waitForDisplayed();
       // The fixed publish point still keeps the old complete record; a failure must not publish this run's resource or revoke the old entry.
       expect(JSON.parse(await readFile(originalRecordPath, "utf8"))).toEqual(original);
-      expect(await readPreinstalledEntryDefinition(join(root, "bin"), "zcode-soffice")).toContain(
+      expect(await readPreinstalledEntryDefinition(join(root, "bin"), "spark-soffice")).toContain(
         original.installationDir,
       );
       expect(await readdir(join(root, "tools", "libreoffice", "staging"))).toEqual([]);

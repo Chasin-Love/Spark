@@ -49,8 +49,9 @@ export function formatSharedContextV1(
       case "userInput":
         {
           const attachmentLines = (row.attachments ?? []).flatMap((attachment) => {
-            const artifactId = attachment.ref.startsWith("zcode-artifact://share/")
-              ? attachment.ref.slice("zcode-artifact://share/".length)
+            // LEGACY COMPAT: both scheme spellings have the same length, so the slice below holds for either.
+            const artifactId = attachment.ref.startsWith("spark-artifact://share/") || attachment.ref.startsWith("zcode-artifact://share/")
+              ? attachment.ref.slice("spark-artifact://share/".length)
               : "";
             const installed = paths.get(artifactId);
             return installed

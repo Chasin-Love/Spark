@@ -7,8 +7,15 @@
 export const DEFAULT_SESSION_RESIDENT_TARGET_COUNT = 8;
 export const DEFAULT_SESSION_RESIDENT_HIGH_WATER_COUNT = 16;
 export const DEFAULT_SESSION_RESIDENT_IDLE_TIMEOUT_MS = 10 * 60 * 1_000;
+// Subscribed sessions (an open conversation keeps a subscription, so the plain idle TTL never reaches them)
+// get a longer, separate TTL: after this much continuous idle the resident runtime is unloaded even while
+// displayed. Chat history is persisted and the next message transparently reloads the session.
+export const DEFAULT_SESSION_RESIDENT_SUBSCRIBED_IDLE_TIMEOUT_MS = 15 * 60 * 1_000;
 
-export type SessionDeactivationReason = "high_water_lru" | "idle_timeout";
+export type SessionDeactivationReason =
+  | "high_water_lru"
+  | "idle_timeout"
+  | "subscribed_idle_timeout";
 
 export interface SessionDeactivationDecision {
   highWaterCount: number;
@@ -46,6 +53,8 @@ export interface SessionResidentPoolOptions {
   highWaterCount?: number;
   idleTimeoutMs?: number;
   now?: () => number;
+  /** Subscriber-tolerant TTL; only safety facts (no active turn, nothing pending, persisted) gate it. */
+  subscribedIdleTimeoutMs?: number;
   targetCount?: number;
 }
 
@@ -58,6 +67,7 @@ interface ResidencyCandidate {
 export class SessionResidentPool {
   private readonly highWaterCount: number;
   private readonly idleTimeoutMs: number;
+  private readonly subscribedIdleTimeoutMs: number;
   private readonly now: () => number;
   private readonly targetCount: number;
   private readonly eligibleSinceAt = new Map<string, number>();
@@ -74,6 +84,8 @@ export class SessionResidentPool {
     const targetCount = options.targetCount ?? DEFAULT_SESSION_RESIDENT_TARGET_COUNT;
     const highWaterCount = options.highWaterCount ?? DEFAULT_SESSION_RESIDENT_HIGH_WATER_COUNT;
     const idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_SESSION_RESIDENT_IDLE_TIMEOUT_MS;
+    const subscribedIdleTimeoutMs =
+      options.subscribedIdleTimeoutMs ?? DEFAULT_SESSION_RESIDENT_SUBSCRIBED_IDLE_TIMEOUT_MS;
     if (!Number.isInteger(targetCount) || targetCount < 0) {
       throw new RangeError("session resident targetCount must be a non-negative integer");
     }
@@ -85,9 +97,15 @@ export class SessionResidentPool {
     if (!Number.isFinite(idleTimeoutMs) || idleTimeoutMs < 0) {
       throw new RangeError("session resident idleTimeoutMs must be a non-negative number");
     }
+    if (!Number.isFinite(subscribedIdleTimeoutMs) || subscribedIdleTimeoutMs < 0) {
+      throw new RangeError(
+        "session resident subscribedIdleTimeoutMs must be a non-negative number",
+      );
+    }
     this.targetCount = targetCount;
     this.highWaterCount = highWaterCount;
     this.idleTimeoutMs = idleTimeoutMs;
+    this.subscribedIdleTimeoutMs = subscribedIdleTimeoutMs;
     this.now = options.now ?? Date.now;
   }
 
@@ -146,6 +164,18 @@ export class SessionResidentPool {
     // The idle TTL expresses "continuous idle since last use"; after a protocol request reuses the session
     // the clock must restart, never inheriting a near-expired eligible window from before the touch.
     this.eligibleSinceAt.delete(sessionId);
+  }
+
+  /** The subscriber-tolerant tier: subscribers do not block it, only safety facts do. */
+  private isSubscribedIdleEligible(sessionId: string, facts: SessionResidencyFacts): boolean {
+    return (
+      facts.persisted &&
+      !facts.hasResidencyBlockingWork &&
+      !facts.hasPendingInteractions &&
+      !facts.hasQueuedCommands &&
+      (this.operationLeaseCounts.get(sessionId) ?? 0) === 0 &&
+      !this.inFlightDeactivations.has(sessionId)
+    );
   }
 
   /** The TTL / high-low-water convergence entry shared by the sampler and request-release. */
@@ -215,6 +245,28 @@ export class SessionResidentPool {
           observedAt - eligibleSinceAt,
         );
         if (this.executeDeactivation(candidate.sessionId, decision)) {
+          residentCount -= 1;
+        }
+      }
+
+      // Subscribed-idle tier: an open conversation pins a session out of the plain idle TTL, so without this pass a
+      // finished conversation's resident memory is never reclaimed while its window stays open. The idle clock is the
+      // record's lastActivityAt (renderer push subscriptions do not bump it), not request touches. Deactivation is only
+      // a runtime unload; persisted history survives and the next message reloads the session.
+      for (const sessionId of this.host.listSessionIds()) {
+        if (this.activeOperationCount > 0) break;
+        const facts = this.host.readResidencyFacts(sessionId);
+        if (!facts || !this.isSubscribedIdleEligible(sessionId, facts)) continue;
+        if (observedAt - facts.lastActivityAt < this.subscribedIdleTimeoutMs) continue;
+        // Same double-check as the other tiers: facts may have changed between candidate collection and execution.
+        const freshFacts = this.host.readResidencyFacts(sessionId);
+        if (!freshFacts || !this.isSubscribedIdleEligible(sessionId, freshFacts)) continue;
+        const decision = this.createDecision(
+          "subscribed_idle_timeout",
+          residentCount,
+          observedAt - freshFacts.lastActivityAt,
+        );
+        if (this.executeDeactivation(sessionId, decision)) {
           residentCount -= 1;
         }
       }

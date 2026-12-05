@@ -27,7 +27,7 @@ import { createServiceLogger } from "../../logger/serviceLogger.js";
 
 const ACTIVE_PROVIDER_KEY = "oauth:active_provider";
 const LOGIN_ATTRIBUTION_KEY = "oauth:login_attribution";
-const SPARK_JWT_TOKEN_KEY = "zcodejwttoken";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
 const SESSION_REVISION_KEY = OAUTH_SESSION_REVISION_KEY;
 const KNOWN_OAUTH_PROVIDER_IDS = [
   BIGMODEL_PROVIDER_ID,

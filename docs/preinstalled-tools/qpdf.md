@@ -6,7 +6,7 @@ The shared contract is in [预装工具 (preinstalled tools)](README.md).
 
 The pdf plugin calls `qpdf` in Bash for page splitting and merging, size optimization, encrypt/decrypt and repair; see the §qpdf section of `pdf/briefs/process-advanced.md`.
 
-`qpdf` is the first-priority entry. The command name the plugin calls is unchanged. When the command is not found, the plugin follows the [工具不可用时的引导 (guidance when a tool is unavailable)](README.md#插件调用规则): desktop first prompts to check “帮助 → 预装工具” (Help - Preinstalled tools), then the user chooses to wait or continue the original way.
+`qpdf` is the first-priority entry. The command name the plugin calls is unchanged. When the command is not found, the plugin follows the [工具不可用时的引导 (guidance when a tool is unavailable)](README.md#plugin-calling-rules): desktop first prompts to check “帮助 → 预装工具” (Help - Preinstalled tools), then the user chooses to wait or continue the original way.
 
 ## Source and version
 
@@ -29,7 +29,7 @@ The pdf plugin calls `qpdf` in Bash for page splitting and merging, size optimiz
 
 Run check: `qpdf --version`, whose output must contain `qpdf version <version>`.
 
-Windows signing: `windowsSigning` is `zcode`; see [Windows 签名 (Windows signing)](README.md#windows-签名) in the shared spec. 2026-11-04 check of `qpdf-12.4.2-win32-x64-r1`: 12 PE files, the 6 Microsoft-signed VC++ runtimes kept unchanged, the 6 unsigned ones (`qpdf.exe` and 5 DLLs) to be signed.
+Windows signing: `windowsSigning` is `zcode`; see [Windows 签名 (Windows signing)](README.md#windows-signing) in the shared spec. 2026-11-04 check of `qpdf-12.4.2-win32-x64-r1`: 12 PE files, the 6 Microsoft-signed VC++ runtimes kept unchanged, the 6 unsigned ones (`qpdf.exe` and 5 DLLs) to be signed.
 
 ## Licensing
 

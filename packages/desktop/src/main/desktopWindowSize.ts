@@ -1,5 +1,6 @@
 import type { BrowserWindow, Rectangle } from "electron";
 import type { AppSettings } from "@spark/shared";
+import { isOwnedMaximized } from "./desktopOwnedMaximize.js";
 
 export const DEFAULT_DESKTOP_WINDOW_WIDTH = 1200;
 export const DEFAULT_DESKTOP_WINDOW_HEIGHT = 800;
@@ -49,7 +50,7 @@ export function attachDesktopWindowSizePersistence(
     const state: DesktopWindowSize = {
       width: Math.max(MIN_DESKTOP_WINDOW_WIDTH, Math.floor(bounds.width)),
       height: Math.max(MIN_DESKTOP_WINDOW_HEIGHT, Math.floor(bounds.height)),
-      maximized: win.isMaximized(),
+      maximized: win.isMaximized() || isOwnedMaximized(win),
     };
     void save(state).catch(onSaveError);
   };

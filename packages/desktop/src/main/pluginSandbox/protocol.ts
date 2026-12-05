@@ -51,7 +51,7 @@ export interface PluginSandboxRequestTarget {
   pathname: string;
 }
 
-/** Parse a zcode-sandbox:// URL; a host not matching the prefix, or one carrying credentials or a port, always yields null. */
+/** Parse a spark-sandbox:// URL; a host not matching the prefix, or one carrying credentials or a port, always yields null. */
 export function parsePluginSandboxUrl(rawUrl: string): PluginSandboxRequestTarget | null {
   let url: URL;
   try {
@@ -209,7 +209,7 @@ export function createPluginSandboxProtocolHandler(options: {
         "Permissions-Policy": buildPluginSandboxPermissionsPolicy(record.permissions, "shell"),
       };
       if (options.assets.devServerUrl) {
-        // dev: proxy the whole shell path space same-origin, so vite's module scripts resolve under zcode-sandbox://shell-<id>.
+        // dev: proxy the whole shell path space same-origin, so vite's module scripts resolve under spark-sandbox://shell-<id>.
         const upstreamPath =
           target.pathname === "/" || target.pathname === "/index.html"
             ? `/${PLUGIN_SANDBOX_SHELL_HTML_FILE}`
@@ -268,7 +268,7 @@ export function createPluginSandboxProtocolHandler(options: {
       let html =
         record.contentKind === "gen-ui"
           ? record.html.replace(
-              "__ZCODE_GEN_UI_RUNTIME__",
+              "__SPARK_GEN_UI_RUNTIME__",
               `/instance/${record.sandboxId}/__zcode__/gen-ui.js`,
             )
           : injectPluginSandboxAliasScript(themed, record.sandboxId);
@@ -281,7 +281,7 @@ export function createPluginSandboxProtocolHandler(options: {
           const decode = (value: Uint8Array) => new TextDecoder().decode(value);
           // bridge/Tweak before the author's scripts, inner kit after the fragment; the original handwritten Widgets changed the upstream initialization semantics.
           html = html.replace(
-            "<!--__ZCODE_GEN_UI_STYLES__-->",
+            "<!--__SPARK_GEN_UI_STYLES__-->",
             `<style>${decode(styles)}\n:root { --visualize-paint-gutter: 5px; --viz-fg: var(--foreground); }</style>`,
           );
           if (/\bviz-calendar\b/i.test(record.html)) {
@@ -291,7 +291,7 @@ export function createPluginSandboxProtocolHandler(options: {
               `<script>${calendar.replaceAll("</script", "<\\/script")}</script></head>`,
             );
           }
-          const marker = "<!--__ZCODE_GEN_UI_INNER_KIT__-->";
+          const marker = "<!--__SPARK_GEN_UI_INNER_KIT__-->";
           const index = html.lastIndexOf(marker);
           if (index < 0) throw new Error("Gen UI document is missing its runtime slot");
           html =

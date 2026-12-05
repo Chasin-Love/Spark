@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "../plugin-marketplaces.js";
+import { LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID, SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "../plugin-marketplaces.js";
 
 export interface OfficialPluginCacheRoot {
   /** The cache directory name, i.e. the official plugin name. */
@@ -10,24 +10,32 @@ export interface OfficialPluginCacheRoot {
 }
 
 /**
- * Scans `<plugins storage>/cache/zcode-plugins-official/<name>/<version>/`.
+ * Scans `<plugins storage>/cache/<official marketplace id>/<name>/<version>/`.
  * Built-in official plugins are seeded here by the CLI and have no installed_plugins.json record, so services reading only install records would miss them.
  * Version directories skip the CLI's backup / seed lock / temporary directories, and sort numeric-aware descending, consistent with the CLI fallback selection.
  */
 export async function scanOfficialPluginCacheRoots(
   pluginStorageRoot: string,
 ): Promise<OfficialPluginCacheRoot[]> {
-  const cacheRoot = join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID);
+  // LEGACY COMPAT: caches written before the marketplace rename live under the legacy id folder;
+  // scan the current folder first, then the legacy one, with the current folder winning per plugin name.
+  const cacheRoots = [
+    join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID),
+    join(pluginStorageRoot, "cache", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID),
+  ];
+  const seenNames = new Set<string>();
+  const roots: OfficialPluginCacheRoot[] = [];
+  for (const cacheRoot of cacheRoots) {
   let pluginEntries;
   try {
     pluginEntries = await readdir(cacheRoot, { withFileTypes: true });
   } catch {
-    return [];
+    continue;
   }
 
-  const roots: OfficialPluginCacheRoot[] = [];
   for (const pluginEntry of pluginEntries) {
     if (!pluginEntry.isDirectory()) continue;
+    if (seenNames.has(pluginEntry.name)) continue;
     const pluginDir = join(cacheRoot, pluginEntry.name);
     let versionEntries;
     try {
@@ -43,8 +51,10 @@ export async function scanOfficialPluginCacheRoots(
       )
       .map((version) => join(pluginDir, version));
     if (versionRoots.length > 0) {
+      seenNames.add(pluginEntry.name);
       roots.push({ name: pluginEntry.name, versionRoots });
     }
+  }
   }
   return roots.sort((left, right) => left.name.localeCompare(right.name));
 }

@@ -204,7 +204,7 @@ export function groupCommandsByPlugin(
 
 export function filterLocalMcpServers(servers: SparkMcpServer[], query: string): SparkMcpServer[] {
   return servers.filter((server) => {
-    if (server.source !== "zcodeagentmcp") {
+    if (server.source !== "sparkagentmcp") {
       return false;
     }
     return normalizedQueryMatches(query, [server.name, server.config.url, server.config.command]);

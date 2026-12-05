@@ -34,12 +34,12 @@ export interface PresetProviderSpec {
 export const PRESET_PROVIDER_SPECS: PresetProviderSpec[] = [
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan,
-    displayName: "Z.ai",
+    displayName: "Provider (global)",
     oauthProviderId: ZAI_PROVIDER_ID,
   },
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan,
-    displayName: "BigModel",
+    displayName: "Provider (China)",
     oauthProviderId: BIGMODEL_PROVIDER_ID,
   },
 ];
@@ -78,26 +78,26 @@ export const CODING_PLAN_PROVIDER_SPECS: CodingPlanProviderSpec[] = [
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan,
     oauthProviderId: ZAI_PROVIDER_ID,
-    label: "Z.ai - Coding Plan",
-    providerName: "Z.ai",
+    label: "Coding Plan (global)",
+    providerName: "Coding Plan (global)",
   },
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,
     oauthProviderId: ZAI_PROVIDER_ID,
-    label: "Z.ai - Coding Plan",
-    providerName: "Z.ai",
+    label: "Coding Plan (global)",
+    providerName: "Coding Plan (global)",
   },
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
     oauthProviderId: BIGMODEL_PROVIDER_ID,
-    label: "BigModel - Coding Plan",
-    providerName: "BigModel",
+    label: "Coding Plan (China)",
+    providerName: "Coding Plan (China)",
   },
   {
     id: BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan,
     oauthProviderId: BIGMODEL_PROVIDER_ID,
-    label: "BigModel- Coding Plan",
-    providerName: "BigModel",
+    label: "Coding Plan (China)",
+    providerName: "Coding Plan (China)",
   },
 ];
 
@@ -114,7 +114,7 @@ export function resolveModelProviderDisplayName(
     provider.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan ||
     provider.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
   ) {
-    return "Z.ai - Coding Plan";
+    return "Coding Plan (global)";
   }
 
   if (provider.providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan) {

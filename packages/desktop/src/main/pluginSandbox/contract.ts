@@ -8,7 +8,7 @@ import type {
 import { createHash } from "node:crypto";
 
 /** Privileged scheme and URL / partition derivation rules. */
-export const PLUGIN_SANDBOX_SCHEME = "zcode-sandbox";
+export const PLUGIN_SANDBOX_SCHEME = "spark-sandbox";
 export const PLUGIN_SANDBOX_SHELL_HOST_PREFIX = "shell-";
 export const PLUGIN_SANDBOX_PLUGIN_HOST_PREFIX = "plugin-";
 /**

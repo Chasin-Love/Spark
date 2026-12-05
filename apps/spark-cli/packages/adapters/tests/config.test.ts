@@ -48,7 +48,7 @@ function captureConfigLogger() {
 
 describe("config adapters", () => {
   it("resets legacy visualize flags per config once and preserves later opt-in", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-visualize-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "spark-visualize-migration-"));
     const userConfigPath = join(root, "user.json");
     const projectConfigPath = join(root, ".spark", "config.json");
     const id = "visualize@zcode-plugins-official";
@@ -85,7 +85,7 @@ describe("config adapters", () => {
   });
 
   it("preserves a first enable racing with migration and other config writes", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-visualize-race-"));
+    const root = await mkdtemp(join(tmpdir(), "spark-visualize-race-"));
     const userConfigPath = join(root, "user.json");
     const id = "visualize@zcode-plugins-official";
     try {
@@ -112,7 +112,7 @@ describe("config adapters", () => {
   it.each(["rename", "lock"])(
     "continues with a disabled layer when migration %s fails",
     async (stage) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-visualize-write-failure-"));
+      const root = await mkdtemp(join(tmpdir(), "spark-visualize-write-failure-"));
       const userConfigPath = join(root, "user.json");
       const id = "visualize@zcode-plugins-official";
       const original = JSON.stringify({ plugins: { enabledPlugins: { [id]: true } } });
@@ -139,7 +139,8 @@ describe("config adapters", () => {
           operation.mockRestore();
         }
         expect(await readFile(userConfigPath, "utf8")).toBe(original);
-        expect(await readdir(root)).toEqual(["user.json"]);
+        // Spark: loading a readable config also leaves a `.last-good` copy next to it; only the migration temp files matter here.
+        expect((await readdir(root)).filter((name) => !name.endsWith(".last-good"))).toEqual(["user.json"]);
         expect(
           (await createConfigWithPluginMigrations({ env: {}, userConfigPath })).config.plugins
             .enabledPlugins[id],
@@ -153,7 +154,7 @@ describe("config adapters", () => {
   it.each(["user", "project", "ancestor", "explicit"])(
     "keeps scope priority when the %s migration fails",
     async (scope) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-visualize-layer-failure-"));
+      const root = await mkdtemp(join(tmpdir(), "spark-visualize-layer-failure-"));
       const id = "visualize@zcode-plugins-official";
       const userConfigPath = join(root, "user.json");
       const parentPath = join(root, ".spark", "config.json");
@@ -216,7 +217,7 @@ describe("config adapters", () => {
   );
 
   it("warns once when the same file is used by user and project scopes", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-visualize-shared-config-"));
+    const root = await mkdtemp(join(tmpdir(), "spark-visualize-shared-config-"));
     const userConfigPath = join(root, "config.json");
     const id = "visualize@zcode-plugins-official";
     const { loggerFactory, warn } = captureConfigLogger();

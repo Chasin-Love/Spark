@@ -38,7 +38,7 @@ export function resolvedPlaceholderAttachment(
     // URI is still kept for later diagnosis and retry along the established authorization path.
     url:
       attachment.type === "video" || attachment.type === "pdf"
-        ? attachment.content?.startsWith("zcode-artifact://")
+        ? attachment.content?.startsWith("spark-artifact://") || attachment.content?.startsWith("zcode-artifact://")
           ? attachment.content
           : (attachment.path ??
             (attachment.type === "pdf" ? "inline:pdf" : (safeOriginalRef ?? "")))

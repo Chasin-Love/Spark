@@ -4,7 +4,11 @@ import type { McpServerConfig } from "../interfaces/mcp.port.js";
 import type { SkillRoot } from "../skills/index.js";
 import type { ExecutionContext, TraceContext } from "../tracing/tracer.js";
 
-export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
+export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
+// LEGACY COMPAT: previous official marketplace id. User settings (marketplace registrations,
+// enabled-plugin keys like `name@zcode-plugins-official`) and on-disk marketplace/cache folders
+// written before the rename still carry it; read both, write only the new id.
+export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
 export const CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE = "claude-plugins-official";
 export const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 export const SPARK_PLUGIN_HOST_COMMAND = "__zcode-plugin-host";
@@ -21,7 +25,18 @@ export const SPARK_PLUGIN_HOST_COMMAND = "__zcode-plugin-host";
 export const SPARK_DWF_CHILD_COMMAND = "__zcode-dwf-child";
 
 export function isOfficialMarketplaceId(id: string): boolean {
-  return id === SPARK_OFFICIAL_PLUGIN_MARKETPLACE || id === CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE;
+  // LEGACY COMPAT: the previous official id still designates the official marketplace.
+  return isSparkOfficialMarketplaceId(id) || id === CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE;
+}
+
+/** True for the official Spark marketplace under either its current or its legacy id. */
+export function isSparkOfficialMarketplaceId(id: string): boolean {
+  return id === SPARK_OFFICIAL_PLUGIN_MARKETPLACE || id === LEGACY_OFFICIAL_PLUGIN_MARKETPLACE;
+}
+
+/** Maps a possibly legacy official marketplace id to the current canonical id; other ids pass through. */
+export function canonicalOfficialMarketplaceId(id: string): string {
+  return id === LEGACY_OFFICIAL_PLUGIN_MARKETPLACE ? SPARK_OFFICIAL_PLUGIN_MARKETPLACE : id;
 }
 
 export type PluginSource = "official" | "inline" | "cache";

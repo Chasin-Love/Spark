@@ -41,7 +41,7 @@ Every PPTX → PDF conversion and every rendered preview/thumbnail step depends 
    Windows: `msiexec /i <pkg>.msi /qn` (needs admin). Verify in PowerShell:
 
    ```powershell
-   $PY = Get-Command zcode-python -ErrorAction SilentlyContinue
+   $PY = Get-Command spark-python -ErrorAction SilentlyContinue
    if (-not $PY) { $PY = Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1 }
    & $PY.Source "$env:PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check
    ```
@@ -62,8 +62,8 @@ Every PPTX → PDF conversion and every rendered preview/thumbnail step depends 
 
    | Platform | Register it | Then verify |
    |----------|-------------|-------------|
-   | Linux | `sudo ln -sf /opt/libreoffice*/program/soffice /usr/local/bin/soffice` | `"$(command -v zcode-python \|\| command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` |
-   | macOS | `sudo ln -sf /Applications/LibreOffice.app/Contents/MacOS/soffice /usr/local/bin/soffice` | `"$(command -v zcode-python \|\| command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` |
+   | Linux | `sudo ln -sf /opt/libreoffice*/program/soffice /usr/local/bin/soffice` | `"$(command -v spark-python \|\| command -v zcode-python \|\| command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` |
+   | macOS | `sudo ln -sf /Applications/LibreOffice.app/Contents/MacOS/soffice /usr/local/bin/soffice` | `"$(command -v spark-python \|\| command -v zcode-python \|\| command -v python3)" "$PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` |
    | Windows | `setx PATH "$([Environment]::GetEnvironmentVariable('PATH','User'));C:\Program Files\LibreOffice\program"` | `& $PY.Source "$env:PPTX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` (`$PY` as selected in step 3) |
 
    Notes: on Apple Silicon `/usr/local/bin` is not always on `PATH` — if the verify still fails, link

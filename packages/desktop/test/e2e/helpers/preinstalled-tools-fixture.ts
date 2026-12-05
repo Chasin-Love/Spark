@@ -287,7 +287,7 @@ export async function startPreinstalledToolsFixture(
     const archive = join(directory, toolId, "fixture.tar.gz");
     await createTar({ gzip: true, portable: true, cwd: payload, file: archive }, ["bin"]);
     tool.bytes = await readFile(archive);
-    const entryName = toolId === "libreoffice" ? "zcode-soffice" : toolId;
+    const entryName = toolId === "libreoffice" ? "spark-soffice" : toolId;
     catalog.push({
       toolId,
       displayName: toolId === "libreoffice" ? "LibreOffice" : toolId,

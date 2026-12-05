@@ -125,7 +125,8 @@ const conversationShareArtifactDescriptorFields = {
   producer_product_turn_id: z.string().trim().min(1),
   artifact_version: z.number().int().positive(),
   state: z.literal("current"),
-  ref: z.string().regex(/^zcode-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u),
+  // LEGACY COMPAT: share refs created before the scheme rename use the old scheme.
+  ref: z.string().regex(/^(?:spark|zcode)-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u),
   artifact_type: conversationArtifactTypeSchema,
   display_name: z.string().trim().min(1),
   original_path: z.string().min(1).optional(),

@@ -127,9 +127,12 @@ async function hashDevelopmentOfficialPluginPackage(
   packageRoot: string,
   packageName: string,
 ): Promise<void> {
-  const manifestPath = join(packageRoot, ".zcode-plugin", "plugin.json");
-  if (!existsSync(manifestPath)) {
-    throw new Error(`[zcode-agent-deploy] missing official plugin manifest: ${manifestPath}`);
+  // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older trees.
+  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+    .map((marker) => join(packageRoot, marker, "plugin.json"))
+    .find((candidate) => existsSync(candidate));
+  if (!manifestPath) {
+    throw new Error(`[spark-agent-deploy] missing official plugin manifest: ${join(packageRoot, ".spark-plugin", "plugin.json")}`);
   }
   await assertDevelopmentOfficialPluginRequiredAssets(packageRoot, packageName);
 
@@ -184,7 +187,7 @@ async function assertDevelopmentOfficialPluginRequiredAssets(
       await access(requiredPath);
     } catch {
       throw new Error(
-        `[zcode-agent-deploy] missing official plugin required asset: ${requiredPath}`,
+        `[spark-agent-deploy] missing official plugin required asset: ${requiredPath}`,
       );
     }
   }
@@ -271,12 +274,12 @@ async function shouldSkipDevelopmentSparkAgentDeploy(params: {
     );
   } catch {
     params.loggers.logWarn(
-      `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: The remote bundle SHA does not match or cannot be verified, uploading again`,
+      `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: The remote bundle SHA does not match or cannot be verified, uploading again`,
     );
     return false;
   }
 
-  params.loggers.log(`[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: The dev spark.cjs is unchanged, skipping`);
+  params.loggers.log(`[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: The dev spark.cjs is unchanged, skipping`);
   return true;
 }
 
@@ -287,9 +290,12 @@ async function stageDevelopmentOfficialPluginPackages(params: {
   await mkdir(params.packagesDir, { recursive: true });
   for (const packageName of REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES) {
     const sourceRoot = join(params.repoRoot, "apps", "spark-cli", "packages", packageName);
-    const manifestPath = join(sourceRoot, ".zcode-plugin", "plugin.json");
-    if (!existsSync(manifestPath)) {
-      throw new Error(`[zcode-agent-deploy] missing official plugin manifest: ${manifestPath}`);
+    // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older trees.
+    const manifestPath = [".spark-plugin", ".zcode-plugin"]
+      .map((marker) => join(sourceRoot, marker, "plugin.json"))
+      .find((candidate) => existsSync(candidate));
+    if (!manifestPath) {
+      throw new Error(`[spark-agent-deploy] missing official plugin manifest: ${join(sourceRoot, ".spark-plugin", "plugin.json")}`);
     }
     await assertDevelopmentOfficialPluginRequiredAssets(sourceRoot, packageName);
 
@@ -345,11 +351,11 @@ async function uploadDevelopmentOfficialPluginPackages(params: {
         await waitForClose(cleanupStream);
       } catch (error) {
         params.loggers.logWarn(
-          `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Failed to clean the owner staging (${ownerSuffix}): ${String(error)}`,
+          `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Failed to clean the owner staging (${ownerSuffix}): ${String(error)}`,
         );
       }
     };
-    params.loggers.log(`[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Uploading the official plugin resources in dev mode`);
+    params.loggers.log(`[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Uploading the official plugin resources in dev mode`);
     try {
       await params.backend.upload(archivePath, remoteArchivePath);
       await repairLegacyRemoteOfficialPluginDirectoryPermissions({
@@ -432,7 +438,7 @@ export async function deployDevelopmentSparkAgentRuntime(
   // after local edits to apps/spark-cli, remote tests still ran the stale release package. Now upload the freshly built
   // dist/spark.cjs from dev startup, wrapped by the remote's deployed node, guaranteeing the agent still runs on the target machine.
   loggers.log(
-    `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Uploading the local spark.cjs in dev mode ${devVersion.slice(0, 12)}`,
+    `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Uploading the local spark.cjs in dev mode ${devVersion.slice(0, 12)}`,
   );
   const mkdirStream = await backend.exec(`mkdir -p ${quotePosixPathArg(params.remoteProviderDir)}`);
   await waitForClose(mkdirStream);
@@ -475,7 +481,7 @@ export async function deployDevelopmentSparkAgentRuntime(
   }
   await waitForClose(markerStream);
   loggers.log(
-    `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Dev mode deploy finished ${devVersion.slice(0, 12)}`,
+    `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Dev mode deploy finished ${devVersion.slice(0, 12)}`,
   );
   return true;
 }

@@ -10,7 +10,7 @@ import {
 // AppImage user-level icon installation logic split out of desktopLinuxDeepLinkRegistration:
 // icon integration is an optional desktop enhancement, a different concern from deep-link protocol registration; separate modules let each evolve.
 
-const LINUX_APP_ICON_NAME = "zcode";
+const LINUX_APP_ICON_NAME = "spark";
 const LINUX_APP_ICON_SIZE = "512x512";
 
 function resolveLinuxUserIconFilePath(dataDir: string): string {

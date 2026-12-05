@@ -132,6 +132,9 @@ import { useModelSelectionServiceView } from "@/hooks/useModelSelectionView.js";
 import { resolveModelThoughtOption } from "@/lib/modelThoughtOption.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/sparkCustomModelValue.js";
 import { parseModelPickerValue } from "@/lib/sparkSessionProjection.js";
+import { setPendingSettingsSection } from "@/lib/settingsNavigation.js";
+import { useTabStore } from "@/store/TabStoreProvider.js";
+import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { startUserAction } from "@/lib/userActionTelemetry.js";
 import { logger } from "@/logger.js";
 import {
@@ -1215,6 +1218,22 @@ export function AutomationEditView({
 }: AutomationEditViewProps) {
   const { intl } = useSparkIntl();
   const confirmDialog = useConfirmDialog();
+  const openSettingsTab = useTabStore((state) => state.openSettingsTab);
+  const baseServices = useBaseWorkspaceServices();
+  const [scratchPending, setScratchPending] = useState(false);
+  // No-hurdle path: create an empty local project (no folder needed; its directory is made at first run).
+  // The project list refreshes through the state:projects broadcast and the form then selects it.
+  const createScratchProject = useCallback(async () => {
+    if (!baseServices.projectService) return;
+    setScratchPending(true);
+    try {
+      await baseServices.projectService.saveProject({ name: "Scratch" });
+    } catch (error) {
+      logger.error("[AutomationEditView] Failed to create the scratch project", error);
+    } finally {
+      setScratchPending(false);
+    }
+  }, [baseServices]);
   const [tab, setTab] = useState<AutomationSettingsHistoryTab>("settings");
   const [runsPage, setRunsPage] = useState(1);
   const onLoadRunsRef = useRef(onLoadRuns);
@@ -2537,6 +2556,11 @@ export function AutomationEditView({
               </div>
             )}
 
+            {/* The desktop dispatch host lives inside a window host process, so a schedule can only fire while a window is open. Tell the user at the point of editing instead of letting a closed window silently skip runs. */}
+            <p className="text-ui-sm leading-5 text-foreground-subtlest">
+              {intl.formatMessage({ id: "automations.form.schedule.windowHint" })}
+            </p>
+
             {/* Instructions + bottom project/model selectors */}
             <div className={AUTOMATION_FORM_FIELD_CLASSNAME}>
               <label
@@ -2604,18 +2628,39 @@ export function AutomationEditView({
                         </SelectContent>
                       </Select>
                     ) : (
+                      // No local project: the old dead disabled button left the whole form (project + model + save) grey with no way forward.
+                      // Offer the create-project jump instead, so the empty state has a next step.
+                      <>
                       <Button
                         type="button"
                         variant="ghost"
                         size="xs"
-                        disabled
-                        className="h-auto min-h-7 gap-1 rounded-full px-2 py-1 text-ui-base font-normal leading-normal text-foreground-subtlest"
+                        className="h-auto min-h-7 gap-1 rounded-full px-2 py-1 text-ui-base font-normal leading-normal text-brand underline-offset-2 hover:underline"
+                        onClick={() => {
+                          // Set the intent AND actually leave the automation editor: pending section alone
+                          // never navigates, so the old button looked dead (grey form, no jump).
+                          setPendingSettingsSection("projects");
+                          openSettingsTab();
+                        }}
                       >
                         <FolderOpen className="size-3.5" aria-hidden="true" />
                         {intl.formatMessage({
-                          id: "automations.form.project.localRequired",
+                          id: "automations.form.project.createAction",
                         })}
                       </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        disabled={scratchPending}
+                        className="h-auto min-h-7 gap-1 rounded-full px-2 py-1 text-ui-base font-normal leading-normal text-brand underline-offset-2 hover:underline"
+                        onClick={() => void createScratchProject()}
+                      >
+                        {intl.formatMessage({
+                          id: "automations.form.project.scratchAction",
+                        })}
+                      </Button>
+                      </>
                     )}
 
                     {/* Bugfix: automations used to copy the home page permission menu, so icons, font sizes and selected states gradually diverged.
@@ -2710,6 +2755,45 @@ export function AutomationEditView({
                   </div>
                 </AutomationInstructionsToolbar>
               </AutomationInstructionsComposer>
+              {/* Item 22: a greyed model picker or project selector used to be a dead end with no reason shown. Say why, and give the next step. */}
+              {!editing && workspaceOptions.length === 0 ? (
+                <p className="mt-2 text-ui-sm leading-5 text-foreground-subtlest">
+                  {intl.formatMessage({ id: "automations.form.project.emptyHint" })}
+                </p>
+              ) : null}
+              {modelSelectionRead.state.status === "unavailable" &&
+              modelSelectionRead.state.reason === "remote-waiting" ? (
+                <p className="mt-2 text-ui-sm leading-5 text-foreground-subtlest">
+                  {intl.formatMessage({ id: "automations.form.model.waitingRemote" })}
+                </p>
+              ) : null}
+              {modelSelectionRead.state.status === "unavailable" &&
+              modelSelectionRead.state.reason === "missing-target" &&
+              workspaceOptions.length > 0 ? (
+                <p className="mt-2 text-ui-sm leading-5 text-foreground-subtlest">
+                  {intl.formatMessage({ id: "automations.form.model.selectProjectFirst" })}
+                </p>
+              ) : null}
+              {modelSelectionRead.state.status === "error" ? (
+                <p className="mt-2 text-ui-sm leading-5 text-foreground-subtlest">
+                  {intl.formatMessage({ id: "automations.form.model.loadFailed" })}
+                </p>
+              ) : null}
+              {modelSelectionRead.state.status === "ready" && modelSelectGroups.length === 0 ? (
+                <p className="mt-2 text-ui-sm leading-5 text-foreground-subtlest">
+                  {intl.formatMessage({ id: "automations.form.model.emptyHint" })}{" "}
+                  <button
+                    type="button"
+                    className="underline hover:text-foreground"
+                    onClick={() => {
+                      setPendingSettingsSection("modelProvider");
+                      openSettingsTab();
+                    }}
+                  >
+                    {intl.formatMessage({ id: "automations.form.model.addProviderAction" })}
+                  </button>
+                </p>
+              ) : null}
             </div>
           </form>
         ) : (

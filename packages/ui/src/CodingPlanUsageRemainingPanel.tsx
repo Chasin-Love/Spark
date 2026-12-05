@@ -111,8 +111,8 @@ function resolveCodingPlanTabProviderIcon(providerId: string): OAuthProviderId {
 
 function formatCodingPlanProviderTabAriaLabel(providerId: string): string {
   return providerId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-    ? "Z.ai Coding Plan"
-    : "BigModel Coding Plan";
+    ? "Coding Plan (global)"
+    : "Coding Plan (China)";
 }
 
 function getEntitlementSourceId(

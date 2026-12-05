@@ -20,7 +20,7 @@ type IgnoreFileState = {
 };
 
 /**
- * Edit page for the workspace file search ignore rules (.zcodeignore).
+ * Edit page for the workspace file search ignore rules (.sparkignore).
  * The rule file is the single source of truth for directory exclusion: saving after editing takes effect (the new content is read on the next scan);
  * "Sync from .gitignore" and "Restore default rules" are section operations: they rewrite only their own marked regions
  * (the gitignore sync region / the default exclusion segment), and the user's custom rule region is unaffected; the result is filled into the edit box,
@@ -91,7 +91,7 @@ function ActiveWorkspaceFileSearchEditor({
       if (loadVersionRef.current !== version) {
         return;
       }
-      logger.warn("[WorkspaceFileSearchSection] Failed to read .zcodeignore", {
+      logger.warn("[WorkspaceFileSearchSection] Failed to read .sparkignore", {
         error: error instanceof Error ? error.message : String(error),
       });
       toast(intl.formatMessage({ id: "settings.workspaceFileSearch.loadFailed" }));
@@ -125,7 +125,7 @@ function ActiveWorkspaceFileSearchEditor({
         if (loadVersionRef.current !== version) {
           return;
         }
-        logger.warn("[WorkspaceFileSearchSection] The .zcodeignore section operation failed", {
+        logger.warn("[WorkspaceFileSearchSection] The .sparkignore section operation failed", {
           transform,
           error: error instanceof Error ? error.message : String(error),
         });
@@ -160,7 +160,7 @@ function ActiveWorkspaceFileSearchEditor({
       setLoaded({ content: draft, source: "file" });
       toast(intl.formatMessage({ id: "settings.workspaceFileSearch.saved" }));
     } catch (error) {
-      logger.warn("[WorkspaceFileSearchSection] Failed to save .zcodeignore", {
+      logger.warn("[WorkspaceFileSearchSection] Failed to save .sparkignore", {
         error: error instanceof Error ? error.message : String(error),
       });
       toast(intl.formatMessage({ id: "settings.workspaceFileSearch.saveFailed" }));
@@ -169,13 +169,13 @@ function ActiveWorkspaceFileSearchEditor({
     }
   }, [draft, intl, services, workspacePath]);
 
-  // The save semantics are "persist the edit box content": in the template state (.zcodeignore not yet created) saving is allowed even without edits,
+  // The save semantics are "persist the edit box content": in the template state (.sparkignore not yet created) saving is allowed even without edits,
   // otherwise a user entering the page for the first time and changing nothing could never create the file; the persisted state is gated by "savable only when modified".
   const canSave = loaded === null || loaded.source === "template" || draft !== loaded.content;
   // The "You have unsaved changes" hint expresses only real differences (not shown in the template state when unedited).
   const dirty = loaded !== null && loaded.source === "file" && draft !== loaded.content;
 
-  // "Open file location": .zcodeignore sits at the workspace root, so opening the root directory is its location
+  // "Open file location": .sparkignore sits at the workspace root, so opening the root directory is its location
   // (passing the directory, consistent with the WindowsCaptionMenuButton/ModelTrajectoryPane precedent).
   // The rule file of a remote workspace is on the remote machine and the local file manager cannot open it, so the button is not shown.
   const isLocalWorkspace = !workspaceIdentity?.trim();

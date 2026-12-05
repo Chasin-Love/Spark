@@ -41,12 +41,13 @@ export function RewardsWebview({ onClose }: { onClose: () => void }) {
     ? "zai-dark"
     : "zai-light";
   const env = import.meta.env;
-  const policy = { dev: env.DEV, e2e: env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" };
+  const policy = { dev: env.DEV, e2e: env.VITE_SPARK_E2E_STORE_BRIDGE === "1", allowVendor: env.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS === "1" };
   const [url] = useState(() =>
     buildRewardsUrl(
       resolveRewardsOrigin({
         ...policy,
         env: SPARK_ENV,
+        allowVendor: env.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS === "1",
         override:
           typeof env.VITE_REWARDS_WEBVIEW_ORIGIN === "string"
             ? env.VITE_REWARDS_WEBVIEW_ORIGIN

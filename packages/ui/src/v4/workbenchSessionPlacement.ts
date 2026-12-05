@@ -70,3 +70,18 @@ export function selectWorkbenchSession(
   }
   groups.openSessionFromSidebar(binding);
 }
+
+/**
+ * v39 "Open beside": split the focused pane to the right and show the chosen chat there.
+ * With no group yet, the chat on screen becomes the first pane (needs the shell binding); with a group, the focused pane is split.
+ * Does nothing for a chat that is already shown in a pane.
+ */
+export function openSessionBeside(
+  shellBinding: WorkbenchSessionBinding | null,
+  target: WorkbenchSessionTarget,
+): void {
+  const groups = useWorkbenchGroupStore.getState();
+  const group = groups.activeGroupId ? groups.groups[groups.activeGroupId] : undefined;
+  const anchorPaneId = group ? group.focusedPaneId : V4_PRIMARY_PANE_ID;
+  groups.splitSessionIntoGroup(anchorPaneId, "right", targetBinding(target), shellBinding ?? undefined);
+}

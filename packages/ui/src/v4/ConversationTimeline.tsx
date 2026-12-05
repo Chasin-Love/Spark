@@ -43,6 +43,8 @@ import {
 import { ConversationPendingGuideList } from "@/v4/ConversationPendingGuideList.js";
 import type { AssistantFeedbackHandler, UserInputEditHandler } from "@/v4/ConversationRowView.js";
 import { ConversationTurnNavigator } from "@/v4/ConversationTurnNavigator.js";
+import { ConversationExportButton } from "@/v4/ConversationExportButton.js";
+import type { ExportableRow } from "@/lib/conversationExport.js";
 import { syncConversationShareSelectionPanelLayout } from "@/v4/conversationShareSelectionPanelLayout.js";
 import type { ConversationRowRenderContext } from "@/v4/conversationRowContext.js";
 import {
@@ -1975,6 +1977,14 @@ function ConversationTimelineImpl({
           annotationWorkspaceKey={selectionActions.annotationWorkspaceKey}
           onAddToCurrentTask={selectionActions.onAddToCurrentTask}
           onAskInSideChat={selectionActions.onAskInSideChat}
+        />
+      ) : null}
+      {!compactForRemoteControl && sessionKey !== "draft" && rows.length > 0 ? (
+        <ConversationExportButton
+          getRows={() => rowsRef.current as readonly ExportableRow[]}
+          canLoadOlder={Boolean(canLoadOlder)}
+          loadAllOlder={onLoadAllOlder}
+          title={sessionKey}
         />
       ) : null}
       <ConversationScrollMemoryScopeCapture

@@ -110,7 +110,7 @@ async function assertLogExport(label: string, pendingLabel: string) {
     const archive = await readFile(archivePath);
     expect(archive.subarray(0, 4).toString("hex")).toBe("504b0304");
     await browser.waitUntil(
-      async () => !(await $("#zcode-toast-host").getText()).includes(pendingLabel),
+      async () => !(await $("#spark-toast-host").getText()).includes(pendingLabel),
       { timeout: 10_000, timeoutMsg: "日志导出完成后提示未关闭" },
     );
   } finally {
@@ -163,7 +163,7 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
     await seedSettings({
       locale: "en-US",
       localePreference: "en-US",
-      zcodeEndpointOrigin: helpConfig.origin,
+      sparkEndpointOrigin: helpConfig.origin,
     });
     await browser.refresh();
     await enterWorkspace();

@@ -1,7 +1,8 @@
 import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   SPARK_VERSION,
   buildHelpAppConfigUrl,
+  gateVendorOrigin,
   createHelpAppConfigReader,
   resolveOptionalSparkAuthorization,
   resolveHelpAppConfig,
@@ -25,11 +26,15 @@ const readHelpConfig = createHelpAppConfigReader({
 
 export async function resolveWebHelpConfig(options: ResolveWebCommunityUrlOptions = {}) {
   const env = import.meta.env;
-  const endpoint =
+  // v58: the vendor master switch also covers the web build: the vendor host is replaced by the inert address unless
+  // VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1 was set at build time.
+  const endpoint = gateVendorOrigin(
     options.endpointOrigin ??
-    (env?.VITE_ZCODE_BASE_URL?.trim() ||
-      env?.VITE_ZCODE_ENDPOINT_ORIGIN?.trim() ||
-      DEFAULT_ZCODE_ENDPOINT_ORIGIN);
+      (env?.VITE_SPARK_BASE_URL?.trim() ||
+        env?.VITE_SPARK_ENDPOINT_ORIGIN?.trim() ||
+        DEFAULT_SPARK_ENDPOINT_ORIGIN),
+    { SPARK_ALLOW_VENDOR_ENDPOINTS: env?.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS },
+  );
   // the server rejects platform=web; the browser omits the optional platform parameter rather than masquerading as a desktop system.
   const url = buildHelpAppConfigUrl(endpoint, SPARK_VERSION);
   const authorization = await resolveOptionalSparkAuthorization(

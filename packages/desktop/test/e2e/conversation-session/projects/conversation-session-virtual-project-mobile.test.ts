@@ -105,7 +105,7 @@ async function longPressGroup(page: Page, title: string) {
   }
 }
 
-// The wdio fixture auto-starts this repo's Web :5173 with VITE_ZCODE_E2E_STORE_BRIDGE=1 (the port must be free); the desktop URL points to the same address.
+// The wdio fixture auto-starts this repo's Web :5173 with VITE_SPARK_E2E_STORE_BRIDGE=1 (the port must be free); the desktop URL points to the same address.
 describe("虚拟项目手机 shared-host 导航", () => {
   after(async () => {
     await restoreHandoffProbes();

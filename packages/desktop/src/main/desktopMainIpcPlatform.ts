@@ -42,7 +42,7 @@ import {
 } from "./resourceManagerWindow.js";
 import { registerResourceManagerStorageIpc } from "./resourceManagerStorage.js";
 import { registerResourceManagerNetworkIpc } from "./resourceManagerNetwork.js";
-import { applyWindowsTitleBarTheme, getWindowOverlayTheme } from "./desktopWindowChrome.js";
+import { applyWindowsTitleBarTheme, getWindowOverlayTheme, resolveWindowChromeStateWithOverscan } from "./desktopWindowChrome.js";
 import { syncWindowControlsOverlayForZoomLevel } from "./desktopWindowButtonPosition.js";
 import { resolveDesktopZoomLevelFromFactor } from "./desktopZoom.js";
 import { resolveDesktopWindowChromeState } from "./desktopWindowChromeState.js";
@@ -450,7 +450,9 @@ export function registerPlatformIpcHandlers(options: {
   });
   ipcMain.handle(PlatformChannels.GetDesktopWindowChromeState, (event) => {
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
-    return resolveDesktopWindowChromeState(senderWindow?.isMaximized() ?? false);
+    return senderWindow
+      ? resolveWindowChromeStateWithOverscan(senderWindow)
+      : resolveDesktopWindowChromeState(false);
   });
   ipcMain.handle(PlatformChannels.GetInstalledEditors, (_event, filePath?: string) =>
     getInstalledEditors(typeof filePath === "string" ? filePath : undefined),

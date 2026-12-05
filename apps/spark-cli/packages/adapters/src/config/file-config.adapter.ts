@@ -56,7 +56,7 @@ export interface PluginRemovePatchResult {
   removedOptions: boolean;
 }
 
-export const VISUALIZE_PLUGIN_ID = "visualize@zcode-plugins-official";
+export const VISUALIZE_PLUGIN_ID = "visualize@spark-plugins-official";
 const VISUALIZE_MIGRATION_KEY = "visualizeDefaultOffMigrated";
 
 const DEFAULT_CONFIG_FILE = "config.json";
@@ -101,6 +101,8 @@ export function loadFileConfig(filePath?: string, options: FileConfigOptions = {
       persistPluginConfigMigration(resolvedPath, migrated);
     }
     const result = parseConfigFileToRuntimePatchWithDiagnostics(parsed, options.scope);
+    // Spark: remember the last copy that was readable, so a later broken file does not silently reset the settings.
+    saveLastGoodConfigCopy(resolvedPath, content);
 
     return {
       config: result.config,
@@ -110,12 +112,67 @@ export function loadFileConfig(filePath?: string, options: FileConfigOptions = {
       ...(needsVisualizeMigration(parsed) ? { pendingVisualizeMigration: true } : {}),
     };
   } catch (error) {
+    const invalid = createConfigFileInvalidDiagnostic(error, resolvedPath);
+    const fallback = loadLastGoodConfigCopy(resolvedPath, options.scope);
+    if (fallback) {
+      return {
+        config: fallback,
+        diagnostics: [
+          {
+            ...invalid,
+            severity: "warning",
+            message: `${invalid.message} Spark is using the last readable copy (${lastGoodConfigPath(resolvedPath)}). The broken file was left untouched.`,
+          },
+        ],
+        path: resolvedPath,
+        loaded: true,
+      };
+    }
     return {
       config: {},
-      diagnostics: [createConfigFileInvalidDiagnostic(error, resolvedPath)],
+      diagnostics: [invalid],
       path: resolvedPath,
       loaded: false,
     };
+  }
+}
+
+export function lastGoodConfigPath(filePath: string): string {
+  return `${filePath}.last-good`;
+}
+
+/** Best effort: a failure to write the copy must never change how a readable config loads. */
+function saveLastGoodConfigCopy(filePath: string, content: string): void {
+  const target = lastGoodConfigPath(filePath);
+  try {
+    if (existsSync(target) && readFileSync(target, "utf-8") === content) return;
+    const tempPath = `${target}.${process.pid}.${Date.now()}.tmp`;
+    try {
+      writeFileSync(tempPath, content, { encoding: "utf-8", mode: 0o600 });
+      renameSync(tempPath, target);
+    } catch {
+      try {
+        unlinkSync(tempPath);
+      } catch {
+        // Temp file cleanup failure is harmless.
+      }
+    }
+  } catch {
+    // Ignore: the last-good copy is an extra safety net only.
+  }
+}
+
+function loadLastGoodConfigCopy(
+  filePath: string,
+  scope: FileConfigOptions["scope"],
+): RuntimeConfigPatch | undefined {
+  try {
+    const target = lastGoodConfigPath(filePath);
+    if (!existsSync(target)) return undefined;
+    const parsed = JSON.parse(readFileSync(target, "utf-8"));
+    return parseConfigFileToRuntimePatchWithDiagnostics(parsed, scope).config;
+  } catch {
+    return undefined;
   }
 }
 

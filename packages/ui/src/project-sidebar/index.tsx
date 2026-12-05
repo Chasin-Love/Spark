@@ -43,6 +43,8 @@ import {
 import { TaskGroupedView } from "@/project-sidebar/TaskGroupedView.js";
 import { taskGroupKey } from "@/project-sidebar/grouped-view.js";
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
+import { SidebarFavourites } from "@/ChatOrganiserParts.js";
+import { ProjectStrip } from "@/ProjectStrip.js";
 import {
   ProjectSidebarNode,
   runProjectAction as action,
@@ -139,11 +141,13 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
       isWebRemoteControl: props.isWebRemoteControl,
       activeWorkspaceKey: props.workspaceIdentity?.trim() || props.workspacePath,
       mobileActiveTaskKey,
+      onCreateTask: props.onCreateTask,
       onPin: pin,
       onOpenTaskFiles: openTaskFiles,
     }),
     [
       props.isWebRemoteControl,
+      props.onCreateTask,
       props.workspacePath,
       props.workspaceIdentity,
       mobileActiveTaskKey,
@@ -276,6 +280,12 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
                         <HomeOnlyWorkspaceRows switcher={homeOnlySwitcher} />
                       ) : view === "projects" ? (
                         <>
+                          <SidebarFavourites
+                            tasks={tree.tasks}
+                            onSelect={(task) =>
+                              void onSelectTask(task.workspacePath, task.taskId, task.workspaceIdentity, undefined, task.unreadAt)
+                            }
+                          />
                           <ProjectTaskRows
                             kind="pinned"
                             tasks={selectProjectRows(tree, { kind: "pinned" })}
@@ -307,6 +317,12 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
                         </>
                       ) : view === "grouped" ? (
                         <>
+                          <SidebarFavourites
+                            tasks={tree.tasks}
+                            onSelect={(task) =>
+                              void onSelectTask(task.workspacePath, task.taskId, task.workspaceIdentity, undefined, task.unreadAt)
+                            }
+                          />
                           <ProjectTaskRows
                             kind="pinned"
                             tasks={selectProjectRows(tree, { kind: "pinned" })}
@@ -353,6 +369,13 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
                   </ScrollFadeViewport>
                 </div>
               </div>
+              <ProjectStrip
+                tasks={tree.tasks}
+                activeKey={props.workspaceIdentity?.trim() || props.workspacePath}
+                onOpen={(task) =>
+                  void onSelectTask(task.workspacePath, task.taskId, task.workspaceIdentity, undefined, task.unreadAt)
+                }
+              />
               <WorkspaceSidebarFooter
                 className="pr-3"
                 theme={props.theme}

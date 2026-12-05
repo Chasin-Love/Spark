@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   INERT_ENDPOINT_ORIGIN,
   isInertEndpointOrigin,
   resolveSparkEndpointOrigin,
@@ -25,7 +25,7 @@ describe("vendor default endpoint origin is gated", () => {
   it("with the switch on, the vendor default is returned", () => {
     expect(
       resolveSparkEndpointOrigin({ env: "production", gateEnv: { SPARK_ALLOW_VENDOR_ENDPOINTS: "1" } }),
-    ).toBe(DEFAULT_ZCODE_ENDPOINT_ORIGIN);
+    ).toBe(DEFAULT_SPARK_ENDPOINT_ORIGIN);
   });
   it("your own server is never touched by the gate", () => {
     expect(
@@ -38,7 +38,7 @@ import { resolveRuntimeSparkEndpointOrigin } from "../../shared/src/zcodeEndpoin
 describe("runtime resolver honours the env it is given", () => {
   it("switch passed in env turns the vendor default on; without it, inert", () => {
     expect(resolveRuntimeSparkEndpointOrigin({ SPARK_ENV: "production", SPARK_ALLOW_VENDOR_ENDPOINTS: "1" })).toBe(
-      DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+      DEFAULT_SPARK_ENDPOINT_ORIGIN,
     );
     expect(isInertEndpointOrigin(resolveRuntimeSparkEndpointOrigin({ SPARK_ENV: "production" }))).toBe(true);
   });

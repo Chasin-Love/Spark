@@ -121,6 +121,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     visibility: "all",
   },
   {
+    id: "settings.profile.title",
+    section: "general",
+    description: "settings.profile.description",
+    visibility: "all",
+  },
+  {
     id: "settings.hideNotificationContent",
     section: "general",
     description: "settings.hideNotificationContentDescription",

@@ -1,8 +1,8 @@
-import { DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "./zcodeEndpoint.js";
+import { DEFAULT_SPARK_ENDPOINT_ORIGIN } from "./zcodeEndpoint.js";
 
 export const SPARK_SOURCE_HEADERS = {
   "User-Agent": "ZCode/unknown",
-  "HTTP-Referer": DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  "HTTP-Referer": DEFAULT_SPARK_ENDPOINT_ORIGIN,
   "X-Title": "Z Code@electron",
 } as const;
 
@@ -36,7 +36,7 @@ export function buildSparkSourceHeadersFromContext(
   const clientTimezone = normalizeSparkSourceHeaderValue(options.clientTimezone) ?? "unknown";
   const deviceMid = normalizeSparkSourceHeaderValue(options.deviceMid);
   const endpointOrigin =
-    normalizeSparkSourceHeaderValue(options.endpointOrigin) ?? DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+    normalizeSparkSourceHeaderValue(options.endpointOrigin) ?? DEFAULT_SPARK_ENDPOINT_ORIGIN;
   const osVersion = normalizeSparkSourceHeaderValue(options.osVersion);
   const platform = normalizeSparkSourceHeaderValue(options.platform);
   const releaseChannel = normalizeSparkSourceHeaderValue(options.releaseChannel);

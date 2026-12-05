@@ -152,7 +152,7 @@ http://intranet.example.invalid:12345/zcode/@electron/ci/<slug>/pipeline-<pipeli
 http://intranet.example.invalid:12345/zcode/@electron/ci/<slug>/pipeline-<pipeline-id>/cua-helper-macos-x64/Spark-CUA-Helper-<version>-mac-x64.zip
 
 （`pipeline-<pipeline-id>` 是候选 Helper 的隔离目录；Helper plist 的
-`ZCODECUAHelperBuildId` 形如 `pipeline-<pipeline-id>-<short-sha>`，按 build id
+`SPARKCUAHelperBuildId` 形如 `pipeline-<pipeline-id>-<short-sha>`，按 build id
 中的 pipeline id 定位下载目录。）
 ```
 

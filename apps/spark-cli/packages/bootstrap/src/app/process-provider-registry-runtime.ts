@@ -83,7 +83,7 @@ export async function startProcessProviderRegistryRuntime(
                 appVersion: SPARK_VERSION,
                 platform: resolveSparkBuiltinClientPlatform(),
                 request: options.standalone?.request ?? globalThis.fetch,
-                resolveZcodeJwtToken: () => credentialStore?.load("zcodejwttoken"),
+                resolveZcodeJwtToken: () => credentialStore?.load("sparkjwttoken"),
                 ...(reuseUrl ? { reuseUrl } : {}),
               }),
             onRefreshResult: options.standalone?.onBuiltinRefreshResult,

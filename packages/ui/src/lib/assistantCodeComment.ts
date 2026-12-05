@@ -118,7 +118,8 @@ export function projectAssistantCodeComments(
   rawContent: string,
   options: { streaming: boolean },
 ): AssistantCodeCommentProjection {
-  const content = rawContent.replace(/(:{1,3})spark-file-citation(?=\{)/giu, "$1zcode-file-citation");
+  // LEGACY COMPAT: the previous directive name in saved conversations is normalized to the canonical name.
+  const content = rawContent.replace(/(:{1,3})zcode-file-citation(?=\{)/giu, "$1spark-file-citation");
   const comments = extractAssistantCodeComments(content);
   const replacements = comments.map((comment) => replacementForComment(content, comment));
 
@@ -135,12 +136,12 @@ export function projectAssistantCodeComments(
     } else {
       const prefixStart = findAssistantDirectivePrefixStart(
         content,
-        [CODE_COMMENT_DIRECTIVE_NAME, "zcode-file-citation"],
+        [CODE_COMMENT_DIRECTIVE_NAME, "spark-file-citation"],
         protectedRanges,
         {
-          minimumSingleColonPrefixLength: ":zcode".length,
-          singleColonDirectiveNames: ["zcode-file-citation"],
-          tripleColonDirectiveNames: ["zcode-file-citation"],
+          minimumSingleColonPrefixLength: ":spark".length,
+          singleColonDirectiveNames: ["spark-file-citation"],
+          tripleColonDirectiveNames: ["spark-file-citation"],
         },
       );
       if (prefixStart !== null) {

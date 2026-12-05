@@ -578,6 +578,11 @@ export interface DesktopWindowChromeState {
   /** The major version of the local macOS; null when not macOS or when it cannot be parsed. */
   macOSMajorVersion?: number | null;
   supportsNativeRoundedCorners: boolean;
+  /**
+   * Spark: a maximized frameless Windows window sits partly outside the work area (invisible resize border).
+   * These are the hidden pixels per side in DIP, plus the content size, so the renderer can pad the frame back inside the screen.
+   */
+  overscan?: { left: number; top: number; right: number; bottom: number; contentWidth: number; contentHeight: number } | null;
 }
 
 export interface RemoteServiceSession {
@@ -809,7 +814,7 @@ export type CuaOsSupport =
   | { kind: "not-applicable" };
 
 /**
- * The platform operations interface: replaces direct access to window.zcode
+ * The platform operations interface: replaces direct access to window.spark
  *
  * Defines the operations that need the host environment (Electron main / Web server) to take part.
  * Desktop and Web each provide a different implementation, and the UI layer consumes it uniformly through this interface.

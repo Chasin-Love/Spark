@@ -103,7 +103,7 @@ import {
   isOffPeakTeamPlanSpec,
 } from "./test/e2e/helpers/coding-plan-mock-env.js";
 import {
-  CN_UNLINKED_E2E_ZCODE_JWT,
+  CN_UNLINKED_E2E_SPARK_JWT,
   buildCnUnlinkedProfileResponse,
 } from "./test/e2e/helpers/start-plan-cn-unlinked-fixture.js";
 import {
@@ -297,13 +297,13 @@ const E2E_APP_PROVIDER_CONFIG_FILE = resolve(E2E_APP_CONFIG_DIR, "provider_confi
 // If Host derived the bundled config from app.getAppPath(), after a restart it would treat a nonexistent path as the
 // bundled release, and model config initialization would fail outright. E2E explicitly injects the same read-only baseline; off-peak
 // specs override it in startOffPeakE2EMock with a case-local file that carries the mock endpoint.
-const E2E_DEFAULT_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
+const E2E_DEFAULT_SPARK_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   REPO_ROOT,
   "config/provider/zcode-builtin.json",
 );
-const INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE =
+const INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE =
   process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE?.trim();
-const E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
+const E2E_OFFPEAK_SPARK_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   REPO_ROOT,
   ".cache/desktop-e2e-provider-config/official-offpeak-mock.json",
 );
@@ -709,7 +709,7 @@ process.env.SPARK_ENV = "test";
 delete process.env.SPARK_BASE_URL;
 delete process.env.SPARK_RUNTIME_ENV;
 // Bugfix: the renderer E2E store bridge can only be opened explicitly by the WDIO process, so a SPARK_ENV=test product test environment does not expose a global mutable store.
-process.env.VITE_ZCODE_E2E_STORE_BRIDGE = "1";
+process.env.VITE_SPARK_E2E_STORE_BRIDGE = "1";
 // Bugfix: the e2e session's debug port is managed by Chromedriver; disable the main process's dev-mode fixed 9229,
 // avoiding a blank window and a hang at session creation after a conflict with a locally open Spark Dev.
 process.env.SPARK_DISABLE_FIXED_REMOTE_DEBUGGING_PORT = "1";
@@ -1122,7 +1122,7 @@ function assertDesktopE2EBuildReady(context: string) {
   }
 
   if (!isRendererE2EStoreBridgeCompiled(E2E_RENDERER_ASSETS_DIR)) {
-    throw new Error(`[e2e] ${context}: renderer build is missing VITE_ZCODE_E2E_STORE_BRIDGE=1`);
+    throw new Error(`[e2e] ${context}: renderer build is missing VITE_SPARK_E2E_STORE_BRIDGE=1`);
   }
 }
 
@@ -1149,7 +1149,7 @@ async function stageDesktopE2EAppOutput() {
     throw new Error(`[e2e] staged desktop main entrypoint missing: ${E2E_APP_ENTRY_POINT}`);
   }
   if (!isRendererE2EStoreBridgeCompiled(E2E_APP_RENDERER_ASSETS_DIR)) {
-    throw new Error("[e2e] staged renderer is missing VITE_ZCODE_E2E_STORE_BRIDGE=1");
+    throw new Error("[e2e] staged renderer is missing VITE_SPARK_E2E_STORE_BRIDGE=1");
   }
 }
 
@@ -1244,7 +1244,7 @@ function isRendererE2EStoreBridgeCompiled(rendererAssetsDir: string) {
     }
 
     const source = readFileSync(resolve(rendererAssetsDir, entry.name), "utf-8");
-    return /["'\x60]?VITE_ZCODE_E2E_STORE_BRIDGE["'\x60]?\s*:\s*["'\x60]1["'\x60]/u.test(source);
+    return /["'\x60]?VITE_SPARK_E2E_STORE_BRIDGE["'\x60]?\s*:\s*["'\x60]1["'\x60]/u.test(source);
   });
 }
 
@@ -1266,7 +1266,7 @@ function createPnpmChildEnv() {
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
     // Fix reason: E2E depends on the renderer exposing the store bridge; inject it explicitly only in the WDIO build chain,
     // avoiding ordinary production/test product builds accidentally exposing a mutable global store.
-    VITE_ZCODE_E2E_STORE_BRIDGE: "1",
+    VITE_SPARK_E2E_STORE_BRIDGE: "1",
     SPARK_DESKTOP_AGENT_BUILD_MODE: env.SPARK_DESKTOP_AGENT_BUILD_MODE ?? "pnpm",
   };
 }
@@ -1730,7 +1730,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       request.method === "GET" &&
       url.pathname === "/api/v1/oauth/profile" &&
-      request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_ZCODE_JWT}`
+      request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_SPARK_JWT}`
     ) {
       // A new domestic account is not registered with BigModel: profile returns the main body successfully, but without a bigmodel association block.
       writeJson(response, buildCnUnlinkedProfileResponse());
@@ -2869,7 +2869,7 @@ async function startOffPeakE2EMock(specs: string[] = []): Promise<void> {
     const port = Number(process.env.SPARK_OFFPEAK_MOCK_PORT);
     if (!port) throw new Error("Team 闲时 E2E 网关未由 launcher 准备");
     await materializeOffPeakMockSparkBuiltinProviderConfig(port, "GLM-5.3");
-    process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+    process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_SPARK_BUILTIN_PROVIDER_CONFIG_FILE;
     return;
   }
   if (isOffPeakSpec) {
@@ -2911,14 +2911,14 @@ async function startOffPeakE2EMock(specs: string[] = []): Promise<void> {
       Number(process.env.SPARK_OFFPEAK_MOCK_PORT),
       isSubagentInheritanceSpec ? "GLM-5.3" : "GLM-5.2",
     );
-    process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+    process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = E2E_OFFPEAK_SPARK_BUILTIN_PROVIDER_CONFIG_FILE;
   } else {
     delete process.env.SPARK_OFFPEAK_MOCK;
     delete process.env.SPARK_OFFPEAK_MOCK_AVAILABILITY_BLOCK_MS;
     delete process.env.SPARK_OFFPEAK_MOCK_PORT;
     delete process.env.SPARK_OFFPEAK_MOCK_SCENARIO;
-    if (INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE) {
-      process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE;
+    if (INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE) {
+      process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE = INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE;
     } else {
       delete process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE;
     }
@@ -2957,11 +2957,11 @@ async function materializeOffPeakMockSparkBuiltinProviderConfig(
     // client-config models field; only this E2E's isolated file is modified, the production list is unchanged.
     offPeakProvider.builtinModelIds = [modelId];
   }
-  await mkdir(resolve(E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE, ".."), {
+  await mkdir(resolve(E2E_OFFPEAK_SPARK_BUILTIN_PROVIDER_CONFIG_FILE, ".."), {
     recursive: true,
   });
   await writeFile(
-    E2E_OFFPEAK_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,
+    E2E_OFFPEAK_SPARK_BUILTIN_PROVIDER_CONFIG_FILE,
     `${JSON.stringify(document, null, 2)}\n`,
     "utf8",
   );
@@ -4254,7 +4254,7 @@ async function seedE2EBuiltinWorkspacePluginDisable(specs: string[] = []) {
     return;
   }
 
-  const pluginId = "skill-creator@zcode-plugins-official";
+  const pluginId = "skill-creator@spark-plugins-official";
   const workspaceA = resolve(E2E_HOME_DIR, "SparkProject");
   const workspaceB = resolve(E2E_HOME_DIR, "WorkspaceB");
   const userConfig = await readOptionalE2ECliConfig(E2E_CLI_CONFIG_FILE);
@@ -5196,12 +5196,12 @@ export const config: WebdriverIO.Config = {
     // PLM-LC-010 uses a non-ZCODE_ prefix to verify the plugin MCP's Claude-compatible env expansion.
     // The value is only for the fixture to hash-compare; neither tool results nor screenshots may echo the original value.
     E2E_PLUGIN_RUNTIME_SECRET: "e2e-plugin-runtime-secret-fixture-20260718",
-    VITE_ZCODE_E2E_STORE_BRIDGE: "1",
+    VITE_SPARK_E2E_STORE_BRIDGE: "1",
     SPARK_AGENT_SERVER_ARGS_JSON: "",
     SPARK_AGENT_SERVER_COMMAND: "",
     SPARK_DATA_BASE_DIR: E2E_HOME_DIR,
     SPARK_BUILTIN_PROVIDER_CONFIG_FILE:
-      INITIAL_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,
+      INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_SPARK_BUILTIN_PROVIDER_CONFIG_FILE,
     SPARK_DESKTOP_APPLICATION_NAME: "ZCode E2E",
     SPARK_DESKTOP_HOME_DIR: E2E_HOME_DIR,
     SPARK_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA: "1",

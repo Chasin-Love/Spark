@@ -1568,8 +1568,8 @@ const jaJP: Record<string, string> = {
   "login.oauth.noProviders":
     "現在利用できるアカウントプロバイダーはありません。しばらくしてからもう一度お試しください。",
   "login.oauth.button": "{provider}で続行",
-  "login.oauth.button.zai": "Z.ai に接続",
-  "login.oauth.button.bigmodel": "BigModel に接続",
+  "login.oauth.button.zai": "プロバイダーアカウントに接続（グローバル）",
+  "login.oauth.button.bigmodel": "プロバイダーアカウントに接続（中国）",
   "login.oauth.regionTag.zai": "Global",
   "login.oauth.regionTag.bigmodel": "CN",
   "login.oauth.waiting": "{provider}の認証を待っています...",
@@ -1589,8 +1589,8 @@ const jaJP: Record<string, string> = {
   "login.apiKey.title": "API Key",
   "login.apiKey.placeholder": "API Key を入力",
   "login.apiKey.providerLabel": "API Key のプロバイダー",
-  "login.apiKey.provider.zai": "Z.ai",
-  "login.apiKey.provider.bigmodel": "BigModel",
+  "login.apiKey.provider.zai": "プロバイダー（グローバル）",
+  "login.apiKey.provider.bigmodel": "プロバイダー（中国）",
   "login.apiKey.getApiKey": "API Key を取得",
   "login.apiKey.cancel": "キャンセル",
   "login.apiKey.continue": "続行",
@@ -3344,6 +3344,12 @@ const jaJP: Record<string, string> = {
   "v4Pane.deleteSession": "セッションを削除",
   "v4Pane.closePane": "ペインを閉じる",
   "v4Pane.closePaneTitle": "ペインを閉じる（セッションは実行を継続）",
+  "v4Pane.swapHandle": "Drag to swap panes",
+  "v4Pane.swapHandleTitle": "Drag onto the other pane to swap them",
+  "v4Pane.expandPane": "Unsplit and expand",
+  "v4Pane.expandPaneTitle": "Unsplit: show this chat full size",
+  "sidebar.splitGroupEntry": "Split view",
+  "sidebar.splitGroupEntryTitle": "Open this split view",
   "v4Pane.remote": "リモート",
   "taskList.markAsUnreadFailed": "タスクを未読にできませんでした",
   "taskList.feedback": "問題を報告",
@@ -4307,7 +4313,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.modelSaveFailure": "{provider} / {model}を保存できませんでした: {error}",
   "settings.modelProvider.cancel": "キャンセル",
   "settings.modelProvider.name": "名前",
-  "settings.modelProvider.namePlaceholder": "例: Z.ai GLM",
+  "settings.modelProvider.namePlaceholder": "例: マイプロバイダー",
   "settings.modelProvider.addProviderTitle": "モデルプロバイダーを追加",
   "settings.modelProvider.addProviderDescription":
     "カスタム API エンドポイントと初期モデルを構成します。",
@@ -4318,7 +4324,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.catalogProviderEmpty": "プロバイダーが見つかりません",
   "settings.modelProvider.addProviderAction": "プロバイダーを追加",
   "settings.modelProvider.templatePickerTitle": "プロバイダーを追加",
-  "settings.modelProvider.templateGroup.zhipu": "Zhipu",
+  "settings.modelProvider.templateGroup.zhipu": "Coding Plan プロバイダー",
   "settings.modelProvider.templateGroup.other": "その他",
   "settings.modelProvider.templateGroup.all": "すべてのプロバイダー",
   "settings.modelProvider.templatePickerBack": "プロバイダーの詳細に戻る",
@@ -4426,8 +4432,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.status.teamUnavailable":
     "チームプランが割り当てられていません。チームの管理者にお問い合わせください。",
   "settings.modelProvider.codingPlan.status.unsupported": "まだ対応していません",
-  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint":
-    "この BigModel アカウントはまだ登録されていません。先に登録してください。",
+  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint": "このプロバイダーアカウントはまだ登録されていません。先に登録してください。",
   "settings.modelProvider.codingPlan.bigmodel.registerAction": "登録",
   "settings.modelProvider.codingPlan.description.disconnected":
     "Coding Plan の利用権を表示するには接続してください。",
@@ -4540,8 +4545,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.done": "完了",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "チームプランにメンバーを割り当てる",
-  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "BigModel のチームプラン管理ページで、自分または他のメンバーを追加してください。割り当てが完了すると、Spark でチームのクォータを使用できるようになります。",
+  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription": "プロバイダーのチームプラン管理ページで、自分または他のメンバーを追加してください。割り当てが完了すると、Spark でチームのクォータを使用できるようになります。",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "チームプランを管理",
   "settings.modelProvider.codingPlan.manage": "管理",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -4559,7 +4563,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.startPlan.pendingUntil": "保留中: {date}",
   "settings.modelProvider.startPlan.refreshEntitlement": "アクセス権を更新",
   "settings.modelProvider.startPlan.expiresAt": "有効期限: {date}",
-  "settings.modelProvider.codingPlan.openApiKeyProvider": "BigModel - API Key を開く",
+  "settings.modelProvider.codingPlan.openApiKeyProvider": "プロバイダーを開く - API キー",
   "settings.modelProvider.codingPlan.plansTitle": "Coding Plan",
   "settings.modelProvider.codingPlan.billingDiscountInfo.open":
     "150% クォータキャンペーンの詳細を表示",
@@ -4597,8 +4601,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.productsEmptyDescription":
     "{provider}から、このアカウントで購入可能な Coding Plan 製品が返されませんでした。",
   "settings.modelProvider.codingPlan.dynamicUnsupportedTitle": "動的プランは利用できません",
-  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription":
-    "アプリ内サブスクリプションは現在、Z.ai / BigModel の Coding Plan のみに対応しています。",
+  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription": "アプリ内サブスクリプションは現在、1つの Coding Plan プロバイダーのみに接続されています。",
   "settings.modelProvider.codingPlan.priceUnavailable": "料金を取得できません",
   "settings.modelProvider.codingPlan.systemBusy":
     "システムが混雑しています。しばらくしてからもう一度お試しください。",
@@ -4608,8 +4611,7 @@ const jaJP: Record<string, string> = {
     "未完了の注文があります。新たに購入する前に、その注文を完了またはキャンセルしてください。",
   "settings.modelProvider.codingPlan.paymentTimeout":
     "お支払いはまだ保留中です。支払いページでの手続きが完了したら、Coding Plan のステータスを再確認してください。",
-  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Z.ai のグローバルプランは、Alipay の契約フローではなく、PayPal または Z.ai 公式の支払いページでお支払いいただく必要があります。",
+  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired": "グローバルプランは、Alipay の契約フローではなく、PayPal またはプロバイダー公式の支払いページでお支払いいただく必要があります。",
   "settings.modelProvider.codingPlan.paypalSetupRequired":
     "お支払いを続ける前に PayPal を承認してください。",
   "settings.modelProvider.codingPlan.paypalApproveUrlMissing":
@@ -4627,7 +4629,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.securityVerificationFailed":
     "セキュリティ認証に失敗しました。しばらくしてからもう一度お試しください。",
   "settings.modelProvider.codingPlan.start.loginEnable": "接続して有効化",
-  "settings.modelProvider.codingPlan.start.loginTrial": "Z.ai に接続",
+  "settings.modelProvider.codingPlan.start.loginTrial": "アカウントに接続",
   "settings.modelProvider.codingPlan.start.enabled": "有効",
   "settings.modelProvider.codingPlan.start.freeBadge": "無料",
   "settings.modelProvider.codingPlan.start.freeEquityTitle": "無料プランを開始",
@@ -4693,8 +4695,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.durationInputUnit.year": "年",
   "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "10% オフ",
   "settings.modelProvider.codingPlan.enterprise.calculating": "計算中",
-  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "BigModel からチームプランの料金を読み込んでいます。",
+  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription": "プロバイダーからチームプランの料金を読み込んでいます。",
   "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
     "現在利用可能なチームプラン製品はありません。",
   "settings.modelProvider.codingPlan.enterprise.productsError":
@@ -4727,8 +4728,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.calculateDescription":
     "注文の見積もりが完了すると、お支払い金額が更新されます。",
   "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "お支払いに関する注意事項",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "残高およびギフトからの差し引き額は BigModel による見積もりです。継続サブスクリプションでは、必要な最低額を第三者決済で支払う必要があります。",
+  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription": "残高およびギフトからの差し引き額はプロバイダーによる見積もりです。継続サブスクリプションでは、必要な最低額を第三者決済で支払う必要があります。",
   "settings.modelProvider.codingPlan.enterprise.amountDetails": "金額の内訳",
   "settings.modelProvider.codingPlan.enterprise.seatQuantity": "シート数",
   "settings.modelProvider.codingPlan.enterprise.seatCountValue": "{count} シート",
@@ -4755,8 +4755,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.pendingOrderProductMissing":
     "この未払い注文のプランが見つかりませんでした。プランを更新してから、もう一度お試しください。",
   "settings.modelProvider.codingPlan.overseasPayment.title": "{product} グローバルお支払い",
-  "settings.modelProvider.codingPlan.overseasPayment.description":
-    "お支払い金額: {price}。PayPal を選択するか、Z.ai 公式の支払いページで続行してください。",
+  "settings.modelProvider.codingPlan.overseasPayment.description": "お支払い金額: {price}。PayPal を選択するか、プロバイダー公式の支払いページで続行してください。",
   "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
   "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
     "PayPal の承認画面を開き、完了したらここに戻って続行してください。",
@@ -4840,8 +4839,7 @@ const jaJP: Record<string, string> = {
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicyBetween": " および",
   "settings.modelProvider.codingPlan.overseasPayment.policyLink": "ポリシー",
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": "。",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "お客様は、Z.ai が上記金額を現在およびサブスクリプションプランに従って継続的にカードへ請求することに同意します。この請求は、次の規定に従って解約するまで続きます:",
+  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix": "お客様は、プロバイダーが上記金額を現在およびサブスクリプションプランに従って継続的にカードへ請求することに同意します。この請求は、次の規定に従って解約するまで続きます:",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "規約",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": "。",
   "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix":
@@ -5100,8 +5098,7 @@ const jaJP: Record<string, string> = {
   "settings.usage.entitlementPolicyHint":
     "クォータの値は現在の利用ガイドに基づいており、プラットフォームのポリシーにより変更される場合があります。",
   "settings.usage.entitlementLoginRequired": "サインインが必要です",
-  "settings.usage.entitlementNotConfigured":
-    "クォータを照会できる Z.ai または BigModel の Coding Plan アカウントが接続されていません。先に Coding Plan アカウントを接続してください。",
+  "settings.usage.entitlementNotConfigured": "クォータを照会できる Coding Plan アカウントが接続されていません。先に Coding Plan アカウントを接続してください。",
   "settings.usage.entitlementStatusActive": "有効",
   "settings.usage.entitlementStatusError": "エラー",
   "settings.usage.entitlementStatusLoading": "読み込み中",
@@ -5253,8 +5250,7 @@ const jaJP: Record<string, string> = {
   "settings.usage.tokenTotal": "合計トークン使用量",
   "settings.usage.timesUnit": " 回",
   "settings.usage.codingPlanNotConfiguredTitle": "Coding Plan が接続されていません",
-  "settings.usage.codingPlanNotConfiguredDescription":
-    "モデル設定で Z.ai または BigModel の Coding Plan プロバイダーを接続すると、プランのクォータ、モデルの使用状況、ツールの使用状況を表示できます。",
+  "settings.usage.codingPlanNotConfiguredDescription": "モデル設定で Coding Plan プロバイダーを接続すると、プランのクォータ、モデルの使用状況、ツールの使用状況を表示できます。",
   "settings.usage.codingPlanCurrentConnectionTitle": "現在の接続は Coding Plan を使用していません",
   "settings.usage.codingPlanCurrentConnectionDescription":
     "ワークスペースのモデル接続を個人プランまたはチームプランに切り替えると、ここにクォータと使用状況が表示されます。",
@@ -5272,8 +5268,7 @@ const jaJP: Record<string, string> = {
   "settings.usage.dayLabel.mon": "月",
   "settings.usage.dayLabel.wed": "水",
   "settings.usage.dayLabel.fri": "金",
-  "settings.modelProvider.presetDescription":
-    "Z.ai と BigModel の組み込みプロバイダー。OAuth による構成支援付きです。",
+  "settings.modelProvider.presetDescription": "OAuth による構成支援付きの組み込みプロバイダーです。",
   "settings.modelProvider.presetEmpty":
     "まだ同期されていません。先に OAuth サインインを完了してください。",
   "settings.modelProvider.customTitle": "カスタムプロバイダー",
@@ -5940,9 +5935,9 @@ const jaJP: Record<string, string> = {
   "settings.hooks.title": "フック",
   "settings.workspaceFileSearch.title": "ワークスペースの検索範囲",
   "settings.workspaceFileSearch.description":
-    "ワークスペースのファイル検索範囲を決める .zcodeignore ルール（gitignore 構文）を編集します。保存後の次回の検索から有効になります。",
+    "ワークスペースのファイル検索範囲を決める .sparkignore ルール（gitignore 構文）を編集します。保存後の次回の検索から有効になります。",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore はまだ存在しません。以下の内容は初期プレビュー（.gitignore のコピー + デフォルトの除外）であり、保存したときにのみワークスペースに書き込まれます。",
+    ".sparkignore はまだ存在しません。以下の内容は初期プレビュー（.gitignore のコピー + デフォルトの除外）であり、保存したときにのみワークスペースに書き込まれます。",
   "settings.workspaceFileSearch.editorLabel": "ワークスペース検索の除外ルールエディター",
   "settings.workspaceFileSearch.save": "保存",
   "settings.workspaceFileSearch.saved": "保存しました。次回の検索から有効になります",
@@ -5955,7 +5950,7 @@ const jaJP: Record<string, string> = {
     "セクション操作の適用に失敗しました。ログを確認してください",
   "settings.workspaceFileSearch.reveal": "ファイルの場所を表示",
   "settings.workspaceFileSearch.revealHint":
-    "先に保存してください。.zcodeignore はワークスペースのルートに配置されます",
+    "先に保存してください。.sparkignore はワークスペースのルートに配置されます",
   "settings.workspaceFileSearch.unsaved": "未保存の変更",
   "settings.workspaceFileSearch.noWorkspace":
     "ワークスペースが開かれていないため、検索の除外ルールを構成できません。",
@@ -8463,6 +8458,14 @@ const jaJP: Record<string, string> = {
   "automations.form.title.label": "タスクのタイトル",
   "automations.form.title.placeholder": "例: 毎日のスタンドアップのまとめ",
   "automations.form.project.localRequired": "先にローカルプロジェクトを開いてください",
+  "automations.form.project.createAction": "プロジェクトを作成",
+  "automations.form.project.scratchAction": "スクラッチプロジェクトを使う",
+  "automations.form.project.emptyHint": "スケジュールタスクはローカルプロジェクト内で実行されます。先にプロジェクトを作成してからここで選択してください。",
+  "automations.form.model.selectProjectFirst": "モデルを選ぶには先にプロジェクトを選択してください。",
+  "automations.form.model.waitingRemote": "リモート接続を待っています…",
+  "automations.form.model.loadFailed": "モデル一覧の読み込みに失敗しました。",
+  "automations.form.model.emptyHint": "利用できるモデルがありません。先にプロバイダーを追加してください。",
+  "automations.form.model.addProviderAction": "プロバイダーを追加",
   "automations.form.schedule.label": "スケジュール",
   "automations.form.schedule.preview": "実行タイミング: {summary}",
   "automations.form.schedule.at": "時刻",
@@ -8471,6 +8474,7 @@ const jaJP: Record<string, string> = {
   "automations.form.schedule.minutePrefix": "毎時",
   "automations.form.schedule.minuteSuffix": "分",
   "automations.form.schedule.weekdaysLabel": "曜日を選択",
+  "automations.form.schedule.windowHint": "スケジュールされたタスクは Spark ウィンドウが開いている間だけ実行されます。",
   "automations.customRepeat.title": "カスタムの繰り返し",
   "automations.customRepeat.frequency": "繰り返しの頻度",
   "automations.customRepeat.ends": "終了",

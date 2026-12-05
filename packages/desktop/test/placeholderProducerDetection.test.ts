@@ -11,13 +11,19 @@ import { stageDevCuaPluginRuntime } from "../../../scripts/stage-dev-cua-plugin-
 
 const roots: string[] = [];
 
-function createWorkspace(cuaManifest: Record<string, unknown> | null) {
+function createWorkspace(
+  cuaManifest: Record<string, unknown> | null,
+  layout: "current" | "legacy" = "current",
+) {
   const root = mkdtempSync(join(tmpdir(), "zcode-cua-producer-"));
   roots.push(root);
   const desktopRoot = join(root, "packages", "desktop");
   mkdirSync(desktopRoot, { recursive: true });
   if (cuaManifest) {
-    const cuaDir = join(root, "node_modules", "@zcode", "zcode-cua");
+    const cuaDir =
+      layout === "current"
+        ? join(root, "node_modules", "@spark", "cua")
+        : join(root, "node_modules", "@zcode", "zcode-cua");
     mkdirSync(cuaDir, { recursive: true });
     writeFileSync(join(cuaDir, "package.json"), JSON.stringify(cuaManifest));
   }
@@ -38,7 +44,25 @@ describe("Computer Use producer detection", () => {
     expect(isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot })).toBe(true);
   });
 
-  it("开源占位包：声明 zcodeCuaPlaceholder 时不算真实 producer", () => {
+  it("legacy layout: pre-rename producer package is still detected", () => {
+    const desktopRoot = createWorkspace({ name: "@zcode/zcode-cua", version: "0.6.4" }, "legacy");
+    expect(readComputerUseProducer({ desktopPackageRoot: desktopRoot })).toMatchObject({
+      installed: true,
+      placeholder: false,
+    });
+    expect(isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot })).toBe(true);
+  });
+
+  it("open-source placeholder: sparkCuaPlaceholder does not count as a real producer", () => {
+    const desktopRoot = createWorkspace({ name: "@spark/cua", sparkCuaPlaceholder: true });
+    expect(readComputerUseProducer({ desktopPackageRoot: desktopRoot })).toMatchObject({
+      installed: true,
+      placeholder: true,
+    });
+    expect(isRealComputerUseProducerInstalled({ desktopPackageRoot: desktopRoot })).toBe(false);
+  });
+
+  it("legacy flag: zcodeCuaPlaceholder manifests still count as placeholder", () => {
     const desktopRoot = createWorkspace({ name: "@spark/cua", zcodeCuaPlaceholder: true });
     expect(readComputerUseProducer({ desktopPackageRoot: desktopRoot })).toMatchObject({
       installed: true,

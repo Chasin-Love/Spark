@@ -9,6 +9,7 @@ import {
   mapClientScenesToAutomationTemplates,
   type AutomationTemplateCatalog,
 } from "@/settings/automationTemplateCatalog.js";
+import { buildBundledAutomationScenes } from "@/settings/bundledAutomationScenes.js";
 
 export type AutomationTemplateCatalogState = AutomationTemplateCatalog & {
   loading: boolean;
@@ -18,10 +19,17 @@ export function useAutomationTemplates(
   clientScenesService: IClientScenesService,
 ): AutomationTemplateCatalogState {
   const { scenes, loading, error } = useClientScenesResource(clientScenesService);
-  const catalog = useMemo(
-    () => mapClientScenesToAutomationTemplates(scenes, isValidCronExpr),
-    [scenes],
-  );
+  const catalog = useMemo(() => {
+    const remoteCatalog = mapClientScenesToAutomationTemplates(scenes, isValidCronExpr);
+    // The remote scenes API is optional; when it is unreachable or returns no scheduled templates,
+    // fall back to the bundled local catalog so the scheduled-template area is never empty.
+    if (remoteCatalog.scheduled.length > 0) return remoteCatalog;
+    const bundledCatalog = mapClientScenesToAutomationTemplates(
+      buildBundledAutomationScenes(),
+      isValidCronExpr,
+    );
+    return { ...bundledCatalog, offPeak: remoteCatalog.offPeak };
+  }, [scenes]);
 
   useEffect(() => {
     if (!error) return;

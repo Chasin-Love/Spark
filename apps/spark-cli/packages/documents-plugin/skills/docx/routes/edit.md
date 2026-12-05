@@ -24,7 +24,7 @@
 
 ```bash
 # .doc → .docx
-"$(command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to docx input.doc
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to docx input.doc
 ```
 
 > **LibreOffice:** use the [unified launcher](../../../scripts/README.md). The launcher prefers managed LibreOffice, then any installed system version, and reports the fallback reason. If neither is available, retain existing files and follow setup.md. On desktop, first report the unavailable preparation state and ask the user to wait or let the Agent install. After installation, keep using the unified launcher so a later managed installation takes priority.
@@ -78,7 +78,7 @@ cd work_dir && zip -r "../${STEM}_updated.docx" . -x ".*"
 ```bash
 pandoc "${STEM}_updated.docx" -t plain -o /dev/stdout | head -50
 # or visual
-"$(command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf "${STEM}_updated.docx"
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf "${STEM}_updated.docx"
 ```
 
 > **LibreOffice:** use the [unified launcher](../../../scripts/README.md). The launcher prefers managed LibreOffice, then any installed system version, and reports the fallback reason. If neither is available, retain existing files and follow setup.md. On desktop, first report the unavailable preparation state and ask the user to wait or let the Agent install. After installation, keep using the unified launcher so a later managed installation takes priority.

@@ -21,11 +21,12 @@ import {
   type ProviderEndpointRoutingPort,
 } from "@spark/contracts";
 import type { RegistryProviderConfig } from "@spark/provider";
-import { withOpenRouterAttributionHeaders } from "@spark/shared";
+import { isThisComputerOrOllamaUrl, withOpenRouterAttributionHeaders } from "@spark/shared";
 import { createAnthropicCompatFetch } from "./anthropic-stream-compat.js";
 import { createModelRequestSecurityState } from "./request-security-edition/index.js";
 import type { ModelRequestSecurityState, ModelRequestSecurityPort } from "./request-security.js";
 import { createOpenAIResponsesJsonCompatFetch } from "./openai-responses-json-compat.js";
+import { createLocalThinkingOffDefaultFetch } from "./local-thinking-default-fetch.js";
 import { createModelOptionMapFetch, type RawRequestBodyCapture } from "./model-option-map-fetch.js";
 import { createNetworkProxyFetch } from "../network/proxy-fetch.js";
 import { createProviderEndpointRoutingFetch } from "./provider-endpoint-routing-fetch.js";
@@ -330,6 +331,13 @@ export class AiSdkModelExecution {
             values: optionValues,
           })
         : fetch;
+    // Spark item 17: on this computer / Ollama, skip the model's hidden thinking by default; an explicit
+    // reasoning choice in the request always wins. Only the OpenAI-compatible chat-completions path is wrapped.
+    const localThinkingOffFetch =
+      providerConfig.kind === "openai-compatible" &&
+      isThisComputerOrOllamaUrl(providerConfig.baseURL)
+        ? createLocalThinkingOffDefaultFetch({ capture: rawRequestBodyCapture, fetch: optionFetch })
+        : optionFetch;
 
     switch (providerConfig.kind) {
       case "openai": {
@@ -357,7 +365,7 @@ export class AiSdkModelExecution {
           name: providerConfig.name ?? providerId,
           baseURL: providerConfig.baseURL,
           apiKey,
-          fetch: optionFetch,
+          fetch: localThinkingOffFetch,
           headers,
           // OpenAI Compatible streaming usage needs an explicit request; Usage is part of the execution result.
           includeUsage: true,

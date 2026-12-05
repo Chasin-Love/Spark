@@ -13,7 +13,7 @@ Document plugins call these commands directly in Bash, and the Python library pd
 | `pdfimages` | Extract images from PDFs             | pdf             |
 | `pdfinfo`   | Read PDF information                 | pdf             |
 
-All four commands are preemptive entries with the same names as the system commands. The command names plugins call do not change. When a command is not found, plugins follow the [guidance for unavailable tools](README.md#插件调用规则): on desktop they first prompt to see "Help → Preinstalled Tools", then the user chooses to wait or continue the original way.
+All four commands are preemptive entries with the same names as the system commands. The command names plugins call do not change. When a command is not found, plugins follow the [guidance for unavailable tools](README.md#plugin-calling-rules): on desktop they first prompt to see "Help → Preinstalled Tools", then the user chooses to wait or continue the original way.
 
 ## Sourcing
 
@@ -80,7 +80,7 @@ Handling:
 
 Runtime check: `pdftoppm -v` and `pdftotext -v`; the output (Poppler writes its version info to stderr) must contain `pdftoppm version <version>` and `pdftotext version <version>`. Each item times out at 60 seconds: macOS first load of these 49 ad-hoc signed libraries takes about 21-24 seconds (see the runtime check step of the general spec), the original 10 seconds made fresh installs reliably fail.
 
-Windows signing: `windowsSigning` is `zcode`, see the general spec's [Windows signing](README.md#windows-签名). Checked `poppler-26.10.0-win32-x64-r1` on 2026-11-04: 39 PE files, 6 Microsoft-signed VC++ runtimes kept unchanged, the 33 unsigned (4 commands and 29 DLLs) need signing. The Windows resource has no `rewrite`.
+Windows signing: `windowsSigning` is `zcode`, see the general spec's [Windows signing](README.md#windows-signing). Checked `poppler-26.10.0-win32-x64-r1` on 2026-11-04: 39 PE files, 6 Microsoft-signed VC++ runtimes kept unchanged, the 33 unsigned (4 commands and 29 DLLs) need signing. The Windows resource has no `rewrite`.
 
 ## Licensing
 

@@ -21,7 +21,7 @@ async function bundle(strip: boolean): Promise<string> {
 describe("47e off-peak test gateway is not in production builds", () => {
   it("strips only for production builds that are not E2E builds", () => {
     expect(shouldStripOffPeakMockGateway({ NODE_ENV: "production" })).toBe(true);
-    expect(shouldStripOffPeakMockGateway({ NODE_ENV: "production", VITE_ZCODE_E2E_STORE_BRIDGE: "1" })).toBe(false);
+    expect(shouldStripOffPeakMockGateway({ NODE_ENV: "production", VITE_SPARK_E2E_STORE_BRIDGE: "1" })).toBe(false);
     expect(shouldStripOffPeakMockGateway({ NODE_ENV: "development" })).toBe(false);
   });
   it("a stripped bundle has no gateway code and cannot start one", async () => {

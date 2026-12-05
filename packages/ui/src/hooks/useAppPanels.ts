@@ -316,7 +316,8 @@ export function useAppPanels(options: {
   // Start collapsed when auto-hide was left on: in auto-hide mode this flag is the PIN, so a plain `true` here
   // reopened (pinned) the sidebar on every restart and the saved auto-hide mode looked stuck open.
   const [isSidebarVisible, setIsSidebarVisible] = useState(
-    () => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) !== "1",
+    // Spark: sidebar auto-hide is ON by default (Chasin 12-04: "nothing but the window"); only an explicit "0" keeps it docked.
+    () => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) === "0",
   );
   // Auto-hide mode (Zen-browser-style compact sidebar): the docked sidebar stays
   // hidden and slides out as a floating overlay when the pointer touches the left
@@ -325,7 +326,7 @@ export function useAppPanels(options: {
   // Entering auto-hide starts hidden (Zen behavior); leaving it restores the open
   // docked sidebar. Persisted so the mode survives restarts.
   const [isSidebarAutoHide, setIsSidebarAutoHideState] = useState(
-    () => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) === "1",
+    () => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) !== "0",
   );
   const [browserNavigationRequest, setBrowserNavigationRequest] =
     useState<BrowserNavigationRequest | null>(null);

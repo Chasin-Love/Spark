@@ -1,7 +1,7 @@
 import { BIGMODEL_PROVIDER_ID } from "@spark/shared";
 
 const ACTIVE_PROVIDER_KEY = "oauth:active_provider";
-const SPARK_JWT_TOKEN_KEY = "zcodejwttoken";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
 
 interface BigModelStartPlanZcodeJwtCredentialService {
   load(key: string): Promise<string | null>;

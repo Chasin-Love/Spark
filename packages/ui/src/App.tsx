@@ -1,3 +1,4 @@
+import { VENDOR_UI_ENABLED } from "@/vendorUiSwitch.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";
 import { PluginUiWorkspaceProvider } from "@/plugin-ui/index.js";
 /* eslint-disable max-lines -- App currently centrally orchestrates workspace-level state, navigation, Git-derived data and shell wiring; the new side-pane memory bridging has been extracted, and the remaining split needs its own refactor along shell boundaries. */
@@ -735,6 +736,8 @@ export function App({
   const openFeedbackTickets = useFeedbackStore((state) => state.openTickets);
   const isLoggedIn = Boolean(user);
   const handleOpenFeedback = useCallback(() => {
+    // Spark: feedback goes to the vendor; off together with the other vendor extras.
+    if (!VENDOR_UI_ENABLED) return;
     void platform.openFeedback();
   }, [platform]);
 

@@ -1955,8 +1955,8 @@ const enUS: Record<string, string> = {
   "login.oauth.noProviders":
     "No account providers are available right now. Please try again later.",
   "login.oauth.button": "Continue with {provider}",
-  "login.oauth.button.zai": "Connect to Z.ai",
-  "login.oauth.button.bigmodel": "Connect to BigModel",
+  "login.oauth.button.zai": "Connect provider account (global)",
+  "login.oauth.button.bigmodel": "Connect provider account (China)",
   "login.oauth.regionTag.zai": "Global",
   "login.oauth.regionTag.bigmodel": "CN",
   "login.oauth.waiting": "Waiting for {provider} authentication...",
@@ -1975,8 +1975,8 @@ const enUS: Record<string, string> = {
   "login.apiKey.title": "API Key",
   "login.apiKey.placeholder": "Enter API key",
   "login.apiKey.providerLabel": "API key provider",
-  "login.apiKey.provider.zai": "Z.ai",
-  "login.apiKey.provider.bigmodel": "BigModel",
+  "login.apiKey.provider.zai": "Provider (global)",
+  "login.apiKey.provider.bigmodel": "Provider (China)",
   "login.apiKey.getApiKey": "Get API Key",
   "login.apiKey.cancel": "Cancel",
   "login.apiKey.continue": "Continue",
@@ -3717,6 +3717,12 @@ const enUS: Record<string, string> = {
   "v4Pane.deleteSession": "Delete session",
   "v4Pane.closePane": "Close pane",
   "v4Pane.closePaneTitle": "Close pane (session keeps running)",
+  "v4Pane.swapHandle": "Drag to swap panes",
+  "v4Pane.swapHandleTitle": "Drag onto the other pane to swap them",
+  "v4Pane.expandPane": "Unsplit and expand",
+  "v4Pane.expandPaneTitle": "Unsplit: show this chat full size",
+  "sidebar.splitGroupEntry": "Split view",
+  "sidebar.splitGroupEntryTitle": "Open this split view",
   "v4Pane.remote": "Remote",
   "taskList.markAsUnreadFailed": "Could not mark task as unread",
   "taskList.feedback": "Report issue",
@@ -3839,6 +3845,15 @@ const enUS: Record<string, string> = {
   "sidebar.workspaceMenu.reveal": "Reveal in file manager",
   "sidebar.workspaceMenu.copyPath": "Copy path",
   "sidebar.workspaceMenu.gitStatus": "Git status",
+  "sidebar.workspaceMenu.frameColor": "Project colour",
+  "glance.expand": "Open in side pane",
+  "glance.copyPath": "Copy path",
+  "sidebar.workspaceMenu.frameColorCustom": "Custom colour",
+  "sidebar.workspaceMenu.frameColorReset": "Back to default colour",
+  "sidebar.workspaceMenu.frameColorResetConfirm": "Put this project back to the default colour? You can pick a colour again any time. No chats or files are changed.",
+  "sidebar.workspaceMenu.frameColorSeparationOff": "Turn off colours for all projects",
+  "sidebar.workspaceMenu.frameColorSeparationOn": "Turn project colours back on",
+  "sidebar.workspaceMenu.frameColorSeparationOffConfirm": "Show every project in the same colour and hide the colour circles? Your chosen colours are kept, and turning colours back on restores them. No chats or files are changed.",
 
   // Settings
   "settings.title": "Settings",
@@ -4337,8 +4352,8 @@ const enUS: Record<string, string> = {
   "settings.sparkUsageWarnings": "Daily limits (warnings only, nothing is stopped)",
   "settings.sparkUsageFile": "Ledger file:",
   "settings.hideNotificationContent": "Hide task text in notifications",
-  "settings.sidebarAutoHide": "Auto-hide sidebar",
-  "settings.sidebarAutoHideDescription": "Hides the left sidebar until you move the mouse to the left edge. Off by default. Also on the right-click menu of the sidebar button.",
+  "settings.sidebarAutoHide": "Compact mode (auto-hide sidebar)",
+  "settings.sidebarAutoHideDescription": "Hides the left sidebar until you move the mouse to the left edge. On by default. Turn it off to pin the sidebar. Also on the right-click menu of the sidebar button.",
   "settings.startWithNewChat": "Start on a new chat",
   "settings.startWithNewChatDescription": "On by default. Spark opens the new-chat screen at start instead of the last task. Your tasks stay in the sidebar.",
   "settings.buildLabel": "Build",
@@ -4383,6 +4398,22 @@ const enUS: Record<string, string> = {
     "Spark could not verify its Windows secure import component. Reinstall or update Spark before importing cookies.",
   "settings.browser.import.appBoundFailed":
     "Windows could not unlock Chrome's App-Bound cookies. No cookies were imported.",
+  "settings.profile.title": "Profile",
+  "settings.profile.description":
+    "Your name and photo at the bottom of the sidebar. Kept on this machine only; no account, no sign-in, nothing is sent anywhere.",
+  "settings.profile.namePlaceholder": "Your name",
+  "settings.profile.nameLabel": "Display name",
+  "settings.profile.choosePhoto": "Choose photo",
+  "settings.profile.removePhoto": "Remove photo",
+  "settings.profile.photoUpdated": "Profile photo updated",
+  "settings.profile.photoFailed": "That file could not be used as a photo",
+  "settings.browser.import.confirmTitle":
+    "Import your Chrome cookies and site data?",
+  "settings.browser.import.confirmDescription":
+    "Spark will copy your Chrome cookies and site data into the built-in browser so the sites you use stay signed in. Chrome passwords are never read or imported.",
+  "settings.browser.import.consent":
+    "I understand and want to import this Chrome data",
+  "settings.browser.import.confirmAction": "Start the import",
   "settings.browser.import.adminConfirmTitle":
     "Allow administrator access to import Chrome cookies?",
   "settings.browser.import.adminConfirmDescription":
@@ -4694,7 +4725,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.catalogProviderEmpty": "No providers found",
   "settings.modelProvider.addProviderAction": "Add provider",
   "settings.modelProvider.templatePickerTitle": "Add provider",
-  "settings.modelProvider.templateGroup.zhipu": "Zhipu",
+  "settings.modelProvider.templateGroup.zhipu": "Coding Plan providers",
   "settings.modelProvider.templateGroup.other": "Other",
   "settings.modelProvider.templateGroup.all": "All providers",
   "settings.modelProvider.templatePickerBack": "Back to provider details",
@@ -4802,7 +4833,7 @@ const enUS: Record<string, string> = {
     "Team plan not assigned. Contact your team admin.",
   "settings.modelProvider.codingPlan.status.unsupported": "Not supported yet",
   "settings.modelProvider.codingPlan.bigmodel.unregisteredHint":
-    "This BigModel account is not registered yet. Register first.",
+    "This provider account is not registered yet. Register first.",
   "settings.modelProvider.codingPlan.bigmodel.registerAction": "Register",
   "settings.modelProvider.codingPlan.description.disconnected":
     "Connect to view Coding Plan entitlements.",
@@ -4918,7 +4949,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "Assign members to your team plan",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "Add yourself or other members on the BigModel team plan management page. Once assigned, the team quota will be available in Spark.",
+    "Add yourself or other members on the provider's team plan management page. Once assigned, the team quota will be available in Spark.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Manage team plan",
   "settings.modelProvider.codingPlan.manage": "Manage",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -4936,7 +4967,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.startPlan.pendingUntil": "Pending {date}",
   "settings.modelProvider.startPlan.refreshEntitlement": "Refresh access",
   "settings.modelProvider.startPlan.expiresAt": "Expires {date}",
-  "settings.modelProvider.codingPlan.openApiKeyProvider": "Open BigModel - API key",
+  "settings.modelProvider.codingPlan.openApiKeyProvider": "Open provider - API key",
   "settings.modelProvider.codingPlan.plansTitle": "Coding Plan",
   "settings.modelProvider.codingPlan.billingDiscountInfo.open": "View 150% quota campaign details",
   "settings.modelProvider.codingPlan.audience.personal": "Individuals",
@@ -4974,7 +5005,7 @@ const enUS: Record<string, string> = {
     "{provider} did not return any purchasable Coding Plan products for this account.",
   "settings.modelProvider.codingPlan.dynamicUnsupportedTitle": "Dynamic plans are not available",
   "settings.modelProvider.codingPlan.dynamicUnsupportedDescription":
-    "In-app subscription is only connected for Z.ai / BigModel Coding Plan right now.",
+    "In-app subscription is only connected for one Coding Plan provider right now.",
   "settings.modelProvider.codingPlan.priceUnavailable": "Price unavailable",
   "settings.modelProvider.codingPlan.systemBusy": "The system is busy. Please try again later.",
   "settings.modelProvider.codingPlan.subscriptionBusy": "Subscription busy",
@@ -4984,7 +5015,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.codingPlan.paymentTimeout":
     "Payment is still pending. Recheck your Coding Plan status after the payment page finishes.",
   "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Z.ai global plans must be paid through PayPal or the official Z.ai payment page, not the Alipay signing flow.",
+    "Global plans must be paid through PayPal or the provider's official payment page, not the Alipay signing flow.",
   "settings.modelProvider.codingPlan.paypalSetupRequired":
     "Authorize PayPal before continuing the payment.",
   "settings.modelProvider.codingPlan.paypalApproveUrlMissing":
@@ -5002,7 +5033,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.codingPlan.securityVerificationFailed":
     "Security verification failed. Try again in a moment.",
   "settings.modelProvider.codingPlan.start.loginEnable": "Connect to enable",
-  "settings.modelProvider.codingPlan.start.loginTrial": "Connect Z.ai",
+  "settings.modelProvider.codingPlan.start.loginTrial": "Connect account",
   "settings.modelProvider.codingPlan.start.enabled": "Enabled",
   "settings.modelProvider.codingPlan.start.freeBadge": "Free",
   "settings.modelProvider.codingPlan.start.freeEquityTitle": "Start free plan",
@@ -5071,7 +5102,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "10% off",
   "settings.modelProvider.codingPlan.enterprise.calculating": "Calculating",
   "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "Loading team plan pricing from BigModel.",
+    "Loading team plan pricing from the provider.",
   "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
     "No team plan products are currently available.",
   "settings.modelProvider.codingPlan.enterprise.productsError": "Could not load team plans",
@@ -5105,7 +5136,7 @@ const enUS: Record<string, string> = {
     "Payment amount will update after the order estimate is ready.",
   "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "Payment notes",
   "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "Balance and gift deductions are estimated by BigModel. Continuous subscriptions must keep at least the required third-party payment amount.",
+    "Balance and gift deductions are estimated by the provider. Continuous subscriptions must keep at least the required third-party payment amount.",
   "settings.modelProvider.codingPlan.enterprise.amountDetails": "Amount details",
   "settings.modelProvider.codingPlan.enterprise.seatQuantity": "Seats",
   "settings.modelProvider.codingPlan.enterprise.seatCountValue": "{count} seats",
@@ -5133,7 +5164,7 @@ const enUS: Record<string, string> = {
     "The plan for this unpaid order was not found. Refresh plans and try again.",
   "settings.modelProvider.codingPlan.overseasPayment.title": "{product} global payment",
   "settings.modelProvider.codingPlan.overseasPayment.description":
-    "Amount due: {price}. Choose PayPal or continue on the official Z.ai payment page.",
+    "Amount due: {price}. Choose PayPal or continue on the provider's official payment page.",
   "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
   "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
     "Open PayPal authorization, then return here to continue.",
@@ -5215,7 +5246,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.codingPlan.overseasPayment.policyLink": "Policy",
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": ".",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "You agree that Z.ai will charge your card the above amount now and on a recurring basis according to your subscription plan until you cancel in accordance with our ",
+    "You agree that the provider will charge your card the above amount now and on a recurring basis according to your subscription plan until you cancel in accordance with our ",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "terms",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": ".",
   "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix":
@@ -5329,6 +5360,7 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.modelApiFormat.openaiCompatible": "OpenAI Compatible",
   "settings.modelProvider.modelApiFormat.openaiResponses": "OpenAI Responses",
   "settings.modelProvider.contextWindow": "Context window",
+  "settings.modelProvider.contextWindowTooSmall": "This is smaller than Spark's fixed first prompt (about 10k tokens with lean tools, about 16k with full tools), so auto-compact will loop. Use 16,384 or more, and set the same size in Ollama.",
   "settings.modelProvider.capabilities": "Model capabilities",
   "settings.modelProvider.supportsToolCall": "Tool calls",
   "settings.modelProvider.supportsJsonSchemaOutput": "Structured output",
@@ -5475,7 +5507,7 @@ const enUS: Record<string, string> = {
     "Quota values follow the current usage guide and may change with platform policy.",
   "settings.usage.entitlementLoginRequired": "Login required",
   "settings.usage.entitlementNotConfigured":
-    "No connected Z.ai or BigModel Coding Plan account is available for quota lookup. Connect a Coding Plan account first.",
+    "No connected Coding Plan account is available for quota lookup. Connect a Coding Plan account first.",
   "settings.usage.entitlementStatusActive": "Active",
   "settings.usage.entitlementStatusError": "Error",
   "settings.usage.entitlementStatusLoading": "Loading",
@@ -5626,7 +5658,7 @@ const enUS: Record<string, string> = {
   "settings.usage.timesUnit": " times",
   "settings.usage.codingPlanNotConfiguredTitle": "Coding Plan is not connected",
   "settings.usage.codingPlanNotConfiguredDescription":
-    "Connect a Z.ai or BigModel Coding Plan provider in Model Settings to view plan quota, model usage, and tool usage.",
+    "Connect a Coding Plan provider in Model Settings to view plan quota, model usage, and tool usage.",
   "settings.usage.codingPlanCurrentConnectionTitle": "Current connection is not using Coding Plan",
   "settings.usage.codingPlanCurrentConnectionDescription":
     "Switch the workspace model connection to an Individual Plan or Team Plan to view its quota and usage here.",
@@ -5646,7 +5678,7 @@ const enUS: Record<string, string> = {
   "settings.usage.dayLabel.wed": "Wed",
   "settings.usage.dayLabel.fri": "Fri",
   "settings.modelProvider.presetDescription":
-    "Built-in Z.ai and BigModel providers with OAuth-assisted configuration.",
+    "Built-in providers with OAuth-assisted configuration.",
   "settings.modelProvider.presetEmpty": "Not synced yet. Complete OAuth login first.",
   "settings.modelProvider.customTitle": "Custom providers",
   "settings.modelProvider.refresh": "Refresh",
@@ -6304,9 +6336,9 @@ const enUS: Record<string, string> = {
   "settings.hooks.title": "Hooks",
   "settings.workspaceFileSearch.title": "Workspace Search Scope",
   "settings.workspaceFileSearch.description":
-    "Edit .zcodeignore rules (gitignore syntax) that scope workspace file search. Takes effect on the next search after saving.",
+    "Edit .sparkignore rules (gitignore syntax) that scope workspace file search. Takes effect on the next search after saving.",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore does not exist yet: the content below is the initial preview (.gitignore copy + default exclusions); it is written to the workspace only after saving.",
+    ".sparkignore does not exist yet: the content below is the initial preview (.gitignore copy + default exclusions); it is written to the workspace only after saving.",
   "settings.workspaceFileSearch.editorLabel": "Workspace search ignore rules editor",
   "settings.workspaceFileSearch.save": "Save",
   "settings.workspaceFileSearch.saved": "Saved; effective on the next search",
@@ -6317,7 +6349,7 @@ const enUS: Record<string, string> = {
   "settings.workspaceFileSearch.transformFailed":
     "Failed to apply the section operation; check the logs",
   "settings.workspaceFileSearch.reveal": "Reveal file location",
-  "settings.workspaceFileSearch.revealHint": "Save first; .zcodeignore lives at the workspace root",
+  "settings.workspaceFileSearch.revealHint": "Save first; .sparkignore lives at the workspace root",
   "settings.workspaceFileSearch.unsaved": "Unsaved changes",
   "settings.workspaceFileSearch.noWorkspace":
     "No workspace is open, so search ignore rules cannot be configured.",
@@ -7931,12 +7963,13 @@ const enUS: Record<string, string> = {
   "chat.error.collapseDetails": "Hide details",
   "chat.error.feedback": "Report issue",
   "chat.error.feedbackOpened": "Feedback opened with the error context attached",
-  "chat.error.noAvailableModel": "No model available. Set a model.",
+  "chat.error.noAvailableModel":
+    "No model yet. Add your own: an API key from a provider, or a local model such as Ollama.",
   "chat.error.remoteNoAvailableModel":
     "This remote device has no available model yet. Configure models on this computer first; they will sync to the remote device automatically after you save.",
   "chat.error.sendFailed": "Failed to send. Try again later.",
   "chat.error.modelSettings": "Model settings",
-  "chat.error.setModels": "Set",
+  "chat.error.setModels": "Add a model",
 
   // Start Plan per-bucket quota reminders
   "chat.quota.startPlan.bucketDailyLow":
@@ -8183,8 +8216,6 @@ const enUS: Record<string, string> = {
   "zcode.error.providerBusiness.1006": "Your login session has expired. Please sign in again.",
   "zcode.error.providerBusiness.1005":
     "Today's free plan quota has been used up. Switch to a Coding Plan subscription or another model, or wait for the quota to reset.",
-  "zcode.error.providerBusiness.3007":
-    "Authentication with the model provider failed. Sign in again and try again.",
   "zcode.error.providerBusiness.3006":
     "The current model is not included in this plan. Switch to an allowed model and try again.",
   "zcode.error.providerBusiness.3002":
@@ -8201,7 +8232,6 @@ const enUS: Record<string, string> = {
     "Your device was offline when this task reached the front of the queue. The quota has been returned. Keep your device online and create a new idle-time task.",
   "zcode.error.providerBusiness.3106":
     "This run exceeded the maximum single-run time. Create a new idle-time task to continue.",
-  "zcode.error.modelSuspiciousEmpty": "The model did not return any content. Try again.",
   "zcode.error.offPeakTicketExpired":
     "This idle-time task can no longer continue. Create a new idle-time task.",
   "zcode.error.providerBusiness.2007":
@@ -8828,6 +8858,14 @@ const enUS: Record<string, string> = {
   "automations.form.title.label": "Task title",
   "automations.form.title.placeholder": "e.g. Daily standup summary",
   "automations.form.project.localRequired": "Open a local project first",
+  "automations.form.project.createAction": "Create a project",
+  "automations.form.project.scratchAction": "Use a scratch project",
+  "automations.form.project.emptyHint": "Scheduled tasks run inside a local project. Create one first, then pick it here.",
+  "automations.form.model.selectProjectFirst": "Select a project to pick a model.",
+  "automations.form.model.waitingRemote": "Waiting for the remote connection...",
+  "automations.form.model.loadFailed": "The model list failed to load.",
+  "automations.form.model.emptyHint": "No models available. Add a provider first.",
+  "automations.form.model.addProviderAction": "Add a provider",
   "automations.form.schedule.label": "Schedule",
   "automations.form.schedule.preview": "Runs {summary}",
   "automations.form.schedule.at": "at",
@@ -8836,6 +8874,7 @@ const enUS: Record<string, string> = {
   "automations.form.schedule.minutePrefix": "at minute",
   "automations.form.schedule.minuteSuffix": "",
   "automations.form.schedule.weekdaysLabel": "Choose weekdays",
+  "automations.form.schedule.windowHint": "Scheduled tasks run only while a Spark window is open.",
   "automations.customRepeat.title": "Custom Repeat",
   "automations.customRepeat.frequency": "Repetition frequency",
   "automations.customRepeat.ends": "Ends",

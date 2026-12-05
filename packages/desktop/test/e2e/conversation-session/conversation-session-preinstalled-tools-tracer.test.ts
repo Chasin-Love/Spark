@@ -165,7 +165,7 @@ describe("预装工具后台准备（待审核）", () => {
       stat(await preinstalledFixtureRecordPath(root, "libreoffice")),
     ).resolves.toBeDefined();
     await expect(
-      stat(preinstalledEntryPath(join(root, "bin"), "zcode-soffice")),
+      stat(preinstalledEntryPath(join(root, "bin"), "spark-soffice")),
     ).resolves.toBeDefined();
     await fetch(`${fixtureUrl()}/qpdf/hold`);
     await reloadElectronSessionPreservingBrowserProfile(browser, {

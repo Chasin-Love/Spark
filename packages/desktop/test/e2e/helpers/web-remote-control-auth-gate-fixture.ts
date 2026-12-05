@@ -197,7 +197,7 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
     options.settingsFile,
     JSON.stringify({
       ...settings,
-      zcodeEndpointOrigin: baseUrl,
+      sparkEndpointOrigin: baseUrl,
       webRemoteControlLastEnabledContext: { workspacePath: options.workspacePath },
     }),
   );

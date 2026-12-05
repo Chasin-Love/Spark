@@ -23,8 +23,8 @@ const resolved = (
     [
       "-c",
       windows
-        ? 'cygpath -w "$(command -v qpdf)"; p="$(command -v zcode-soffice)" && cygpath -w "$p" || true'
-        : "command -v qpdf; command -v zcode-soffice || true",
+        ? 'cygpath -w "$(command -v qpdf)"; p="$(command -v spark-soffice)" && cygpath -w "$p" || true'
+        : "command -v qpdf; command -v spark-soffice || true",
     ],
     { env },
   )

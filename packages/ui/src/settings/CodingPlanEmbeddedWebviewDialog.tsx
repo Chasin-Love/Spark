@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { useServices } from "@/hooks/useServices.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
-import { RENDERER_ZCODE_ENDPOINT_URLS } from "@/lib/rendererSparkEndpoint.js";
+import { RENDERER_SPARK_ENDPOINT_URLS } from "@/lib/rendererSparkEndpoint.js";
 import { logger } from "@/logger.js";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
@@ -58,7 +58,7 @@ interface CodingPlanEmbeddedWebviewDialogProps {
 interface CodingPlanWebviewImportMetaEnv {
   DEV?: boolean;
   VITE_CODING_PLAN_WEBVIEW_ORIGIN?: string;
-  VITE_ZCODE_E2E_STORE_BRIDGE?: string;
+  VITE_SPARK_E2E_STORE_BRIDGE?: string;
 }
 
 interface CodingPlanWebviewNavigationState {
@@ -125,10 +125,10 @@ export function CodingPlanEmbeddedWebviewDialog({
     const env = readCodingPlanWebviewImportMetaEnv();
     const origin = resolveCodingPlanEmbeddedOrigin({
       dev: env.DEV === true,
-      endpointOrigin: RENDERER_ZCODE_ENDPOINT_URLS.origin,
-      e2eStoreBridgeEnabled: env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+      endpointOrigin: RENDERER_SPARK_ENDPOINT_URLS.origin,
+      e2eStoreBridgeEnabled: env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
       overrideOrigin: env.VITE_CODING_PLAN_WEBVIEW_ORIGIN,
-      zcodeEnv: SPARK_ENV,
+      sparkEnv: SPARK_ENV,
     });
     // The URL carries a ?lang= hint so the official site's first screen has the right language, avoiding an English flash before injection.
     // Also carry a ?theme= hint, to avoid the official site's SSR default dark flashing on the first frame under the App's light theme.
@@ -162,7 +162,7 @@ export function CodingPlanEmbeddedWebviewDialog({
         const currentUrl = typeof webview.getURL === "function" ? webview.getURL() : "";
         if (
           !isTrustedCodingPlanEmbeddedWebviewUrl(currentUrl, {
-            e2eStoreBridgeEnabled: env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+            e2eStoreBridgeEnabled: env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
           })
         ) {
           // dom-ready fires again on later main frame navigations, and a trusted initial src does not mean

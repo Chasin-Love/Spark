@@ -12,8 +12,8 @@ Commands:
   validate     <xlsx>                 Structural validation (forbidden funcs, schema)
 
 Usage:
-  "$(command -v zcode-python || command -v python3)" xlsx.py <command> [args...]
-  "$(command -v zcode-python || command -v python3)" xlsx.py --help
+  "$(command -v spark-python || command -v zcode-python || command -v python3)" xlsx.py <command> [args...]
+  "$(command -v spark-python || command -v zcode-python || command -v python3)" xlsx.py --help
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ try:
     from openpyxl.utils import get_column_letter, column_index_from_string
     from openpyxl.utils.cell import coordinate_from_string
 except ImportError:
-    print("Error: openpyxl required. Install: \"$(command -v zcode-python || command -v python3)\" -m pip install openpyxl", file=sys.stderr)
+    print("Error: openpyxl required. Install: \"$(command -v spark-python || command -v zcode-python || command -v python3)\" -m pip install openpyxl", file=sys.stderr)
     sys.exit(1)
 
 
@@ -1147,7 +1147,7 @@ def cmd_validate(argv: Sequence[str]) -> int:
 _HELP_TEXT = """\
 xlsx.py — Unified Excel Quality Assurance & Manipulation Tool
 
-Usage: "$(command -v zcode-python || command -v python3)" xlsx.py <command> [args...]
+Usage: "$(command -v spark-python || command -v zcode-python || command -v python3)" xlsx.py <command> [args...]
 
 Commands:
   recalc       <xlsx> [timeout]                  Recalculate formulas via LibreOffice + error scan
@@ -1158,7 +1158,7 @@ Commands:
   chart-verify <xlsx> [--no-auto-recalc]         Verify chart data content
   validate     <xlsx>                            Structural validation
 
-Run '"$(command -v zcode-python || command -v python3)" xlsx.py <command> --help' for command-specific options.
+Run '"$(command -v spark-python || command -v zcode-python || command -v python3)" xlsx.py <command> --help' for command-specific options.
 """
 
 

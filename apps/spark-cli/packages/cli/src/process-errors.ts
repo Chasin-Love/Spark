@@ -108,7 +108,7 @@ function writeProcessErrorDiagnostic(
     // Root cause: while the process was alive, old stderr only went to debug; the Electron SDK could not capture child-process exceptions.
     // Adds a single-line structured event for the Host to forward at once, keeping readable text compatible with old Hosts and the crash tail.
     stderr.write(
-      `${SPARK_PROCESS_DIAGNOSTIC_PREFIX}${JSON.stringify(diagnostic)}\n[zcode] process error kind=${kind} origin=${origin}\n${detail}\n`,
+      `${SPARK_PROCESS_DIAGNOSTIC_PREFIX}${JSON.stringify(diagnostic)}\n[spark] process error kind=${kind} origin=${origin}\n${detail}\n`,
     );
   } catch {
     // Diagnostic output must not break through the process-level exception boundary again.

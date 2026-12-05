@@ -1,219 +1,219 @@
-# 预装工具：Python
+# Preinstalled tools: Python
 
-通用合同见 [预装工具](README.md)。本文只写 Python 自己的来源、内容、入口和调用方式。
+For the general contract, see [Preinstalled tools](README.md). This document covers only Python's own source, contents, entry and calling method.
 
-## 作用
+## Purpose
 
-- 给文档插件运行 Python 脚本，并提供插件需要的包。
-- 不接管用户的 `python3` 和 `pip`。用户在自己的项目里运行 `python3`，仍然用自己的 Python。
-- 插件需要 Python 3.11 或更高版本，例如 docx 插件 `scripts/document.py:34` 使用 `datetime.UTC`。预装 3.12 满足这个要求。
+- Run Python scripts for the document plugins and provide the packages the plugins need.
+- It does not take over the user's `python3` and `pip`. When the user runs `python3` in their own project, it is still the user's own Python.
+- The plugins need Python 3.11 or later, for example the docx plugin's `scripts/document.py:34` uses `datetime.UTC`. The preinstalled 3.12 meets this.
 
-## 来源
+## Source
 
-- 解释器：python-build-standalone 的 CPython 3.12.x `install_only_stripped` 构建。六个目标都有原生构建，包括 Windows arm64。Linux 构建只要求 glibc 2.17。
-- 调研时的候选是 release `20261026`、CPython 3.12.16。最终版本以 recipe 为准。
-- 许可：CPython 为 PSF-2.0。`install_only` 包只带 CPython 的 `LICENSE.txt`。OpenSSL、SQLite、libffi、Tcl/Tk 等第三方库的许可证文本，从同一 release 完整包的 `python/licenses/` 目录取出，放进资源的 `LICENSES/`。
-- 包：PyPI 官方发布的 wheel，按文件 SHA-256 锁定。不使用源码包，不自己编译。
-- macOS x64 的 `python-3.12.16-20261026-darwin-x64-r2` 已于 2026-11-05 产出。使用 arm64 主机上的 x64 Node 与 Rosetta 完成制作，保留原有平台／架构检查；147 个 Mach-O 的最高最低系统要求为 13.0。四个不匹配的 pip 启动器模板逐文件声明来源和摘要。结构与 Rosetta 运行证据见 [13](../issues/preinstalled-tools/13-other-platform-verification.md#macos-x64-资源补齐2026-11-05)，不表示 Intel Mac 原生验收完成。
+- Interpreter: CPython 3.12.x `install_only_stripped` build from python-build-standalone. All six targets have native builds, including Windows arm64. The Linux build only requires glibc 2.17.
+- At research time the candidate was release `20261026`, CPython 3.12.16. The final version follows the recipe.
+- License: CPython is PSF-2.0. The `install_only` package carries only CPython's `LICENSE.txt`. The license texts of third-party libraries such as OpenSSL, SQLite, libffi and Tcl/Tk are taken from the `python/licenses/` directory of the full package of the same release and placed in the resource's `LICENSES/`.
+- Packages: wheels officially published on PyPI, pinned by file SHA-256. No source packages, no compiling ourselves.
+- macOS x64 `python-3.12.16-20261026-darwin-x64-r2` was produced on 2026-11-05. It was made with an x64 Node on an arm64 host under Rosetta, keeping the original platform/architecture checks; the highest minimum system requirement across 147 Mach-O files is 13.0. Four mismatched pip launcher templates each declare their source and digest file by file. The structure and the Rosetta run evidence are in [13](../issues/preinstalled-tools/13-other-platform-verification.md#macos-x64-资源补齐2026-11-05). This does not mean native Intel Mac acceptance is done.
 
-## 预装包
+## Preinstalled packages
 
-| PyPI 名                       | import 名    | 用到的插件                          |
-| ----------------------------- | ------------ | ----------------------------------- |
-| openpyxl                      | `openpyxl`   | xlsx                                |
-| XlsxWriter                    | `xlsxwriter` | xlsx（env_check 会检查它）          |
-| defusedxml                    | `defusedxml` | docx、pptx                          |
-| python-docx                   | `docx`       | docx、pdf                           |
-| lxml                          | `lxml`       | docx、pdf                           |
-| reportlab                     | `reportlab`  | pdf                                 |
-| pypdf                         | `pypdf`      | pdf                                 |
-| pikepdf                       | `pikepdf`    | pdf                                 |
-| pdfplumber（含 pdfminer.six） | `pdfplumber` | pdf、xlsx                           |
-| pypdfium2                     | `pypdfium2`  | pdf                                 |
-| pdf2image                     | `pdf2image`  | pdf（它调用 Poppler 的 `pdftoppm`） |
-| Pillow                        | `PIL`        | pdf、docx、xlsx                     |
-| python-pptx                   | `pptx`       | pptx                                |
-| matplotlib                    | `matplotlib` | docx、xlsx、pdf                     |
-| pandas                        | `pandas`     | xlsx、docx、pdf                     |
-| numpy                         | `numpy`      | xlsx、docx、pdf                     |
+| PyPI name                         | import name  | Plugins that use it                        |
+| --------------------------------- | ------------ | ------------------------------------------ |
+| openpyxl                          | `openpyxl`   | xlsx                                       |
+| XlsxWriter                        | `xlsxwriter` | xlsx (env_check checks for it)             |
+| defusedxml                        | `defusedxml` | docx, pptx                                 |
+| python-docx                       | `docx`       | docx, pdf                                  |
+| lxml                              | `lxml`       | docx, pdf                                  |
+| reportlab                         | `reportlab`  | pdf                                        |
+| pypdf                             | `pypdf`      | pdf                                        |
+| pikepdf                           | `pikepdf`    | pdf                                        |
+| pdfplumber (includes pdfminer.six) | `pdfplumber` | pdf, xlsx                                  |
+| pypdfium2                         | `pypdfium2`  | pdf                                        |
+| pdf2image                         | `pdf2image`  | pdf (it calls Poppler's `pdftoppm`)        |
+| Pillow                            | `PIL`        | pdf, docx, xlsx                            |
+| python-pptx                       | `pptx`       | pptx                                       |
+| matplotlib                        | `matplotlib` | docx, xlsx, pdf                            |
+| pandas                            | `pandas`     | xlsx, docx, pdf                            |
+| numpy                             | `numpy`      | xlsx, docx, pdf                            |
 
-这些包的依赖由锁文件一并固定。
+The dependencies of these packages are pinned together by the lock file.
 
-不预装的包：
+Packages that are not preinstalled:
 
-| 包          | 原因                                                                       |
-| ----------- | -------------------------------------------------------------------------- |
-| PyMuPDF     | 法务不通过                                                                 |
-| markitdown  | 插件主流程没有调用；它经 magika 带进 onnxruntime，约 164 MB                |
-| adjustText  | 只在 `pdf/typesetting/charts.md` 的注释示例中出现；它带进 scipy，约 112 MB |
-| pytesseract | 需要 tesseract 程序本体                                                    |
+| Package     | Reason                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| PyMuPDF     | Legal review did not pass                                                                                    |
+| markitdown  | The plugins' main flows do not call it; through magika it brings in onnxruntime, about 164 MB                |
+| adjustText  | Appears only in a comment example in `pdf/typesetting/charts.md`; it brings in scipy, about 112 MB           |
+| pytesseract | Needs the tesseract program itself                                                                           |
 
-插件需要这些包时，按原流程用预装 Python 安装，包会装进附加区（见下文）。
+When a plugin needs these packages, it installs them with the preinstalled Python in the original flow, and they go into the overlay (see below).
 
-## 版本锁定
+## Version pinning
 
-- 每个平台生成一份锁文件，写进 recipe：`uv pip compile --python-platform <平台> --only-binary :all:`，带文件哈希。
-  - macOS 设 `MACOSX_DEPLOYMENT_TARGET=13.0`，与桌面最低支持的 macOS 版本一致。
-  - Linux 以 manylinux_2_28 为目标，与桌面的 GLIBC 下限一致。
-- 每个平台取“满足上述约束、且该平台有 wheel”的最新版本。各平台之间的版本差异记录在 recipe 中。每个平台都跑同一套插件验收。
-- 2026-10-29 按 PyPI 官方 wheel 与 macOS 13.0 / manylinux_2_28 约束解析的差异：
-  - pikepdf：macOS arm64 为 8.13.0，macOS x64 为 9.11.0，其余目标为 10.17.0。9.11.0 的 arm64 wheel 标记最低 macOS 14.0，x64 wheel 标记 13.0；因此不能把两个架构合并成“macOS 都用 9.x”。实际 Mach-O 检查发现 8.14.0、8.15.0、8.15.1 的 arm64 wheel 虽标记 macOS 11，内置库仍要求 14.0；8.13.0 的全部 Mach-O 最高要求 12.0，采用该版本。
-  - cryptography：macOS x64 为 48.0.1，Windows arm64 为 46.0.3，其余目标为 50.0.2。
-  - 完整固定版本、每个 wheel 的 URL/摘要与各平台差异保存在 recipe 和锁文件中。解析成功不表示真实二进制或对应平台运行验证已通过。
+- One lock file per platform, written into the recipe: `uv pip compile --python-platform <platform> --only-binary :all:`, with file hashes.
+  - On macOS set `MACOSX_DEPLOYMENT_TARGET=13.0`, matching the lowest macOS version the desktop supports.
+  - On Linux target manylinux_2_28, matching the desktop's GLIBC floor.
+- For each platform take the newest version that satisfies the constraints above and has a wheel on that platform. Version differences between platforms are recorded in the recipe. Every platform runs the same plugin acceptance.
+- Differences resolved on 2026-10-29 from PyPI official wheels under the macOS 13.0 / manylinux_2_28 constraints:
+  - pikepdf: 8.13.0 on macOS arm64, 9.11.0 on macOS x64, 10.17.0 on the other targets. The 9.11.0 arm64 wheel is tagged for macOS 14.0 at minimum and the x64 wheel for 13.0, so the two architectures cannot be merged into "macOS uses 9.x". An actual Mach-O check found that the 8.14.0, 8.15.0 and 8.15.1 arm64 wheels, although tagged macOS 11, still contain libraries that require 14.0; every Mach-O in 8.13.0 requires at most 12.0, so that version is used.
+  - cryptography: 48.0.1 on macOS x64, 46.0.3 on Windows arm64, 50.0.2 on the other targets.
+  - The full pinned versions, each wheel's URL/digest and the per-platform differences are kept in the recipe and the lock files. A successful resolve does not mean the real binary or the run verification on that platform has passed.
 
-## 资源内容
+## Resource contents
 
 ```text
 versions/<resourceId>/
-├─ python/                       预装区：官方解释器和预装包
-│   └─ lib/python3.12/EXTERNALLY-MANAGED   （Windows 为 python\Lib\EXTERNALLY-MANAGED）
-├─ overlay/                      附加区：打包时建好的虚拟环境，Agent 额外安装的包写在这里
-│   └─ pyvenv.cfg                home 指向 python/ 的解释器目录
-├─ zcode/constraints.txt         全部预装包的“名称==版本”
+├─ python/                       preinstalled area: official interpreter and preinstalled packages
+│   └─ lib/python3.12/EXTERNALLY-MANAGED   (on Windows python\Lib\EXTERNALLY-MANAGED)
+├─ overlay/                      overlay: a virtual environment built at packaging time; extra packages the Agent installs are written here
+│   └─ pyvenv.cfg                home points to the interpreter directory in python/
+├─ zcode/constraints.txt         "name==version" for all preinstalled packages
 ├─ LICENSES/
 └─ SOURCES.json
 ```
 
-转换器在官方构建的基础上做以下调整：
+On top of the official build, the converter makes these changes:
 
-- 删除 pip 生成的命令脚本，例如 `python/bin/pip3`、`python/bin/pdfplumber`，Windows 上的 `python\Scripts\*.exe`。这些脚本写死了构建机的绝对路径，换了安装目录就失效。同时从对应 `RECORD` 去掉这些已删除文件的条目，避免残留随机 staging shebang 的摘要影响重复制作；保留其他文件的记录与摘要。保留解释器本身。插件统一用 `-m 模块` 或脚本路径调用。
-- 在标准库目录放 `EXTERNALLY-MANAGED` 标记。pip 和 uv 会拒绝直接向预装解释器安装包。这只是防护：用户加 `--break-system-packages` 可以绕过；虚拟环境不受它影响。
-- 删除预装区 site-packages 中名为 `tests` 的目录，任意深度，例如 `pandas/tests`、`numpy/_core/tests`、`matplotlib/tests`。这些是上游包自带的测试，插件和运行检查都不导入它们。
-  - 只按目录名 `tests` 精确匹配。不删 `test`、`testing`、`_testing` 等目录：`numpy.testing`、`matplotlib.testing`、`pandas._testing` 是公开模块。不删标准库和附加区中的目录。
-  - 在编译字节码之前删除，所以这些文件不会生成 pyc。同时从对应 `RECORD` 去掉已删除文件的条目，做法与删除命令脚本相同。
-  - 制作记录（资源描述的 `provenance.removedTests`）逐项列出删除的目录（相对资源根目录的路径）、文件数和字节数，按路径排序。同一输入重复制作时记录不变。
-  - 影响：`numpy.test()`、`pandas.test()` 等运行上游测试的函数不能使用。这不属于支持的用法。
-  - 原因：Windows Defender 实时防护扫描每个新写入的文件，文件数直接决定首次安装的解包时间（见 [13 的解包耗时记录](../issues/preinstalled-tools/13-other-platform-verification.md)）。2026-11-04 核对 `python-3.12.16-20261026-win32-x64-r1`：测试目录外只有两处引用 `tests`，都不影响运行。`openpyxl/reader/excel.py` 在 `try` 中导入，`ImportError` 已处理；`reportlab/platypus/tables.py` 只在 `__main__` 下导入。
-- 装完 wheel、删除测试目录、建好附加区后，对 `python/` 整体预编译字节码，使用 `compileall --invalidation-mode unchecked-hash`，固定编译时 `PYTHONHASHSEED=0`，并用 `-s <staging 根目录>` 去掉打包路径前缀。解释器与优化级别等编译参数固定；已有 timestamp 缓存也必须转为该模式，不能因缓存已存在而跳过。
-  - 只生成优化级别 0 的缓存（默认运行使用的 `.cpython-312.pyc`），不生成 `-O`、`-OO` 使用的 `.opt-1.pyc`、`.opt-2.pyc`。插件、入口和运行检查都不用 `-O` 或 `-OO` 运行，也不设置 `PYTHONOPTIMIZE`。
-  - 有人用 `-O` 或 `-OO` 运行预装解释器时，Python 在导入时编译，并把缓存写进预装区的 `__pycache__`。这不属于支持的用法；PY-03 只覆盖插件主流程和 `-m pip install`。
-  - 原因：以前生成 0、1、2 三个级别，pyc 数量是 `.py` 的 3 倍。`win32-x64-r1` 中 `.opt-1`、`.opt-2` 缓存共 9,538 个文件、174 MB，占全部文件的 41%。
-- hash 模式不依赖文件时间，与固定时间的归档兼容。预装区按合同只读，所以导入时不再核对源码；手动修改预装区源码可能不会生效，这不属于支持的用法。
-- 打包检查：`python/` 下每个能编译的 `.py` 都有对应的 `unchecked-hash` 模式 pyc。编译失败的文件逐项记录路径和错误原因，不因这类文件阻止打包；不能把未执行编译或未完成检查当成编译失败例外。记录中的 staging 根目录一律写成 `<staging>`，包括编译器按 repr 转义后的写法；记录不含本次打包路径，同一输入重复制作时记录不变。
-- 生成 pyc 若仍含原始源码中的上游路径常量，按通用规格的 `.pyc` 格式规则核对：原始源码来源与摘要不变，前缀同时存在于源码且已声明，使用资源解释器与固定参数独立重编译后逐字节一致。只有这种 pyc 才需要派生证明，不为其他生成文件放宽路径门禁。
-- 运行时不设置 `PYTHONPYCACHEPREFIX` 或 `PYTHONDONTWRITEBYTECODE`。附加区新装包的缓存照常生成在附加区，插件脚本的缓存照常写在插件目录，不增加新的缓存目录或运行时环境合同。
-- 不修改目录权限。
+- Delete the command scripts pip generated, for example `python/bin/pip3`, `python/bin/pdfplumber`, and on Windows `python\Scripts\*.exe`. These scripts hard-code the build machine's absolute path and break when the install directory changes. Also remove the entries of these deleted files from the matching `RECORD`, so that the digest of a leftover random staging shebang does not affect repeated builds; the records and digests of other files are kept. The interpreter itself is kept. Plugins always call with `-m module` or a script path.
+- Put an `EXTERNALLY-MANAGED` marker in the standard library directory. pip and uv refuse to install packages directly into the preinstalled interpreter. This is only a guard: the user can bypass it with `--break-system-packages`; virtual environments are not affected by it.
+- Delete directories named `tests` in the preinstalled area's site-packages, at any depth, for example `pandas/tests`, `numpy/_core/tests`, `matplotlib/tests`. These are tests shipped by the upstream packages; neither the plugins nor the run check import them.
+  - Match only the exact directory name `tests`. Do not delete `test`, `testing`, `_testing` and similar directories: `numpy.testing`, `matplotlib.testing` and `pandas._testing` are public modules. Do not delete directories in the standard library or the overlay.
+  - Delete before bytecode is compiled, so these files never produce pyc. Also remove the entries of the deleted files from the matching `RECORD`, the same way as when deleting command scripts.
+  - The build record (`provenance.removedTests` in the resource description) lists each deleted directory (path relative to the resource root), file count and byte count, sorted by path. The record does not change when the same input is built again.
+  - Impact: functions that run upstream tests, such as `numpy.test()` and `pandas.test()`, cannot be used. That is not a supported use.
+  - Reason: Windows Defender real-time protection scans every newly written file, so the file count directly decides the unpack time of the first install (see [the unpack time record in 13](../issues/preinstalled-tools/13-other-platform-verification.md)). A check of `python-3.12.16-20261026-win32-x64-r1` on 2026-11-04 found only two references to `tests` outside the test directories, and neither affects running. `openpyxl/reader/excel.py` imports it inside a `try` and handles `ImportError`; `reportlab/platypus/tables.py` imports it only under `__main__`.
+- After the wheels are installed, the test directories deleted and the overlay built, precompile bytecode for the whole of `python/` with `compileall --invalidation-mode unchecked-hash`, with `PYTHONHASHSEED=0` fixed at compile time, and strip the packaging path prefix with `-s <staging root>`. Compile parameters such as the interpreter and the optimization level are fixed; existing timestamp caches must also be converted to this mode, and may not be skipped because a cache already exists.
+  - Generate only optimization level 0 caches (the `.cpython-312.pyc` the default run uses), and do not generate the `.opt-1.pyc` and `.opt-2.pyc` used by `-O` and `-OO`. Plugins, entries and run checks never run with `-O` or `-OO`, and do not set `PYTHONOPTIMIZE`.
+  - If someone runs the preinstalled interpreter with `-O` or `-OO`, Python compiles at import time and writes the cache into the preinstalled area's `__pycache__`. That is not a supported use; PY-03 covers only the plugin main flows and `-m pip install`.
+  - Reason: levels 0, 1 and 2 used to be generated, so the pyc count was 3 times the `.py` count. In `win32-x64-r1` the `.opt-1` and `.opt-2` caches were 9,538 files and 174 MB, 41% of all files.
+- The hash mode does not depend on file times and is compatible with archives that use fixed times. The preinstalled area is read-only by contract, so source is no longer checked at import time; manually editing the preinstalled area's source may not take effect, and that is not a supported use.
+- Packaging check: every compilable `.py` under `python/` has a matching `unchecked-hash` mode pyc. Files that fail to compile are recorded one by one with path and error reason, and such files do not block packaging; "compile was not run" or "check was not finished" may not be treated as a compile-failure exception. The staging root in the record is always written as `<staging>`, including the form escaped by the compiler's repr; the record does not contain this packaging's path, and does not change when the same input is built again.
+- If a generated pyc still contains upstream path constants from the original source, check it by the `.pyc` format rule in the general spec: the original source's origin and digest are unchanged, the prefix exists in the source and is declared, and recompiling independently with the resource interpreter and the fixed parameters gives a byte-identical result. Only such a pyc needs a derivation proof; the path gate is not relaxed for other generated files.
+- At run time do not set `PYTHONPYCACHEPREFIX` or `PYTHONDONTWRITEBYTECODE`. Caches of packages newly installed in the overlay are generated in the overlay as usual, the plugin scripts' caches are written in the plugin directory as usual, and no new cache directory or run-time environment contract is added.
+- Directory permissions are not changed.
 
-2026-10-29 已核对 macOS arm64 的固定输入：原始 pip 26.2.2 在 `python/lib/python3.12/site-packages/pip/_vendor/distlib/` 内带有 `t32.exe`、`w32.exe`、`t64.exe`、`w64.exe`、`t64-arm.exe`、`w64-arm.exe`。其代码只在生成 Windows 命令脚本时读取模板字节，不直接执行这些原模板。recipe 为四个非 arm64 模板记录精确路径、SHA-256、已核对输入来源和用途；两个架构已匹配的模板不列为例外。其他平台必须核对自己的输入后再声明，不能照抄此清单。
+Fixed input of macOS arm64 was checked on 2026-10-29: the original pip 26.2.2 carries `t32.exe`, `w32.exe`, `t64.exe`, `w64.exe`, `t64-arm.exe` and `w64-arm.exe` inside `python/lib/python3.12/site-packages/pip/_vendor/distlib/`. Its code reads the template bytes only when generating Windows command scripts, and never executes these original templates directly. The recipe records the exact path, SHA-256, verified input source and purpose for the four non-arm64 templates; the two templates that already match the architecture are not listed as exceptions. Other platforms must check their own input before declaring, and may not copy this list.
 
-## 附加区
+## Overlay
 
-Agent 额外安装的包放在附加区，不写进预装区。这样新装的包不能改动预装包的版本。附加区在版本目录里面，升级和删除时随版本一起处理，不需要额外的目录或安装步骤。
+Extra packages the Agent installs go into the overlay and are not written into the preinstalled area. This way newly installed packages cannot change the versions of preinstalled packages. The overlay is inside the version directory, handled together with the version on upgrade and deletion, and needs no extra directory or install step.
 
-打包时建好附加区：
+The overlay is built at packaging time:
 
-1. 用预装解释器创建虚拟环境 `overlay/`，参数为 `--system-site-packages --without-pip`。附加区借用预装区的 pip。
-2. POSIX 上，把 `overlay/bin/python` 等链接改成指向 `../../python/bin/python3.12` 的相对链接。删除 `activate` 等用不到的脚本。
-3. 把 `pyvenv.cfg` 中的构建机绝对路径换成占位符，并在清单的 `rewrite` 中以 `text` 模式声明。安装时，通用的改写步骤把占位符换成真实的版本目录。
+1. Create a virtual environment `overlay/` with the preinstalled interpreter, with the arguments `--system-site-packages --without-pip`. The overlay borrows the pip of the preinstalled area.
+2. On POSIX, change links such as `overlay/bin/python` into relative links pointing to `../../python/bin/python3.12`. Delete scripts that are not needed, such as `activate`.
+3. Replace the build machine's absolute path in `pyvenv.cfg` with a placeholder, and declare it in `text` mode in the manifest's `rewrite`. At install time the general rewrite step replaces the placeholder with the real version directory.
 
-固定预装包的版本：入口设置 `PIP_CONSTRAINT=${INSTALL_DIR_URL}/zcode/constraints.txt`。用 file URL 而不用 pip 配置文件里的路径，是因为 pip 会按空白拆分约束路径，含空格的用户目录（Windows 上常见）会出错；file URL 中的空格已编码。
+Pin the versions of preinstalled packages: the entry sets `PIP_CONSTRAINT=${INSTALL_DIR_URL}/zcode/constraints.txt`. A file URL is used instead of a path in a pip config file, because pip splits the constraint path on whitespace and a user directory with spaces (common on Windows) would fail; the spaces in a file URL are already encoded.
 
-效果：
+Effect:
 
 ```text
-zcode-python 的模块查找顺序
-1. 插件自己的目录（sys.path.insert、PYTHONPATH）
-2. 预装解释器的标准库
-3. 附加区的 site-packages   ← Agent 额外安装的包
-4. 预装区的 site-packages   ← 预装包
+Module lookup order of zcode-python
+1. The plugin's own directory (sys.path.insert, PYTHONPATH)
+2. The preinstalled interpreter's standard library
+3. The overlay's site-packages   ← extra packages the Agent installed
+4. The preinstalled area's site-packages   ← preinstalled packages
 
 zcode-python -m pip install X
-  → pip 来自预装区，包写进附加区
-  → 约束文件固定预装包的版本：X 需要不同版本时，安装报错，不覆盖预装包
+  → pip comes from the preinstalled area, the package is written to the overlay
+  → the constraints file pins the preinstalled package versions: when X needs a different version, the install errors out and does not overwrite the preinstalled package
 ```
 
-- Python 资源升级后，新版本带一个新的空附加区；旧附加区随旧版本一起删除。额外安装的包要按插件流程重新安装。
-- 删除 Python 时附加区一起删除。确认框追加 Python 自己的文案“Agent 额外安装的 Python 包也会删除。”关闭开关不删除附加区。
-- 卡片上的占用大小取自清单，不包含附加区中后装的包。
+- After a Python resource upgrade, the new version comes with a new empty overlay; the old overlay is deleted together with the old version. Extra packages must be installed again through the plugin flow.
+- Deleting Python deletes the overlay too. The confirmation dialog adds Python's own text "Python packages the Agent installed will also be deleted." (the dialog text itself is the Chinese string "Agent 额外安装的 Python 包也会删除。"). Turning the switch off does not delete the overlay.
+- The occupied size shown on the card comes from the manifest and does not include packages installed later in the overlay.
 
-## 入口
+## Entry
 
-- 入口名 `zcode-python`，专用入口。
-- 目标：`overlay/bin/python`，Windows 为 `overlay/Scripts/python.exe`。
-- 环境：
-  - 设置 `PYTHONNOUSERSITE=1`。不设时，用户装在 `~/.local` 的包排在预装包前面，会盖过预装版本。
-  - 设置 `PIP_CONSTRAINT`，见“附加区”。
-  - 清除 `PYTHONHOME`。用户环境中有这个变量时，预装解释器无法启动。
-  - `PYTHONPATH` 保持不变，因为插件会按命令设置它。
+- Entry name `zcode-python`, a dedicated entry.
+- Target: `overlay/bin/python`, on Windows `overlay/Scripts/python.exe`.
+- Environment:
+  - Set `PYTHONNOUSERSITE=1`. Without it, packages the user installed in `~/.local` come before the preinstalled packages and override the preinstalled versions.
+  - Set `PIP_CONSTRAINT`, see "Overlay".
+  - Clear `PYTHONHOME`. When this variable exists in the user's environment, the preinstalled interpreter cannot start.
+  - Leave `PYTHONPATH` unchanged, because plugins set it per command.
 
-## 运行检查
+## Run check
 
-- `zcode-python -c "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"`，输出必须包含 `zcode-python-ok`。超时 180 秒：首次导入要加载大量新写入的扩展库，macOS 首次检查实测约 45～63 秒（见通用规格的运行检查一步），原来的 60 秒没有余量。
-- `zcode-python -m pip --version`，输出必须包含 `pip`。超时 30 秒。
+- `zcode-python -c "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"`, and the output must contain `zcode-python-ok`. Timeout 180 seconds: the first import loads many newly written extension libraries, and the first check on macOS took about 45 to 63 seconds in measurement (see the run-check step of the general spec), so the original 60 seconds left no margin.
+- `zcode-python -m pip --version`, and the output must contain `pip`. Timeout 30 seconds.
 
-## 插件调用规则
+## Plugin calling rules
 
-- 运行脚本：`"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" ...`
-- 安装包：`"$(command -v zcode-python || command -v python3)" -m pip install ...`
-- Bash 的 setup 与 env_check 脚本在开头解析一次 `PY="$(command -v zcode-python || command -v python3)"`，之后的 Python 检查、包检查和 `pip install` 都用 `$PY`。
-- PowerShell 脚本先用 `Get-Command zcode-python -ErrorAction SilentlyContinue` 查找，找不到再用原有的 `py`、`python3`、`python` 选择逻辑。
-  - 文档中明确标注为 PowerShell 的原生示例使用相同的 `Get-Command` 选择规则和调用运算符 `&`；Bash 示例使用上面的 `command -v` 表达式。两者都只在入口不存在时选择系统解释器，不按运行结果自动回退。
-- 插件 Python 代码中用 `sys.executable -m pip install` 的地方不改，例如 `pdf.py` 的 env.fix 和 pypdf 自动安装。在 `zcode-python` 下运行时，`sys.executable` 就是附加区的解释器，包会装进附加区。
-- 工程门禁检查四个文档插件的 skills 和 scripts：除上述表达式外，不得出现裸 `python` 或 `python3` 调用。
-  - 检查 Markdown 命令示例、脚本命令及脚本输出的调用提示：解释器后接选项、脚本路径或参数，或出现在 shell 命令位置时，视为调用；裸 `pip install` 同样改为所选解释器的 `-m pip install`。在命令位置直接执行带参数的 `.py` 脚本路径（例如 `"$XLSX_SKILL_DIR/xlsx.py" pivot`）也视为调用，因为它经 shebang 落到系统 `python3`。
-  - 普通说明中的语言名、`python-docx` 等包名、代码围栏的语言标记、Python shebang、Python 字典键不算调用。shebang 仅声明脚本格式，插件仍通过上面的表达式启动脚本。
-  - PowerShell 的系统解释器候选列表保留，但只在找不到 `zcode-python` 时使用；Python 内部的 `sys.executable` 调用保留。
-- 远端、独立 CLI 和开关关闭时，表达式自然落到 `python3`，行为与现在相同。系统 Python 低于 3.11 或缺包时，按 setup.md 处理。
+- Run a script: `"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" ...`
+- Install packages: `"$(command -v zcode-python || command -v python3)" -m pip install ...`
+- Bash setup and env_check scripts resolve `PY="$(command -v zcode-python || command -v python3)"` once at the start, and later Python checks, package checks and `pip install` all use `$PY`.
+- PowerShell scripts first look up with `Get-Command zcode-python -ErrorAction SilentlyContinue`, and only if not found use the existing `py`, `python3`, `python` selection logic.
+  - Native examples in the documents explicitly marked as PowerShell use the same `Get-Command` selection rule and the call operator `&`; Bash examples use the `command -v` expression above. Both choose the system interpreter only when the entry does not exist, and do not fall back automatically based on run results.
+- Places in plugin Python code that use `sys.executable -m pip install` are not changed, for example env.fix and the pypdf auto install in `pdf.py`. When running under `zcode-python`, `sys.executable` is the overlay's interpreter, and packages are installed into the overlay.
+- The engineering gate checks the skills and scripts of the four document plugins: apart from the expressions above, no bare `python` or `python3` call may appear.
+  - Check Markdown command examples, script commands and the call hints in script output: an interpreter followed by options, a script path or arguments, or appearing in a shell command position, counts as a call; a bare `pip install` is likewise changed to the chosen interpreter's `-m pip install`. Directly executing a `.py` script path with arguments in a command position (for example `"$XLSX_SKILL_DIR/xlsx.py" pivot`) also counts as a call, because it falls through the shebang to the system `python3`.
+  - Language names in ordinary prose, package names such as `python-docx`, language markers of code fences, Python shebangs and Python dictionary keys do not count as calls. A shebang only declares the script format, and plugins still start scripts through the expressions above.
+  - PowerShell's candidate list of system interpreters is kept, but used only when `zcode-python` is not found; `sys.executable` calls inside Python are kept.
+- For remote, standalone CLI and when the switch is off, the expression falls through to `python3`, with the same behavior as now. When the system Python is below 3.11 or lacks packages, handle it per setup.md.
 
-## 出问题时
+## When something goes wrong
 
-“出问题”包括：
+"Something goes wrong" includes:
 
-- 用 `zcode-python` 安装包失败：当前平台没有这个包、与预装包的版本冲突、网络失败。
-- `zcode-python` 本身无法运行。
+- Installing a package with `zcode-python` fails: the package does not exist on this platform, it conflicts with the version of a preinstalled package, or the network fails.
+- `zcode-python` itself cannot run.
 
-脚本自身的错误不算，例如文档内容有问题。
+Errors of the script itself do not count, for example a problem in the document content.
 
 ```text
-出问题 → Agent 停下这一步 → 说明失败原因 → 让用户选择：
-  a) 只有这一步用用户自己的 python3；缺包时装进用户自己的 Python
-  b) 在“帮助 → 预装工具”中关闭 Python 的开关，之后都用用户自己的 Python
+Something goes wrong → the Agent stops this step → explains the failure reason → lets the user choose:
+  a) Use the user's own python3 for this step only; when a package is missing, install it into the user's own Python
+  b) Turn off the Python switch in "Help → Preinstalled tools", and use the user's own Python from then on
 ```
 
-Agent 不自动回退。回退可能要往用户自己的 Python 里安装包，这会改变用户电脑上的环境。各插件的 setup.md 写明这条规则。
+The Agent does not fall back automatically. A fallback may need to install packages into the user's own Python, which changes the environment on the user's computer. Each plugin's setup.md states this rule.
 
-## 体积（macOS arm64 实测）
+## Size (measured on macOS arm64)
 
-- 资源：`python-3.12.16-20261026-darwin-arm64-r2`。
-- 下载归档：**115169488 bytes**；清单安装字节数：**311814470 bytes**。
-- 安装字节数是归档展开内容的口径，不是文件系统分配空间。Python 附加区后来安装的包不计入该值。其他平台的实际体积以各自资源清单为准。
-- 与裁剪前的 `-r1` 相比：下载归档从 173350995 bytes 降到 115169488 bytes，安装字节数从 544706594 bytes 降到 311814470 bytes，归档条目从 23,325 个降到 10,339 个（见 [15 的 macOS arm64 记录](../issues/preinstalled-tools/15-python-resource-trim.md#macos-arm64-记录)）。
-- Windows x64 实测 `python-3.12.16-20261026-win32-x64-r2`：下载归档 **104928844 bytes**，清单安装字节数 **285738435 bytes**。与 `-r1` 相比，普通文件从 23,286 个降到 10,513 个，下载归档从 163392376 bytes 降到 104928844 bytes，安装字节数从 519876327 bytes 降到 285738435 bytes（见 [15 的 Windows x64 记录](../issues/preinstalled-tools/15-python-resource-trim.md#windows-x64-记录)）。
+- Resource: `python-3.12.16-20261026-darwin-arm64-r2`.
+- Download archive: **115169488 bytes**; manifest install bytes: **311814470 bytes**.
+- The install bytes are measured on the unpacked archive content, not file system allocated space. Packages installed later into the Python overlay are not counted. The actual size on other platforms follows each resource's manifest.
+- Compared with `-r1` before trimming: the download archive dropped from 173350995 bytes to 115169488 bytes, install bytes from 544706594 bytes to 311814470 bytes, and archive entries from 23,325 to 10,339 (see [the macOS arm64 record in 15](../issues/preinstalled-tools/15-python-resource-trim.md#macos-arm64-记录)).
+- Measured on Windows x64 `python-3.12.16-20261026-win32-x64-r2`: download archive **104928844 bytes**, manifest install bytes **285738435 bytes**. Compared with `-r1`, regular files dropped from 23,286 to 10,513, the download archive from 163392376 bytes to 104928844 bytes, and install bytes from 519876327 bytes to 285738435 bytes (see [the Windows x64 record in 15](../issues/preinstalled-tools/15-python-resource-trim.md#windows-x64-记录)).
 
-## macOS 签名
+## macOS signing
 
-- python-build-standalone 的二进制只有 ad-hoc 签名。Apple Silicon 只要求签名有效，ad-hoc 签名就够。
-- 预装进程用 Node 写文件，文件不带 quarantine 属性，所以不触发 Gatekeeper（推断）。
-- 保留上游签名，不在打包流水线中重签。必须在 macOS 13 和 15 真机上确认没有弹窗。企业 MDM 或安全软件是否会拦截 ad-hoc 签名的程序，没有找到证据，也要在验收中覆盖。
+- The python-build-standalone binaries carry only an ad-hoc signature. Apple Silicon only requires the signature to be valid, so an ad-hoc signature is enough.
+- The preinstall process writes files with Node, and the files carry no quarantine attribute, so Gatekeeper is not triggered (inference).
+- Keep the upstream signature and do not re-sign in the packaging pipeline. It must be confirmed on real macOS 13 and 15 machines that no dialog appears. No evidence was found on whether enterprise MDM or security software blocks ad-hoc signed programs, and acceptance must cover it too.
 
-## Windows 签名
+## Windows signing
 
-- `windowsSigning` 为 `zcode`，规则见通用规格的 [Windows 签名](README.md#windows-签名)。
-- 2026-11-04 核对 `python-3.12.16-20261026-win32-x64-r2`：PE 文件 163 个。已有有效签名的 10 个（Python Software Foundation 5 个，微软 5 个），保留不变。没有签名的 153 个：`.pyd` 131 个，`.dll` 10 个，`.exe` 12 个。
-- 排除 pip 的 6 个启动器模板：`python/Lib/site-packages/pip/_vendor/distlib/` 下的 `t32.exe`、`t64.exe`、`t64-arm.exe`、`w32.exe`、`w64.exe`、`w64-arm.exe`。pip 生成命令启动器时，复制模板并在文件末尾追加脚本，签名会失效。
-- 签名的文件有 147 个，包括 `python.exe`、`pythonw.exe`、`python312.dll`、`DLLs/` 下的扩展、site-packages 中的 `.pyd` 和随包 DLL，以及 `overlay/Scripts/` 和 `Lib/venv/scripts/nt/` 下的 `python.exe`、`pythonw.exe`。venv 原样复制这两个文件，签名仍然有效。
-- 附加区中 Agent 后来安装的包没有签名，见通用规格。
+- `windowsSigning` is `zcode`, see [Windows signing](README.md#windows-signing) in the general spec for the rules.
+- Checked `python-3.12.16-20261026-win32-x64-r2` on 2026-11-04: 163 PE files. 10 already have a valid signature (5 from Python Software Foundation, 5 from Microsoft) and are kept unchanged. 153 have no signature: 131 `.pyd`, 10 `.dll`, 12 `.exe`.
+- The 6 pip launcher templates are excluded: `t32.exe`, `t64.exe`, `t64-arm.exe`, `w32.exe`, `w64.exe`, `w64-arm.exe` under `python/Lib/site-packages/pip/_vendor/distlib/`. When pip generates a command launcher, it copies the template and appends the script to the end of the file, which invalidates the signature.
+- 147 files are signed, including `python.exe`, `pythonw.exe`, `python312.dll`, the extensions under `DLLs/`, the `.pyd` and bundled DLLs in site-packages, and the `python.exe` and `pythonw.exe` under `overlay/Scripts/` and `Lib/venv/scripts/nt/`. venv copies these two files as they are, and the signature stays valid.
+- Packages the Agent installs later into the overlay are unsigned, see the general spec.
 
-## 验收
+## Acceptance
 
-| ID    | 前置条件与操作                                                        | 必须观察到的结果                                                                                                                |
-| ----- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| PY-01 | Python 已就绪，四个插件各跑一个依赖 Python 的主流程                   | 都用 `zcode-python` 运行；预装包可导入；docx 目录脚本、pdf 的 reportlab 流程、xlsx 重算后的扫描、pptx 的 python-pptx 检查都成功 |
-| PY-02 | 关闭 Python 开关，再打开                                              | 关闭后表达式落到用户的 `python3`；打开后恢复                                                                                    |
-| PY-03 | 运行插件主流程，并用 `zcode-python -m pip install` 安装一个未预装的包 | 包在附加区中；预装区不新增文件，原有文件摘要也不变；下一次调用可以导入，预编译遗漏不能被忽略                                    |
-| PY-04 | 安装一个要求不同版本预装包的包                                        | pip 因约束失败；预装包不变；Agent 按“出问题时”处理                                                                              |
-| PY-05 | 直接用预装解释器 `python/bin/python3 -m pip install`                  | 被 `EXTERNALLY-MANAGED` 拒绝                                                                                                    |
-| PY-06 | 用户 `~/.local` 中装有另一版本的 numpy                                | `zcode-python` 导入的是预装的 numpy                                                                                             |
-| PY-07 | Python 升级到新的 `resourceId`                                        | 新版本的附加区为空；旧版本（含旧附加区）在下次启动时删除                                                                        |
-| PY-08 | 删除 Python                                                           | 确认框有附加区提示；附加区随版本目录删除                                                                                        |
-| PY-09 | 安装目录路径含空格和中文                                              | 改写后 `zcode-python` 可以运行；`-m pip install` 写进附加区，约束生效                                                           |
-| PY-10 | macOS 13 和 15 真机首次运行（人工）                                   | 没有 Gatekeeper 或安全软件弹窗                                                                                                  |
-| PY-11 | Windows 真机（人工）                                                  | 改写 `pyvenv.cfg` 后附加区可用；约束生效；入口 shim 正确传参                                                                    |
-| PY-12 | 检查新制作的资源                                                      | 预装区 site-packages 中没有 `tests` 目录；没有 `.opt-1.pyc`、`.opt-2.pyc`；运行检查与 PY-01 通过                                |
+| ID    | Preconditions and operation                                                          | What must be observed                                                                                                                                                                     |
+| ----- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PY-01 | Python is ready, and each of the four plugins runs one Python-dependent main flow    | All run with `zcode-python`; preinstalled packages can be imported; the docx directory script, the pdf reportlab flow, the xlsx scan after recalculation and the pptx python-pptx check all succeed |
+| PY-02 | Turn the Python switch off, then on again                                            | After it is turned off the expression falls through to the user's `python3`; after it is turned on it is restored                                                                        |
+| PY-03 | Run a plugin main flow, and install a package that is not preinstalled with `zcode-python -m pip install` | The package is in the overlay; the preinstalled area gets no new files and the digests of existing files do not change; the next call can import it; a precompile omission may not be ignored |
+| PY-04 | Install a package that requires a different version of a preinstalled package        | pip fails because of the constraint; the preinstalled package is unchanged; the Agent handles it per "When something goes wrong"                                                          |
+| PY-05 | Run `python/bin/python3 -m pip install` directly with the preinstalled interpreter   | Rejected by `EXTERNALLY-MANAGED`                                                                                                                                                          |
+| PY-06 | The user's `~/.local` has another version of numpy installed                         | `zcode-python` imports the preinstalled numpy                                                                                                                                             |
+| PY-07 | Python upgrades to a new `resourceId`                                                | The new version's overlay is empty; the old version (with its old overlay) is deleted at the next startup                                                                                 |
+| PY-08 | Delete Python                                                                        | The confirmation dialog has the overlay notice; the overlay is deleted with the version directory                                                                                         |
+| PY-09 | The install directory path contains spaces and Chinese characters                    | After the rewrite `zcode-python` runs; `-m pip install` writes into the overlay, and the constraint takes effect                                                                          |
+| PY-10 | First run on real macOS 13 and 15 machines (manual)                                  | No Gatekeeper or security software dialog                                                                                                                                                 |
+| PY-11 | Real Windows machine (manual)                                                        | The overlay works after the `pyvenv.cfg` rewrite; the constraint takes effect; the entry shim passes arguments correctly                                                                  |
+| PY-12 | Inspect a newly built resource                                                       | The preinstalled area's site-packages has no `tests` directories; there are no `.opt-1.pyc` and `.opt-2.pyc`; the run check and PY-01 pass                                                |
 
-需要实测才能确认的点：
+Points that need real measurement to confirm:
 
-- 改写 `pyvenv.cfg` 后的虚拟环境在三个系统上能否正常运行；POSIX 的相对链接是否被正确解析。
-- 用 `--without-pip` 创建的虚拟环境借用预装区的 pip，能否把包装进附加区。
-- `PIP_CONSTRAINT` 使用 file URL 时，对所有安装命令是否都生效。
-- `PIP_CONSTRAINT` 会被 `zcode-python` 启动的子进程继承。如果插件脚本在其中调用另一个 Python 的 pip，约束也会作用于它。现有插件的安装代码都用 `sys.executable`，不受影响。
+- Whether the virtual environment runs correctly on the three systems after the `pyvenv.cfg` rewrite; whether POSIX relative links are resolved correctly.
+- Whether a virtual environment created with `--without-pip` can borrow the preinstalled area's pip to install packages into the overlay.
+- Whether `PIP_CONSTRAINT` with a file URL takes effect for all install commands.
+- `PIP_CONSTRAINT` is inherited by child processes started by `zcode-python`. If a plugin script calls another Python's pip inside it, the constraint also applies to that. The install code of existing plugins all uses `sys.executable`, so they are not affected.

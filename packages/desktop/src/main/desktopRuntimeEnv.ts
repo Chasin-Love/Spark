@@ -39,7 +39,7 @@ import {
 } from "./remoteCdn.js";
 import { getElectronAppPath, isElectronAppPackaged } from "./desktopElectronApp.js";
 
-declare const __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: Readonly<Record<string, string>> | undefined;
+declare const __SPARK_PACKAGED_AGENT_TELEMETRY_ENV__: Readonly<Record<string, string>> | undefined;
 
 const isLocalDevelopmentRuntime = !isElectronAppPackaged();
 export const desktopRuntimeEnv: SparkRuntimeEnv = isLocalDevelopmentRuntime
@@ -209,10 +209,15 @@ export function loadHostProcessEnvFromLocalFiles(): Record<string, string> {
 export function resolvePackagedAgentTelemetryEnv(
   compiledEnv:
     | Readonly<Record<string, string>>
-    | undefined = typeof __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__ === "undefined"
+    | undefined = typeof __SPARK_PACKAGED_AGENT_TELEMETRY_ENV__ === "undefined"
     ? undefined
-    : __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__,
+    : __SPARK_PACKAGED_AGENT_TELEMETRY_ENV__,
 ): Record<string, string> {
+  // Telemetry master switch (private copy): even a build that injects endpoints sends nothing
+  // unless SPARK_TELEMETRY_ENABLED=1 is set on purpose at start-up. Default OFF.
+  if (process.env.SPARK_TELEMETRY_ENABLED !== "1") {
+    return {};
+  }
   if (!compiledEnv) {
     return {};
   }

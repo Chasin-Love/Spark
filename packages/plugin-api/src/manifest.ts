@@ -1,4 +1,4 @@
-// @zcode-dev/plugin-api/manifest (docs/plugins/extension-host.md §17.9): types for the manifest `extension` key and top-level `slots`.
+// @spark-dev/plugin-api/manifest (docs/plugins/extension-host.md §17.9): types for the manifest `extension` key and top-level `slots`.
 export type {
   ExtensionGrant,
   ExtensionManifest,

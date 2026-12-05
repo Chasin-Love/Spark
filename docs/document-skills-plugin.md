@@ -65,7 +65,7 @@ The local desktop preinstalls five tools: Python (including the packages the plu
 | Tool                  | How the plugin invokes it                                                                                                        | When not ready or switch off     |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Poppler, Pandoc, qpdf | The original command name, e.g. `pdftoppm`. The preinstalled entries come first in the Agent PATH                                | Falls back to the program the user installed |
-| Python                | Looks for `zcode-python` first, then `python3`; both run scripts and installed packages are written this way, see the [Python spec](preinstalled-tools/python.md#插件调用规则) | Falls back to the user's `python3` |
+| Python                | Looks for `zcode-python` first, then `python3`; both run scripts and installed packages are written this way, see the [Python spec](preinstalled-tools/python.md#plugin-calling-rules) | Falls back to the user's `python3` |
 | LibreOffice           | Unified entry `scripts/zcode_libreoffice.py`, which looks for `zcode-soffice` first                                              | Uses the system version (any version, including Dev) |
 
 - Packages installed under the preinstalled Python go into its add-on area and do not modify the preinstalled bundle. When installation fails or the preinstalled Python cannot run, the Agent explains why first, then the user chooses whether to use their own Python instead.

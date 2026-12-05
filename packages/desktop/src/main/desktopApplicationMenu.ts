@@ -19,12 +19,12 @@ import {
   clampDesktopZoomLevel,
 } from "./desktopZoom.js";
 import {
-  HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID,
+  HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID,
   HELP_TOGGLE_DEV_TOOLS_MENU_ID,
 } from "./desktopCommandHandlers.js";
 
-export const HELP_ZCODE_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
-export const HELP_ZCODE_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
+export const HELP_SPARK_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
+export const HELP_SPARK_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
 
 export function getDesktopMenuLabel(
   locale: Locale,
@@ -43,7 +43,7 @@ export function resolveSystemApplicationLocale(): Locale {
 
 export function updateSparkStdioTapDevMenuState() {
   const menu = Menu.getApplicationMenu();
-  const item = menu?.getMenuItemById(HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID);
+  const item = menu?.getMenuItemById(HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID);
   if (!item) {
     return;
   }
@@ -284,7 +284,7 @@ function buildApplicationMenuTemplate(options: {
         ...(isLocalDevelopmentRuntime && stdioTapState.visible
           ? [
               {
-                id: HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID,
+                id: HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID,
                 label: getLabel(desktopMenuMessageIds.helpToggleSparkStdioTap),
                 type: "checkbox" as const,
                 checked: stdioTapState.enabled,
@@ -301,7 +301,7 @@ function buildApplicationMenuTemplate(options: {
                 label: getLabel(desktopMenuMessageIds.helpSparkEndpoint),
                 submenu: [
                   {
-                    id: HELP_ZCODE_ENDPOINT_PRODUCTION_MENU_ID,
+                    id: HELP_SPARK_ENDPOINT_PRODUCTION_MENU_ID,
                     label: getLabel(desktopMenuMessageIds.helpSparkEndpointProduction),
                     type: "radio" as const,
                     checked: (options.zcodeEndpointSelection ?? "production") === "production",
@@ -311,7 +311,7 @@ function buildApplicationMenuTemplate(options: {
                       ),
                   },
                   {
-                    id: HELP_ZCODE_ENDPOINT_TEST_MENU_ID,
+                    id: HELP_SPARK_ENDPOINT_TEST_MENU_ID,
                     label: getLabel(desktopMenuMessageIds.helpSparkEndpointTest),
                     type: "radio" as const,
                     checked: options.zcodeEndpointSelection === "test",

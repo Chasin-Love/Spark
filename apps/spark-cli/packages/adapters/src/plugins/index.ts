@@ -22,6 +22,8 @@ import {
   HookEventName as HookEventNameValue,
   HookMatcherConfigSchema,
   SPARK_INLINE_PLUGIN_MARKETPLACE,
+  isSparkOfficialMarketplaceId,
+  LEGACY_OFFICIAL_PLUGIN_MARKETPLACE,
   SPARK_OFFICIAL_PLUGIN_MARKETPLACE,
 } from "@spark/contracts";
 import {
@@ -264,7 +266,7 @@ export class NodePluginAdapter implements PluginPort {
           });
         }
         // #76 (13-A, warn-only): scripts a hook runs are outside plugin trust; say so once if one changed.
-        if (hooksRunnable && loaded.marketplace !== "zcode-plugins-official") {
+        if (hooksRunnable && !isSparkOfficialMarketplaceId(loaded.marketplace)) {
           const changedScripts = await checkPluginScripts({
             pluginRoot: loaded.rootPath,
             rawHooks: hookSources.map((source) => source.rawHooks),
@@ -313,7 +315,7 @@ export class NodePluginAdapter implements PluginPort {
           parsePluginUiSurfaces({ loaded, declaredMcpServerNames, diagnostics }),
         );
         // #41a: the settings page uses this to show "the hook needs consent" and the current declaration digest (consent is for this set of commands).
-        if (loaded.marketplace !== SPARK_OFFICIAL_PLUGIN_MARKETPLACE && hookSources.length > 0) {
+        if (!isSparkOfficialMarketplaceId(loaded.marketplace) && hookSources.length > 0) {
           metadata.hookConsentRequired = true;
           metadata.hookDigest = hookDigest;
         }
@@ -515,7 +517,7 @@ export function canRunPluginHooks(input: {
   workspaceTrusted?: boolean;
 }): boolean {
   if (!input.hasHooks) return true;
-  if (input.loaded.marketplace === SPARK_OFFICIAL_PLUGIN_MARKETPLACE) return true;
+  if (isSparkOfficialMarketplaceId(input.loaded.marketplace)) return true;
   if (input.workspaceTrusted === true) return true;
   if (input.consents?.[input.loaded.id] === input.hookDigest) return true;
   const allow = (process.env.SPARK_PLUGIN_HOOKS_ALLOW ?? "")
@@ -813,15 +815,25 @@ async function scanOfficialCache(
     return bundledRoots;
   }
 
-  const cacheRoot = join(storageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE);
+  // LEGACY COMPAT: caches written before the marketplace rename live under the legacy id folder;
+  // scan the current folder first, then the legacy one, with the current folder winning per plugin name.
+  const cacheRoots = [
+    join(storageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE),
+    join(storageRoot, "cache", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE),
+  ];
   try {
     const roots: string[] = [];
-    for (const pluginEntry of await materials.directory(cacheRoot)) {
-      throwIfAborted(options);
-      if (!pluginEntry.isDirectory()) continue;
-      const pluginDir = join(cacheRoot, pluginEntry.name);
-      for (const versionEntry of await materials.directory(pluginDir)) {
-        if (versionEntry.isDirectory()) roots.push(join(pluginDir, versionEntry.name));
+    const seenPluginNames = new Set<string>();
+    for (const cacheRoot of cacheRoots) {
+      for (const pluginEntry of await materials.directory(cacheRoot)) {
+        throwIfAborted(options);
+        if (!pluginEntry.isDirectory()) continue;
+        if (seenPluginNames.has(pluginEntry.name)) continue;
+        seenPluginNames.add(pluginEntry.name);
+        const pluginDir = join(cacheRoot, pluginEntry.name);
+        for (const versionEntry of await materials.directory(pluginDir)) {
+          if (versionEntry.isDirectory()) roots.push(join(pluginDir, versionEntry.name));
+        }
       }
     }
     return roots;
@@ -830,8 +842,8 @@ async function scanOfficialCache(
     if (isNotFoundError(error)) return [];
     diagnostics.push({
       code: "plugin_root_not_found",
-      message: error instanceof Error ? error.message : `Failed to scan ${cacheRoot}`,
-      path: cacheRoot,
+      message: error instanceof Error ? error.message : `Failed to scan ${cacheRoots[0]}`,
+      path: cacheRoots[0],
       severity: "warning",
     });
     return [];

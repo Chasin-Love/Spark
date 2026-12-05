@@ -16,7 +16,7 @@ describe("auto-updater packaged clamp preserves the vendor gate", () => {
   it("returns the inert origin before the packaged-build clamp", () => {
     const start = src.indexOf("resolveEndpointOrigin: async () => {");
     expect(start).toBeGreaterThan(0);
-    const clamp = src.indexOf("return DEFAULT_ZCODE_ENDPOINT_ORIGIN;", start);
+    const clamp = src.indexOf("return DEFAULT_SPARK_ENDPOINT_ORIGIN;", start);
     expect(clamp).toBeGreaterThan(start);
     const before = src.slice(start, clamp);
     expect(before).toContain("isInertEndpointOrigin(origin)");

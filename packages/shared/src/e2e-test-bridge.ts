@@ -1,5 +1,5 @@
 export interface E2ETestBridgeEnvironment {
-  VITE_ZCODE_E2E_STORE_BRIDGE?: string;
+  VITE_SPARK_E2E_STORE_BRIDGE?: string;
   SPARK_E2E_RUN_ID?: string;
 }
 
@@ -8,5 +8,5 @@ export interface E2ETestBridgeEnvironment {
  * SPARK_ENV=test is only a product environment, and must not be used to widen what the renderer can read.
  */
 export function shouldEnableE2ETestBridge(env: E2ETestBridgeEnvironment): boolean {
-  return env.VITE_ZCODE_E2E_STORE_BRIDGE === "1" && Boolean(env.SPARK_E2E_RUN_ID?.trim());
+  return env.VITE_SPARK_E2E_STORE_BRIDGE === "1" && Boolean(env.SPARK_E2E_RUN_ID?.trim());
 }

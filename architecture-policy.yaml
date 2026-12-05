@@ -30,7 +30,6 @@ modules:
     managed: true
     requires: [session-control]
     publicEntrypoints:
-      - packages/shared/src/app-control/index.ts
       - packages/shared/src/app-control/contract.ts
     layers: {contract: .}
     owner: conversation
@@ -106,7 +105,6 @@ modules:
     requires: [app-control, shared, desktop, services]
     publicEntrypoints:
       - packages/desktop/src/app-control-navigation/contract.ts
-      - packages/desktop/src/app-control-navigation/index.ts
       - packages/desktop/src/app-control-navigation/host.ts
       - packages/desktop/src/app-control-navigation/main.ts
       - packages/desktop/src/app-control-navigation/renderer.ts
@@ -301,10 +299,7 @@ modules:
       - packages/ui/src/project-sidebar/contract.ts
       - packages/ui/src/project-sidebar/remote-project-connection.ts
       - packages/ui/src/project-sidebar/useSavedWorkflowProjectOptions.ts
-      - packages/ui/src/project-sidebar/RemoteProjectMenu.tsx
-      - packages/ui/src/project-sidebar/WorkspaceDragOverlay.tsx
       - packages/ui/src/project-sidebar/useRemoteProjectConnectionPresentation.ts
-      - packages/ui/src/project-sidebar/OfflineRemoteProjectRows.tsx
       - packages/ui/src/project-sidebar/RemoteConversationDisconnected.tsx
     layers:
       contract: contract.ts
@@ -419,7 +414,7 @@ modules:
     roots: [packages/services/src/gen-ui]
     managed: true
     requires: [services, shared, rpc, gen-ui-protocol, mcp-apps-protocol]
-    publicEntrypoints: [packages/services/src/gen-ui/index.ts, packages/services/src/gen-ui/contract.ts, packages/services/src/gen-ui/node.ts]
+    publicEntrypoints: [packages/services/src/gen-ui/contract.ts, packages/services/src/gen-ui/node.ts]
     layers: {domain: domain, app: app, adapters: adapters}
     layerOrder: [domain, app, adapters]
     owner: conversation
@@ -632,7 +627,6 @@ modules:
     requires:
       - ui
     publicEntrypoints:
-      - packages/ui/src/components/mobile-ui/index.ts
       - packages/ui/src/components/mobile-ui/contract.ts
       - packages/ui/src/components/mobile-ui/DevicePlatformIcon.tsx
       - packages/ui/src/components/mobile-ui/SparkAppLogo.tsx
@@ -1150,7 +1144,6 @@ modules:
       - shared
       - ui
     publicEntrypoints:
-      - packages/ui/src/conversation-share-interaction/index.ts
       - packages/ui/src/conversation-share-interaction/contract.ts
       - packages/ui/src/conversation-share-interaction/ConversationSharePopover.tsx
       - packages/ui/src/conversation-share-interaction/ConversationShareExpiryPicker.tsx
@@ -1251,7 +1244,6 @@ modules:
     publicEntrypoints:
       - packages/services/src/voice-input/index.ts
       - packages/services/src/voice-input/contract.ts
-      - packages/services/src/voice-input/node.ts
     layers:
       adapters: .
     owner: desktop
@@ -1629,9 +1621,7 @@ modules:
       - web
       - web-auth
     publicEntrypoints:
-      - packages/web/src/share-manage/index.ts
       - packages/web/src/share-manage/contract.ts
-      - packages/web/src/share-manage/mockConversationShareManageClient.ts
     layers:
       ui: .
     owner: conversation
@@ -1803,7 +1793,7 @@ modules:
     layers:
       adapters: .
     owner: desktop
-  # plugin-api: the types package for plugin authors @zcode-dev/plugin-api (docs/plugins/extension-host.md §17.9).
+  # plugin-api: the types package for plugin authors @spark-dev/plugin-api (docs/plugins/extension-host.md §17.9).
   # Only re-exports types from extension-host-protocol and the v4 protocol (shared); all four sub-entries are public entries.
   # tsup.config.ts and scripts/ produce the dist declarations used outside the repo.
   - id: plugin-api
@@ -1846,7 +1836,6 @@ modules:
       - shared
       - ui
     publicEntrypoints:
-      - packages/web/src/auth/index.ts
       - packages/web/src/auth/contract.ts
     layers:
       app: .
@@ -2497,7 +2486,6 @@ exceptions:
   - id: ui-loader-circle-existing-edit
     rule: unmanaged-new-file
     paths:
-      - packages/ui/src/DeleteAllArchivedTasksButton.tsx
       - packages/ui/src/components/workflow-timeline/WorkflowRoll.tsx
       - packages/ui/src/components/workflow-timeline/WorkflowRosterParts.tsx
       - packages/ui/src/v4/BotTopicPreparation.tsx

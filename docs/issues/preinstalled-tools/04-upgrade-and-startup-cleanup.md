@@ -8,7 +8,7 @@ Status: done
 
 ## What to build
 
-After an App upgrade, only tools whose resources changed re-download. Until the new version is ready, the Agent keeps using the old version; a later App startup deletes the old version. The dialog shows both the in-use version and the target version. The rules are in the spec's [Upgrade](../../preinstalled-tools/README.md#升级) and [Startup cleanup](../../preinstalled-tools/README.md#启动清理) sections.
+After an App upgrade, only tools whose resources changed re-download. Until the new version is ready, the Agent keeps using the old version; a later App startup deletes the old version. The dialog shows both the in-use version and the target version. The rules are in the spec's [Upgrade](../../preinstalled-tools/README.md#upgrade) and [Startup cleanup](../../preinstalled-tools/README.md#startup-cleanup) sections.
 
 - **State**:
   - Each tool gains `installed`.

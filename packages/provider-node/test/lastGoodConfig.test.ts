@@ -52,4 +52,25 @@ describe("47a a bad read keeps the last good config", () => {
     expect(readFileSync(filePath, "utf8")).toBe("{ broken");
     repo.dispose?.();
   });
+
+  it("a restart with a broken file falls back to the copy kept on disk and leaves the file alone", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "spark-disk-copy-"));
+    const filePath = join(dir, "providers.json");
+    const first = new NodePersonalProviderConfigRepository({ filePath, pollingIntervalMs: false });
+    const saved = await first.update((cur) => ({
+      providers: cur.providers,
+      models: cur.models,
+      providerOrder: ["my-provider"],
+      defaultModelSelection: cur.defaultModelSelection,
+    }));
+    await first.read();
+    first.dispose?.();
+    expect(readFileSync(`${filePath}.last-good`, "utf8")).toBe(readFileSync(filePath, "utf8"));
+    writeFileSync(filePath, "{ broken after restart");
+    const fresh = new NodePersonalProviderConfigRepository({ filePath, pollingIntervalMs: false });
+    const got = await fresh.read();
+    expect(got.revision).toBe(saved.revision);
+    expect(readFileSync(filePath, "utf8")).toBe("{ broken after restart");
+    fresh.dispose?.();
+  });
 });

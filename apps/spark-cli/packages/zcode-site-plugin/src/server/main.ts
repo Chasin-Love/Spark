@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -19,7 +20,13 @@ export async function main(): Promise<void> {
   const dist = dirname(fileURLToPath(import.meta.url));
   const pluginRoot = join(dist, "..");
   const manifest = JSON.parse(
-    await readFile(join(pluginRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+    await readFile(
+      // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
+      [".spark-plugin", ".zcode-plugin"]
+        .map((marker) => join(pluginRoot, marker, "plugin.json"))
+        .find((candidate) => existsSync(candidate)) ?? join(pluginRoot, ".spark-plugin", "plugin.json"),
+      "utf8",
+    ),
   ) as { version: string };
 
   const server = createSitesServer({

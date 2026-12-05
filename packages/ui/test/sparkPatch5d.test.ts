@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -72,8 +72,9 @@ describe("patch 5f: protocol values that must stay in their original form", () =
     const client = src("services/src/feedback/feedbackHttpClient.ts");
     for (const v of ["已归档", "已提交"]) expect(client).toContain(`"${v}"`);
     expect(client).not.toMatch(/return "(Archived|Submitted)"/);
-    const timeline = src("ui/src/feedback/feedbackTimeline.tsx");
-    for (const v of ["开发中", "已解决", "已上线"]) expect(timeline).toContain(`"${v}"`);
+    // v67: feedbackTimeline.tsx was deleted in the authorized dead-code sweep;
+    // its status-text comparisons are gone with it. Guard against silent return:
+    expect(existsSync(resolve(pk, "ui/src/feedback/feedbackTimeline.tsx"))).toBe(false);
   });
   it("section titles and summary ids that other code matches by text are original", () => {
     expect(src("ui/src/feedback/feedbackSubmissionJob.ts")).toContain('"Feedback submitted"');

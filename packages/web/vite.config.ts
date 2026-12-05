@@ -32,12 +32,12 @@ export default defineConfig(({ mode }) => {
   // the start script explicitly picks test/production through process.env; it must take precedence over .env files,
   // otherwise share:test could be misresolved to the wrong endpoint by mode's stale config.
   const env = { ...loadEnv(mode, REPO_ROOT, ""), ...process.env };
-  const zcodeEnv = resolveSparkEnv(env.SPARK_ENV);
+  const sparkEnv = resolveSparkEnv(env.SPARK_ENV);
   const endpointEnv = {
     ...env,
-    SPARK_ENV: zcodeEnv,
+    SPARK_ENV: sparkEnv,
   };
-  const zcodeEndpointOrigin = resolveRuntimeSparkEndpointOrigin(endpointEnv);
+  const sparkEndpointOrigin = resolveRuntimeSparkEndpointOrigin(endpointEnv);
   const zaiOAuthOrigin = resolveZaiOAuthOrigin(endpointEnv);
   // remote control matches desktop/share pages: the BigModel auth domain must follow the product environment.
   const bigmodelOAuthOrigin = resolveBigModelApiOrigin(endpointEnv);
@@ -78,12 +78,12 @@ export default defineConfig(({ mode }) => {
         // in local Web login debugging, the OAuth token exchange must hit the live same-origin endpoint first.
         // this dedicated proxy goes before the `/api` wildcard proxy, so it is not forwarded to the local server and 404s.
         "/api/v1/oauth": {
-          target: zcodeEndpointOrigin,
+          target: sparkEndpointOrigin,
           changeOrigin: true,
           secure: true,
         },
         "/api/v1/remote": {
-          target: zcodeEndpointOrigin,
+          target: sparkEndpointOrigin,
           changeOrigin: true,
           secure: true,
           ws: true,
@@ -110,15 +110,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
-      __ZCODE_VERSION__: JSON.stringify(
+      __SPARK_VERSION__: JSON.stringify(
         resolveRemoteFrontendVersion(version, process.env.WEB_REMOTE_FRONTEND_VERSION),
       ),
-      __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
-      __ZCODE_COMMIT__: JSON.stringify(env.SPARK_COMMIT || "unknown"),
-      __ZCODE_ENV__: JSON.stringify(zcodeEnv),
-      "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify(zcodeEndpointOrigin),
-      // compatibility read name for the old Web runtime; new code uniformly reads VITE_ZCODE_BASE_URL.
-      "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify(zcodeEndpointOrigin),
+      __SPARK_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
+      __SPARK_COMMIT__: JSON.stringify(env.SPARK_COMMIT || "unknown"),
+      __SPARK_ENV__: JSON.stringify(sparkEnv),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify(sparkEndpointOrigin),
+      // compatibility read name for the old Web runtime; new code uniformly reads VITE_SPARK_BASE_URL.
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify(sparkEndpointOrigin),
       // explicitly inject the public OAuth config, so the Web side stops implicitly depending on source fallbacks under different modes.
       "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify(zaiOAuthClientId),
       "import.meta.env.VITE_ZAI_OAUTH_ORIGIN": JSON.stringify(zaiOAuthOrigin),

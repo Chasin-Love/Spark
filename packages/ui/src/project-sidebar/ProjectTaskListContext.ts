@@ -7,5 +7,7 @@ export const ProjectTaskListContext = createContext<{
   activeWorkspaceKey?: string;
   mobileActiveTaskKey?: string | null;
   onOpenTaskFiles?: (task: ProjectTask, remoteSessionId?: string) => Promise<void>;
+  /** Item 29: start a new chat from the CHATS header +. */
+  onCreateTask?: (request?: import("@/app-shell/types.js").CreateTaskRequest) => void;
   onPin?: (task: ProjectTask, pinned: boolean, commit: () => Promise<unknown>) => Promise<void>;
 }>({});

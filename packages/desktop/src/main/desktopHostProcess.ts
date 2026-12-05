@@ -29,7 +29,7 @@ import {
   HostResponseTypes,
   InternalChannels,
   LAUNCH_MARKS_QUERY_KEY,
-  RUNTIME_ZCODE_DEBUG,
+  RUNTIME_SPARK_DEBUG,
   serializeLaunchMarks,
   SPARK_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
 } from "@spark/shared";
@@ -273,7 +273,7 @@ export function spawnHostProcess(
   const credentialCipher = createSystemCredentialCipher({ filePath: getCredentialsFilePath() });
   const glmBinaryPath = resolveBundledGlmBinaryPath();
   const execArgv = [
-    ...(RUNTIME_ZCODE_DEBUG ? [`--inspect-brk=${RUNTIME_ZCODE_DEBUG}`] : []),
+    ...(RUNTIME_SPARK_DEBUG ? [`--inspect-brk=${RUNTIME_SPARK_DEBUG}`] : []),
     "--no-warnings",
   ];
   const child = electronUtilityProcess.fork(hostModulePath, [], {

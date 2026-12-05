@@ -11,7 +11,7 @@ import {
 /** Same switch as the right-click item on the sidebar button. Off by default; stored on this device only. */
 export function SidebarAutoHideSetting() {
   const { intl } = useSparkIntl();
-  const [on, setOn] = useState(() => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) === "1");
+  const [on, setOn] = useState(() => readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) !== "0");
   const label = intl.formatMessage({ id: "settings.sidebarAutoHide" });
 
   return (

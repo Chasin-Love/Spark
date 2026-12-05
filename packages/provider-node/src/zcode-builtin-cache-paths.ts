@@ -12,7 +12,7 @@ export interface SparkBuiltinCachePathOptions {
   readonly environmentConfigRoot: string;
   readonly platform: string;
   readonly appVersion: string;
-  readonly zcodeEndpointOrigin: string;
+  readonly sparkEndpointOrigin: string;
 }
 
 export interface SparkBuiltinCachePaths {
@@ -26,7 +26,7 @@ export function resolveSparkBuiltinCachePaths(
 ): SparkBuiltinCachePaths {
   const platform = normalizeSegment(options.platform, "platform");
   const appVersion = normalizeSegment(options.appVersion, "appVersion");
-  const endpointKey = createSparkBuiltinEndpointKey(options.zcodeEndpointOrigin);
+  const endpointKey = createSparkBuiltinEndpointKey(options.sparkEndpointOrigin);
   const directory = join(
     options.environmentConfigRoot,
     "runtime",
@@ -42,8 +42,8 @@ export function resolveSparkBuiltinCachePaths(
 }
 
 /** Normalizes the Spark control-plane Origin and maps it to a safe, stable cache path segment with negligible collision risk. */
-export function createSparkBuiltinEndpointKey(zcodeEndpointOrigin: string): string {
-  const normalized = normalizeSparkBuiltinEndpointOrigin(zcodeEndpointOrigin);
+export function createSparkBuiltinEndpointKey(sparkEndpointOrigin: string): string {
+  const normalized = normalizeSparkBuiltinEndpointOrigin(sparkEndpointOrigin);
   const digest = createHash("sha256").update(normalized).digest("hex").slice(0, 32);
   return `endpoint-${digest}`;
 }

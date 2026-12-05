@@ -80,7 +80,7 @@ import {
   resolveBigModelApiOrigin,
   resolveZaiBusinessBaseUrl,
   SPARK_VERSION,
-  DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
+  DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY,
   createDynamicWorkflowClientConfig,
   normalizeDynamicWorkflowMode,
   resolveDynamicWorkflowClientConfig,
@@ -103,7 +103,7 @@ const SPARK_CLIENT_CONFIG_API_PREFIX = "/api/v1/client/configs";
 const REQUEST_TIMEOUT_MS = 15_000;
 const CLIENT_CONFIG_CACHE_TTL_MS = 60 * 60 * 1000;
 const CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED = "coding_plan_zai_overseas_payment_required";
-const SPARK_JWT_TOKEN_KEY = "zcodejwttoken";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
 const log = createServiceLogger("codingPlanSubscription");
 
 // On merge the seconds-to-milliseconds boundary conversion was once lost, making the client misjudge pending entitlements by local time.
@@ -483,7 +483,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 
   async getModelContextBudgetStrategy(): Promise<SparkModelContextBudgetStrategy> {
     // 3.12.2: the budget is unified to preflight-v1; the compatibility method is kept, but it must no longer wait for the remote config on every session creation.
-    return DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY;
+    return DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY;
   }
 
   async getBillingDiscount(): Promise<CodingPlanBillingDiscountConfig | undefined> {

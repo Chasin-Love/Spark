@@ -1281,7 +1281,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
           // inconsistent with the cold-recovery artifact after the source file is deleted or overwritten. The same message/index must prefer the immutable copy.
           artifactUri =
             persistedAttachment.metadata?.artifactUri ??
-            (persistedAttachment.url.startsWith("zcode-artifact://")
+            (persistedAttachment.url.startsWith("spark-artifact://") || persistedAttachment.url.startsWith("zcode-artifact://")
               ? persistedAttachment.url
               : undefined);
           ref =
@@ -1410,7 +1410,8 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
         const { ref, mediaType } = await resolvePromptAttachment(input);
         // Reads must stay inside the session runtime: artifacts go through the session store, paths through the current
         // FileSystemPort, so SSH/WSL/Docker hit the correct remote filesystem.
-        if (ref.startsWith("zcode-artifact://")) {
+        // LEGACY COMPAT: references written before the scheme rename use the old scheme.
+        if (ref.startsWith("spark-artifact://") || ref.startsWith("zcode-artifact://")) {
           const artifact = await artifactStore.readToolResultArtifact({
             uri: ref,
             trace: traceContext,

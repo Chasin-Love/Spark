@@ -10,7 +10,7 @@ Sub RecalculateAndSave
   properties(2).Name = "UpdateDocMode"
   properties(2).Value = 0
   Dim document As Object
-  document = StarDesktop.loadComponentFromURL("__ZCODE_INPUT_URI__", "_blank", 0, properties())
+  document = StarDesktop.loadComponentFromURL("__SPARK_INPUT_URI__", "_blank", 0, properties())
   document.calculateAll()
   document.store()
   document.close(True)
@@ -31,7 +31,7 @@ Sub WriteReceipt(value As String)
   Dim files As Object, receiptStream As Object
   files = CreateUnoService("com.sun.star.ucb.SimpleFileAccess")
   receiptStream = CreateUnoService("com.sun.star.io.TextOutputStream")
-  receiptStream.setOutputStream(files.openFileWrite("__ZCODE_RECEIPT_URI__"))
+  receiptStream.setOutputStream(files.openFileWrite("__SPARK_RECEIPT_URI__"))
   receiptStream.setEncoding("UTF-8")
   receiptStream.writeString(value)
   receiptStream.closeOutput()

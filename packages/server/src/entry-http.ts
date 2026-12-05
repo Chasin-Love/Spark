@@ -15,7 +15,9 @@ async function main(): Promise<void> {
     content: readBundledSparkBuiltinProviderConfig(),
   });
   const port = Number(process.env["PORT"]) || 3030;
-  const host = process.env["SPARK_SERVER_HOST"]?.trim() || process.env["HOST"]?.trim() || undefined;
+  // v57 (local first): with no host set, listen on this machine only. Before, the server bound every network interface
+  // (Node's default) while the log said "localhost". Set SPARK_SERVER_HOST=0.0.0.0 to share it on purpose, ideally with SPARK_SERVER_AUTH_TOKEN.
+  const host = process.env["SPARK_SERVER_HOST"]?.trim() || process.env["HOST"]?.trim() || "127.0.0.1";
   const staticRoot = process.env["SPARK_WEB_STATIC_ROOT"]?.trim() || undefined;
   const authToken = process.env["SPARK_SERVER_AUTH_TOKEN"]?.trim() || undefined;
   const topicResourcePeers = createTopicResourcePeers();

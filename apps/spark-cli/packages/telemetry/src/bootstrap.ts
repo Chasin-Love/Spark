@@ -221,10 +221,10 @@ function normalizeTelemetryId(value: string | undefined): string | undefined {
 }
 
 async function resolveStandaloneDeviceMid(
-  zcodeHome: string | undefined,
+  sparkHome: string | undefined,
 ): Promise<string | undefined> {
-  const stateFile = zcodeHome
-    ? join(zcodeHome, "v2", "telemetry-state.json")
+  const stateFile = sparkHome
+    ? join(sparkHome, "v2", "telemetry-state.json")
     : join(homedir(), ".spark", "v2", "telemetry-state.json");
   const pending = pendingStandaloneDeviceMidByStateFile.get(stateFile);
   if (pending) return pending;

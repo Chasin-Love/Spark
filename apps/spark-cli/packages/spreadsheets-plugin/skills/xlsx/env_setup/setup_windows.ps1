@@ -19,7 +19,7 @@ function Write-Warn  { param($msg) Write-Host "  [WARN] $msg" -ForegroundColor Y
 function Write-Info  { param($msg) Write-Host "  [->] $msg" -ForegroundColor Cyan }
 
 # 入口存在即选用；运行失败不自动改用系统解释器。
-$PreinstalledPython = Get-Command zcode-python -ErrorAction SilentlyContinue
+$PreinstalledPython = Get-Command spark-python -ErrorAction SilentlyContinue
 $PyCmd = if ($PreinstalledPython) { $PreinstalledPython.Source } else { $null }
 if (-not $PyCmd) {
     foreach ($cmd in @("python3", "python", "py")) {

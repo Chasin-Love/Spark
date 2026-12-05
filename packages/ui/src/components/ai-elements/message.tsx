@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { isGlanceClick, requestGlance } from "@/lib/glanceRequest.js";
 import { Button } from "../ui/button.js";
 import { ButtonGroup, ButtonGroupText } from "../ui/button-group.js";
 import { cn } from "../lib/utils.js";
@@ -114,9 +115,9 @@ import { useOptionalServices } from "@/hooks/useServices.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import type { Theme } from "@/useTheme.js";
-import { createSparkFileCitationRemarkPlugin } from "@/lib/zcodeFileCitationRemarkPlugin.js";
+import { createSparkFileCitationRemarkPlugin } from "@/lib/sparkFileCitationRemarkPlugin.js";
 import { windowsFileLinkEscapeRemarkPlugin } from "@/lib/windowsFileLinkEscapeRemarkPlugin.js";
-import { projectSparkFileCitations } from "@/lib/zcodeFileCitation.js";
+import { projectSparkFileCitations } from "@/lib/sparkFileCitation.js";
 import { rewriteMarkdownArtifactImageSources } from "@spark/shared";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
@@ -397,7 +398,7 @@ export type MessageResponseProps = {
   onOpenCodeViewer?: (source: CodeViewerSource) => void;
   onOpenFileLink?: (target: MessageFileLinkTarget) => void;
   onOpenExternalUrl?: (url: string) => void;
-  /** Enabled only for the Assistant body: projects complete zcode-file-citations into the existing file links. */
+  /** Enabled only for the Assistant body: projects complete spark-file-citations into the existing file links. */
   renderSparkFileCitations?: boolean;
 };
 
@@ -1651,7 +1652,15 @@ const MessageFileLinkButton = forwardRef<HTMLButtonElement, MessageFileLinkButto
         type="button"
         className={cn(messageFileLinkClassName, "cursor-pointer", className)}
         title={fileLink.path}
-        onClick={onOpen}
+        onClick={(event) => {
+          // v35 Glance: Alt+click previews the file in a floating card instead of opening a side-pane tab.
+          if (isGlanceClick(event)) {
+            event.preventDefault();
+            requestGlance(fileLink);
+            return;
+          }
+          onOpen();
+        }}
         {...props}
       >
         <FileDisplayIcon src={fileIconSrc} size={16} className="ml-0.5 shrink-0 self-center" />

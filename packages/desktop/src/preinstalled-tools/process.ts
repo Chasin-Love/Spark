@@ -12,13 +12,13 @@ import {
 } from "@spark/services/node";
 import { PreinstalledToolsCoordinator } from "@desktop/preinstalled-tools/coordinator.js";
 
-declare const __ZCODE_PREINSTALL_TEST_BUILD__: boolean;
+declare const __SPARK_PREINSTALL_TEST_BUILD__: boolean;
 
 const parent = process.parentPort;
 if (!parent) throw new Error("The preinstalled tools process needs a communication port from its parent process");
 // E2E builds only: simulate pre-initialization exit from a corrupted install package (PT-30/31); production builds remove the whole block.
 if (
-  __ZCODE_PREINSTALL_TEST_BUILD__ &&
+  __SPARK_PREINSTALL_TEST_BUILD__ &&
   process.env.SPARK_E2E_PREINSTALLED_TOOLS_EXIT_BEFORE_INIT === "1"
 )
   process.exit(1);

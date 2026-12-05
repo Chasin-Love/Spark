@@ -92,7 +92,7 @@ const CODING_PLAN_DETAIL_SERIES_COLORS = [
 ] as const;
 const MAX_SELECTED_CODING_PLAN_DETAIL_SERIES = 3;
 const CODING_PLAN_USAGE_TRENDS_SECTION_ID = "coding-plan-usage-trends";
-const HIDDEN_CODING_PLAN_PROVIDER_NAMES = new Set(["BigModel - Coding Plan"]);
+const HIDDEN_CODING_PLAN_PROVIDER_NAMES = new Set(["BigModel - Coding Plan", "Coding Plan (China)"]);
 type CodingPlanUsageTrendRange = Extract<CodingPlanUsageRange, "7d" | "30d">;
 
 export function CodingPlanUsagePanel({

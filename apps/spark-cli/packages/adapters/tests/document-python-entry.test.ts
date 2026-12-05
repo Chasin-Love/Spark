@@ -34,7 +34,7 @@ async function fixture() {
     `#!/bin/sh\nprintf '%s|%s\\n' ${quote(source)} "$*" >> ${quote(calls)}\nprintf 'Python 3.12.0\\n'\nexit "\${FAKE_PYTHON_EXIT:-0}"\n`;
   await writeFile(join(bin, "python3"), interpreter("system"), { mode: 0o755 });
   const installEntry = () =>
-    writeFile(join(bin, "zcode-python"), interpreter("managed"), { mode: 0o755 });
+    writeFile(join(bin, "spark-python"), interpreter("managed"), { mode: 0o755 });
   const env = { ...process.env, PATH: [bin, "/usr/bin", "/bin"].join(delimiter) };
   return { root, bin, calls, env, installEntry };
 }

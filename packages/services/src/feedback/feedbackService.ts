@@ -27,7 +27,7 @@ import {
 import { cleanupLogArchive, prepareCompactLogArchive } from "./compactLogArchive.js";
 import { getFeedbackAttachmentDir } from "../paths.js";
 
-const SPARK_JWT_TOKEN_KEY = "zcodejwttoken";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
 const FEEDBACK_ACCESS_TOKEN_KEY = "zcodefeedbackaccesstoken";
 
 export interface CreateFeedbackServiceOptions {

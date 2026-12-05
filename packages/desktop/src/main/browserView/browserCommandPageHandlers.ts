@@ -4,6 +4,7 @@ import { EVALUATE_SCRIPT, SNAPSHOT_SCRIPT, VIEWPORT_SCRIPT } from "./browserComm
 import {
   DEFAULT_NAVIGATE_SETTLE_MS,
   BrowserNavigationTimeoutError,
+  completeBareNavigateUrl,
   isAllowedBrowserUrl,
   readState,
   settleNavigation,
@@ -167,10 +168,12 @@ async function confirmAbortedNavigationCommitted(
 
 export async function handleNavigate(
   view: ControlledView,
-  command: Extract<BrowserCommand, { method: "navigate" }>,
+  rawCommand: Extract<BrowserCommand, { method: "navigate" }>,
   done: BrowserCommandDone,
   opts?: { navigateSettleMs?: number; signal?: AbortSignal },
 ): Promise<BrowserCommandResult> {
+  // Item 30: "youtube" or "youtube.com" become full https URLs before the allowlist check.
+  const command = { ...rawCommand, url: completeBareNavigateUrl(rawCommand.url) };
   if (!isAllowedBrowserUrl(command.url)) {
     return done({
       ok: false,

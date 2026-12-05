@@ -134,7 +134,7 @@ if (phase === "before") {
       assert.ok(sameFile(await selected(name), entryPath(name)), `${name} 未解析到预装入口`);
   await verifySignatures();
   const runPlugin = (label, path, args, expected = 0) =>
-    execute("zcode-python", [documentChecks, "run", label, path, ...args], expected);
+    execute("spark-python", [documentChecks, "run", label, path, ...args], expected);
   await runPlugin(
     "documents",
     join(roots.documents, "skills/docx/scripts/add_toc_placeholders.py"),
@@ -150,7 +150,7 @@ if (phase === "before") {
     "12",
   ]);
   await writeFile(join(directory, "palette.json"), palette.stdout);
-  await execute("zcode-python", [documentChecks, "report"]);
+  await execute("spark-python", [documentChecks, "report"]);
   for (const name of ["Word PDF", "PPT PDF", "旧文档"])
     await mkdir(join(docs, name), { recursive: true });
   // Two independent documents convert in parallel, reusing the real plugin's isolated config; they do not share the user's default profile.
@@ -217,7 +217,7 @@ if (phase === "before") {
     join(docs, "PPT PDF/中文 字体验收.pdf"),
     join(docs, "PPT PDF/slide"),
   ]);
-  await execute("zcode-python", [documentChecks, "check"]);
+  await execute("spark-python", [documentChecks, "check"]);
   const checks = await get("document-results");
   const render = await get("runtime-pdf2image");
   // pdf2image calls pdftoppm.exe on Windows; both spellings are checked against the program actually resolved on PATH.
@@ -245,14 +245,14 @@ if (phase === "before") {
   }
   const defaultImports = JSON.parse(
     (
-      await execute("zcode-python", [
+      await execute("spark-python", [
         "-c",
         "import sys,json; assert not sys.dont_write_bytecode; assert sys.pycache_prefix is None; import openpyxl,xlsxwriter,defusedxml,docx,lxml,reportlab,pypdf,pikepdf,pdfplumber,pypdfium2,pdf2image,PIL,pptx,matplotlib,pandas,numpy; print(json.dumps({'dontWriteBytecode':sys.dont_write_bytecode,'pycachePrefix':sys.pycache_prefix,'executable':sys.executable}))",
       ])
     ).stdout,
   );
   await put("default-cache-imports", defaultImports);
-  await execute("zcode-python", [
+  await execute("spark-python", [
     "-m",
     "pip",
     "install",
@@ -262,7 +262,7 @@ if (phase === "before") {
   ]);
   const addon = JSON.parse(
     (
-      await execute("zcode-python", [
+      await execute("spark-python", [
         "-c",
         "import json,zcode_full_chain_probe as p;print(json.dumps({'value':p.value,'path':p.__file__}))",
       ])
@@ -307,7 +307,7 @@ if (phase === "before") {
       bash,
       [
         "-c",
-        '"$(command -v zcode-python || command -v python3)" -c "import sys;print(sys.executable)"',
+        '"$(command -v spark-python || command -v python3)" -c "import sys;print(sys.executable)"',
       ],
       isWindows ? null : 0,
     );
@@ -315,12 +315,12 @@ if (phase === "before") {
     assert.ok(!actual.startsWith((await record("python")).installationDir));
   } else {
     actual = (
-      await execute("zcode-python", ["-c", "import sys;print(sys.executable)"])
+      await execute("spark-python", ["-c", "import sys;print(sys.executable)"])
     ).stdout.trim();
     assert.ok(actual.startsWith((await record("python")).installationDir));
   }
   if (phase.startsWith("libreoffice")) {
-    const check = await execute("zcode-python", [
+    const check = await execute("spark-python", [
       join(await plugin("documents"), "scripts/spark_libreoffice.py"),
       "check",
     ]);
@@ -351,7 +351,7 @@ if (phase === "before") {
   };
 } else if (phase === "fallbacks") {
   await assertSameAgent();
-  await execute("zcode-python", [join(directory, "fallback_checks.py")]);
+  await execute("spark-python", [join(directory, "fallback_checks.py")]);
   result = await get("fallback-results");
 } else if (phase.startsWith("upgrade-")) {
   const currentAncestors = await ancestors();

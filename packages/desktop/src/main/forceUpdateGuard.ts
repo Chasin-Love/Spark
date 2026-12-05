@@ -1,5 +1,5 @@
 import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   SPARK_VERSION,
   buildSparkEndpointUrls,
   getForceUpdateMinimalVersionFromConfig,
@@ -48,7 +48,7 @@ export interface ForceUpdateGuardOptions {
 }
 
 export function resolveForceUpdateClientConfigUrl(
-  endpointOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  endpointOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN,
 ): string {
   const url = new URL(
     `${buildSparkEndpointUrls(endpointOrigin).origin}${SPARK_CLIENT_CONFIG_API_PATH}`,
@@ -196,7 +196,7 @@ export async function resolveDesktopForceUpdateRequirement(options: {
 
 export function resolveForceUpdateDownloadUrl(
   locale: Locale,
-  endpointOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  endpointOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN,
 ): string {
   const origin = buildSparkEndpointUrls(endpointOrigin).origin;
   return locale === "zh-CN" ? `${origin}/cn` : `${origin}/en`;

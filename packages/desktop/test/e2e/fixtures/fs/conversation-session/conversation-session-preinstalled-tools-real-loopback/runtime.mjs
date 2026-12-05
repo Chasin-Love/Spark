@@ -15,11 +15,11 @@ export const agentCommand = /(?:spark-agent|spark-cli|zcode-cli|agent-cli|zcode-
 export const docs = join(directory, "中文 空格");
 export const tools = ["python", "qpdf", "pandoc", "poppler", "libreoffice"];
 export const entries = {
-  python: ["zcode-python"],
+  python: ["spark-python"],
   qpdf: ["qpdf"],
   pandoc: ["pandoc"],
   poppler: ["pdftoppm", "pdftotext", "pdfimages", "pdfinfo"],
-  libreoffice: ["zcode-soffice"],
+  libreoffice: ["spark-soffice"],
 };
 export const hash = async (path) =>
   createHash("sha256")

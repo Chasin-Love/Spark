@@ -81,7 +81,7 @@ export class EndpointScopedSparkBuiltinSource implements ProviderSource<Provider
       environmentConfigRoot: this.#options.environmentConfigRoot,
       platform: this.#options.platform,
       appVersion: this.#options.appVersion,
-      zcodeEndpointOrigin: endpointOrigin,
+      sparkEndpointOrigin: endpointOrigin,
     });
     if (this.#current?.activeFilePath === paths.activeFilePath) return this.#current;
 

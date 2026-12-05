@@ -104,7 +104,7 @@ export async function resolveSuggestedPluginReference(
   ) {
     return unavailable(
       "plugin_suggested_reference_untrusted_source",
-      "Recommended plugin is not from the trusted official zcode-plugins-official source",
+      "Recommended plugin is not from the trusted official spark-plugins-official source",
     );
   }
 
@@ -187,7 +187,7 @@ export async function resolveSuggestedPluginReference(
       // A refresh timeout must abort the underlying network/process; merely ending the protocol wait would let the old operation keep rewriting the catalog snapshot.
       refreshTimeout = setTimeout(() => {
         refreshTimedOut = true;
-        const timeoutError = new Error("Refreshing zcode-plugins-official timed out (10000 ms)");
+        const timeoutError = new Error("Refreshing spark-plugins-official timed out (10000 ms)");
         timeoutError.name = "TimeoutError";
         refreshController.abort(timeoutError);
         reject(timeoutError);

@@ -14,9 +14,9 @@ const TEXT_FILES = [
   "documents-plugin/skills/docx/references/ooxml.md",
 ];
 const MANIFESTS = [
-  "pdf-plugin/.zcode-plugin/plugin.json",
-  "documents-plugin/.zcode-plugin/plugin.json",
-  "zcode-guide-plugin/.zcode-plugin/plugin.json",
+  "pdf-plugin/.spark-plugin/plugin.json",
+  "documents-plugin/.spark-plugin/plugin.json",
+  "zcode-guide-plugin/.spark-plugin/plugin.json",
 ];
 
 describe("skill docs and templates carry Spark, not the vendor, as author/creator", () => {

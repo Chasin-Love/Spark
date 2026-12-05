@@ -37,6 +37,7 @@ import {
   loadPersistedConfig,
   makeServerId,
   MCP_DELETED_PRELOAD_KEY,
+  migrateLegacyMcpSourceId,
   safeReadJson,
   safeWriteJson,
 } from "@/store/mcpStoreHelpers.js";
@@ -284,7 +285,10 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
       // The MCP enable/disable state has migrated to ~/.spark/cli/config.json, and the old localStorage must no longer be read,
       // otherwise the old local switch would override the new Spark Agent config source.
       const enabledStates: Record<string, boolean> = {};
-      const deletedPreload = new Set<string>(safeReadJson<string[]>(MCP_DELETED_PRELOAD_KEY, []));
+      // LEGACY COMPAT: ids written before the source rename carry the old prefix; migrate on read.
+      const deletedPreload = new Set<string>(
+        safeReadJson<string[]>(MCP_DELETED_PRELOAD_KEY, []).map(migrateLegacyMcpSourceId),
+      );
       const servers = buildServerList(config, [], enabledStates, deletedPreload, []);
       set({
         config,
@@ -408,7 +412,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
     deleteMcpServer: (name) => get().deleteSparkAgentMcpServer(name),
     addScopedMcpServer: async (source, name, config, projectPath) => {
       invalidateStatusListRequests();
-      const targetSource: CliMcpSource = source === "mcp" ? "zcodeagentmcp" : source;
+      const targetSource: CliMcpSource = source === "mcp" ? "sparkagentmcp" : source;
       // After the settings page saves, it immediately triggers an agent-side mcp/list reconnect.
       // First wait for the config to be persisted, then update the local store, to avoid the agent reading the old timeoutMs and showing an old health state.
       await persistScopedChange(targetSource, {
@@ -422,7 +426,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
     },
     updateScopedMcpServer: async (source, name, config, projectPath) => {
       invalidateStatusListRequests();
-      const targetSource: CliMcpSource = source === "mcp" ? "zcodeagentmcp" : source;
+      const targetSource: CliMcpSource = source === "mcp" ? "sparkagentmcp" : source;
       // The fix reason is the same as for add: local state changes drive health state refresh, which must happen after the on-disk config is updated.
       await persistScopedChange(targetSource, {
         action: "upsert",
@@ -435,7 +439,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
     },
     deleteScopedMcpServer: (source, name, projectPath) => {
       invalidateStatusListRequests();
-      const targetSource: CliMcpSource = source === "mcp" ? "zcodeagentmcp" : source;
+      const targetSource: CliMcpSource = source === "mcp" ? "sparkagentmcp" : source;
       persistScopedChange(targetSource, {
         action: "delete",
         source: targetSource,
@@ -480,11 +484,11 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
     deleteOpenCodeMcpServer: (name, projectPath) =>
       get().deleteScopedMcpServer("opencodemcp", name, projectPath),
     addSparkAgentMcpServer: (name, config, projectPath) =>
-      get().addScopedMcpServer("zcodeagentmcp", name, config, projectPath),
+      get().addScopedMcpServer("sparkagentmcp", name, config, projectPath),
     updateSparkAgentMcpServer: (name, config, projectPath) =>
-      get().updateScopedMcpServer("zcodeagentmcp", name, config, projectPath),
+      get().updateScopedMcpServer("sparkagentmcp", name, config, projectPath),
     deleteSparkAgentMcpServer: (name, projectPath) =>
-      get().deleteScopedMcpServer("zcodeagentmcp", name, projectPath),
+      get().deleteScopedMcpServer("sparkagentmcp", name, projectPath),
 
     toggleServer: async (id, enabled) => {
       invalidateStatusListRequests();
@@ -556,7 +560,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
         servers: state.servers.map((server) => {
           const enabled = state.enabledStates[server.id] ?? server.enabled;
           if (
-            server.source !== "zcodeagentmcp" ||
+            server.source !== "sparkagentmcp" ||
             !enabled ||
             (!server.changed && server.status !== "unknown")
           ) {
@@ -586,7 +590,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
         statusSnapshots: {},
         servers: state.servers.map((server) => {
           const enabled = state.enabledStates[server.id] ?? server.enabled;
-          if (server.source !== "zcodeagentmcp" || !enabled || server.status !== "connecting") {
+          if (server.source !== "sparkagentmcp" || !enabled || server.status !== "connecting") {
             return server;
           }
           return {
@@ -671,7 +675,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
       for (const server of servers) {
         const isEnabled = enabledStates[server.id] ?? server.enabled;
         if (!isEnabled) continue;
-        if (server.source !== "zcodeagentmcp") continue;
+        if (server.source !== "sparkagentmcp") continue;
         if (server.scope === "workspace" && server.projectPath !== currentProjectPath) continue;
 
         const existing = candidates.get(server.name);
@@ -713,7 +717,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
 
     mergePreloadedMcpServers: (preloaded) => {
       const { deletedPreloadMcpServers, nativeServers } = get();
-      const targetSource: CliMcpSource = "zcodeagentmcp";
+      const targetSource: CliMcpSource = "sparkagentmcp";
       const nextNativeServers = nativeServers.slice();
       let changed = false;
 
@@ -744,7 +748,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
     },
 
     deletePreloadedMcpServer: (source, name) => {
-      const targetSource: CliMcpSource = source === "mcp" ? "zcodeagentmcp" : source;
+      const targetSource: CliMcpSource = source === "mcp" ? "sparkagentmcp" : source;
       const key = makeServerId(targetSource, name);
       persistScopedChange(targetSource, { action: "delete", source: targetSource, name });
       set((state) => {

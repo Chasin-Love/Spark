@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // Neither the example plugin nor the type package is on shared's dependency chain; read the protocol source by relative path for this one constant only.
 import { EXTENSION_API_VERSION } from "../../shared/src/extension-host/manifest.js";
 
-describe("@zcode-dev/plugin-api version", () => {
+describe("@spark-dev/plugin-api version", () => {
   it("equals EXTENSION_API_VERSION", async () => {
     const manifest = JSON.parse(
       await readFile(new URL("../package.json", import.meta.url), "utf8"),

@@ -361,7 +361,7 @@ describe("每工具 Agent 使用开关（待审核）", () => {
       expect(await toggle(toolId).getAttribute("aria-checked")).toBe("false");
     }
     await expect(stat(preinstalledEntryPath(bin, "qpdf"))).rejects.toHaveProperty("code", "ENOENT");
-    await expect(stat(preinstalledEntryPath(bin, "zcode-soffice"))).rejects.toHaveProperty(
+    await expect(stat(preinstalledEntryPath(bin, "spark-soffice"))).rejects.toHaveProperty(
       "code",
       "ENOENT",
     );

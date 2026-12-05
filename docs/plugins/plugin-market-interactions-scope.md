@@ -1,185 +1,186 @@
-# 插件市场交互调整：实施范围
+# Plugin marketplace interaction adjustments: implementation scope
 
-## 2026-10-22 列表样式与启停入口
+## 2026-10-22 list styling and enable/disable entries
 
-市场未安装条目显示安装按钮，已安装条目在行尾常驻启停开关；悬停或键盘聚焦显示开关左侧的更多菜单，菜单仅含卸载，触屏设备常显菜单。启停复用现有配置写入与刷新流程，卸载仍需确认。详情页保留更多菜单内的启用/停用与卸载，不增加单独开关。
+Uninstalled marketplace entries show an install button; installed entries have a permanent enable/disable switch at the end of the row; hovering or keyboard focus reveals a more menu to the left of the switch, containing only uninstall, and touch devices always show the menu. Enable/disable reuses the existing config write and refresh flow; uninstall still asks for confirmation. The detail page keeps enable/disable and uninstall inside the more menu, with no separate switch added.
 
-管理列表复用市场卡片，保持 40px 图标、标题和描述两行及相同行高，采用单列，保留“已安装”和“内置”两组。去除每行 User 默认、默认等配置来源标签，配置范围选择及继承行为不变。市场右上角“插件管理”使用正常字重的主按钮；管理标题左侧返回市场，添加左侧入口为“浏览插件市场”，替代原右上角“浏览全部插件”。
+The manage list reuses the marketplace cards, keeping the 40px icon, two lines of title and description, and the same row height, in a single column, keeping the "Installed" and "Builtin" groups. The per-row config-source labels like "User default" and "Default" are removed; config scope selection and inheritance behavior are unchanged. The marketplace's top-right "Plugin management" (插件管理) uses a normal-weight primary button; the manage title has a back-to-marketplace on its left, and the left-side entry is "Browse plugin marketplace" (浏览插件市场), replacing the old top-right "Browse all plugins" (浏览全部插件).
 
-本轮不修改市场源刷新性能、旧会话能力热加载或插件图标。
+This round does not touch marketplace source refresh performance, capability hot-loading in old sessions, or plugin icons.
 
-## 基线与原型
+## Baseline and prototype
 
-- 实施基线：staging `6295a71ff38a242af5704061fea6b3947ce7241b`。
-- 交互参考：`feat/side-pane-plugins-and-file-manager`，提交 `eb137c6fae42e727f139a7568a67df782446b345`。
-- 产品依据：《插件市场 & Side Pane 交互调整》2026-10-09 修订，第 4–7 节。
-- 本文件记录已确认的范围和实现约束，执行证据见验证矩阵。
+- Implementation baseline: staging `6295a71ff38a242af5704061fea6b3947ce7241b`.
+- Interaction reference: `feat/side-pane-plugins-and-file-manager`, commit `eb137c6fae42e727f139a7568a67df782446b345`.
+- Product basis: "Plugin marketplace & Side Pane interaction adjustments", revised 2026-10-09, sections 4-7.
+- This file records the confirmed scope and implementation constraints; execution evidence lives in the verification matrix.
 
-## 2026-10-11 范围修订
+## 2026-10-11 scope revision
 
-2026-10-16 扩展见 [草稿会话中的 MCP UI App](./draft-mcp-ui-session-spec.md)：桌面本地草稿预热就绪后可打开插件；主导航也提供「打开 UI」并进入既有根草稿。仍要求 Provider 就绪。
+2026-10-16 extension in [MCP UI Apps in draft sessions](./draft-mcp-ui-session-spec.md): plugins can be opened once a desktop local draft is prewarmed and ready; the main nav also offers "Open UI" (打开 UI) and enters the existing root draft. A ready Provider is still required.
 
-用户明确要求“插件管理还是要支持按照项目管理的”。此要求优先于 PRD 中取消项目管理维度的描述。
+The user explicitly required that "plugin management must still support per-project management". This requirement overrides the PRD text that removed the project dimension.
 
-- 插件管理保留全局 / 具体项目切换。全局安装与按项目管理同时成立。
-- 全局设置提供默认启用状态与配置；项目可以覆盖启用状态与配置，并恢复继承全局设置。
-- 项目内的暂停 / 启用只修改当前项目，不修改全局或其他项目；界面明确展示操作范围和配置来源。
-- 卸载仍是删除全局安装，确认时说明对其他项目的影响，不能把项目暂停表达为卸载。
-- 市场卡片（列表、详情、Side Pane）的暂停 / 启用固定修改 User 全局默认，卡片展示 User 层状态；项目覆盖只在“插件管理”中查看、修改和恢复继承。市场「打开」按 User 状态处理：User 未启用时按钮为「启用」，先写 User 启用再打开（与开关同层，项目覆盖为启用时同样写 User）；User 已启用时直接打开，不写配置。若当前项目覆盖为禁用导致没有可打开的界面，提示该插件在当前项目已禁用，并提供进入插件管理（当前项目视图）的入口，不改写项目覆盖。生效状态只在打开失败后查询，用于选择提示文案；查询之后不再写配置，避免迟到结果覆盖用户后续的启停操作。原因：“不指定项目”的对话每次使用新的草稿目录，写入项目覆盖会只作用于当前草稿，新对话仍继承全局（2026-11-13 修订）。
-- 插件管理嵌入市场内部，复用现有插件列表与配置能力；市场内不展开独立的 MCP / Skill 设置标签。首次默认全局，往返保留选中的项目和浏览条件。
+- Plugin management keeps the global / per-project switch. Global install and per-project management hold at the same time.
+- Global settings provide the default enable state and config; a project can override enable state and config, and can restore inheritance from global.
+- Pause / enable inside a project only modifies the current project, never global or other projects; the UI clearly shows the operation scope and config source.
+- Uninstall is still deleting the global install; the confirmation explains the impact on other projects, and a project pause must not be expressed as an uninstall.
+- Marketplace cards (list, detail, Side Pane) pause / enable always modify the User global default, and cards show User-layer state; project overrides are only viewed, modified, and restored to inheritance in "Plugin management". The marketplace's "Open" follows User state: when User is not enabled the button is "Enable" (启用), writing User enable first and then opening (same layer as the switch; when the project override is enabled it still writes User); when User is already enabled it opens directly, writing no config. If the current project's override is disabled so there is no UI to open, show that the plugin is disabled in the current project and offer an entry into plugin management (current-project view), without rewriting the project override. The effective state is queried only after an open failure, to choose the hint text; nothing is written after the query, so a late result cannot overwrite the user's later enable/disable operations. Reason: a "no project specified" conversation uses a fresh draft directory each time, so writing a project override would only affect the current draft while new conversations still inherit global (revised 2026-11-13).
+- Plugin management is embedded inside the marketplace, reusing the existing plugin list and config capabilities; no separate MCP / Skill settings tabs open inside the marketplace. The first view defaults to global, and round-trips keep the selected project and browse conditions.
 
-市场「打开」的判定顺序（配置写入只发生在查询面板之前，且由插件启停状态管理，期间按钮忙碌）：
+Decision order of the marketplace "Open" (config writes happen only before the panel query, are owned by plugin enable/disable state, and the button is busy throughout):
 
 ```mermaid
 flowchart LR
-  A["点击「启用」/「打开」"] --> B{"User 已启用？"}
-  B -- 否 --> C["写 User 启用"] --> D["查询当前项目面板"]
-  B -- 是 --> D
-  D -- 有面板 --> E["打开面板"]
-  D -- 无面板 --> F{"查生效状态：项目覆盖禁用？"}
-  F -- 是 --> G["提示当前项目已禁用 +「插件管理」入口（项目视图）"]
-  F -- 否 --> H["提示没有可用的插件界面"]
+  A["Click Enable / Open"] --> B{"User enabled?"}
+  B -- No --> C["Write User enable"] --> D["Query the current project's panels"]
+  B -- Yes --> D
+  D -- Has a panel --> E["Open the panel"]
+  D -- No panel --> F{"Check effective state: project override disabled?"}
+  F -- Yes --> G["Hint: disabled in the current project + Plugin management entry (project view)"]
+  F -- No --> H["Hint: no usable plugin UI"]
 ```
 
-## 社区插件：收录、发布与展示
+## Community plugins: intake, publishing, and display
 
-社区分段接真实目录数据；仅在没有社区条目时显示空态。分类在插件收录时完成，并贯穿目录发布、CLI 查询和客户端展示。
+The community segment consumes real catalog data; the empty state shows only when there are no community entries. Classification happens at plugin intake and flows through catalog publishing, CLI queries, and client display.
 
-### 分类语义
+### Classification semantics
 
-- 官方市场是分发渠道，继续使用 `zcode-plugins-official`，其中同时收录官方插件和社区插件。
-- 官方 / 社区表示插件的维护归属。外部团队、合作方和社区维护的插件归入社区；使用第三方服务的官方维护插件仍属于官方，不能根据服务品牌或作者字符串自动判定。
-- `category` 继续表示用途分类，例如开发工具、生产力；UI 能力是另一独立维度，不占用用途分类或维护归属字段。
-- 个人分段继续表示用户自行添加的市场和本地来源。个人来源声明自己属于官方或社区，不会使其进入 Spark 的公开 / 社区分段。
+- The official marketplace is the distribution channel and keeps using `zcode-plugins-official`; it holds both official and community plugins.
+- Official / community expresses maintenance ownership. Plugins maintained by external teams, partners, and the community are community; officially maintained plugins that use third-party services still belong to official, and must never be auto-classified by service brand or author string.
+- `category` keeps expressing the purpose classification, e.g. developer tools, productivity; UI capability is a separate independent dimension and occupies neither the purpose classification nor the maintenance-ownership field.
+- The personal segment keeps meaning marketplaces and local sources the user added themselves. A personal source declaring itself official or community does not move it into Spark's public / community segments.
 
-### 插件仓库改动
+### Plugin repo changes
 
-1. `zcode-plugins` 中，官方维护插件保留在 `plugins/<name>`，新增外部插件收录到 `external_plugins/<name>`。目录归属是收录分类的唯一真源，不再维护第二份手工分类名单。
-2. 外部提交新增插件时必须采用外部目录；对已有官方插件的修复不改变插件归属。更新贡献指南、提交模板和现有外部 PR 接收校验，在收录阶段检查目录、注册条目和用途分类。
-3. 校验器、打包器、增量发布及相关测试覆盖两个插件根目录，继续拒绝路径穿越、符号链接和未登记目录。沿用现有审核与发布链路。
-4. 发布器从目录归属生成每个条目的 `publisherType: "official" | "community"`，随后将 `source` 转为 CDN ZIP 地址。客户端消费发布后的字段，不依赖已被改写的源码目录路径。
-5. 历史条目按维护来源逐项核对，确认属于外部维护的插件迁入外部目录。保留插件名、市场 ID、版本和产物路径；只有内容变化时才按现有规则升级插件版本。目录迁移验证 ZIP 内容及 sha256 不变，避免破坏现有安装、更新和项目配置。
+1. In `zcode-plugins`, officially maintained plugins stay in `plugins/<name>`; newly taken-in external plugins go to `external_plugins/<name>`. Directory ownership is the single source of truth for intake classification; no second hand-maintained classification list.
+2. External submissions adding a plugin must use the external directory; fixes to existing official plugins do not change their ownership. Update the contribution guide, submission template, and the existing external-PR intake validation to check the directory, the registered entry, and the purpose classification at intake.
+3. The validator, packager, incremental publishing, and their tests cover both plugin roots, and keep rejecting path traversal, symlinks, and unregistered directories. The existing review and publishing chain is reused.
+4. The publisher generates each entry's `publisherType: "official" | "community"` from directory ownership, then turns `source` into a CDN ZIP address. The client consumes the published field and does not rely on the source directory path, which has already been rewritten.
+5. Historical entries are reviewed one by one by maintenance source, and plugins confirmed to be externally maintained move into the external directory. Plugin name, marketplace ID, version, and artifact paths are kept; a plugin version only bumps under the existing rules when content changes. Directory migration verifies that ZIP contents and sha256 are unchanged, avoiding breaking existing installs, updates, and project config.
 
-### 客户端改动
+### Client changes
 
-- 在现有 Store Listing 类型、运行时 schema、目录解析和插件查询中贯通可选 `publisherType` 字段，不修改 `source` 的安装语义。
-- 公开 = 官方市场中官方维护的插件；社区 = 官方市场中社区维护的插件；个人 = 用户自行添加的来源。
-- 分类查询、精选、UI 插件专区和搜索都先限定当前分段，避免同一条目跨分段重复展示。
-- UI 插件专区按条目的 `ui` 组件类型归组；内置 UI 插件（Word、PDF、PPT、表格）卸载后的可恢复条目没有运行时信息，组件类型由内置定义随官方目录与可恢复列表下发，仍留在专区而不掉进分类分组。
-- 兼容旧目录：官方市场缺少归属字段时暂保留原有公开展示；内置插件明确属于官方。新发布目录必须生成完整字段，历史条目核对后随目录刷新进入正确分段。
-- 不迁移用户安装目录、插件 ID 或全局 / 项目配置，不把插件归属当作执行权限或可信度等级。
+- Thread the optional `publisherType` field through the existing Store Listing type, runtime schema, catalog parsing, and plugin queries, without changing `source`'s install semantics.
+- Public = officially maintained plugins in the official marketplace; community = community-maintained plugins in the official marketplace; personal = sources the user added themselves.
+- Classification queries, featured, the UI-plugin area, and search are all scoped to the current segment first, avoiding the same entry showing in multiple segments.
+- The UI-plugin area groups by each entry's `ui` component type; builtin UI plugins (Word, PDF, PPT, spreadsheets) have no runtime info in their restorable entries after uninstall, so the component types come from the builtin definitions delivered with the official catalog and the restorable list, keeping them in the area instead of dropping into classification groups.
+- Compatible with old catalogs: when the official marketplace lacks the ownership field, keep the original public display for now; builtin plugins are unambiguously official. Newly published catalogs must generate the full fields, and historical entries enter the right segment on catalog refresh after review.
+- Do not migrate user install directories, plugin IDs, or global / project config, and do not treat plugin ownership as an execution-permission or trust level.
 
 ```mermaid
 flowchart LR
-  A[外部插件提交] --> B[收录到 external_plugins 并填写用途分类]
-  B --> C[既有审核与静态校验]
-  C --> D[发布目录：publisherType 为 community]
-  D --> E[CLI 解析与共享协议]
-  E --> F[市场社区分段及其搜索]
+  A[External plugin submission] --> B[Taken into external_plugins with purpose classification]
+  B --> C[Existing review and static validation]
+  C --> D[Published catalog: publisherType is community]
+  D --> E[CLI parsing and shared protocol]
+  E --> F[Marketplace community segment and its search]
 ```
 
-## 市场调整与验收
+## Marketplace adjustments and acceptance
 
-| 调整         | 验收要求                                                                                                                                                                |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源与搜索   | 默认公开；公开、社区、个人始终可切换；搜索限定当前来源，保留现有中文拼音匹配能力。                                                                                      |
-| 社区入口     | 按目录维护归属展示真实社区插件；无条目时显示“暂无社区插件”，加载失败不伪装成空态。                                                                                      |
-| 插件管理     | 顶部统一“插件管理”入口；保留全局 / 项目管理切换、项目级启停与配置覆盖；可返回“浏览全部插件”。                                                                           |
-| 管理动作     | 更多菜单仅暂停/启用、卸载；已有升级能力保留为独立操作；保留卸载确认与失败反馈。                                                                                         |
-| 安装         | 复用现有用户级安装、内置恢复、安装后技能刷新，不另建安装状态。                                                                                                          |
-| UI 插件卡片  | 整行进入详情；主导航和会话右侧市场均提供「打开」，User 未启用时显示「启用」并先启用 User 再打开；当前项目覆盖禁用导致无法打开时提示并引导到插件管理；未安装可直接安装。 |
-| 应用插件分组 | 与其他分类共用组内展开/收起，默认全部展开；超过 6 个可收起到前 6 个，不进入独立列表。搜索及清空搜索保留各来源的手动选择。                                               |
-| UI 插件详情  | 复用普通详情布局，展示可放大效果图、界面能力与信息。                                                                                                                    |
-| 市场复用     | 主区域与 Side Pane 入口复用同一组件，市场内切换浏览 / 详情 / 管理；入口可抑制设置页面包屑。                                                                             |
+| Adjustment        | Acceptance requirement                                                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sources and search | Default public; public, community, personal always switchable; search scoped to the current source, keeping the existing Chinese pinyin matching.                     |
+| Community entry   | Show real community plugins by catalog maintenance ownership; with no entries show "No community plugins yet"; a load failure must not masquerade as the empty state.   |
+| Plugin management | A unified "Plugin management" entry at the top; keep the global / project management switch, project-level enable/disable and config overrides; can return to "Browse all plugins". |
+| Manage actions    | The more menu has only pause/enable and uninstall; the existing upgrade capability stays a separate action; uninstall confirmation and failure feedback are kept.        |
+| Install           | Reuse the existing user-level install, builtin restore, and post-install skill refresh; no separate install state.                                                       |
+| UI plugin cards   | The whole row enters detail; both the main nav and the session right-side marketplace offer "Open" (打开): when User is not enabled it shows "Enable" (启用) and enables User first, then opens; when the current project's override is disabled so it cannot open, show a hint and guide to plugin management; uninstalled plugins can be installed directly. |
+| App plugin grouping | Shares in-group expand/collapse with the other classifications, all expanded by default; beyond 6 entries it can collapse to the first 6, without entering a separate list. Search and clearing search keep each source's manual selection. |
+| UI plugin detail  | Reuse the ordinary detail layout, showing a zoomable effect image, UI capabilities, and info.                                                                            |
+| Marketplace reuse | The main area and the Side Pane entries reuse the same component, switching browse / detail / manage inside the marketplace; entries can suppress the settings breadcrumb. |
 
-文件管理器、通用标签页多开/排序/最近关闭不属于本次市场实现范围。
+The file manager and generic tab multi-open/reorder/recently-closed are out of scope for this marketplace implementation.
 
-## 已核实的差异
+## Verified differences
 
-1. 原型 `useUiPluginInstall.ts` 使用 localStorage 模拟启用、暂停和移除；`DEMO_PLUGINS` 与演示页面不是可安装的真实插件包。不能以该状态报告真实安装成功。
-2. 当前 `PluginStorePage.handleInstall` 已以 `user` scope 安装。管理页的 workspace/user 还承担配置覆盖与恢复继承语义，不能把删除安装范围分组等同于删除项目配置能力。
-3. 原型市场同时依赖 Side Pane 的演示页面回调。直接搬运会把文件导航、演示资源和标签页改造一起带入。
-4. 现有插件更新、孤立安装、内置恢复、市场刷新错误与卸载确认必须继续可用。
+1. The prototype `useUiPluginInstall.ts` uses localStorage to simulate enable, pause, and removal; `DEMO_PLUGINS` and the demo pages are not installable real plugin packages. That state must not be reported as a real successful install.
+2. The current `PluginStorePage.handleInstall` already installs with `user` scope. The manage page's workspace/user also carries config-override and restore-inheritance semantics, so removing install-scope grouping must not be equated with removing project config capability.
+3. The prototype marketplace also depends on the Side Pane's demo page callbacks. Copying it directly would drag in file navigation, demo assets, and the tab rework together.
+4. Existing plugin update, orphan install, builtin restore, marketplace refresh errors, and uninstall confirmation must keep working.
 
-## 已确认的 UI 接入边界
+## Confirmed UI integration boundary
 
-仓库已有真实 Plugin UI 面板、`plugins/listUiSurfaces` 和沙箱运行链路。本次复用已有能力，补充目录 UI 能力标识与市场打开入口；多个 surface 时提供选择。独立推荐名单只包含已核实的真实插件，没有有效条目时使用空态，不导入原型演示状态。
+The repo already has real Plugin UI panels, `plugins/listUiSurfaces`, and the sandbox run chain. This change reuses those capabilities, adds catalog UI-capability markers and marketplace open entries, and offers a choice when there are multiple surfaces. The standalone recommendation list only contains verified real plugins; when there is no valid entry it uses the empty state and does not import the prototype demo state.
 
-发布器从清单合法的 `ui.surfaces` 生成目录 `componentTypes` 中的 `ui` 能力；CLI 将目录能力投影到未安装条目，将实际解析结果投影到已安装条目，并在插件详情协议中保留 surface 摘要。禁用不移除能力分类，运行入口仍仅允许当前项目已启用的 surface。归属、用途和 UI 能力互相独立。
+The publisher generates the `ui` capability in the catalog `componentTypes` from a manifest-valid `ui.surfaces`; the CLI projects catalog capabilities onto uninstalled entries and actual resolution results onto installed entries, keeping the surface summary in the plugin detail protocol. Disabling does not remove the capability classification, but run entries still only allow surfaces enabled in the current project. Ownership, purpose, and UI capability are independent of each other.
 
-主导航和会话右侧市场的卡片、详情与管理页行均提供「打开 / 启用」。主导航选定 surface 后进入既有根草稿；右侧市场使用所属 pane 的有效 session。桌面本地 Provider 就绪后可在首轮前打开 UI；普通资源和工具不创建聊天回合，首发提升保留同一 session 与页面。手机、Web 和远程可浏览、安装和管理，打开 UI 时仍提示暂不支持。旧正式会话热加载不在此次范围。
+Cards, details, and manage-page rows in both the main nav and the session right-side marketplace offer "Open / Enable". After the main nav picks a surface it enters the existing root draft; the right-side marketplace uses the owning pane's effective session. Once the desktop local Provider is ready, UI can be opened before the first turn; ordinary resources and tools create no chat turns, and first-send promotion keeps the same session and pages. Phone, Web, and remote can browse, install, and manage; opening UI still shows the not-yet-supported notice. Hot-loading old formal sessions is out of scope this time.
 
-查询视图按主机、工作区身份和配置范围隔离，复用现有管理 store 的读写逻辑。成功变更后刷新受影响视图和 UI surface 列表，丢弃旧目标迟到响应，避免主区域、Side Pane 和项目切换串状态。
+Query views are isolated by host, workspace identity, and config scope, reusing the existing manage store's read/write logic. After a successful change, refresh the affected views and the UI surface list, dropping late responses aimed at the old target, so the main area, Side Pane, and project switches never cross state.
 
-全局设置投影与市场独立投影共用非阻塞变更通知；次要视图查询失败或迟迟不返回，不影响已成功写入的完成状态。通知记录操作发起时的主机、工作区和写入范围：用户级变更刷新同主机项目，项目级变更只刷新该项目的生效配置；远程同步不要求先打开全局设置。同一服务、身份和配置范围的在途查询共用结果；变更前开始的查询不能满足变更后刷新。Source 用户设置与该 Source 的项目投影使用统一主机判定，各视图分别检查目标是否仍有效并保留自己的操作错误。UI surface 订阅复用相同的主机与项目范围，不刷新无关工作区；远程同步先完成必要能力刷新，再通知派生视图。安装与内置恢复只有成功后才失效草稿并刷新技能，诊断式失败也必须显示为错误。主导航市场通过既有根草稿打开 UI，管理页的“浏览全部插件”仍在市场内部切换。
+The global settings projection and the marketplace's independent projection share non-blocking change notifications; a secondary view's query failing or never returning does not affect the completed state of an already-written change. A notification records the host, workspace, and write scope at the moment the operation was issued: a user-level change refreshes same-host projects, a project-level change refreshes only that project's effective config; remote sync does not require opening global settings first. In-flight queries for the same service, identity, and config scope share results; a query started before a change cannot satisfy the post-change refresh. A Source's user settings and its project projections use unified host determination; each view separately checks whether its target is still valid and keeps its own operation errors. UI surface subscriptions reuse the same host and project scopes and do not refresh unrelated workspaces; remote sync completes the necessary capability refresh before notifying derived views. Install and builtin restore invalidate drafts and refresh skills only after success; even diagnostic failures must show as errors. The main-nav marketplace opens UI through the existing root draft, and the manage page's "Browse all plugins" still switches inside the marketplace.
 
 ```mermaid
 flowchart LR
-  W[CLI 写入成功] --> R[当前视图刷新]
-  R --> N[发布范围内失效信号]
-  N --> D[结束操作并释放忙碌态]
-  N -.后台刷新.-> V[相关设置与 UI surface 投影]
-  V --> E[各自处理结果或错误]
-  S[远程同步成功] --> C[刷新草稿及技能、命令、MCP]
+  W[CLI write succeeded] --> R[Current view refreshes]
+  R --> N[Publish the in-scope invalidation signal]
+  N --> D[Finish the operation and release the busy state]
+  N -.background refresh.-> V[Related settings and UI surface projections]
+  V --> E[Each handles its result or error]
+  S[Remote sync succeeded] --> C[Refresh drafts and skills, commands, MCP]
   C --> N
 ```
 
-已安装 UI 卡片与管理页行整行进入详情，不再提供独立“详情”按钮；查看详情不触发启用或打开，桌面、Web 和远程均可使用。默认推荐名单仍独立于安装清单，空态保留“查看所有插件”入口。推荐列表按已安装优先展示（暂停仍算已安装），组内保留配置推荐顺序；安装态刷新后重新排序，不新增安装清单外的推荐。官方市场中 `publisherType: community` 的条目在描述前显示本地化“社区”标签，个人来源自声明不获得该标签；缺少归属字段沿用公开分类。
+Installed UI cards and manage-page rows enter detail from the whole row, with no separate "Detail" button; viewing detail never triggers enable or open, and works on desktop, Web, and remote. The default recommendation list stays independent of the install manifest, and the empty state keeps the "View all plugins" entry. The recommendation list sorts installed first (paused still counts as installed), keeps the configured recommendation order within a group, re-sorts after install-state refresh, and never adds recommendations outside the install manifest. Entries with `publisherType: community` in the official marketplace show a localized "Community" label before the description; personal-source self-declarations do not get the label; entries missing the ownership field follow the public classification.
 
-## 状态归属
+## State ownership
 
 ```mermaid
 flowchart LR
-  A[市场或管理入口] --> B[现有插件管理命令]
-  B --> C[用户级安装与默认配置]
-  B --> P[当前项目启用与配置覆盖]
-  C --> D[项目生效配置：覆盖或继承]
+  A[Marketplace or manage entry] --> B[Existing plugin management commands]
+  B --> C[User-level install and default config]
+  B --> P[Current-project enable and config overrides]
+  C --> D[Project effective config: override or inherit]
   P --> D
-  D --> E[当前项目会话可用能力]
-  E --> F[现有 Plugin UI 会话视图]
+  D --> E[Capabilities available to the current project's sessions]
+  E --> F[Existing Plugin UI session views]
 ```
 
-关闭视图不卸载插件。安装状态不归组件或 localStorage 独立管理。本次市场布局不改变桌面 continuous 或手机 replayable 的消息交付边界。
+Closing a view does not unload the plugin. Install state is not independently managed by components or localStorage. This marketplace layout does not change the message-delivery boundary of desktop continuous or phone replayable.
 
-## 实施验证
+## Implementation verification
 
-- 先更新来源隔离、社区空态、管理往返及菜单行为测试，再修改实现。
-- 插件仓库覆盖外部目录收录、目录与条目一致性、必填用途分类、非法路径拒绝、发布归属字段保留，以及历史目录迁移后的产物与安装标识稳定性。
-- 客户端覆盖官方 / 社区 / 个人分段互斥、同一用途分类下不同维护归属、个人市场自声明不越界、旧目录兼容，以及目录刷新后的重新分类。
-- 维护现有插件生命周期 E2E：安装、管理、暂停/启用、更新、卸载及失败场景。
-- 验证项目 A 的暂停与配置不影响项目 B 或全局默认值；恢复继承后使用全局配置；项目切换不串状态；全局卸载明确提示影响范围。
-- 验证桌面与手机宽度、Zai Light/Dark、中英文；保留键盘焦点与可访问名称。
-- 执行架构检查、typecheck、lint、相关单测与交互 E2E。未执行项如实记录。
+- Update the source-isolation, community empty-state, manage round-trip, and menu behavior tests first, then change the implementation.
+- The plugin repo covers external-directory intake, directory-entry consistency, required purpose classification, illegal-path rejection, published ownership-field retention, and artifact and install-identity stability after the historical directory migration.
+- The client covers official / community / personal segment exclusivity, different maintenance ownerships under one purpose classification, personal marketplaces' self-declaration not crossing bounds, old-catalog compatibility, and reclassification after a catalog refresh.
+- Maintain the existing plugin lifecycle E2E: install, manage, pause/enable, update, uninstall, and failure scenarios.
+- Verify project A's pause and config do not affect project B or global defaults; after restoring inheritance the global config applies; project switches do not cross state; global uninstall clearly states the impact scope.
+- Verify desktop and phone widths, Zai Light/Dark, Chinese and English; keep keyboard focus and accessible names.
+- Run architecture checks, typecheck, lint, related unit tests, and interaction E2E. Anything not run is recorded honestly.
 
-## 实施顺序与当前状态
+## Implementation order and current status
 
-先交付客户端对可选归属字段的兼容读取，再交付插件仓库收录分类、存量迁移与发布字段，两侧分别留测试及提交。插件仓库另建隔离 worktree，保留原 checkout 的已有改动。同步更新客户端领域词汇表和插件仓库贡献 / 分发文档。
+Deliver the client's compatible reading of the optional ownership field first, then the plugin repo's intake classification, inventory migration, and published fields, leaving tests and commits on each side. The plugin repo gets its own isolated worktree, keeping the original checkout's existing changes. The client domain glossary and the plugin repo's contribution / distribution docs are updated in sync.
 
-已实现收录分类、发布元数据、客户端三分段与 UI 能力识别、市场内管理和 Side Pane 入口。客户端与插件仓库均使用独立 worktree，基线通过新鲜度检查。真实桌面安装、UI 沙箱、项目隔离、恢复继承和卸载通过 Electron E2E；浏览器矩阵覆盖宽窄视口、中英文与明暗主题。存量外部目录迁移保持安装 ID 与 27 个 ZIP 产物不变。目录尚未发布，默认 UI 推荐名单为空；真实手机远控及 Windows/Linux Electron 尚未验证。完整执行记录见 [验证矩阵](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md)。
+Intake classification, publish metadata, the client's three segments and UI-capability recognition, in-marketplace manage, and the Side Pane entries are implemented. Both the client and the plugin repo use separate worktrees, and baselines pass the freshness check. Real desktop install, the UI sandbox, project isolation, restore inheritance, and uninstall pass Electron E2E; the browser matrix covers narrow and wide viewports, Chinese and English, and light and dark themes. The existing external-directory migration kept install IDs and 27 ZIP artifacts unchanged. The catalog has not been published yet, and the default UI recommendation list is empty; real phone remote control and Windows/Linux Electron are not yet verified. The full execution record is in the [verification matrix](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md).
 
-## 影响面核对
+## Impact-area check
 
-本轮属于 presentation、option-source、validation、commit-effect 与目录发布持久化变更。未改变对话恢复、队列与消息交付。工作树没有代码图索引，按实际导入、调用方和协议字段核对；不宣称已执行 Codegraph 深度扫描。
+This round is presentation, option-source, validation, commit-effect, and catalog-publish persistence changes. Conversation restore, queues, and message delivery are unchanged. The working tree has no code-graph index; checks follow actual imports, callers, and protocol fields; no claim of a Codegraph deep scan is made.
 
-| 入口                         | 共享实现与展示状态                                            | 权威与提交路径                                         | 必须保持的隔离                                             |
-| ---------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
-| 工作区主市场、Side Pane 市场 | PluginStorePage / ListView / Card；各视图查询、搜索与来源独立 | IPluginManagementService → CLI 安装目录与配置文件      | 工作区身份、主机；启停只读写 User 配置，成功写入后刷新投影 |
-| 市场内管理、设置管理         | PluginsSection；首次全局，项目选择与配置恢复沿用现有能力      | setPluginEnabled / configurePlugin / resetPluginConfig | 项目覆盖不修改全局；卸载明确为用户级全局动作               |
-| UI 卡片、详情、推荐入口      | 有效清单能力；推荐名单独立；打开复用插件沙箱                  | listUiSurfaces → 原有会话的 UI runtime                 | 桌面本地才打开；旧会话 / 已卸载视图的迟到响应不打开新目标  |
-| 外部收录、发布目录           | 外部目录与必填用途分类；发布生成归属与能力                    | 插件仓库 validate / sync_external_prs / build_dist     | 来源归属与用途、UI 能力分离；迁移不改安装 ID 与 ZIP 内容   |
+| Entry                        | Shared implementation and display state                            | Authority and commit path                                  | Isolation that must hold                                               |
+| ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Workspace main marketplace, Side Pane marketplace | PluginStorePage / ListView / Card; each view's queries, search, and sources are independent | IPluginManagementService -> CLI install directory and config files | Workspace identity, host; enable/disable only reads/writes User config, refreshing projections after a successful write |
+| In-marketplace manage, settings manage | PluginsSection; first view global, project selection and config restore reuse existing capabilities | setPluginEnabled / configurePlugin / resetPluginConfig     | Project overrides do not modify global; uninstall is unambiguously a user-level global action |
+| UI cards, detail, recommendation entries | Effective manifest capabilities; the recommendation list is independent; opening reuses the plugin sandbox | listUiSurfaces -> the original session's UI runtime        | Opens only on desktop local; late responses to old sessions / uninstalled views do not open new targets |
+| External intake, published catalog | External directory and required purpose classification; publishing generates ownership and capabilities | Plugin repo validate / sync_external_prs / build_dist      | Source ownership is separate from purpose and UI capability; migration does not change install IDs or ZIP contents |
 
-必须检查的邻接能力是安装后的技能刷新、普通插件试用、内置恢复、孤立插件更新门禁、深链路跳转和标签标题 / 搜索。会话 frozen capability、desktop continuous、手机 replayable 与原有沙箱权限作为不变量保留。个人源不能通过自报归属进入公共或社区分段。
+Adjacent capabilities that must be checked: post-install skill refresh, ordinary plugin trial, builtin restore, orphan-plugin update gates, deep-link jumps, and tab titles / search. Session frozen capability, desktop continuous, phone replayable, and the original sandbox permissions are kept as invariants. A personal source cannot enter the public or community segments by self-declaring ownership.
 
-静态图漂移：既有分类排序节点仍有旧模式名与已安装条描述；本次登记市场与 UI 能力关系，旧模式命名不在本轮改动范围。现有界面状态由 CLI 配置和目录投影，组件不另存安装状态。
+Static graph drift: the existing classification sort node still has the old pattern name and installed-entry descriptions; this change registers the marketplace-UI capability relationship, and the old pattern naming is out of scope this round. Existing UI state is projected from CLI config and the catalog; components store no install state of their own.
 
-用例交接：来源与交互单测、Side Pane 浏览器回归、PLM-LC-001/002 与新增 PLM-UI-001；后者覆盖真实安装、MCP 资源与沙箱、项目隔离、恢复继承及卸载。完整执行结果以验证矩阵为准，pending 用例不自动晋级。
+Case handoff: source and interaction unit tests, Side Pane browser regression, PLM-LC-001/002, and the new PLM-UI-001; the latter covers real install, MCP resources and sandbox, project isolation, restore inheritance, and uninstall. Full execution results are governed by the verification matrix, and pending cases are not promoted automatically.
 
-CLI 两个上游存量大文件原本即超过 800 行；此次仅增加目录字段与能力投影，按 CLI 规则将精确路径登记为行数告警，其他检查保持严格。
+Two CLI upstream legacy large files already exceeded 800 lines; this change only adds catalog fields and capability projection, so the exact paths are registered as line-count alerts per CLI rules, with other checks staying strict.
 
-## Side Pane 服务端推荐配置
+## Side Pane server-side recommendation config
 
-默认 UI 推荐由 `GET /api/v1/client/configs` 的 `data.configs.uiPluginRecommendations`
-下发，替代客户端静态名单。Nacos `client_config.yaml` 的 `configs` 增加如下条目：
+The default UI recommendations are delivered by `GET /api/v1/client/configs`'s
+`data.configs.uiPluginRecommendations`, replacing the client-side static list. Nacos
+`client_config.yaml`'s `configs` gains this entry:
 
 ```yaml
 - key: uiPluginRecommendations
@@ -188,59 +189,72 @@ CLI 两个上游存量大文件原本即超过 800 行；此次仅增加目录�
       surfaceId: panel
 ```
 
-名单只控制曝光，不自动安装或启用插件，也不提供资源地址。Side Pane 启动页和加号菜单
-按完整 `pluginId` 关联市场目录，推荐身份为 `pluginId` 与 `surfaceId`，按配置顺序展示并去重。
-未安装和禁用条目仍展示；未知插件或不同来源不展示。按钮行为见下节。
-配置和完整市场目录加载期间显示骨架占位，不提前显示“暂无”。两者完成后，缺失、空或格式无效的名单显示空态；请求失败结束加载，不使用硬编码推荐。
-预热就绪的本地草稿提供入口；Web、手机和远程沿用原打开能力提示。
+The list only controls exposure; it does not auto-install or auto-enable plugins, and provides
+no resource addresses. The Side Pane start page and plus menu join the marketplace catalog by
+full `pluginId`; a recommendation's identity is `pluginId` plus `surfaceId`, shown in config
+order and deduped. Uninstalled and disabled entries still show; unknown plugins or other sources
+do not. Button behavior in the next section.
+While config and the full marketplace catalog load, skeleton placeholders show, with no early
+"nothing here". Once both finish, a missing, empty, or invalid list shows the empty state; a
+failed request ends loading, and no hardcoded recommendations are used.
+Prewarm-ready local drafts offer the entry; Web, phone, and remote keep the original
+open-capability notice.
 
 ```mermaid
 flowchart LR
-  N[Nacos 配置] --> A[client/configs]
-  A --> C[Host ClientConfigService 缓存和请求合并]
-  C --> H[推荐 hook 展示投影]
-  W[完整市场目录] --> I[按完整插件 ID 关联展示信息]
+  N[Nacos config] --> A[client/configs]
+  A --> C[Host ClientConfigService cache and request merging]
+  C --> H[Recommendation hook display projection]
+  W[Full marketplace catalog] --> I[Join display info by full plugin ID]
   H --> I
-  I --> S[Side Pane 启动页与加号菜单]
+  I --> S[Side Pane start page and plus menu]
 ```
 
-缓存唯一 owner 为既有 `ClientConfigService`，跟随其服务端下发的刷新间隔（默认一小时），不增加轮询或独立缓存。
-挂载入口时读取；服务切换或卸载后丢弃旧请求结果。配置变更在下一次有效读取后展示，
-重启可清空进程缓存。推荐读取不改变会话、队列或 UI runtime 的所有权。
+The cache's sole owner is the existing `ClientConfigService`, following its server-delivered
+refresh interval (one hour by default), with no added polling or independent cache.
+Read when the entry mounts; results of old requests are dropped after a service switch or
+unmount. Config changes show after the next valid read; a restart may clear the process cache.
+Reading recommendations does not change the ownership of sessions, queues, or the UI runtime.
 
-验收：配置解析隔离坏字段；重复和未知条目不曝光；请求迟到不跨服务展示；
-浏览器真实请求配置后，启动页与菜单一致，鼠标和键盘打开保持原会话参数；
-缺失、空名单和请求失败隐藏推荐。覆盖宽窄视口、双主题和中英文。
+Acceptance: config parsing isolates bad fields; duplicate and unknown entries get no exposure;
+late requests do not show across services; after a browser makes the real config request, the
+start page and menu agree, and mouse and keyboard opening keep the original session parameters;
+missing, empty lists, and request failures hide recommendations. Cover narrow and wide
+viewports, both themes, and Chinese and English.
 
-### 推荐区的安装与启用
+### Install and enable in the recommendation area
 
-推荐曝光改为服务端名单与市场完整目录匹配，不再与可用面板列表取交集。
-未安装和未启用的官方插件也显示；名称和描述来自市场目录，已安装面板标题优先。
-名单按配置顺序展示，按完整插件 ID 与面板 ID 去重；目录不存在的条目不展示。
+Recommendation exposure changed to matching a server-side list against the full marketplace
+catalog, no longer intersecting with the available-panel list.
+Uninstalled and not-enabled official plugins also show; name and description come from the
+marketplace catalog, with installed panel titles preferred.
+The list shows in config order, deduped by full plugin ID plus panel ID; entries absent from
+the catalog are not shown.
 
-- 未安装：显示“安装”，复用用户级安装；可恢复内置插件复用恢复操作。
-- 已安装但当前项目未启用：显示“启用”，写入当前工作区覆盖。
-- 已安装且启用：显示“打开”；点击时重新查询真实面板，不能用配置构造资源地址。
-- 安装、启用成功只刷新状态，不自动打开；用户再次点击才打开。失败保留原状态并提示，允许重试。
-- 推荐区与市场共用按插件判定的操作状态：安装或恢复 A 时，B 仍可提交安装，已启用的 C 仍可点击打开；只禁止同一插件重复操作，同插件的多个 surface 共用进度。
-- 忙碌态读取既有插件管理 store，不在推荐 hook 中另建全局操作锁。排队中的安装沿用市场的“安装中”展示；不同插件的安装仍按提交顺序串行执行，本期不提供取消安装。
-- 安装进行中可打开任意插件详情（包括正在安装的插件）；组件区读 `plugins/describe`，不等待安装完成。
-- 安装进行中新建右侧标签页，推荐区按 `plugins/list`、`plugins/overview` 加载，不等待安装完成，不停在骨架屏。
-- 卡片“更新”、详情“恢复用户默认”同样按插件判定忙碌，只禁用自身操作中的插件；同插件保存配置期间也视为忙碌。
-- 切换工作区、服务或会话后，旧操作不能触发新目标的动作或错误提示，也不能清理新目标的忙碌态。
-- 本地草稿预热就绪后展示。手机/Web/远程可安装或启用，打开仍遵守原有平台能力限制。
+- Uninstalled: show "Install" (安装), reusing user-level install; restorable builtin plugins reuse the restore operation.
+- Installed but not enabled in the current project: show "Enable" (启用), writing the current workspace override.
+- Installed and enabled: show "Open" (打开); on click, re-query the real panels, never constructing a resource address from config.
+- A successful install or enable only refreshes state and never auto-opens; the user clicks again to open. Failures keep the original state with a hint and allow retry.
+- The recommendation area and the marketplace share per-plugin operation state: while installing or restoring A, B can still submit an install and an enabled C can still be clicked open; only duplicate operations on the same plugin are blocked, and multiple surfaces of one plugin share progress.
+- The busy state reads the existing plugin management store; the recommendation hook builds no separate global operation lock. Queued installs use the marketplace's "installing" display; installs of different plugins still run serially in submission order, with no install cancellation this round.
+- While an install runs, any plugin detail can be opened (including the one being installed); the component area reads `plugins/describe` without waiting for the install to finish.
+- While an install runs, a newly opened right-side tab loads the recommendation area by `plugins/list` and `plugins/overview` without waiting for the install to finish and without sticking on the skeleton.
+- A card's "Update" and detail's "Restore user defaults" also judge busy per plugin, disabling only the plugin whose operation is in flight; a plugin saving config also counts as busy.
+- After switching workspace, service, or session, an old operation must not trigger actions or error hints on the new target, nor clear the new target's busy state.
+- Shown once local draft prewarm is ready. Phone/Web/remote can install or enable; opening still follows the original platform capability limits.
 
 ```mermaid
 stateDiagram-v2
-  未安装 --> 安装中: 点击安装
-  安装中 --> 未安装: 失败
-  安装中 --> 已安装: 成功并刷新
-  已安装 --> 启用中: 未启用时点击启用
-  启用中 --> 已安装: 失败
-  启用中 --> 可打开: 成功并刷新
-  已安装 --> 可打开: 已启用
-  可打开 --> 面板: 再次点击打开并查询真实面板
+  Uninstalled --> Installing: click install
+  Installing --> Uninstalled: failure
+  Installing --> Installed: success and refresh
+  Installed --> Enabling: click enable when not enabled
+  Enabling --> Installed: failure
+  Enabling --> Openable: success and refresh
+  Installed --> Openable: already enabled
+  Openable --> Panel: click open again and query the real panels
 ```
 
-验收增加：未安装/禁用仍曝光；安装 user 与启用 workspace 参数；成功不自动打开；
-失败可重试；快速重复点击只写一次；目标切换后旧结果不打开或提示。
+Additional acceptance: uninstalled/disabled entries still get exposure; install uses user and
+enable uses workspace parameters; success does not auto-open; failures are retryable; fast
+repeated clicks write only once; after a target switch, old results do not open or hint.

@@ -178,7 +178,7 @@ describe("套餐权益展示与购买入口", () => {
     this.timeout(120000);
     await prepare(empty, "personal", false);
     await textVisible("Not connected");
-    await textVisible("Connect to BigModel");
+    await textVisible("Connect provider account (China)");
     await models(false);
     await banners(true);
   });
@@ -216,7 +216,7 @@ describe("套餐权益展示与购买入口", () => {
       // Neither a failed nor an in-flight entitlement query may render the managed plan as a manually configurable model area;
       // only after a retry confirms purchased does the model list come back.
       await models(false);
-      await textVisible("Connect to BigModel", false);
+      await textVisible("Connect provider account (China)", false);
       await textVisible("The selected connection is unavailable", false);
       const detail = (await requests()).filter((r) => r.path.endsWith("querySubscribeDetail"));
       expect(detail.length).toBeGreaterThan(0);

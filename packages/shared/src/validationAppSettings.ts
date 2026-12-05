@@ -173,7 +173,7 @@ const webRemoteControlLastEnabledContextSchema = z.object({
   workspaceIdentity: nonEmptyStringSchema.optional(),
   initialTaskId: nonEmptyStringSchema.optional(),
 });
-const zcodeEndpointOriginSchema = z.preprocess((value) => {
+const sparkEndpointOriginSchema = z.preprocess((value) => {
   if (typeof value !== "string") {
     return undefined;
   }
@@ -192,15 +192,21 @@ function sanitizeSparkEndpointOrigin(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return value;
   }
-  const raw = value as Record<string, unknown>;
-  if (!("zcodeEndpointOrigin" in raw)) {
+  let raw = value as Record<string, unknown>;
+  // LEGACY COMPAT: settings written before the key rename carry `zcodeEndpointOrigin`;
+  // read it as the new key (the old key is then dropped by the strict schema, never rewritten).
+  if (!("sparkEndpointOrigin" in raw) && "zcodeEndpointOrigin" in raw) {
+    const { zcodeEndpointOrigin: legacyValue, ...rest } = raw;
+    raw = { ...rest, sparkEndpointOrigin: legacyValue };
+  }
+  if (!("sparkEndpointOrigin" in raw)) {
     return value;
   }
-  const parsed = zcodeEndpointOriginSchema.safeParse(raw.zcodeEndpointOrigin);
+  const parsed = sparkEndpointOriginSchema.safeParse(raw.sparkEndpointOrigin);
   if (parsed.success && typeof parsed.data === "string") {
-    return { ...raw, zcodeEndpointOrigin: parsed.data };
+    return { ...raw, sparkEndpointOrigin: parsed.data };
   }
-  const { zcodeEndpointOrigin: _zcodeEndpointOrigin, ...next } = raw;
+  const { sparkEndpointOrigin: _sparkEndpointOrigin, ...next } = raw;
   // A non-production endpoint override is a development aid field; a bad value drops only that field, and must not break the whole settings read.
   return next;
 }
@@ -624,7 +630,7 @@ const appSettingsObjectSchema = z.object({
   webRemoteControlRelayV2Device: webRemoteControlRelayV2DeviceSchema.optional(),
   webRemoteControlExternalRelayDevice: webRemoteControlExternalRelayDeviceSchema.optional(),
   webRemoteControlLastEnabledContext: webRemoteControlLastEnabledContextSchema.optional(),
-  zcodeEndpointOrigin: zcodeEndpointOriginSchema.optional(),
+  sparkEndpointOrigin: sparkEndpointOriginSchema.optional(),
 });
 
 export const appSettingsSchema = z.preprocess(
@@ -750,5 +756,5 @@ export const appSettingsPatchSchema = z.object({
   webRemoteControlRelayV2Device: webRemoteControlRelayV2DeviceSchema.optional(),
   webRemoteControlExternalRelayDevice: webRemoteControlExternalRelayDeviceSchema.optional(),
   webRemoteControlLastEnabledContext: webRemoteControlLastEnabledContextSchema.optional(),
-  zcodeEndpointOrigin: zcodeEndpointOriginSchema.optional(),
+  sparkEndpointOrigin: sparkEndpointOriginSchema.optional(),
 });

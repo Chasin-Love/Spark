@@ -17,6 +17,6 @@ describe("crash capture is local only unless telemetry is opted in", () => {
   it("telemetry endpoints are empty unless SPARK_TELEMETRY_ENABLED=1", () => {
     const s = read("shared/src/env.ts");
     expect(s).toContain('SPARK_TELEMETRY_ENABLED === "1"');
-    expect(s).toMatch(/TELEMETRY_OPT_IN && typeof __ZCODE_ARMS_RUM_ENDPOINT__/);
+    expect(s).toMatch(/TELEMETRY_OPT_IN && typeof __SPARK_ARMS_RUM_ENDPOINT__/);
   });
 });

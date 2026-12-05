@@ -756,7 +756,7 @@ export async function resolveWindowsCuaHelperSourceRoot({
     );
   }
 
-  const packageRoot = resolve(workspaceRoot, "packages", "zcode-cua");
+  const packageRoot = resolve(workspaceRoot, "packages", "spark-cua");
   try {
     return await realpath(packageRoot);
   } catch (error) {

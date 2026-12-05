@@ -18,7 +18,7 @@ process.env.SPARK_DESKTOP_HOME_DIR = home;
 const { createHttpServer } = await import("@spark/server");
 const { createStdioServer } = await import("@spark/server/stdio");
 const { createCoreHttpServer } =
-  await import("../../../../../zcode-server-cli/src/server-core/http.js");
+  await import("../../../../../spark-server-cli/src/server-core/http.js");
 const { exposeWindowHostAttachmentServices } =
   await import("../../../../src/host/windowHostAttachmentRpcPolicy.js");
 const { ServiceCollection, ICredentialService } = await import("@spark/services");

@@ -19,14 +19,14 @@ describe("vendor-endpoints master switch keeps the marketing runtime off", () =>
   const src = read(PROVIDER);
   const createRuntime = src.slice(src.indexOf("const createRuntime = useCallback"));
 
-  it("createRuntime returns null when VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS is not exactly 1", () => {
+  it("createRuntime returns null when VITE_SPARK_ALLOW_VENDOR_ENDPOINTS is not exactly 1", () => {
     expect(createRuntime).toMatch(
-      /if \(import\.meta\.env\?\.VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS !== "1"\) return null;/,
+      /if \(import\.meta\.env\?\.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS !== "1"\) return null;/,
     );
   });
 
   it("the gate comes before the first use of the marketing service or controller", () => {
-    const gate = createRuntime.indexOf("VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS");
+    const gate = createRuntime.indexOf("VITE_SPARK_ALLOW_VENDOR_ENDPOINTS");
     const firstQuery = createRuntime.indexOf("service.query");
     const controller = createRuntime.indexOf("createMarketingTouchController(");
     const poller = createRuntime.indexOf("createMarketingTouchPoller(");
@@ -59,7 +59,7 @@ describe("vendor-endpoints master switch keeps the marketing runtime off", () =>
     expect(users).toEqual(["components/marketing-touch/MarketingTouchProvider.tsx"]);
   });
 
-  it("RISK DOCUMENTED: building with VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS=1 turns on vendor polling, banners, promo and plan-claim", () => {
+  it("RISK DOCUMENTED: building with VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1 turns on vendor polling, banners, promo and plan-claim", () => {
     // With the flag on, the same createRuntime builds a poller that queries the vendor marketing
     // service and can run open_url and claim_zcode_plan actions. Spark builds must never set it.
     expect(createRuntime).toContain("createMarketingTouchPoller(");

@@ -191,7 +191,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
             (await browser.electron.execute(async (electron) => {
               const guests = electron.webContents
                 .getAllWebContents()
-                .filter((guest) => guest.getURL().startsWith("zcode-sandbox://"));
+                .filter((guest) => guest.getURL().startsWith("spark-sandbox://"));
               for (const guest of guests) {
                 for (const frame of guest.mainFrame.frames) {
                   const ready = await frame
@@ -215,7 +215,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await waitForV4Pane((snapshot) => snapshot.sessionId === "draft", "市场没有返回根草稿");
       const guestId = await browser.electron.execute(async (electron) => {
         for (const guest of electron.webContents.getAllWebContents()) {
-          if (!guest.getURL().startsWith("zcode-sandbox://")) continue;
+          if (!guest.getURL().startsWith("spark-sandbox://")) continue;
           for (const frame of guest.mainFrame.frames) {
             const ready = await frame
               .executeJavaScript('document.getElementById("market-ui-ready")?.textContent')
@@ -236,7 +236,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
           async (electron, id, code) => {
             const guest = electron.webContents.fromId(id);
             const frame = guest?.mainFrame.frames.find((item) =>
-              item.url.startsWith("zcode-sandbox://plugin-"),
+              item.url.startsWith("spark-sandbox://plugin-"),
             );
             if (!frame) throw new Error("原插件 frame 已释放");
             return frame.executeJavaScript(code);
@@ -575,10 +575,10 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await step("14-side-pane-project-disabled-open-button");
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       const manageAction = browser.$(
-        '//*[@id="zcode-toast-host"]//button[normalize-space(.)="插件管理" or normalize-space(.)="Manage plugins"]',
+        '//*[@id="spark-toast-host"]//button[normalize-space(.)="插件管理" or normalize-space(.)="Manage plugins"]',
       );
       await manageAction.waitForDisplayed({ timeout: 15000 });
-      expect(await browser.$("#zcode-toast-host").getText()).toMatch(
+      expect(await browser.$("#spark-toast-host").getText()).toMatch(
         /当前项目已禁用|disabled in this project/,
       );
       expect(

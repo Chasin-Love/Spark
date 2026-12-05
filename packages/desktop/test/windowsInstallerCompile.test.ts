@@ -95,7 +95,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     // CR-01 regression: ordinary NSIS has no APP_DIR_*; without the test-only define, the helper must resolve from the afterPack-generated
     // per-architecture define file, failing clearly when missing instead of silently producing an installer with no closure.
     const generatedDir = join(desktopDir, "build", "generated");
-    const generatedDefine = join(generatedDir, "zcode-process-helper-x64.nsh");
+    const generatedDefine = join(generatedDir, "spark-process-helper-x64.nsh");
     const officialDefineArgs = [
       "-V2",
       "-INPUTCHARSET",

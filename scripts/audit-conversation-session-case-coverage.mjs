@@ -1122,8 +1122,30 @@ function formatDecisionBackfillTargetCurrent(target) {
   return String(target.current);
 }
 
+// The statistics headings and row labels exist in Chinese and in English, because some docs were translated.
+// The checks below keep the Chinese keys; English rows are stored under those same keys.
+const STATS_HEADING_ALIASES = {
+  "## 当前统计": ["## Current Statistics", "## Current specific statistics"],
+};
+const STATS_LABEL_ALIASES = {
+  "Product fault rows": "产品 fault row",
+  "Automation abbreviations": "自动化缩写",
+  "Referenced automation abbreviations": "被引用自动化缩写",
+  "Specs with test declarations": "有测试声明的 spec",
+  "Specs containing skip/only": "含 skip/only 的 spec",
+};
+
 function parseStatsTableAfterHeading(markdown, heading) {
-  const headingIndex = markdown.indexOf(heading);
+  let headingIndex = markdown.indexOf(heading);
+  if (headingIndex < 0) {
+    for (const alias of STATS_HEADING_ALIASES[heading] ?? []) {
+      headingIndex = markdown.indexOf(alias);
+      if (headingIndex >= 0) {
+        heading = alias;
+        break;
+      }
+    }
+  }
   if (headingIndex < 0) {
     return new Map();
   }
@@ -1138,13 +1160,16 @@ function parseStatsTableAfterHeading(markdown, heading) {
     if (
       row.cells.length < 2 ||
       row.cells[0] === "范围" ||
-      row.cells[0] === "指标"
+      row.cells[0] === "指标" ||
+      row.cells[0] === "Scope" ||
+      row.cells[0] === "Metric"
     ) {
       continue;
     }
     const value = normalizeNumber(row.cells[1]);
     if (value !== null) {
-      stats.set(stripInlineCode(row.cells[0]), value);
+      const label = stripInlineCode(row.cells[0]);
+      stats.set(STATS_LABEL_ALIASES[label] ?? label, value);
     }
   }
 

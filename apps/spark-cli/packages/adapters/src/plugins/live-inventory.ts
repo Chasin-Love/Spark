@@ -4,6 +4,7 @@ import type { Logger, PluginMetadata, RuntimeConfigPatch } from "@spark/contract
 import {
   ConfigScope,
   DefaultRuntimeConfig,
+  LEGACY_OFFICIAL_PLUGIN_MARKETPLACE,
   SPARK_INLINE_PLUGIN_MARKETPLACE,
   SPARK_OFFICIAL_PLUGIN_MARKETPLACE,
 } from "@spark/contracts";
@@ -249,14 +250,16 @@ export async function readEnabledPlugins(
     await pass.json(bundledOfficialMarketplacePath(input.pluginStorageRoot)),
     input.pluginStorageRoot,
   );
-  const candidates = input.pluginRoots.filter(
-    (root) =>
-      root.source === "official" &&
-      (bundled === undefined ||
-        !relative(join(input.pluginStorageRoot, "cache"), root.rootPath).startsWith(
-          `${SPARK_OFFICIAL_PLUGIN_MARKETPLACE}${sep}`,
-        )),
-  );
+  const candidates = input.pluginRoots.filter((root) => {
+    if (root.source !== "official") return false;
+    if (bundled === undefined) return true;
+    const rel = relative(join(input.pluginStorageRoot, "cache"), root.rootPath);
+    // LEGACY COMPAT: cache roots under the previous marketplace id folder are likewise covered by the bundled shard.
+    return (
+      !rel.startsWith(`${SPARK_OFFICIAL_PLUGIN_MARKETPLACE}${sep}`) &&
+      !rel.startsWith(`${LEGACY_OFFICIAL_PLUGIN_MARKETPLACE}${sep}`)
+    );
+  });
   for (const rootPath of bundled ?? [])
     candidates.push({
       rootPath,

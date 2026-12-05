@@ -161,7 +161,7 @@ describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
     await seedSettings({
       locale: PERSISTED,
       localePreference: PERSISTED,
-      zcodeEndpointOrigin: server.origin,
+      sparkEndpointOrigin: server.origin,
       lastWorkspaceSession: [
         { kind: "local", workspacePath: DEFAULT_WORKSPACE, workspacePurpose: "project" },
       ],
@@ -215,7 +215,7 @@ describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
 
       // Public config is cached per endpoint for 1 hour; only a fresh endpoint issues a new request.
       const server = await startServer();
-      await seedSettings({ zcodeEndpointOrigin: server.origin });
+      await seedSettings({ sparkEndpointOrigin: server.origin });
 
       expectLanguage(await openHelpMenuForHostRequests(server), SWITCHED);
       await browser.switchToWindow(firstHandle);
@@ -242,7 +242,7 @@ describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
       await expectPersistedLocale(locale);
       // Public config is cached per endpoint for 1 hour; use a fresh endpoint per language, ensuring each request really goes out.
       const server = await startServer();
-      await seedSettings({ zcodeEndpointOrigin: server.origin });
+      await seedSettings({ sparkEndpointOrigin: server.origin });
       expectLanguage(await openHelpMenuForHostRequests(server), locale);
       expectLanguage(await openCommunityForMainRequests(server), locale);
       // The community channel only ships Chinese and English; a non-Chinese UI language opens the English channel.
@@ -265,7 +265,7 @@ describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
     await quitElectronAppGracefully();
     await seedSettings({
       ...seed,
-      zcodeEndpointOrigin: server.origin,
+      sparkEndpointOrigin: server.origin,
       lastWorkspaceSession: [
         { kind: "local", workspacePath: DEFAULT_WORKSPACE, workspacePurpose: "project" },
       ],

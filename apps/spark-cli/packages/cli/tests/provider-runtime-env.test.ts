@@ -8,7 +8,7 @@ import {
   SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
 } from "@spark/provider-node";
 import {
-  SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY,
+  SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY,
   prepareCliProviderRuntimeEnv,
 } from "../src/provider-runtime-env.js";
 
@@ -109,7 +109,7 @@ test("materializes the SEA config in the fixed environment resource path, separa
     env: {},
     sea: {
       getAsset(key, encoding) {
-        assert.equal(key, SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY);
+        assert.equal(key, SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY);
         assert.equal(encoding, "utf8");
         reads += 1;
         return sparkBuiltinContent;

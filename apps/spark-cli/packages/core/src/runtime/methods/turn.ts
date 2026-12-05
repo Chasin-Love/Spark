@@ -67,10 +67,7 @@ import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
 import { buildReferencedSessionContextReminderBody } from "../../session-context/references.js";
 import { runRegularTurnLoop } from "./turn-loop.js";
 import { appendInterruptMarker } from "./interrupt-marker.js";
-import {
-  maybeStartDeferredSessionTitleGeneration,
-  maybeStartSessionTitleGeneration,
-} from "./session-title.js";
+import { maybeStartDeferredSessionTitleGeneration } from "./session-title.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import { finishOutputTokenRecovery } from "./turn-output-token-continuation.js";
 import { recordTurnUsageFact } from "./usage-observability.js";
@@ -818,19 +815,12 @@ export async function executeTurnCommand(
         });
         throwIfTurnAborted(turnAbortSignal);
         if (options?.skipInputRecord !== true && options?.inputVisibility !== "model-only") {
-          // Reason for the fix: title generation used to start only after the main turn succeeded, and when the user stopped/cancelled the first-round request
-          // the generated title never had a chance to be initiated. It can be generated asynchronously once the first query is persisted, avoiding being dragged down by main-chain cancellation.
-          const titleGenerationStarted = maybeStartSessionTitleGeneration.call(
-            this,
-            displayInput,
-            userMessageId,
-            turnTraceContext,
-            {
-              deferIfProviderRuntimeHeadersRefresh: true,
-              offPeakExecutionId: options?.offPeakExecutionId,
-            },
-          );
-          shouldRetryTitleGenerationAfterTurn = !titleGenerationStarted;
+          // Spark item 17: the title request shares the model with the real answer, and a single-slot local server
+          // (Ollama on this computer) runs the two one after another, so the title can hold the slot while the user
+          // waits 20-60 s for the first token. The title now starts after the first answer finishes instead of racing it.
+          // A cancelled first turn leaves turnNumber at 0, so the next message tries the title again; the visible
+          // fallback title (the first input itself) is unaffected in the meantime.
+          shouldRetryTitleGenerationAfterTurn = true;
         }
 
         this.messageHistory.setCacheMiss();

@@ -166,7 +166,7 @@ function createBuildEnv(env) {
   return normalizeE2EDesktopBuildEnv({
     ...buildEnv,
     PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
-    VITE_ZCODE_E2E_STORE_BRIDGE: "1",
+    VITE_SPARK_E2E_STORE_BRIDGE: "1",
     // Repeated Windows full E2E runs reuse the Turbo content cache; a cold cache still builds by the dependency graph,
     // and the targeted/non-Windows paths do not go through the parent runner's sharded build env.
     SPARK_DESKTOP_AGENT_BUILD_MODE: env.SPARK_DESKTOP_AGENT_BUILD_MODE ?? "turbo",

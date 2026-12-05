@@ -18,7 +18,7 @@ async function fixture(mode: string, systemVersion = "printf 'LibreOfficeDev 7.6
   const systemCalls = join(root, "system-calls");
   await writeFile(system, `#!/bin/sh\nprintf '%s\\n' "$*" >> ${quote(systemCalls)}\n${systemVersion}\n`, { mode: 0o755 });
   if (mode !== "missing") {
-    const entry = join(bin, "zcode-soffice");
+    const entry = join(bin, "spark-soffice");
     const action = mode === "vanish" ? '/bin/rm -- "$0"; exit 0' : mode === "failure" ? 'exit 7' : 'printf "managed-output\\n"';
     await writeFile(entry, `#!/bin/sh\ncase "$*" in *--version*) printf 'LibreOffice 26.8.1\\n'; ${mode === "vanish" ? action : 'exit 0'};; esac\n${action}\n`, { mode: 0o755 });
   }
@@ -89,7 +89,7 @@ describe.skipIf(process.platform === "win32")("LibreOffice PATH entry boundary",
   it("does not rerun the system program after cancellation", async () => {
     const f = await fixture("ready");
     try {
-      const entry = join(f.bin, "zcode-soffice");
+      const entry = join(f.bin, "spark-soffice");
       const driver = join(f.root, "cancel.py");
       await writeFile(entry, `#!${process.execPath}\nif(process.argv.includes('--version'))console.log('LibreOffice 26.8.1');else {process.stdout.write('started');setInterval(()=>{},1000)}\n`, { mode: 0o755 });
       await writeFile(driver, `import asyncio, sys\nsys.path.insert(0, ${JSON.stringify(helper)})\nfrom spark_libreoffice import run_libreoffice\nfrom pathlib import Path\nasync def main():\n  task=asyncio.create_task(run_libreoffice(['--convert-to','pdf'], environment={'PATH':${JSON.stringify(f.bin)},'TMPDIR':${JSON.stringify(f.root)}}, candidate_paths=[Path(${JSON.stringify(join(f.root, 'system-office'))})]))\n  await asyncio.sleep(.2)\n  task.cancel()\n  try: await task\n  except asyncio.CancelledError: print('cancelled')\nasyncio.run(main())\n`);

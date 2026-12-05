@@ -53,7 +53,7 @@ try {
                 await h.page.getByRole("button").allTextContents(),
                 locale === "zh-CN"
                   ? ["连接 Z.ai 继续使用全球", "连接 BigModel 继续使用中国"]
-                  : ["Connect to Z.aiGlobal", "Connect to BigModelCN"],
+                  : ["Connect provider account (global)Global", "Connect provider account (China)CN"],
               );
             }
             if (isList) {

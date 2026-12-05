@@ -19,7 +19,8 @@ export function isUserFacingPlugin(pluginId: string): boolean {
 }
 export function isDiscoverableOfficialPlugin(pluginId: string): boolean {
   return (
-    /^[A-Za-z0-9][A-Za-z0-9._-]*@zcode-plugins-official$/u.test(pluginId) &&
+    // LEGACY COMPAT: plugins installed under the previous official marketplace id stay store-visible.
+    /^[A-Za-z0-9][A-Za-z0-9._-]*@(spark-plugins-official|zcode-plugins-official)$/u.test(pluginId) &&
     isUserFacingPlugin(pluginId) &&
     isPluginStoreVisible(pluginId)
   );

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { access, chmod, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { createRuntimeManifest, type ServerTarget } from "../runtime/manifest.js";
@@ -112,7 +113,10 @@ const PLUGIN_ROOT_PLACEHOLDER_PREFIX = "${SPARK_PLUGIN_ROOT}/";
  * is absent from the staged directory, staging fails outright instead of producing a broken archive.
  */
 async function assertOfficialPluginRuntime(stagedDir: string, name: string): Promise<void> {
-  const manifestPath = join(stagedDir, ".zcode-plugin", "plugin.json");
+  // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older staged trees.
+  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+    .map((marker) => join(stagedDir, marker, "plugin.json"))
+    .find((candidate) => existsSync(candidate)) ?? join(stagedDir, ".spark-plugin", "plugin.json");
   let manifest: {
     mcpServers?: Record<string, { command?: unknown; args?: unknown } | undefined>;
   };

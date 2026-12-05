@@ -1015,7 +1015,7 @@ Window Host（windowHostAttachmentRpcPolicy.ts）
 
 ```text
 zcode-server-cli 构建
-  tsup define SERVER_CLI_DEFINES = { __ZCODE_VERSION__, __ZCODE_MIN_COMPATIBLE_VERSION__, __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__ }
+  tsup define SERVER_CLI_DEFINES = { __SPARK_VERSION__, __SPARK_MIN_COMPATIBLE_VERSION__, __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__ }
         │
 Core 启动（server-core/core.ts runServerCore）
   layout = resolveServerLayout(SPARK_SERVER_ROOT)

@@ -18,12 +18,12 @@ export function createDesktopPlatform(options: {
     onAppControlNavigation: (handler) =>
       registerAppControlNavigationHandler(
         {
-          subscribe: (listener) => window.zcode.onAppControlNavigationMessage(listener),
+          subscribe: (listener) => window.spark.onAppControlNavigationMessage(listener),
           register: (generation) =>
-            window.zcode.sendAppControlNavigation({ type: "register", generation }),
+            window.spark.sendAppControlNavigation({ type: "register", generation }),
           unregister: (generation) =>
-            window.zcode.sendAppControlNavigation({ type: "unregister", generation }),
-          reply: (message) => window.zcode.sendAppControlNavigation({ type: "result", ...message }),
+            window.spark.sendAppControlNavigation({ type: "unregister", generation }),
+          reply: (message) => window.spark.sendAppControlNavigation({ type: "result", ...message }),
         },
         handler,
         crypto.randomUUID(),
@@ -33,217 +33,217 @@ export function createDesktopPlatform(options: {
     pluginSandbox: createDesktopPluginSandboxPlatform(),
     createLocalMediaPreviewUrl: buildLocalMediaPreviewUrl,
     isLocalDevelopmentRuntime: options.isLocalDevelopmentRuntime,
-    selectDirectory: () => window.zcode.selectDirectory(),
-    selectDirectories: () => window.zcode.selectDirectories(),
-    selectFile: () => window.zcode.selectFile(),
-    selectFiles: () => window.zcode.selectFiles?.() ?? Promise.resolve([]),
-    createTempTextAttachment: (payload) => window.zcode.createTempTextAttachment(payload),
+    selectDirectory: () => window.spark.selectDirectory(),
+    selectDirectories: () => window.spark.selectDirectories(),
+    selectFile: () => window.spark.selectFile(),
+    selectFiles: () => window.spark.selectFiles?.() ?? Promise.resolve([]),
+    createTempTextAttachment: (payload) => window.spark.createTempTextAttachment(payload),
     materializeWorkflowArtifactFile: (payload) =>
-      window.zcode.materializeWorkflowArtifactFile(payload),
-    onRemoteConnectionLog: (handler) => window.zcode.onRemoteConnectionLog(handler),
-    onRemoteSessionClosed: (handler) => window.zcode.onRemoteSessionClosed(handler),
+      window.spark.materializeWorkflowArtifactFile(payload),
+    onRemoteConnectionLog: (handler) => window.spark.onRemoteConnectionLog(handler),
+    onRemoteSessionClosed: (handler) => window.spark.onRemoteSessionClosed(handler),
     // A Source auto-reconnect replaces the logical session; the generation event is uniformly forwarded by the preload bridge.
     onRemoteSessionReconnected: (handler) =>
-      window.zcode.onRemoteSessionReconnected?.(handler) ?? (() => {}),
+      window.spark.onRemoteSessionReconnected?.(handler) ?? (() => {}),
     activateOrSetWorkspace: (path) =>
-      window.zcode.activateOrSetWorkspace?.(path) ?? Promise.resolve({ activated: false }),
+      window.spark.activateOrSetWorkspace?.(path) ?? Promise.resolve({ activated: false }),
     connectRemote: (remoteOptions, requestId, context) =>
-      window.zcode.connectRemote(remoteOptions, requestId, context),
+      window.spark.connectRemote(remoteOptions, requestId, context),
     requestSourceSettingsAttachment: (sourceServerId) =>
-      window.zcode.requestSourceSettingsAttachment?.(sourceServerId) ??
+      window.spark.requestSourceSettingsAttachment?.(sourceServerId) ??
       Promise.reject(new Error("Source settings attachment bridge unavailable")),
     cancelPendingRemoteConnection: (requestId) =>
-      window.zcode.cancelPendingRemoteConnection?.(requestId) ?? Promise.resolve(),
+      window.spark.cancelPendingRemoteConnection?.(requestId) ?? Promise.resolve(),
     bindRemoteWorkspaceSessionContext: async (context) => {
-      if (!window.zcode.bindRemoteWorkspaceSessionContext) {
+      if (!window.spark.bindRemoteWorkspaceSessionContext) {
         throw new Error("Desktop bindRemoteWorkspaceSessionContext bridge unavailable");
       }
       // preload returns a structured result; restoring the error on the page side preserves code/retryable.
       return unwrapRemoteWorkspaceBindResult(
-        await window.zcode.bindRemoteWorkspaceSessionContext(context),
+        await window.spark.bindRemoteWorkspaceSessionContext(context),
       );
     },
-    startWebRemoteControl: (context) => window.zcode.startWebRemoteControl(context),
-    stopWebRemoteControl: () => window.zcode.stopWebRemoteControl(),
-    getWebRemoteControlStatus: () => window.zcode.getWebRemoteControlStatus(),
+    startWebRemoteControl: (context) => window.spark.startWebRemoteControl(context),
+    stopWebRemoteControl: () => window.spark.stopWebRemoteControl(),
+    getWebRemoteControlStatus: () => window.spark.getWebRemoteControlStatus(),
     onWebRemoteControlStatusChanged: (handler) =>
-      window.zcode.onWebRemoteControlStatusChanged?.(handler) ?? (() => {}),
-    disposeRemoteSession: (sessionId) => window.zcode.disposeRemoteSession(sessionId),
-    disposeAllRemoteSessions: () => window.zcode.disposeAllRemoteSessions(),
-    isDockerAvailable: () => window.zcode.isDockerAvailable(),
-    listWSLDistros: () => window.zcode.listWSLDistros(),
-    listDockerContainers: () => window.zcode.listDockerContainers(),
-    listSSHConfigAliases: () => window.zcode.listSSHConfigAliases(),
-    loadMcpFromUserDirectory: (payload) => window.zcode.loadMcpFromUserDirectory(payload),
-    saveMcpToUserDirectory: (payload) => window.zcode.saveMcpToUserDirectory(payload),
-    migrateLegacyCommonMcp: (payload) => window.zcode.migrateLegacyCommonMcp(payload),
-    openExternal: (url) => window.zcode.openExternal(url),
-    openFeedback: () => window.zcode.executeDesktopCommand(DesktopCommandIds.OpenFeedback),
-    openCommunity: () => window.zcode.executeDesktopCommand(DesktopCommandIds.OpenCommunity),
-    canOpenCommunity: (locale) => window.zcode.canOpenCommunity(locale),
-    openInFileManager: (path) => window.zcode.openInFileManager(path),
-    openExternalFile: (path) => window.zcode.openExternalFile(path),
-    openCuaPermissionOnboarding: window.zcode.openCuaPermissionOnboarding
+      window.spark.onWebRemoteControlStatusChanged?.(handler) ?? (() => {}),
+    disposeRemoteSession: (sessionId) => window.spark.disposeRemoteSession(sessionId),
+    disposeAllRemoteSessions: () => window.spark.disposeAllRemoteSessions(),
+    isDockerAvailable: () => window.spark.isDockerAvailable(),
+    listWSLDistros: () => window.spark.listWSLDistros(),
+    listDockerContainers: () => window.spark.listDockerContainers(),
+    listSSHConfigAliases: () => window.spark.listSSHConfigAliases(),
+    loadMcpFromUserDirectory: (payload) => window.spark.loadMcpFromUserDirectory(payload),
+    saveMcpToUserDirectory: (payload) => window.spark.saveMcpToUserDirectory(payload),
+    migrateLegacyCommonMcp: (payload) => window.spark.migrateLegacyCommonMcp(payload),
+    openExternal: (url) => window.spark.openExternal(url),
+    openFeedback: () => window.spark.executeDesktopCommand(DesktopCommandIds.OpenFeedback),
+    openCommunity: () => window.spark.executeDesktopCommand(DesktopCommandIds.OpenCommunity),
+    canOpenCommunity: (locale) => window.spark.canOpenCommunity(locale),
+    openInFileManager: (path) => window.spark.openInFileManager(path),
+    openExternalFile: (path) => window.spark.openExternalFile(path),
+    openCuaPermissionOnboarding: window.spark.openCuaPermissionOnboarding
       ? (permissionOptions) =>
-          window.zcode.openCuaPermissionOnboarding?.(permissionOptions) ??
+          window.spark.openCuaPermissionOnboarding?.(permissionOptions) ??
           Promise.resolve({ success: false, error: "not_supported" })
       : undefined,
-    prepareCuaHelperPermissionDrag: window.zcode.prepareCuaHelperPermissionDrag
+    prepareCuaHelperPermissionDrag: window.spark.prepareCuaHelperPermissionDrag
       ? () =>
-          window.zcode.prepareCuaHelperPermissionDrag?.() ??
+          window.spark.prepareCuaHelperPermissionDrag?.() ??
           Promise.resolve({ success: false, error: "not_supported" })
       : undefined,
-    startCuaHelperPermissionDrag: window.zcode.startCuaHelperPermissionDrag
-      ? () => window.zcode.startCuaHelperPermissionDrag?.()
+    startCuaHelperPermissionDrag: window.spark.startCuaHelperPermissionDrag
+      ? () => window.spark.startCuaHelperPermissionDrag?.()
       : undefined,
     notifyWebRemoteControlAuthStateChanged: (change) =>
-      window.zcode.notifyWebRemoteControlAuthStateChanged(change),
-    registerOAuthState: (payload) => window.zcode.registerOAuthState(payload),
-    onOAuthCallback: (callback) => window.zcode.onOAuthCallback(callback),
-    onPaymentCallback: (callback) => window.zcode.onPaymentCallback(callback),
-    onShareImport: (callback) => window.zcode.onShareImport?.(callback) ?? (() => {}),
-    notifyRendererReady: () => window.zcode.notifyRendererReady(),
-    syncTelemetryContext: (context) => window.zcode.syncTelemetryContext(context),
-    reportTelemetryEvent: (payload) => window.zcode.reportTelemetryEvent(payload),
+      window.spark.notifyWebRemoteControlAuthStateChanged(change),
+    registerOAuthState: (payload) => window.spark.registerOAuthState(payload),
+    onOAuthCallback: (callback) => window.spark.onOAuthCallback(callback),
+    onPaymentCallback: (callback) => window.spark.onPaymentCallback(callback),
+    onShareImport: (callback) => window.spark.onShareImport?.(callback) ?? (() => {}),
+    notifyRendererReady: () => window.spark.notifyRendererReady(),
+    syncTelemetryContext: (context) => window.spark.syncTelemetryContext(context),
+    reportTelemetryEvent: (payload) => window.spark.reportTelemetryEvent(payload),
     reportArmsCustomEvent: (payload) => {
       recordArmsCustomEventForE2E(payload);
-      return window.zcode.reportArmsCustomEvent(payload);
+      return window.spark.reportArmsCustomEvent(payload);
     },
-    getRendererActionTraceConfig: window.zcode.getRendererActionTraceConfig
-      ? () => window.zcode.getRendererActionTraceConfig!()
+    getRendererActionTraceConfig: window.spark.getRendererActionTraceConfig
+      ? () => window.spark.getRendererActionTraceConfig!()
       : undefined,
-    onRendererActionTraceConfigChanged: window.zcode.onRendererActionTraceConfigChanged
-      ? (callback) => window.zcode.onRendererActionTraceConfigChanged!(callback)
+    onRendererActionTraceConfigChanged: window.spark.onRendererActionTraceConfigChanged
+      ? (callback) => window.spark.onRendererActionTraceConfigChanged!(callback)
       : undefined,
-    reportLocalTtftBatch: (batch) => window.zcode.reportLocalTtftBatch(batch),
-    reportRendererActionTraceBatch: window.zcode.reportRendererActionTraceBatch
-      ? (batch) => window.zcode.reportRendererActionTraceBatch!(batch)
+    reportLocalTtftBatch: (batch) => window.spark.reportLocalTtftBatch(batch),
+    reportRendererActionTraceBatch: window.spark.reportRendererActionTraceBatch
+      ? (batch) => window.spark.reportRendererActionTraceBatch!(batch)
       : undefined,
-    reportRendererHeapSample: window.zcode.reportRendererHeapSample
-      ? (sample) => window.zcode.reportRendererHeapSample!(sample)
+    reportRendererHeapSample: window.spark.reportRendererHeapSample
+      ? (sample) => window.spark.reportRendererHeapSample!(sample)
       : undefined,
-    showTaskNotification: (payload) => window.zcode.showTaskNotification(payload),
+    showTaskNotification: (payload) => window.spark.showTaskNotification(payload),
     // Extension system notifications (section 18.1 H8): desktop-only; Web and phone remote control lack these two methods, and the Renderer treats them as unsupported.
-    showExtensionNotification: (payload) => window.zcode.showExtensionNotification(payload),
-    onExtensionNotificationClick: (handler) => window.zcode.onExtensionNotificationClick(handler),
-    syncWindowTabs: (paths) => window.zcode.syncWindowTabs(paths),
+    showExtensionNotification: (payload) => window.spark.showExtensionNotification(payload),
+    onExtensionNotificationClick: (handler) => window.spark.onExtensionNotificationClick(handler),
+    syncWindowTabs: (paths) => window.spark.syncWindowTabs(paths),
     syncWebRemoteControlWorkspaces: (workspaces) =>
-      window.zcode.syncWebRemoteControlWorkspaces?.(workspaces),
+      window.spark.syncWebRemoteControlWorkspaces?.(workspaces),
     onWebRemoteControlReconnectWorkspace: (handler) =>
-      window.zcode.onWebRemoteControlReconnectWorkspace?.(handler) ?? (() => {}),
+      window.spark.onWebRemoteControlReconnectWorkspace?.(handler) ?? (() => {}),
     onWebRemoteControlRendererAction: (handler) =>
-      window.zcode.onWebRemoteControlRendererAction?.(handler) ?? (() => {}),
-    syncWindowUnreadCount: (count) => window.zcode.syncWindowUnreadCount(count),
-    syncActiveTaskSession: (sessionId) => window.zcode.syncActiveTaskSession(sessionId),
-    syncAppSettings: (patch) => window.zcode.syncAppSettings?.(patch),
+      window.spark.onWebRemoteControlRendererAction?.(handler) ?? (() => {}),
+    syncWindowUnreadCount: (count) => window.spark.syncWindowUnreadCount(count),
+    syncActiveTaskSession: (sessionId) => window.spark.syncActiveTaskSession(sessionId),
+    syncAppSettings: (patch) => window.spark.syncAppSettings?.(patch),
     // With the bridge missing (an old preload upgrade window), fall back as supported, consistent with Windows today, and the settings switch stays usable.
     getCloseToTrayCapability: () =>
-      window.zcode.getCloseToTrayCapability?.() ??
+      window.spark.getCloseToTrayCapability?.() ??
       Promise.resolve({ supported: true, gnomeLikeWithoutTray: false }),
-    setShortcutRecordingActive: (active) => window.zcode.setShortcutRecordingActive?.(active),
-    onFocusTab: (handler) => window.zcode.onFocusTab(handler),
-    onNewTab: (handler) => window.zcode.onNewTab(handler),
+    setShortcutRecordingActive: (active) => window.spark.setShortcutRecordingActive?.(active),
+    onFocusTab: (handler) => window.spark.onFocusTab(handler),
+    onNewTab: (handler) => window.spark.onNewTab(handler),
     onCloseActiveContextRequest: (handler) =>
-      window.zcode.onCloseActiveContextRequest?.(handler) ?? (() => {}),
-    onOpenBrowserUrl: (handler) => window.zcode.onOpenBrowserUrl?.(handler) ?? (() => {}),
+      window.spark.onCloseActiveContextRequest?.(handler) ?? (() => {}),
+    onOpenBrowserUrl: (handler) => window.spark.onOpenBrowserUrl?.(handler) ?? (() => {}),
     onEmbeddedBrowserPermissionPrompt: (handler) =>
-      window.zcode.onEmbeddedBrowserPermissionPrompt?.(handler) ?? (() => {}),
+      window.spark.onEmbeddedBrowserPermissionPrompt?.(handler) ?? (() => {}),
     resolveEmbeddedBrowserPermissionPrompt: (request) =>
-      window.zcode.resolveEmbeddedBrowserPermissionPrompt?.(request),
+      window.spark.resolveEmbeddedBrowserPermissionPrompt?.(request),
     getSparkUsageSummary: () =>
-      window.zcode.getSparkUsageSummary?.() ?? Promise.resolve({ ledgerPath: "", rows: [], empty: true, warnings: [] }),
+      window.spark.getSparkUsageSummary?.() ?? Promise.resolve({ ledgerPath: "", rows: [], empty: true, warnings: [] }),
     getEmbeddedBrowserSitePermissions: () =>
-      window.zcode.getEmbeddedBrowserSitePermissions?.() ?? Promise.resolve({}),
+      window.spark.getEmbeddedBrowserSitePermissions?.() ?? Promise.resolve({}),
     setEmbeddedBrowserSitePermission: (request) =>
-      window.zcode.setEmbeddedBrowserSitePermission?.(request) ?? Promise.resolve({}),
+      window.spark.setEmbeddedBrowserSitePermission?.(request) ?? Promise.resolve({}),
     clearEmbeddedBrowserSitePermissions: () =>
-      window.zcode.clearEmbeddedBrowserSitePermissions?.() ?? Promise.resolve({}),
+      window.spark.clearEmbeddedBrowserSitePermissions?.() ?? Promise.resolve({}),
     resetEmbeddedBrowserSitePermission: (request) =>
-      window.zcode.resetEmbeddedBrowserSitePermission?.(request) ?? Promise.resolve({}),
+      window.spark.resetEmbeddedBrowserSitePermission?.(request) ?? Promise.resolve({}),
     onBrowserViewScreenshotSurfacePrepare: (handler) =>
-      window.zcode.onBrowserViewScreenshotSurfacePrepare?.(handler) ?? (() => {}),
+      window.spark.onBrowserViewScreenshotSurfacePrepare?.(handler) ?? (() => {}),
     onBrowserViewScreenshotSurfaceRelease: (handler) =>
-      window.zcode.onBrowserViewScreenshotSurfaceRelease?.(handler) ?? (() => {}),
+      window.spark.onBrowserViewScreenshotSurfaceRelease?.(handler) ?? (() => {}),
     browserViewScreenshotSurfaceReady: (payload) =>
-      window.zcode.browserViewScreenshotSurfaceReady?.(payload),
+      window.spark.browserViewScreenshotSurfaceReady?.(payload),
     ...desktopBrowserPlatformBridge,
-    onNewTask: (handler) => window.zcode.onNewTask(handler),
+    onNewTask: (handler) => window.spark.onNewTask(handler),
     onOpenWorkspace: (handler) => {
       // Dev-time or post-upgrade old windows may still run a preload that does not expose onOpenWorkspace,
       // and the renderer calling it directly would crash at startup. Here, like activateOrSetWorkspace, a compatibility fallback applies:
       // with the bridge missing, only the native menu callback is disabled, without affecting the app continuing to open.
-      return window.zcode.onOpenWorkspace?.(handler) ?? (() => {});
+      return window.spark.onOpenWorkspace?.(handler) ?? (() => {});
     },
-    onOpenWorkspacePath: (handler) => window.zcode.onOpenWorkspacePath?.(handler) ?? (() => {}),
-    onOpenFeedbackDialog: (handler) => window.zcode.onOpenFeedbackDialog?.(handler) ?? (() => {}),
-    onOpenTicketsPanel: (handler) => window.zcode.onOpenTicketsPanel?.(handler) ?? (() => {}),
-    onWindowFullscreenChanged: (handler) => window.zcode.onWindowFullscreenChanged(handler),
-    getDesktopWindowChromeState: window.zcode.getDesktopWindowChromeState
-      ? () => window.zcode.getDesktopWindowChromeState!()
+    onOpenWorkspacePath: (handler) => window.spark.onOpenWorkspacePath?.(handler) ?? (() => {}),
+    onOpenFeedbackDialog: (handler) => window.spark.onOpenFeedbackDialog?.(handler) ?? (() => {}),
+    onOpenTicketsPanel: (handler) => window.spark.onOpenTicketsPanel?.(handler) ?? (() => {}),
+    onWindowFullscreenChanged: (handler) => window.spark.onWindowFullscreenChanged(handler),
+    getDesktopWindowChromeState: window.spark.getDesktopWindowChromeState
+      ? () => window.spark.getDesktopWindowChromeState!()
       : undefined,
-    onDesktopWindowChromeStateChanged: window.zcode.onDesktopWindowChromeStateChanged
-      ? (handler) => window.zcode.onDesktopWindowChromeStateChanged!(handler)
+    onDesktopWindowChromeStateChanged: window.spark.onDesktopWindowChromeStateChanged
+      ? (handler) => window.spark.onDesktopWindowChromeStateChanged!(handler)
       : undefined,
-    onWindowEdgeCursor: (handler) => window.zcode.onWindowEdgeCursor?.(handler) ?? (() => {}),
-    getWindowControlsOverlayMetrics: () => window.zcode.getWindowControlsOverlayMetrics?.() ?? null,
+    onWindowEdgeCursor: (handler) => window.spark.onWindowEdgeCursor?.(handler) ?? (() => {}),
+    getWindowControlsOverlayMetrics: () => window.spark.getWindowControlsOverlayMetrics?.() ?? null,
     onWindowControlsOverlayChanged: (handler) =>
-      window.zcode.onWindowControlsOverlayChanged?.(handler) ?? (() => {}),
+      window.spark.onWindowControlsOverlayChanged?.(handler) ?? (() => {}),
     getDesktopZoomLevel: () =>
-      window.zcode.getDesktopZoomLevel?.() ?? Promise.resolve({ zoomLevel: 0 }),
+      window.spark.getDesktopZoomLevel?.() ?? Promise.resolve({ zoomLevel: 0 }),
     onDesktopZoomLevelChanged: (handler) =>
-      window.zcode.onDesktopZoomLevelChanged?.(handler) ?? (() => {}),
-    onTaskNotificationClick: (handler) => window.zcode.onTaskNotificationClick(handler),
-    exportLogs: () => window.zcode.exportLogs(),
+      window.spark.onDesktopZoomLevelChanged?.(handler) ?? (() => {}),
+    onTaskNotificationClick: (handler) => window.spark.onTaskNotificationClick(handler),
+    exportLogs: () => window.spark.exportLogs(),
     captureWindowScreenshot: () =>
-      window.zcode.captureWindowScreenshot?.() ?? Promise.resolve(null),
-    onUpdateReady: (callback) => window.zcode.onUpdateReady(callback),
-    onUpdateCheckResult: (callback) => window.zcode.onUpdateCheckResult(callback),
-    onUpdateStateChanged: (callback) => window.zcode.onUpdateStateChanged?.(callback) ?? (() => {}),
+      window.spark.captureWindowScreenshot?.() ?? Promise.resolve(null),
+    onUpdateReady: (callback) => window.spark.onUpdateReady(callback),
+    onUpdateCheckResult: (callback) => window.spark.onUpdateCheckResult(callback),
+    onUpdateStateChanged: (callback) => window.spark.onUpdateStateChanged?.(callback) ?? (() => {}),
     getUpdateState: () =>
-      window.zcode.getUpdateState?.() ?? Promise.resolve({ kind: "idle", enabled: true }),
-    downloadUpdate: () => window.zcode.downloadUpdate?.() ?? Promise.resolve(),
-    cancelUpdateDownload: () => window.zcode.cancelUpdateDownload?.() ?? Promise.resolve(),
-    openUpdateStatusWindow: () => window.zcode.openUpdateStatusWindow?.() ?? Promise.resolve(),
+      window.spark.getUpdateState?.() ?? Promise.resolve({ kind: "idle", enabled: true }),
+    downloadUpdate: () => window.spark.downloadUpdate?.() ?? Promise.resolve(),
+    cancelUpdateDownload: () => window.spark.cancelUpdateDownload?.() ?? Promise.resolve(),
+    openUpdateStatusWindow: () => window.spark.openUpdateStatusWindow?.() ?? Promise.resolve(),
     getAutoUpdatePreferences: () =>
-      window.zcode.getAutoUpdatePreferences?.() ??
+      window.spark.getAutoUpdatePreferences?.() ??
       Promise.resolve({ autoDownloadAndInstallUpdates: false }),
     setAutoDownloadAndInstallUpdates: (enabled) =>
-      window.zcode.setAutoDownloadAndInstallUpdates?.(enabled) ?? Promise.resolve(),
+      window.spark.setAutoDownloadAndInstallUpdates?.(enabled) ?? Promise.resolve(),
     getDesktopSessionActivity: () =>
-      window.zcode.getDesktopSessionActivity?.() ??
+      window.spark.getDesktopSessionActivity?.() ??
       Promise.resolve({ runningAgentSessionCount: 0 }),
     getSparkStdioTapDevState: () =>
-      window.zcode.getSparkStdioTapDevState?.() ??
+      window.spark.getSparkStdioTapDevState?.() ??
       Promise.resolve({ enabled: false, visible: false, logDir: "", statePath: "" }),
     executePreinstalledToolsCommand: (command) =>
-      window.zcode.executePreinstalledToolsCommand!(command),
-    getPreinstalledToolsState: () => window.zcode.getPreinstalledToolsState!(),
+      window.spark.executePreinstalledToolsCommand!(command),
+    getPreinstalledToolsState: () => window.spark.getPreinstalledToolsState!(),
     onPreinstalledToolsState: (callback) =>
-      window.zcode.onPreinstalledToolsState?.(callback) ?? (() => {}),
-    onSettingsChanged: (callback) => window.zcode.onSettingsChanged?.(callback) ?? (() => {}),
+      window.spark.onPreinstalledToolsState?.(callback) ?? (() => {}),
+    onSettingsChanged: (callback) => window.spark.onSettingsChanged?.(callback) ?? (() => {}),
     onApplicationLocaleChanged: (callback) =>
-      window.zcode.onApplicationLocaleChanged?.(callback) ?? (() => {}),
-    onPostUpdateReleaseNotes: (callback) => window.zcode.onPostUpdateReleaseNotes(callback),
+      window.spark.onApplicationLocaleChanged?.(callback) ?? (() => {}),
+    onPostUpdateReleaseNotes: (callback) => window.spark.onPostUpdateReleaseNotes(callback),
     acknowledgePostUpdateReleaseNotes: (version) =>
-      window.zcode.acknowledgePostUpdateReleaseNotes(version),
-    skipUpdateVersion: (version) => window.zcode.skipUpdateVersion?.(version) ?? Promise.resolve(),
-    quitAndInstallUpdate: () => window.zcode.quitAndInstallUpdate(),
-    getInstalledEditors: (filePath) => window.zcode.getInstalledEditors(filePath),
-    getFileApplications: (target) => window.zcode.getFileApplications(target),
+      window.spark.acknowledgePostUpdateReleaseNotes(version),
+    skipUpdateVersion: (version) => window.spark.skipUpdateVersion?.(version) ?? Promise.resolve(),
+    quitAndInstallUpdate: () => window.spark.quitAndInstallUpdate(),
+    getInstalledEditors: (filePath) => window.spark.getInstalledEditors(filePath),
+    getFileApplications: (target) => window.spark.getFileApplications(target),
     openFileWithApplication: (applicationId, target) =>
-      window.zcode.openFileWithApplication(applicationId, target),
+      window.spark.openFileWithApplication(applicationId, target),
     getApplicationIcon: (bundleId) =>
-      window.zcode.getApplicationIcon?.(bundleId) ?? Promise.resolve(null),
+      window.spark.getApplicationIcon?.(bundleId) ?? Promise.resolve(null),
     openInEditor: (editorId, path, editorOptions) =>
-      window.zcode.openInEditor(editorId, path, editorOptions),
-    executeDesktopCommand: (command) => window.zcode.executeDesktopCommand(command),
-    setApplicationLocale: (locale) => window.zcode.setApplicationLocale(locale),
-    setReplyLanguage: (language) => window.zcode.setReplyLanguage(language),
+      window.spark.openInEditor(editorId, path, editorOptions),
+    executeDesktopCommand: (command) => window.spark.executeDesktopCommand(command),
+    setApplicationLocale: (locale) => window.spark.setApplicationLocale(locale),
+    setReplyLanguage: (language) => window.spark.setReplyLanguage(language),
     getSystemLocale: () =>
-      window.zcode.getSystemLocale?.() ??
+      window.spark.getSystemLocale?.() ??
       Promise.resolve(resolveLocaleFromLanguageTag(navigator.language)),
-    setTitleBarTheme: (theme) => window.zcode.setTitleBarTheme(theme),
+    setTitleBarTheme: (theme) => window.spark.setTitleBarTheme(theme),
     getDeviceId: () =>
-      (window as Window & { __ZCODE_DEVICE_ID__?: string }).__ZCODE_DEVICE_ID__ ?? "",
+      (window as Window & { __SPARK_DEVICE_ID__?: string }).__SPARK_DEVICE_ID__ ?? "",
   };
 }

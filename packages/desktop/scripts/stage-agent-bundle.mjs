@@ -30,6 +30,8 @@ export const AGENT_BUNDLE_SOURCE_RELATIVE = "apps/spark-cli/packages/cli/dist/sp
  */
 const STAGED_NODE_REPL_HOST_ENTRIES = [
   "dist",
+  ".spark-plugin",
+  // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
   ".zcode-plugin",
   "package.json",
   "README.md",

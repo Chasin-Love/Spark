@@ -11,7 +11,7 @@ source is the official LibreOffice download**
 platform/arch subdirectory; if that version is gone, take the newest under
 `.../libreoffice/stable/`), with `brew install --cask libreoffice` /
 `sudo apt install libreoffice-core` / `winget install TheDocumentFoundation.LibreOffice` as
-fallbacks. **Then register the binary on `PATH` and re-verify `"$(command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/../../scripts/spark_libreoffice.py" check`** — an install
+fallbacks. **Then register the binary on `PATH` and re-verify `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/../../scripts/spark_libreoffice.py" check`** — an install
 left off the executable search path reads as "not installed" to the next probe and causes a
 redundant multi-hundred-MB reinstall; the mechanism differs per OS (Linux/macOS symlink into
 `/usr/local/bin`, Windows `setx` the program dir onto the user `PATH`). So **probe before

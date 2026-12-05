@@ -4,8 +4,7 @@
   "private": true,
   "description": "Main CLI application for zcode",
   "bin": {
-    "spark": "./dist/spark.cjs",
-    "zcode": "./dist/spark.cjs"
+    "spark": "./dist/spark.cjs"
   },
   "files": [
     "dist"

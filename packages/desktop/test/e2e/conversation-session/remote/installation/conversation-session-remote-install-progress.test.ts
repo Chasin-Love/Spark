@@ -92,7 +92,7 @@ describe(`${CASE_MARKER}: 远端安装真实阶段`, () => {
       state.__duplicateUpdateToasts = [];
       const capture = () => {
         // Observe continuously from before the connection starts, to catch the duplicate button that appears briefly between needs-upgrade and updating.
-        const toastHost = document.querySelector<HTMLElement>("#zcode-toast-host");
+        const toastHost = document.querySelector<HTMLElement>("#spark-toast-host");
         if (
           [...(toastHost?.querySelectorAll("button") ?? [])].some((button) =>
             /^(立即更新|Update now)$/iu.test(button.textContent?.trim() ?? ""),

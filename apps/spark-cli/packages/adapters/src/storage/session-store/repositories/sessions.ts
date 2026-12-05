@@ -204,8 +204,10 @@ export function listOwnedSessionTrees(
   return trees;
 }
 
-const ARTIFACT_URI_SCHEME = "zcode-artifact://";
-const ARTIFACT_URI_SESSION = /zcode-artifact:\/\/([^/"\\\s]+)\//g;
+const ARTIFACT_URI_SCHEME = "spark-artifact://";
+// LEGACY COMPAT: sessions saved before the scheme rename carry `zcode-artifact://` references (same length, offsets unchanged).
+// The reference scans below match both schemes (LEGACY COMPAT for rows written before the rename).
+const ARTIFACT_URI_SESSION = /(?:spark|zcode)-artifact:\/\/([^/"\\\s]+)\//g;
 
 /**
  * Each target session -> other undeleted sessions that still reference its attachments (\`zcode-artifact://<target>/...\`).
@@ -477,7 +479,7 @@ function artifactReferenceQueries(): string[] {
   ] as const;
   const queries: string[] = sources.map(
     ([table, id, data]) =>
-      `select t.${id} as session_id,t.${data} as body,s.title from ${table} t join session s on s.id=t.${id} where s.time_deleted is null and instr(t.${data}, 'zcode-artifact://')>0`,
+      `select t.${id} as session_id,t.${data} as body,s.title from ${table} t join session s on s.id=t.${id} where s.time_deleted is null and (instr(t.${data}, 'spark-artifact://')>0 or instr(t.${data}, 'zcode-artifact://')>0)`,
   );
   // Artifacts in the workflow journal do not necessarily enter message parts, and must be checked along the run's session ownership.
   for (const [table, owner, columns] of [
@@ -491,7 +493,7 @@ function artifactReferenceQueries(): string[] {
   ] as const) {
     const body = columns.map((column) => `coalesce(t.${column},'')`).join(" || ' ' || ");
     queries.push(
-      `select s.id as session_id,${body} as body,s.title from ${table} t ${owner ? `join ${owner} r on r.id=t.run_id` : ""} join session s on s.id=${owner ? "r" : "t"}.parent_session_id where s.time_deleted is null and instr(${body},'zcode-artifact://')>0`,
+      `select s.id as session_id,${body} as body,s.title from ${table} t ${owner ? `join ${owner} r on r.id=t.run_id` : ""} join session s on s.id=${owner ? "r" : "t"}.parent_session_id where s.time_deleted is null and (instr(${body},'spark-artifact://')>0 or instr(${body},'zcode-artifact://')>0)`,
     );
   }
   return queries;
@@ -581,7 +583,7 @@ export function inspectSessionDeletions(
         title: string;
       }>;
       for (const row of rows) {
-        for (const match of row.body.matchAll(/zcode-artifact:\/\/([^/"\\\s]+)\/([^"\\\s/?#]+)/g)) {
+        for (const match of row.body.matchAll(/(?:spark|zcode)-artifact:\/\/([^/"\\\s]+)\/([^"\\\s/?#]+)/g)) {
           const sessionId = decodeURIComponent(match[1]!) as SessionId;
           const artifactId = decodeURIComponent(match[2]!);
           for (const state of scanOwners.get(sessionId) ?? []) {

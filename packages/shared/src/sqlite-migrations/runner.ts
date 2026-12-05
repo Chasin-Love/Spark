@@ -67,7 +67,11 @@ async function migrateExclusive(
       const ids = [migration.id, ...(migration.previousIds ?? [])];
       const appliedIds = ids.filter((id) => {
         const applied = db.prepare(`select checksum from ${journal} where id=?`).get(id);
-        if (applied && applied.checksum !== checksum(migration.sql))
+        if (
+          applied &&
+          applied.checksum !== checksum(migration.sql) &&
+          !(migration.legacyChecksums ?? []).includes(String(applied.checksum))
+        )
           throw new MigrationChecksumError(id);
         return Boolean(applied);
       });

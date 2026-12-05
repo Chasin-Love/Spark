@@ -14,7 +14,7 @@ export async function repairLegacyRemoteOfficialPluginDirectoryPermissions(param
   // IRemoteBackend.exists only promises to check remote files, and the SSH / Docker implementations use test -f,
   // so directory existence and chmod must be judged inside the same remote shell command.
   params.loggers.logWarn(
-    `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Checking and fixing the old builtin plugin folder permissions ${params.remoteOfficialPluginDir}`,
+    `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Checking and fixing the old builtin plugin folder permissions ${params.remoteOfficialPluginDir}`,
   );
   const quotedRemoteOfficialPluginDir = quotePosixPathArg(params.remoteOfficialPluginDir);
   const stream = await params.backend.exec(
@@ -27,7 +27,7 @@ export async function repairLegacyRemoteOfficialPluginDirectoryPermissions(param
     // chmod is only a pre-repair for old WSL's bad-permission directories; real deploy success is decided by the later packages replacement.
     // some SSH / Docker mount volumes or ACL environments may refuse chmod while the rm/tar replace path still succeeds.
     params.loggers.logWarn(
-      `[zcode-agent-deploy] ${SPARK_AGENT_PROVIDER}: Failed to fix the old builtin plugin folder permissions, continuing to try replacing packages: ${
+      `[spark-agent-deploy] ${SPARK_AGENT_PROVIDER}: Failed to fix the old builtin plugin folder permissions, continuing to try replacing packages: ${
         error instanceof Error ? error.message : String(error)
       }`,
     );

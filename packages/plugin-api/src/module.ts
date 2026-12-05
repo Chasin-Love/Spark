@@ -1,6 +1,6 @@
 /**
  * plugin-api module manifest (architecture-governance managed module).
- * contract layer: the plugin-author type package `@zcode-dev/plugin-api`, only re-exporting extension-host-protocol and v4 protocol types,
+ * contract layer: the plugin-author type package `@spark-dev/plugin-api`, only re-exporting extension-host-protocol and v4 protocol types,
  * with no runtime code (docs/plugins/extension-host.md §17.9).
  */
 export const pluginApiModule = {

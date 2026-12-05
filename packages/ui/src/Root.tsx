@@ -307,10 +307,31 @@ function RootInner({
     sparkAgentService: services.sparkAgentService,
     codingPlanSubscriptionService: services.codingPlanSubscriptionService,
   });
-  const [welcomeScreenOpenReason, setWelcomeScreenOpenReason] =
-    useState<WelcomeScreenOpenReason | null>(() =>
-      consumeZcodeJwtInvalidRestartMarker() ? "session-expired" : null,
-    );
+  // v39: no forced login. The welcome/login screen only opens when the user asks for it ("manual-login", "provider-request");
+  // the automatic reasons (nothing configured at startup, expired session, after logout) are dropped, so the app always opens to the workspace.
+  const [welcomeScreenOpenReason, setWelcomeScreenOpenReasonRaw] =
+    useState<WelcomeScreenOpenReason | null>(() => {
+      consumeZcodeJwtInvalidRestartMarker();
+      return null;
+    });
+  const setWelcomeScreenOpenReason = useCallback(
+    (
+      next:
+        | WelcomeScreenOpenReason
+        | null
+        | ((current: WelcomeScreenOpenReason | null) => WelcomeScreenOpenReason | null),
+    ) => {
+      setWelcomeScreenOpenReasonRaw((current) => {
+        const resolved = typeof next === "function" ? next(current) : next;
+        return resolved === "startup-provider-required" ||
+          resolved === "session-expired" ||
+          resolved === "logout-provider-required"
+          ? current
+          : resolved;
+      });
+    },
+    [],
+  );
   const [providerFamilyDomainMigrationComplete, setProviderFamilyDomainMigrationComplete] =
     useState(false);
   const loginEntryRequest = useSparkStore((state) => state.loginEntryRequest);

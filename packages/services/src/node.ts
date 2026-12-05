@@ -673,7 +673,7 @@ import {
 import { HELPER_APP_NAME } from "@spark/cua/broker/helperConstants";
 import { resolveBrokerSocketPath } from "@spark/cua/broker/socketPath";
 import {
-  DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
+  DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY,
   SPARK_JWT_INVALID_BROADCAST_CHANNEL,
   formatLogPrefix,
   isCredentialDecryptError,
@@ -1441,7 +1441,7 @@ export function createLocalServices(options: {
   );
   const resolveCurrentSparkEndpointOrigin = async () =>
     resolveRuntimeSparkEndpointOrigin(process.env, {
-      overrideOrigin: (await settingService.get()).zcodeEndpointOrigin,
+      overrideOrigin: (await settingService.get()).sparkEndpointOrigin,
     });
   let invalidateProjectTokens = () => {};
   let invalidatePluginUiAccounts: (() => void) | undefined;
@@ -1685,7 +1685,7 @@ export function createLocalServices(options: {
       fetchRelease: (endpointOrigin, signal, { reuseUrl }) =>
         fetchSparkBuiltinRemoteRelease({
           apiClient,
-          resolveZcodeJwtToken: () => credentialService.load("zcodejwttoken"),
+          resolveZcodeJwtToken: () => credentialService.load("sparkjwttoken"),
           endpointOrigin,
           signal,
           appVersion: SPARK_VERSION,
@@ -2003,7 +2003,7 @@ export function createLocalServices(options: {
   // the two are verbatim-equivalent, and the gate is closed by SPARK_RUNTIME_ENV=production (explicitly injected in packaged builds, with NODE_ENV not passed).
   //
   // The gain from switching to upstream is eliminating the drift surface: the folding point, the number of factors, and the fail-closed direction are all decided in one upstream place,
-  // and whenever the host bundle also adds the __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__ define (the Helper side already has it),
+  // and whenever the host bundle also adds the __SPARK_LOCAL_DEVELOPMENT_RUNTIME__ define (the Helper side already has it),
   // the compile-time gate takes effect automatically, with no need to come back and change here.
 
   const cuaStatusLaunchLog = createServiceLogger("cua-status-launch");
@@ -2675,7 +2675,7 @@ export function createLocalServices(options: {
           resolveSessionRuntimePreferences: async (scope) => {
             // Budgets are unified; the optional remote config must not be a precondition for local/phone shared-host session creation.
             const settings = await settingService.get();
-            const modelContextBudgetStrategy = DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY;
+            const modelContextBudgetStrategy = DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY;
             // Spark: log why lean tools did or did not engage, so a slow first reply can be traced.
             const leanModelFacts = readPersonalDefaultModelFacts();
             const leanToolSearchDecision = explainEffectiveToolSearchMode({
@@ -3028,7 +3028,7 @@ export function createLocalServices(options: {
       IMarketingTouchService,
       createMarketingTouchService({
         apiClient,
-        getToken: () => credentialService.load("zcodejwttoken"),
+        getToken: () => credentialService.load("sparkjwttoken"),
         getDeviceMid: () => options?.agentTelemetry?.getDeviceMid?.(),
         baseUrl: buildRuntimeSparkApiUrl(process.env, "/"),
         appVersion: SPARK_VERSION,
@@ -3039,7 +3039,7 @@ export function createLocalServices(options: {
       IVoiceInputService,
       createVoiceInputService({
         apiClient,
-        getToken: () => credentialService.load("zcodejwttoken"),
+        getToken: () => credentialService.load("sparkjwttoken"),
         resolveOrigin: resolveCurrentSparkEndpointOrigin,
         createSocket: (url) => hostApiNetworkTransport.createWebSocket(url),
       }),
@@ -3131,7 +3131,7 @@ export function createLocalServices(options: {
       IClientConfigService,
       createClientConfigService({
         apiClient,
-        resolveZcodeJwtToken: () => credentialService.load("zcodejwttoken"),
+        resolveZcodeJwtToken: () => credentialService.load("sparkjwttoken"),
         resolveRequestContext: async () => ({
           endpointOrigin: await resolveCurrentSparkEndpointOrigin(),
           appVersion: SPARK_VERSION,
@@ -3486,7 +3486,7 @@ export function createTelemetryAuthorizationLoader(
       const readUserId = async () =>
         readTelemetryOAuthUserId(await credentialService.load(`oauth:${provider}:user_info`));
       if ((await readUserId()) !== userId) return null;
-      const jwt = await credentialService.load("zcodejwttoken");
+      const jwt = await credentialService.load("sparkjwttoken");
       // Logout/account-switch may happen during the async read; never attach a token of the old identity to another account's events.
       if (
         (await credentialService.load("oauth:active_provider"))?.trim() !== provider ||

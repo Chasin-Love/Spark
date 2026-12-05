@@ -15,7 +15,7 @@ import {
 import { resolveRuntimeSparkEndpointOrigin, SPARK_VERSION } from "@spark/shared";
 import type { CliEnv } from "./env.js";
 
-export const SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "zcode-provider/zcode-builtin.json";
+export const SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "zcode-provider/zcode-builtin.json";
 
 export function createCliProviderRefreshReporter(
   stderr: Pick<NodeJS.WriteStream, "write"> = process.stderr,
@@ -76,12 +76,12 @@ export async function prepareCliProviderRuntimeEnv(
     explicitPersonal ?? join(dataBaseDir, ".spark", "v2", PERSONAL_PROVIDER_CONFIG_FILE_NAME);
   const appVersion = options.appVersion ?? SPARK_VERSION;
   const platform = options.platform ?? resolveSparkBuiltinClientPlatform();
-  const zcodeEndpointOrigin = resolveRuntimeSparkEndpointOrigin(options.env);
+  const sparkEndpointOrigin = resolveRuntimeSparkEndpointOrigin(options.env);
   const cachePaths = resolveSparkBuiltinCachePaths({
     environmentConfigRoot: join(dataBaseDir, ".spark", "v2"),
     platform,
     appVersion,
-    zcodeEndpointOrigin,
+    sparkEndpointOrigin,
   });
   const source = new NodeSparkBuiltinProviderConfigSource({
     bundledFilePath: sparkBuiltinFilePath,
@@ -140,7 +140,7 @@ async function resolveBundledSparkBuiltinProviderConfig(input: {
   readonly sea: SeaProviderConfigAssets | undefined;
 }): Promise<string> {
   if (input.sea?.isSea()) {
-    const content = input.sea.getAsset(SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY, "utf8");
+    const content = input.sea.getAsset(SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY, "utf8");
     return materializeSparkBuiltinProviderConfig({
       environmentConfigRoot: join(input.dataBaseDir, ".spark", "v2"),
       content,

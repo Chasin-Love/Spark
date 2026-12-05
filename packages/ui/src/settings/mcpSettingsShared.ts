@@ -1,6 +1,6 @@
 import type { McpServerConfig, SparkMcpServer } from "@spark/shared";
 
-export const MCP_SECTIONS = ["zcodeagentmcp"] as const;
+export const MCP_SECTIONS = ["sparkagentmcp"] as const;
 
 export type ServerScope = (typeof MCP_SECTIONS)[number];
 
@@ -8,7 +8,7 @@ export const SOURCE_META: Record<
   ServerScope,
   { label: string; section: string; badgeClass: string }
 > = {
-  zcodeagentmcp: {
+  sparkagentmcp: {
     label: "Spark Agent",
     section: "Spark Agent",
     badgeClass: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400",
@@ -34,7 +34,7 @@ export interface FormState {
 
 export const EMPTY_FORM: FormState = {
   name: "",
-  scope: "zcodeagentmcp",
+  scope: "sparkagentmcp",
   storageLevel: "user",
   type: "stdio",
   command: "",
@@ -65,7 +65,7 @@ export function serverToForm(server: SparkMcpServer): FormState {
   }
   return {
     name: server.name,
-    scope: "zcodeagentmcp",
+    scope: "sparkagentmcp",
     storageLevel: server.scope === "workspace" ? "workspace" : "user",
     type,
     command: cfg.command ?? "",

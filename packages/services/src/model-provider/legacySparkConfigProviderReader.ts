@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
+  gateVendorOrigin,
   resolveBigModelApiOrigin,
   resolveRuntimeSparkEnv,
 } from "@spark/shared";
@@ -63,7 +64,30 @@ function isLegacyPresetGlmProviderId(providerId: string): boolean {
 
 const BIGMODEL_CODING_PLAN_ANTHROPIC_BASE_URL = "https://open.bigmodel.cn/api/anthropic";
 
+// v69: vendor master switch. A BigModel base URL read from an old config.json (or the production
+// fallback) never reaches the vendor host unless SPARK_ALLOW_VENDOR_ENDPOINTS=1; otherwise the origin
+// becomes the inert loopback address and the path is kept.
+function gateVendorBaseUrl(baseUrl: string, env: Record<string, string | undefined>): string {
+  try {
+    const parsed = new URL(baseUrl);
+    const gatedOrigin = gateVendorOrigin(parsed.origin, env);
+    if (gatedOrigin === parsed.origin) {
+      return baseUrl;
+    }
+    return `${gatedOrigin}${parsed.pathname}${parsed.search}`.replace(/\/+$/u, "");
+  } catch {
+    return baseUrl;
+  }
+}
+
 function normalizeBigModelCodingPlanAnthropicBaseUrlForEnv(
+  baseUrl: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return gateVendorBaseUrl(normalizeBigModelCodingPlanAnthropicBaseUrlUngated(baseUrl, env), env);
+}
+
+function normalizeBigModelCodingPlanAnthropicBaseUrlUngated(
   baseUrl: string | undefined,
   env: Record<string, string | undefined> = process.env,
 ): string {

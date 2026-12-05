@@ -37,7 +37,7 @@ import { useWorkspaceServicesResolution } from "@/hooks/useWorkspaceServices.js"
 import { requestPluginStoreOpen } from "@/lib/pluginStoreNavigation.js";
 import { useScopedPluginManagementStore } from "@/store/pluginManagementStore.js";
 
-const DESIGN_PLUGIN_ID = "design@zcode-plugins-official";
+const DESIGN_PLUGIN_ID = "design@spark-plugins-official";
 
 // The design tools' state owner (docs/browser-use/2026-11-03-browser-design-mode-spec.md): one copy per browser tab.
 // The selection set follows the page runtime's reports (the host only mirrors); selected elements enter the input box as web element references;

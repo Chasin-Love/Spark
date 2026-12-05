@@ -14,7 +14,7 @@ export function installOfflineChecks() {
         callback({ cancel: true });
       },
     );
-    session.webRequest.onCompleted({ urls: ["zcode-sandbox://*/*"] }, (details) => {
+    session.webRequest.onCompleted({ urls: ["spark-sandbox://*/*"] }, (details) => {
       if (details.url.includes("/__zcode__/vendor/")) localScripts.add(details.url);
     });
   });

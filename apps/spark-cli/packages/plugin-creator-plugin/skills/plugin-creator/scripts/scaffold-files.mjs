@@ -9,7 +9,7 @@ export function scaffoldFiles(name, components) {
   const files = new Map();
   files.set(
     "README.md",
-    `# ${name}\n\nDescribe this plugin's workflow and required configuration here.\n\nValidate before installation: \`zcode plugins validate .\`.\n`,
+    `# ${name}\n\nDescribe this plugin's workflow and required configuration here.\n\nValidate before installation: \`spark plugins validate .\`.\n`,
   );
   if (components.includes("skills")) {
     manifest.skills = "./skills";
@@ -74,6 +74,6 @@ export function scaffoldFiles(name, components) {
   }
   for (const directory of ["scripts", "assets"])
     if (components.includes(directory)) files.set(`${directory}/.gitkeep`, "");
-  files.set(".zcode-plugin/plugin.json", JSON.stringify(manifest, null, 2) + "\n");
+  files.set(".spark-plugin/plugin.json", JSON.stringify(manifest, null, 2) + "\n");
   return files;
 }

@@ -68,15 +68,15 @@ function resolveBootstrapWithRemoteEnv(baseEnv = process.env) {
 
   // Fix rationale: dev:desktop uses the production account by default; if a remote build kept the generic test defaults,
   // production credentials would be sent to the test model address and come back 401. The entry point picks the environment uniformly and passes it to all build child processes.
-  const zcodeEnv = baseEnv.SPARK_ENV?.trim().toLowerCase() || "production";
-  if (zcodeEnv !== "test" && zcodeEnv !== "production") {
-    throw new Error(`Invalid SPARK_ENV for bootstrap:with-remote: ${zcodeEnv}`);
+  const sparkEnv = baseEnv.SPARK_ENV?.trim().toLowerCase() || "production";
+  if (sparkEnv !== "test" && sparkEnv !== "production") {
+    throw new Error(`Invalid SPARK_ENV for bootstrap:with-remote: ${sparkEnv}`);
   }
 
   const pathEntries = [resolvePinnedNodeBin(), resolveUserPnpmBin()].filter(Boolean);
 
   return {
-    SPARK_ENV: zcodeEnv,
+    SPARK_ENV: sparkEnv,
     // bootstrap:with-remote is the manual remote-resource initialization entry point; in automation and other non-TTY environments
     // pnpm install may ask to confirm cleaning node_modules. The confirmation is disabled only on this entry point; CI/production build commands are unchanged.
     HUSKY: "0",

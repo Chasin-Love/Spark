@@ -24,9 +24,9 @@ function isRendererLoggingDisabled(): boolean {
   return (
     (
       globalThis as typeof globalThis & {
-        __ZCODE_RENDERER_DISABLE_LOGGING__?: boolean;
+        __SPARK_RENDERER_DISABLE_LOGGING__?: boolean;
       }
-    ).__ZCODE_RENDERER_DISABLE_LOGGING__ === true
+    ).__SPARK_RENDERER_DISABLE_LOGGING__ === true
   );
 }
 
@@ -48,7 +48,7 @@ function log(level: LogLevel, ...args: unknown[]) {
     return;
   }
   consoleFns[level](formatLogPrefix("ui"), ...args);
-  // When the ui package is typechecked on its own, it cannot get the window.zcode declaration injected by the desktop renderer,
+  // When the ui package is typechecked on its own, it cannot get the window.spark declaration injected by the desktop renderer,
   // and the Electron bridge accepts only info/warn/error; passing debug through as is would make both the types and the host protocol inconsistent.
   // The bridge shape is explicitly narrowed here, and only the levels the main process truly supports are forwarded.
   if (level !== "debug" && typeof window !== "undefined") {

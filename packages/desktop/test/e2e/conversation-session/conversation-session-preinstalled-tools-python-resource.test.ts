@@ -30,7 +30,7 @@ describe("Python 真实预装资源（待审核）", () => {
       await readFile(join(release, "tools/python/installation.json"), "utf8"),
     );
     const result = await exec(
-      join(release, "bin/zcode-python"),
+      join(release, "bin/spark-python"),
       ["-c", "import sys; print(sys.prefix)"],
       { timeout: 30000 },
     );
@@ -42,7 +42,7 @@ describe("Python 真实预装资源（待审核）", () => {
     await mkdir(additionalPackage, { recursive: true });
     await writeFile(join(additionalPackage, "__init__.py"), "VALUE = 'delete-probe'\n");
     const imported = await exec(
-      join(release, "bin/zcode-python"),
+      join(release, "bin/spark-python"),
       ["-c", "import zcode_delete_probe; print(zcode_delete_probe.VALUE)"],
       { timeout: 30000 },
     );
@@ -76,6 +76,6 @@ describe("Python 真实预装资源（待审核）", () => {
     await card.$('[data-testid="preinstalled-tools-download"]').waitForEnabled({ timeout: 30000 });
     await expect(stat(additionalPackage)).rejects.toHaveProperty("code", "ENOENT");
     await expect(stat(record.installationDir)).rejects.toHaveProperty("code", "ENOENT");
-    await expect(stat(join(release, "bin/zcode-python"))).rejects.toHaveProperty("code", "ENOENT");
+    await expect(stat(join(release, "bin/spark-python"))).rejects.toHaveProperty("code", "ENOENT");
   });
 });

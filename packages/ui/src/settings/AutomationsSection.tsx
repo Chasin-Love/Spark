@@ -1,4 +1,5 @@
 import { useCodingPlanEntryGate } from "@/settings/CodingPlanEntryButton.js";
+import { VENDOR_UI_ENABLED } from "@/vendorUiSwitch.js";
 /* eslint-disable max-lines -- The scheduled-task main view centrally maintains the list, the create/edit full-page routes and the enable/disable/delete operations, which favors consistent interaction. */
 import {
   useCallback,
@@ -642,7 +643,9 @@ export function AutomationsSection({
       !offPeakStoreLoading &&
       !isCurrentOffPeakCodingPlanSupported(offPeakCodingPlanSupport, sharedSettings));
   const offPeakVisible =
-    !currentWorkspaceIsRemote && (offPeakGrayEnabled || offPeakTasks.length > 0);
+    VENDOR_UI_ENABLED &&
+    !currentWorkspaceIsRemote &&
+    (offPeakGrayEnabled || offPeakTasks.length > 0);
   const hasAnyTasks = automations.length > 0 || offPeakTasks.length > 0;
   const visibleTabs = resolveVisibleAutomationTabs({
     hasAnyTasks,

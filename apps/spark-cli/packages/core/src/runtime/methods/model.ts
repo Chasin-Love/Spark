@@ -286,12 +286,39 @@ export async function runModelTextRequest(
     }
   };
 
+  // Spark timing log: how long from asking the model to the first sign of an answer (shows where a slow send is spent).
+  const sparkTimingStart = Date.now();
+  let sparkTimingFirstEvent = false;
+  let sparkTimingFirstThinking = false;
+  let sparkTimingFirstText = false;
+  const sparkTimingLog = (what: "first_event" | "first_thinking" | "first_text") => {
+    this.logger?.info("Spark timing: model request to " + what, {
+      ...traceContextToLogContext(options.traceContext),
+      event: "ttft.spark." + what,
+      elapsedMs: Date.now() - sparkTimingStart,
+      modelId: model.modelId,
+      module: "core.runtime",
+      providerId: model.providerId,
+    });
+  };
   const modelStream = runWithModelInvocationContext(modelInvocationContext, () =>
     model.streamText(modelRequest),
   );
   finishAssembly();
   try {
     for await (const event of modelStream) {
+      if (!sparkTimingFirstEvent) {
+        sparkTimingFirstEvent = true;
+        sparkTimingLog("first_event");
+      }
+      if (!sparkTimingFirstThinking && event.type === "reasoning_delta") {
+        sparkTimingFirstThinking = true;
+        sparkTimingLog("first_thinking");
+      }
+      if (!sparkTimingFirstText && event.type === "text_delta") {
+        sparkTimingFirstText = true;
+        sparkTimingLog("first_text");
+      }
       switch (event.type) {
         case "start": {
           await enqueueStreamingEvent({

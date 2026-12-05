@@ -2,6 +2,7 @@ import { resolveRequestSecurityErrorMessageId } from "@/request-security-edition
 import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
 import { formatRemoteConnectionError } from "@/lib/remoteConnectionPresentation.js";
 import { CodingPlanEntryButton } from "@/settings/CodingPlanEntryButton.js";
+import { VENDOR_UI_ENABLED } from "@/vendorUiSwitch.js";
 /**
  * ChatErrorBanner - the error hint component
  *
@@ -318,7 +319,7 @@ export function ChatErrorBanner({
 
         {modelConfigMissing ? (
           <>
-            {onOpenUpgrade ? (
+            {onOpenUpgrade && VENDOR_UI_ENABLED ? (
               <CodingPlanEntryButton
                 type="button"
                 variant="secondary"

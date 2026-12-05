@@ -239,6 +239,20 @@ export function ProviderModelMetadataDialog({
                   onCompositionEnd={handleCompositionEnd}
                   onKeyDown={handleTechnicalInputKeyDown}
                 />
+                {/* v114 (item 26): Spark's fixed first prompt (system prompt + tool list) is about 10k tokens with lean tools
+                    and about 16k with full tools, so a smaller window refills right after every compaction. */}
+                {(() => {
+                  const typed = Number(draft.contextWindowValue.replace(/[,\s_]/g, ""));
+                  return Number.isInteger(typed) && typed > 0 && typed < 16384 ? (
+                    <p
+                      role="alert"
+                      data-testid="context-window-small-warning"
+                      className="mt-1.5 text-ui-sm leading-5 text-warning"
+                    >
+                      {intl.formatMessage({ id: "settings.modelProvider.contextWindowTooSmall" })}
+                    </p>
+                  ) : null;
+                })()}
               </div>
             </div>
           </ModelSettingsGroup>

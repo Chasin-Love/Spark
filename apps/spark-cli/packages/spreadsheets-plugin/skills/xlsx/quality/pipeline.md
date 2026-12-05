@@ -6,7 +6,7 @@ Every xlsx deliverable is built and verified through a role-based workflow. Thre
 
 ## Tool Reference: xlsx.py
 
-All commands: `"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" <command> [arguments]`
+All commands: `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" <command> [arguments]`
 
 | Command | Purpose | Called By |
 |---------|---------|-----------|
@@ -71,8 +71,8 @@ The Builder writes code and produces the workbook. The Builder operates under a 
 PivotTables depend on finalized source data. They are always the **last data operation**:
 
 ```bash
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" inspect input.xlsx --pretty   # understand structure
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" pivot input.xlsx output.xlsx \
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" inspect input.xlsx --pretty   # understand structure
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" pivot input.xlsx output.xlsx \
     --source "Sheet!A1:F100" \
     --values "Revenue:sum,Units:count" \
     --rows "Product,Region" \
@@ -118,7 +118,7 @@ assert abs(source_total - output_total) < 0.01, f"Total mismatch: {source_total}
 ### Structural Inspection (release gate)
 
 ```bash
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" validate output.xlsx
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" validate output.xlsx
 ```
 
 - Exit 0 → file is releasable

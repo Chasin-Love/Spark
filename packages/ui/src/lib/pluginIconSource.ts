@@ -9,6 +9,15 @@ import visualizeIconUrl from "@/assets/plugin-icons/visualize.png";
 import { isTrustedImageUrl } from "@/lib/trustedImageUrl.js";
 
 const OFFICIAL_PLUGIN_ICON_BY_ID: Readonly<Record<string, string>> = {
+  "design@spark-plugins-official": designIconUrl,
+  "documents@spark-plugins-official": documentsIconUrl,
+  "image-search@spark-plugins-official": imageSearchIconUrl,
+  "pdf@spark-plugins-official": pdfIconUrl,
+  "plugin-creator@spark-plugins-official": pluginCreatorIconUrl,
+  "presentations@spark-plugins-official": presentationsIconUrl,
+  "spreadsheets@spark-plugins-official": spreadsheetsIconUrl,
+  "visualize@spark-plugins-official": visualizeIconUrl,
+  // LEGACY COMPAT: records written before the marketplace rename still resolve their icons.
   "design@zcode-plugins-official": designIconUrl,
   "documents@zcode-plugins-official": documentsIconUrl,
   "image-search@zcode-plugins-official": imageSearchIconUrl,

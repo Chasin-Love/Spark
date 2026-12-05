@@ -32,7 +32,7 @@ describe("visualize protocol-only skill discovery", () => {
   let env: NodeJS.ProcessEnv;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-visualize-gate-"));
+    root = await mkdtemp(join(tmpdir(), "spark-visualize-gate-"));
     vi.stubEnv("HOME", root);
     vi.stubEnv("USERPROFILE", root);
     env = { SPARK_STORAGE_DIR: join(root, "storage") };

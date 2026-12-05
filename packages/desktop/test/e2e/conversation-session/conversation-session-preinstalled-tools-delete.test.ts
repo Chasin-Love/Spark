@@ -129,7 +129,7 @@ describe("预装工具删除与存储（待审核）", () => {
       const root = join(roots, release);
       const recordPath = await preinstalledFixtureRecordPath(root);
       const versions = join(root, "tools", "libreoffice", "versions");
-      const entry = preinstalledEntryPath(join(root, "bin"), "zcode-soffice");
+      const entry = preinstalledEntryPath(join(root, "bin"), "spark-soffice");
       expect((await stat(entry)).isFile()).toBe(true);
       let record = JSON.parse(await readFile(recordPath, "utf8"));
       const firstInstalledAt = record.installedAt;

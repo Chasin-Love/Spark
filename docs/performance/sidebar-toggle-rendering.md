@@ -101,7 +101,7 @@ The evidence is all under `packages/desktop/.e2e-artifacts/`; the summary is `si
 
 The negative control `desktop-e2e-20261105120334720-p121-17eec9618444a855` was rejected by the new assertion on the original build: the first action showed 133 extra table size transitions, where 0 is expected. The 5 rounds of B all pass bottom follow, off-bottom reading and quick reverse; the other table, input, tab, drag, full view and shared component regressions are in the [coverage matrix](../testing/side-pane-tabs-e2e-coverage-matrix.md). Not verified: native Windows/Linux, real phone remote control, release installers and larger table loads.
 
-The formal entry uses the default replay; the real comparison additionally provides `SPARK_SIDEBAR_HISTORY_SNAPSHOT`, whose value is the local conversation copy JSON path, and when not provided the synthetic fixture is used and does not count toward real performance results. Both A/B are built with `VITE_ZCODE_E2E_STORE_BRIDGE=1 pnpm --filter @spark/desktop build:no-runtime-assets` and run the same `sidebar-rich-content-performance.test.ts` in turn; A uses `SPARK_SIDEBAR_PERF_RECORD_ONLY=1`, and B turns that switch off.
+The formal entry uses the default replay; the real comparison additionally provides `SPARK_SIDEBAR_HISTORY_SNAPSHOT`, whose value is the local conversation copy JSON path, and when not provided the synthetic fixture is used and does not count toward real performance results. Both A/B are built with `VITE_SPARK_E2E_STORE_BRIDGE=1 pnpm --filter @spark/desktop build:no-runtime-assets` and run the same `sidebar-rich-content-performance.test.ts` in turn; A uses `SPARK_SIDEBAR_PERF_RECORD_ONLY=1`, and B turns that switch off.
 
 ## Historical Run Evidence (2026-11-02, instant-size-switch policy withdrawn)
 

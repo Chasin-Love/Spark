@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { SPARK_VERSION } from "../version.js";
 
-declare const __ZCODE_MIN_COMPATIBLE_VERSION__: string;
+declare const __SPARK_MIN_COMPATIBLE_VERSION__: string;
 
 export const SPARK_MIN_COMPATIBLE_VERSION =
-  typeof __ZCODE_MIN_COMPATIBLE_VERSION__ !== "undefined"
-    ? __ZCODE_MIN_COMPATIBLE_VERSION__
+  typeof __SPARK_MIN_COMPATIBLE_VERSION__ !== "undefined"
+    ? __SPARK_MIN_COMPATIBLE_VERSION__
     : SPARK_VERSION;
 
 /**

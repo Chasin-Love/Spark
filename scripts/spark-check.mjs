@@ -179,11 +179,16 @@ for (const name of ["Spark Dev", "Spark", "Spark Preview"]) {
 }
 
 head("5. Last 80 lines of the newest log (secrets hidden)");
-const logDirs = [join(HOME, ".spark", "v2", "logs"), ...TREES, join(APPDATA, "Spark Dev", "logs"), join(APPDATA, "Spark Dev")];
+const NATIVE_HOME = env.SPARK_CHECK_NATIVE_HOME || "C:\\spark-native-data\\home";
+const SPARK_LOG_DIRS = [
+  join(HOME, ".spark", "logs"), join(HOME, ".spark", "cli", "logs"), join(HOME, ".spark", "v2", "logs"),
+  join(NATIVE_HOME, ".spark", "logs"), join(NATIVE_HOME, ".spark", "cli", "logs"), join(NATIVE_HOME, ".spark", "v2", "logs"),
+];
+const logDirs = [...SPARK_LOG_DIRS, ...TREES, join(APPDATA, "Spark Dev", "logs"), join(APPDATA, "Spark Dev")];
 let newest = null;
 for (const d of logDirs) {
   for (const f of safe(() => readdirSync(d), [])) {
-    if (!/\.(log|txt)$/i.test(f) || /spark-check-report/.test(f)) continue;
+    if (!/\.(log|txt)$/i.test(f) || /spark-check-report|native-check-stdout|native-check-stderr/.test(f)) continue;
     const p = join(d, f);
     const s = safe(() => statSync(p), null);
     if (s && s.isFile() && (!newest || s.mtimeMs > newest.t)) newest = { p, t: s.mtimeMs };
@@ -200,6 +205,24 @@ else {
   for (const l of key) say(redact(l).slice(0, 500));
   if (!key.length) say("(none in the last 200 KB)");
 }
+
+head("5b. Send-to-answer timing (ttft.spark lines, newest 30) and log folders");
+for (const d of SPARK_LOG_DIRS) say("   log folder " + d + ": " + (existsSync(d) ? readdirSync(d).length + " files" : "not there"));
+const ttft = [];
+for (const d of SPARK_LOG_DIRS) {
+  for (const f of safe(() => readdirSync(d), [])) {
+    if (!/^spark-.*\.jsonl$/i.test(f)) continue;
+    const text = safe(() => readFileSync(join(d, f), "utf8"), "");
+    for (const l of text.split(/\r?\n/)) {
+      if (!l.includes("ttft.spark.")) continue;
+      const o = safe(() => JSON.parse(l), null);
+      if (o) ttft.push({ t: o.timestamp || "", ev: String(o.event || "").replace("ttft.spark.", ""), ms: o.elapsedMs, model: o.modelId });
+    }
+  }
+}
+ttft.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+if (!ttft.length) say("no ttft.spark lines yet (this build has no timing log, or no message was sent since it was installed)");
+for (const r of ttft.slice(-30)) say(`   ${r.t}  ${r.ev}  ${r.ms} ms  ${r.model ?? ""}`);
 
 head("6. Telemetry switch and running Spark processes");
 say("SPARK_TELEMETRY_ENABLED is " + (env.SPARK_TELEMETRY_ENABLED === "1" ? "SET to 1 (telemetry can be sent if a build has an endpoint)" : "not set to 1 (telemetry is OFF)") + " in this window.");

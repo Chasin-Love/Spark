@@ -1,6 +1,6 @@
 import type { ConfigResult } from "@spark/adapters/config";
 import type { PluginLoadOutcome } from "@spark/contracts";
-import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
+import { isSparkOfficialMarketplaceId } from "@spark/contracts";
 import {
   listSparkPlugins,
   setSparkPluginEnabled,
@@ -70,7 +70,7 @@ function createPluginFacade(options: CreatePluginFacadeOptions): PluginFacade {
         enabledPlugins = next;
         // Uninstalling a built-in (official) plugin writes a suppressedBuiltins marker; sync the local suppression set,
         // or a later list in the same session would use the startup-time stale set and resolve it back out.
-        if (removed.marketplace === SPARK_OFFICIAL_PLUGIN_MARKETPLACE) {
+        if (isSparkOfficialMarketplaceId(removed.marketplace)) {
           if (!suppressedBuiltins.includes(removed.id)) {
             suppressedBuiltins = [...suppressedBuiltins, removed.id];
           }

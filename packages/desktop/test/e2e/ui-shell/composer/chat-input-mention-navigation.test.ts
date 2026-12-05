@@ -36,7 +36,7 @@ const PLUGIN_OPTION_ID = `plugin:${PLUGIN_STABLE_ID}`;
 const SCROLL_ANCHOR_PREFIX = "e2e-scroll-anchor";
 const SCROLL_ANCHOR_DIR = join(DEFAULT_WORKSPACE, SCROLL_ANCHOR_PREFIX);
 const SCROLL_ANCHOR_FILE_COUNT = 40;
-const ZCODEIGNORE_PATH = join(DEFAULT_WORKSPACE, ".zcodeignore");
+const SPARKIGNORE_PATH = join(DEFAULT_WORKSPACE, ".zcodeignore");
 const OPTION_ROW_HEIGHT = 34;
 const LISTBOX_SELECTOR = `[data-testid="${TID_PROMPT_SUGGESTION_PANEL}"] [role="listbox"]`;
 
@@ -133,7 +133,7 @@ describe("chat input mention navigation", () => {
       // (far from the viewport, not affecting the current scroll position). .zcodeignore's mtime and size are part of Host's file list cache signature,
       // so this re-query will not hit the stale cache.
       await writeFile(
-        ZCODEIGNORE_PATH,
+        SPARKIGNORE_PATH,
         `${SCROLL_ANCHOR_PREFIX}/${SCROLL_ANCHOR_PREFIX}-${String(SCROLL_ANCHOR_FILE_COUNT - 1).padStart(2, "0")}.ts\n`,
       );
       // Wait for the candidate refresh's Host response to truly reach the renderer before judging position, avoiding the case passing vacuously when no refresh happened.
@@ -204,7 +204,7 @@ describe("chat input mention navigation", () => {
     } finally {
       await browser.keys("Escape");
       await rm(SCROLL_ANCHOR_DIR, { recursive: true, force: true });
-      await rm(ZCODEIGNORE_PATH, { force: true });
+      await rm(SPARKIGNORE_PATH, { force: true });
     }
   });
 });

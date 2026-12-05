@@ -7,7 +7,8 @@ import type { ServiceLogger } from "../logger/serviceLogger.js";
 /**
  * The single source of truth for workspace file search ignoring.
  *
- * `.zcodeignore` (workspace root, gitignore syntax) is the only rule file of the search index:
+ * `.sparkignore` (workspace root, gitignore syntax) is the only rule file of the search index
+ * (a pre-rename `.zcodeignore` is still read when `.sparkignore` does not exist):
  * auto-creation is temporarily disabled: when the file does not exist, only the root `.gitignore` + default exclusion rules are used in memory;
  * later `.gitignore` changes no longer affect search, and users edit through the settings page or "re-sync from .gitignore".
  *
@@ -56,7 +57,7 @@ export interface WorkspaceFileSearchIgnoreRules {
 
 export interface WorkspaceFileSearchIgnoreContent {
   content: string;
-  /** file: .zcodeignore already exists; template: not yet created, content is a preview of the initial content that will be written after saving. */
+  /** file: the ignore file already exists; template: not yet created, content is a preview of the initial content that will be written after saving. */
   source: "file" | "template";
 }
 
@@ -97,7 +98,7 @@ const BUILTIN_IGNORE_LINES = [
 ];
 
 const TEMPLATE_HEADER = [
-  "# Spark workspace file search ignore rules (.zcodeignore)",
+  "# Spark workspace file search ignore rules (.sparkignore)",
   "# Same syntax as .gitignore. It only affects Spark's @ file candidates / Command Center / file tree search,",
   "# and does not affect file tree browsing, uploads or agent file access.",
   "# Editing .gitignore does not sync into this file automatically. Use \"Sync from .gitignore\" in Settings.",
@@ -143,7 +144,7 @@ function buildBuiltinDefaultsSection(gitignoreContent: string | null): string {
 }
 
 /**
- * Builds the initial `.zcodeignore` content: a copy of the .gitignore rules + a two-marker partition (default exclusion section / custom area).
+ * Builds the initial `.sparkignore` content: a copy of the .gitignore rules + a two-marker partition (default exclusion section / custom area).
  * Appending the defaults section is a behavior-compatibility requirement: for repos whose .gitignore does not declare directories like node_modules, a strict copy only
  * would let dependency directories be scanned wholesale (bringing back the full-repo scan performance problem); the defaults section goes with the file
  * to the user for editing, and deleting it opens it up, preserving the promise of "single source of truth, no code-level union".
@@ -297,7 +298,7 @@ async function atomicWriteIgnoreFile(path: string, content: string): Promise<voi
 }
 
 /**
- * Load the `.zcodeignore` rules before scanning; auto-creation is temporarily commented out:
+ * Load the `.sparkignore` rules before scanning; auto-creation is temporarily commented out:
  * file does not exist -> use .gitignore + default exclusion rules in memory, not written to disk;
  * read failure (permissions etc.) -> use .gitignore content in memory -> if that fails too, use the built-in default rules.
  * Any degradation warns only once, and never lets the @ panel scan fail because the rule file is unavailable.
@@ -362,9 +363,9 @@ export async function loadWorkspaceFileSearchIgnoreRules(
     // the source marker keeps the initial content's source (.gitignore copy / built-in template) to express the fail-open degradation.
     logger?.warn(
       undefined,
-      `[workspace-file-ignore] 自动创建 ${WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME} 失败，降级为运行时使用${
-        gitignoreContent !== null ? ".gitignore" : "内置默认"
-      }规则`,
+      `[workspace-file-ignore] failed to create ${WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME}; falling back to runtime use of ${
+        gitignoreContent !== null ? ".gitignore" : "built-in default"
+      } rules`,
       error,
     );
     return {
@@ -374,9 +375,9 @@ export async function loadWorkspaceFileSearchIgnoreRules(
   }
   logger?.info(
     undefined,
-    `[workspace-file-ignore] 已自动创建 ${WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME}（来源：${
-      gitignoreContent !== null ? ".gitignore 拷贝" : "默认模板"
-    }）`,
+    `[workspace-file-ignore] created ${WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME} (source: ${
+      gitignoreContent !== null ? ".gitignore copy" : "default template"
+    })`,
   );
   */
   return {

@@ -35,7 +35,7 @@ export async function collectCuaRuntimeFiles({
 
   const { arch, releasePlatform } = targetParts(target);
   const os = releasePlatform === "win" ? "win32" : releasePlatform;
-  const cuaRoot = join(repositoryRoot, "packages", "zcode-cua");
+  const cuaRoot = join(repositoryRoot, "packages", "spark-cua");
   // With only one build/Release present, the darwin-x64 of `--all` necessarily mismatches the architecture on an arm64 Mac; macOS hosts compile per target.
   const addon =
     addonPath ??
@@ -89,8 +89,8 @@ async function buildAddon({ arch, cuaRoot, runNodeGyp, workDirectory }) {
 
 function defaultRunNodeGyp({ args, cuaRoot, cwd }) {
   const requireFromCua = createRequire(join(cuaRoot, "package.json"));
-  // binding.gyp gets headers via `node -p "require('node-addon-api').include"`; the staging directory is not inside the zcode-cua package,
-  // so NODE_PATH points at the node_modules resolved from zcode-cua.
+  // binding.gyp gets headers via `node -p "require('node-addon-api').include"`; the staging directory is not inside the spark-cua package,
+  // so NODE_PATH points at the node_modules resolved from spark-cua.
   const nodeModules = dirname(dirname(requireFromCua.resolve("node-addon-api")));
   return new Promise((resolveRun, reject) => {
     const child = spawn(process.execPath, [requireFromCua.resolve("node-gyp/bin/node-gyp.js"), ...args], {

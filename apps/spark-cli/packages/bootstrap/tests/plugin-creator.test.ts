@@ -25,7 +25,7 @@ describe("bundled Plugin Creator", () => {
     for (const path of definition?.requiredSeedPaths ?? []) await access(join(root, path));
     const skill = await readFile(join(root, "skills/plugin-creator/SKILL.md"), "utf8");
     expect(skill).toContain("name: plugin-creator");
-    expect(skill).toContain("zcode plugins validate");
+    expect(skill).toContain("spark plugins validate");
   });
   // English-only rebrand: zh-CN entries now carry English text.
   it("provides localized descriptions for all bundled entries", () => {

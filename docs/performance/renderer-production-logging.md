@@ -13,7 +13,7 @@ The Renderer layer runs inside desktop windows and Web remote-control pages, whe
 
 ## Environment boundary
 
-The logging switch is keyed on the Vite build state `import.meta.env.PROD`, not `SPARK_ENV`. The reason: `SPARK_ENV=production` only means connecting to the production product environment; `dev:desktop:prod` is still a local development run state that still needs renderer logs for debugging. Only a real production build should make renderer local logging a no-op. Test or diagnostic scenarios can force renderer logging off via `globalThis.__ZCODE_RENDERER_DISABLE_LOGGING__ === true`; that switch can only turn logging off additionally and cannot turn logging back on in a production build.
+The logging switch is keyed on the Vite build state `import.meta.env.PROD`, not `SPARK_ENV`. The reason: `SPARK_ENV=production` only means connecting to the production product environment; `dev:desktop:prod` is still a local development run state that still needs renderer logs for debugging. Only a real production build should make renderer local logging a no-op. Test or diagnostic scenarios can force renderer logging off via `globalThis.__SPARK_RENDERER_DISABLE_LOGGING__ === true`; that switch can only turn logging off additionally and cannot turn logging back on in a production build.
 
 ## Implementation constraints
 

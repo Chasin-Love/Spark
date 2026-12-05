@@ -58,6 +58,7 @@ import { HideNotificationContentSetting } from "@/settings/HideNotificationConte
 import { SidebarAutoHideSetting } from "@/settings/SidebarAutoHideSetting.js";
 import { StartWithNewChatSetting } from "@/settings/StartWithNewChatSetting.js";
 import { BuildLabelSetting } from "@/settings/BuildLabelSetting.js";
+import { ProfileSettingsCard } from "@/settings/ProfileSettingsCard.js";
 import { SparkUsageSetting } from "@/settings/SparkUsageSetting.js";
 import { SetupTimeLimitSetting } from "@/settings/SetupTimeLimitSetting.js";
 import { VendorEngineSetting } from "@/settings/VendorEngineSetting.js";
@@ -363,6 +364,8 @@ export function GeneralSectionContent({
 
   return (
     <div className="space-y-4">
+      {/* v68: his profile (name + photo) shows at the sidebar bottom; edited here. */}
+      <ProfileSettingsCard />
       <SettingsGroupCard>
         <SettingsRow
           searchId="settings.locale"

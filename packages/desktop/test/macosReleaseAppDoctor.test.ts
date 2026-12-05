@@ -59,9 +59,9 @@ function createReleaseApp(rootDir: string, productName = "ZCode") {
   return { appPath };
 }
 
-function createZcodeHomeHelper(zcodeHome: string, variant?: string) {
+function createSparkHomeHelper(sparkHome: string, variant?: string) {
   const helperAppPath = join(
-    zcodeHome,
+    sparkHome,
     "computer-use",
     ...(variant ? [variant] : []),
     HELPER_APP_NAME,
@@ -98,8 +98,8 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir, "ZCode Preview");
-    const zcodeHome = join(workspaceDir, ".spark");
-    const helperAppPath = createZcodeHomeHelper(zcodeHome, "preview");
+    const sparkHome = join(workspaceDir, ".spark");
+    const helperAppPath = createSparkHomeHelper(sparkHome, "preview");
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
@@ -109,7 +109,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const output = runDoctor(appPath, binDir, {
       SPARK_ENV: "test",
       SPARK_CUA_REQUIRE_HELPER: "1",
-      SPARK_HOME: zcodeHome,
+      SPARK_HOME: sparkHome,
     });
 
     expect(output).toContain(`validating ZCode Preview.app: ${appPath}`);
@@ -123,13 +123,13 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
+    const sparkHome = join(workspaceDir, ".spark");
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
     writeFakeTool(binDir, "spctl", toolLog);
 
-    const output = runDoctor(appPath, binDir, { SPARK_HOME: zcodeHome });
+    const output = runDoctor(appPath, binDir, { SPARK_HOME: sparkHome });
 
     expect(output).toContain("[macos-release-doctor] done");
     const log = readFileSync(toolLog, "utf-8");
@@ -144,8 +144,8 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
-    const helperAppPath = createZcodeHomeHelper(zcodeHome);
+    const sparkHome = join(workspaceDir, ".spark");
+    const helperAppPath = createSparkHomeHelper(sparkHome);
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
@@ -154,7 +154,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
 
     const output = runDoctor(appPath, binDir, {
       SPARK_CUA_REQUIRE_HELPER: "1",
-      SPARK_HOME: zcodeHome,
+      SPARK_HOME: sparkHome,
     });
 
     expect(output).toContain("[macos-release-doctor] done");
@@ -171,8 +171,8 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
-    const helperAppPath = createZcodeHomeHelper(zcodeHome);
+    const sparkHome = join(workspaceDir, ".spark");
+    const helperAppPath = createSparkHomeHelper(sparkHome);
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
@@ -193,7 +193,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
+    const sparkHome = join(workspaceDir, ".spark");
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
@@ -202,7 +202,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     expect(() =>
       runDoctor(appPath, binDir, {
         SPARK_CUA_REQUIRE_HELPER: "1",
-        SPARK_HOME: zcodeHome,
+        SPARK_HOME: sparkHome,
       }),
     ).toThrow(/Computer Use Helper\.app missing/);
   });
@@ -231,8 +231,8 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
-    const helperAppPath = createZcodeHomeHelper(zcodeHome);
+    const sparkHome = join(workspaceDir, ".spark");
+    const helperAppPath = createSparkHomeHelper(sparkHome);
 
     mkdirSync(binDir, { recursive: true });
     writeFakeTool(binDir, "codesign", toolLog);
@@ -241,7 +241,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     expect(() =>
       runDoctor(appPath, binDir, {
         SPARK_CUA_REQUIRE_HELPER: "1",
-        SPARK_HOME: zcodeHome,
+        SPARK_HOME: sparkHome,
         SPARK_FAKE_CODESIGN_FAIL_HELPER: "1",
       }),
     ).toThrow(/fake helper codesign rejection/);
@@ -256,8 +256,8 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     const binDir = join(workspaceDir, "bin");
     const toolLog = join(workspaceDir, "tool.log");
     const { appPath } = createReleaseApp(workspaceDir);
-    const zcodeHome = join(workspaceDir, ".spark");
-    const helperAppPath = createZcodeHomeHelper(zcodeHome);
+    const sparkHome = join(workspaceDir, ".spark");
+    const helperAppPath = createSparkHomeHelper(sparkHome);
     writeExecutable(join(helperAppPath, "Contents", "MacOS", HELPER_DISPLAY_NAME), "#!/bin/bash\n");
 
     mkdirSync(binDir, { recursive: true });
@@ -267,7 +267,7 @@ describe.skipIf(isWindows)("doctor-macos-release-app.sh", () => {
     expect(() =>
       runDoctor(appPath, binDir, {
         SPARK_CUA_REQUIRE_HELPER: "1",
-        SPARK_HOME: zcodeHome,
+        SPARK_HOME: sparkHome,
       }),
     ).toThrow(/not a Mach-O executable/);
     const log = existsSync(toolLog) ? readFileSync(toolLog, "utf-8") : "";

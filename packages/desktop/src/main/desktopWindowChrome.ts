@@ -33,7 +33,13 @@ import {
   resolveDesktopZoomFactorForLevel,
   resolveDesktopZoomLevelFromFactor,
 } from "./desktopZoom.js";
-import { resolveDesktopWindowChromeState } from "./desktopWindowChromeState.js";
+import { measureMaximizedOverscan, resolveDesktopWindowChromeState } from "./desktopWindowChromeState.js";
+import {
+  enterOwnedMaximize,
+  installOwnedMaximize,
+  isOwnedMaximized,
+  refitOwnedMaximize,
+} from "./desktopOwnedMaximize.js";
 import {
   MIN_DESKTOP_WINDOW_HEIGHT,
   MIN_DESKTOP_WINDOW_WIDTH,
@@ -75,7 +81,7 @@ function isCodingPlanEmbeddedWebviewSrc(src: string | undefined): boolean {
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     if (
       !isTrustedCodingPlanWebviewOrigin(url.origin, {
-        e2eStoreBridgeEnabled: process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+        e2eStoreBridgeEnabled: process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
       })
     ) {
       return false;
@@ -102,7 +108,7 @@ function isCodingPlanWebviewUrl(src: string | undefined): boolean {
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     if (
       !isTrustedCodingPlanWebviewOrigin(url.origin, {
-        e2eStoreBridgeEnabled: process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+        e2eStoreBridgeEnabled: process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
       })
     ) {
       return false;
@@ -121,7 +127,7 @@ function isCodingPlanPaymentCallbackUrl(src: string | undefined): boolean {
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     if (
       !isTrustedCodingPlanWebviewOrigin(url.origin, {
-        e2eStoreBridgeEnabled: process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+        e2eStoreBridgeEnabled: process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
       })
     ) {
       return false;
@@ -206,6 +212,7 @@ function syncWindowFullscreenState(targetWindow: BrowserWindow) {
 const EDGE_TRACK_INTERVAL_MS = 30;
 const EDGE_TRACK_TOP_PX = 80;
 const EDGE_TRACK_LEFT_PX = 420;
+const EDGE_OVERSHOOT_PX = 6;
 
 function startWindowEdgeCursorTracking(targetWindow: BrowserWindow) {
   if (process.platform === "darwin") return;
@@ -224,15 +231,23 @@ function startWindowEdgeCursorTracking(targetWindow: BrowserWindow) {
     // Measured against the display work area instead, which is exactly the visible content top-left when maximized.
     const maximized = targetWindow.isMaximized();
     const origin = maximized ? screen.getDisplayNearestPoint(point).workArea : bounds;
-    const x = point.x - origin.x;
-    const y = point.y - origin.y;
-    const inside = x >= 0 && y >= 0 && x < origin.width && y < origin.height;
+    const rawX = point.x - origin.x;
+    const rawY = point.y - origin.y;
+    // v43 overshoot tolerance: a hard push past the top or left edge (up to 6px outside) still counts as touching
+    // that edge, so the bar or sidebar does not flick closed when the pointer overshoots.
+    const withinX = rawX >= -EDGE_OVERSHOOT_PX && rawX < origin.width;
+    const withinY = rawY >= -EDGE_OVERSHOOT_PX && rawY < origin.height;
+    const x = Math.max(0, rawX);
+    const y = Math.max(0, rawY);
+    const inside = withinX && withinY && (rawX >= 0 || rawY >= 0 || (rawX >= -EDGE_OVERSHOOT_PX && rawY >= -EDGE_OVERSHOOT_PX));
     const near = inside && (y <= EDGE_TRACK_TOP_PX || x <= EDGE_TRACK_LEFT_PX);
     if (!near && !wasNear) return;
     wasNear = near;
     if (last && last.x === x && last.y === y && last.inside === inside) return;
     last = { x, y, inside };
-    targetWindow.webContents.send(PlatformChannels.WindowEdgeCursor, last);
+    // v47: positions are window DIPs, the renderer compares against CSS px. Divide by the page zoom so they agree when the app is zoomed.
+    const zoom = targetWindow.webContents.getZoomFactor() || 1;
+    targetWindow.webContents.send(PlatformChannels.WindowEdgeCursor, { x: x / zoom, y: y / zoom, inside });
   }, EDGE_TRACK_INTERVAL_MS);
   targetWindow.on("closed", () => clearInterval(timer));
 }
@@ -240,9 +255,30 @@ function startWindowEdgeCursorTracking(targetWindow: BrowserWindow) {
 function syncDesktopWindowChromeState(targetWindow: BrowserWindow) {
   if (targetWindow.isDestroyed()) return;
 
-  targetWindow.webContents.send(
-    PlatformChannels.DesktopWindowChromeStateChanged,
-    resolveDesktopWindowChromeState(targetWindow.isMaximized()),
+  const send = () => {
+    if (targetWindow.isDestroyed()) return;
+    targetWindow.webContents.send(
+      PlatformChannels.DesktopWindowChromeStateChanged,
+      resolveWindowChromeStateWithOverscan(targetWindow),
+    );
+  };
+  send();
+  // The maximized bounds can settle a moment after the event; send the measured overscan once more.
+  setTimeout(send, 200);
+}
+
+export function resolveWindowChromeStateWithOverscan(targetWindow: BrowserWindow) {
+  let workArea: { x: number; y: number; width: number; height: number } | null = null;
+  try {
+    workArea = screen.getDisplayMatching(targetWindow.getBounds()).workArea;
+  } catch {
+    workArea = null;
+  }
+  return resolveDesktopWindowChromeState(
+    targetWindow.isMaximized() || isOwnedMaximized(targetWindow),
+    process.platform,
+    undefined,
+    measureMaximizedOverscan(targetWindow, workArea),
   );
 }
 
@@ -332,7 +368,7 @@ function isAllowedEmbeddedBrowserNewWindowUrl(url: string): boolean {
   }
 }
 
-// A window mounting the window.zcode preload (main window, update status window) may navigate at top level only within the app's own render entry.
+// A window mounting the window.spark preload (main window, update status window) may navigate at top level only within the app's own render entry.
 // A Mermaid SVG's <a xlink:href> bypasses the app link component and top-level-navigates inside the window on click, so intercept uniformly at the main-process navigation boundary.
 // Sub frames get no preload (nodeIntegrationInSubFrames is off) and are out of scope.
 export function guardWindowNavigation(
@@ -549,7 +585,8 @@ function attachEmbeddedBrowserWindowOpenHandler(options: {
       if (
         isTrustedRewardsUrl(url, {
           dev: !app.isPackaged,
-          e2e: process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+          e2e: process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
+          allowVendor: process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1",
         })
       )
         return;
@@ -718,7 +755,7 @@ export function createBrowserWindow(options: {
     return { action: "deny" };
   });
 
-  // ZP-20261105-19 / ZP-20261110-03: after a window mounting the window.zcode preload navigates to a remote page,
+  // ZP-20261105-19 / ZP-20261110-03: after a window mounting the window.spark preload navigates to a remote page,
   // that page gains all privileged IPC. A remote link is only logged, never auto-opened externally: the guard only intercepts; how the link opens is the UI layer's decision.
   guardWindowNavigation(win.webContents, options.logger);
 
@@ -728,8 +765,21 @@ export function createBrowserWindow(options: {
   if (process.platform === "win32") registerCustomWindowsControls(win);
   syncWindowControlsOverlayForZoomLevel(win, initialDesktopZoomLevel);
 
+  const ownedWorkAreaOf = (bounds: { x: number; y: number; width: number; height: number }) =>
+    screen.getDisplayMatching(bounds).workArea;
+  if (process.platform === "win32") {
+    // Spark: own the maximized bounds so the 8px frame is never cut off by the OS invisible resize border.
+    installOwnedMaximize(win, ownedWorkAreaOf);
+    const refit = () => refitOwnedMaximize(win);
+    screen.on("display-metrics-changed", refit);
+    win.on("closed", () => screen.removeListener("display-metrics-changed", refit));
+  }
   if (initialWindowSize.maximized) {
-    win.maximize();
+    if (process.platform === "win32") {
+      enterOwnedMaximize(win, ownedWorkAreaOf);
+    } else {
+      win.maximize();
+    }
   }
 
   win.on("enter-full-screen", () => {
@@ -803,14 +853,15 @@ export function createBrowserWindow(options: {
       : embeddedBrowserJavaScriptDialogPreloadPath;
     const isRewardsWebview = isTrustedRewardsUrl(targetUrl, {
       dev: !app.isPackaged,
-      e2e: process.env.VITE_ZCODE_E2E_STORE_BRIDGE === "1",
+      e2e: process.env.VITE_SPARK_E2E_STORE_BRIDGE === "1",
+      allowVendor: process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1",
     });
     if (isRewardsWebview) {
       webPreferences.preload = join(import.meta.dirname, "../preload/rewardsWebview.cjs");
       if (!app.isPackaged)
         webPreferences.additionalArguments = [
           ...(webPreferences.additionalArguments ?? []),
-          "--zcode-rewards-dev",
+          "--spark-rewards-dev",
         ];
     }
     webPreferences.contextIsolation = true;

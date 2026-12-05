@@ -90,8 +90,8 @@ export function MarketingTouchProvider({
   const createRuntime = useCallback(() => {
     const service = services.marketingTouchService;
     // Vendor master switch (decision #6): no poll, banner, promo or gift card unless this build
-    // was made with VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS=1.
-    if (import.meta.env?.VITE_ZCODE_ALLOW_VENDOR_ENDPOINTS !== "1") return null;
+    // was made with VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1.
+    if (import.meta.env?.VITE_SPARK_ALLOW_VENDOR_ENDPOINTS !== "1") return null;
     // Cold-start race fix: before IntlProvider finishes reading setting.json, locale is only a placeholder initial value (zh-CN on a Chinese system),
     // and creating the runtime and sending marketing/touch then would send the wrong X-Client-Language. Start only after the language is settled;
     // a locale change rebuilds the runtime anyway, so this only adds one settings read of waiting.

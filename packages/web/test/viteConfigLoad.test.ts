@@ -26,7 +26,7 @@ describe("web Vite config", () => {
         webRoot,
         "silent",
       );
-      expect(result?.config.define?.__ZCODE_VERSION__).toBe(
+      expect(result?.config.define?.__SPARK_VERSION__).toBe(
         JSON.stringify(override?.trim() || version),
       );
     },
@@ -83,7 +83,7 @@ describe("web Vite config", () => {
 
     expect(result?.config.define).toMatchObject({
       "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify("client_P8X5CMWmlaRO9gyO-KSqtg"),
-      "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
     });
   });
 
@@ -130,7 +130,7 @@ describe("web Vite config", () => {
 
       expect(result?.config.define).toMatchObject({
         "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify("client_P8X5CMWmlaRO9gyO-KSqtg"),
-        "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
         "import.meta.env.VITE_ZAI_OAUTH_ORIGIN": JSON.stringify("https://chat.z.ai"),
       });
     },
@@ -154,8 +154,8 @@ describe("web Vite config", () => {
     );
 
     expect(result?.config.define).toMatchObject({
-      "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify("https://zcode.z.ai"),
-      "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
     });
   });
 });

@@ -1546,8 +1546,8 @@ const ruRU: Record<string, string> = {
   "login.oauth.loadingProviders": "Загрузка провайдеров аккаунтов...",
   "login.oauth.noProviders": "Сейчас нет доступных провайдеров аккаунтов. Повторите попытку позже.",
   "login.oauth.button": "Продолжить с {provider}",
-  "login.oauth.button.zai": "Подключиться к Z.ai",
-  "login.oauth.button.bigmodel": "Подключиться к BigModel",
+  "login.oauth.button.zai": "Подключить аккаунт провайдера (глобальный)",
+  "login.oauth.button.bigmodel": "Подключить аккаунт провайдера (Китай)",
   "login.oauth.regionTag.zai": "Global",
   "login.oauth.regionTag.bigmodel": "CN",
   "login.oauth.waiting": "Ожидание аутентификации {provider}...",
@@ -1566,8 +1566,8 @@ const ruRU: Record<string, string> = {
   "login.apiKey.title": "API Key",
   "login.apiKey.placeholder": "Введите API Key",
   "login.apiKey.providerLabel": "Провайдер API Key",
-  "login.apiKey.provider.zai": "Z.ai",
-  "login.apiKey.provider.bigmodel": "BigModel",
+  "login.apiKey.provider.zai": "Провайдер (глобальный)",
+  "login.apiKey.provider.bigmodel": "Провайдер (Китай)",
   "login.apiKey.getApiKey": "Получить API Key",
   "login.apiKey.cancel": "Отмена",
   "login.apiKey.continue": "Продолжить",
@@ -3317,6 +3317,12 @@ const ruRU: Record<string, string> = {
   "v4Pane.deleteSession": "Удалить сеанс",
   "v4Pane.closePane": "Закрыть панель",
   "v4Pane.closePaneTitle": "Закрыть панель (сеанс продолжит работу)",
+  "v4Pane.swapHandle": "Drag to swap panes",
+  "v4Pane.swapHandleTitle": "Drag onto the other pane to swap them",
+  "v4Pane.expandPane": "Unsplit and expand",
+  "v4Pane.expandPaneTitle": "Unsplit: show this chat full size",
+  "sidebar.splitGroupEntry": "Split view",
+  "sidebar.splitGroupEntryTitle": "Open this split view",
   "v4Pane.remote": "Удалённая",
   "taskList.markAsUnreadFailed": "Не удалось отметить задачу как непрочитанную",
   "taskList.feedback": "Сообщить о проблеме",
@@ -4281,7 +4287,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.modelSaveFailure": "Не удалось сохранить {provider} / {model}: {error}",
   "settings.modelProvider.cancel": "Отмена",
   "settings.modelProvider.name": "Имя",
-  "settings.modelProvider.namePlaceholder": "например, Z.ai GLM",
+  "settings.modelProvider.namePlaceholder": "например, Мой провайдер",
   "settings.modelProvider.addProviderTitle": "Добавить провайдера моделей",
   "settings.modelProvider.addProviderDescription":
     "Настройте свой API endpoint и начальную модель.",
@@ -4292,7 +4298,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.catalogProviderEmpty": "Провайдеры не найдены",
   "settings.modelProvider.addProviderAction": "Добавить провайдера",
   "settings.modelProvider.templatePickerTitle": "Добавить провайдера",
-  "settings.modelProvider.templateGroup.zhipu": "Zhipu",
+  "settings.modelProvider.templateGroup.zhipu": "Провайдеры Coding Plan",
   "settings.modelProvider.templateGroup.other": "Другие",
   "settings.modelProvider.templateGroup.all": "Все провайдеры",
   "settings.modelProvider.templatePickerBack": "Назад к сведениям о провайдере",
@@ -4400,8 +4406,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.status.teamUnavailable":
     "Командный план не назначен. Обратитесь к администратору команды.",
   "settings.modelProvider.codingPlan.status.unsupported": "Пока не поддерживается",
-  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint":
-    "Этот аккаунт BigModel ещё не зарегистрирован. Сначала зарегистрируйтесь.",
+  "settings.modelProvider.codingPlan.bigmodel.unregisteredHint": "Этот аккаунт провайдера ещё не зарегистрирован. Сначала зарегистрируйтесь.",
   "settings.modelProvider.codingPlan.bigmodel.registerAction": "Зарегистрироваться",
   "settings.modelProvider.codingPlan.description.disconnected":
     "Подключитесь, чтобы увидеть права Coding Plan.",
@@ -4513,8 +4518,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.purchase.done": "Готово",
   "settings.modelProvider.codingPlan.purchase.teamMemberNoticeTitle":
     "Назначьте участников командного плана",
-  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription":
-    "Добавьте себя или других участников на странице управления командным планом BigModel. После назначения командная квота станет доступна в Spark.",
+  "settings.modelProvider.codingPlan.purchase.teamMemberNoticeDescription": "Добавьте себя или других участников на странице управления командным планом провайдера. После назначения командная квота станет доступна в Spark.",
   "settings.modelProvider.codingPlan.purchase.manageTeamPlan": "Управление командным планом",
   "settings.modelProvider.codingPlan.manage": "Управление",
   "settings.modelProvider.planCard.codingPlan": "Coding Plan",
@@ -4532,7 +4536,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.startPlan.pendingUntil": "Ожидание до {date}",
   "settings.modelProvider.startPlan.refreshEntitlement": "Обновить доступ",
   "settings.modelProvider.startPlan.expiresAt": "Истекает: {date}",
-  "settings.modelProvider.codingPlan.openApiKeyProvider": "Открыть BigModel - API Key",
+  "settings.modelProvider.codingPlan.openApiKeyProvider": "Открыть провайдера - API-ключ",
   "settings.modelProvider.codingPlan.plansTitle": "Coding Plan",
   "settings.modelProvider.codingPlan.billingDiscountInfo.open": "Подробнее об акции «квота 150%»",
   "settings.modelProvider.codingPlan.audience.personal": "Для частных лиц",
@@ -4569,8 +4573,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.productsEmptyDescription":
     "{provider} не вернул доступных для покупки тарифов Coding Plan для этого аккаунта.",
   "settings.modelProvider.codingPlan.dynamicUnsupportedTitle": "Динамические тарифы недоступны",
-  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription":
-    "Подписка в приложении пока доступна только для Z.ai / BigModel Coding Plan.",
+  "settings.modelProvider.codingPlan.dynamicUnsupportedDescription": "Подписка в приложении пока подключена только для одного провайдера Coding Plan.",
   "settings.modelProvider.codingPlan.priceUnavailable": "Цена недоступна",
   "settings.modelProvider.codingPlan.systemBusy": "Система занята. Повторите попытку позже.",
   "settings.modelProvider.codingPlan.subscriptionBusy": "Сервис подписки занят",
@@ -4579,8 +4582,7 @@ const ruRU: Record<string, string> = {
     "Есть незавершённый заказ. Завершите или отмените его, прежде чем оформлять новую покупку.",
   "settings.modelProvider.codingPlan.paymentTimeout":
     "Оплата ещё обрабатывается. Проверьте статус Coding Plan после завершения на странице оплаты.",
-  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired":
-    "Глобальные тарифы Z.ai оплачиваются через PayPal или официальную страницу оплаты Z.ai, а не через подписание в Alipay.",
+  "settings.modelProvider.codingPlan.zaiOverseasPaymentRequired": "Глобальные тарифы оплачиваются через PayPal или официальную страницу оплаты провайдера, а не через подписание в Alipay.",
   "settings.modelProvider.codingPlan.paypalSetupRequired":
     "Авторизуйте PayPal, чтобы продолжить оплату.",
   "settings.modelProvider.codingPlan.paypalApproveUrlMissing":
@@ -4598,7 +4600,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.securityVerificationFailed":
     "Проверка безопасности не пройдена. Повторите попытку чуть позже.",
   "settings.modelProvider.codingPlan.start.loginEnable": "Подключить и включить",
-  "settings.modelProvider.codingPlan.start.loginTrial": "Подключить Z.ai",
+  "settings.modelProvider.codingPlan.start.loginTrial": "Подключить аккаунт",
   "settings.modelProvider.codingPlan.start.enabled": "Включено",
   "settings.modelProvider.codingPlan.start.freeBadge": "Бесплатно",
   "settings.modelProvider.codingPlan.start.freeEquityTitle": "Начать бесплатный тариф",
@@ -4666,8 +4668,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.durationInputUnit.year": "лет",
   "settings.modelProvider.codingPlan.enterprise.durationDiscountOption": "Скидка 10%",
   "settings.modelProvider.codingPlan.enterprise.calculating": "Расчёт",
-  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription":
-    "Загрузка цен командного тарифа из BigModel.",
+  "settings.modelProvider.codingPlan.enterprise.productsLoadingDescription": "Загрузка цен командного тарифа от провайдера.",
   "settings.modelProvider.codingPlan.enterprise.productsEmptyDescription":
     "Сейчас нет доступных командных тарифов.",
   "settings.modelProvider.codingPlan.enterprise.productsError":
@@ -4704,8 +4705,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.calculateDescription":
     "Сумма к оплате обновится после расчёта заказа.",
   "settings.modelProvider.codingPlan.enterprise.paymentNotesTitle": "Примечания к оплате",
-  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription":
-    "Списания с баланса и бонусов рассчитываются BigModel. Для непрерывной подписки требуется минимальная сумма оплаты через сторонний сервис.",
+  "settings.modelProvider.codingPlan.enterprise.paymentNotesDescription": "Списания с баланса и бонусов рассчитываются провайдером. Для непрерывной подписки требуется минимальная сумма оплаты через сторонний сервис.",
   "settings.modelProvider.codingPlan.enterprise.amountDetails": "Детали суммы",
   "settings.modelProvider.codingPlan.enterprise.seatQuantity": "Места",
   "settings.modelProvider.codingPlan.enterprise.seatCountValue": "Мест: {count}",
@@ -4734,8 +4734,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.enterprise.pendingOrderProductMissing":
     "Тариф для этого неоплаченного заказа не найден. Обновите список тарифов и повторите попытку.",
   "settings.modelProvider.codingPlan.overseasPayment.title": "{product}: глобальная оплата",
-  "settings.modelProvider.codingPlan.overseasPayment.description":
-    "К оплате: {price}. Выберите PayPal или продолжите на официальной странице оплаты Z.ai.",
+  "settings.modelProvider.codingPlan.overseasPayment.description": "К оплате: {price}. Выберите PayPal или продолжите на официальной странице оплаты провайдера.",
   "settings.modelProvider.codingPlan.overseasPayment.paypal": "PayPal",
   "settings.modelProvider.codingPlan.overseasPayment.paypalDescription":
     "Откройте авторизацию PayPal, затем вернитесь сюда, чтобы продолжить.",
@@ -4816,8 +4815,7 @@ const ruRU: Record<string, string> = {
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicyBetween": " и ",
   "settings.modelProvider.codingPlan.overseasPayment.policyLink": "Политику",
   "settings.modelProvider.codingPlan.overseasPayment.accountPolicySuffix": ".",
-  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix":
-    "Вы соглашаетесь, что Z.ai спишет с вашей карты указанную сумму сейчас и будет списывать её регулярно согласно вашему тарифу, пока вы не отмените подписку в соответствии с нашими ",
+  "settings.modelProvider.codingPlan.overseasPayment.authorizationPrefix": "Вы соглашаетесь, что провайдер спишет с вашей карты указанную сумму сейчас и будет списывать её регулярно согласно вашему тарифу, пока вы не отмените подписку в соответствии с нашими ",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationTermsLink": "условиями",
   "settings.modelProvider.codingPlan.overseasPayment.authorizationSuffix": ".",
   "settings.modelProvider.codingPlan.paymentDialog.agreementPrefix": "Оплачивая, вы принимаете ",
@@ -5086,8 +5084,7 @@ const ruRU: Record<string, string> = {
   "settings.usage.entitlementPolicyHint":
     "Значения квот соответствуют текущему руководству по использованию и могут меняться в зависимости от политики платформы.",
   "settings.usage.entitlementLoginRequired": "Требуется вход",
-  "settings.usage.entitlementNotConfigured":
-    "Нет подключённого аккаунта Z.ai или BigModel Coding Plan для проверки квоты. Сначала подключите аккаунт Coding Plan.",
+  "settings.usage.entitlementNotConfigured": "Нет подключённого аккаунта Coding Plan для проверки квоты. Сначала подключите аккаунт Coding Plan.",
   "settings.usage.entitlementStatusActive": "Активен",
   "settings.usage.entitlementStatusError": "Ошибка",
   "settings.usage.entitlementStatusLoading": "Загрузка",
@@ -5238,8 +5235,7 @@ const ruRU: Record<string, string> = {
   "settings.usage.tokenTotal": "Общее использование токенов",
   "settings.usage.timesUnit": " раз",
   "settings.usage.codingPlanNotConfiguredTitle": "Coding Plan не подключён",
-  "settings.usage.codingPlanNotConfiguredDescription":
-    "Подключите провайдера Z.ai или BigModel Coding Plan в настройках моделей, чтобы видеть квоту тарифа, использование моделей и инструментов.",
+  "settings.usage.codingPlanNotConfiguredDescription": "Подключите провайдера Coding Plan в настройках моделей, чтобы видеть квоту тарифа, использование моделей и инструментов.",
   "settings.usage.codingPlanCurrentConnectionTitle":
     "Текущее подключение не использует Coding Plan",
   "settings.usage.codingPlanCurrentConnectionDescription":
@@ -5258,8 +5254,7 @@ const ruRU: Record<string, string> = {
   "settings.usage.dayLabel.mon": "Пн",
   "settings.usage.dayLabel.wed": "Ср",
   "settings.usage.dayLabel.fri": "Пт",
-  "settings.modelProvider.presetDescription":
-    "Встроенные провайдеры Z.ai и BigModel с настройкой через OAuth.",
+  "settings.modelProvider.presetDescription": "Встроенные провайдеры с настройкой через OAuth.",
   "settings.modelProvider.presetEmpty":
     "Ещё не синхронизировано. Сначала выполните вход через OAuth.",
   "settings.modelProvider.customTitle": "Пользовательские провайдеры",
@@ -5918,9 +5913,9 @@ const ruRU: Record<string, string> = {
   "settings.hooks.title": "Хуки",
   "settings.workspaceFileSearch.title": "Область поиска в рабочем пространстве",
   "settings.workspaceFileSearch.description":
-    "Редактируйте правила .zcodeignore (синтаксис gitignore), ограничивающие поиск файлов в рабочем пространстве. Вступают в силу при следующем поиске после сохранения.",
+    "Редактируйте правила .sparkignore (синтаксис gitignore), ограничивающие поиск файлов в рабочем пространстве. Вступают в силу при следующем поиске после сохранения.",
   "settings.workspaceFileSearch.templateHint":
-    "Файла .zcodeignore пока нет: ниже показан исходный вариант (копия .gitignore + исключения по умолчанию); в рабочее пространство он будет записан только после сохранения.",
+    "Файла .sparkignore пока нет: ниже показан исходный вариант (копия .gitignore + исключения по умолчанию); в рабочее пространство он будет записан только после сохранения.",
   "settings.workspaceFileSearch.editorLabel":
     "Редактор правил исключения для поиска в рабочем пространстве",
   "settings.workspaceFileSearch.save": "Сохранить",
@@ -5934,7 +5929,7 @@ const ruRU: Record<string, string> = {
     "Не удалось применить операцию с разделом; проверьте логи",
   "settings.workspaceFileSearch.reveal": "Показать расположение файла",
   "settings.workspaceFileSearch.revealHint":
-    "Сначала сохраните; .zcodeignore находится в корне рабочего пространства",
+    "Сначала сохраните; .sparkignore находится в корне рабочего пространства",
   "settings.workspaceFileSearch.unsaved": "Несохранённые изменения",
   "settings.workspaceFileSearch.noWorkspace":
     "Рабочее пространство не открыто, поэтому правила исключения для поиска настроить нельзя.",
@@ -8417,6 +8412,14 @@ const ruRU: Record<string, string> = {
   "automations.form.title.label": "Название задачи",
   "automations.form.title.placeholder": "например, сводка ежедневной планёрки",
   "automations.form.project.localRequired": "Сначала откройте локальный проект",
+  "automations.form.project.createAction": "Создать проект",
+  "automations.form.project.scratchAction": "Использовать черновой проект",
+  "automations.form.project.emptyHint": "Запланированные задачи выполняются внутри локального проекта. Сначала создайте проект, затем выберите его здесь.",
+  "automations.form.model.selectProjectFirst": "Сначала выберите проект, чтобы выбрать модель.",
+  "automations.form.model.waitingRemote": "Ожидание удалённого подключения…",
+  "automations.form.model.loadFailed": "Не удалось загрузить список моделей.",
+  "automations.form.model.emptyHint": "Нет доступных моделей. Сначала добавьте провайдера.",
+  "automations.form.model.addProviderAction": "Добавить провайдера",
   "automations.form.schedule.label": "Расписание",
   "automations.form.schedule.preview": "Запуск: {summary}",
   "automations.form.schedule.at": "в",
@@ -8425,6 +8428,7 @@ const ruRU: Record<string, string> = {
   "automations.form.schedule.minutePrefix": "в",
   "automations.form.schedule.minuteSuffix": "мин",
   "automations.form.schedule.weekdaysLabel": "Выберите дни недели",
+  "automations.form.schedule.windowHint": "Запланированные задачи выполняются, только пока открыто окно Spark.",
   "automations.customRepeat.title": "Своё повторение",
   "automations.customRepeat.frequency": "Частота повторения",
   "automations.customRepeat.ends": "Окончание",

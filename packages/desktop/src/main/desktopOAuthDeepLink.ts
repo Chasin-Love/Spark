@@ -278,7 +278,7 @@ export function handleDeepLink(
     const targetWindow = options.resolveApplicationWindow
       ? options.resolveApplicationWindow()
       : (BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
-    // `zcode://workspace/open` comes from external apps like a browser/IM and cannot be treated as the user picking a directory
+    // `spark://workspace/open` comes from external apps like a browser/IM and cannot be treated as the user picking a directory
     // inside Spark; confirmation must happen before statSync, avoiding project config being silently trusted.
     if (
       !confirmExternalWorkspaceOpen(workspacePath, logger, targetWindow, options.confirmationCopy)
@@ -402,7 +402,7 @@ export function registerDeepLinkProtocol(
   },
   options: { iconPath?: string } = {},
 ) {
-  const scheme = "zcode";
+  const scheme = "spark";
 
   // External URLs must sit after --; otherwise Windows quote splitting can turn URL contents into Electron startup flags.
   // The Inspector starts before the app JS and the single-instance lock, so it cannot rely on later handleDeepLink validation to intercept.

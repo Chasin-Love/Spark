@@ -62,14 +62,14 @@ import type {
 } from "@spark/shared";
 
 /**
- * window.zcode type definitions -- only the platform operations that need the main process
+ * window.spark type definitions -- only the platform operations that need the main process
  *
  * Credential management moved to ICredentialService (over RPC) and no longer goes through this interface.
  */
 declare global {
   interface Window {
     /** Plugin UI sandbox preload namespace; undefined under the old preload. */
-    zcodePluginSandbox?: {
+    sparkPluginSandbox?: {
       supportsRetainedMove?: boolean;
       setExecutionActive?(sandboxId: string, initId: number, active: boolean): Promise<void>;
       copyImage?(
@@ -79,7 +79,7 @@ declare global {
       disposeSandbox(sandboxId: string, initId?: number): Promise<void>;
       consumeUserGesture(sandboxId: string): Promise<boolean>;
     };
-    zcode: {
+    spark: {
       connectRemote(
         options: RemoteTarget,
         requestId?: string,

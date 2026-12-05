@@ -1,7 +1,7 @@
 // Spark item 32 (user mandate via WhatsApp reply 23:59 Nov 30, relayed by main: scrub EVERYWHERE): no unprotected ZCode/zcode survives in any
 // prose file in the repo (docs, READMEs, AGENTS.md, non-English files, assets).
 // Protected (load-bearing, never renamed): backticked code, fenced code blocks
-// (CLI examples may name the real binary), URLs, window.zcode bridge globals,
+// (CLI examples may name the real binary), URLs, window.spark bridge globals,
 // glued identifiers (zcode-python, spark_libreoffice.py, zcode-plugins-official,
 // zcode.json, .zcode-site.json, apps/spark-cli paths, ZCODE_* build variables),
 // mcp__* tool names, skill `name:` frontmatter, Apache/license/copyright
@@ -27,9 +27,11 @@ function* walk(dir: string, exts: Set<string> = EXTS): Generator<string> {
 function stripProtected(text: string, isXml: boolean): string {
   let t = text;
   t = t.replace(/^.*spark-brand-keep:.*$/gm, ""); // explicit per-line KEEP with documented reason (historical accuracy, wire names)
-  t = t.replace(/`[^`\n]*`/g, ""); // inline code/identifiers
+  // Fences must go before inline code: stripping `...` first eats two of the three fence backticks,
+  // so the fence patterns below would never match and protected CLI examples would false-positive.
   t = t.replace(/^```[\s\S]*?^```/gm, ""); // fenced code blocks
   t = t.replace(/^~~~[\s\S]*?^~~~/gm, "");
+  t = t.replace(/`[^`\n]*`/g, ""); // inline code/identifiers
   t = t.replace(/https?:\/\/[^\s)\]"'<>]+/g, ""); // URLs
   t = t.replace(/window\\?\.zcode[\w\\.*]*/g, ""); // bridge global
   t = t.replace(/[\w$.\/-]*zcode[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path/package glue (zcode.json, zcode-cli, zcode.z.ai); separator needs an alphanumeric continuation so sentence-ending "ZCode." stays visible

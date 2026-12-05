@@ -131,7 +131,7 @@ describe("选区注释 manual review", () => {
       async () =>
         browser.execute(() => {
           const button = Array.from(
-            document.querySelectorAll<HTMLButtonElement>("#zcode-toast-host button"),
+            document.querySelectorAll<HTMLButtonElement>("#spark-toast-host button"),
           ).find((candidate) => candidate.textContent?.trim() === "撤销");
           if (!button) return false;
           button.click();
@@ -140,7 +140,7 @@ describe("选区注释 manual review", () => {
       {
         timeout: 5000,
         timeoutMsg: `删除注释后没有出现“撤销”: ${await browser.execute(
-          () => document.querySelector("#zcode-toast-host")?.textContent ?? "<no toast host>",
+          () => document.querySelector("#spark-toast-host")?.textContent ?? "<no toast host>",
         )}`,
       },
     );

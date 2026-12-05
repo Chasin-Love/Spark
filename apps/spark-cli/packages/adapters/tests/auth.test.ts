@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@spark/contracts";
 import {
   CliOAuthError,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_SPARK_CREDENTIAL_KEYS,
   createBigmodelOAuthClient,
   createCliOAuthClient,
   createCodingPlanApiKeyResolver,
@@ -203,14 +203,14 @@ describe("shared Spark credentials", () => {
 
       const raw = JSON.parse(await readFile(store.filePath, "utf-8")) as Record<string, string>;
       expect(store.filePath).toBe(join(dir, ".spark", "v2", "credentials.json"));
-      expect(raw[SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
+      expect(raw[SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
+      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
+      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken)).toBe("zcode-jwt-token");
+      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken)).toBe("zcode-jwt-token");
       expect(
-        await loadSharedSparkCredential(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken, {
+        await loadSharedSparkCredential(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken, {
           baseDir: dir,
           env: TEST_ENV,
         }),
@@ -230,7 +230,7 @@ describe("shared Spark credentials", () => {
       await writeFile(
         credentialsPath,
         JSON.stringify({
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: "legacy-token",
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]: "legacy-token",
         }),
       );
 
@@ -239,7 +239,7 @@ describe("shared Spark credentials", () => {
         env: TEST_ENV,
       });
 
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe("legacy-token");
+      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe("legacy-token");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }

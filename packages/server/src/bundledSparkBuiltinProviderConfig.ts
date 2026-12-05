@@ -1,6 +1,6 @@
 import { materializeSparkBuiltinProviderConfig } from "@spark/services/node";
 
-declare const __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
+declare const __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
 
 export interface MaterializeBundledSparkBuiltinProviderConfigOptions {
   readonly environmentConfigRoot: string;
@@ -9,10 +9,10 @@ export interface MaterializeBundledSparkBuiltinProviderConfigOptions {
 
 /** Returns the Spark Built-in Provider Config embedded into the remote Server at build time. */
 export function readBundledSparkBuiltinProviderConfig(): string {
-  if (typeof __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__ !== "string") {
+  if (typeof __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__ !== "string") {
     throw new Error("This build does not embed the Spark Built-in Provider Config");
   }
-  return __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__;
+  return __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__;
 }
 
 /**

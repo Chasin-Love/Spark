@@ -7,7 +7,7 @@ import type { HttpClientPort, HttpClientResponse, SessionEvent } from "@spark/co
 import {
   createCliOAuthClient,
   createSharedSparkCredentialStore,
-  SHARED_ZCODE_CREDENTIAL_KEYS as keys,
+  SHARED_SPARK_CREDENTIAL_KEYS as keys,
 } from "@spark/adapters/auth";
 import { NodePersonalProviderConfigRepository } from "@spark/provider-node";
 import {

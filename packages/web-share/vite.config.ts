@@ -17,8 +17,8 @@ const { version } = JSON.parse(readFileSync(resolve(REPO_ROOT, "package.json"), 
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, REPO_ROOT, ""), ...process.env };
-  const zcodeEnv = env.SPARK_ENV?.trim().toLowerCase() === "production" ? "production" : "test";
-  const endpointEnv = { ...env, SPARK_ENV: zcodeEnv };
+  const sparkEnv = env.SPARK_ENV?.trim().toLowerCase() === "production" ? "production" : "test";
+  const endpointEnv = { ...env, SPARK_ENV: sparkEnv };
   const endpointOrigin = resolveRuntimeSparkEndpointOrigin(endpointEnv);
   const oauthOrigin = resolveZaiOAuthOrigin(endpointEnv);
   const oauthClientId = resolveZaiOAuthClientId(endpointEnv);
@@ -38,20 +38,20 @@ export default defineConfig(({ mode }) => {
         // Docker installs dependencies for web-share only; the reused Web/UI source files find no sibling dependency links.
         // The root entry must match exactly, or shared/mcp-apps and similar subpaths get rewritten to index.ts/mcp-apps.
         {
-          find: /^@zcode\/shared$/,
+          find: /^@spark\/shared$/,
           replacement: resolve(REPO_ROOT, "packages/shared/src/index.ts"),
         },
         // Bugfix: message.tsx's file-link menu statically references useWorkspaceServices / file-menu, whose value imports pull in
         // @spark/rpc, so the share read-only timeline ended up carrying rpc; the image doesn't install it and the Docker build failed to resolve. rpc has no third-party dependencies,
         // and the share page without services never reaches that branch, so point it at the source directly (the Dockerfile copies rpc/src alongside).
         {
-          find: /^@zcode\/rpc$/,
+          find: /^@spark\/rpc$/,
           replacement: resolve(REPO_ROOT, "packages/rpc/src/index.ts"),
         },
         // Bugfix: shared/app-control's value import pulls in session-control contracts; the image only copies that package's source (its only third-party dependency, zod, is already installed by
         // shared), and without a registered alias the Docker build failed to resolve.
         {
-          find: /^@zcode\/session-control\/contracts$/,
+          find: /^@spark\/session-control\/contracts$/,
           replacement: resolve(REPO_ROOT, "packages/session-control/src/contract.ts"),
         },
         // The Share image does not install @spark/ui (it would pull in the services closure), so subpath imports must point at source explicitly.
@@ -95,11 +95,11 @@ export default defineConfig(({ mode }) => {
       ],
     },
     define: {
-      __ZCODE_VERSION__: JSON.stringify(version),
-      __ZCODE_COMMIT__: JSON.stringify(env.SPARK_COMMIT || "unknown"),
-      __ZCODE_ENV__: JSON.stringify(zcodeEnv),
-      "import.meta.env.VITE_ZCODE_BASE_URL": JSON.stringify(endpointOrigin),
-      "import.meta.env.VITE_ZCODE_ENDPOINT_ORIGIN": JSON.stringify(endpointOrigin),
+      __SPARK_VERSION__: JSON.stringify(version),
+      __SPARK_COMMIT__: JSON.stringify(env.SPARK_COMMIT || "unknown"),
+      __SPARK_ENV__: JSON.stringify(sparkEnv),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify(endpointOrigin),
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify(endpointOrigin),
       "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify(oauthClientId),
       "import.meta.env.VITE_ZAI_OAUTH_ORIGIN": JSON.stringify(oauthOrigin),
       "import.meta.env.VITE_BIGMODEL_OAUTH_ORIGIN": JSON.stringify(bigmodelOAuthOrigin),

@@ -19,15 +19,34 @@
   ; 正式构建由 afterPack 落盘按架构的 helper define 文件（见 electron-builder.config.js），
   ; 编译时按目标架构 include；缺失不在此报错，宏内在真正使用处明确失败。
   !ifdef APP_ARM64
-    !include /NONFATAL "${__FILEDIR__}\generated\zcode-process-helper-arm64.nsh"
+    !include /NONFATAL "${__FILEDIR__}\generated\spark-process-helper-arm64.nsh"
   !else
-    !include /NONFATAL "${__FILEDIR__}\generated\zcode-process-helper-x64.nsh"
+    !include /NONFATAL "${__FILEDIR__}\generated\spark-process-helper-x64.nsh"
   !endif
 !endif
 
 !ifndef SPARK_INSTALL_MANIFEST_NAME
-  !define SPARK_INSTALL_MANIFEST_NAME ".zcode-install-manifest"
+  !define SPARK_INSTALL_MANIFEST_NAME ".spark-install-manifest"
 !endif
+!ifndef SPARK_LEGACY_INSTALL_MANIFEST_NAME
+  !define SPARK_LEGACY_INSTALL_MANIFEST_NAME ".zcode-install-manifest"
+!endif
+
+; Rename compat: installs made before the manifest rename carry the legacy file name;
+; adopt it in place so the selective-delete cleanup keeps working across the rename.
+Function SparkMigrateLegacyInstallManifest
+  IfFileExists "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}" sparkMigrateManifestDone
+  IfFileExists "$INSTDIR\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" 0 sparkMigrateManifestCheckNested
+    Rename "$INSTDIR\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}"
+    Goto sparkMigrateManifestDone
+  sparkMigrateManifestCheckNested:
+  !ifdef APP_FILENAME
+  IfFileExists "$INSTDIR\${APP_FILENAME}\${SPARK_INSTALL_MANIFEST_NAME}" sparkMigrateManifestDone
+  IfFileExists "$INSTDIR\${APP_FILENAME}\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" 0 sparkMigrateManifestDone
+    Rename "$INSTDIR\${APP_FILENAME}\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" "$INSTDIR\${APP_FILENAME}\${SPARK_INSTALL_MANIFEST_NAME}"
+  !endif
+  sparkMigrateManifestDone:
+FunctionEnd
 
 !ifndef SPARK_UNINSTALLER_LOG_PATH
   !define SPARK_UNINSTALLER_LOG_PATH "$TEMP\Spark-uninstaller.log"
@@ -41,7 +60,7 @@
 
   ; 卸载器只在更新时删除旧文件；单独记录清理阶段，避免外层把权限/空间错误误报成应用仍在运行。
   !macro SparkReportUninstallerStage MESSAGE
-    DetailPrint "ZCode: ${MESSAGE}"
+    DetailPrint "Spark: ${MESSAGE}"
     Push "${MESSAGE}"
     Call ${SPARK_UNINSTALLER_FUNCTION_PREFIX}SparkWriteUninstallerLog
   !macroend
@@ -89,6 +108,7 @@
     !ifdef BUILD_UNINSTALLER
       !insertmacro customRemoveFilesDiagnosticsStart
     !endif
+    Call SparkMigrateLegacyInstallManifest
     ClearErrors
     FileOpen $R0 "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}" r
     IfErrors zcodeManifestMissing
@@ -162,7 +182,7 @@
   ; 详情面板和文件日志共用同一条阶段事件，避免静默安装丢失关键上下文。
   !macro SparkReportInstallerStage MESSAGE
     SetDetailsPrint listonly
-    DetailPrint "ZCode: ${MESSAGE}"
+    DetailPrint "Spark: ${MESSAGE}"
     Push "${MESSAGE}"
     Call SparkWriteInstallerLog
   !macroend
@@ -290,6 +310,7 @@
 
   Function SparkDetectPreviousUninstallerCapabilities
     StrCpy $SparkPreviousUninstallerSupportsManifest "0"
+    Call SparkMigrateLegacyInstallManifest
     ; manifest 是卸载器能力标记：存在即表示旧卸载器会按清单选择性删除。
     IfFileExists "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}" 0 zcodePreviousUninstallerCapabilityCheckNested
       StrCpy $SparkPreviousUninstallerSupportsManifest "1"

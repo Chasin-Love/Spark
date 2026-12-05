@@ -56,7 +56,7 @@ describe("desktop tsup chunk isolation", () => {
     expect(
       resolvePreinstalledToolsTestBuild({
         NODE_ENV: "production",
-        VITE_ZCODE_E2E_STORE_BRIDGE: "1",
+        VITE_SPARK_E2E_STORE_BRIDGE: "1",
       }),
     ).toBe(true);
   });
@@ -194,19 +194,19 @@ describe("desktop tsup chunk isolation", () => {
   });
 
   it("安装包身份与后端环境作为两个编译期常量注入每个 bundle", () => {
-    // The packaged app must not depend on machine environment variables: SPARK_PREVIEW_IDENTITY is folded into __ZCODE_PRODUCT_FLAVOR__ at build time.
+    // The packaged app must not depend on machine environment variables: SPARK_PREVIEW_IDENTITY is folded into __SPARK_PRODUCT_FLAVOR__ at build time.
     for (const entry of ["main", "host", "preload"] as const) {
       const defines = getDefines(entry);
-      expect(defines).toHaveProperty("__ZCODE_ENV__");
-      expect(defines).toHaveProperty("__ZCODE_PRODUCT_FLAVOR__");
-      expect(['"production"', '"preview"']).toContain(defines.__ZCODE_PRODUCT_FLAVOR__);
+      expect(defines).toHaveProperty("__SPARK_ENV__");
+      expect(defines).toHaveProperty("__SPARK_PRODUCT_FLAVOR__");
+      expect(['"production"', '"preview"']).toContain(defines.__SPARK_PRODUCT_FLAVOR__);
     }
   });
 
   it("Agent OTLP 部署默认值只应编译进 Main bundle", () => {
-    expect(getDefines("main")).toHaveProperty("__ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__");
-    expect(getDefines("host")).not.toHaveProperty("__ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__");
-    expect(getDefines("preload")).not.toHaveProperty("__ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__");
+    expect(getDefines("main")).toHaveProperty("__SPARK_PACKAGED_AGENT_TELEMETRY_ENV__");
+    expect(getDefines("host")).not.toHaveProperty("__SPARK_PACKAGED_AGENT_TELEMETRY_ENV__");
+    expect(getDefines("preload")).not.toHaveProperty("__SPARK_PACKAGED_AGENT_TELEMETRY_ENV__");
   });
 
   it("所有 tsup 子构建都应关闭 esbuild legal comments 输出", () => {

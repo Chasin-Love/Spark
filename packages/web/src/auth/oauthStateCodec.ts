@@ -1,6 +1,6 @@
-import { DEFAULT_ZCODE_ENDPOINT_ORIGIN } from "@spark/shared";
+import { DEFAULT_SPARK_ENDPOINT_ORIGIN } from "@spark/shared";
 
-const PRODUCTION_WEB_REMOTE_ORIGIN = DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+const PRODUCTION_WEB_REMOTE_ORIGIN = DEFAULT_SPARK_ENDPOINT_ORIGIN;
 const WEB_REMOTE_CALLBACK_PATHS = new Set(["/remote/v4", "/remote/v4/"]);
 // the test entry also passes the login gate and must keep the original path and scan-code params; the OAuth callback still uses only the registered v4.
 const WEB_REMOTE_APP_PATHS = new Set([

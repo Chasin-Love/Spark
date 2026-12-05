@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { localSuggestedIconUrl } from "../src/v4/suggestedIconUrl.js";
 
 const LOCAL = "/local/spark-logo.png";
@@ -16,10 +16,13 @@ describe("suggestion chip icons never leave the machine", () => {
     expect(localSuggestedIconUrl(undefined, LOCAL)).toBeUndefined();
   });
   it("every real vendor icon URL in the two prompt files is covered", () => {
-    for (const f of ["featureSuggestedPrompts.ts", "officeSuggestedPrompts.ts"]) {
+    // v67: officeSuggestedPrompts.ts was deleted in the authorized dead-code sweep; guard its absence.
+    expect(existsSync(new URL("../src/v4/officeSuggestedPrompts.ts", import.meta.url))).toBe(false);
+    for (const f of ["featureSuggestedPrompts.ts"]) {
       const src = readFileSync(new URL(`../src/v4/${f}`, import.meta.url), "utf-8");
       const urls = [...src.matchAll(/https:\/\/cdn-zcode\.z\.ai[^"'`$]*/g)].map((m) => m[0]);
-      expect(urls.length).toBeGreaterThan(0);
+      // Zero remaining vendor URLs is the goal (all icons are local now); the loop still
+      // proves the swap covers any URL that comes back.
       for (const u of urls) expect(localSuggestedIconUrl(u, LOCAL)).toBe(LOCAL);
     }
   });

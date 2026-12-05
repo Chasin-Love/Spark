@@ -1,3 +1,5 @@
+import { isThisComputerOrOllamaUrl } from "@spark/shared";
+
 import {
   validateModelSelectionOptions,
   type ModelSelection,
@@ -14,6 +16,9 @@ export type InitialModelSelectionResolution =
 interface ModelSelectionCompletionView {
   readonly providers: readonly {
     readonly providerId: string;
+    readonly config?: {
+      readonly api?: { readonly baseUrl?: string };
+    };
     readonly models: readonly {
       readonly modelId: string;
       readonly config: {
@@ -71,10 +76,16 @@ export function completeNewModelSelection(
   registry: ModelSelectionCompletionView,
   selection: ModelSelection,
 ): ModelSelection | undefined {
-  const model = registry.providers
-    .find((provider) => provider.providerId === selection.providerId)
-    ?.models.find((candidate) => candidate.modelId === selection.modelId);
-  const reasoningLevel = model?.config.optionSpecs.reasoningLevel.values.at(-1);
+  const provider = registry.providers.find(
+    (candidate) => candidate.providerId === selection.providerId,
+  );
+  const model = provider?.models.find((candidate) => candidate.modelId === selection.modelId);
+  // Spark item 17: values run from weakest to strongest. A local server (Ollama on this computer) pays for
+  // hidden thinking with 20-60 s before the first visible token on CPU, so a local model starts at the
+  // weakest tier; the user can still raise it in the reasoning picker at any time.
+  const reasoningLevel = isThisComputerOrOllamaUrl(provider?.config?.api?.baseUrl)
+    ? model?.config.optionSpecs.reasoningLevel.values[0]
+    : model?.config.optionSpecs.reasoningLevel.values.at(-1);
   if (!reasoningLevel) return undefined;
   return {
     providerId: selection.providerId,

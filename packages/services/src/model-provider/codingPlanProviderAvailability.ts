@@ -37,7 +37,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const log = createServiceLogger("coding-plan-availability");
 const BIGMODEL_SUBSCRIPTION_LIST_PATH = "/api/biz/subscription/list";
 
-const SPARK_JWT_TOKEN_KEY = "zcodejwttoken";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
 
 export type CodingPlanUnavailableReason =
   | "coding_plan_not_authenticated"

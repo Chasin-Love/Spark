@@ -470,5 +470,5 @@ export interface AppSettings {
     initialTaskId?: string;
   };
   /** The temporary endpoint override in the settings page; the official/test default base url is managed by the SPARK_BASE_URL env. */
-  zcodeEndpointOrigin?: string;
+  sparkEndpointOrigin?: string;
 }

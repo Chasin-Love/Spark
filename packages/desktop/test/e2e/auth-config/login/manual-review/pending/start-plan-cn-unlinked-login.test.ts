@@ -22,7 +22,7 @@ import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-
 import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboarding";
 import {
   CN_UNLINKED_E2E_UPSTREAM_TOKEN,
-  CN_UNLINKED_E2E_ZCODE_JWT,
+  CN_UNLINKED_E2E_SPARK_JWT,
   buildCnUnlinkedSessionCredentials,
 } from "#e2e/helpers/start-plan-cn-unlinked-fixture";
 import { selectRegistryProviderModelById } from "#e2e/helpers/upstream-provider";
@@ -113,7 +113,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
       upstream,
       (request) =>
         request.path === "/api/v1/oauth/profile" &&
-        request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_ZCODE_JWT}`,
+        request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_SPARK_JWT}`,
       "启动后台补关联没有查询 profile",
     );
     const availability = await readAccountAvailability();
@@ -146,7 +146,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
       requests.some(
         (request) =>
           request.path === "/api/v1/zcode-plan/billing/balance" &&
-          request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_ZCODE_JWT}`,
+          request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_SPARK_JWT}`,
       ),
     ).toBe(true);
     expect(

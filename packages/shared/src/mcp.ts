@@ -7,7 +7,7 @@ import type { SettingsDirectoryLocation } from "./settings-source.js";
 import type { McpServerFailureKind, WorkspaceMcpTrustReview } from "./zcode-protocol/index.js";
 
 // CUA official plugin identity constants (ported from feat; reused by the UI settings panel + bootstrap to avoid literal drift).
-export const SPARK_CUA_OFFICIAL_PLUGIN_ID = "computer-use@zcode-plugins-official";
+export const SPARK_CUA_OFFICIAL_PLUGIN_ID = "computer-use@spark-plugins-official";
 // The CUA server identity string (ported from feat mcp.ts): server key = the model-visible tool prefix segment (deliberately without zcode-);
 // namespace name = the official plugin runtime namespace plugin:<pluginId>:<serverKey>.
 export const SPARK_CUA_OFFICIAL_MCP_NAMESPACE_NAME = "plugin:computer-use:computer-use";
@@ -17,7 +17,7 @@ export const SPARK_PLUGIN_ID_ENV_KEY = "SPARK_PLUGIN_ID";
 
 export type McpSource =
   | "mcp"
-  | "zcodeagentmcp"
+  | "sparkagentmcp"
   | "claudeclimcp"
   | "geminiclimcp"
   | "codexclimcp"
@@ -120,7 +120,7 @@ export interface McpConfig {
   mcp: {
     mcpServers: Record<string, McpServerConfig>;
   };
-  zcodeagentmcp: CliMcpConfig;
+  sparkagentmcp: CliMcpConfig;
   claudeclimcp: CliMcpConfig;
   geminiclimcp: CliMcpConfig;
   codexclimcp: CliMcpConfig;

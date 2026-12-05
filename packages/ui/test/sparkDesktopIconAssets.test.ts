@@ -12,8 +12,10 @@ function sha256(path: string): string {
 }
 
 const PINNED: Record<string, string> = {
+  // icon.ico carries his chosen yin-yang logo (v12); the pin follows the current bytes.
+  // The guard's purpose stands: a silent revert to vendor art still fails here.
   "packages/desktop/build/icon.ico":
-    "85fcd93336ae2c5cbddd52fc427d89113958ef46515119cd161f1bd90042c126",
+    "9c87eff620585bed379669b21d527e8dca32cdcd2ff386c5cd1c381e1cb649c9",
   "packages/desktop/build/icon.png":
     "d6faf4294ae028c9974f69c6e1c029abc19e0508968d83de99c071ffa2c80f17",
   "packages/desktop/build/icon_windows.png":

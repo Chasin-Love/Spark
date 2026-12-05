@@ -111,12 +111,12 @@ void (async () => {
       opened.push(url);
     },
     pluginSandbox: {
-      supportsRetainedMove: window.zcodePluginSandbox?.supportsRetainedMove,
-      copyImage: (request) => window.zcodePluginSandbox!.copyImage!(request),
+      supportsRetainedMove: window.sparkPluginSandbox?.supportsRetainedMove,
+      copyImage: (request) => window.sparkPluginSandbox!.copyImage!(request),
       getOwnerWebContentsId: () => harness.owner(),
       disposeSandbox: (id: string, init: number) => harness.dispose(id, init),
       async consumeUserGesture(sandboxId: string) {
-        const allowed = await window.zcodePluginSandbox!.consumeUserGesture(sandboxId);
+        const allowed = await window.sparkPluginSandbox!.consumeUserGesture(sandboxId);
         gesturePending = true;
         await gestureGate?.promise;
         gesturePending = false;

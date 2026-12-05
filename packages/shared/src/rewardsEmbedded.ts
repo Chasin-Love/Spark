@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INERT_ENDPOINT_ORIGIN } from "./zcodeEndpoint.js";
 
 export const REWARDS_PARTITION = "persist:spark-rewards";
 export const REWARDS_CONTEXT_EVENT = "zcode-rewards-context";
@@ -15,13 +16,18 @@ export type RewardsContext = z.infer<typeof rewardsContextSchema>;
 
 export function isTrustedRewardsUrl(
   value: string,
-  options: { dev?: boolean; e2e?: boolean } = {},
+  options: { dev?: boolean; e2e?: boolean; allowVendor?: boolean } = {},
 ): boolean {
   try {
     const url = new URL(value);
     if (url.username || url.password) return false;
+    // Vendor master switch: the vendor rewards host is trusted only with SPARK_ALLOW_VENDOR_ENDPOINTS=1
+    // (or an explicit allowVendor from a caller that already resolved the switch).
+    const allowVendor =
+      options.allowVendor === true ||
+      (typeof process !== "undefined" && process.env?.SPARK_ALLOW_VENDOR_ENDPOINTS === "1");
     const trusted =
-      ["https://zcode.z.ai", "https://zcode.z.ai"].includes(url.origin) ||
+      (allowVendor && url.origin === "https://zcode.z.ai") ||
       (options.dev === true && url.origin === "http://localhost:3000") ||
       (options.e2e === true &&
         url.protocol === "http:" &&
@@ -41,17 +47,22 @@ export function resolveRewardsOrigin(options: {
   dev?: boolean;
   override?: string;
   e2e?: boolean;
+  /** Vendor master switch: without it the vendor rewards host is never returned (private copy). */
+  allowVendor?: boolean;
 }): string {
+  const vendor = "https://zcode.z.ai";
+  const gate = (origin: string) =>
+    origin === vendor && options.allowVendor !== true ? INERT_ENDPOINT_ORIGIN : origin;
   try {
     if (
       options.override &&
       isTrustedRewardsUrl(buildRewardsUrl(options.override, "en-US", "zai-dark"), options)
     )
-      return new URL(options.override).origin;
+      return gate(new URL(options.override).origin);
   } catch {
     // When the config value is invalid, fall back to the trusted environment address, so a menu click does not throw directly.
   }
-  return options.env === "test" ? "https://zcode.z.ai" : "https://zcode.z.ai";
+  return gate(vendor);
 }
 
 export function buildRewardsUrl(

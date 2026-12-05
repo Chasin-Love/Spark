@@ -23,9 +23,26 @@ import {
 const SPARK_DATA_BASE_DIR_ENV_KEY = "SPARK_DATA_BASE_DIR";
 const ZAI_PROVIDER_ID = "zai";
 const WRITE_PROBE_VALUE = "zcode-credential-write-probe";
+// LEGACY COMPAT: credentials written before the key rename may still live under the old
+// `zcodejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
+// also removes the legacy entry, so the old name is never written again.
+const LEGACY_CREDENTIAL_KEY_ALIASES: Readonly<Record<string, string>> = {
+  sparkjwttoken: "zcodejwttoken",
+};
+const resolveWithLegacyAlias = (raw: Record<string, string>, key: string): string | undefined => {
+  const value = raw[key];
+  if (value !== undefined) return value;
+  const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+  return legacyKey === undefined ? undefined : raw[legacyKey];
+};
+const deleteWithLegacyAlias = (raw: Record<string, string>, key: string): void => {
+  const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+  if (legacyKey !== undefined) delete raw[legacyKey];
+  delete raw[key];
+};
 const credentialChangeListeners = new Map<string, Set<() => void | Promise<void>>>();
 
-export const SHARED_ZCODE_CREDENTIAL_KEYS = {
+export const SHARED_SPARK_CREDENTIAL_KEYS = {
   activeProvider: "oauth:active_provider",
   sessionRevision: OAUTH_SESSION_REVISION_KEY,
   linkedBigModel: OAUTH_LINKED_BIGMODEL_KEY,
@@ -38,7 +55,7 @@ export const SHARED_ZCODE_CREDENTIAL_KEYS = {
   zaiAccessToken: "oauth:zai:access_token",
   zaiRefreshToken: "oauth:zai:refresh_token",
   zaiUserInfo: "oauth:zai:user_info",
-  zcodeJwtToken: "zcodejwttoken",
+  zcodeJwtToken: "sparkjwttoken",
 } as const;
 
 export interface SharedSparkCredentialStoreOptions {
@@ -136,7 +153,7 @@ export function createSharedSparkCredentialStore(
     return Object.fromEntries(
       await Promise.all(
         keys.map(async (key) => {
-          const value = raw[validateCredentialKey(key)];
+          const value = resolveWithLegacyAlias(raw, validateCredentialKey(key));
           return [key, value === undefined ? null : await cipher.decrypt(value)];
         }),
       ),
@@ -167,15 +184,25 @@ export function createSharedSparkCredentialStore(
       );
       return commit(async (raw) => {
         for (const [key, value] of expected) {
-          if ((raw[key] === undefined ? null : await cipher.decrypt(raw[key])) !== value)
+          const rawCurrent = resolveWithLegacyAlias(raw, key);
+          if ((rawCurrent === undefined ? null : await cipher.decrypt(rawCurrent)) !== value)
             return false;
         }
         options?.assertCurrent?.();
         for (const [key, value] of entries) {
-          if (value === null) delete raw[key];
-          else raw[key] = value;
+          if (value === null) deleteWithLegacyAlias(raw, key);
+          else {
+            raw[key] = value;
+            const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[key];
+            if (legacyKey !== undefined) delete raw[legacyKey];
+          }
         }
-        if (entries.some(([key]) => key === "zcodejwttoken" || key.startsWith("oauth:")))
+        if (
+          entries.some(
+            ([key]) =>
+              key === "sparkjwttoken" || key === "zcodejwttoken" || key.startsWith("oauth:"),
+          )
+        )
           raw[OAUTH_SESSION_REVISION_KEY] = await cipher.encrypt(randomUUID());
         options?.assertCurrent?.();
       });
@@ -186,11 +213,11 @@ export function createSharedSparkCredentialStore(
 
   const loadOAuthSessionSnapshot = async (): Promise<Record<string, string | null>> => {
     const raw = await readCurrent();
-    const activeRaw = raw[SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider];
+    const activeRaw = raw[SHARED_SPARK_CREDENTIAL_KEYS.activeProvider];
     const provider = activeRaw === undefined ? null : await cipher.decrypt(activeRaw);
     const keys = [
-      SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider,
-      SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken,
+      SHARED_SPARK_CREDENTIAL_KEYS.activeProvider,
+      SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken,
       OAUTH_SESSION_REVISION_KEY,
       ...(provider
         ? [
@@ -202,10 +229,10 @@ export function createSharedSparkCredentialStore(
     ];
     return Object.fromEntries(
       await Promise.all(
-        keys.map(async (key) => [
-          key,
-          raw[key] === undefined ? null : await cipher.decrypt(raw[key]),
-        ]),
+        keys.map(async (key) => {
+          const rawValue = resolveWithLegacyAlias(raw, key);
+          return [key, rawValue === undefined ? null : await cipher.decrypt(rawValue)];
+        }),
       ),
     );
   };
@@ -228,14 +255,14 @@ export function createSharedSparkCredentialStore(
       const expected = await loadOAuthSessionSnapshot();
       await updateMany(
         {
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: null,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiRefreshToken]: null,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiUserInfo]: null,
-          ...(expected[SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]: null,
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiRefreshToken]: null,
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiUserInfo]: null,
+          ...(expected[SHARED_SPARK_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
             ? {
-                [SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider]: null,
-                [SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken]: null,
-                [SHARED_ZCODE_CREDENTIAL_KEYS.linkedBigModel]: null,
+                [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: null,
+                [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: null,
+                [SHARED_SPARK_CREDENTIAL_KEYS.linkedBigModel]: null,
               }
             : {}),
         },
@@ -246,7 +273,7 @@ export function createSharedSparkCredentialStore(
     async delete(key: string): Promise<void> {
       const validatedKey = validateCredentialKey(key);
       await mutate(async (rawCredentials) => {
-        delete rawCredentials[validatedKey];
+        deleteWithLegacyAlias(rawCredentials, validatedKey);
       });
     },
 
@@ -255,14 +282,14 @@ export function createSharedSparkCredentialStore(
       const validatedExpectedValue = validateCredentialValue(expectedValue);
       let deleted = false;
       await mutate(async (rawCredentials) => {
-        const encryptedValue = rawCredentials[validatedKey];
+        const encryptedValue = resolveWithLegacyAlias(rawCredentials, validatedKey);
         if (
           encryptedValue === undefined ||
           (await cipher.decrypt(encryptedValue)) !== validatedExpectedValue
         ) {
           return;
         }
-        delete rawCredentials[validatedKey];
+        deleteWithLegacyAlias(rawCredentials, validatedKey);
         deleted = true;
       });
       return deleted;
@@ -278,12 +305,12 @@ export function createSharedSparkCredentialStore(
       const deleted: Record<string, boolean> = {};
       await mutate(async (rawCredentials) => {
         for (const [key, expectedValue] of validatedEntries) {
-          const encryptedValue = rawCredentials[key];
+          const encryptedValue = resolveWithLegacyAlias(rawCredentials, key);
           const matches =
             encryptedValue !== undefined &&
             (await cipher.decrypt(encryptedValue)) === expectedValue;
           deleted[key] = matches;
-          if (matches) delete rawCredentials[key];
+          if (matches) deleteWithLegacyAlias(rawCredentials, key);
         }
       });
       return deleted;
@@ -306,14 +333,14 @@ export function createSharedSparkCredentialStore(
       const validatedKeys = keysToDelete.map(validateCredentialKey);
       let deleted = false;
       await mutate(async (rawCredentials) => {
-        const encryptedGuard = rawCredentials[validatedGuardKey];
+        const encryptedGuard = resolveWithLegacyAlias(rawCredentials, validatedGuardKey);
         if (
           encryptedGuard === undefined ||
           (await cipher.decrypt(encryptedGuard)) !== validatedExpectedValue
         ) {
           return;
         }
-        for (const key of validatedKeys) delete rawCredentials[key];
+        for (const key of validatedKeys) deleteWithLegacyAlias(rawCredentials, key);
         deleted = true;
       });
       return deleted;
@@ -321,7 +348,7 @@ export function createSharedSparkCredentialStore(
 
     async load(key: string): Promise<string | null> {
       const rawCredentials = await readCurrent();
-      const rawValue = rawCredentials[validateCredentialKey(key)];
+      const rawValue = resolveWithLegacyAlias(rawCredentials, validateCredentialKey(key));
       if (rawValue === undefined) {
         return null;
       }
@@ -363,6 +390,8 @@ export function createSharedSparkCredentialStore(
         const encryptedValue = await cipher.encrypt(validateCredentialValue(value));
         return commit(async (rawCredentials) => {
           rawCredentials[validatedKey] = encryptedValue;
+          const legacyKey = LEGACY_CREDENTIAL_KEY_ALIASES[validatedKey];
+          if (legacyKey !== undefined) delete rawCredentials[legacyKey];
           for (const replacedKey of validatedReplacedKeys) {
             if (replacedKey !== validatedKey) delete rawCredentials[replacedKey];
           }
@@ -376,12 +405,12 @@ export function createSharedSparkCredentialStore(
       const committed = await updateMany(
         {
           ...Object.fromEntries(
-            Object.values(SHARED_ZCODE_CREDENTIAL_KEYS).map((key) => [key, null]),
+            Object.values(SHARED_SPARK_CREDENTIAL_KEYS).map((key) => [key, null]),
           ),
-          [SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
+          [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
+          [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
+          [SHARED_SPARK_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
         },
         { expected: snapshot, assertCurrent },
       );

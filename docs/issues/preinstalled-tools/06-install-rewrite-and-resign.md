@@ -10,7 +10,7 @@ Status: done
 
 A resource may declare "files to rewrite at install time". After extraction, the preinstall process replaces build-machine placeholders in the files with the real install directory; on macOS the rewritten programs are re-signed, then run checks follow. This way programs fetched from conda-forge run from any user directory.
 
-This ticket builds only the generic capability. The Python, qpdf and Poppler resources use it in later tickets. The rules are in step 6 of the spec's [安装事务 (install transaction)](../../preinstalled-tools/README.md#安装事务).
+This ticket builds only the generic capability. The Python, qpdf and Poppler resources use it in later tickets. The rules are in step 6 of the spec's [安装事务 (install transaction)](../../preinstalled-tools/README.md#install-transaction).
 
 - **Manifest field**: add optional `rewrite`, each item `{path, placeholder, mode}`, `mode` being `text` or `binary`. `path` must be a path inside the resource.
 - **Rewrite timing**: after the required-file check, before moving into the version directory.

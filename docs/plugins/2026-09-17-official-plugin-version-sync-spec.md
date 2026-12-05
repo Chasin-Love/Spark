@@ -59,7 +59,7 @@ hand-editing any one of them is judged drift by `--check`:
 - each consumer (desktop / services / node-repl-host / core / adapters / wrapper) declaring its dependency on `@spark/cua`
   must use `workspace:*`.
 
-`dist/` is not committed: the version is injected into the bundle via esbuild define `__ZCODE_CUA_VERSION__`, so after changing the version number you must
+`dist/` is not committed: the version is injected into the bundle via esbuild define `__SPARK_CUA_VERSION__`, so after changing the version number you must
 rerun `pnpm build:cua` (run by root `prepare` and after CI install), or the local dist still carries the old version number.
 
 ## 3. Release and Cache Chain

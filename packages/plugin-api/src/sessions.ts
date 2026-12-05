@@ -1,4 +1,4 @@
-// @zcode-dev/plugin-api/sessions (docs/plugins/extension-host.md §17.9): session projection v1, session action inputs and returns, read events.
+// @spark-dev/plugin-api/sessions (docs/plugins/extension-host.md §17.9): session projection v1, session action inputs and returns, read events.
 export type {
   // Session actions: SessionActionInput<"createSession"> etc.
   SessionAction,

@@ -1,4 +1,4 @@
-import { BUILTIN_ZCODE_SLASH_COMMAND_HELP_ENTRIES, type SparkSlashCommand } from "@spark/shared";
+import { BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES, type SparkSlashCommand } from "@spark/shared";
 import { BUILTIN_WORKFLOW_COMMAND_NAME } from "../builtin-workflow-command.js";
 import {
   listSparkCustomCommands,
@@ -54,7 +54,7 @@ export async function listProtocolSlashCommands(
 /** The App `/` panel shows them in this catalogs order; the builtin-section order is decided by APP_PROTOCOL_VISIBLE_BUILTIN_SLASH_COMMAND_NAMES. */
 function listAppProtocolBuiltinSlashCommands(): SparkSlashCommand[] {
   const sharedBuiltins = APP_PROTOCOL_VISIBLE_BUILTIN_SLASH_COMMAND_NAMES.flatMap((name) => {
-    const command = BUILTIN_ZCODE_SLASH_COMMAND_HELP_ENTRIES.find((entry) => entry.name === name);
+    const command = BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES.find((entry) => entry.name === name);
     if (!command) return [];
     return [
       {

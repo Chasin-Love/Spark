@@ -187,4 +187,4 @@ for (const capability of config.capabilities as Array<Record<string, any>>) {
 export { config };
 ```
 
-With an existing build of this branch, set `SPARK_E2E_SKIP_BUILD=1` and `SPARK_E2E_SKIP_AGENT_BUILD=1`; the renderer must be built with `VITE_ZCODE_E2E_STORE_BRIDGE=1`. `pnpm typecheck`'s host output and the tsup bundle share `out/host`, so they must run serially with native E2E; if E2E runs after typecheck, rebuild tsup - the host bundle overwritten by tsc must not be reused.
+With an existing build of this branch, set `SPARK_E2E_SKIP_BUILD=1` and `SPARK_E2E_SKIP_AGENT_BUILD=1`; the renderer must be built with `VITE_SPARK_E2E_STORE_BRIDGE=1`. `pnpm typecheck`'s host output and the tsup bundle share `out/host`, so they must run serially with native E2E; if E2E runs after typecheck, rebuild tsup - the host bundle overwritten by tsc must not be reused.

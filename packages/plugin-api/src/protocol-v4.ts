@@ -1,4 +1,4 @@
-// @zcode-dev/plugin-api/protocol-v4 (docs/plugins/extension-host.md §17.9): full rows, context composition and generation rate.
+// @spark-dev/plugin-api/protocol-v4 (docs/plugins/extension-host.md §17.9): full rows, context composition and generation rate.
 // Versioned with the v4 protocol (manifest protocols.rows).
 export type {
   ArtifactRow,

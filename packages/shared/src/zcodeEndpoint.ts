@@ -1,7 +1,7 @@
 import type { SparkEnv } from "./env.js";
 
-export const DEFAULT_ZCODE_ENDPOINT_ORIGIN = "https://zcode.z.ai";
-export const TEST_ZCODE_ENDPOINT_ORIGIN = "https://zcode.z.ai";
+export const DEFAULT_SPARK_ENDPOINT_ORIGIN = "https://zcode.z.ai";
+export const TEST_SPARK_ENDPOINT_ORIGIN = "https://zcode.z.ai";
 export const CODING_PLAN_LOCAL_WEBVIEW_ORIGIN = "http://localhost:3000";
 export const DEFAULT_BIGMODEL_API_ORIGIN = "https://bigmodel.cn";
 export const TEST_BIGMODEL_API_ORIGIN = "https://bigmodel.cn";
@@ -147,8 +147,8 @@ export interface RuntimeProductEndpointEnv
   extends RuntimeSparkEndpointEnv, RuntimeBigModelApiEnv, RuntimeZaiEndpointEnv {}
 
 export interface RuntimeProductEndpointConfig {
-  zcodeEnv: SparkEnv;
-  zcodeEndpointOrigin: string;
+  sparkEnv: SparkEnv;
+  sparkEndpointOrigin: string;
   zcodeEndpointUrls: SparkEndpointUrls;
   zaiOAuthOrigin: string;
   zaiBusinessBaseUrl: string;
@@ -166,11 +166,11 @@ function readRuntimeEnvValue(
 
 function readRuntimeSparkEnvScopedValue(
   env: Record<string, string | undefined>,
-  zcodeEnv: SparkEnv,
+  sparkEnv: SparkEnv,
   testKey: string,
   productionKey: string,
 ): string | undefined {
-  return readRuntimeEnvValue(env, zcodeEnv === "production" ? productionKey : testKey);
+  return readRuntimeEnvValue(env, sparkEnv === "production" ? productionKey : testKey);
 }
 
 export function normalizeSparkEndpointOrigin(value: string): string {
@@ -200,8 +200,8 @@ export function isTrustedCodingPlanWebviewOrigin(
   try {
     const origin = normalizeSparkEndpointOrigin(value);
     if (
-      origin === DEFAULT_ZCODE_ENDPOINT_ORIGIN ||
-      origin === TEST_ZCODE_ENDPOINT_ORIGIN ||
+      origin === DEFAULT_SPARK_ENDPOINT_ORIGIN ||
+      origin === TEST_SPARK_ENDPOINT_ORIGIN ||
       origin === CODING_PLAN_LOCAL_WEBVIEW_ORIGIN
     ) {
       return true;
@@ -238,7 +238,7 @@ function resolveSparkEndpointOriginUngated(options?: {
   if (env === "production") {
     return envBaseOrigin
       ? normalizeSparkEndpointOrigin(envBaseOrigin)
-      : DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+      : DEFAULT_SPARK_ENDPOINT_ORIGIN;
   }
 
   const overrideOrigin = options?.overrideOrigin?.trim();
@@ -246,7 +246,7 @@ function resolveSparkEndpointOriginUngated(options?: {
     return normalizeSparkEndpointOrigin(overrideOrigin);
   }
 
-  return envBaseOrigin ? normalizeSparkEndpointOrigin(envBaseOrigin) : TEST_ZCODE_ENDPOINT_ORIGIN;
+  return envBaseOrigin ? normalizeSparkEndpointOrigin(envBaseOrigin) : TEST_SPARK_ENDPOINT_ORIGIN;
 }
 
 export function resolveRuntimeSparkEnv(env: RuntimeSparkEndpointEnv = {}): SparkEnv {
@@ -258,15 +258,15 @@ export function resolveRuntimeSparkEndpointOrigin(
   env: RuntimeSparkEndpointEnv = {},
   options?: { overrideOrigin?: string | null },
 ): string {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
   const scopedBaseOrigin =
-    zcodeEnv === "production"
+    sparkEnv === "production"
       ? readRuntimeEnvValue(env, "SPARK_PRODUCTION_BASE_URL")
       : readRuntimeEnvValue(env, "SPARK_TEST_BASE_URL");
 
   return gateVendorOrigin(
     resolveSparkEndpointOriginUngated({
-      env: zcodeEnv,
+      env: sparkEnv,
       envBaseOrigin:
         readRuntimeEnvValue(env, "SPARK_BASE_URL") ??
         readRuntimeEnvValue(env, "SPARK_ENDPOINT_ORIGIN") ??
@@ -297,8 +297,15 @@ export function resolveWebRemoteControlRelayWsUrl(options?: {
     return overrideUrl;
   }
 
+  // Vendor master switch: the fallback origin is the vendor default, so gate it the same way
+  // resolveSparkEndpointOrigin does (callers already pass gated origins; this covers the fallback).
   const origin = new URL(
-    normalizeSparkEndpointOrigin(options?.endpointOrigin?.trim() || DEFAULT_ZCODE_ENDPOINT_ORIGIN),
+    normalizeSparkEndpointOrigin(
+      gateVendorOrigin(
+        options?.endpointOrigin?.trim() || DEFAULT_SPARK_ENDPOINT_ORIGIN,
+        typeof process !== "undefined" ? process.env : undefined,
+      ),
+    ),
   );
   origin.protocol = origin.protocol === "https:" ? "wss:" : "ws:";
   origin.pathname = "/api/v1/remote/ws2";
@@ -306,13 +313,13 @@ export function resolveWebRemoteControlRelayWsUrl(options?: {
 }
 
 export function resolveBigModelApiOrigin(env: RuntimeBigModelApiEnv = {}): string {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
   const scopedBaseOrigin =
-    zcodeEnv === "production"
+    sparkEnv === "production"
       ? readRuntimeEnvValue(env, "BIGMODEL_PRODUCTION_API_BASE_URL")
       : readRuntimeEnvValue(env, "BIGMODEL_TEST_API_BASE_URL");
   const fallbackOrigin =
-    zcodeEnv === "production" ? DEFAULT_BIGMODEL_API_ORIGIN : TEST_BIGMODEL_API_ORIGIN;
+    sparkEnv === "production" ? DEFAULT_BIGMODEL_API_ORIGIN : TEST_BIGMODEL_API_ORIGIN;
 
   return gateVendorOrigin(
     normalizeSparkEndpointOrigin(
@@ -338,15 +345,15 @@ export function buildBigModelCodingPlanTeamManageUrl(env: RuntimeBigModelApiEnv 
 }
 
 export function resolveZaiOAuthOrigin(env: RuntimeZaiEndpointEnv = {}): string {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
   const scopedOrigin = readRuntimeSparkEnvScopedValue(
     env,
-    zcodeEnv,
+    sparkEnv,
     "ZAI_TEST_OAUTH_ORIGIN",
     "ZAI_PRODUCTION_OAUTH_ORIGIN",
   );
   const fallbackOrigin =
-    zcodeEnv === "production" ? DEFAULT_ZAI_OAUTH_ORIGIN : TEST_ZAI_OAUTH_ORIGIN;
+    sparkEnv === "production" ? DEFAULT_ZAI_OAUTH_ORIGIN : TEST_ZAI_OAUTH_ORIGIN;
 
   return gateVendorOrigin(
     normalizeSparkEndpointOrigin(
@@ -357,15 +364,15 @@ export function resolveZaiOAuthOrigin(env: RuntimeZaiEndpointEnv = {}): string {
 }
 
 export function resolveZaiBusinessBaseUrl(env: RuntimeZaiEndpointEnv = {}): string {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
   const scopedOrigin = readRuntimeSparkEnvScopedValue(
     env,
-    zcodeEnv,
+    sparkEnv,
     "ZAI_TEST_BUSINESS_BASE_URL",
     "ZAI_PRODUCTION_BUSINESS_BASE_URL",
   );
   const fallbackOrigin =
-    zcodeEnv === "production" ? DEFAULT_ZAI_BUSINESS_BASE_URL : TEST_ZAI_BUSINESS_BASE_URL;
+    sparkEnv === "production" ? DEFAULT_ZAI_BUSINESS_BASE_URL : TEST_ZAI_BUSINESS_BASE_URL;
 
   return gateVendorOrigin(
     normalizeSparkEndpointOrigin(
@@ -376,15 +383,15 @@ export function resolveZaiBusinessBaseUrl(env: RuntimeZaiEndpointEnv = {}): stri
 }
 
 export function resolveZaiOAuthClientId(env: RuntimeZaiEndpointEnv = {}): string {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
   const scopedClientId = readRuntimeSparkEnvScopedValue(
     env,
-    zcodeEnv,
+    sparkEnv,
     "ZAI_TEST_OAUTH_CLIENT_ID",
     "ZAI_PRODUCTION_OAUTH_CLIENT_ID",
   );
   const fallbackClientId =
-    zcodeEnv === "production" ? DEFAULT_ZAI_OAUTH_CLIENT_ID : TEST_ZAI_OAUTH_CLIENT_ID;
+    sparkEnv === "production" ? DEFAULT_ZAI_OAUTH_CLIENT_ID : TEST_ZAI_OAUTH_CLIENT_ID;
 
   return (
     readRuntimeEnvValue(env, "ZAI_OAUTH_CLIENT_ID") ??
@@ -411,13 +418,13 @@ export function buildRuntimeZaiBusinessUrl(env: RuntimeZaiEndpointEnv = {}, path
 export function resolveRuntimeProductEndpointConfig(
   env: RuntimeProductEndpointEnv = {},
 ): RuntimeProductEndpointConfig {
-  const zcodeEnv = resolveRuntimeSparkEnv(env);
-  const zcodeEndpointOrigin = resolveRuntimeSparkEndpointOrigin(env);
+  const sparkEnv = resolveRuntimeSparkEnv(env);
+  const sparkEndpointOrigin = resolveRuntimeSparkEndpointOrigin(env);
 
   return {
-    zcodeEnv,
-    zcodeEndpointOrigin,
-    zcodeEndpointUrls: buildSparkEndpointUrls(zcodeEndpointOrigin),
+    sparkEnv,
+    sparkEndpointOrigin,
+    zcodeEndpointUrls: buildSparkEndpointUrls(sparkEndpointOrigin),
     zaiOAuthOrigin: resolveZaiOAuthOrigin(env),
     zaiBusinessBaseUrl: resolveZaiBusinessBaseUrl(env),
     zaiOAuthClientId: resolveZaiOAuthClientId(env),
@@ -458,7 +465,7 @@ export function rewriteSparkEndpointUrl(input: string | URL, endpointOrigin: str
   } catch {
     return input;
   }
-  const sourceOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+  const sourceOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN;
   if (parsed.origin !== sourceOrigin) {
     return input;
   }

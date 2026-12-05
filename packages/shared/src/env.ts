@@ -6,18 +6,18 @@ export type SparkProductFlavor = "production" | "preview";
 export type ArmsRumEnv = "local" | "prod";
 
 // In a non-build environment (such as mocha in e2e tests) define does not exist, so use a typeof check + fallback to avoid ReferenceError
-declare const __ZCODE_ENV__: string;
-declare const __ZCODE_PRODUCT_FLAVOR__: string;
-declare const __ZCODE_ARMS_RUM_ENDPOINT__: string;
-declare const __ZCODE_TELEMETRY_REPORT_ENDPOINT__: string;
-declare const __ZCODE_AUTO_UPDATE_ENABLED__: boolean;
+declare const __SPARK_ENV__: string;
+declare const __SPARK_PRODUCT_FLAVOR__: string;
+declare const __SPARK_ARMS_RUM_ENDPOINT__: string;
+declare const __SPARK_TELEMETRY_REPORT_ENDPOINT__: string;
+declare const __SPARK_AUTO_UPDATE_ENABLED__: boolean;
 
 export function normalizeSparkEnv(value: string | undefined): SparkEnv {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
 export const SPARK_ENV = normalizeSparkEnv(
-  typeof __ZCODE_ENV__ !== "undefined" ? __ZCODE_ENV__ : undefined,
+  typeof __SPARK_ENV__ !== "undefined" ? __SPARK_ENV__ : undefined,
 );
 
 /**
@@ -27,17 +27,17 @@ export const SPARK_ENV = normalizeSparkEnv(
  */
 export function normalizeSparkProductFlavor(
   value: string | undefined,
-  zcodeEnv: SparkEnv,
+  sparkEnv: SparkEnv,
 ): SparkProductFlavor {
   const normalized = value?.trim().toLowerCase();
   if (normalized === "production" || normalized === "preview") {
     return normalized;
   }
-  return zcodeEnv === "production" ? "production" : "preview";
+  return sparkEnv === "production" ? "production" : "preview";
 }
 
 export const SPARK_PRODUCT_FLAVOR = normalizeSparkProductFlavor(
-  typeof __ZCODE_PRODUCT_FLAVOR__ !== "undefined" ? __ZCODE_PRODUCT_FLAVOR__ : undefined,
+  typeof __SPARK_PRODUCT_FLAVOR__ !== "undefined" ? __SPARK_PRODUCT_FLAVOR__ : undefined,
   SPARK_ENV,
 );
 export const SPARK_APP_VERSION_ENV = "SPARK_APP_VERSION" as const;
@@ -51,7 +51,7 @@ export const SPARK_CLIENT_LANGUAGE_ENV = "SPARK_CLIENT_LANGUAGE" as const;
 
 // ── Runtime environment variables (not compiled or bundled, read from process.env at startup) ──
 // Enable debug mode, the value is the inspect-brk port number, such as SPARK_DEBUG=9230
-export const RUNTIME_ZCODE_DEBUG =
+export const RUNTIME_SPARK_DEBUG =
   typeof process !== "undefined" ? process.env.SPARK_DEBUG : undefined;
 
 // ── Optional build-time capabilities (see docs/desktop/build-time-optional-capabilities.md), always off when not injected ──
@@ -61,17 +61,17 @@ const TELEMETRY_OPT_IN: boolean =
   typeof process !== "undefined" && process.env?.SPARK_TELEMETRY_ENABLED === "1";
 /** The ARMS RUM report address; when empty the SDK initializes with enable=false and produces no reports. */
 export const SPARK_ARMS_RUM_ENDPOINT: string =
-  TELEMETRY_OPT_IN && typeof __ZCODE_ARMS_RUM_ENDPOINT__ !== "undefined"
-    ? __ZCODE_ARMS_RUM_ENDPOINT__
+  TELEMETRY_OPT_IN && typeof __SPARK_ARMS_RUM_ENDPOINT__ !== "undefined"
+    ? __SPARK_ARMS_RUM_ENDPOINT__
     : "";
 /** The event reporting (data warehouse) address; when empty nothing is reported. */
 export const SPARK_TELEMETRY_REPORT_ENDPOINT: string =
-  TELEMETRY_OPT_IN && typeof __ZCODE_TELEMETRY_REPORT_ENDPOINT__ !== "undefined"
-    ? __ZCODE_TELEMETRY_REPORT_ENDPOINT__
+  TELEMETRY_OPT_IN && typeof __SPARK_TELEMETRY_REPORT_ENDPOINT__ !== "undefined"
+    ? __SPARK_TELEMETRY_REPORT_ENDPOINT__
     : "";
 /** Whether desktop auto-update is enabled. */
 export const SPARK_AUTO_UPDATE_ENABLED: boolean =
-  typeof __ZCODE_AUTO_UPDATE_ENABLED__ !== "undefined" ? __ZCODE_AUTO_UPDATE_ENABLED__ : false;
+  typeof __SPARK_AUTO_UPDATE_ENABLED__ !== "undefined" ? __SPARK_AUTO_UPDATE_ENABLED__ : false;
 
 /** Map the local run state and the compile-time SPARK_ENV to the report environment label recognized by the ARMS console */
 export function mapSparkEnvToArmsRumEnv(runtimeEnv: SparkRuntimeEnv): ArmsRumEnv {

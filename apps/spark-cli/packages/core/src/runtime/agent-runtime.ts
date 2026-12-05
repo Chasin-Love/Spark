@@ -9,7 +9,7 @@ import {
   createAgentDefinitionsReader,
   type GetAgentDefinitions,
 } from "../subagent/definitions.js";
-import { DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY, resolveExecutionState } from "@spark/shared";
+import { DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY, resolveExecutionState } from "@spark/shared";
 import type { BackgroundBashOutputResult } from "@spark/shared";
 import type { ModelRequestSessionFeature } from "@spark/contracts";
 import {
@@ -313,7 +313,7 @@ export class AgentRuntime {
     // 3.12.2: compatible with old Host/internal calls passing legacy, but in this version the Runtime, logs and subagents use only preflight.
     this.config = {
       ...config,
-      modelContextBudgetStrategy: DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
+      modelContextBudgetStrategy: DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY,
     };
     Object.assign(this.config, resolveExecutionState(config));
     const definitions = createTurnAgentDefinitions(

@@ -8,7 +8,7 @@ import type { SandboxPagePlacement } from "../contract.js";
  * When the URL is missing it is handled as a reload.
  */
 export function isSandboxDocumentNavigation(url: string | undefined): boolean {
-  return !url || url.startsWith("zcode-sandbox:");
+  return !url || url.startsWith("spark-sandbox:");
 }
 
 function parkingRoot(): HTMLElement {

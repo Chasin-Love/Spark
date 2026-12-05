@@ -18,7 +18,7 @@ interface CommonMcpMigrationResult extends MigrateLegacyResult {
 
 function isSparkAgentUserServer(server: NativeMcpServerRecord): boolean {
   return (
-    server.source === "zcodeagentmcp" &&
+    server.source === "sparkagentmcp" &&
     server.scope === "user" &&
     (!server.location || server.location.source === "zcode")
   );
@@ -58,7 +58,7 @@ export async function importLegacyCommonServersToSparkAgent(
     try {
       const persisted = await persistCliMcpToUserDirectory(platform, {
         action: "upsert",
-        source: "zcodeagentmcp",
+        source: "sparkagentmcp",
         name,
         config,
       });

@@ -50,6 +50,8 @@ export const projectStorage: ProjectStorageContract = {
           id: "0005_projects",
           previousIds: ["0001_projects"],
           appVersion: "3.12.0",
+          // Databases written by pre-rename builds recorded this migration with a drifted SQL text; the schema itself was fully applied, so that recorded checksum counts as applied and the migration must never re-run.
+          legacyChecksums: ["ac00a61c7c45a5ceb3814b1487901372c5580eb6eb8d31bde5bcdfbd1ed0f0da"],
           touchedTables: PROJECT_MIGRATION_TABLES,
           sql: `${PROJECT_SCHEMA_SQL}\n-- tasks columns: ${JSON.stringify(TASK_PROJECT_COLUMNS)}\n-- v3 workspace/group first assignment and CLI intent handoff`,
           apply: (database) => {

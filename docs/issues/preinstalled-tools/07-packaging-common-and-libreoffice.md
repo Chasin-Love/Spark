@@ -8,7 +8,7 @@ Status: done
 
 ## What to build
 
-The packaging tooling is split in two: a common layer, and one converter per tool. The LibreOffice converter migrates to the new structure, emits resource descriptors in the new schema, and reproduces installable macOS arm64 resources on this machine. Once done, adding a tool only requires writing its own converter and recipe. Rules: see [Resource Production and Publishing](../../preinstalled-tools/README.md#资源制作与发布) in the spec.
+The packaging tooling is split in two: a common layer, and one converter per tool. The LibreOffice converter migrates to the new structure, emits resource descriptors in the new schema, and reproduces installable macOS arm64 resources on this machine. Once done, adding a tool only requires writing its own converter and recipe. Rules: see [Resource Production and Publishing](../../preinstalled-tools/README.md#resource-building-and-release) in the spec.
 
 - **The common layer** includes:
   - archiving, digests, resource descriptors and the publish command;

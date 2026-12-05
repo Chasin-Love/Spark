@@ -44,11 +44,11 @@ async function main(): Promise<void> {
   if (linuxOnly) {
     // the Linux dev entry shares production defaults with dev:desktop, keeping the remote model config from falling back to test.
     // the original all-platform entry keeps following the generic builder's environment selection rules.
-    const zcodeEnv = env.SPARK_ENV?.trim().toLowerCase() || "production";
-    if (zcodeEnv !== "test" && zcodeEnv !== "production") {
-      throw new Error(`Invalid SPARK_ENV for prepare:remote-assets:linux: ${zcodeEnv}`);
+    const sparkEnv = env.SPARK_ENV?.trim().toLowerCase() || "production";
+    if (sparkEnv !== "test" && sparkEnv !== "production") {
+      throw new Error(`Invalid SPARK_ENV for prepare:remote-assets:linux: ${sparkEnv}`);
     }
-    env.SPARK_ENV = zcodeEnv;
+    env.SPARK_ENV = sparkEnv;
   }
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   const repoRoot = resolve(packageRoot, "../..");

@@ -11,7 +11,7 @@ import type {
   PluginStoreListing,
   PluginStoreRegion,
 } from "@spark/contracts";
-import { isOfficialMarketplaceId, SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
+import { isOfficialMarketplaceId, isSparkOfficialMarketplaceId, SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   isPluginStoreVisible,
@@ -463,7 +463,7 @@ export async function addMarketplace(input: {
     }
     if (
       input.trustedId === SPARK_OFFICIAL_PLUGIN_MARKETPLACE &&
-      loaded.manifest.name !== SPARK_OFFICIAL_PLUGIN_MARKETPLACE
+      !isSparkOfficialMarketplaceId(loaded.manifest.name)
     ) {
       throw new Error(
         `Official marketplace source must provide ${SPARK_OFFICIAL_PLUGIN_MARKETPLACE}, received ${loaded.manifest.name}`,
@@ -494,7 +494,7 @@ export async function addMarketplace(input: {
         persistedManifest.raw,
         operationSignal,
       );
-    } else if (loaded.manifest.name !== SPARK_OFFICIAL_PLUGIN_MARKETPLACE) {
+    } else if (!isSparkOfficialMarketplaceId(loaded.manifest.name)) {
       marketplaceActivation = await stageMarketplaceManifest(
         input.storageRoot,
         loaded.manifest.name,

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isVendorEndpointsAllowed } from "../src/zcodeEndpoint.js";
@@ -33,9 +33,11 @@ describe("Spark 7az item 14: off-peak and highspeed surfaces hidden unless the v
   });
 
   it("the UI entries stay keyed to the service config, so a disabled config renders nothing", () => {
-    expect(read("ui/src/v4/OffPeakNewTaskEntry.tsx")).toContain("grayConfig?.enabled !== true");
+    // v67: OffPeakNewTaskEntry.tsx was deleted in the authorized dead-code sweep; the
+    // new-task off-peak entry is gone with it. Guard against silent return:
+    expect(existsSync(resolve(root, "ui/src/v4/OffPeakNewTaskEntry.tsx"))).toBe(false);
     expect(read("ui/src/settings/AutomationsSection.tsx")).toMatch(
-      /offPeakVisible =\s*!currentWorkspaceIsRemote && \(offPeakGrayEnabled \|\| offPeakTasks\.length > 0\)/u,
+      /offPeakVisible =\s*VENDOR_UI_ENABLED &&\s*!currentWorkspaceIsRemote &&\s*\(offPeakGrayEnabled \|\| offPeakTasks\.length > 0\)/u,
     );
   });
 });

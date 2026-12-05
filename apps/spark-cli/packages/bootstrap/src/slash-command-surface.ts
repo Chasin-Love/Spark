@@ -1,4 +1,4 @@
-import { BUILTIN_ZCODE_SLASH_COMMAND_HELP_ENTRIES } from "@spark/shared";
+import { BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES } from "@spark/shared";
 
 /**
  * The App `/` panel and the plus menu display in this order (the UI maintains no sorting whitelist). `workflow` follows `goal`: both are
@@ -16,7 +16,7 @@ export const APP_PROTOCOL_VISIBLE_BUILTIN_SLASH_COMMAND_NAMES = [
 const EXTRA_RESERVED_SLASH_COMMAND_NAMES = ["compress", "plan"] as const;
 
 const RESERVED_SLASH_COMMAND_NAMES = new Set(
-  BUILTIN_ZCODE_SLASH_COMMAND_HELP_ENTRIES.flatMap((entry) => [
+  BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES.flatMap((entry) => [
     entry.name,
     ...(entry.aliases ?? []),
   ]).concat([...EXTRA_RESERVED_SLASH_COMMAND_NAMES]),

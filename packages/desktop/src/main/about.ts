@@ -233,6 +233,20 @@ function resolveAboutIconPath(isPackaged: boolean): string {
     : join(import.meta.dirname, "../../build/icon.png");
 }
 
+// The About window loads a data: URL, so the icon rides along as a data URL too.
+// A missing icon must never break About: fall back to a fully transparent pixel.
+const ABOUT_ICON_FALLBACK_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+function readAboutIconDataUrl(iconPath: string): string {
+  try {
+    if (!existsSync(iconPath)) return ABOUT_ICON_FALLBACK_DATA_URL;
+    return `data:image/png;base64,${readFileSync(iconPath).toString("base64")}`;
+  } catch {
+    return ABOUT_ICON_FALLBACK_DATA_URL;
+  }
+}
+
 export async function showAboutDialog(
   parentWindow?: BrowserWindow,
   locale: Locale = DEFAULT_LOCALE,
@@ -276,6 +290,7 @@ export async function showAboutDialog(
       createCustomAboutDialogHtml({
         applicationName: ABOUT_APPLICATION_NAME,
         appVersion: snapshot.appVersion,
+        iconDataUrl: readAboutIconDataUrl(iconPath),
         copyright: formatAboutCopyright(undefined, locale),
         optimizationLine: formatAboutOptimizationLine(snapshot, locale),
         versionLabel: aboutMessages.versionLabel,

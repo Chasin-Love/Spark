@@ -1,36 +1,36 @@
-# 插件商店按界面模式下发排序
+# Plugin store ordering delivered by interface mode
 
-## 功能与边界
+## Function and boundary
 
-市场排序范围限定公开分段的分类区块；后续确认输入框 @ / + 复用同一配置（见文末）。按头像菜单的界面模式选择 Code / Work 排序。
-`interfaceMode=coding` 对应 `code`，`interfaceMode=general` 对应 `work`，继续使用现有
-Zustand、本地偏好及窗口广播机制。分类归属仍来自 marketplace listing.category。
+The market ordering is limited to the category blocks of the public section; the later confirmed input box @ / + reuses the same config (see the end of this document). Code / Work ordering is chosen by the interface mode in the avatar menu.
+`interfaceMode=coding` maps to `code`, and `interfaceMode=general` maps to `work`. The existing
+Zustand, local preference and window broadcast mechanisms keep being used. Category membership still comes from the marketplace listing.category.
 
-- 只排序已有分类和插件，不创建分类、不移动插件归属、不隐藏未配置项。
-- 配置项先按数组顺序显示；剩余项沿用现有顺序。other 默认最后，显式配置时可调位。
-- 未配置分类：productivity、developer-tools、utilities、finance、legal、template，
-  然后未知 slug 码点序，最后 other。未配置插件：官方 PDF → PPT → Excel → Word 优先，其余按本地化展示名称顺序。
-- 有序列表中重复项取首次、两端空白 trim；不存在的分类或插件忽略。
-  `pluginOrder` 的键使用准确 category slug，插件使用完整 ID 精确匹配。
-- 单个模式无效或缺失时该模式回退默认，不继承另一个模式。空数组表示使用默认顺序。
-- 市场 Featured、个人分段、全局搜索、已安装条的排序不受影响；管理已安装、安装/启停/运行时不变。单独退出展示的恢复插件见下方专节。
-- 每分类默认显示 6 项，折叠预览与展开列表都使用同一份排序结果。
+- Only existing categories and plugins are ordered: no categories are created, no plugin is moved to another category, and unconfigured items are not hidden.
+- Configured items are shown first in array order; the remaining items keep the existing order. other is last by default, and its position can be set when configured explicitly.
+- Unconfigured categories: productivity, developer-tools, utilities, finance, legal, template,
+  then unknown slugs in code point order, and finally other. Unconfigured plugins: official PDF → PPT → Excel → Word first, the rest in the order of their localized display names.
+- In an ordered list, a repeated item takes its first occurrence and whitespace at both ends is trimmed; a category or plugin that does not exist is ignored.
+  The keys of `pluginOrder` use the exact category slug, and plugins are matched exactly by their full ID.
+- When one mode is invalid or missing, that mode falls back to the default and does not inherit the other mode. An empty array means use the default order.
+- The ordering of market Featured, the personal section, global search and the installed bar is not affected; managing installed plugins, install/enable/disable and runtime are unchanged. The restore plugin that is taken out of display on its own is covered in the section below.
+- Each category shows 6 items by default, and the collapsed preview and the expanded list use the same ordering result.
 
-### 分类调整（2026-09-15）
+### Category adjustment (2026-09-15)
 
-- 取消 `guides` 类目，内置 `zcode-guide` 的目录定义改为 `utilities`。客户端把旧缓存
-  `guides` 归并到 `utilities`，保留插件、安装状态及行为。
-- 新增 `legal` 已知分类，中文“法律”、英文“Legal”；暂不新增插件。
-- 测试环境 Code / Work 排序移除 `guides`，加入 `legal`。空分类沿用不展示规则；
-  新插件未来声明 `category: legal` 后即可按服务端位置展示。
-- 覆盖：旧指南与实用工具合并、无指南标题、法律标签双语、空分类不生成卡片、将来有
-  法律插件时按配置排序。迁移仅改变分类投影与内置目录，不改插件 ID 或功能。
-- 列表与详情页共享分类归并，旧缓存的详情也显示为实用工具。测试环境两套排序均已
-  移除 `guides` 并把 `legal` 放到金融之后；真实 dev 切换两种模式验证通过。
+- The `guides` category is cancelled, and the catalog definition of the built-in `zcode-guide` is changed to `utilities`. The client merges the old cached
+  `guides` into `utilities`, keeping the plugin, install state and behavior.
+- A new known category `legal` is added, with the Chinese label "法律" and the English label "Legal"; no plugin is added for now.
+- The test environment's Code / Work ordering removes `guides` and adds `legal`. Empty categories keep the existing no-display rule;
+  once a new plugin declares `category: legal` in the future, it can be shown at the server-side position.
+- Coverage: old guides merged with utilities, no guides title, bilingual legal label, an empty category generates no card, ordering by config when a legal
+  plugin appears in the future. The migration changes only the category projection and the built-in catalog, not plugin IDs or functions.
+- The list and the detail page share the category merge, so the detail of an old cache is also shown as utilities. Both orderings in the test environment have
+  removed `guides` and placed `legal` after finance; switching between the two modes in a real dev run passed verification.
 
-## 配置契约
+## Config contract
 
-`GET /api/v1/client/configs` 的 `data.configs.pluginStoreOrder`：
+`data.configs.pluginStoreOrder` of `GET /api/v1/client/configs`:
 
 ```json
 {
@@ -52,145 +52,145 @@ Zustand、本地偏好及窗口广播机制。分类归属仍来自 marketplace 
 }
 ```
 
-以上 ID 为结构示例；发布时从实际目录复制 ID。每个模式的两个字段均可省略。
-客户端在服务边界用运行时 schema 校验；格式错误不进入排序器。
+The IDs above are structure examples; when publishing, copy the IDs from the real catalog. Both fields of each mode can be omitted.
+The client validates with a runtime schema at the service boundary; a malformed format never enters the sorter.
 
-## 状态归属与时序
+## State ownership and timing
 
 ```mermaid
 flowchart LR
-  N[Nacos client_config.yaml] --> S[GetClientConfigs 合并固定及条件配置]
-  S --> C[独立 ClientConfigService 请求缓存]
-  C --> H[usePluginStoreOrder 显示投影]
-  M[现有 interfaceMode 状态] --> L[PluginStoreListView 选择 code / work]
+  N[Nacos client_config.yaml] --> S[GetClientConfigs merges fixed and conditional configs]
+  S --> C[Separate ClientConfigService request cache]
+  C --> H[usePluginStoreOrder display projection]
+  M[Existing interfaceMode state] --> L[PluginStoreListView chooses code / work]
   H --> L
-  P[官方市场目录] --> G[groupItemsByCategory]
+  P[Official market catalog] --> G[groupItemsByCategory]
   L --> G
-  G --> V[分类区块和展开列表]
+  G --> V[Category blocks and expanded list]
 ```
 
-- 使用独立 `IClientConfigService.getSnapshot({ forceRefresh? })` 读取公开字段，
-  通过 `client-config` 普通 RPC 频道暴露；详见 [配置服务契约](../client-config-service.md)。
-- 窗口 Local Host 配置服务是本链路唯一请求/TTL owner；远程 workspace 与手机附件复用
-  同一实例。缓存按 endpoint/version/platform 隔离，1 小时有效；UI 不加 TTL 缓存。
-- 仅迁移本 MR 新增的插件读取；订阅、安全校验、强更、闲时、帮助和 Built-in 的旧链路保持原样。
-- 打开商店时异步读取，目录立即按默认规则显示；配置到达后按当前模式重排。
-- 切换模式只重新计算，不请求、不覆盖界面偏好，不重置展开状态。
-- 手动刷新并行补拉排序配置；不等待配置才刷新目录。读取失败保留当前有效投影，首次失败用默认。
-- 组件卸载、服务切换、较旧请求完成后不能覆盖新投影；服务切换不能展示旧服务配置。
-- 缺失字段（包括配置撤销）为成功的默认配置，必须清除旧排序。无周期轮询或持久化迁移。
-- 桌面、Web、手机共用 UI/hook，通过注入的 service 读取；本功能不触及 workspace
-  identity、shared-host attachment、continuous 或 replayable 的会话数据路径。
+- A separate `IClientConfigService.getSnapshot({ forceRefresh? })` reads the public fields,
+  exposed through the plain `client-config` RPC channel; for details see the [config service contract](../client-config-service.md).
+- The window Local Host config service is the only request/TTL owner of this chain; remote workspaces and mobile attachments reuse
+  the same instance. The cache is isolated by endpoint/version/platform and valid for 1 hour; the UI adds no TTL cache.
+- Only the plugin reads added in this MR are migrated; the old chains of subscription, security checks, forced update, off-peak, help and Built-in stay as they are.
+- On opening the store, the config is read asynchronously and the catalog is shown at once by the default rules; when the config arrives it is reordered for the current mode.
+- Switching mode only recomputes: it makes no request, does not overwrite the interface preference and does not reset the expanded state.
+- A manual refresh pulls the ordering config in parallel; it does not wait for the config before refreshing the catalog. When a read fails, the current valid projection is kept, and the first failure uses the default.
+- After a component unmounts, a service switch, or an older request completes, it cannot overwrite the new projection; a service switch cannot show the old service's config.
+- A missing field (including a revoked config) is a successful default config and must clear the old ordering. There is no periodic polling or persistent migration.
+- Desktop, Web and mobile share the UI/hook and read through an injected service; this feature does not touch the workspace
+  identity, shared-host attachment, continuous or replayable session data paths.
 
-## 服务端落点
+## Server landing point
 
-zcode-server 已支持 `ClientConfigItem.Value:any`，Nacos 更新解析成功后替换快照。
-`GetClientConfigs` 合并数据库固定配置和条件配置；相同 key 后命中的条件配置整体覆盖，
-不是嵌套合并。两种模式放同一个 value 原子发布，不能用两个同名 key 各放一个模式。
-无需新增 Go 业务接口或迁移；服务端提供 Nacos 示例与对象顺序透传回归测试。
+zcode-server already supports `ClientConfigItem.Value:any`, and after a Nacos update is parsed successfully, the snapshot is replaced.
+`GetClientConfigs` merges the fixed config in the database and the conditional config; for the same key, the conditional config that matches later overrides as a whole,
+not by nested merge. The two modes go into the same value and are published atomically; two same-name keys, one per mode, cannot be used.
+No new Go business interface or migration is needed; the server provides a Nacos example and a regression test that passes object order through.
 
-## 影响面（Feature Impact Brief）
+## Impact surface (Feature Impact Brief)
 
-改动层级：option-source、presentation。模式：planning → implementation-handoff。
+Change layers: option-source, presentation. Mode: planning → implementation-handoff.
 
-| UI 场景               | 入口/共享实现                                                | 显示 owner / 默认源              | 校验与提交            | 权威/持久化           | 模式及隔离                            |
-| --------------------- | ------------------------------------------------------------ | -------------------------------- | --------------------- | --------------------- | ------------------------------------- |
-| 公开分类浏览/展开     | PluginStorePage → PluginStoreListView → groupItemsByCategory | hook 配置投影 / 旧排序           | 服务 schema；只读     | Nacos / Host 内存缓存 | desktop/web/mobile 共用，不改插件状态 |
-| 界面模式菜单          | 原有 interfaceMode 设置                                      | Zustand / normalizeInterfaceMode | 原有 setInterfaceMode | 本地偏好及窗口广播    | coding/general 映射 code/work         |
-| 精选/个人/搜索/已安装 | 同一 ListView 的各自 selector                                | 原有目录/安装态                  | 无新增动作            | 原有来源              | 排序完全隔离                          |
+| UI scenario                       | Entry / shared implementation                                | Display owner / default source        | Validation and commit    | Authority / persistence        | Mode and isolation                              |
+| --------------------------------- | ------------------------------------------------------------ | ------------------------------------- | ------------------------ | ------------------------------ | ----------------------------------------------- |
+| Public category browse / expand   | PluginStorePage → PluginStoreListView → groupItemsByCategory | hook config projection / old ordering | service schema; read-only | Nacos / Host in-memory cache  | shared by desktop/web/mobile, plugin state not changed |
+| Interface mode menu               | Existing interfaceMode setting                               | Zustand / normalizeInterfaceMode      | existing setInterfaceMode | local preference and window broadcast | coding/general map to code/work          |
+| Featured / personal / search / installed | Their own selectors in the same ListView              | Existing catalog / install state      | no new action            | existing sources               | ordering fully isolated                         |
 
-共享的是列表组件、配置来源与目录；各入口的筛选、排序和安装动作保留原有语义。
+What is shared is the list component, the config source and the catalog; the filtering, ordering and install actions of each entry keep their original semantics.
 
-| 级别           | 关系                           | 证据/检查点                                                            |
-| -------------- | ------------------------------ | ---------------------------------------------------------------------- |
-| must-inspect   | 服务配置 → hook → 分类排序     | ClientConfigService.getSnapshot、PluginStorePage、groupItemsByCategory |
-| must-inspect   | interfaceMode → 排序规则选择   | useIsGeneralMode、StoreProvider                                        |
-| should-inspect | 排序 → 折叠前 6 项及其余项     | PluginStoreListView                                                    |
-| invariant-only | 搜索/精选/个人/已安装 selector | pluginStoreListing、PluginStoreListView                                |
-| invariant-only | 安装/运行时/workspace 隔离     | 不改管理服务或 Agent 协议                                              |
-| evidence-only  | schema、服务、排序和浏览器测试 | 下方覆盖表                                                             |
+| Level          | Relationship                                          | Evidence / checkpoint                                                  |
+| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| must-inspect   | service config → hook → category ordering             | ClientConfigService.getSnapshot, PluginStorePage, groupItemsByCategory |
+| must-inspect   | interfaceMode → ordering rule choice                  | useIsGeneralMode, StoreProvider                                        |
+| should-inspect | ordering → the first 6 items before collapse and the rest | PluginStoreListView                                                |
+| invariant-only | search / featured / personal / installed selectors    | pluginStoreListing, PluginStoreListView                                |
+| invariant-only | install / runtime / workspace isolation               | no change to the management service or the Agent protocol              |
+| evidence-only  | schema, service, ordering and browser tests           | coverage table below                                                   |
 
-CodeGraph：两个工作区均无 `.codegraph/`，按约定跳过索引，以 rg 定位实际调用方。
-静态追踪深度 2：Page → ListView → groupItemsByCategory；service → provider → client/configs。
-图谱漂移：已有 interface-mode 能力缺少公开商店排序语义；本次补充明确的 capability 与代码种子。
-状态提交仅发生于原有界面模式设置；排序配置不写本地偏好、插件目录或任务。
+CodeGraph: neither of the two workspaces has `.codegraph/`, so indexing is skipped by convention, and rg is used to locate the real callers.
+Static trace depth 2: Page → ListView → groupItemsByCategory; service → provider → client/configs.
+Graph drift: the existing interface-mode capability lacks public store ordering semantics; this change adds an explicit capability and code seeds.
+State is committed only in the existing interface mode setting; the ordering config writes no local preference, plugin catalog or task.
 
-## 决策与覆盖交接
+## Decision and coverage handoff
 
-用户已确认两项边界：公开分类限定；未配置项追加且 other 可显式排序。无待定产品问题。
-主要维度：code/work × 有效/缺失/无效配置 × 初次/切换/刷新 × 展开/折叠。
-平台/主题/语言作代表组合验证，未修改会话交付及插件生命周期，剪枝其笛卡尔积。
+The user confirmed two boundaries: the public categories are the limit; unconfigured items are appended and other can be ordered explicitly. There are no open product questions.
+Main dimensions: code/work × valid/missing/invalid config × first load/switch/refresh × expanded/collapsed.
+Platform/theme/language are verified as representative combinations; session delivery and the plugin lifecycle are unchanged, so their Cartesian product is pruned.
 
-| ID     | 设置 → 动作 → 断言                                                       | 证据              |
-| ------ | ------------------------------------------------------------------------ | ----------------- |
-| PSO-01 | 同一目录和双模式配置 → 切换现有模式状态 → 分类与插件各自重排、请求数不变 | 排序单测 + 浏览器 |
-| PSO-02 | 无配置/空配置/模式字段损坏 → 浏览 → 默认排序，另一模式仍有效             | schema + 排序单测 |
-| PSO-03 | 重复/未知 ID、other 显式项 → 排序 → 首次有效、没有增删或跨类别移动       | 单测              |
-| PSO-04 | 配置未返回/网络失败 → 浏览 → 目录可见；刷新失败保留旧投影                | hook + 服务测试   |
-| PSO-05 | 两服务或较旧请求迟到 → 切换服务/刷新 → 不覆盖新结果                      | hook 测试         |
-| PSO-06 | 超过 6 项 → 展开/收起 → 全部项按统一顺序且展开状态保持                   | 浏览器            |
-| PSO-07 | 同页精选/个人/搜索/已安装 → 切模式 → 原有排序不变                        | 浏览器/已有单测   |
-| PSO-08 | Nacos 双模式嵌套数组 → 解析/覆盖/JSON 序列化 → 两级数组顺序原样保留      | Go 测试           |
-| PSO-09 | 官方恢复插件已安装且被精选 → 两种模式浏览和搜索 → 所有市场入口隐藏，个人同名插件保留 | 浏览器 + 真实 dev |
+| ID     | Setup → action → assertion                                                                  | Evidence              |
+| ------ | ------------------------------------------------------------------------------------------- | --------------------- |
+| PSO-01 | Same catalog and two-mode config → switch the existing mode state → categories and plugins each reorder, request count unchanged | ordering unit test + browser |
+| PSO-02 | No config / empty config / corrupted mode field → browse → default ordering, the other mode is still valid | schema + ordering unit test |
+| PSO-03 | Repeated / unknown IDs, an explicit other item → order → first occurrence valid, no additions, removals or cross-category moves | unit test |
+| PSO-04 | Config not returned / network failure → browse → catalog visible; a failed refresh keeps the old projection | hook + service test |
+| PSO-05 | Two services or an older request arrives late → switch service / refresh → does not overwrite the new result | hook test |
+| PSO-06 | More than 6 items → expand / collapse → all items in one consistent order and the expanded state is kept | browser |
+| PSO-07 | Featured / personal / search / installed on the same page → switch mode → original ordering unchanged | browser / existing unit test |
+| PSO-08 | Nacos nested arrays for both modes → parse / override / JSON serialize → both levels of array order preserved as is | Go test |
+| PSO-09 | Official restore plugin installed and featured → browse and search in both modes → hidden in all market entries, a same-name personal plugin kept | browser + real dev |
 
-浏览器用例放 `packages/ui/test/browser/manual-review/pending/plugin-store-mode-order.*`，
-使用真实 ListView、hook 和界面模式 Zustand，注入有限服务响应；不依赖模型或线上配置。
-覆盖桌面/390px、中文/英文、明/暗主题。它验证共享 UI 交互，不冒充完整 Electron/远控链路验收。
+Browser cases go in `packages/ui/test/browser/manual-review/pending/plugin-store-mode-order.*`,
+using the real ListView, hook and interface-mode Zustand, injecting limited service responses; they do not depend on models or online config.
+They cover desktop/390px, Chinese/English and light/dark themes. They verify shared UI interaction and do not pass for full Electron/remote-control chain acceptance.
 
-## 恢复旧版会话插件退出市场展示
+## The legacy session restore plugin leaves the market display
 
-- `restore-legacy-sessions@zcode-plugins-official` 不再出现在商店精选、分类（含展开）、搜索及已安装快捷条中；Code / Work、桌面与手机 Web 使用同一规则。
-- 由共享 `PluginStoreListView` 在分类、精选、搜索等派生前统一过滤完整插件 ID，旧目录缓存或服务端精选名单不能使其重新出现；个人来源的同名插件不受影响。
-- 本次仅移除市场展示入口，保留插件包、已安装状态与插件管理页，避免隐藏入口导致已有安装无法管理。排序配置不承担上下架职责，当前下发配置未引用该插件，无需改动 Nacos。
-- 浏览器回归覆盖官方插件已安装且被列入精选、两种模式、搜索和个人来源同名插件。
-- 2026-09-15 两组浏览器用例通过（1200px/en-US/light、390px/zh-CN/dark）；真实 Electron dev 通过头像菜单切换两种模式，市场条目与该插件搜索结果均为零。typecheck、lint（43 条既有警告、0 错误）、架构检查通过。
+- `restore-legacy-sessions@zcode-plugins-official` no longer appears in store featured, categories (including expanded), search or the installed quick bar; Code / Work, desktop and mobile Web use the same rule.
+- The shared `PluginStoreListView` filters the full plugin ID before the category, featured and search derivations, so an old catalog cache or the server's featured list cannot make it reappear; a same-name plugin from the personal source is not affected.
+- This change only removes the market display entries and keeps the plugin package, the installed state and the plugin management page, so that hiding the entry does not leave an existing install unmanageable. The ordering config is not responsible for listing and delisting; the currently delivered config does not reference this plugin, so Nacos needs no change.
+- Browser regression covers the official plugin installed and listed in featured, both modes, search and a same-name personal-source plugin.
+- On 2026-09-15 two sets of browser cases passed (1200px/en-US/light, 390px/zh-CN/dark); in real Electron dev, switching the two modes through the avatar menu showed zero market entries and zero search results for this plugin. typecheck, lint (43 existing warnings, 0 errors) and the architecture check passed.
 
-## 本次验证记录
+## Verification record of this change
 
-- schema、分类排序、服务缓存、hook 竞态及相邻功能共 114 个定向单测通过。
-- 浏览器用例通过：1200px / en-US / light、390px / zh-CN / dark；验证真实共享组件、
-  hook、Zustand 模式偏好及 DOM 顺序，包含配置延迟、失败、撤销与展开状态保留。
-- `pnpm typecheck` 通过；`pnpm lint` 无错误，43 条既有警告；架构检查零违规。
-- 功能图新增节点、边、代码种子校验通过；图谱基线已有 4 条悬空边，本次新增 0 条。
-- zcode-server 的 config 和 application/client_config 包测试通过。
-- 2026-09-15 已完成真实测试环境链路：MSE `zcode_test / ZCODE / client_config.yaml`
-  仅追加 `pluginStoreOrder`，原 14 项配置内容保持不变；带原 MD5 发布并精确回读成功。
-  在线测试后端 `/api/v1/client/configs` 随即返回完全一致的对象，服务端未重启。
-- 当前工作区 `mise run dev` 启动 Electron，真实 Host 配置 RPC 经商店手动刷新取得新配置。
-  使用头像菜单切换「编程模式 / 通用模式」，验证 Code 顺序为开发者工具、实用工具、生产力、
-  金融、指南；Work 顺序为生产力、金融、实用工具、开发者工具、指南。
-- Code 的开发者工具前三项为 GitHub、GitLab、阿里云 CLI；Work 的生产力前四项为飞书、
-  腾讯会议、钉钉、企业微信。展开全部分类后，对照服务器配置逐项验证配置前缀顺序，
-  分类成员与已安装条保持一致，切换前后展开状态保留，未新增排序配置 RPC。
-- 首次打开因 Host 在发布前已缓存配置而使用旧顺序，手动刷新后生效，符合 1 小时缓存契约。
-  服务端实时加载 Nacos 不等于向已经打开的客户端主动推送。
-- 未运行真实手机 shared-host 联调；浏览器自动用例仍为 manual-review/pending，未宣称进入正式 CI。
+- 114 targeted unit tests for schema, category ordering, service cache, hook races and adjacent features passed.
+- Browser cases passed: 1200px / en-US / light, 390px / zh-CN / dark; they verify the real shared component,
+  hook, Zustand mode preference and DOM order, including delayed config, failure, revocation and expanded state retention.
+- `pnpm typecheck` passed; `pnpm lint` has no errors and 43 existing warnings; the architecture check has zero violations.
+- The feature graph's new nodes, edges and code seed checks passed; the graph baseline already has 4 dangling edges, and this change adds 0.
+- The config and application/client_config package tests of zcode-server passed.
+- On 2026-09-15 the real test environment chain was completed: MSE `zcode_test / ZCODE / client_config.yaml`
+  had only `pluginStoreOrder` appended, the original 14 config items stayed unchanged; it was published with the original MD5 and read back exactly.
+  The online test backend `/api/v1/client/configs` then returned a fully identical object, and the server was not restarted.
+- The current workspace started Electron with `mise run dev`, and the real Host config RPC obtained the new config through the store's manual refresh.
+  Switching "Coding mode / General mode" (the menu labels) through the avatar menu verified that the Code order is developer tools, utilities, productivity,
+  finance, guides; the Work order is productivity, finance, utilities, developer tools, guides.
+- The first three developer tools in Code are GitHub, GitLab, Alibaba Cloud CLI; the first four productivity items in Work are Lark,
+  Tencent Meeting, DingTalk, WeCom. After expanding all categories, the configured prefix order was verified item by item against the server config,
+  category members stayed consistent with the installed bar, the expanded state was kept before and after switching, and no new ordering config RPC was added.
+- On the first open, the old order was used because the Host had cached the config before publishing; after a manual refresh it took effect, which matches the 1-hour cache contract.
+  The server loading Nacos in real time does not mean it actively pushes to clients that are already open.
+- A real mobile shared-host joint run was not done; the browser cases are still manual-review/pending and are not claimed to have entered formal CI.
 
-## 输入框 @ / + 复用排序
+## Input box @ / + reuses the ordering
 
-- 两个入口共用 `usePluginsMentionProvider`：仅对 authority catalog 内已启用的官方插件按市场分类及类内顺序排序，展开成一列；个人来源随后保留发现顺序，冲突项可见但禁选。
-- 抽取 shared 纯排序函数供市场和 Picker 共用，含 guides → utilities、默认分类顺序、other 显式排序与本地化名称兜底。配置未到/失败/撤销时 Picker 保持原发现顺序，不阻塞编辑和菜单。
-- 分类是目标 Host 的可变 listing 展示信息，通过完整插件 ID join；不改变 Session 冻结的身份、能力、启用状态，不从市场补入新插件。
-- `plugins/referenceCatalogWithCategory` 复用原查询实现，仅增加 category 展示字段。原方法保持旧响应结构。新版服务仅在新方法返回 -32601 时回退旧方法；其他错误原样抛出。旧目录无 category 时保留原序。
-- 配置请求仍由窗口 Local Host 的 ClientConfigService 缓存与合并；Picker 打开时才请求，关闭后的迟到结果丢弃，Code/Work 切换仅本地重排。远程 workspace 保持自身 catalog authority，手机继续共用 attachment Host。
+- The two entries share `usePluginsMentionProvider`: only enabled official plugins inside the authority catalog are sorted by market category and in-category order, flattened into one column; personal-source plugins follow, keeping discovery order, and conflicting items are visible but cannot be selected.
+- A shared pure sorting function is extracted for the market and the Picker, including guides → utilities, the default category order, explicit other ordering and the localized-name fallback. When the config is not yet there, failed or revoked, the Picker keeps the original discovery order and does not block editing or the menu.
+- The category is variable listing display information of the target Host, joined by the full plugin ID; it does not change the identity, capabilities or enabled state frozen by the Session, and does not add plugins from the market.
+- `plugins/referenceCatalogWithCategory` reuses the original query implementation and only adds the category display field. The original method keeps its old response structure. A new-version service falls back to the old method only when the new method returns -32601; other errors are thrown as they are. When the old catalog has no category, the original order is kept.
+- The config request is still cached and merged by the window Local Host's ClientConfigService; it is requested only when the Picker opens, late results after closing are dropped, and a Code/Work switch only reorders locally. A remote workspace keeps its own catalog authority, and mobile keeps sharing the attachment Host.
 
 ```text
-workspace/session catalog ── enabled 与冲突状态 ─┐
-目标 Host listing ── category（display-only）───┼─ 共用排序 ─ 搜索匹配度（同分保序）─ @ / +
-窗口 ClientConfigService ── Code/Work 配置 ─────┘
+workspace/session catalog ── enabled and conflict state ─┐
+target Host listing ── category (display-only) ──────────┼─ shared ordering ─ search match score (ties keep order) ─ @ / +
+window ClientConfigService ── Code/Work config ──────────┘
 ```
 
-| ID | 场景与断言 | 验证 |
-| --- | --- | --- |
-| PSO-10 | 同一目录在市场和 Picker 官方子集的 Code/Work 顺序一致；个人项保序 | 纯函数/Provider 单测 |
-| PSO-11 | 配置未到/失败/关闭迟到/撤销不阻塞，切模式不发请求 | Hook + 浏览器 |
-| PSO-12 | Session 身份冻结、category 可更新，旧方法不返回新字段，新方法补 category | 协议测试 |
-| PSO-13 | 新方法 -32601 回退旧方法，其他错误不回退 | 服务测试 |
-| PSO-14 | @ 与 + 实际入口同序，搜索匹配度优先、冲突禁选、禁用隐藏 | 浏览器 |
+| ID     | Scenario and assertion                                                                         | Verification              |
+| ------ | ---------------------------------------------------------------------------------------------- | ------------------------- |
+| PSO-10 | The same catalog has the same Code/Work order in the market and the Picker's official subset; personal items keep their order | pure function / Provider unit test |
+| PSO-11 | Config not yet there / failed / late after closing / revoked does not block, and a mode switch sends no request | Hook + browser     |
+| PSO-12 | Session identity frozen, category updatable, the old method does not return the new field, the new method adds category | protocol test |
+| PSO-13 | New method -32601 falls back to the old method, other errors do not fall back                  | service test              |
+| PSO-14 | The real @ and + entries have the same order; search match score first, conflicts not selectable, disabled hidden | browser         |
 
-### 输入框排序验证记录
+### Input box ordering verification record
 
-- UI/Hook/市场共用排序及服务降级：4 个测试文件、44 项通过；CLI 协议 4 项通过，覆盖旧入口字段保持、新入口分类投影、冻结 Session 及 workspace authority。
-- 真实 @ / + 组件的浏览器用例：1200px/en-US/light、390px/zh-CN/dark 两组通过；既有市场浏览器回归两组通过。用例替换文件/技能/会话等非插件数据源，保留真实插件 provider、引用 Hook、配置 Hook、Lexical @ 面板及 + 菜单。
-- 重启当前工作区 dev 后，真实 Host 的配置和引用目录 RPC 成功。编程模式官方插件以 GitHub、阿里云 CLI、Android 模拟器开头；通用模式以飞书、腾讯会议开头。编程模式 @ / + 已渲染的官方条目同序；个人条目尾部因虚拟滚动挂载范围不同，不以 DOM 数量推断目录全集一致。
-- 根 typecheck、bootstrap typecheck、lint（43 条既有警告、0 错误）、architecture 检查通过。真实手机/远程旧 Agent 混合版本未实机联调，兼容降级由协议与服务测试验证；不发送消息、不改变会话能力或模型配置。
+- UI/Hook/market shared ordering and service degradation: 4 test files, 44 items passed; CLI protocol 4 items passed, covering old-entry field retention, new-entry category projection, frozen Session and workspace authority.
+- Browser cases of the real @ / + components: two sets passed at 1200px/en-US/light and 390px/zh-CN/dark; the existing market browser regression passed two sets. The cases replace non-plugin data sources such as files/skills/sessions, and keep the real plugin provider, the mention hook, the config hook, the Lexical @ panel and the + menu.
+- After restarting the current workspace dev, the real Host's config and reference catalog RPCs succeeded. In coding mode the official plugins start with GitHub, Alibaba Cloud CLI, Android Emulator; in general mode they start with Lark, Tencent Meeting. The rendered official entries of @ / + in coding mode are in the same order; the tail of personal entries differs in the mounted range because of virtual scrolling, so the consistency of the full catalog is not inferred from the DOM count.
+- Root typecheck, bootstrap typecheck, lint (43 existing warnings, 0 errors) and the architecture check passed. A real mixed-version run with a phone or remote old Agent was not done; the compatibility fallback is verified by protocol and service tests; no message is sent, and no session capability or model config is changed.

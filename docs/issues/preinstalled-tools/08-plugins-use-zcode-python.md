@@ -8,7 +8,7 @@ Status: done
 
 ## What to build
 
-When the four document plugins run Python scripts and install Python packages, they look for `zcode-python` first, falling back to `python3`. There is no preinstalled Python yet, so behavior matches the past. Once the Python resource is ready, the plugins need no further change. Rules: see the [Python spec](../../preinstalled-tools/python.md#插件调用规则).
+When the four document plugins run Python scripts and install Python packages, they look for `zcode-python` first, falling back to `python3`. There is no preinstalled Python yet, so behavior matches the past. Once the Python resource is ready, the plugins need no further change. Rules: see the [Python spec](../../preinstalled-tools/python.md#plugin-calling-rules).
 
 - **Documentation**: Python invocations in SKILL.md, routes, references and other docs are uniformly written as `"$(command -v zcode-python || command -v python3)"`. Script runs, `-m pip install` and the unified entry startup all change.
 - **Scripts**:

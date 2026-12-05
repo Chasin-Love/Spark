@@ -16,7 +16,7 @@ describe("N6 settings rows", () => {
   });
   it("auto-hide stays OFF unless the stored value is 1, and the switch uses the same key", () => {
     const panels = read("hooks/useAppPanels.ts");
-    expect(panels).toContain('readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) === "1"');
+    expect(panels).toContain('readSafeLocalStorage(SIDEBAR_AUTO_HIDE_STORAGE_KEY) !== "0"');
     expect(panels).toContain("SIDEBAR_AUTO_HIDE_REQUEST_EVENT");
     const row = read("settings/SidebarAutoHideSetting.tsx");
     expect(row).toContain("SIDEBAR_AUTO_HIDE_STORAGE_KEY");

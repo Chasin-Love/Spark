@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
@@ -52,7 +53,10 @@ interface OfficialRuntimeManifestInput {
 export async function writeOfficialPluginRuntimeManifest(
   input: OfficialRuntimeManifestInput,
 ): Promise<void> {
-  const manifestPath = join(input.rootPath, ".zcode-plugin", "plugin.json");
+  // LEGACY COMPAT: cache roots seeded before the marker rename still carry the old directory.
+  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+    .map((marker) => join(input.rootPath, marker, "plugin.json"))
+    .find((candidate) => existsSync(candidate)) ?? join(input.rootPath, ".spark-plugin", "plugin.json");
   const currentContents = await readFile(manifestPath, "utf8");
   // The entry in the cache may already have been overwritten by an old client; it must be regenerated from the built-in original manifest.
   const manifest = JSON.parse(input.sourceManifestContents ?? currentContents) as Record<

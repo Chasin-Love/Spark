@@ -50,9 +50,11 @@ export function resolvePendingProviderDraftSave({
   const typeChanged =
     !readOnlyEndpoints && draft.apiFormat !== (provider.config.api?.type ?? "anthropic-messages");
   const urlChanged = !readOnlyEndpoints && baseURL !== (provider.config.api?.baseUrl ?? "");
+  // Spark: a pasted key often carries a trailing space or newline, which makes the provider reject it; store it trimmed.
+  const apiKeyTrimmed = draft.apiKeyValue.trim();
   const keyChanged =
     isApiKeyAccess(provider.config.access) &&
-    draft.apiKeyValue !== (provider.config.access.apiKey ?? "");
+    apiKeyTrimmed !== (provider.config.access.apiKey ?? "");
   if (!labelChanged && !typeChanged && !urlChanged && !keyChanged) return null;
 
   // The form owns only the name, connection type, address and Key; rebuilding the whole api would delete hidden headers,
@@ -65,7 +67,7 @@ export function resolvePendingProviderDraftSave({
     typeChanged || urlChanged ? { ...provider.config.api, ...apiChanges } : provider.config.api;
   const access =
     keyChanged && isApiKeyAccess(provider.config.access)
-      ? { ...provider.config.access, apiKey: draft.apiKeyValue }
+      ? { ...provider.config.access, apiKey: apiKeyTrimmed }
       : provider.config.access;
   const config = {
     ...provider.config,
@@ -80,7 +82,7 @@ export function resolvePendingProviderDraftSave({
           access: {
             ...provider.personalConfig.access,
             type: provider.config.access.type,
-            apiKey: draft.apiKeyValue,
+            apiKey: apiKeyTrimmed,
           },
         }
       : {}),

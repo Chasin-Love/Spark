@@ -6,8 +6,8 @@ const MAX_PATCH_DIFF_SAFE_HUNK_LINE_NUMBER = 1_200;
 const MAX_PLAIN_TEXT_FALLBACK_RENDER_LINES = 800;
 // Display copy must not be assembled here, otherwise the lib layer would hard-code English into the UI and break i18n.
 // Changed to an internal marker token; the real display copy is rendered through intl at the component layer.
-const FALLBACK_TRUNCATED_MARKER_PREFIX = "\\ __ZCODE_DIFF_TRUNCATED__:";
-const FALLBACK_TRUNCATED_MARKER_REGEX = /^\\ __ZCODE_DIFF_TRUNCATED__:(\d+)$/;
+const FALLBACK_TRUNCATED_MARKER_PREFIX = "\\ __SPARK_DIFF_TRUNCATED__:";
+const FALLBACK_TRUNCATED_MARKER_REGEX = /^\\ __SPARK_DIFF_TRUNCATED__:(\d+)$/;
 const PACKAGE_MANAGER_LOCKFILE_NAMES = new Set([
   "bun.lock",
   "bun.lockb",

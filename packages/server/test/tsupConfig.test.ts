@@ -7,10 +7,10 @@ import { loadBuiltinProviderConfig } from "../../../scripts/builtin-provider-con
 describe("server tsup config", () => {
   it("embeds the selected environment's Built-in config used by the HTTP entry", async () => {
     const expected = await loadBuiltinProviderConfig();
-    expect(JSON.parse(SERVER_HTTP_DEFINES.__ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
+    expect(JSON.parse(SERVER_HTTP_DEFINES.__SPARK_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
       expected.content,
     );
-    expect(JSON.parse(SERVER_HTTP_DEFINES.__ZCODE_ENV__)).toBe(expected.environment);
+    expect(JSON.parse(SERVER_HTTP_DEFINES.__SPARK_ENV__)).toBe(expected.environment);
   });
 
   it("externalizes CommonJS multipart dependencies for the ESM HTTP dev bundle", () => {

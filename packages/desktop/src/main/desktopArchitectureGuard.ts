@@ -1,6 +1,6 @@
 import type { BrowserWindow, NativeImage } from "electron";
 import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   buildSparkEndpointUrls,
   type Locale,
 } from "@spark/shared";
@@ -50,7 +50,7 @@ export function detectArchitectureMismatch(
 
 export function resolveArchitectureDownloadUrl(
   locale: Locale,
-  endpointOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  endpointOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN,
 ): string {
   // Consistent with external links like the changelog: route to the official download page by app language.
   const origin = buildSparkEndpointUrls(endpointOrigin).origin;

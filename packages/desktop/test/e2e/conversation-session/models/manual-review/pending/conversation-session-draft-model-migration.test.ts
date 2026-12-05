@@ -339,7 +339,7 @@ describe("草稿模型迁移（服务端规则）", () => {
           name: "Custom Provider",
           models: [TARGET_MODEL, SOURCE_MODEL],
         });
-        await seedSettings({ zcodeEndpointOrigin: control!.origin });
+        await seedSettings({ sparkEndpointOrigin: control!.origin });
       },
     });
     // The rules have only Chinese copy; on an English system a successful migration would not show a bubble either, so pin the app language before triggering the migration.

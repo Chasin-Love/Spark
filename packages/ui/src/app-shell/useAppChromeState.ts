@@ -126,6 +126,21 @@ export function useAppChromeState({
     };
   }, [isDesktop, platform]);
 
+  // Spark: a maximized frameless Windows window has hidden pixels outside the screen. Pad the frame back inside the
+  // visible area so the equal 8px frame and rounded card stay visible when maximized (zero when nothing is hidden).
+  useEffect(() => {
+    const rootElement = document.documentElement;
+    if (!rootElement) return;
+    const o = isWindowsDesktop ? desktopWindowChromeState?.overscan : null;
+    const scaleX = o && o.contentWidth > 0 ? window.innerWidth / o.contentWidth : 1;
+    const scaleY = o && o.contentHeight > 0 ? window.innerHeight / o.contentHeight : 1;
+    const px = (v: number | undefined, scale: number) => `${Math.max(0, Math.round((v ?? 0) * scale))}px`;
+    rootElement.style.setProperty("--spark-overscan-top", px(o?.top, scaleY));
+    rootElement.style.setProperty("--spark-overscan-right", px(o?.right, scaleX));
+    rootElement.style.setProperty("--spark-overscan-bottom", px(o?.bottom, scaleY));
+    rootElement.style.setProperty("--spark-overscan-left", px(o?.left, scaleX));
+  }, [desktopWindowChromeState?.overscan, isWindowsDesktop]);
+
   useEffect(() => {
     const isLinuxDesktop = isDesktop && !isMacDesktop && !isWindowsDesktop;
     const rootElement = document.documentElement;

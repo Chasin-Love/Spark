@@ -18,14 +18,14 @@ const { version, zcodeCompatibility } = JSON.parse(readFileSync(rootPackageJsonP
 };
 const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
 
-const { environment: zcodeEnv, content: sparkBuiltinProviderConfigJson } =
+const { environment: sparkEnv, content: sparkBuiltinProviderConfigJson } =
   await loadBuiltinProviderConfig();
 
 export const SERVER_HTTP_DEFINES = {
-  __ZCODE_VERSION__: JSON.stringify(version),
-  __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
-  __ZCODE_ENV__: JSON.stringify(zcodeEnv),
-  __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(sparkBuiltinProviderConfigJson),
+  __SPARK_VERSION__: JSON.stringify(version),
+  __SPARK_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
+  __SPARK_ENV__: JSON.stringify(sparkEnv),
+  __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(sparkBuiltinProviderConfigJson),
 };
 
 function createSharedDefines() {

@@ -10,7 +10,7 @@ export function stageDevCuaPluginRuntime({
   platform = process.platform,
   arch = process.arch,
   desktopPackageRoot = resolve(repositoryRoot, "packages", "desktop"),
-  pluginRoot = resolve(repositoryRoot, "apps", "spark-cli", "packages", "zcode-cua-plugin"),
+  pluginRoot = resolve(repositoryRoot, "apps", "spark-cli", "packages", "spark-cua-plugin"),
 } = {}) {
   if (env.SPARK_CUA_DEV_MODE !== "1") return [];
   // The open-source placeholder package provides no Computer Use native capability and ships no Sharp: nothing is staged without a real producer.

@@ -348,7 +348,7 @@ describe(`${MARKER}: 版本兼容策略`, () => {
         expect(await $('[data-testid="ssh-dialog"]').isExisting()).toBe(false);
         // When no toast is sent the host may not exist; read only the actual text, and still reject the auto-update prompt.
         const toastText = await browser.execute(
-          () => document.querySelector("#zcode-toast-host")?.textContent ?? "",
+          () => document.querySelector("#spark-toast-host")?.textContent ?? "",
         );
         expect(toastText).not.toMatch(/更新|update/iu);
         await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON);

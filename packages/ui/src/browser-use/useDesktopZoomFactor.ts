@@ -16,7 +16,7 @@ export function resolveDesktopZoomFactor(zoomLevel: number): number {
 
 /**
  * Reads the current window's Electron page zoom; the Web assembly returns level 0, so it naturally falls back to factor 1.
- * Reuses IPlatformService here, keeping shared UI from touching window.zcode directly.
+ * Reuses IPlatformService here, keeping shared UI from touching window.spark directly.
  */
 export function useDesktopZoomFactor(): number {
   const platform = usePlatform();

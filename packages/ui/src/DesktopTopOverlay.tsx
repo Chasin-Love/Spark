@@ -183,8 +183,9 @@ export function DesktopTopOverlay({
           // Inside the floating sidebar: no own fade or visibility. It moves with the sidebar as one layer.
           compactLeftGroup && "z-[45]",
           // The tool group counts each platform's top padding and 1px border, aligning with the Header center line.
+          // v76: the bar is in-layout again (8px strip growing to 36px); the left group hangs over the strip as before v73.
           usesCustomCaptionArea && "mt-px",
-          isWindowsDesktop ? "top-1.5" : isLinuxDesktop && "top-1",
+          isWindowsDesktop ? "top-0" : isLinuxDesktop && "top-1",
         )}
       >
         <div
@@ -195,7 +196,8 @@ export function DesktopTopOverlay({
           className={cn(
             "flex items-center",
             isMacDesktop && "h-14",
-            usesCustomCaptionArea && "h-12",
+            // v67: the Windows floating bar is 36px now; its left group matches so both sides sit on one line.
+            usesCustomCaptionArea && (isWindowsDesktop ? "h-9" : "h-12"),
             // The Windows/Linux tool group counts 4px outer padding and 1px border, shifting 5px right from the 8px left margin.
             usesCustomCaptionArea && "pl-3 ml-px",
             isMacDesktop &&

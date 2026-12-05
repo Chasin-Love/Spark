@@ -11,9 +11,9 @@ license: Proprietary. LICENSE.txt has complete terms
 
 ## LibreOffice preflight
 
-Before the first Python command, if neither `zcode-python` nor a system Python is available, follow [Python setup](env_setup/setup.md#python-interpreter-selection). On desktop, report that preinstalled Python is not ready or is disabled and let the user choose waiting, enabling it, or system installation. The same setup guide covers a selected preinstalled interpreter or package installation failure.
+Before the first Python command, if neither `spark-python` nor a system Python is available, follow [Python setup](env_setup/setup.md#python-interpreter-selection). On desktop, report that preinstalled Python is not ready or is disabled and let the user choose waiting, enabling it, or system installation. The same setup guide covers a selected preinstalled interpreter or package installation failure.
 
-Set `DOCX_SKILL_DIR` to this Skill's returned base directory. Run `"$(command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` before a conversion or recalculation.
+Set `DOCX_SKILL_DIR` to this Skill's returned base directory. Run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` before a conversion or recalculation.
 The [launcher contract](../../scripts/README.md) defines managed/system lookup, isolated profiles and failure handling. Report a managed failure and use any available system version. If neither is usable on desktop, preserve completed files and let the user choose waiting or Agent installation using [setup guidance](env_setup/libreoffice-unmanaged.md). The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. Keep using the unified launcher after installation so later managed readiness takes priority. Other dependency setup remains unchanged.
 
 ## Quick Setup
@@ -59,8 +59,8 @@ All CLI tools live in `scripts/` relative to this skill's directory. Before call
 DOCX_SCRIPTS="<skill_directory>/scripts"   # ← parent directory of this SKILL.md
 
 # Then all commands use $DOCX_SCRIPTS:
-"$(command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/postcheck.py" output.docx
-"$(command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/add_toc_placeholders.py" output.docx --auto
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/postcheck.py" output.docx
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/add_toc_placeholders.py" output.docx --auto
 ```
 
 **For Python imports** (when generation code needs to import skill modules):
@@ -72,7 +72,7 @@ if DOCX_SCRIPTS not in sys.path:
     sys.path.insert(0, DOCX_SCRIPTS)
 ```
 
-Launch scripts through `"$(command -v zcode-python || command -v python3)"` and the absolute `$DOCX_SCRIPTS` path so the command works from any working directory.
+Launch scripts through `"$(command -v spark-python || command -v zcode-python || command -v python3)"` and the absolute `$DOCX_SCRIPTS` path so the command works from any working directory.
 
 ### Task Router
 
@@ -188,7 +188,7 @@ For Chinese font size table and common margins, see `references/common-rules.md`
 ### Layer 2: Automated Post-Check Script
 
 ```bash
-"$(command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/postcheck.py" output.docx
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SCRIPTS/postcheck.py" output.docx
 ```
 
 Automatically checks 14 business rules: blank pages, **cover overflow (font size/spacing/trailing content)**, line spacing consistency, table margins, table cross-page control (cantSplit/tblHeader), image overflow, image aspect ratio distortion, font fallback, CJK indent, heading hierarchy, ShadingType misuse, TOC quality, document cleanliness (placeholder text/Markdown/HTML residuals), report content quality (abstract presence/heading specificity/vague conclusion detection).

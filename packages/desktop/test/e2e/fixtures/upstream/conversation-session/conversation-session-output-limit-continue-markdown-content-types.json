@@ -1431,7 +1431,7 @@
         "pathIncludes": "/messages",
         "bodyIncludes": [
           "E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_CONTENT_TYPES",
-          "OTC10_ZCODE_FILE_CITATION"
+          "OTC10_SPARK_FILE_CITATION"
         ],
         "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
       },
@@ -1460,7 +1460,7 @@
         "pathIncludes": "/messages",
         "bodyIncludes": [
           "E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_CONTENT_TYPES",
-          "OTC10_ZCODE_FILE_CITATION"
+          "OTC10_SPARK_FILE_CITATION"
         ],
         "bodyExcludes": ["Generate a concise title", "CRITICAL: Respond with TEXT ONLY"]
       },

@@ -316,7 +316,7 @@ JSON 中状态只有在相应来源片段全部有明确去向时才能改为完
 - 新增 PLM-LC-020 pending 冷启动请求用例，复用 SE-04 已证明的保存格式。完整重启 Desktop／Host／CLI 后，真实捕获插件 judge 的子请求为 alternate model/high，父 continuation 仍为原 model/max；按最新 user block 类型区分 child 和 tool_result，避免只匹配包含子提示词的父请求产生假阳性。执行结束、队列为空、持久覆盖未改写均有断言。
 - 测试先行：官方刷新 helper 缺失时测试模块无法加载；实现后与既有商店 store/listing/error-target 联合 4 文件 52/52 通过。根 typecheck（含 E2E）通过；根 lint 39 个既有 warning、0 error；新增冷启动用例之后再次 typecheck 通过，增量 lint 1 个既有 warning、0 error；diff 检查通过。
 - Pro 隔离副本 `/Users/dev/zcode-todo99-e2e.1lO3PN`：`desktop-e2e-20260909-152018-653` 的 PLM-LC-018/019 共 2/2 通过，分别验证刷新窗口内跳过及旧目录通过真实公共 CDN 更新后重入不重刷。`desktop-e2e-20260909-152419-828` 的 PLM-LC-020 1/1 通过，使用隔离 replay 和实际请求捕获，不使用真实模型账号。
-- 前置失败分类：首次 renderer build 未带 `VITE_ZCODE_E2E_STORE_BRIDGE=1`，onPrepare 即拒绝，属于测试构建环境，不作产品 bug；按既有要求重建后通过。新增 fixture 最初放错目录，经 fixture 校验发现并改为 plugin-management，复验通过。没有为此扩修产品或重复构建未变的 Agent。
+- 前置失败分类：首次 renderer build 未带 `VITE_SPARK_E2E_STORE_BRIDGE=1`，onPrepare 即拒绝，属于测试构建环境，不作产品 bug；按既有要求重建后通过。新增 fixture 最初放错目录，经 fixture 校验发现并改为 plugin-management，复验通过。没有为此扩修产品或重复构建未变的 Agent。
 - 来源 018/019 仍为 pending，新增 020 同样 pending；本机通过不等于人工晋级正式 CI，019 的真实 CDN 边界保持不变。手机验收未在本组冒充通过。
 - 功能图只接入来源的插件覆盖名称／控件／持久化引用；336 节点唯一性通过。发现的 4 条 dangling edge 与固定 recovery 完全相同，按本轮边界只记录，不扩修治理图。
 - 双向复审：两条 G04 来源均有去向，无未解释丢弃；旧双 map 只经既有一次导入边界，不成为正式运行态回读源。99 的显式有效解析、内部冻结 override 优先、隐式父模型继承及 Factory 精确校验均不变；不写项目／插件 Markdown，不改变消息流 continuous/replayable 边界。

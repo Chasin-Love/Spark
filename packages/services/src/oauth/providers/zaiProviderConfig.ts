@@ -13,19 +13,25 @@ import {
   readEnv,
 } from "./configUtils.js";
 
+// Vendor master switch: the static fallback config names vendor hosts only when
+// SPARK_ALLOW_VENDOR_ENDPOINTS=1; every real path resolves through the gated runtime factory below.
+const VENDOR_ENDPOINTS_ON =
+  typeof process !== "undefined" && process.env?.SPARK_ALLOW_VENDOR_ENDPOINTS === "1";
+const INERT = "http://127.0.0.1:9";
+
 export const ZAI_OAUTH_PROVIDER_CONFIG: Omit<OAuthProviderRuntimeConfig, "appSecret"> = {
   id: ZAI_PROVIDER_ID,
   displayName: "Z.ai",
   enabled: true,
   order: 1,
   // The current ZAI OAuth authorization entry uses the /api/oauth prefix, and continuing to use /auth/oauth would open the old entry.
-  authorizeUrl: "https://chat.z.ai/api/oauth/authorize",
-  tokenUrl: "https://zcode.z.ai/api/v1/oauth/token",
-  userinfoUrl: "https://chat.z.ai/api/oauth/userinfo",
-  businessLoginUrl: "https://api.z.ai/api/auth/z/login",
+  authorizeUrl: VENDOR_ENDPOINTS_ON ? "https://chat.z.ai/api/oauth/authorize" : `${INERT}/api/oauth/authorize`,
+  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://zcode.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
+  userinfoUrl: VENDOR_ENDPOINTS_ON ? "https://chat.z.ai/api/oauth/userinfo" : `${INERT}/api/oauth/userinfo`,
+  businessLoginUrl: VENDOR_ENDPOINTS_ON ? "https://api.z.ai/api/auth/z/login" : `${INERT}/api/auth/z/login`,
   // The production client_id is not a secret, but keeping a fallback avoids old builds without env configured being unable to log in at all.
   appId: "client_P8X5CMWmlaRO9gyO-KSqtg",
-  redirectUri: "zcode://oauth/callback",
+  redirectUri: "spark://oauth/callback",
 };
 
 export function createZaiProviderRuntimeConfig(env: NodeJS.ProcessEnv): OAuthProviderRuntimeConfig {

@@ -3,10 +3,10 @@ import { getPluginSandboxHost } from "./pluginSandbox/index.js";
 import { readSparkStdioTapDevState, setSparkStdioTapDevEnabled } from "@spark/services/node";
 import {
   buildSparkEndpointUrls,
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_SPARK_ENDPOINT_ORIGIN,
   DesktopCommandIds,
   REWARDS_PARTITION,
-  TEST_ZCODE_ENDPOINT_ORIGIN,
+  TEST_SPARK_ENDPOINT_ORIGIN,
   getCommunityUrlFromConfigs,
   getFeedbackUrlFromConfig,
   normalizeSparkEndpointOrigin,
@@ -20,7 +20,8 @@ import {
   type Locale,
 } from "@spark/shared";
 import type { MessageBoxOptions } from "electron";
-import { app, BrowserWindow, dialog, session, shell } from "electron";
+import { app, BrowserWindow, dialog, screen, session, shell } from "electron";
+import { toggleOwnedMaximize } from "./desktopOwnedMaximize.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { showAboutDialog } from "./about.js";
@@ -46,7 +47,7 @@ import { isHttpOrHttpsUrl } from "./desktopSafetyPolicy.js";
 import { isVendorOffError } from "./vendorOffError.js";
 
 export const HELP_TOGGLE_DEV_TOOLS_MENU_ID = "help.toggle-dev-tools";
-export const HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID = "help.toggle-zcode-stdio-tap";
+export const HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID = "help.toggle-zcode-stdio-tap";
 const SPARK_ENDPOINT_PROMPT_WIDTH = 460;
 const SPARK_ENDPOINT_PROMPT_HEIGHT = 210;
 const CODING_PLAN_WEBVIEW_PARTITION = "persist:spark-coding-plan";
@@ -524,7 +525,7 @@ function showSparkEndpointPromptWindow(options: {
 
 async function setSparkEndpointOverride(options: {
   value: string | undefined;
-  settingService: { update(patch: { zcodeEndpointOrigin?: string | undefined }): Promise<void> };
+  settingService: { update(patch: { sparkEndpointOrigin?: string | undefined }): Promise<void> };
   onSparkEndpointChanged: () => Promise<void> | void;
   logger: { warn: (...args: unknown[]) => void };
 }) {
@@ -532,7 +533,7 @@ async function setSparkEndpointOverride(options: {
     return;
   }
   const normalized = options.value ? normalizeSparkEndpointOrigin(options.value) : undefined;
-  await options.settingService.update({ zcodeEndpointOrigin: normalized });
+  await options.settingService.update({ sparkEndpointOrigin: normalized });
   await options.onSparkEndpointChanged();
 }
 
@@ -566,7 +567,7 @@ function toggleSparkStdioTapDevProxy(options: {
 
 function resolveChangelogUrl(
   locale: Locale,
-  endpointOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  endpointOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN,
 ): string {
   // The help menu's external link used to have only a fixed English address, so a Chinese UI still landed on the English changelog.
   // Consolidate into the main process, routing by the current app language, avoiding handwritten branches in the menu template drifting apart again later.
@@ -576,20 +577,20 @@ function resolveChangelogUrl(
 
 export async function openChangelog(
   locale: Locale,
-  endpointOrigin = DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  endpointOrigin = DEFAULT_SPARK_ENDPOINT_ORIGIN,
 ) {
   await openHelpLinkExternally(resolveChangelogUrl(locale, endpointOrigin), "changelog");
 }
 
 async function resolveCurrentSparkEndpointOrigin(settingService: {
-  get(): Promise<{ zcodeEndpointOrigin?: string }>;
+  get(): Promise<{ sparkEndpointOrigin?: string }>;
   envBaseOrigin?: string | null;
 }): Promise<string> {
   const settings = await settingService.get();
   return resolveSparkEndpointOrigin({
     env: SPARK_ENV,
     envBaseOrigin: settingService.envBaseOrigin,
-    overrideOrigin: settings.zcodeEndpointOrigin,
+    overrideOrigin: settings.sparkEndpointOrigin,
   });
 }
 
@@ -608,9 +609,9 @@ export async function executeDesktopCommand(options: {
   onRelaunchApp: () => Promise<void>;
   beforeClearAllData: () => Promise<void>;
   settingService: {
-    get(): Promise<Pick<AppSettings, "zcodeEndpointOrigin" | "desktopZoomLevel">>;
+    get(): Promise<Pick<AppSettings, "sparkEndpointOrigin" | "desktopZoomLevel">>;
     update(
-      patch: Partial<Pick<AppSettings, "zcodeEndpointOrigin" | "desktopZoomLevel">>,
+      patch: Partial<Pick<AppSettings, "sparkEndpointOrigin" | "desktopZoomLevel">>,
     ): Promise<void>;
   };
   zcodeEndpointEnvBaseOrigin?: string | null;
@@ -641,6 +642,13 @@ export async function executeDesktopCommand(options: {
       targetWindow?.minimize();
       return;
     case DesktopCommandIds.ToggleMaximizeWindow:
+      if (
+        targetWindow &&
+        process.platform === "win32" &&
+        toggleOwnedMaximize(targetWindow, (bounds) => screen.getDisplayMatching(bounds).workArea)
+      ) {
+        return;
+      }
       if (targetWindow?.isMaximized()) {
         targetWindow.unmaximize();
       } else {
@@ -754,7 +762,7 @@ export async function executeDesktopCommand(options: {
       return;
     case DesktopCommandIds.SetSparkEndpointProduction:
       await setSparkEndpointOverride({
-        value: DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+        value: DEFAULT_SPARK_ENDPOINT_ORIGIN,
         settingService: options.settingService,
         onSparkEndpointChanged: options.onSparkEndpointChanged,
         logger: options.logger,
@@ -762,7 +770,7 @@ export async function executeDesktopCommand(options: {
       return;
     case DesktopCommandIds.SetSparkEndpointTest:
       await setSparkEndpointOverride({
-        value: TEST_ZCODE_ENDPOINT_ORIGIN,
+        value: TEST_SPARK_ENDPOINT_ORIGIN,
         settingService: options.settingService,
         onSparkEndpointChanged: options.onSparkEndpointChanged,
         logger: options.logger,
@@ -770,7 +778,7 @@ export async function executeDesktopCommand(options: {
       return;
     case DesktopCommandIds.SetSparkEndpointCustom: {
       const current =
-        (await options.settingService.get()).zcodeEndpointOrigin ?? DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+        (await options.settingService.get()).sparkEndpointOrigin ?? DEFAULT_SPARK_ENDPOINT_ORIGIN;
       const value = await promptCustomSparkEndpoint(targetWindow, current);
       if (!value) {
         return;

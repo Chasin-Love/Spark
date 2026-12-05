@@ -70,7 +70,7 @@ export async function checkCapture(
     captureRect: { x: 5, y: 5, width: viewport.width - 10, height: viewport.height - 10 },
   };
   const copyRequest = (value: unknown) =>
-    `window.zcodePluginSandbox.copyImage(${JSON.stringify(value)})`;
+    `window.sparkPluginSandbox.copyImage(${JSON.stringify(value)})`;
   await assert.rejects(
     win.webContents.executeJavaScript(copyRequest({ ...request, initId: request.initId + 1 })),
     /no longer available/,

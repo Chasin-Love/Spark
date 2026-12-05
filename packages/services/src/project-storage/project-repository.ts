@@ -172,7 +172,16 @@ function readTasks(db: DatabaseSync): ProjectTask[] {
     )
     .all(SPARK_AGENT_PROVIDER)
     .map((row) => {
-      const meta = typeof row.meta_json === "string" ? JSON.parse(row.meta_json) : {};
+      // Spark: one corrupt meta_json row must not take down the whole task list; treat it as empty meta.
+      let meta: Record<string, any> = {};
+      if (typeof row.meta_json === "string") {
+        try {
+          const parsedMeta: unknown = JSON.parse(row.meta_json);
+          if (parsedMeta && typeof parsedMeta === "object") meta = parsedMeta as Record<string, any>;
+        } catch {
+          meta = {};
+        }
+      }
       return {
         ...meta,
         taskId: String(row.task_id),

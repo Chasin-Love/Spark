@@ -60,7 +60,7 @@ import {
 } from "../scripts/sea-playwright-assets.mjs";
 import {
   collectSeaProviderConfigAssets,
-  SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY,
+  SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY,
 } from "../scripts/sea-provider-config-assets.mjs";
 
 const PE_FIXTURE_OFFSET = 0x80;
@@ -86,7 +86,7 @@ const DOS_MAGIC = 0x5a4d;
 test("includes the production ZCode Built-in Provider Config as a SEA asset", async () => {
   const root = fileURLToPath(new URL("../../../../..", import.meta.url));
   const assets = await collectSeaProviderConfigAssets({ root, env: { SPARK_ENV: "production" } });
-  const sparkBuiltinFilePath = assets[SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY];
+  const sparkBuiltinFilePath = assets[SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY];
 
   assert.ok(sparkBuiltinFilePath);
   assert.deepEqual(

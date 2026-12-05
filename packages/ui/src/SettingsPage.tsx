@@ -122,6 +122,8 @@ import type { Theme } from "@/useTheme.js";
 import { WindowsTopLeftLogo } from "@/WindowsTopLeftLogo.js";
 
 import { DesktopWindowControls } from "@/DesktopWindowControls.js";
+import { useNativeEdgeCursorAvailable } from "@/nativeEdgeCursor.js";
+import { isTopBarAutoHideEnabled, requestTopBarReveal, useTopBarRevealed } from "@/topBarAutoHide.js";
 import { WorkspaceHelpMenuButton } from "@/WorkspaceHelpMenuButton.js";
 import { WorkspaceSidebarFooter } from "@/WorkspaceSidebarFooter.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -361,6 +363,11 @@ export function SettingsPage({
   );
   const isLinuxDesktop = Boolean(isDesktop && !isMacDesktop && !isWindowsDesktop);
   const usesInlineWindowControls = Boolean(isWindowsDesktop || isLinuxDesktop);
+  // Match the workspace top bar: on Windows/Linux the settings controls bar auto-hides (Zen style)
+  // and reveals when the mouse reaches the top edge, instead of sitting permanently over the page.
+  const controlsAutoHide = usesInlineWindowControls && isTopBarAutoHideEnabled();
+  const controlsRevealed = useTopBarRevealed(controlsAutoHide);
+  const nativeEdgeCursorAvailable = useNativeEdgeCursorAvailable();
   const platform = usePlatform();
   const remoteWorkspaceController = useOptionalRemoteWorkspaceController();
   const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => {
@@ -1588,10 +1595,24 @@ export function SettingsPage({
         >
           {isWindowsDesktop ? <WindowsTopLeftLogo /> : null}
 
+          {controlsAutoHide && !controlsRevealed && !nativeEdgeCursorAvailable ? (
+            // Full-width hover strip along the top edge (no-drag, so the window drag region cannot swallow the pointer).
+            <div
+              aria-hidden="true"
+              data-top-bar-hover-strip="true"
+              onPointerEnter={requestTopBarReveal}
+              onMouseEnter={requestTopBarReveal}
+              className="fixed inset-x-0 top-0 z-[44] h-1.5 bg-transparent [app-region:no-drag]"
+            />
+          ) : null}
           {usesInlineWindowControls ? (
             <div
               className={cn(
-                "absolute z-30 mt-px mr-px flex h-12 items-center gap-0.5 px-2 pointer-events-auto [app-region:no-drag]",
+                "absolute z-30 mt-px mr-px flex h-12 items-center gap-0.5 px-2 [app-region:no-drag]",
+                "transition-opacity duration-150 ease-in-out motion-reduce:transition-none",
+                controlsAutoHide && !controlsRevealed
+                  ? "pointer-events-none opacity-0"
+                  : "pointer-events-auto",
                 // After the outer padding changes, the floating action group must sync too, or it misaligns with the content Header.
                 isWindowsDesktop ? "right-1.5 top-1.5" : "right-1 top-1",
               )}
@@ -1605,7 +1626,7 @@ export function SettingsPage({
           ) : null}
           {/* On a phone narrow-screen Web, the 68px icon bar would take up content width; under compact-web it becomes a top horizontally scrolling nav bar.
               spec: docs/settings-narrow-layout.md */}
-          <aside className="min-w-0">
+          <aside className="min-w-0" data-spark-frame-sidebar={isWindowsDesktop ? "true" : undefined}>
             <div className="flex h-full flex-col compact-web:flex-row compact-web:items-center">
               <div className="h-12 [app-region:drag] compact-web:hidden"></div>
               <div className="px-2 pb-3 pt-3 compact-web:shrink-0 compact-web:py-1.5 compact-web:pr-0">

@@ -26,7 +26,7 @@ Environment variables / config/private/build-defaults.json
         │ scripts/build-time-config.mjs (the single parsing entry)
         ▼
 the define of desktop tsup (main, host, preload) and desktop vite (renderer)
-        │ __ZCODE_ARMS_RUM_ENDPOINT__ / __ZCODE_TELEMETRY_REPORT_ENDPOINT__ / __ZCODE_AUTO_UPDATE_ENABLED__
+        │ __SPARK_ARMS_RUM_ENDPOINT__ / __SPARK_TELEMETRY_REPORT_ENDPOINT__ / __SPARK_AUTO_UPDATE_ENABLED__
         ▼
 @spark/shared env constants ── runtime code reads only these constants
 ```

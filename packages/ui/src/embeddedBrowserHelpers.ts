@@ -331,6 +331,47 @@ export function normalizeBrowserUrl(input: string): string | null {
   return isAllowedBrowserUrl(url) ? url : null;
 }
 
+/**
+ * Item 30: address bar input that is not a full URL.
+ * - full URL / bare domain / localhost / IP / host:port: as before (normalizeBrowserUrl)
+ * - one plain word ("youtube"): its .com form
+ * - anything else (spaces, not a host): a web search with the engine chosen in Settings
+ * Dangerous schemes (javascript:, etc.) are still refused, never searched.
+ */
+export function resolveBrowserInput(input: string, searchUrlTemplate: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (hasDisallowedExplicitProtocol(trimmed)) {
+    return null;
+  }
+  if (hasAllowedExplicitProtocol(trimmed)) {
+    return normalizeBrowserUrl(trimmed);
+  }
+  const search = () => searchUrlTemplate.replace("%s", encodeURIComponent(trimmed));
+  if (/\s/.test(trimmed)) {
+    return search();
+  }
+  if (/^[a-z0-9][a-z0-9-]*$/i.test(trimmed) && /[a-z]/i.test(trimmed) && !isLocalhostName(trimmed.toLowerCase())) {
+    return `https://${trimmed.toLowerCase()}.com`;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return search();
+  }
+  const parsed = parseSchemeLessUrl(trimmed);
+  const looksLikeHost =
+    parsed !== null &&
+    (parsed.hostname.includes(".") ||
+      parsed.hostname.startsWith("[") ||
+      isLocalDevelopmentHost(parsed.hostname) ||
+      getSchemeLessExplicitPort(trimmed) !== null);
+  if (looksLikeHost) {
+    return normalizeBrowserUrl(trimmed) ?? search();
+  }
+  return search();
+}
+
 export function displayBrowserUrl(url: string): string {
   return url === DEFAULT_BROWSER_URL ? "" : browserPreviewSourceUrl(url);
 }

@@ -2,7 +2,7 @@
  * usePlatform: provides IPlatformService through React Context
  *
  * Platform operations (native dialog, window lifecycle, etc.) are accessed through this hook,
- * replacing direct calls to window.zcode.
+ * replacing direct calls to window.spark.
  */
 import { createContext, useContext, useCallback, type ReactNode } from "react";
 import type { IPlatformService, RemoteTarget } from "@spark/shared";

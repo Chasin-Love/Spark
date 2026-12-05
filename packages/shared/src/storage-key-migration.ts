@@ -227,6 +227,10 @@ export const LEGACY_LOCAL_STORAGE_KEY_MIGRATIONS: ReadonlyArray<readonly [string
   [
     "zcode-web-remote-device-names",
     "spark-web-remote-device-names"
+  ],
+  [
+    "zcodejwttoken",
+    "sparkjwttoken"
   ]
 ];
 

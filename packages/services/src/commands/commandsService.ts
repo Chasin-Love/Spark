@@ -3,7 +3,7 @@ import { access, lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import {
+import { LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID,
   SPARK_COMMAND_AGENT_SOURCE,
   SPARK_COMMAND_AGENT_SOURCES,
   type CommandAgentSource,
@@ -19,7 +19,7 @@ import {
   type UserCommand,
   type SparkCommand,
 } from "@spark/shared";
-import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@spark/shared";
+import { canonicalizeOfficialPluginIdKeys, canonicalizeOfficialPluginIdList, DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@spark/shared";
 import type { ICommandsService } from "./commands.js";
 import { CommandFileParser, type CommandFileFormat } from "./commandFileParser.js";
 import { readInstalledPluginRoots } from "#src/plugins/installedPluginRoots.js";
@@ -45,7 +45,7 @@ const DEFAULT_COMMAND_AGENT_SOURCE: CommandAgentSource = SPARK_COMMAND_AGENT_SOU
 const COMMAND_AGENT_SOURCE_ORDER: readonly CommandAgentSource[] = SPARK_COMMAND_AGENT_SOURCES;
 const ENABLE_OVERRIDE_KEY = "enable";
 const HOME_PREFIX = "~/";
-const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
+const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
 const ZCODE_PLUGIN_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
@@ -232,9 +232,9 @@ function readPluginConfigFromConfig(config: Record<string, unknown>): PluginConf
   return {
     dirs: readStringArray(plugins.dirs),
     enabled: typeof plugins.enabled === "boolean" ? plugins.enabled : true,
-    enabledPlugins: readBooleanRecord(plugins.enabledPlugins),
+    enabledPlugins: canonicalizeOfficialPluginIdKeys(readBooleanRecord(plugins.enabledPlugins)),
     storageDir: readStorageDirFromConfig(config),
-    suppressedBuiltins: readStringArray(plugins.suppressedBuiltins),
+    suppressedBuiltins: canonicalizeOfficialPluginIdList(readStringArray(plugins.suppressedBuiltins)),
   };
 }
 
@@ -277,16 +277,24 @@ function resolveInside(rootPath: string, rawPath: string): string | null {
 }
 
 async function scanOfficialPluginCacheRoots(pluginStorageRoot: string): Promise<string[]> {
-  const cacheRoot = join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE);
+  // LEGACY COMPAT: caches written before the marketplace rename live under the legacy id folder;
+  // scan the current folder first, then the legacy one, with the current folder winning per plugin name.
+  const cacheRoots = [
+    join(pluginStorageRoot, "cache", SPARK_OFFICIAL_PLUGIN_MARKETPLACE),
+    join(pluginStorageRoot, "cache", LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID),
+  ];
+  const seenPluginNames = new Set<string>();
+  const allRoots: string[] = [];
+  for (const cacheRoot of cacheRoots) {
   let pluginEntries: string[] = [];
   try {
     pluginEntries = await readdir(cacheRoot);
   } catch {
-    return [];
+    continue;
   }
 
-  const roots: string[] = [];
   for (const pluginEntry of pluginEntries) {
+    if (seenPluginNames.has(pluginEntry)) continue;
     const pluginDir = join(cacheRoot, pluginEntry);
     let versionEntries: string[] = [];
     try {
@@ -294,18 +302,20 @@ async function scanOfficialPluginCacheRoots(pluginStorageRoot: string): Promise<
     } catch {
       continue;
     }
+    seenPluginNames.add(pluginEntry);
     for (const versionEntry of versionEntries) {
       const rootPath = join(pluginDir, versionEntry);
       try {
         if ((await lstat(rootPath)).isDirectory()) {
-          roots.push(rootPath);
+          allRoots.push(rootPath);
         }
       } catch {
         // ignore inaccessible plugin cache entries
       }
     }
   }
-  return roots.sort((left, right) => left.localeCompare(right));
+  }
+  return allRoots.sort((left, right) => left.localeCompare(right));
 }
 
 async function readPluginManifest(rootPath: string): Promise<PluginManifestSummary | null> {

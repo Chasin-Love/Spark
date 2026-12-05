@@ -1,6 +1,6 @@
 import { SPARK_VERSION, type SparkEnv } from "@spark/shared";
 
-declare const __ZCODE_REMOTE_CDN_RELEASE_ROOTS__: readonly string[] | undefined;
+declare const __SPARK_REMOTE_CDN_RELEASE_ROOTS__: readonly string[] | undefined;
 
 const REMOTE_CDN_RELEASE_ROOTS = {
   domestic: "https://cdn.codegeex.cn/zcode/electron/releases",
@@ -59,9 +59,9 @@ export function resolveRemoteCdnBaseUrls(options: ResolveRemoteCdnOptions = {}):
   }
 
   const configuredReleaseRoots =
-    typeof __ZCODE_REMOTE_CDN_RELEASE_ROOTS__ === "undefined"
+    typeof __SPARK_REMOTE_CDN_RELEASE_ROOTS__ === "undefined"
       ? []
-      : __ZCODE_REMOTE_CDN_RELEASE_ROOTS__;
+      : __SPARK_REMOTE_CDN_RELEASE_ROOTS__;
   if (configuredReleaseRoots.length > 0) {
     // Bugfix: the remote runtime's manifest/components download root must no longer stay hardcoded to the old CDN.
     // At build time, CI's CDN_DOMAIN/OSS_PATH_PREFIX inject an ordered list; switching only changes CI variables.

@@ -54,6 +54,23 @@ export function TaskGroupTaskMenu({ task }: { task: ProjectTask }) {
               {intl.formatMessage({ id: "taskGroup.noGroups" })}
             </ContextMenuItem>
           ) : null}
+          {/* v114 (item 24): groups could only be created from the "By group" view; make it one click here. */}
+          <ContextMenuSeparator />
+          <ContextMenuItem
+            data-testid="task-group-new-from-menu"
+            onSelect={() => {
+              void groups
+                .save({ title: intl.formatMessage({ id: "taskGroup.defaultTitle" }) })
+                .then((group) => move(group.id))
+                .catch((cause) => {
+                  logger.error("[task-groups] Create from menu failed", cause);
+                  toast(intl.formatMessage({ id: "taskGroup.createFailed" }));
+                  void groups.refresh();
+                });
+            }}
+          >
+            {intl.formatMessage({ id: "taskGroup.newGroup" })}
+          </ContextMenuItem>
         </ContextMenuSubContent>
       </ContextMenuSub>
       {parent ? (

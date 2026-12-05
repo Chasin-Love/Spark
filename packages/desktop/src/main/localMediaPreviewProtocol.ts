@@ -137,7 +137,7 @@ export function createLocalMediaPreviewPathRegistry(
 export function registerLocalMediaPreviewScheme(
   protocol: LocalMediaPreviewSchemeRegistrar,
   // registerSchemesAsPrivileged can be called only once (a later call overwrites the earlier), so other privileged schemes
-  // (like the plugin UI sandbox's zcode-sandbox) must be registered in this same call.
+  // (like the plugin UI sandbox's spark-sandbox) must be registered in this same call.
   additionalSchemes: Array<{ scheme: string; privileges: Record<string, boolean> }> = [],
 ): void {
   protocol.registerSchemesAsPrivileged([

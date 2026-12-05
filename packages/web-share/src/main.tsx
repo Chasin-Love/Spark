@@ -14,15 +14,9 @@ import {
   resolveConversationShareRouteLocale,
 } from "../../web/src/share/conversationSharePreviewClient.js";
 import {
-  conversationShareManagePath,
   isConversationSharePath,
   resolveConversationShareCodeFromPath,
-  resolveConversationShareManageLocale,
 } from "../../web/src/share/conversationShareRoute.js";
-import {
-  ConversationShareManageClient,
-  ConversationShareManageLoader,
-} from "../../web/src/share-manage/index.js";
 import { resolveWebRemoteControlInitialTheme } from "../../web/src/web-remote-control/adapters/webRemoteControlThemeSeed.js";
 import { createWebAuthService } from "../../web/src/auth/webAuthService.js";
 import {
@@ -78,7 +72,7 @@ function renderCallback(): void {
 }
 
 const endpointOrigin =
-  import.meta.env.VITE_ZCODE_BASE_URL?.trim().replace(/\/+$/u, "") || window.location.origin;
+  import.meta.env.VITE_SPARK_BASE_URL?.trim().replace(/\/+$/u, "") || window.location.origin;
 const mockMode =
   import.meta.env.DEV && import.meta.env.VITE_CONVERSATION_SHARE_PREVIEW_MOCK === "true";
 const getMockToken = () =>
@@ -107,26 +101,6 @@ function startLogin(provider: WebOAuthProviderId, signal?: AbortSignal): Promise
 function logout(): void {
   if (mockMode) window.sessionStorage.removeItem("spark:share:mock-auth");
   void webAuthService.logout();
-}
-
-async function renderManage(locale: "zh-CN" | "en-US"): Promise<void> {
-  document.documentElement.lang = locale;
-  document.title = locale === "zh-CN" ? "My shares · Spark" : "My shares · Spark";
-  const client = mockMode
-    ? new (
-        await import("../../web/src/share-manage/mockConversationShareManageClient.js")
-      ).MockConversationShareManageClient()
-    : new ConversationShareManageClient({ baseUrl: `${endpointOrigin}/api/v1` });
-  root.render(
-    <ConversationShareManageLoader
-      client={client}
-      getAccessToken={getAccessToken}
-      onLogin={startLogin}
-      onLogout={logout}
-      locale={locale}
-      theme={INITIAL_THEME}
-    />,
-  );
 }
 
 async function renderShare(): Promise<void> {
@@ -162,7 +136,6 @@ async function renderShare(): Promise<void> {
       }}
       locale={locale}
       theme={INITIAL_THEME}
-      manageHref={conversationShareManagePath(locale)}
     />,
   );
 }
@@ -172,12 +145,8 @@ async function main(): Promise<void> {
     renderCallback();
     return;
   }
-  // The management page must match before share-code parsing, or /share/manage is treated as the share code "manage" and requested as a preview.
-  const manageLocale = resolveConversationShareManageLocale(window.location.pathname);
-  if (manageLocale) {
-    await renderManage(manageLocale);
-    return;
-  }
+  // v67: the share-management page was deleted in the authorized dead-code sweep
+  // (unreachable from any route). A /share/manage URL now falls to the invalid-contract state.
   if (isConversationSharePath(window.location.pathname)) {
     await renderShare();
     return;

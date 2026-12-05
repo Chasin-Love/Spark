@@ -180,6 +180,7 @@
   "packages/server/test/remoteOfficialPluginAssets.test.ts",
   "packages/server/test/tsupConfig.test.ts",
   "packages/ui/test/sparkRepoWideBranding.test.ts",
+  "packages/ui/test/sparkNoNewZcodeLiterals.test.ts",
   "packages/web/test/viteConfigLoad.test.ts",
   "packages/spark-server-cli/test/packaging.test.ts",
   "packages/spark-server-cli/test/stageRemoteAssetsCli.test.ts",

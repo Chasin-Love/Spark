@@ -118,7 +118,7 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
   });
   const envPatch = {
     // Account background requests must also go through loopback; synthetic credentials sent to the default business API trigger a 401 and an early logout.
-    ...(options.webUrl ? { VITE_ZCODE_E2E_STORE_BRIDGE: "1" } : {}),
+    ...(options.webUrl ? { VITE_SPARK_E2E_STORE_BRIDGE: "1" } : {}),
     ZAI_BUSINESS_BASE_URL: relay.httpUrl,
     // Bug cause: team-plan cases like Highspeed also reuse this phone fixture, and the team mock already takes over the BigModel business API;
     // unconditionally repointing to the relay would give the team entry validation a 503 and leave the model menu without a team row. Both are local loopbacks.
@@ -198,7 +198,7 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
     options.settingsFile,
     JSON.stringify({
       ...settings,
-      zcodeEndpointOrigin: relay.httpUrl,
+      sparkEndpointOrigin: relay.httpUrl,
       webRemoteControlLastEnabledContext: options.mobilePush
         ? undefined
         : { workspacePath: options.lastEnabledWorkspacePath ?? options.workspacePath },

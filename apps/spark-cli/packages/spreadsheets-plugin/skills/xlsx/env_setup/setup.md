@@ -2,7 +2,7 @@
 
 ## Python interpreter selection
 
-Run Python scripts and package installation with `"$(command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
+Run Python scripts and package installation with `"$(command -v spark-python || command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
 
 If neither the preinstalled entry nor a system Python is available and `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is set, stop before running a Python script or any setup installer. Explain: "The preinstalled version is not ready or is disabled; check **Help → Preinstalled tools**". Let the user choose waiting, enabling Python, or installing system Python. Without that variable, keep the existing installation guidance.
 
@@ -14,7 +14,7 @@ If the selected preinstalled Python cannot run or its package installation fails
 
 Use this section when the unified launcher finds no usable installation. On desktop, first ask the user to wait for managed preparation or let the Agent install.
 
-First run `"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`. The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. If no program is usable on desktop, report the preparation state and reason, then ask the user to wait or let the Agent install. After installation, continue through the unified launcher, not soffice directly. Python, Node and other dependencies keep their existing setup rules.
+First run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`. The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. If no program is usable on desktop, report the preparation state and reason, then ask the user to wait or let the Agent install. After installation, continue through the unified launcher, not soffice directly. Python, Node and other dependencies keep their existing setup rules.
 
 
 This document contains full platform-specific instructions for setting up the XLSX skill environment.
@@ -72,7 +72,7 @@ Run the platform-appropriate setup script:
 
 ```bash
 brew install python3
-"$(command -v zcode-python || command -v python3)" -m pip install openpyxl XlsxWriter
+"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install openpyxl XlsxWriter
 brew install --cask libreoffice   # on demand (not substitutable) — prefer the Tsinghua mirror below
 ```
 
@@ -80,7 +80,7 @@ brew install --cask libreoffice   # on demand (not substitutable) — prefer the
 
 ```bash
 sudo apt install python3 python3-pip
-"$(command -v zcode-python || command -v python3)" -m pip install openpyxl XlsxWriter
+"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install openpyxl XlsxWriter
 sudo apt install libreoffice-core   # on demand (not substitutable) — prefer the Tsinghua mirror below
 ```
 
@@ -88,7 +88,7 @@ sudo apt install libreoffice-core   # on demand (not substitutable) — prefer t
 
 ```powershell
 winget install Python.Python.3.11
-$PY = Get-Command zcode-python -ErrorAction SilentlyContinue
+$PY = Get-Command spark-python -ErrorAction SilentlyContinue
 if (-not $PY) { $PY = Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1 }
 & $PY.Source -m pip install openpyxl XlsxWriter
 winget install TheDocumentFoundation.LibreOffice   # on demand (not substitutable) — prefer the Tsinghua mirror below
@@ -125,7 +125,7 @@ Alternative Windows package managers:
 >    Recommended Download Source"* at the end of this file
 >    (`https://download.documentfoundation.org/libreoffice/stable/26.8.0/`); fall back to the
 >    platform package manager command above if it is unreachable.
-> 4. **Register the binary on `PATH`, then re-verify `"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`.** An install left off the
+> 4. **Register the binary on `PATH`, then re-verify `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`.** An install left off the
 >    executable search path reads as "not installed" to the next probe and causes the same
 >    several-hundred-MB package to be downloaded twice. The mechanism differs per OS — see
 >    *"Register the binary on PATH"* at the end of this file. **Probe before installing**: a binary
@@ -196,14 +196,14 @@ If default sources are unreachable, use China mirrors:
 ### pip (Tsinghua mirror)
 
 ```bash
-"$(command -v zcode-python || command -v python3)" -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
+"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
   openpyxl XlsxWriter
 ```
 
 ### Windows (PowerShell) China mirrors
 
 ```powershell
-$PY = Get-Command zcode-python -ErrorAction SilentlyContinue
+$PY = Get-Command spark-python -ErrorAction SilentlyContinue
 if (-not $PY) { $PY = Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1 }
 & $PY.Source -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple openpyxl XlsxWriter
 ```
@@ -261,7 +261,7 @@ curl -fSLO "$BASE/LibreOffice_${LO_VER}_Linux_${LO_TAG}_deb.tar.gz"
 tar -xzf "LibreOffice_${LO_VER}_Linux_${LO_TAG}_deb.tar.gz"
 sudo dpkg -i LibreOffice_${LO_VER}*/DEBS/*.deb
 sudo apt-get install -f -y     # resolve any missing dependencies
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check              # verify (binary lands in /usr/bin or /opt/libreoffice*/program)
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check              # verify (binary lands in /usr/bin or /opt/libreoffice*/program)
 ```
 
 If `soffice` is not on `PATH` after install, register it — see
@@ -282,7 +282,7 @@ curl -fSLO "$BASE/LibreOffice_${LO_VER}_MacOS_${LO_TAG}.dmg"
 hdiutil attach "LibreOffice_${LO_VER}_MacOS_${LO_TAG}.dmg"
 cp -R "/Volumes/LibreOffice/LibreOffice.app" /Applications/
 hdiutil detach "/Volumes/LibreOffice"
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # verify
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # verify
 ```
 
 `brew install --cask libreoffice` is the fallback if the mirror is unreachable.
@@ -298,7 +298,7 @@ $Msi  = "$env:TEMP\LibreOffice_${LoVer}_Win_${LoTag}.msi"
 
 Invoke-WebRequest -Uri "$Base/LibreOffice_${LoVer}_Win_${LoTag}.msi" -OutFile $Msi
 Start-Process msiexec.exe -ArgumentList "/i `"$Msi`" /qn" -Wait   # silent install (needs admin)
-$PY = Get-Command zcode-python -ErrorAction SilentlyContinue
+$PY = Get-Command spark-python -ErrorAction SilentlyContinue
 if (-not $PY) { $PY = Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1 }
 & $PY.Source "$env:XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check    # verify
 ```
@@ -328,7 +328,7 @@ Get-Command soffice -ErrorAction SilentlyContinue; Test-Path "C:\Program Files\L
 
 ```bash
 sudo ln -sf /opt/libreoffice*/program/soffice /usr/local/bin/soffice
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify: must print a version, not "command not found"
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify: must print a version, not "command not found"
 ```
 
 If the distro package was used instead of the mirror, `soffice` normally lands in `/usr/bin` already
@@ -338,7 +338,7 @@ and no link is needed.
 
 ```bash
 sudo ln -sf /Applications/LibreOffice.app/Contents/MacOS/soffice /usr/local/bin/soffice
-"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify
+"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify
 ```
 
 On Apple Silicon, `/usr/local/bin` is not always on `PATH` — if the verify still fails, link into
@@ -356,7 +356,7 @@ if ($UserPath -notlike "*$LoDir*") { setx PATH "$UserPath;$LoDir" }
 directory, so verify in the current session with:
 
 ```powershell
-$PY = Get-Command zcode-python -ErrorAction SilentlyContinue
+$PY = Get-Command spark-python -ErrorAction SilentlyContinue
 if (-not $PY) { $PY = Get-Command python3, python, py -ErrorAction SilentlyContinue | Select-Object -First 1 }
 & $PY.Source "$env:XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check
 ```

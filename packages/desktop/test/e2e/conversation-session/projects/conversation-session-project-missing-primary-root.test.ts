@@ -213,7 +213,7 @@ describe("项目主目录失效", () => {
             if (action === "button") await $('[data-testid="task-new-button"]').click();
             else await invokeNewTaskShortcut();
             await browser.waitUntil(
-              async () => (await $("#zcode-toast-host").getText()).includes(reason),
+              async () => (await $("#spark-toast-host").getText()).includes(reason),
               {
                 timeout: 5_000,
                 timeoutMsg: `VP-ROOT-03 ${locale}/${theme}/${action} 未显示目录失效提示`,
@@ -397,7 +397,7 @@ async function readTaskState(path: string) {
 
 async function waitForNewTaskToastToClose() {
   await browser.waitUntil(
-    () => browser.execute(() => !document.getElementById("zcode-toast-host")?.textContent?.trim()),
+    () => browser.execute(() => !document.getElementById("spark-toast-host")?.textContent?.trim()),
     { timeout: 5_000 },
   );
 }

@@ -18,7 +18,7 @@ Status: ready-for-human
 ### 检查清单
 
 - **Windows x64 与 arm64**：
-  - 入口 shim 能正确传递含空格、中文、`%`、`^`、`&` 的参数；撤下运行中的入口不影响正在运行的调用（PT-26，见 [Windows 入口 shim](../../preinstalled-tools/windows-entry-shim.md#验收)）。
+  - 入口 shim 能正确传递含空格、中文、`%`、`^`、`&` 的参数；撤下运行中的入口不影响正在运行的调用（PT-26，见 [Windows 入口 shim](../../preinstalled-tools/windows-entry-shim.md#acceptance)）。
   - Git Bash、PowerShell、cmd 和 MCP stdio 都能找到入口；在 Git Bash 中，`<bin>` 在 PATH 里的位置正确。
   - Pandoc 与 Poppler 能在 x64 仿真下运行（PD-04、PP-06）；qpdf 原生运行（QP-03）。
   - 预装 Python 的附加区、约束和入口都能工作（PY-11）。
@@ -263,7 +263,7 @@ tracer 的结果见上文。小包候选的入口目标是 `.cmd`，不能证明
 - proxy：origin 新增的候选，Windows 上首次运行即通过，`desktop-e2e-20261103014344842-p18852-f391901e908bd4bd`。
 - 其余候选没有在新基线上重跑。上表中它们的结果来自 rebase 前的基线。
 
-已知风险（用户确认保留，本期不处理；规格见 [Windows 入口 shim](../../preinstalled-tools/windows-entry-shim.md#运行检查)）：运行检查入口位于 `<数据根>\.spark\preinstalled-tools\<发布身份>\tools\<工具>\staging\<uuid>\check-XXXXXX\<入口>.exe`，默认数据根下约 130 个字符。自定义数据目录很深时会超过 `MAX_PATH`，运行检查报 `runtime`。旧 `.cmd` 入口是否同样受限没有实测。
+已知风险（用户确认保留，本期不处理；规格见 [Windows 入口 shim](../../preinstalled-tools/windows-entry-shim.md#run-check)）：运行检查入口位于 `<数据根>\.spark\preinstalled-tools\<发布身份>\tools\<工具>\staging\<uuid>\check-XXXXXX\<入口>.exe`，默认数据根下约 130 个字符。自定义数据目录很深时会超过 `MAX_PATH`，运行检查报 `runtime`。旧 `.cmd` 入口是否同样受限没有实测。
 
 未验证：arm64 shim；Ctrl+C 转发（需要交互式控制台）；App 签名后的 shim（本机无签名环境）；真实资源经 shim 运行（第 4 层）。
 

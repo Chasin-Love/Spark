@@ -7,7 +7,7 @@ import { PluginSandboxChannels } from "@spark/shared";
  * No contextBridge API is exposed; the plugin iframe sits in a child frame inside the shell, and nodeIntegrationInSubFrames=false,
  * so this code runs only in the shell's top frame.
  */
-const PLUGIN_SANDBOX_SCHEME = "zcode-sandbox:";
+const PLUGIN_SANDBOX_SCHEME = "spark-sandbox:";
 
 if (window.location.protocol === PLUGIN_SANDBOX_SCHEME && window.top === window) {
   ipcRenderer.on(

@@ -272,9 +272,9 @@ const officialPluginPackages = [
   {
     // The CUA plugin carries only the SDK/skill/docs; the node_repl MCP runtime belongs to @spark/node-repl-host.
     packageName: "@spark/cua-plugin",
-    relativePath: "apps/spark-cli/packages/zcode-cua-plugin",
+    relativePath: "apps/spark-cli/packages/spark-cua-plugin",
     requiresRuntime: false,
-    stagedPath: "packages/zcode-cua-plugin",
+    stagedPath: "packages/spark-cua-plugin",
   },
   {
     // design (a default-enabled content-type plugin): the Electron production package relies on the directory staged here for the first-start seed, and missing it
@@ -326,6 +326,8 @@ const bundledSkillPack = {
 };
 const includedOfficialPluginTopLevelPaths = new Set([
   ".mcp.json",
+  ".spark-plugin",
+  // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
   ".zcode-plugin",
   "README.md",
   // Electron production resource copying has its own separate whitelist, and omitting agents would leave the first-start filesystem seed permanently without sub-agents.
@@ -430,9 +432,15 @@ async function stageBundle() {
 function stageOfficialPlugins() {
   for (const plugin of officialPluginPackages) {
     const sourceRoot = resolve(repoRoot, plugin.relativePath);
-    const manifestPath = resolve(sourceRoot, ".zcode-plugin", "plugin.json");
-    if (!existsSync(manifestPath)) {
-      throw new Error(`[prepare:agent-bundle] missing official plugin manifest: ${manifestPath}`);
+    // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
+    const manifestPath = [".spark-plugin", ".zcode-plugin"]
+      .map((marker) => resolve(sourceRoot, marker, "plugin.json"))
+      .find((candidate) => existsSync(candidate));
+    if (!manifestPath) {
+      // Name the plugin and both probe paths: a renamed-but-not-shipped plugin tree used to print "undefined" here.
+      throw new Error(
+        `[prepare:agent-bundle] missing official plugin manifest for ${plugin.packageName}: no .spark-plugin/plugin.json or .zcode-plugin/plugin.json under ${sourceRoot}`,
+      );
     }
 
     const targetRoot = resolve(glmDir, plugin.stagedPath);
@@ -506,10 +514,10 @@ function stageSharpForNodeReplPlugin() {
   const pluginStagedDirs = [
     [NODE_REPL_HOST_PACKAGE_NAME, resolve(glmDir, "packages", "node-repl-host")],
     [BROWSER_USE_PLUGIN_PACKAGE_NAME, resolve(glmDir, "packages", "browser-use-plugin")],
-    [CUA_PLUGIN_PACKAGE_NAME, resolve(glmDir, "packages", "zcode-cua-plugin")],
+    [CUA_PLUGIN_PACKAGE_NAME, resolve(glmDir, "packages", "spark-cua-plugin")],
   ];
   for (const [packageName, pluginStagedDir] of pluginStagedDirs) {
-    if (!existsSync(resolve(pluginStagedDir, ".zcode-plugin", "plugin.json"))) {
+    if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(resolve(pluginStagedDir, marker, "plugin.json")))) {
       console.log(`[prepare:agent-bundle] ${packageName} not staged, skip sharp staging`);
       continue;
     }
@@ -525,9 +533,9 @@ function stageSharpForNodeReplPlugin() {
 }
 
 function stageKoffiForCuaPlugin() {
-  const cuaPluginStagedDir = resolve(glmDir, "packages", "zcode-cua-plugin");
-  if (!existsSync(resolve(cuaPluginStagedDir, ".zcode-plugin", "plugin.json"))) {
-    console.log("[prepare:agent-bundle] zcode-cua-plugin not staged, skip koffi staging");
+  const cuaPluginStagedDir = resolve(glmDir, "packages", "spark-cua-plugin");
+  if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(resolve(cuaPluginStagedDir, marker, "plugin.json")))) {
+    console.log("[prepare:agent-bundle] spark-cua-plugin not staged, skip koffi staging");
     return;
   }
   stageKoffiIntoBundledAgents({

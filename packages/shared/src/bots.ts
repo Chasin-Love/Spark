@@ -953,7 +953,7 @@ export function normalizeBotReplyGranularity(
   return supported.includes(candidate) ? candidate : supported[0]!;
 }
 
-export const BOT_ZCODE_PROVIDER_OPTIONS: Array<{
+export const BOT_SPARK_PROVIDER_OPTIONS: Array<{
   id: SparkProvider;
   label: string;
 }> = [{ id: SPARK_AGENT_PROVIDER, label: SPARK_AGENT_PROVIDER_LABEL }];

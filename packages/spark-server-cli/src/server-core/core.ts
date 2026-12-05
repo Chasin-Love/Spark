@@ -27,7 +27,7 @@ import {
 } from "../contracts.js";
 import { resolveServerLayout } from "../runtime/paths.js";
 
-declare const __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
+declare const __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
 
 export async function runServerCore(generation: number): Promise<void> {
   // Bug cause: the Agent's model request headers read the App version from SPARK_APP_VERSION, falling back to the CLI package version
@@ -63,10 +63,10 @@ export async function runServerCore(generation: number): Promise<void> {
   // content hash - extra materialized files would fail the check.
   const zcodeBuiltinProviderConfigFilePath = explicitSparkBuiltinProviderConfigFilePath
     ? explicitSparkBuiltinProviderConfigFilePath
-    : typeof __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
+    : typeof __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
       ? await materializeSparkBuiltinProviderConfig({
           environmentConfigRoot: getAppConfigDir(),
-          content: __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__,
+          content: __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__,
         })
       : undefined;
   if (!zcodeBuiltinProviderConfigFilePath) {

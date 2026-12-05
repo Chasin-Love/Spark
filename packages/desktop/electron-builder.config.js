@@ -178,7 +178,7 @@ const PACMAN_RUNTIME_DEPENDENCIES = [
   "xdg-utils",
 ];
 
-const WINDOWS_INSTALL_MANIFEST_NAME = ".zcode-install-manifest";
+const WINDOWS_INSTALL_MANIFEST_NAME = ".spark-install-manifest";
 
 async function writeWindowsInstallManifest(context) {
   if (context.electronPlatformName !== "win32") return;
@@ -422,7 +422,7 @@ async function injectHoistedRuntimeModulesIntoAsar(context) {
   // CI points TMPDIR at .tmp inside the project, and GitLab get_sources/clean may clear that directory before the script starts.
   // Rewriting app.asar in afterPack also depends on mkdtempSync, so it must create the parent directory itself as a fallback, to avoid the later signing stage seeing only that the .app has disappeared.
   mkdirSync(tmpdir(), { recursive: true });
-  const stagingDir = mkdtempSync(resolve(tmpdir(), "zcode-app-asar-"));
+  const stagingDir = mkdtempSync(resolve(tmpdir(), "spark-app-asar-"));
   try {
     runTimedSync("afterPack:asar-extract", () =>
       runAsarCommand(["extract", appAsarPath, stagingDir]),
@@ -529,11 +529,11 @@ function assertPackagedCuaSharp(context) {
       }),
     ],
     [
-      "packages/zcode-cua-plugin",
+      "packages/spark-cua-plugin",
       verifyStagedSharp({
         resourcesDir: resolvePackagedResourcesDir(context),
         targetPlatform,
-        pluginRelativePath: "packages/zcode-cua-plugin",
+        pluginRelativePath: "packages/spark-cua-plugin",
       }),
     ],
   ].flatMap(([pluginPath, pluginProblems]) =>
@@ -632,7 +632,7 @@ async function writeInstallerProcessHelperDefine(context, archName) {
   }
   mkdirSync(join(desktopPackageRoot, "build", "generated"), { recursive: true });
   await writeFile(
-    join(desktopPackageRoot, "build", "generated", `zcode-process-helper-${archName}.nsh`),
+    join(desktopPackageRoot, "build", "generated", `spark-process-helper-${archName}.nsh`),
     installerProcessHelperDefineLine(context.appOutDir),
     "utf8",
   );
@@ -645,7 +645,7 @@ export default {
   // In a CI environment, if these fields are missing it fails right at the artifact stage. Here they are filled in uniformly in the build config, to avoid depending on external injection.
   extraMetadata: {
     version: buildMetadata.appVersion,
-    zcodeProductFlavor: desktopProductIdentity.flavor,
+    sparkProductFlavor: desktopProductIdentity.flavor,
     homepage: "http://localhost",
     author: {
       name: "Chasin Love",
@@ -968,7 +968,7 @@ export default {
       // The display name of the protocol handler used to be a lowercase scheme, so the protocol description in the packaged artifact could not show the product name.
       // The display name follows the installer identity; the scheme stays spark, so the last one to register among the two apps becomes the default handler.
       name: desktopProductIdentity.productName,
-      schemes: ["zcode"],
+      schemes: ["spark"],
     },
   ],
   mac: {

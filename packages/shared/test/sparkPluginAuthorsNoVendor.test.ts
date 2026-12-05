@@ -6,19 +6,19 @@ const PKG = join(__dirname, "../../../apps/spark-cli/packages");
 const read = (p: string) => readFileSync(join(PKG, p), "utf8");
 
 const MANIFESTS = [
-  "android-emulator-plugin/.zcode-plugin/plugin.json",
-  "browser-use-plugin/.zcode-plugin/plugin.json",
-  "design-plugin/.zcode-plugin/plugin.json",
+  "android-emulator-plugin/.spark-plugin/plugin.json",
+  "browser-use-plugin/.spark-plugin/plugin.json",
+  "design-plugin/.spark-plugin/plugin.json",
   "design-plugin/.claude-plugin/plugin.json",
-  "ios-simulator-plugin/.zcode-plugin/plugin.json",
-  "node-repl-host/.zcode-plugin/plugin.json",
-  "plugin-creator-plugin/.zcode-plugin/plugin.json",
-  "presentations-plugin/.zcode-plugin/plugin.json",
-  "restore-legacy-sessions-plugin/.zcode-plugin/plugin.json",
-  "skill-creator-plugin/.zcode-plugin/plugin.json",
-  "spreadsheets-plugin/.zcode-plugin/plugin.json",
-  "zcode-cua-plugin/.zcode-plugin/plugin.json",
-  "zcode-site-plugin/.zcode-plugin/plugin.json",
+  "ios-simulator-plugin/.spark-plugin/plugin.json",
+  "node-repl-host/.spark-plugin/plugin.json",
+  "plugin-creator-plugin/.spark-plugin/plugin.json",
+  "presentations-plugin/.spark-plugin/plugin.json",
+  "restore-legacy-sessions-plugin/.spark-plugin/plugin.json",
+  "skill-creator-plugin/.spark-plugin/plugin.json",
+  "spreadsheets-plugin/.spark-plugin/plugin.json",
+  "spark-cua-plugin/.spark-plugin/plugin.json",
+  "zcode-site-plugin/.spark-plugin/plugin.json",
 ];
 const NO_VENDOR_TEXT = [
   "documents-plugin/skills/docx/SKILL.md",

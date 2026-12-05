@@ -49,7 +49,7 @@ export function preparePluginSandboxSession(input: {
   );
   // A stable origin must not grant cross-instance resource access; cross-validate with the actual guest Electron provides and the path registration.
   session.webRequest.onBeforeRequest(
-    { urls: ["zcode-sandbox://*/*", "https://*/*"] },
+    { urls: ["spark-sandbox://*/*", "https://*/*"] },
     (details, callback) => {
       const target = parsePluginSandboxUrl(details.url);
       const guest =

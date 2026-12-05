@@ -3,7 +3,7 @@ import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
 /* oxlint-disable eslint(max-lines) -- the read-only Row/turn presentation shared by Share and Desktop needs to stay within the same security boundary.
  * Security boundary constraint: this file is directly referenced by the anonymous public share page (packages/web/src/share); a new dependency must consider
- * the public page bundle size and the runtime without a Desktop host (window.zcode / PlatformProvider / tab store);
+ * the public page bundle size and the runtime without a Desktop host (window.spark / PlatformProvider / tab store);
  * Desktop-only capabilities (such as the open-with subtree) are always injected by the consumer via components, and must not be statically imported. */
 import { ToolPresentation } from "@/ToolCallBlocks/ToolPresentation.js";
 import {

@@ -18,7 +18,7 @@ const require = __zcodeCreateRequire(import.meta.url);`;
 //
 // Chain: the lazy start (at the `lazy start` comment in services/src/node.ts) moved the darwin Helper
 // install/launch from the host to self-launch-on-first-SDK-CUA-call, and that path runs in **this package** -
-// `helperInstaller` therefore entered the formal package with this bundle. But `__ZCODE_CUA_HELPER_BUILD_ID__` was previously
+// `helperInstaller` therefore entered the formal package with this bundle. But `__SPARK_CUA_HELPER_BUILD_ID__` was previously
 // injected **only** by packages/desktop/tsup.config.ts (Electron main / app.asar); the esbuild call in
 // this file has no define at all. So in the formal package the producer `SPARK_CUA_HELPER_BUILD_ID`
 // collapses to an empty string (see the fallback in zcode-cua/src/broker/shared/cua-version.ts),
@@ -47,7 +47,7 @@ export const buildNodeReplHostBundle = async ({
     banner: { js: nodeRequireBanner },
     bundle: true,
     define: {
-      __ZCODE_CUA_HELPER_BUILD_ID__: JSON.stringify(cuaHelperBuildId),
+      __SPARK_CUA_HELPER_BUILD_ID__: JSON.stringify(cuaHelperBuildId),
     },
     entryPoints: [resolve(packageRoot, "src", "server.ts")],
     format: "esm",
@@ -64,7 +64,7 @@ export const buildNodeReplHostBundle = async ({
     if (!bundled.includes(cuaHelperBuildId)) {
       throw new Error(
         `[node-repl-host] SPARK_CUA_HELPER_BUILD_ID=${cuaHelperBuildId} 未折叠进 ${outfile}：` +
-          "__ZCODE_CUA_HELPER_BUILD_ID__ define 没有生效，正式包的 Helper 安装会被 fail-closed 拒绝。",
+          "__SPARK_CUA_HELPER_BUILD_ID__ define 没有生效，正式包的 Helper 安装会被 fail-closed 拒绝。",
       );
     }
   }

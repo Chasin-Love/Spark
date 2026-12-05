@@ -40,11 +40,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Send me a daily briefing on news I care about",
     },
     prompt: {
-      cn: "Set up a scheduled task for 9 a.m. every day. Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to check accessible public news sites for important news about [topic of interest] from the past 24 hours, remove duplicates, and send me a brief digest. Include event and publication times, source links, and why each item matters. Say when there is no credible new item and do not repeat yesterday’s news.",
-      en: "Set up a scheduled task for 9 a.m. every day. Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to check accessible public news sites for important news about [topic of interest] from the past 24 hours, remove duplicates, and send me a brief digest. Include event and publication times, source links, and why each item matters. Say when there is no credible new item and do not repeat yesterday’s news.",
+      cn: "Set up a scheduled task for 9 a.m. every day. Use [@Browser Use](plugin://browser-use@spark-plugins-official) to check accessible public news sites for important news about [topic of interest] from the past 24 hours, remove duplicates, and send me a brief digest. Include event and publication times, source links, and why each item matters. Say when there is no credible new item and do not repeat yesterday’s news.",
+      en: "Set up a scheduled task for 9 a.m. every day. Use [@Browser Use](plugin://browser-use@spark-plugins-official) to check accessible public news sites for important news about [topic of interest] from the past 24 hours, remove duplicates, and send me a brief digest. Include event and publication times, source links, and why each item matters. Say when there is no credible new item and do not repeat yesterday’s news.",
     },
     plugin: {
-      stableId: "browser-use@zcode-plugins-official",
+      stableId: "browser-use@spark-plugins-official",
       label: { cn: "Browser Use", en: "Browser Use" },
     },
   },
@@ -58,11 +58,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Find three business stories worth reading today",
     },
     prompt: {
-      cn: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to browse publicly accessible business coverage from The Guardian and other international news sites. Open the full articles and pick three worth reading today. For each, give me the key information, why it is worth my time, the publication time, and the original link. Skip duplicate coverage, paywalled articles, and pages requiring sign-in. Recommend fewer than three if necessary.",
-      en: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to browse publicly accessible business coverage from The Guardian and other international news sites. Open the full articles and pick three worth reading today. For each, give me the key information, why it is worth my time, the publication time, and the original link. Skip duplicate coverage, paywalled articles, and pages requiring sign-in. Recommend fewer than three if necessary.",
+      cn: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to browse publicly accessible business coverage from The Guardian and other international news sites. Open the full articles and pick three worth reading today. For each, give me the key information, why it is worth my time, the publication time, and the original link. Skip duplicate coverage, paywalled articles, and pages requiring sign-in. Recommend fewer than three if necessary.",
+      en: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to browse publicly accessible business coverage from The Guardian and other international news sites. Open the full articles and pick three worth reading today. For each, give me the key information, why it is worth my time, the publication time, and the original link. Skip duplicate coverage, paywalled articles, and pages requiring sign-in. Recommend fewer than three if necessary.",
     },
     plugin: {
-      stableId: "browser-use@zcode-plugins-official",
+      stableId: "browser-use@spark-plugins-official",
       label: { cn: "Browser Use", en: "Browser Use" },
     },
   },
@@ -76,11 +76,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Find practical articles I can use at work",
     },
     prompt: {
-      cn: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to read recent, publicly accessible articles from Microsoft WorkLab and Atlassian Team Playbook. Pick three with concrete ideas for everyday work or collaboration. Read each page before explaining who it helps, what I could try, what to watch out for, and where to read the original. Do not recommend from titles alone or include pages that require sign-in or payment.",
-      en: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to read recent, publicly accessible articles from Microsoft WorkLab and Atlassian Team Playbook. Pick three with concrete ideas for everyday work or collaboration. Read each page before explaining who it helps, what I could try, what to watch out for, and where to read the original. Do not recommend from titles alone or include pages that require sign-in or payment.",
+      cn: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to read recent, publicly accessible articles from Microsoft WorkLab and Atlassian Team Playbook. Pick three with concrete ideas for everyday work or collaboration. Read each page before explaining who it helps, what I could try, what to watch out for, and where to read the original. Do not recommend from titles alone or include pages that require sign-in or payment.",
+      en: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to read recent, publicly accessible articles from Microsoft WorkLab and Atlassian Team Playbook. Pick three with concrete ideas for everyday work or collaboration. Read each page before explaining who it helps, what I could try, what to watch out for, and where to read the original. Do not recommend from titles alone or include pages that require sign-in or payment.",
     },
     plugin: {
-      stableId: "browser-use@zcode-plugins-official",
+      stableId: "browser-use@spark-plugins-official",
       label: { cn: "Browser Use", en: "Browser Use" },
     },
   },
@@ -94,11 +94,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Explain the latest economic data in plain language",
     },
     prompt: {
-      cn: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to review the latest publicly released OECD economic data. Choose three indicators relevant to consumers, employment, or business activity. Explain the reporting period, what changed, and why someone working in an office might care, with links to the original OECD releases. Separate reported facts from your interpretation and state the actual release dates if there is nothing new this week.",
-      en: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to review the latest publicly released OECD economic data. Choose three indicators relevant to consumers, employment, or business activity. Explain the reporting period, what changed, and why someone working in an office might care, with links to the original OECD releases. Separate reported facts from your interpretation and state the actual release dates if there is nothing new this week.",
+      cn: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to review the latest publicly released OECD economic data. Choose three indicators relevant to consumers, employment, or business activity. Explain the reporting period, what changed, and why someone working in an office might care, with links to the original OECD releases. Separate reported facts from your interpretation and state the actual release dates if there is nothing new this week.",
+      en: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to review the latest publicly released OECD economic data. Choose three indicators relevant to consumers, employment, or business activity. Explain the reporting period, what changed, and why someone working in an office might care, with links to the original OECD releases. Separate reported facts from your interpretation and state the actual release dates if there is nothing new this week.",
     },
     plugin: {
-      stableId: "browser-use@zcode-plugins-official",
+      stableId: "browser-use@spark-plugins-official",
       label: { cn: "Browser Use", en: "Browser Use" },
     },
   },
@@ -112,11 +112,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Create a presentation I can share",
     },
     prompt: {
-      cn: "Use [@Presentations](plugin://presentations@zcode-plugins-official) to create a shareable presentation about [topic]. Research public background, develop a clear argument and narrative, and produce slides with titles, conclusions, and sources. Label uncertain claims instead of inventing facts.",
-      en: "Use [@Presentations](plugin://presentations@zcode-plugins-official) to create a shareable presentation about [topic]. Research public background, develop a clear argument and narrative, and produce slides with titles, conclusions, and sources. Label uncertain claims instead of inventing facts.",
+      cn: "Use [@Presentations](plugin://presentations@spark-plugins-official) to create a shareable presentation about [topic]. Research public background, develop a clear argument and narrative, and produce slides with titles, conclusions, and sources. Label uncertain claims instead of inventing facts.",
+      en: "Use [@Presentations](plugin://presentations@spark-plugins-official) to create a shareable presentation about [topic]. Research public background, develop a clear argument and narrative, and produce slides with titles, conclusions, and sources. Label uncertain claims instead of inventing facts.",
     },
     plugin: {
-      stableId: "presentations@zcode-plugins-official",
+      stableId: "presentations@spark-plugins-official",
       label: { cn: "Presentations", en: "Presentations" },
     },
   },
@@ -129,11 +129,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Review yesterday’s work and plan today automatically",
     },
     prompt: {
-      cn: "Set up a scheduled task for 9 a.m. every workday. Use [@Lark CLI](plugin://lark-cli@zcode-plugins-official) to read my accessible calendar events, tasks, and work records from yesterday. Give me a brief daily report and the three most important things to do today. Only include claims supported by those records; tell me what to connect if access is missing.",
-      en: "Set up a scheduled task for 9 a.m. every workday. Use [@Lark CLI](plugin://lark-cli@zcode-plugins-official) to read my accessible calendar events, tasks, and work records from yesterday. Give me a brief daily report and the three most important things to do today. Only include claims supported by those records; tell me what to connect if access is missing.",
+      cn: "Set up a scheduled task for 9 a.m. every workday. Use [@Lark CLI](plugin://lark-cli@spark-plugins-official) to read my accessible calendar events, tasks, and work records from yesterday. Give me a brief daily report and the three most important things to do today. Only include claims supported by those records; tell me what to connect if access is missing.",
+      en: "Set up a scheduled task for 9 a.m. every workday. Use [@Lark CLI](plugin://lark-cli@spark-plugins-official) to read my accessible calendar events, tasks, and work records from yesterday. Give me a brief daily report and the three most important things to do today. Only include claims supported by those records; tell me what to connect if access is missing.",
     },
     plugin: {
-      stableId: "lark-cli@zcode-plugins-official",
+      stableId: "lark-cli@spark-plugins-official",
       label: { cn: "Lark CLI", en: "Lark CLI" },
     },
   },
@@ -147,11 +147,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Review a website’s complete first-time user journey",
     },
     prompt: {
-      cn: "Set up an idle-time task using [@Computer Use](plugin://computer-use@zcode-plugins-official) to open [target website] and act like a first-time user. Follow its main public journey from the home page to the step before final submission, documenting each step, confusion, blockers, and key screenshots. Produce a detailed UX report with evidence and prioritized improvements. Do not register, pay, or submit real information. If no local project is selected, ask me to choose one for the report.",
-      en: "Set up an idle-time task using [@Computer Use](plugin://computer-use@zcode-plugins-official) to open [target website] and act like a first-time user. Follow its main public journey from the home page to the step before final submission, documenting each step, confusion, blockers, and key screenshots. Produce a detailed UX report with evidence and prioritized improvements. Do not register, pay, or submit real information. If no local project is selected, ask me to choose one for the report.",
+      cn: "Set up an idle-time task using [@Computer Use](plugin://computer-use@spark-plugins-official) to open [target website] and act like a first-time user. Follow its main public journey from the home page to the step before final submission, documenting each step, confusion, blockers, and key screenshots. Produce a detailed UX report with evidence and prioritized improvements. Do not register, pay, or submit real information. If no local project is selected, ask me to choose one for the report.",
+      en: "Set up an idle-time task using [@Computer Use](plugin://computer-use@spark-plugins-official) to open [target website] and act like a first-time user. Follow its main public journey from the home page to the step before final submission, documenting each step, confusion, blockers, and key screenshots. Produce a detailed UX report with evidence and prioritized improvements. Do not register, pay, or submit real information. If no local project is selected, ask me to choose one for the report.",
     },
     plugin: {
-      stableId: "computer-use@zcode-plugins-official",
+      stableId: "computer-use@spark-plugins-official",
       label: { cn: "Computer Use", en: "Computer Use" },
     },
   },
@@ -178,11 +178,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Create a sourced PDF research report on a topic",
     },
     prompt: {
-      cn: "Use [@PDF](plugin://pdf@zcode-plugins-official) to create a shareable PDF research report on [research topic]. Find recent credible public sources, then cover the background, key facts, differing views, and open questions. Date and source important figures and include references. Mark claims without reliable evidence instead of inventing them.",
-      en: "Use [@PDF](plugin://pdf@zcode-plugins-official) to create a shareable PDF research report on [research topic]. Find recent credible public sources, then cover the background, key facts, differing views, and open questions. Date and source important figures and include references. Mark claims without reliable evidence instead of inventing them.",
+      cn: "Use [@PDF](plugin://pdf@spark-plugins-official) to create a shareable PDF research report on [research topic]. Find recent credible public sources, then cover the background, key facts, differing views, and open questions. Date and source important figures and include references. Mark claims without reliable evidence instead of inventing them.",
+      en: "Use [@PDF](plugin://pdf@spark-plugins-official) to create a shareable PDF research report on [research topic]. Find recent credible public sources, then cover the background, key facts, differing views, and open questions. Date and source important figures and include references. Mark claims without reliable evidence instead of inventing them.",
     },
     plugin: {
-      stableId: "pdf@zcode-plugins-official",
+      stableId: "pdf@spark-plugins-official",
       label: { cn: "PDF", en: "PDF" },
     },
   },
@@ -195,11 +195,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Summarize this week and prepare next week’s priorities",
     },
     prompt: {
-      cn: "Set up a scheduled task for 5 p.m. every Friday. Use [@Lark CLI](plugin://lark-cli@zcode-plugins-official) to review my accessible calendar, tasks, and work records for the week. Summarize what was completed, what is ongoing, and what needs my decision, then suggest three priorities for next week. Do not invent progress that the records do not support.",
-      en: "Set up a scheduled task for 5 p.m. every Friday. Use [@Lark CLI](plugin://lark-cli@zcode-plugins-official) to review my accessible calendar, tasks, and work records for the week. Summarize what was completed, what is ongoing, and what needs my decision, then suggest three priorities for next week. Do not invent progress that the records do not support.",
+      cn: "Set up a scheduled task for 5 p.m. every Friday. Use [@Lark CLI](plugin://lark-cli@spark-plugins-official) to review my accessible calendar, tasks, and work records for the week. Summarize what was completed, what is ongoing, and what needs my decision, then suggest three priorities for next week. Do not invent progress that the records do not support.",
+      en: "Set up a scheduled task for 5 p.m. every Friday. Use [@Lark CLI](plugin://lark-cli@spark-plugins-official) to review my accessible calendar, tasks, and work records for the week. Summarize what was completed, what is ongoing, and what needs my decision, then suggest three priorities for next week. Do not invent progress that the records do not support.",
     },
     plugin: {
-      stableId: "lark-cli@zcode-plugins-official",
+      stableId: "lark-cli@spark-plugins-official",
       label: { cn: "Lark CLI", en: "Lark CLI" },
     },
   },
@@ -213,11 +213,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Create an editable project proposal",
     },
     prompt: {
-      cn: "Use [@Documents](plugin://documents@zcode-plugins-official) to create an editable Word proposal for [project topic]. Cover users and their problem, options, work plan, milestones, risks, and open decisions. When business context is missing, label reasonable assumptions and list the three most useful details for me to add. Do not invent internal data.",
-      en: "Use [@Documents](plugin://documents@zcode-plugins-official) to create an editable Word proposal for [project topic]. Cover users and their problem, options, work plan, milestones, risks, and open decisions. When business context is missing, label reasonable assumptions and list the three most useful details for me to add. Do not invent internal data.",
+      cn: "Use [@Documents](plugin://documents@spark-plugins-official) to create an editable Word proposal for [project topic]. Cover users and their problem, options, work plan, milestones, risks, and open decisions. When business context is missing, label reasonable assumptions and list the three most useful details for me to add. Do not invent internal data.",
+      en: "Use [@Documents](plugin://documents@spark-plugins-official) to create an editable Word proposal for [project topic]. Cover users and their problem, options, work plan, milestones, risks, and open decisions. When business context is missing, label reasonable assumptions and list the three most useful details for me to add. Do not invent internal data.",
     },
     plugin: {
-      stableId: "documents@zcode-plugins-official",
+      stableId: "documents@spark-plugins-official",
       label: { cn: "Documents", en: "Documents" },
     },
   },
@@ -231,11 +231,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Create a ready-to-use monthly income and expense tracker",
     },
     prompt: {
-      cn: "Use [@Spreadsheets](plugin://spreadsheets@zcode-plugins-official) to create an editable Excel monthly income and expense tracker I can start using right away. Let each entry capture its date, income or expense type, category, amount, and note. Include common categories and automatic monthly and category totals, including income, expenses, and balance. Add a few clearly marked example entries to show how it works, but exclude them from real totals. Do not ask for my financial details before creating the template.",
-      en: "Use [@Spreadsheets](plugin://spreadsheets@zcode-plugins-official) to create an editable Excel monthly income and expense tracker I can start using right away. Let each entry capture its date, income or expense type, category, amount, and note. Include common categories and automatic monthly and category totals, including income, expenses, and balance. Add a few clearly marked example entries to show how it works, but exclude them from real totals. Do not ask for my financial details before creating the template.",
+      cn: "Use [@Spreadsheets](plugin://spreadsheets@spark-plugins-official) to create an editable Excel monthly income and expense tracker I can start using right away. Let each entry capture its date, income or expense type, category, amount, and note. Include common categories and automatic monthly and category totals, including income, expenses, and balance. Add a few clearly marked example entries to show how it works, but exclude them from real totals. Do not ask for my financial details before creating the template.",
+      en: "Use [@Spreadsheets](plugin://spreadsheets@spark-plugins-official) to create an editable Excel monthly income and expense tracker I can start using right away. Let each entry capture its date, income or expense type, category, amount, and note. Include common categories and automatic monthly and category totals, including income, expenses, and balance. Add a few clearly marked example entries to show how it works, but exclude them from real totals. Do not ask for my financial details before creating the template.",
     },
     plugin: {
-      stableId: "spreadsheets@zcode-plugins-official",
+      stableId: "spreadsheets@spark-plugins-official",
       label: { cn: "Spreadsheets", en: "Spreadsheets" },
     },
   },
@@ -262,11 +262,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "File my downloaded screenshots by month",
     },
     prompt: {
-      cn: "Use [@Computer Use](plugin://computer-use@zcode-plugins-official) to open this computer’s file manager and sort screenshots in Downloads by month. Show me which files would move and where; after I approve, file them in batches. Leave other images alone and do not delete files.",
-      en: "Use [@Computer Use](plugin://computer-use@zcode-plugins-official) to open this computer’s file manager and sort screenshots in Downloads by month. Show me which files would move and where; after I approve, file them in batches. Leave other images alone and do not delete files.",
+      cn: "Use [@Computer Use](plugin://computer-use@spark-plugins-official) to open this computer’s file manager and sort screenshots in Downloads by month. Show me which files would move and where; after I approve, file them in batches. Leave other images alone and do not delete files.",
+      en: "Use [@Computer Use](plugin://computer-use@spark-plugins-official) to open this computer’s file manager and sort screenshots in Downloads by month. Show me which files would move and where; after I approve, file them in batches. Leave other images alone and do not delete files.",
     },
     plugin: {
-      stableId: "computer-use@zcode-plugins-official",
+      stableId: "computer-use@spark-plugins-official",
       label: { cn: "Computer Use", en: "Computer Use" },
     },
   },
@@ -280,11 +280,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "See what has changed in an industry with Wind",
     },
     prompt: {
-      cn: "I want to understand changes in [target industry] over the past three months. Use connected [@Wind](plugin://wind@zcode-plugins-official) data to review key indicators, major events, and research views. Explain the direction of change, data dates, and sources in a concise industry brief. If Wind is unavailable, describe the gap rather than substituting another source without saying so.",
-      en: "I want to understand changes in [target industry] over the past three months. Use connected [@Wind](plugin://wind@zcode-plugins-official) data to review key indicators, major events, and research views. Explain the direction of change, data dates, and sources in a concise industry brief. If Wind is unavailable, describe the gap rather than substituting another source without saying so.",
+      cn: "I want to understand changes in [target industry] over the past three months. Use connected [@Wind](plugin://wind@spark-plugins-official) data to review key indicators, major events, and research views. Explain the direction of change, data dates, and sources in a concise industry brief. If Wind is unavailable, describe the gap rather than substituting another source without saying so.",
+      en: "I want to understand changes in [target industry] over the past three months. Use connected [@Wind](plugin://wind@spark-plugins-official) data to review key indicators, major events, and research views. Explain the direction of change, data dates, and sources in a concise industry brief. If Wind is unavailable, describe the gap rather than substituting another source without saying so.",
     },
     plugin: {
-      stableId: "wind@zcode-plugins-official",
+      stableId: "wind@spark-plugins-official",
       label: { cn: "Wind", en: "Wind" },
     },
   },
@@ -298,11 +298,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Review a company’s operating and market performance",
     },
     prompt: {
-      cn: "Research [target company] over the past four quarters using connected [@Wind](plugin://wind@zcode-plugins-official) data. Summarize available revenue, profit, and cash-flow metrics. If it is listed, add one year of market performance and relevant peers. State periods, definitions, and sources; separate facts, analysis, and open questions.",
-      en: "Research [target company] over the past four quarters using connected [@Wind](plugin://wind@zcode-plugins-official) data. Summarize available revenue, profit, and cash-flow metrics. If it is listed, add one year of market performance and relevant peers. State periods, definitions, and sources; separate facts, analysis, and open questions.",
+      cn: "Research [target company] over the past four quarters using connected [@Wind](plugin://wind@spark-plugins-official) data. Summarize available revenue, profit, and cash-flow metrics. If it is listed, add one year of market performance and relevant peers. State periods, definitions, and sources; separate facts, analysis, and open questions.",
+      en: "Research [target company] over the past four quarters using connected [@Wind](plugin://wind@spark-plugins-official) data. Summarize available revenue, profit, and cash-flow metrics. If it is listed, add one year of market performance and relevant peers. State periods, definitions, and sources; separate facts, analysis, and open questions.",
     },
     plugin: {
-      stableId: "wind@zcode-plugins-official",
+      stableId: "wind@spark-plugins-official",
       label: { cn: "Wind", en: "Wind" },
     },
   },
@@ -316,11 +316,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Compare leading companies in an industry",
     },
     prompt: {
-      cn: "Help me understand the main companies in [target industry]. Use connected [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official) data to compare three to five representative companies on recent growth, profitability, cash flow, and available valuation metrics. Explain differences and anomalies, show dates and sources, leave missing values blank, and avoid buy or sell advice.",
-      en: "Help me understand the main companies in [target industry]. Use connected [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official) data to compare three to five representative companies on recent growth, profitability, cash flow, and available valuation metrics. Explain differences and anomalies, show dates and sources, leave missing values blank, and avoid buy or sell advice.",
+      cn: "Help me understand the main companies in [target industry]. Use connected [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official) data to compare three to five representative companies on recent growth, profitability, cash flow, and available valuation metrics. Explain differences and anomalies, show dates and sources, leave missing values blank, and avoid buy or sell advice.",
+      en: "Help me understand the main companies in [target industry]. Use connected [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official) data to compare three to five representative companies on recent growth, profitability, cash flow, and available valuation metrics. Explain differences and anomalies, show dates and sources, leave missing values blank, and avoid buy or sell advice.",
     },
     plugin: {
-      stableId: "hexin@zcode-plugins-official",
+      stableId: "hexin@spark-plugins-official",
       label: { cn: "RoyalFlush iFinD", en: "RoyalFlush iFinD" },
     },
   },
@@ -334,11 +334,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Summarize a company’s important recent filings",
     },
     prompt: {
-      cn: "Use connected [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official) to review [target company] announcements from the past 90 days. Build a timeline of important facts, figures, and questions to verify, with filing dates and original links. Do not present speculation as confirmed company plans.",
-      en: "Use connected [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official) to review [target company] announcements from the past 90 days. Build a timeline of important facts, figures, and questions to verify, with filing dates and original links. Do not present speculation as confirmed company plans.",
+      cn: "Use connected [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official) to review [target company] announcements from the past 90 days. Build a timeline of important facts, figures, and questions to verify, with filing dates and original links. Do not present speculation as confirmed company plans.",
+      en: "Use connected [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official) to review [target company] announcements from the past 90 days. Build a timeline of important facts, figures, and questions to verify, with filing dates and original links. Do not present speculation as confirmed company plans.",
     },
     plugin: {
-      stableId: "hexin@zcode-plugins-official",
+      stableId: "hexin@spark-plugins-official",
       label: { cn: "RoyalFlush iFinD", en: "RoyalFlush iFinD" },
     },
   },
@@ -352,11 +352,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Check a company’s ownership and business risks",
     },
     prompt: {
-      cn: "Use connected [@Tianyancha](plugin://tianyancha@zcode-plugins-official) to review [target company] before I contact it. Verify the legal entity, registration status, key shareholders, controlling parties, investments, and available business or legal risk records. Provide a concise due-diligence checklist with source dates. Do not treat a risk record alone as proof of wrongdoing.",
-      en: "Use connected [@Tianyancha](plugin://tianyancha@zcode-plugins-official) to review [target company] before I contact it. Verify the legal entity, registration status, key shareholders, controlling parties, investments, and available business or legal risk records. Provide a concise due-diligence checklist with source dates. Do not treat a risk record alone as proof of wrongdoing.",
+      cn: "Use connected [@Tianyancha](plugin://tianyancha@spark-plugins-official) to review [target company] before I contact it. Verify the legal entity, registration status, key shareholders, controlling parties, investments, and available business or legal risk records. Provide a concise due-diligence checklist with source dates. Do not treat a risk record alone as proof of wrongdoing.",
+      en: "Use connected [@Tianyancha](plugin://tianyancha@spark-plugins-official) to review [target company] before I contact it. Verify the legal entity, registration status, key shareholders, controlling parties, investments, and available business or legal risk records. Provide a concise due-diligence checklist with source dates. Do not treat a risk record alone as proof of wrongdoing.",
     },
     plugin: {
-      stableId: "tianyancha@zcode-plugins-official",
+      stableId: "tianyancha@spark-plugins-official",
       label: { cn: "Tianyancha", en: "Tianyancha" },
     },
   },
@@ -370,11 +370,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Map a company’s related entities and key people",
     },
     prompt: {
-      cn: "Use connected [@Tianyancha](plugin://tianyancha@zcode-plugins-official) to map shareholders, investments, branches, and key people for [target company]. Verify the legal entity first, distinguish direct from indirect links, and provide a relationship list with evidence, update dates, and points requiring manual confirmation.",
-      en: "Use connected [@Tianyancha](plugin://tianyancha@zcode-plugins-official) to map shareholders, investments, branches, and key people for [target company]. Verify the legal entity first, distinguish direct from indirect links, and provide a relationship list with evidence, update dates, and points requiring manual confirmation.",
+      cn: "Use connected [@Tianyancha](plugin://tianyancha@spark-plugins-official) to map shareholders, investments, branches, and key people for [target company]. Verify the legal entity first, distinguish direct from indirect links, and provide a relationship list with evidence, update dates, and points requiring manual confirmation.",
+      en: "Use connected [@Tianyancha](plugin://tianyancha@spark-plugins-official) to map shareholders, investments, branches, and key people for [target company]. Verify the legal entity first, distinguish direct from indirect links, and provide a relationship list with evidence, update dates, and points requiring manual confirmation.",
     },
     plugin: {
-      stableId: "tianyancha@zcode-plugins-official",
+      stableId: "tianyancha@spark-plugins-official",
       label: { cn: "Tianyancha", en: "Tianyancha" },
     },
   },
@@ -388,8 +388,8 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Research a company across three data sources",
     },
     prompt: {
-      cn: "Help me understand [target company]. Cross-check connected [@Wind](plugin://wind@zcode-plugins-official), [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official), and [@Tianyancha](plugin://tianyancha@zcode-plugins-official) for operating and market data, recent filings, company relationships, and risks. Write a concise report, preserve conflicting figures with their dates and definitions, and say which sources were unavailable.",
-      en: "Help me understand [target company]. Cross-check connected [@Wind](plugin://wind@zcode-plugins-official), [@RoyalFlush iFinD](plugin://hexin@zcode-plugins-official), and [@Tianyancha](plugin://tianyancha@zcode-plugins-official) for operating and market data, recent filings, company relationships, and risks. Write a concise report, preserve conflicting figures with their dates and definitions, and say which sources were unavailable.",
+      cn: "Help me understand [target company]. Cross-check connected [@Wind](plugin://wind@spark-plugins-official), [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official), and [@Tianyancha](plugin://tianyancha@spark-plugins-official) for operating and market data, recent filings, company relationships, and risks. Write a concise report, preserve conflicting figures with their dates and definitions, and say which sources were unavailable.",
+      en: "Help me understand [target company]. Cross-check connected [@Wind](plugin://wind@spark-plugins-official), [@RoyalFlush iFinD](plugin://hexin@spark-plugins-official), and [@Tianyancha](plugin://tianyancha@spark-plugins-official) for operating and market data, recent filings, company relationships, and risks. Write a concise report, preserve conflicting figures with their dates and definitions, and say which sources were unavailable.",
     },
   },
   {
@@ -511,11 +511,11 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
       en: "Check a deployed website for obvious problems",
     },
     prompt: {
-      cn: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to open [test URL] and check its navigation, main entry points, and one flow available without signing in. Report broken pages, controls, content, or layout with reproduction steps, URLs, and screenshots. Do not register, pay, or submit real information; mark signed-in areas as not covered.",
-      en: "Use [@Browser Use](plugin://browser-use@zcode-plugins-official) to open [test URL] and check its navigation, main entry points, and one flow available without signing in. Report broken pages, controls, content, or layout with reproduction steps, URLs, and screenshots. Do not register, pay, or submit real information; mark signed-in areas as not covered.",
+      cn: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to open [test URL] and check its navigation, main entry points, and one flow available without signing in. Report broken pages, controls, content, or layout with reproduction steps, URLs, and screenshots. Do not register, pay, or submit real information; mark signed-in areas as not covered.",
+      en: "Use [@Browser Use](plugin://browser-use@spark-plugins-official) to open [test URL] and check its navigation, main entry points, and one flow available without signing in. Report broken pages, controls, content, or layout with reproduction steps, URLs, and screenshots. Do not register, pay, or submit real information; mark signed-in areas as not covered.",
     },
     plugin: {
-      stableId: "browser-use@zcode-plugins-official",
+      stableId: "browser-use@spark-plugins-official",
       label: { cn: "Browser Use", en: "Browser Use" },
     },
   },
@@ -569,7 +569,7 @@ const HIDDEN_PLUGIN_IDS = ["wind", "hexin", "tianyancha", "lark-cli"] as const;
 
 function referencesHiddenThirdPartyPlugin(item: DraftSuggestedPromptItem): boolean {
   const text = `${item.plugin?.stableId ?? ""}\n${item.prompt.cn}\n${item.prompt.en}`;
-  return HIDDEN_PLUGIN_IDS.some((id) => text.includes(`${id}@zcode-plugins-official`));
+  return HIDDEN_PLUGIN_IDS.some((id) => text.includes(`${id}@spark-plugins-official`));
 }
 
 export function getRecommendedPromptPool(isOfficeMode: boolean): DraftSuggestedPromptItem[] {

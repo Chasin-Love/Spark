@@ -176,9 +176,9 @@ async function readMcpPanelPages(): Promise<Array<Record<string, string>>> {
   return (await browser.electron.execute(async (electron) => {
     const pages: Array<Record<string, string>> = [];
     for (const guest of electron.webContents.getAllWebContents()) {
-      if (guest.isDestroyed() || !guest.getURL().startsWith("zcode-sandbox://")) continue;
+      if (guest.isDestroyed() || !guest.getURL().startsWith("spark-sandbox://")) continue;
       for (const frame of guest.mainFrame.framesInSubtree) {
-        if (!frame.url.startsWith("zcode-sandbox://plugin-")) continue;
+        if (!frame.url.startsWith("spark-sandbox://plugin-")) continue;
         const dataset = (await frame
           .executeJavaScript(
             `document.querySelector("h1")?.textContent === "E2E MCP panel" ? { ...document.body.dataset } : null`,

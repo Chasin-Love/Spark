@@ -9,7 +9,7 @@ import type {
   PluginManifest,
   PluginOptionValues,
 } from "@spark/contracts";
-import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE } from "@spark/contracts";
+import { isSparkOfficialMarketplaceId } from "@spark/contracts";
 import { SPARK_PLUGIN_ID_ENV_KEY } from "@spark/shared";
 import type { LoadedPlugin } from "./types.js";
 import {
@@ -223,7 +223,7 @@ function resolveMcpServerConfig(
   if (!SUPPORTED_MCP_TYPES.has(type)) throw new Error(`Unsupported MCP transport: ${type}`);
   // Reason for the fix: each transport rebuilding the config separately once missed passing alwaysLoad, which made a plugin's resident tools deferred.
   // Generic fields are parsed only here; source is classified by marketplace, compatible with official CDN plugins whose source is cache.
-  const official = context.loaded.marketplace === SPARK_OFFICIAL_PLUGIN_MARKETPLACE;
+  const official = isSparkOfficialMarketplaceId(context.loaded.marketplace);
   const baseConfig: McpServerConfigBase = {
     alwaysLoad: typeof server.alwaysLoad === "boolean" ? server.alwaysLoad : undefined,
     enabled: typeof server.enabled === "boolean" ? server.enabled : undefined,

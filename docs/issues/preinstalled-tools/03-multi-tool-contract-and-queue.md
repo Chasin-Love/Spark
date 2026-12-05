@@ -10,7 +10,7 @@ Status: done
 
 The preinstall process manages multiple tools by catalog. Each tool can be downloaded, canceled, and deleted independently; multiple tools are prepared one at a time in catalog order; the dialog shows one card per tool. Once done, adding a tool to the catalog needs no changes to the pipeline code.
 
-- **Contract**: implemented per the spec's [Catalog and resource manifest](../../preinstalled-tools/README.md#catalog-与资源清单) and [Process and state](../../preinstalled-tools/README.md#进程与状态) sections.
+- **Contract**: implemented per the spec's [Catalog and resource manifest](../../preinstalled-tools/README.md#catalog-and-resource-manifest) and [Process and state](../../preinstalled-tools/README.md#process-and-state) sections.
   - The catalog is the tool list. The resource manifest contains `platforms`, `binaryArch`, `archive` (download addresses only accept `downloadUrlsByRegion`), `installedSizeBytes`, `requiredFiles`, `entries`, `runtimeChecks`. Implement all catalog validation rules.
   - The installation record lives at `tools/<toolId>/installation.json`, containing `requiredFiles` and `entries`.
   - State is `{autoInstallEnabled, tools[]}`. The commands `prepare`, `cancel`, `delete` carry a `toolId`.

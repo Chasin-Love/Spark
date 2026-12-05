@@ -45,7 +45,8 @@ export async function persistToolResultMediaAttachments(input: {
 
   const attachments: FilePart[] = [];
   for (const [index, block] of projection.mediaBlocks.entries()) {
-    const existingArtifactUri = block.source?.uri?.startsWith("zcode-artifact://")
+    // LEGACY COMPAT: references written before the scheme rename use the old scheme.
+    const existingArtifactUri = block.source?.uri?.startsWith("spark-artifact://") || block.source?.uri?.startsWith("zcode-artifact://")
       ? block.source.uri
       : undefined;
     // A finished tool's media belongs to result settlement; inheriting this turn's Stop signal would interrupt the save and lose cold-recovery content.
