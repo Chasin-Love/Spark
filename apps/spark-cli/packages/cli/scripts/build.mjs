@@ -218,7 +218,7 @@ export const buildCli = async ({
   }
 
   await chmod(outfile, executableFileMode);
-  // spark.cjs inlines third-party code; the companion notice next to dist is for the release CLI and the unified distribution package (build-zcode) to copy.
+  // spark.cjs inlines third-party code; the companion notice next to dist is for the release CLI and the unified distribution package (build-spark) to copy.
   await stageThirdPartyNotices(resolve(cliDirectory, "dist"), resolve(rootDirectory, "../.."));
 };
 

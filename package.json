@@ -1,5 +1,5 @@
 {
-  "name": "zcode",
+  "name": "spark",
   "version": "4.0.0",
   "private": true,
   "type": "module",
@@ -45,7 +45,7 @@
     "build:docs": "pnpm --filter @spark/dev-docs build",
     "build:web-remote-control:test": "pnpm --filter @spark/web exec vite build --base=/remote/__test__/",
     "build:web-share": "pnpm --filter @spark/web-share build",
-    "build:zcode": "node scripts/build-zcode.mjs",
+    "build:spark": "node scripts/build-spark.mjs",
     "build:bootstrap": "pnpm -r --filter \"./packages/*\" --filter \"!@spark/desktop\" build && pnpm --filter @spark/desktop build:no-runtime-assets",
     "build:sea": "pnpm --dir apps/spark-cli build:sea",
     "build:sea:prepare": "pnpm exec tsc -b packages/shared --force && pnpm --filter=\"{./apps/spark-cli/packages/*}...\" --filter=!@spark/cli -r build && pnpm --filter @spark/cli build",

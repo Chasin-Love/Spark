@@ -61,7 +61,7 @@ pnpm dev:desktop:test
 Set `SPARK_DATA_BASE_DIR` to use a separate development data directory. For example, on macOS / Linux:
 
 ```bash
-SPARK_DATA_BASE_DIR="$HOME/.zcode-dev-home" pnpm dev:desktop:test
+SPARK_DATA_BASE_DIR="$HOME/.spark-dev-home" pnpm dev:desktop:test
 ```
 
 ### Web Development
@@ -102,7 +102,7 @@ In Web mode, it uses the current directory as the workspace, listens on `127.0.0
 
 When starting the general Web service's HTTP entry directly, configure API/WebSocket authentication with `SPARK_SERVER_AUTH_TOKEN`. When creating the service programmatically, use the `authToken` option.
 
-See Packaging below for build instructions. `pnpm build:zcode` only creates the distribution; it does not replace an existing `zcode` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v zcode` on macOS / Linux or `where.exe zcode` on Windows.
+See Packaging below for build instructions. `pnpm build:spark` only creates the distribution; it does not replace an existing `zcode` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v spark` on macOS / Linux or `where.exe spark` on Windows.
 
 ### CLI Source Development
 
@@ -119,7 +119,7 @@ pnpm --filter @spark/cli... build
 node apps/spark-cli/packages/cli/dist/spark.cjs --help
 ```
 
-This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use `pnpm dev:web` for Web development, or the extracted `bin/zcode.mjs` shown below to test the unified command.
+This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use `pnpm dev:web` for Web development, or the extracted `bin/spark.mjs` shown below to test the unified command.
 
 ### UI Plugin development
 
@@ -159,45 +159,45 @@ The default target is macOS arm64, and the default output directory is `packages
 
 ### Spark CLI distribution
 
-Run `pnpm build:zcode` to build the CLI/TUI, backend, and Web client, collect the TUI native libraries, workers, and runtime dependencies, then assemble the distribution. Running the distribution still requires Node.js; use the version specified in `mise.toml`.
+Run `pnpm build:spark` to build the CLI/TUI, backend, and Web client, collect the TUI native libraries, workers, and runtime dependencies, then assemble the distribution. Running the distribution still requires Node.js; use the version specified in `mise.toml`.
 
 Before packaging, set the download base URL with `SPARK_DIST_BASE_URL` in `.env`, `.env.local`, or the process environment, or pass it through `--base-url`. The URL below is a placeholder; replace it with your hosting URL when publishing:
 
 ```bash
-pnpm build:zcode --base-url https://downloads.example.com/zcode/
+pnpm build:spark --base-url https://downloads.example.com/spark/
 
 # When SPARK_DIST_BASE_URL is already configured
-pnpm build:zcode
+pnpm build:spark
 
 # Repackage existing Agent, backend, and Web build outputs
-pnpm build:zcode --skip-build
+pnpm build:spark --skip-build
 
 # Show options for the version, output directory, and more
-pnpm build:zcode --help
+pnpm build:spark --help
 ```
 
-The version defaults to the root `package.json` version. Output is written to `dist/zcode/`:
+The version defaults to the root `package.json` version. Output is written to `dist/spark/`:
 
-- `releases/<version>/zcode-<version>.tar.gz`: runtime package.
+- `releases/<version>/spark-<version>.tar.gz`: runtime package.
 - `releases/<version>/sha256.txt`: checksum file.
 - `latest.json` and `install.sh`: version index and installer.
 
-Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.spark/runtime` by default, and creates the `zcode` command in `~/.local/bin`. Override these directories with `SPARK_DIST_HOME` and `SPARK_DIST_BIN_DIR`, respectively.
+Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.spark/runtime` by default, and creates the `spark` command in `~/.local/bin` (plus a `zcode` alias for compatibility). Override these directories with `SPARK_DIST_HOME` and `SPARK_DIST_BIN_DIR`, respectively.
 
 Existing Lite users should switch to the new build command, environment variables, and installer. Installation does not remove old Lite directories or migrate/delete session data.
 
 To test a packaged build locally, extract and run it directly without uploading or installing it:
 
 ```bash
-zcode_version=$(node -p "require('./dist/zcode/latest.json').version")
-mkdir -p dist/zcode/debug
-tar -xzf "dist/zcode/releases/$zcode_version/zcode-$zcode_version.tar.gz" \
-  -C dist/zcode/debug
+spark_version=$(node -p "require('./dist/spark/latest.json').version")
+mkdir -p dist/spark/debug
+tar -xzf "dist/spark/releases/$spark_version/spark-$spark_version.tar.gz" \
+  -C dist/spark/debug
 # Start the TUI by default
-node dist/zcode/debug/zcode/bin/zcode.mjs
+node dist/spark/debug/spark/bin/spark.mjs
 
 # Start Web mode
-node dist/zcode/debug/zcode/bin/zcode.mjs --web \
+node dist/spark/debug/spark/bin/spark.mjs --web \
   --workspace "$PWD" --port 3030 --no-open
 ```
 

@@ -203,7 +203,7 @@ SPARK_REPO=/path/to/z-code
 PLUGINS_REPO=/path/to/zcode-plugins
 
 # Optional isolated development profile; use the same value for the CLI and desktop.
-export SPARK_DATA_BASE_DIR="$HOME/.zcode-ui-plugin-dev"
+export SPARK_DATA_BASE_DIR="$HOME/.spark-ui-plugin-dev"
 
 # Initialize the main repository once; skip if already done.
 cd "$SPARK_REPO"
@@ -216,16 +216,16 @@ pnpm build
 
 # Use the freshly built CLI to install into the same development profile.
 cd "$SPARK_REPO"
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins marketplace add "$PLUGINS_REPO/dist/local-marketplace" --scope user
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins install excalidraw@zcode-plugins-local --scope user
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins enable excalidraw@zcode-plugins-local --scope user
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins list --json
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins marketplace add "$PLUGINS_REPO/dist/local-marketplace" --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@zcode-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins enable excalidraw@zcode-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins list --json
 pnpm dev:desktop
 ```
 
 Alternatively, open **Plugin Marketplace → Add** in the same desktop instance, add the absolute path to `dist/local-marketplace`, and choose the plugins to install and enable. The default local source name is `zcode-plugins-local`. The official name in the root manifest is reserved, so do not add the repository root directly. `pnpm dev:desktop` starts the host; it does not register plugins automatically.
 
-If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. When using an installed `zcode` CLI, ensure it uses the same data profile as the desktop app. A new isolated profile also needs its own login or model setup.
+If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. When using an installed `spark` CLI (or its `zcode` alias), ensure it uses the same data profile as the desktop app. A new isolated profile also needs its own login or model setup.
 
 ### Update Loop After Changes
 
@@ -233,8 +233,8 @@ If you are using an existing desktop client, build the plugin repository and ins
 cd "$PLUGINS_REPO"
 pnpm build
 cd "$SPARK_REPO"
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins marketplace update zcode-plugins-local
-node apps/spark-cli/packages/cli/dist/zcode.cjs plugins install excalidraw@zcode-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins marketplace update zcode-plugins-local
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@zcode-plugins-local --scope user
 ```
 
 Restart the corresponding desktop instance and verify in a new session. Source watching does not automatically copy plugin repository changes into installed plugins. Refreshing a source updates the catalogue; reinstalling updates the installed code. During development, reinstalling the same version copies the files again. Changes to distributed content still require version bumps in the plugin manifest, marketplace entry, and source package.
