@@ -192,6 +192,8 @@ export interface AgentRuntimeInternal
   skillLoadOutcome?: SkillLoadOutcome;
   workingDirectory: string;
   workspaceRoot: string;
+  /** Idea 1: the session's workspace orientation map, built once at context initialization and rendered by the context builder. */
+  repoMapText?: string;
   sessionStore?: SessionStorePort;
   sessionMailboxPort?: SessionMailboxPort;
   sessionPersisted: boolean;

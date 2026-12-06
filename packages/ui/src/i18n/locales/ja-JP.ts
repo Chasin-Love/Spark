@@ -8231,6 +8231,7 @@ const jaJP: Record<string, string> = {
   "taskGroup.cronGroupName": "スケジュールタスク",
   "workspace.openScheduledSettings": "オートメーション",
   "settings.automations.title": "オートメーション",
+  "settings.recipes.title": "Recipes",
   "automations.breadcrumbLabel": "オートメーションのパス",
   "settings.automations.betaBadge": "Beta",
   "automations.noWorkspace": "ワークスペースを開くと、そのスケジュールタスクを管理できます。",

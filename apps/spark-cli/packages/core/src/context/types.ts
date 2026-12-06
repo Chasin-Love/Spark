@@ -36,6 +36,7 @@ export type ContextSource =
   | "model" // Current execution model identity
   | "tools" // Tool definitions
   | "request_user_context" // The request-level user context provider-visible combined block
+  | "repo_map" // Ranked workspace orientation map, built once per session
   | "memory" // Long-term memory read path
   | "current_date" // Current date
   | "custom_system_prompt" // Custom stable system body
@@ -140,6 +141,8 @@ export interface ContextBuilderConfig {
   projectContext?: ProjectContext;
   memoryRoot?: string;
   memoryIndexContent?: string;
+  /** Idea 1: the session's workspace orientation map text, built once at context initialization; rendered as a stable meta_user section. */
+  repoMapText?: string;
   /** The skill directory at session start: it only decides the skill guidance wording in the system prompt; the list is rendered by the skills_listing collector.*/
   skills?: SkillLoadOutcome;
   agentProfiles?: readonly AgentProfile[];

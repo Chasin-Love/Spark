@@ -1,4 +1,4 @@
-// Item 28: per-pane split controls (swap by drag, expand / unsplit). Own design, inspired by the idea of a small
+// Item 28: per-pane split controls (swap by drag). Own design, inspired by the idea of a small
 // handle on each split pane. Provided by the workspace chat area only while a split group is active.
 import { createContext, useContext } from "react";
 
@@ -7,8 +7,7 @@ export const PANE_DRAG_MIME = "application/x-spark-pane-id";
 export interface PaneSplitControls {
   /** Swap the chats shown in two panes. */
   readonly swapPanes: (fromPaneId: string, toPaneId: string) => void;
-  /** Break the split and show this pane's chat full size (the group stays in the sidebar and can be reopened). */
-  readonly expandPane: (paneId: string) => void;
+  // v116b item 40: no "expand" control. A split has exactly two states: in split, or not. Ending it is the pane's X (closePane), which dissolves the group.
 }
 
 export const PaneSplitControlsContext = createContext<PaneSplitControls | null>(null);

@@ -1,4 +1,5 @@
 import type { LeanToolsMode } from "./lean-tools.js";
+import type { SparkRecipe } from "./recipe-types.js";
 import type { RemoteAssetInstallMode } from "./remoteAssetInstallMode.js";
 import type { RemoteResourcePackageSelection } from "./remoteResourcePackages.js";
 import type { ProviderFamilyDomain } from "./model-provider-family.js";
@@ -265,6 +266,8 @@ export interface AppSettings {
   /** The current App/Host no longer shows the pre-submit experience plan recommendation; it changes no entry's model selection. */
   startPlanRecommendationDismissed?: boolean;
   recentProjects: string[]; // The recent projects list, keeping at most 10
+  /** Saved one-click starters from Settings > Recipes; [] when none. */
+  recipes: SparkRecipe[];
   locale: Locale; // The UI language
   /**
    * The shortcut bindings overridden by the user (command ID -> array of binding strings, for the format see shortcutCommands.ts).
@@ -304,6 +307,8 @@ export interface AppSettings {
   /** Cafe mode: the minutes (0 = off) and the expiry time (millisecond timestamp, 0 = not started). On expiry it only closes the remote sessions, and deletes no files. */
   cafeModeMinutes?: number;
   cafeModeExpiresAt?: number;
+  /** Idea 2: watch the workspace for comments ending in AI! / AI? and pick them up into the active session. OFF by default; a stray comment must never silently trigger edits. */
+  aiCommentWatchEnabled?: boolean;
   /** The one-time display preference when a human user actively opens a Browser tab; Agent Browser Use neither reads nor writes it. */
   embeddedBrowserViewportPreference?: EmbeddedBrowserViewportPreference;
   /**

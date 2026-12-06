@@ -8187,6 +8187,7 @@ const ruRU: Record<string, string> = {
   "taskGroup.cronGroupName": "Запланированные задачи",
   "workspace.openScheduledSettings": "Автоматизации",
   "settings.automations.title": "Автоматизации",
+  "settings.recipes.title": "Recipes",
   "automations.breadcrumbLabel": "Путь автоматизации",
   "settings.automations.betaBadge": "Beta",
   "automations.noWorkspace":

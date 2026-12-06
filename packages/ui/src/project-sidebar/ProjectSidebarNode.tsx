@@ -163,6 +163,17 @@ export const ProjectSidebarNode = memo(
           })
         }
         onEdit={() => onEdit({ project })}
+        onRename={(name) =>
+          runProjectAction(async () => {
+            // v127 (bug 4): same save path as the editor's name field, direct from the row menu.
+            await service!.saveProject({
+              id: project.id,
+              hostId: project.hostId,
+              name,
+            });
+            await refresh();
+          })
+        }
         onViewFiles={(rootPath) => runProjectAction(() => onViewFiles(project, rootPath))}
         onDelete={() =>
           runProjectAction(async () => {

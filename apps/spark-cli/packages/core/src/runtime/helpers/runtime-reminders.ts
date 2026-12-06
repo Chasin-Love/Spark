@@ -95,6 +95,8 @@ const PLAN_MODE_EXIT_REMINDER = [
   "## Exited Plan Mode",
   "",
   `You have exited plan mode. You can now make edits, run tools, and take actions.`,
+  "",
+  "Work the approved plan top to bottom, one item at a time, and say which item you are starting as you start it. The user sees the plan as an editor checklist above the input box and ticks items off as you finish them.",
 ];
 
 export const TODO_REMINDER_CONFIG = Object.freeze({

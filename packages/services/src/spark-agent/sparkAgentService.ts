@@ -285,6 +285,10 @@ import type {
   SparkAgentSessionRuntimePreferencesRequest,
   SparkAgentTaskTokenUsageParams,
   SparkAgentSetModeParams,
+  SparkAgentListStagedAiCommentsParams,
+  SparkAgentResolveStagedAiCommentParams,
+  SparkAgentStagedAiComment,
+  SparkAgentResolveStagedAiCommentResult,
   SparkAgentSetModelParams,
   SparkAgentSetPluginEnabledParams,
   SparkAgentSetWorkspacePluginTrustParams,
@@ -6571,6 +6575,26 @@ export function createSparkAgentService(
           expectedRevision: params.expectedRevision,
         },
         sparkSessionStateSnapshotSchema,
+      );
+    },
+
+    // v128: AI comment review. Listing feeds the review card; resolve carries Chasin's explicit decision.
+    async listStagedAiComments(params: SparkAgentListStagedAiCommentsParams) {
+      const client = await getClient(params);
+      return client.request<SparkAgentStagedAiComment[]>(zcodeProtocolMethods.aiCommentWatchListStaged, {
+        root: params.root,
+      });
+    },
+
+    async resolveStagedAiComment(params: SparkAgentResolveStagedAiCommentParams) {
+      const client = await getClient(params);
+      return client.request<SparkAgentResolveStagedAiCommentResult>(
+        zcodeProtocolMethods.aiCommentWatchResolve,
+        {
+          root: params.root,
+          id: params.id,
+          action: params.action,
+        },
       );
     },
 

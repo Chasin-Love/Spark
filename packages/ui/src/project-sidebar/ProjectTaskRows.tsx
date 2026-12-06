@@ -24,10 +24,21 @@ import {
   FAVOURITES_KEY,
 } from "@/lib/sparkChatOrganise.js";
 import { ChatsPlusMenu, FolderHeader, OrganiseMenuItems, SectionLabel } from "@/ChatOrganiserParts.js";
+import { chatColorKeyOf } from "@/lib/sparkFrameColor.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
+import { taskGroupKey, taskGroupTitleMessageId } from "@/project-sidebar/grouped-view.js";
+import { CRON_DEFAULT_GROUP_ID, OFF_PEAK_DEFAULT_GROUP_ID } from "@spark/shared";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu.js";
+import { TASK_GROUP_SOLID_COLOR } from "@/project-sidebar/grouped/shared.js";
 import { SplitGroupRow } from "@/project-sidebar/SplitGroupRow.js";
 import { planSplitGroupEntries } from "@/project-sidebar/splitGroupEntries.js";
-import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { buildWorkbenchSessionKey, useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { useSidebarWorkspace } from "@/SidebarWorkspaceContext.js";
 import { useV4SplitPaneEntry } from "@/v4/splitPaneEntryContext.js";
 
 const EMPTY: ProjectTask[] = [];
@@ -74,14 +85,40 @@ export const ProjectTaskRow = memo(function Row({
   // v38: favourites (all projects) and folders (this list) join the right-click menu.
   const [folderOrg, updateFolders] = useSparkChatOrganise(orgKey ?? workspaceKey);
   const [favOrg, updateFavs] = useSparkChatOrganise(FAVOURITES_KEY);
+  const { intl } = useSparkIntl();
   const openBeside = useV4SplitPaneEntry().openBeside;
+  // v127 fix (bug 3): after a split ended, both chats stayed the "active" task of their workspace, so the
+  // old !isActive gate hid Open beside on them forever while never-split tabs kept it. Hide the entry only
+  // when the chat is really on screen: inside a live split group, or the open chat of the current workspace.
+  const shellWorkspace = useSidebarWorkspace();
+  const shellWorkspaceKey = shellWorkspace?.workspaceIdentity?.trim() || shellWorkspace?.workspaceAbsPath;
+  const taskWorkbenchKey = buildWorkbenchSessionKey(
+    {
+      workspacePath: task.workspacePath,
+      ...(task.workspaceIdentity?.trim() ? { workspaceIdentity: task.workspaceIdentity } : {}),
+    },
+    task.taskId,
+  );
+  const inLiveSplit = useWorkbenchGroupStore((state) => Boolean(state.sessionIndex[taskWorkbenchKey]));
+  const onScreen = inLiveSplit || (isActive && workspaceKey === shellWorkspaceKey);
+  const taskGroups = useOptionalProjectDirectory()?.groups;
+  const rowGroupId = taskGroups?.available ? (taskGroups.parents.get(taskGroupKey(task)) ?? null) : null;
+  const rowGroupNode = rowGroupId ? taskGroups?.structure.groups.find((g) => g.id === rowGroupId) : undefined;
+  const rowGroupTitleId = rowGroupNode ? taskGroupTitleMessageId(rowGroupNode) : null;
+  const rowGroup = rowGroupNode
+    ? {
+        color: rowGroupNode.color,
+        title: rowGroupTitleId ? intl.formatMessage({ id: rowGroupTitleId }) : rowGroupNode.title,
+      }
+    : null;
   const organizationActions = useMemo(
     () => (
       <>
         <OrganiseMenuItems
           taskId={task.taskId}
+          chatColorKey={chatColorKeyOf(task)}
           onOpenBeside={
-            openBeside && !isActive
+            openBeside && !onScreen
               ? () =>
                   openBeside({
                     workspacePath: task.workspacePath,
@@ -107,12 +144,85 @@ export const ProjectTaskRow = memo(function Row({
         <TaskGroupTaskMenu task={task} />
       </>
     ),
-    [task, folderOrg, favOrg.favourites, updateFavs, updateFolders, onFolderCreated, openBeside, isActive, remoteSessionId],
+    [task, folderOrg, favOrg.favourites, updateFavs, updateFolders, onFolderCreated, openBeside, onScreen, remoteSessionId],
   );
   // Project identity details are carried only by the project entry; session rows use the task card and do not reuse the project details.
+  // v127 (bug 4): right-click the group tag renames the group inline, from every list (grouped view already had it).
+  const [groupRenaming, setGroupRenaming] = useState(false);
+  const [groupRenameDraft, setGroupRenameDraft] = useState("");
+  const isSystemGroup = rowGroupId === CRON_DEFAULT_GROUP_ID || rowGroupId === OFF_PEAK_DEFAULT_GROUP_ID;
+  // v129: "Rename group" also lives in the chat row's Move-to-group menu; it asks this tag to open inline.
+  useEffect(() => {
+    if (!rowGroupId || isSystemGroup) return;
+    const onRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ groupId?: string }>).detail;
+      if (detail?.groupId !== rowGroupId) return;
+      setGroupRenameDraft(rowGroup?.title ?? "");
+      setGroupRenaming(true);
+    };
+    window.addEventListener("spark:rename-group-requested", onRequest);
+    return () => window.removeEventListener("spark:rename-group-requested", onRequest);
+  }, [rowGroupId, isSystemGroup, rowGroup?.title]);
+  const commitGroupRename = () => {
+    const next = groupRenameDraft.trim();
+    setGroupRenaming(false);
+    if (!next || !rowGroupId || !taskGroups || next === rowGroup?.title) return;
+    void taskGroups.save({ id: rowGroupId, title: next }).catch(() => {
+      toast(intl.formatMessage({ id: "taskGroup.renameFailed" }));
+    });
+  };
   return (
     // Each row renders TaskList independently, and the outer spacing keeps the selected and hover backgrounds from sticking together.
     <div className="py-px">
+      {/* v116b item 39: a chat in a group shows its group name in the group colour, in every list (not only the By group view). */}
+      {rowGroup ? (
+        <div
+          data-testid="task-row-group-tag"
+          className="flex items-center gap-1 px-2.5 pt-0.5 text-[10px] font-bold leading-none"
+        >
+          {groupRenaming ? (
+            <input
+              data-testid="task-group-tag-rename-input"
+              aria-label={intl.formatMessage({ id: "taskGroup.renameGroup" })}
+              value={groupRenameDraft}
+              autoFocus
+              onClick={(event) => event.stopPropagation()}
+              onChange={(event) => setGroupRenameDraft(event.target.value)}
+              onBlur={commitGroupRename}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") commitGroupRename();
+                if (event.key === "Escape") setGroupRenaming(false);
+              }}
+              className="max-w-full rounded border border-border bg-surface px-1 text-[10px] font-bold leading-none text-foreground"
+            />
+          ) : (
+            <ContextMenu modal={false}>
+              <ContextMenuTrigger asChild>
+                <span
+                  onContextMenu={(event) => event.stopPropagation()}
+                  className="inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 text-[#101018]"
+                  style={{ backgroundColor: TASK_GROUP_SOLID_COLOR[rowGroup.color] }}
+                >
+                  {rowGroup.title}
+                </span>
+              </ContextMenuTrigger>
+              {!isSystemGroup ? (
+                <ContextMenuContent>
+                  <ContextMenuItem
+                    data-testid="task-group-tag-rename"
+                    onSelect={() => {
+                      setGroupRenameDraft(rowGroup.title);
+                      setGroupRenaming(true);
+                    }}
+                  >
+                    {intl.formatMessage({ id: "taskGroup.renameGroup" })}
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              ) : null}
+            </ContextMenu>
+          )}
+        </div>
+      ) : null}
       <TaskList
         organizationActions={organizationActions}
         workspacePath={task.workspacePath}

@@ -86,6 +86,9 @@ import type {
 } from "@spark/services";
 import { useCodingPlanBillingDiscountFromService } from "@/CodingPlanBillingDiscount.js";
 import { toast } from "@/components/ui/toast.js";
+import { useRecipeLaunchStore } from "@/store/recipeLaunchStore.js";
+import { useUndoneActionStore } from "@/store/undoneActionStore.js";
+import { UndoneActionCard } from "@/v4/UndoneActionCard.js";
 import { cn } from "@/components/lib/utils.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
@@ -261,6 +264,8 @@ import {
 } from "@/v4/conversationShareAttempt.js";
 import { resolveConversationSelectionTooltipEnabled } from "@/v4/conversationShareModePolicy.js";
 import { buildConversationTurnRenderUnits } from "@/v4/conversationTurnRenderUnits.js";
+import { EditorChecklistCard } from "@/v4/EditorChecklistCard.js";
+import { AiCommentReviewCard } from "@/v4/AiCommentReviewCard.js";
 import { SessionPluginReferenceIconBoundary } from "@/v4/SessionPluginReferenceIconProvider.js";
 import type { ConversationStatusPanelWorkflowRunTarget } from "@/v4/conversationStatusPanelModel.js";
 import {
@@ -2646,7 +2651,7 @@ export function SessionPane({
   );
 
   const handleApplyFileRewind = useCallback(
-    async (target: ConversationRowTarget) => {
+    async (target: ConversationRowTarget, afterCheckpointId?: string, rollbackConversation?: boolean) => {
       const current = snapshotRef.current;
       if (!sessionId || !current) {
         throw new Error("Cannot apply file rewind without an active session revision");
@@ -2655,7 +2660,7 @@ export function SessionPane({
       let commandId: string | null = null;
       const ack = await dispatchCommand(
         "applyFileRewind",
-        { target },
+        { target, ...(afterCheckpointId ? { afterCheckpointId } : {}), ...(rollbackConversation ? { rollbackConversation: true } : {}) },
         sessionId,
         current.revision,
         current.logEpoch,
@@ -4749,6 +4754,64 @@ export function SessionPane({
   // The only assignment point of the ref above (see the note on handleSendWorkflowSaveRequest).
   sendTextRef.current = handleSendText;
 
+  // v125 recipes (Settings > Recipes > Start): a pending one-click launch is consumed only by a NEW
+  // draft in the matching workspace (draftFocusVersion moved past the value recorded at Start), and the
+  // prompt goes through the normal composer send path. If the view or the saved model is unavailable
+  // nothing is sent - the prefilled prompt stays in the input box (warn, never block).
+  const undonePrompt = useUndoneActionStore((state) => state.undonePrompt);
+  const clearUndonePrompt = useUndoneActionStore((state) => state.clearUndonePrompt);
+  const pendingRecipeLaunch = useRecipeLaunchStore((state) => state.pendingLaunch);
+  const clearRecipeLaunch = useRecipeLaunchStore((state) => state.clearRecipeLaunch);
+  const draftFocusVersion = useSparkSessionStore(
+    (state) => state.getWorkspaceState(workspacePath, workspaceIdentity).draftFocusVersion,
+  );
+  useEffect(() => {
+    if (!pendingRecipeLaunch || sessionId !== null) return;
+    if (pendingRecipeLaunch.workspacePath !== workspacePath) return;
+    if ((pendingRecipeLaunch.workspaceIdentity ?? undefined) !== (workspaceIdentity ?? undefined))
+      return;
+    // A stale launch (for example the draft creation was blocked) must never fire into a later draft.
+    if (Date.now() - pendingRecipeLaunch.requestedAt > 60_000) {
+      clearRecipeLaunch();
+      return;
+    }
+    if (draftFocusVersion === pendingRecipeLaunch.draftFocusVersionAtRequest) return;
+    // The selection View may not be loaded yet; wait for it rather than misreporting the model as gone.
+    if (!modelSelectionView) return;
+    clearRecipeLaunch();
+    const base = draftConfigRef.current;
+    const config = createComposerSubmissionConfig(
+      pendingRecipeLaunch.modelSelection || pendingRecipeLaunch.mode
+        ? {
+            modelSelection: pendingRecipeLaunch.modelSelection ?? base?.modelSelection,
+            mode: pendingRecipeLaunch.mode ?? base?.mode,
+            // An explicit recipe mode derives planEnabled from the mode itself (plan -> plan on).
+            ...(pendingRecipeLaunch.mode ? {} : { planEnabled: base?.planEnabled }),
+          }
+        : base,
+      modelSelectionView,
+    );
+    if (!config) {
+      toast(
+        "The recipe's saved model is not available. The prompt is in the input box - pick a model and send it yourself.",
+      );
+      return;
+    }
+    void handleSendText(pendingRecipeLaunch.prompt, { submission: config }).catch(() => {
+      // A failed send keeps the prefilled draft and the pane shows its own error banner.
+    });
+  }, [
+    pendingRecipeLaunch,
+    sessionId,
+    workspacePath,
+    workspaceIdentity,
+    draftFocusVersion,
+    modelSelectionView,
+    handleSendText,
+    clearRecipeLaunch,
+    draftConfigRef,
+  ]);
+
   const handleComposerEditRewindWorkspace = useCallback(() => {
     composerEditWorkspaceModeRef.current = "rewind";
     setComposerEditSubmitRequest((request) => request + 1);
@@ -6620,6 +6683,49 @@ export function SessionPane({
       {/* A blocking interaction hides only the editor; the queue is accepted input and must still be manageable.
           When shown independently it cancels the negative margin joining the queue to the input box, without changing the original command or data ownership. */}
       {blockingInteractionId && queueNode ? <div className="pb-7">{queueNode}</div> : null}
+      {/* Idea 2: a clear, always-visible indicator while AI comment watch is on (settings toggle, default off). */}
+      {sharedSettings?.aiCommentWatchEnabled === true ? (
+        <div
+          role="status"
+          data-testid="v4-ai-comment-watch-indicator"
+          className="w-full min-w-0 rounded-xl border border-border bg-surface px-4 py-2 text-ui-sm text-foreground-subtle"
+        >
+          Watching for AI comments: a comment ending in AI! acts, AI? answers. Turn off in Settings.
+        </div>
+      ) : null}
+      {/* v128: staged AI comments wait here for explicit per-comment review; nothing sends without Approve. */}
+      {sharedSettings?.aiCommentWatchEnabled === true && !readOnly ? (
+        <AiCommentReviewCard
+          sparkSessionService={sparkSessionService}
+          sessionId={sessionId}
+          workspacePath={workspacePath}
+          workspaceIdentity={workspaceIdentity}
+        />
+      ) : null}
+      {/* Idea 3: editor checklist - the approved plan's items pinned above the input box, manual ticks. */}
+      {readOnly ? null : (
+        <EditorChecklistCard
+          sessionId={sessionId}
+          toolCalls={state.sessionPlans}
+        />
+      )}
+      {/* v126: after a files-and-chat restore, re-show the first undone action with run / edit / skip. */}
+      {readOnly || !undonePrompt ? null : (
+        <UndoneActionCard
+          text={undonePrompt}
+          onRun={() => {
+            clearUndonePrompt();
+            void handleSendText(undonePrompt).catch(() => {
+              // A failed re-run keeps the text available via Edit; the pane shows its own send error.
+            });
+          }}
+          onEdit={() => {
+            replaceComposerDraft({ text: undonePrompt });
+            clearUndonePrompt();
+          }}
+          onSkip={clearUndonePrompt}
+        />
+      )}
       {composerNode}
       {composerEdit.editSession?.conflictPreview ? (
         <ConversationFileRewindDialog

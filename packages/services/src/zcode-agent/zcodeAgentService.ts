@@ -285,6 +285,10 @@ import type {
   ZCodeAgentSessionRuntimePreferencesRequest,
   ZCodeAgentTaskTokenUsageParams,
   ZCodeAgentSetModeParams,
+  ZCodeAgentListStagedAiCommentsParams,
+  ZCodeAgentResolveStagedAiCommentParams,
+  ZCodeAgentStagedAiComment,
+  ZCodeAgentResolveStagedAiCommentResult,
   ZCodeAgentSetModelParams,
   ZCodeAgentSetPluginEnabledParams,
   ZCodeAgentSetWorkspacePluginTrustParams,
@@ -6571,6 +6575,26 @@ export function createZCodeAgentService(
           expectedRevision: params.expectedRevision,
         },
         zcodeSessionStateSnapshotSchema,
+      );
+    },
+
+    // v128: AI comment review. Listing feeds the review card; resolve carries Chasin's explicit decision.
+    async listStagedAiComments(params: ZCodeAgentListStagedAiCommentsParams) {
+      const client = await getClient(params);
+      return client.request<ZCodeAgentStagedAiComment[]>(zcodeProtocolMethods.aiCommentWatchListStaged, {
+        root: params.root,
+      });
+    },
+
+    async resolveStagedAiComment(params: ZCodeAgentResolveStagedAiCommentParams) {
+      const client = await getClient(params);
+      return client.request<ZCodeAgentResolveStagedAiCommentResult>(
+        zcodeProtocolMethods.aiCommentWatchResolve,
+        {
+          root: params.root,
+          id: params.id,
+          action: params.action,
+        },
       );
     },
 

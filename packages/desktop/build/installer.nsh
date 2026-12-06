@@ -34,7 +34,14 @@
 
 ; Rename compat: installs made before the manifest rename carry the legacy file name;
 ; adopt it in place so the selective-delete cleanup keeps working across the rename.
-Function SparkMigrateLegacyInstallManifest
+; v116b: NSIS only allows functions whose names start with "un." to be called from the uninstaller. customRemoveFiles
+; is compiled into BOTH the installer and the uninstaller, so the function gets the "un." name in the uninstaller pass.
+!ifdef BUILD_UNINSTALLER
+  !define SPARK_MIGRATE_MANIFEST_FN un.SparkMigrateLegacyInstallManifest
+!else
+  !define SPARK_MIGRATE_MANIFEST_FN SparkMigrateLegacyInstallManifest
+!endif
+Function ${SPARK_MIGRATE_MANIFEST_FN}
   IfFileExists "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}" sparkMigrateManifestDone
   IfFileExists "$INSTDIR\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" 0 sparkMigrateManifestCheckNested
     Rename "$INSTDIR\${SPARK_LEGACY_INSTALL_MANIFEST_NAME}" "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}"
@@ -108,7 +115,7 @@ FunctionEnd
     !ifdef BUILD_UNINSTALLER
       !insertmacro customRemoveFilesDiagnosticsStart
     !endif
-    Call SparkMigrateLegacyInstallManifest
+    Call ${SPARK_MIGRATE_MANIFEST_FN}
     ClearErrors
     FileOpen $R0 "$INSTDIR\${SPARK_INSTALL_MANIFEST_NAME}" r
     IfErrors zcodeManifestMissing

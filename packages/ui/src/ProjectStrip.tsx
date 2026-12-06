@@ -1,22 +1,47 @@
 import { useEffect, useMemo, useState } from "react";
-import { buildStrip, projectKeyOf, stripShortcutIndex, type StripTask } from "@/lib/sparkProjectStrip.js";
-import { readFrameColorSeparation, readProjectFrameColor, setProjectFrameColor, subscribeFrameColors } from "@/lib/sparkFrameColor.js";
+import { buildChatColorStrip, stripShortcutIndex, type StripTask } from "@/lib/sparkProjectStrip.js";
+import {
+  chatColorKeyOf,
+  readExplicitProjectFrameColor,
+  readFrameColorSeparation,
+  readTaskFrameColor,
+  removeTaskFrameColorEverywhere,
+  subscribeFrameColors,
+} from "@/lib/sparkFrameColor.js";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu.js";
 import { X } from "lucide-react";
 
-/** Row of coloured dots, one per project. Click or Alt+1..8 opens that project's newest chat. */
+/**
+ * v129: Chasin's colour bubbles. One bubble per colour in use among chats, at the bottom of the sidebar.
+ * Clicking a bubble opens that colour's newest chat (click green, the green chat opens). The bubble of the
+ * currently open chat carries the ring, and the ring moves the moment the colour is set (no store round-trip
+ * wait). Right click a bubble: remove that colour from every chat that carries it. Alt+1..8 opens by position.
+ *
+ * A chat's colour comes from the chat row's right-click menu ("Chat colour"); a chat without its own colour
+ * inherits its project's colour, so colours set before v129 still show as bubbles.
+ */
 export function ProjectStrip<T extends StripTask>({
   tasks,
-  activeKey,
+  activeTask,
   onOpen,
 }: {
   tasks: readonly T[];
-  activeKey?: string;
+  /** The currently open chat (its colour decides which bubble carries the ring); undefined when none is open. */
+  activeTask?: T;
   onOpen: (task: T) => void;
 }) {
-  const entries = useMemo(() => buildStrip(tasks), [tasks]);
   const [, bump] = useState(0);
   useEffect(() => subscribeFrameColors(() => bump((n) => n + 1)), []);
+  const colorOf = (task: T): string | undefined =>
+    readTaskFrameColor(chatColorKeyOf(task)) ??
+    readExplicitProjectFrameColor(task.workspaceIdentity?.trim() || task.workspacePath);
+  const entries = useMemo(
+    () => buildChatColorStrip(tasks, colorOf),
+    // bump re-reads the colour store on every change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tasks, bump],
+  );
+  const activeColor = activeTask ? colorOf(activeTask) : undefined;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const i = stripShortcutIndex(e);
@@ -27,28 +52,31 @@ export function ProjectStrip<T extends StripTask>({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [entries, onOpen]);
-  if (entries.length < 2 || !readFrameColorSeparation()) return null;
+  // Only colours in use get a bubble; with no coloured chat the strip stays hidden.
+  if (entries.length < 1 || !readFrameColorSeparation()) return null;
   return (
     <div data-testid="spark-project-strip" className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-[var(--spark-pill-surface)] px-2 py-1.5">
       {entries.map((entry, i) => {
-        const active = entry.key === (activeKey ?? projectKeyOf(entry.newest)) && activeKey !== undefined;
+        const active = activeColor !== undefined && entry.color === activeColor;
         return (
-          <ContextMenu key={entry.key}>
+          <ContextMenu key={entry.color}>
             <ContextMenuTrigger asChild>
               <button
                 type="button"
-                title={`${entry.label} (Alt+${i + 1})`}
-                aria-label={`${entry.label}, Alt+${i + 1}`}
+                title={`Open the newest chat with this colour (Alt+${i + 1})`}
+                aria-label={`Colour bubble, Alt+${i + 1} opens its newest chat`}
                 aria-pressed={active}
-                data-spark-strip-dot={entry.key}
+                data-spark-strip-dot={entry.color}
                 onClick={() => onOpen(entry.newest)}
-                className="size-5 shrink-0 rounded-full border border-black/10 outline-offset-2 transition-transform hover:scale-110 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-[var(--spark-sidebar-ink)]"
-                style={{ backgroundColor: readProjectFrameColor(entry.key) }}
+                className="size-6 shrink-0 cursor-pointer rounded-full border border-black/10 outline-offset-2 transition-transform hover:scale-110 hover:outline hover:outline-2 hover:outline-[color-mix(in_oklab,var(--spark-sidebar-ink)_55%,transparent)] active:scale-95 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-[var(--spark-sidebar-ink)] [app-region:no-drag]"
+                style={{ backgroundColor: entry.color }}
               />
             </ContextMenuTrigger>
             <ContextMenuContent>
-              {/* v116 item 35: right click a colour circle, one option with a cross removes that project's colour. */}
-              <ContextMenuItem data-testid="spark-strip-remove-colour" onSelect={() => setProjectFrameColor(entry.key, null)}>
+              <ContextMenuItem
+                data-testid="spark-strip-remove-colour"
+                onSelect={() => removeTaskFrameColorEverywhere(entry.color)}
+              >
                 <X className="mr-2 size-3.5" />
                 Remove colour
               </ContextMenuItem>

@@ -14,6 +14,22 @@ export * from "./compact/index.js";
 // Memory paths
 export { resolveProjectMemoryRoot } from "./memory/project-root.js";
 
+// Idea 2: AI comment watch (pure module; the host manages lifecycle and dispatch)
+export {
+  startAiCommentWatch,
+  settleTriggerComment,
+  extractTriggerComments,
+} from "./runtime/ai-comments/aiCommentWatch.js";
+export type {
+  AiCommentWatchHandle,
+  AiCommentWatchOptions,
+  AiTriggerComment,
+} from "./runtime/ai-comments/aiCommentWatch.js";
+
+// v128: staged review for watched AI comments (detection stages only; approval in the app is what sends)
+export { createAiCommentStage } from "./runtime/ai-comments/aiCommentStage.js";
+export type { AiCommentStage, StagedAiComment } from "./runtime/ai-comments/aiCommentStage.js";
+
 // Tool components
 export { ToolScheduler, defaultToolScheduler, READ_ONLY_TOOLS } from "./tool/scheduler.js";
 export type { ToolSchedule, ToolScheduleItem, ToolDependency } from "./tool/scheduler.js";

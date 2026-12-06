@@ -27,6 +27,17 @@ const TASK_GROUP_COLOR_CLASS: Record<SparkTaskGroupColor, string> = {
   blue: "bg-sky-300 text-sky-900 dark:bg-sky-400/32 dark:text-sky-50",
   purple: "bg-violet-300 text-violet-900 dark:bg-violet-400/32 dark:text-violet-50",
 };
+// v116b item 39: one solid colour per group colour, used for the header fill, the colour bar, the count badge and the member rail,
+// so a group is visible at a glance on any frame colour.
+const TASK_GROUP_SOLID_COLOR: Record<SparkTaskGroupColor, string> = {
+  gray: "#a1a1aa",
+  red: "#fb7185",
+  orange: "#fb923c",
+  yellow: "#fbbf24",
+  green: "#34d399",
+  blue: "#38bdf8",
+  purple: "#a78bfa",
+};
 const TASK_GROUP_BORDER_COLOR_CLASS: Record<SparkTaskGroupColor, string> = {
   gray: "border-zinc-500/70 dark:border-zinc-400/55",
   red: "border-rose-500/70 dark:border-rose-400/52",
@@ -39,12 +50,12 @@ const TASK_GROUP_BORDER_COLOR_CLASS: Record<SparkTaskGroupColor, string> = {
 const TASK_GROUP_CONTAINER_CLASS =
   "relative pt-2.5 pb-0 transition-[width,max-width] duration-200 ease-out";
 const TASK_GROUP_HEADER_CLASS =
-  "mb-0.5 flex h-8 items-center gap-1 rounded-lg border border-transparent pl-1.5 pr-1 text-ui-base text-foreground transition-[background-color,border-color,box-shadow] hover:bg-surface-hover";
+  "mb-0.5 flex h-8 items-center gap-1 rounded-lg border border-transparent pl-2.5 pr-1 text-ui-base font-semibold text-foreground transition-[background-color,border-color,box-shadow] hover:bg-surface-hover";
 const TASK_GROUP_TITLE_CLASS =
   "min-w-0 max-w-full cursor-pointer truncate rounded-sm px-1 text-left text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused";
 const TASK_GROUP_COUNT_BADGE_CLASS =
-  "inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-tag/50 px-1.5 py-0.5 text-ui-sm font-medium leading-none text-foreground-subtle";
-const TASK_GROUP_CONTENT_CLASS = "ml-4 border-l py-px pl-2";
+  "inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-ui-sm font-bold leading-none text-[#101018]";
+const TASK_GROUP_CONTENT_CLASS = "ml-4 mb-1 rounded-r-lg border-l-[3px] py-1 pl-2";
 // The row is a vertical column: the first row (title + right-side meta info) is fixed at 28px, and a workflow run row can hang below it, so the outer layer sets only min-h.
 const TASK_GROUP_ROW_CLASS =
   "flex min-h-7 w-full min-w-0 flex-col justify-center rounded-lg border border-transparent pl-2.5 pr-1 text-left text-ui-base transition-[background-color,border-color,color,opacity]";
@@ -53,6 +64,7 @@ export {
   TASK_GROUP_ROW_LINE_CLASS,
   TASK_GROUP_COLOR_CLASS,
   TASK_GROUP_BORDER_COLOR_CLASS,
+  TASK_GROUP_SOLID_COLOR,
   TASK_GROUP_COLORS,
   TASK_GROUP_CONTAINER_CLASS,
   TASK_GROUP_CONTENT_CLASS,

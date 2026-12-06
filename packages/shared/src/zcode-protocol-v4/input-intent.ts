@@ -59,6 +59,15 @@ export const conversationInputSourceSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   extensionInputSourceSchema,
+  // Idea 2: a message picked up from a watched editor comment (AI! / AI?). The userInput row keeps the file and line,
+  // so it is visible in the chat that this turn came from a comment, not from typing.
+  z
+    .object({
+      kind: z.literal("aiComment"),
+      path: z.string().min(1).max(4096),
+      line: z.number().int().positive(),
+    })
+    .strict(),
 ]);
 export type ConversationInputSource = z.infer<typeof conversationInputSourceSchema>;
 

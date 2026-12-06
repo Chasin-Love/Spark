@@ -15,6 +15,7 @@ import {
   Terminal,
   AlarmClock,
   Anchor,
+  BookOpen,
   Brain,
   Blocks,
   Globe2,
@@ -148,6 +149,12 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     icon: AlarmClock,
     titleId: "settings.automations.title",
     titleBadgeId: "settings.automations.betaBadge",
+    groupId: "agentCapabilities",
+  },
+  {
+    id: "recipes",
+    icon: BookOpen,
+    titleId: "settings.recipes.title",
     groupId: "agentCapabilities",
   },
   {

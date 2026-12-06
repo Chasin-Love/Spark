@@ -12,6 +12,7 @@ import {
   taskGroupKey,
 } from "@/project-sidebar/grouped-view.js";
 import type { ProjectTask } from "@/project-sidebar/contract.js";
+import { CRON_DEFAULT_GROUP_ID, OFF_PEAK_DEFAULT_GROUP_ID } from "@spark/shared";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import { toast } from "@/components/ui/toast.js";
@@ -20,6 +21,7 @@ export function TaskGroupTaskMenu({ task }: { task: ProjectTask }) {
   const { intl } = useSparkIntl();
   if (!groups.available || task.archived) return null;
   const parent = groups.parents.get(taskGroupKey(task)) ?? null;
+  const isSystem = parent === CRON_DEFAULT_GROUP_ID || parent === OFF_PEAK_DEFAULT_GROUP_ID;
   const move = (groupId: string | null) => {
     void groups
       .move({ node: { type: "task", task: groupTaskRef(task) }, sourceGroupId: parent, groupId })
@@ -76,6 +78,17 @@ export function TaskGroupTaskMenu({ task }: { task: ProjectTask }) {
       {parent ? (
         <ContextMenuItem data-testid="task-group-remove" onSelect={() => move(null)}>
           {intl.formatMessage({ id: "taskGroup.remove" })}
+        </ContextMenuItem>
+      ) : null}
+      {/* v129: rename from the chat row menu too, not only the group tag right-click (Chasin could not find it). */}
+      {parent && !isSystem ? (
+        <ContextMenuItem
+          data-testid="task-group-rename-from-menu"
+          onSelect={() => {
+            window.dispatchEvent(new CustomEvent("spark:rename-group-requested", { detail: { groupId: parent } }));
+          }}
+        >
+          {intl.formatMessage({ id: "taskGroup.renameGroup" })}
         </ContextMenuItem>
       ) : null}
       <ContextMenuSeparator />

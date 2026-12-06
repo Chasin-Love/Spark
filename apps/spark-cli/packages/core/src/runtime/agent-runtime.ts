@@ -978,6 +978,10 @@ export interface AgentRuntime {
     targetTurnId?: TurnId;
     traceContext?: TraceContext;
     commitAfterApply?: () => Promise<void>;
+    // v120: undo only the checkpoints after this one within the target set (per-action restore).
+    undoAfterCheckpointId?: string;
+    // v124: also roll the conversation back to just after this checkpoint's message, atomically.
+    rewindConversationAfterCheckpoint?: string;
   }): Promise<WorkspaceFileRewindApplyResult>;
   sampleModel(
     input: import("./methods/sample-model.js").SampleModelInput,

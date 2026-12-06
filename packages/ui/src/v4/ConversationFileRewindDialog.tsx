@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Undo2Icon } from "lucide-react";
 import {
   TID_V4_EDIT_WORKSPACE_CONFLICT_CONVERSATION_ONLY,
   TID_V4_EDIT_WORKSPACE_CONFLICT_DIALOG,
   TID_V4_FILE_REWIND_CONFIRM_LOCKED,
 } from "@spark/shared/test-ids";
-import type { V4ConversationFileRewindPreviewResult } from "@spark/shared/zcode-protocol-v4";
+import type {
+  V4ConversationFileRewindCheckpoint,
+  V4ConversationFileRewindPreviewResult,
+} from "@spark/shared/zcode-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,
@@ -31,6 +35,8 @@ interface ConversationFileRewindDialogProps {
   applying: boolean;
   error: string | null;
   onApply: () => void;
+  /** v120: restore the workspace to just after one step of the turn (undo only the later actions). */
+  onApplyAfterCheckpoint?: (checkpointId: string, rollbackConversation?: boolean) => void;
   /** File undo is locked by the session: the "Undo files" button is disabled and a hover hint gives the reason. */
   applyLocked?: boolean;
   variant?: "fileRewind" | "editConflict";
@@ -81,6 +87,31 @@ function PreviewFileList({
   );
 }
 
+/** v120: one restorable step = one assistant message; parallel tool calls of the same step stay together. */
+type RewindStep = { anchorCheckpointId: string; fileCount: number; messageId: string; toolNames: string[] };
+
+function groupCheckpointsIntoSteps(
+  checkpoints: readonly V4ConversationFileRewindCheckpoint[],
+): RewindStep[] {
+  const steps: RewindStep[] = [];
+  for (const checkpoint of checkpoints) {
+    const last = steps[steps.length - 1];
+    if (last && last.messageId === checkpoint.messageId) {
+      last.anchorCheckpointId = checkpoint.checkpointId;
+      last.fileCount += checkpoint.fileCount;
+      if (!last.toolNames.includes(checkpoint.toolName)) last.toolNames.push(checkpoint.toolName);
+    } else {
+      steps.push({
+        anchorCheckpointId: checkpoint.checkpointId,
+        fileCount: checkpoint.fileCount,
+        messageId: checkpoint.messageId,
+        toolNames: [checkpoint.toolName],
+      });
+    }
+  }
+  return steps;
+}
+
 export function ConversationFileRewindDialog({
   open,
   onOpenChange,
@@ -89,6 +120,7 @@ export function ConversationFileRewindDialog({
   applying,
   error,
   onApply,
+  onApplyAfterCheckpoint,
   applyLocked = false,
   variant = "fileRewind",
   onConversationOnly,
@@ -97,6 +129,13 @@ export function ConversationFileRewindDialog({
   const safeCount = preview?.safeFiles.length ?? 0;
   const unsafeCount = preview?.unsafeFiles.length ?? 0;
   const ignoredCount = preview?.ignoredFiles.length ?? 0;
+  // v120: per-step restore. The last step has nothing after it, so it gets no button.
+  const [confirmStep, setConfirmStep] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) setConfirmStep(null);
+  }, [open]);
+  const steps = useMemo(() => groupCheckpointsIntoSteps(preview?.checkpoints ?? []), [preview]);
+  const showSteps = variant === "fileRewind" && steps.length >= 2 && Boolean(onApplyAfterCheckpoint);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -159,6 +198,79 @@ export function ConversationFileRewindDialog({
                     )}
                   </h3>
                   <PreviewFileList files={preview.ignoredFiles} type="ignored" />
+                </section>
+              ) : null}
+              {showSteps ? (
+                <section className="grid gap-1" data-testid="spark-rewind-steps">
+                  <h3 className="text-ui-base font-medium">Undo only the actions after one step</h3>
+                  {confirmStep === null ? (
+                    steps.slice(0, -1).map((step, index) => (
+                      <div
+                        key={step.anchorCheckpointId}
+                        className="flex items-center justify-between gap-3 rounded-md border border-border bg-input/30 px-2 py-1.5"
+                      >
+                        <span className="min-w-0 truncate text-ui-xs text-foreground">
+                          Step {index + 1} · {step.toolNames.join(", ")} · {step.fileCount}{" "}
+                          {step.fileCount === 1 ? "file" : "files"}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={applying || applyLocked}
+                          onClick={() => setConfirmStep(index)}
+                        >
+                          Undo after this step
+                        </Button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="grid gap-2 rounded-md border border-border bg-input/30 px-2 py-1.5">
+                      <p className="text-ui-xs text-foreground">
+                        Undo every file action after step {confirmStep + 1}? Choose what to roll back.
+                        Both choices restore the files those later actions wrote, and nothing is deleted
+                        (replaced files go to the trash first). Restoring the chat too rolls the
+                        conversation back to that step so the chat matches the files.
+                      </p>
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={applying}
+                          onClick={() => setConfirmStep(null)}
+                        >
+                          Back
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          disabled={applying || applyLocked}
+                          data-testid="spark-rewind-after-step-confirm"
+                          onClick={() =>
+                            onApplyAfterCheckpoint?.(steps[confirmStep]!.anchorCheckpointId, false)
+                          }
+                        >
+                          {applying ? <LoaderCircle className="animate-spin" /> : <Undo2Icon />}
+                          Restore files only
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={applying || applyLocked}
+                          data-testid="spark-rewind-after-step-confirm-with-chat"
+                          onClick={() =>
+                            onApplyAfterCheckpoint?.(steps[confirmStep]!.anchorCheckpointId, true)
+                          }
+                        >
+                          {applying ? <LoaderCircle className="animate-spin" /> : <Undo2Icon />}
+                          Restore files and chat
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </section>
               ) : null}
             </>

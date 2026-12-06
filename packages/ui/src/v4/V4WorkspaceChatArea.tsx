@@ -207,7 +207,6 @@ export function V4WorkspaceChatArea({
   const focusGroupPaneAction = useWorkbenchGroupStore((state) => state.focusPane);
   const closeGroupPaneAction = useWorkbenchGroupStore((state) => state.closePane);
   const swapGroupPanesAction = useWorkbenchGroupStore((state) => state.swapPanes);
-  const deactivateGroupAction = useWorkbenchGroupStore((state) => state.deactivateActiveGroup);
   const confirmRestoredGroupPaneSessionAction = useWorkbenchGroupStore(
     (state) => state.confirmRestoredPaneSession,
   );
@@ -450,7 +449,7 @@ export function V4WorkspaceChatArea({
     ],
   );
 
-  // Item 28: swap by drag, and expand (unsplit) one pane to full size.
+  // Item 28: swap by drag. (v116b item 40: the fake "expand" control is removed; the pane X ends the split.)
   const paneSplitControls = useMemo<PaneSplitControls | null>(() => {
     if (!activeGroup) {
       return null;
@@ -465,13 +464,8 @@ export function V4WorkspaceChatArea({
         // The focused pane keeps its place but now shows the other chat, so the shell follows it.
         syncShellActiveSession(selectWorkbenchGroupActiveBinding(swapped));
       },
-      expandPane: (paneId) => {
-        const binding = selectWorkbenchGroupPaneBinding(activeGroup, paneId);
-        syncShellActiveSession(binding);
-        deactivateGroupAction();
-      },
     };
-  }, [activeGroup, deactivateGroupAction, swapGroupPanesAction, syncShellActiveSession]);
+  }, [activeGroup, swapGroupPanesAction, syncShellActiveSession]);
 
   // v116 item 31: drop a chat from the sidebar onto a pane = split that pane (Zen-style). With no split yet, the chat on screen becomes the first pane.
   const splitSessionIntoGroupAction = useWorkbenchGroupStore((state) => state.splitSessionIntoGroup);

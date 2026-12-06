@@ -59,12 +59,12 @@ importers:
       '@release-it/conventional-changelog':
         specifier: ^10.0.6
         version: 10.0.6(conventional-commits-filter@5.0.0)(conventional-commits-parser@6.4.0)(release-it@19.2.4(@types/node@25.6.0)(magicast@0.5.5))
-      '@spark/shared':
-        specifier: workspace:*
-        version: link:packages/shared
       '@spark/cua':
         specifier: workspace:*
         version: link:packages/spark-cua
+      '@spark/shared':
+        specifier: workspace:*
+        version: link:packages/shared
       '@tanstack/react-virtual':
         specifier: ^3.13.23
         version: 3.13.23(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -244,6 +244,9 @@ importers:
       '@spark/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@spark/cua':
+        specifier: workspace:*
+        version: link:../../../../packages/spark-cua
       '@spark/dynamic-workflow':
         specifier: workspace:*
         version: link:../dynamic-workflow
@@ -256,9 +259,6 @@ importers:
       '@spark/shared':
         specifier: workspace:*
         version: link:../../../../packages/shared
-      '@spark/cua':
-        specifier: workspace:*
-        version: link:../../../../packages/spark-cua
       ai:
         specifier: 6.0.193
         version: 6.0.193(zod@4.6.5)
@@ -498,6 +498,9 @@ importers:
       '@spark/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@spark/cua':
+        specifier: workspace:*
+        version: link:../../../../packages/spark-cua
       '@spark/dynamic-workflow':
         specifier: workspace:*
         version: link:../dynamic-workflow
@@ -510,9 +513,6 @@ importers:
       '@spark/shared-types':
         specifier: workspace:*
         version: link:../shared-types
-      '@spark/cua':
-        specifier: workspace:*
-        version: link:../../../../packages/spark-cua
       cheerio:
         specifier: ^1.0.0
         version: 1.2.0
@@ -683,12 +683,12 @@ importers:
       '@spark/core':
         specifier: workspace:*
         version: link:../core
-      '@spark/shared':
-        specifier: workspace:*
-        version: link:../../../../packages/shared
       '@spark/cua':
         specifier: workspace:*
         version: link:../../../../packages/spark-cua
+      '@spark/shared':
+        specifier: workspace:*
+        version: link:../../../../packages/shared
       zod:
         specifier: ^4.4.3
         version: 4.6.5
@@ -799,6 +799,19 @@ importers:
 
   apps/spark-cli/packages/skill-creator-plugin: {}
 
+  apps/spark-cli/packages/spark-cua-plugin:
+    dependencies:
+      '@spark/cua':
+        specifier: workspace:*
+        version: link:../../../../packages/spark-cua
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.12.2
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   apps/spark-cli/packages/spreadsheets-plugin:
     devDependencies:
       '@spark/office-runtime':
@@ -892,7 +905,7 @@ importers:
 
   apps/spark-cli/packages/visualize-plugin: {}
 
-  apps/spark-cli/packages/spark-cua-plugin:
+  apps/spark-cli/packages/zcode-cua-plugin:
     dependencies:
       '@spark/cua':
         specifier: workspace:*
@@ -1091,6 +1104,9 @@ importers:
       '@spark/client':
         specifier: workspace:*
         version: link:../client
+      '@spark/cua':
+        specifier: workspace:*
+        version: link:../spark-cua
       '@spark/e2e-report':
         specifier: workspace:*
         version: link:../e2e-report
@@ -1115,9 +1131,6 @@ importers:
       '@spark/ui':
         specifier: workspace:*
         version: link:../ui
-      '@spark/cua':
-        specifier: workspace:*
-        version: link:../zcode-cua
       electron-updater:
         specifier: 6.8.10
         version: 6.8.10
@@ -1509,6 +1522,9 @@ importers:
       '@larksuiteoapi/node-sdk':
         specifier: 1.64.0
         version: 1.64.0
+      '@spark/cua':
+        specifier: workspace:*
+        version: link:../spark-cua
       '@spark/provider':
         specifier: workspace:*
         version: link:../provider
@@ -1524,9 +1540,6 @@ importers:
       '@spark/shared':
         specifier: workspace:*
         version: link:../shared
-      '@spark/cua':
-        specifier: workspace:*
-        version: link:../zcode-cua
       chokidar:
         specifier: 4.0.3
         version: 4.0.3
@@ -1810,6 +1823,67 @@ importers:
       ws:
         specifier: 8.20.0
         version: 8.20.0
+
+  packages/spark-cua:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.27.1
+        version: 1.29.0(zod@4.6.5)
+
+  packages/spark-server-cli:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^1.19.11
+        version: 1.19.14(hono@4.12.12)
+      '@hono/node-ws':
+        specifier: ^1.3.0
+        version: 1.3.0(@hono/node-server@1.19.14(hono@4.12.12))(hono@4.12.12)
+      '@napi-rs/keyring':
+        specifier: 2.1.2
+        version: 2.1.2
+      '@spark/rpc':
+        specifier: workspace:*
+        version: link:../rpc
+      '@spark/services':
+        specifier: workspace:*
+        version: link:../services
+      '@spark/shared':
+        specifier: workspace:*
+        version: link:../shared
+      hono:
+        specifier: ^4.12.9
+        version: 4.12.12
+      ws:
+        specifier: ^8.20.0
+        version: 8.20.0
+      yauzl:
+        specifier: ^3.3.0
+        version: 3.3.0
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
+    devDependencies:
+      '@types/node':
+        specifier: ^25.5.0
+        version: 25.6.0
+      '@types/ws':
+        specifier: ^8.18.1
+        version: 8.18.1
+      '@types/yauzl':
+        specifier: ^2.10.3
+        version: 2.10.3
+      tar:
+        specifier: 7.5.13
+        version: 7.5.13
+      tsup:
+        specifier: ^8.4.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.9)(tsx@4.21.0)(typescript@6.0.2)(yaml@2.9.0)
+      tsx:
+        specifier: ^4.19.4
+        version: 4.21.0
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.2
 
   packages/stream-animate:
     dependencies:
@@ -2178,13 +2252,7 @@ importers:
         specifier: ^8.0.2
         version: 8.0.8(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.0)
 
-  packages/spark-cua:
-    dependencies:
-      '@modelcontextprotocol/sdk':
-        specifier: ^1.27.1
-        version: 1.29.0(zod@4.6.5)
-
-  packages/spark-server-cli:
+  packages/zcode-server-cli:
     dependencies:
       '@hono/node-server':
         specifier: ^1.19.11
@@ -4083,6 +4151,7 @@ packages:
   '@opentelemetry/sdk-trace-base@2.6.1':
     resolution: {integrity: sha512-r86ut4T1e8vNwB35CqCcKd45yzqH6/6Wzvpk2/cZB8PsPLlZFTvrh8yfOS3CYZYcUmAx4hHTZJ8AO8Dj8nrdhw==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
@@ -20630,6 +20699,10 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.4
 
+  fdir@6.5.0(picomatch@4.0.7):
+    optionalDependencies:
+      picomatch: 4.0.7
+
   fetch-blob@3.2.0:
     dependencies:
       node-domexception: 1.0.0
@@ -23609,8 +23682,7 @@ snapshots:
 
   picomatch@4.0.4: {}
 
-  picomatch@4.0.7:
-    optional: true
+  picomatch@4.0.7: {}
 
   pify@2.3.0: {}
 
@@ -25233,8 +25305,8 @@ snapshots:
 
   tinyglobby@0.2.16:
     dependencies:
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
 
   tinypool@2.1.0: {}
 

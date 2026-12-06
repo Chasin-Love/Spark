@@ -10,6 +10,7 @@ import { resolvePersistedUiLocale, resolvePersistedUiLocalePreference } from "./
 import { REMOTE_ASSET_INSTALL_MODES } from "./remoteAssetInstallMode.js";
 import { isKnownRemoteResourcePackageId } from "./remoteResourcePackages.js";
 import { wslUserSchema } from "./wslUserValidation.js";
+import { sparkRecipeListSchema, sparkRecipeSchema } from "./recipe-types.js";
 import { SPARK_ENABLED_AGENT_PROVIDERS } from "./zcode-agent-policy.js";
 import { DYNAMIC_WORKFLOW_MODES } from "./dynamic-workflow-feature.js";
 import { normalizeSparkEndpointOrigin } from "./zcodeEndpoint.js";
@@ -539,6 +540,8 @@ function migrateLegacyWorkspaceSession(value: unknown): unknown {
 
 const appSettingsObjectSchema = z.object({
   recentProjects: z.array(z.string()).default([]),
+  // One-click starters (Settings > Recipes); read-side tolerant per entry, a bad one is dropped not fatal.
+  recipes: sparkRecipeListSchema.default([]),
   locale: localeSchema.default("zh-CN"),
   // User shortcut overrides (semantic validation is fault-tolerant at the ui/src/shortcuts effective-table stage, and the schema only handles the shape)
   shortcutBindings: z.record(z.string(), z.array(z.string())).optional(),
@@ -557,6 +560,7 @@ const appSettingsObjectSchema = z.object({
   remoteSetupTimeLimitMinutes: z.number().int().min(0).max(1440).default(0),
   cafeModeMinutes: z.number().int().min(0).max(1440).default(0),
   cafeModeExpiresAt: z.number().min(0).default(0),
+  aiCommentWatchEnabled: z.boolean().default(false),
   embeddedBrowserViewportPreference: embeddedBrowserViewportPreferenceSchema.default(
     DEFAULT_EMBEDDED_BROWSER_VIEWPORT_PREFERENCE,
   ),
@@ -659,6 +663,7 @@ export const appSettingsSchema = z.preprocess(
 
 export const appSettingsPatchSchema = z.object({
   recentProjects: z.array(z.string()).optional(),
+  recipes: z.array(sparkRecipeSchema).optional(),
   locale: localeSchema.optional(),
   shortcutBindings: z.record(z.string(), z.array(z.string())).optional(),
   localePreference: localePreferenceSchema.optional(),
@@ -676,6 +681,7 @@ export const appSettingsPatchSchema = z.object({
   remoteSetupTimeLimitMinutes: z.number().int().min(0).max(1440).optional(),
   cafeModeMinutes: z.number().int().min(0).max(1440).optional(),
   cafeModeExpiresAt: z.number().min(0).optional(),
+  aiCommentWatchEnabled: z.boolean().optional(),
   embeddedBrowserViewportPreference: embeddedBrowserViewportPreferenceSchema.optional(),
   computerUseComposerEntryHidden: z.boolean().optional(),
   taskAutoArchiveEnabled: z.boolean().optional(),

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useUndoneActionStore } from "@/store/undoneActionStore.js";
 import { ChevronRightIcon, LoaderCircle, Undo2Icon } from "lucide-react";
 import type {
   CommandAck,
@@ -222,6 +223,42 @@ export function ConversationFileSummaryPanel({
     }
   }, [context, intl, preview?.canApply, target]);
 
+  // v120: restore the workspace to just after one step of the turn.
+  // v124: rollbackConversation = "Restore files and chat" (Gemini-style scope choice).
+  const handleApplyAfterCheckpoint = useCallback(
+    async (checkpointId: string, rollbackConversation?: boolean) => {
+      if (!context.applyFileRewind || !target) return;
+      setApplying(true);
+      setError(null);
+      try {
+        const ack: CommandAck = await context.applyFileRewind(
+          target,
+          checkpointId,
+          rollbackConversation === true,
+        );
+        if (ack.status === "accepted" || ack.status === "duplicate") {
+          setDialogOpen(false);
+          // v126: re-show the first undone action above the input box with run / edit / skip.
+          if (rollbackConversation === true && ack.result?.type === "applyFileRewind") {
+            const rewoundPrompt = ack.result.rewoundPrompt;
+            if (rewoundPrompt) {
+              useUndoneActionStore.getState().setUndonePrompt(rewoundPrompt);
+            }
+          }
+        } else {
+          setError(
+            ack.message ?? intl.formatMessage({ id: "chat.changeSummary.rewindDialog.error" }),
+          );
+        }
+      } catch {
+        setError(intl.formatMessage({ id: "chat.changeSummary.rewindDialog.error" }));
+      } finally {
+        setApplying(false);
+      }
+    },
+    [context, intl, target],
+  );
+
   useEffect(() => {
     if (
       !details ||
@@ -422,6 +459,7 @@ export function ConversationFileSummaryPanel({
         applying={applying}
         error={error}
         onApply={handleApply}
+        onApplyAfterCheckpoint={handleApplyAfterCheckpoint}
         applyLocked={context.fileRewindLocked === true}
       />
     </>

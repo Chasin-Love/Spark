@@ -23,7 +23,8 @@ describe("v39 open beside", () => {
   const shell = rd("../src/app-shell/WorkspaceShellLayout.tsx");
   const place = rd("../src/v4/workbenchSessionPlacement.ts");
   it("the right-click menu offers Open beside and it reaches the split host", () => {
-    expect(rows).toContain("openBeside && !isActive");
+    // v127: the gate is "not on screen" (not "not active"), so cancelling a split re-offers Open beside.
+    expect(rows).toContain("openBeside && !onScreen");
     expect(shell).toContain("openBeside={handleOpenSessionBeside}");
     expect(place).toContain("export function openSessionBeside");
     expect(place).toContain('splitSessionIntoGroup(anchorPaneId, "right"');

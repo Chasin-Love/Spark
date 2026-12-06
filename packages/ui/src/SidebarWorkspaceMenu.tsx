@@ -52,7 +52,12 @@ function ProjectColorRow({ projectKey }: { projectKey: string }) {
             title={preset.name}
             aria-label={preset.name}
             aria-pressed={current === preset.hex}
-            onClick={() => setProjectFrameColor(projectKey, preset.hex)}
+            // v127 fix (bug 2): set the ring state in the click handler itself; the store event
+            // round-trip let the ring show 10-15 s late on his laptop.
+            onClick={() => {
+              setProjectFrameColor(projectKey, preset.hex);
+              setCurrent(preset.hex);
+            }}
             className="size-5 rounded-full border border-border outline-offset-2 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-foreground"
             style={{ backgroundColor: preset.hex }}
           />
@@ -66,7 +71,10 @@ function ProjectColorRow({ projectKey }: { projectKey: string }) {
             type="color"
             aria-label={intl.formatMessage({ id: "sidebar.workspaceMenu.frameColorCustom" })}
             value={current}
-            onChange={(event) => setProjectFrameColor(projectKey, event.target.value)}
+            onChange={(event) => {
+              setProjectFrameColor(projectKey, event.target.value);
+              setCurrent(event.target.value);
+            }}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </label>

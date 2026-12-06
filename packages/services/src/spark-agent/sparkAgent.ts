@@ -396,6 +396,28 @@ export interface SparkAgentSetModeParams extends SparkAgentSessionTarget {
   expectedRevision?: number;
 }
 
+/** v128: one staged AI comment awaiting Chasin's in-app review. */
+export interface SparkAgentStagedAiComment {
+  id: string;
+  path: string;
+  comment: { line: number; kind: "act" | "answer"; text: string; key: string };
+  stagedAt: number;
+}
+
+export interface SparkAgentListStagedAiCommentsParams extends SparkAgentWorkspaceTarget {
+  root: string;
+}
+
+export interface SparkAgentResolveStagedAiCommentParams extends SparkAgentWorkspaceTarget {
+  root: string;
+  id: string;
+  action: "approve" | "dismiss";
+}
+
+export interface SparkAgentResolveStagedAiCommentResult {
+  outcome: "sent" | "queued" | "dismissed" | "rejected" | "unknown";
+}
+
 export interface SparkAgentGenerateWorkspaceTextParams extends SparkAgentWorkspaceTarget {
   selection: SparkWorkspaceGenerateTextParams["selection"];
   prompt?: string;
@@ -965,6 +987,14 @@ export interface ISparkAgentService {
   setModel(params: SparkAgentSetModelParams): Promise<SparkSessionStateSnapshot>;
   setThoughtLevel(params: SparkAgentSetThoughtLevelParams): Promise<SparkSessionStateSnapshot>;
   setMode(params: SparkAgentSetModeParams): Promise<SparkSessionStateSnapshot>;
+  /** v128: staged AI comments for the in-app review card (empty when the root is not watched). */
+  listStagedAiComments(
+    params: SparkAgentListStagedAiCommentsParams,
+  ): Promise<SparkAgentStagedAiComment[]>;
+  /** v128: Chasin's explicit per-comment decision; approve is the only path that sends. */
+  resolveStagedAiComment(
+    params: SparkAgentResolveStagedAiCommentParams,
+  ): Promise<SparkAgentResolveStagedAiCommentResult>;
   respondProviderRuntimeHeaders(
     params: SparkAgentRespondProviderRuntimeHeadersParams,
   ): Promise<void>;

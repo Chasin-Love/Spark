@@ -396,6 +396,28 @@ export interface ZCodeAgentSetModeParams extends ZCodeAgentSessionTarget {
   expectedRevision?: number;
 }
 
+/** v128: one staged AI comment awaiting Chasin's in-app review. */
+export interface ZCodeAgentStagedAiComment {
+  id: string;
+  path: string;
+  comment: { line: number; kind: "act" | "answer"; text: string; key: string };
+  stagedAt: number;
+}
+
+export interface ZCodeAgentListStagedAiCommentsParams extends ZCodeAgentWorkspaceTarget {
+  root: string;
+}
+
+export interface ZCodeAgentResolveStagedAiCommentParams extends ZCodeAgentWorkspaceTarget {
+  root: string;
+  id: string;
+  action: "approve" | "dismiss";
+}
+
+export interface ZCodeAgentResolveStagedAiCommentResult {
+  outcome: "sent" | "queued" | "dismissed" | "rejected" | "unknown";
+}
+
 export interface ZCodeAgentGenerateWorkspaceTextParams extends ZCodeAgentWorkspaceTarget {
   selection: ZCodeWorkspaceGenerateTextParams["selection"];
   prompt?: string;
@@ -965,6 +987,14 @@ export interface IZCodeAgentService {
   setModel(params: ZCodeAgentSetModelParams): Promise<ZCodeSessionStateSnapshot>;
   setThoughtLevel(params: ZCodeAgentSetThoughtLevelParams): Promise<ZCodeSessionStateSnapshot>;
   setMode(params: ZCodeAgentSetModeParams): Promise<ZCodeSessionStateSnapshot>;
+  /** v128: staged AI comments for the in-app review card (empty when the root is not watched). */
+  listStagedAiComments(
+    params: ZCodeAgentListStagedAiCommentsParams,
+  ): Promise<ZCodeAgentStagedAiComment[]>;
+  /** v128: Chasin's explicit per-comment decision; approve is the only path that sends. */
+  resolveStagedAiComment(
+    params: ZCodeAgentResolveStagedAiCommentParams,
+  ): Promise<ZCodeAgentResolveStagedAiCommentResult>;
   respondProviderRuntimeHeaders(
     params: ZCodeAgentRespondProviderRuntimeHeadersParams,
   ): Promise<void>;

@@ -17,6 +17,8 @@ import type {
   SparkSessionReadWorkspacePresentationParams,
   SparkSessionResumeParams,
   SparkSessionSetModeParams,
+  SparkSessionListStagedAiCommentsParams,
+  SparkSessionResolveStagedAiCommentParams,
   SparkSessionSetModelParams,
   SparkSessionSetThoughtLevelParams,
   SparkTaskTarget,
@@ -477,6 +479,15 @@ export function createSparkSessionService({
 
     async setMode(params: SparkSessionSetModeParams) {
       return withApiRetryRuntime(await agentService.setMode(params));
+    },
+
+    // v128: AI comment review card; resolve carries Chasin's explicit approve or dismiss.
+    async listStagedAiComments(params: SparkSessionListStagedAiCommentsParams) {
+      return withApiRetryRuntime(await agentService.listStagedAiComments(params));
+    },
+
+    async resolveStagedAiComment(params: SparkSessionResolveStagedAiCommentParams) {
+      return withApiRetryRuntime(await agentService.resolveStagedAiComment(params));
     },
 
     respondProviderRuntimeHeaders(params) {

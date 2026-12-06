@@ -201,6 +201,12 @@ export class ContextBuilder {
       sections.push(requestUserContextSection);
     }
 
+    // Idea 1: the workspace orientation map sits right after the workspace instructions, stable for the session.
+    const repoMapSection = buildRepoMapSection(this.config.repoMapText);
+    if (repoMapSection) {
+      sections.push(repoMapSection);
+    }
+
     const currentDateSection = buildCurrentDateSection(this.config.currentDate);
     if (currentDateSection) {
       sections.push(currentDateSection);
@@ -330,6 +336,23 @@ function orderSectionsForInjection(sections: ContextSection[]): ContextSection[]
 
 function buildSectionContent(sections: ContextSection[]): string {
   return sections.map((section) => section.content).join("\n\n");
+}
+
+function buildRepoMapSection(repoMapText?: string): ContextSection | null {
+  if (!repoMapText || repoMapText.trim().length === 0) return null;
+  const content = [
+    "Repo map of the workspace, built once at session start (file: symbols). It is an orientation aid, not a file",
+    "listing: entries may be stale after edits, and absent files simply were not ranked into the budget.",
+    "",
+    repoMapText.trim(),
+  ].join("\n");
+  return createSection({
+    name: "Repo Map",
+    source: "repo_map",
+    injectionTarget: "meta_user",
+    cacheHint: "stable",
+    content,
+  });
 }
 
 function createSection(input: {

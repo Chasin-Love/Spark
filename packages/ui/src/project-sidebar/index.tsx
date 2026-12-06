@@ -45,6 +45,7 @@ import { taskGroupKey } from "@/project-sidebar/grouped-view.js";
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
 import { SidebarFavourites } from "@/ChatOrganiserParts.js";
 import { ProjectStrip } from "@/ProjectStrip.js";
+import { toast } from "@/components/ui/toast.js";
 import {
   ProjectSidebarNode,
   runProjectAction as action,
@@ -91,6 +92,17 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
     deviceNames,
   } = useProjectDirectory();
   const { tree, pin } = useProjectPinIntent(authoritativeTree);
+  const activeTaskId = useSparkSessionStore(
+    (state) => state.workspaces[props.workspaceIdentity?.trim() || props.workspacePath]?.activeTaskId,
+  );
+  // v129: the open chat within THIS workspace, for the colour-bubble strip's ring (ids repeat across projects).
+  const activeStripTask = useMemo(() => {
+    if (!activeTaskId) return undefined;
+    const key = props.workspaceIdentity?.trim() || props.workspacePath;
+    return tree.tasks.find(
+      (t) => t.taskId === activeTaskId && (t.workspaceIdentity?.trim() || t.workspacePath) === key,
+    );
+  }, [tree, activeTaskId, props.workspaceIdentity, props.workspacePath]);
   const remoteSync = useProjectRemoteSync(directory);
   const diagnostics = useProjectConnectionDiagnostics(directory, props, hostReadErrors);
   const navigateToTask = useProjectTaskNavigation(props, tree, remoteService);
@@ -125,6 +137,8 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
       state.workspaces[props.workspaceIdentity.trim() || props.workspacePath]?.activeTaskId,
     ),
   );
+  // v129: the currently open chat, for the colour-bubble strip's ring. Task ids can repeat across projects, so
+  // only a task of THIS workspace counts.
   const [remotePicker, setRemotePicker] = useState<RemoteProjectHost | null>(null);
   const { openFiles, openTaskFiles } = useProjectFileTree(props, directory, remoteService);
   const remoteControlEnabled = useWebRemoteControlFeatureEnabled();
@@ -371,9 +385,14 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
               </div>
               <ProjectStrip
                 tasks={tree.tasks}
-                activeKey={props.workspaceIdentity?.trim() || props.workspacePath}
+                activeTask={activeStripTask}
+                // v118 item 37: never fail silently. If the chat could not be opened, say so.
                 onOpen={(task) =>
-                  void onSelectTask(task.workspacePath, task.taskId, task.workspaceIdentity, undefined, task.unreadAt)
+                  void navigateToTask(task.workspacePath, task.taskId, task.workspaceIdentity, undefined, task.unreadAt)
+                    .then((result) => {
+                      if (result.status !== "opened") toast("Could not open the newest chat of that project.");
+                    })
+                    .catch(() => toast("Could not open the newest chat of that project."))
                 }
               />
               <WorkspaceSidebarFooter

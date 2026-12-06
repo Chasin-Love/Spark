@@ -13,6 +13,7 @@ import type {
 } from "./server-types.js";
 import { SessionLifecycleController } from "../session-lifecycle/index.js";
 import { activateSessionRuntime, validateSessionActivationWorkspace } from "./server-operations.js";
+import { stopAiCommentWatchForSession } from "./ai-comment-watch.js";
 import { abortMcpUiToolCallsForSession, clearMcpUiAppToolsForSession } from "./mcp-ui/index.js";
 
 export function getSessionLifecycle(
@@ -194,6 +195,8 @@ async function releaseSessionRecord(
     failed("projection_release", error);
   }
   context.sessions.delete(sessionId);
+  // Idea 2: release the workspace's AI comment watcher when its owning session goes away.
+  stopAiCommentWatchForSession(sessionId);
   if (mode === "close" || mode === "delete") {
     try {
       abortMcpUiToolCallsForSession(sessionId);

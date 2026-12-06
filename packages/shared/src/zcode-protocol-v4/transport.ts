@@ -828,12 +828,28 @@ const v4WorkspaceFileRewindIgnoredFileSchema = z
   })
   .strict();
 
+export const v4ConversationFileRewindCheckpointSchema = z
+  .object({
+    checkpointId: z.string().min(1),
+    messageId: z.string().min(1),
+    toolMessageId: z.string().min(1).optional(),
+    toolName: z.string().min(1),
+    fileCount: z.number().int().nonnegative(),
+  })
+  .strict();
+export type V4ConversationFileRewindCheckpoint = z.infer<
+  typeof v4ConversationFileRewindCheckpointSchema
+>;
+
 export const v4ConversationFileRewindPreviewResultSchema = z
   .object({
     canApply: z.boolean(),
     ignoredFiles: z.array(v4WorkspaceFileRewindIgnoredFileSchema),
     safeFiles: z.array(v4WorkspaceFileRewindSafeFileSchema),
     unsafeFiles: z.array(v4WorkspaceFileRewindUnsafeFileSchema),
+    // v120: the turn's restorable checkpoints in chronological order, so the dialog can offer per-action restore.
+    // Optional only so old CLIs stay compatible; the CLI own snapshot always carries it.
+    checkpoints: z.array(v4ConversationFileRewindCheckpointSchema).optional(),
   })
   .strict();
 export type V4ConversationFileRewindPreviewResult = z.infer<

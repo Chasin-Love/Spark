@@ -93,6 +93,7 @@ import {
 import { buildPersonalCodingPlanUsageSource } from "@/lib/codingPlanUsageSources.js";
 import { SubagentsSection } from "@/settings/SubagentsSection.js";
 import { AutomationsSection } from "@/settings/AutomationsSection.js";
+import { RecipesSection } from "@/settings/RecipesSection.js";
 import { SegmentPill } from "@/settings/PluginStoreListView.js";
 import { PluginsSection } from "@/settings/PluginsSection.js";
 import { HooksSection } from "@/settings/HooksSection.js";
@@ -2307,6 +2308,13 @@ export function SettingsPage({
                             <AutomationsSection
                               workspacePath={activeWorkspacePath}
                               workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "recipes" ? (
+                            <RecipesSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onBack={onBack}
                             />
                           ) : activeSection === "commands" ? (
                             <PluginsSection

@@ -744,17 +744,29 @@ export interface WorkspaceFileRewindIgnoredFile {
   toolNames: string[];
 }
 
+export interface WorkspaceFileRewindCheckpoint {
+  checkpointId: string;
+  messageId: string;
+  toolMessageId?: string;
+  toolName: string;
+  fileCount: number;
+}
+
 export interface WorkspaceFileRewindPreview {
   canApply: boolean;
   ignoredFiles: WorkspaceFileRewindIgnoredFile[];
   safeFiles: WorkspaceFileRewindSafeFile[];
   unsafeFiles: WorkspaceFileRewindUnsafeFile[];
+  // v120: the turn's restorable checkpoints in chronological order (readable artifacts only), for per-action restore.
+  checkpoints?: WorkspaceFileRewindCheckpoint[];
 }
 
 export interface WorkspaceFileRewindApplyResult {
   applied: boolean;
   preview: WorkspaceFileRewindPreview;
   response: string;
+  /** v126: the first undone user message after a files-and-chat restore, for the run / edit / skip card. */
+  rewoundPrompt?: string;
 }
 
 export interface ConversationRewindResult {

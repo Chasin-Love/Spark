@@ -1,6 +1,6 @@
 // v38: favourites tiles, folder headers and the "move to folder" menu items for the chat list.
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Columns2, Folder, FolderPlus, Layers, MessageSquarePlus, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Columns2, Folder, FolderPlus, Layers, MessageSquarePlus, Palette, Plus, X } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,12 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/ui/context-menu.js";
 import type { ChatFolder, ChatOrganise } from "@/lib/sparkChatOrganise.js";
+import {
+  FRAME_COLOR_PRESETS,
+  readTaskFrameColor,
+  setTaskFrameColor,
+  subscribeFrameColors,
+} from "@/lib/sparkFrameColor.js";
 
 export function SectionLabel({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -235,6 +241,7 @@ export function OrganiseMenuItems({
   onMove,
   onMoveToNewFolder,
   onOpenBeside,
+  chatColorKey,
 }: {
   onOpenBeside?: () => void;
   taskId: string;
@@ -243,6 +250,8 @@ export function OrganiseMenuItems({
   onToggleFavourite: () => void;
   onMove: (folderId: string | null) => void;
   onMoveToNewFolder: () => void;
+  /** v129: when set, the menu offers "Chat colour" for this chat (Chasin's colour bubbles). */
+  chatColorKey?: string;
 }) {
   void favourites;
   void onToggleFavourite;
@@ -255,6 +264,7 @@ export function OrganiseMenuItems({
           Open beside
         </ContextMenuItem>
       ) : null}
+      {chatColorKey ? <ChatColourSubMenu chatColorKey={chatColorKey} /> : null}
       <ContextMenuSub>
         <ContextMenuSubTrigger>
           <Folder className="mr-2 size-3.5" />
@@ -280,6 +290,67 @@ export function OrganiseMenuItems({
       </ContextMenuSub>
       <ContextMenuSeparator />
     </>
+  );
+}
+
+/**
+ * v129: per-chat colour picker (Chasin's colour bubbles). Sets this chat's colour instantly; the bubble strip
+ * at the bottom of the sidebar shows one bubble per colour in use, and the strip's ring follows at once
+ * (the swatch ring updates in the click handler, not after a store round-trip). English-only strings, same as
+ * the v119 ProjectStrip precedent.
+ */
+function ChatColourSubMenu({ chatColorKey }: { chatColorKey: string }) {
+  const [, bump] = useState(0);
+  useEffect(() => subscribeFrameColors(() => bump((n) => n + 1)), []);
+  const current = readTaskFrameColor(chatColorKey);
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        <Palette className="mr-2 size-3.5" />
+        Chat colour
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent data-testid="spark-chat-colour-menu" className="w-auto">
+        <div className="flex flex-wrap items-center gap-1.5 px-1 py-1">
+          {FRAME_COLOR_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              title={preset.name}
+              aria-label={preset.name}
+              aria-pressed={current === preset.hex}
+              onClick={() => {
+                setTaskFrameColor(chatColorKey, preset.hex);
+                bump((n) => n + 1);
+              }}
+              className="size-6 shrink-0 cursor-pointer rounded-full border border-border outline-offset-2 transition-transform hover:scale-110 aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-foreground"
+              style={{ backgroundColor: preset.hex }}
+            />
+          ))}
+          <label
+            title="Custom colour"
+            className="relative size-6 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border"
+            style={{ background: "conic-gradient(#e66, #ee6, #6e6, #6ee, #66e, #e6e, #e66)" }}
+          >
+            <input
+              type="color"
+              aria-label="Custom colour"
+              value={current ?? "#afb0cc"}
+              onChange={(event) => setTaskFrameColor(chatColorKey, event.target.value)}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </label>
+        </div>
+        {current ? (
+          <ContextMenuItem
+            data-testid="spark-chat-colour-remove"
+            onSelect={() => setTaskFrameColor(chatColorKey, null)}
+          >
+            <X className="mr-2 size-3.5" />
+            Remove colour
+          </ContextMenuItem>
+        ) : null}
+      </ContextMenuSubContent>
+    </ContextMenuSub>
   );
 }
 

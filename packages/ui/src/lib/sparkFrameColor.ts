@@ -91,6 +91,8 @@ interface FrameColorStore {
   /** Colour used for projects with no colour of their own. */
   fallback?: string;
   byProject: Record<string, string>;
+  /** v129: colour per CHAT (Chasin's colour bubbles), keyed by chatColorKeyOf (workspaceKey::taskId). */
+  byTask?: Record<string, string>;
   /** v114 (item 23): true = every project shows the default colour; the saved colours are kept, not deleted. */
   separationOff?: boolean;
 }
@@ -111,15 +113,23 @@ export function readFrameColorStore(storage: Pick<Storage, "getItem"> | undefine
         }
       }
     }
+    const byTask: Record<string, string> = {};
+    const rawByTask = (parsed as { byTask?: unknown } | null)?.byTask;
+    if (rawByTask && typeof rawByTask === "object") {
+      for (const [k, v] of Object.entries(rawByTask as Record<string, unknown>)) {
+        const hex = normalizeHex(v);
+        if (hex) byTask[k] = hex;
+      }
+    }
     const separationOff = Boolean((parsed as { separationOff?: unknown } | null)?.separationOff === true);
-    return { fallback, byProject, separationOff };
+    return { fallback, byProject, byTask, separationOff };
   } catch {
     return { byProject: {} };
   }
 }
 
 export function frameColorForProject(store: FrameColorStore, projectKey: string | undefined): string {
-  if (store.separationOff) return store.fallback ?? DEFAULT_FRAME_COLOR;
+  // v116b: the "separation off" switch was removed in v116 (item 35). An old saved flag must not hide the colours any more, so it is ignored here.
   return (projectKey ? store.byProject[projectKey] : undefined) ?? store.fallback ?? DEFAULT_FRAME_COLOR;
 }
 
@@ -162,12 +172,64 @@ export function setFrameColorSeparation(on: boolean): void {
 
 export function readFrameColorSeparation(): boolean {
   if (typeof window === "undefined") return true;
-  return !(memoryFallback ?? readFrameColorStore(window.localStorage)).separationOff;
+  // v116b: always on. The switch is gone; an old saved flag is ignored (it made every colour click look like it did nothing).
+  return true;
 }
 
 export function readProjectFrameColor(projectKey: string | undefined): string {
   if (typeof window === "undefined") return DEFAULT_FRAME_COLOR;
   return frameColorForProject(memoryFallback ?? readFrameColorStore(window.localStorage), projectKey);
+}
+
+/** v129: only the colour explicitly set on the project (no fallback, no default); undefined when unset. */
+export function readExplicitProjectFrameColor(projectKey: string | undefined): string | undefined {
+  if (typeof window === "undefined" || !projectKey) return undefined;
+  const store = memoryFallback ?? readFrameColorStore(window.localStorage);
+  return store.byProject[projectKey];
+}
+
+/** v129: stable key for one chat's colour: the project key plus the chat id, so ids never collide across projects. */
+export function chatColorKeyOf(task: { taskId: string; workspacePath: string; workspaceIdentity?: string }): string {
+  return `${task.workspaceIdentity?.trim() || task.workspacePath}::${task.taskId}`;
+}
+
+/** v129: the chat's own colour, or undefined when the chat has none (the caller may fall back to the project's). */
+export function readTaskFrameColor(chatKey: string | undefined): string | undefined {
+  if (typeof window === "undefined" || !chatKey) return undefined;
+  const store = memoryFallback ?? readFrameColorStore(window.localStorage);
+  return store.byTask?.[chatKey];
+}
+
+/** v129: sets or clears (hex = null) the colour of one chat. Instant, same change event as project colours. */
+export function setTaskFrameColor(chatKey: string, hex: string | null): void {
+  if (typeof window === "undefined") return;
+  const store = memoryFallback ?? readFrameColorStore(window.localStorage);
+  const byTask = { ...(store.byTask ?? {}) };
+  const normalized = normalizeHex(hex);
+  if (normalized) byTask[chatKey] = normalized;
+  else delete byTask[chatKey];
+  store.byTask = byTask;
+  writeStore(store);
+}
+
+/** v129: right click on a strip bubble removes that colour from EVERY chat that carries it. Returns the count. */
+export function removeTaskFrameColorEverywhere(hex: string): number {
+  if (typeof window === "undefined") return 0;
+  const store = memoryFallback ?? readFrameColorStore(window.localStorage);
+  const normalized = normalizeHex(hex);
+  const byTask = { ...(store.byTask ?? {}) };
+  let removed = 0;
+  for (const [k, v] of Object.entries(byTask)) {
+    if (v === normalized) {
+      delete byTask[k];
+      removed++;
+    }
+  }
+  if (removed > 0) {
+    store.byTask = byTask;
+    writeStore(store);
+  }
+  return removed;
 }
 
 export function subscribeFrameColors(listener: () => void): () => void {

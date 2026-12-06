@@ -94,6 +94,28 @@ export interface SparkSessionSetModeParams extends SparkTaskTarget {
   expectedRevision?: number;
 }
 
+/** v128: one staged AI comment awaiting in-app review (mirrors the host's staged entry). */
+export interface SparkSessionStagedAiComment {
+  id: string;
+  path: string;
+  comment: { line: number; kind: "act" | "answer"; text: string; key: string };
+  stagedAt: number;
+}
+
+export interface SparkSessionListStagedAiCommentsParams extends SparkTaskTarget {
+  root: string;
+}
+
+export interface SparkSessionResolveStagedAiCommentParams extends SparkTaskTarget {
+  root: string;
+  id: string;
+  action: "approve" | "dismiss";
+}
+
+export interface SparkSessionResolveStagedAiCommentResult {
+  outcome: "sent" | "queued" | "dismissed" | "rejected" | "unknown";
+}
+
 export interface SparkSessionRespondProviderRuntimeHeadersParams extends SparkTaskTarget {
   requestId: string;
   response: ProviderRuntimeHeadersUiResponse;
@@ -159,6 +181,14 @@ export interface ISparkSessionService {
   setModel(params: SparkSessionSetModelParams): Promise<SparkSessionStateSnapshot>;
   setThoughtLevel(params: SparkSessionSetThoughtLevelParams): Promise<SparkSessionStateSnapshot>;
   setMode(params: SparkSessionSetModeParams): Promise<SparkSessionStateSnapshot>;
+  /** v128: staged AI comments for the review card (empty when the root is not watched). */
+  listStagedAiComments(
+    params: SparkSessionListStagedAiCommentsParams,
+  ): Promise<SparkSessionStagedAiComment[]>;
+  /** v128: Chasin's explicit per-comment decision; approve is the only path that sends. */
+  resolveStagedAiComment(
+    params: SparkSessionResolveStagedAiCommentParams,
+  ): Promise<SparkSessionResolveStagedAiCommentResult>;
   respondProviderRuntimeHeaders(
     params: SparkSessionRespondProviderRuntimeHeadersParams,
   ): Promise<void>;

@@ -4,7 +4,7 @@ import {
   TID_V4_SESSION_TITLE,
   TID_V4_SPLIT_CLOSE,
 } from "@spark/shared/test-ids";
-import { GripVerticalIcon, Maximize2Icon, XIcon } from "lucide-react";
+import { GripVerticalIcon, XIcon } from "lucide-react";
 import { PANE_DRAG_MIME, usePaneSplitControls } from "@/v4/paneSplitControlsContext.js";
 import { Button } from "@/components/ui/button.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
@@ -85,16 +85,6 @@ function ConversationHeaderImpl({ title, paneId, onClosePane, workspaceBadge }: 
                   >
                     <GripVerticalIcon className="size-3.5" />
                   </span>
-                  <button
-                    type="button"
-                    data-testid="v4-pane-expand"
-                    title={intl.formatMessage({ id: "v4Pane.expandPaneTitle" })}
-                    aria-label={intl.formatMessage({ id: "v4Pane.expandPane" })}
-                    onClick={() => splitControls.expandPane(paneId)}
-                    className="flex size-6 items-center justify-center rounded-full text-[var(--color-foreground-subtle)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-foreground)] [app-region:no-drag]"
-                  >
-                    <Maximize2Icon className="size-3.5" />
-                  </button>
                 </>
               ) : null}
               {onClosePane ? (

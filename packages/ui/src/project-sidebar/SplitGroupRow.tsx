@@ -53,9 +53,10 @@ export function SplitGroupRow({
           }
         }}
         className={`flex w-full cursor-pointer items-center gap-2 rounded-2xl border p-2 outline-none transition-all duration-200 ease-out animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none motion-reduce:transition-none ${
+          // v116b item 38: colours come from the frame's own pill colours (same as the other sidebar rows), never from the popup colours.
           active
-            ? "border-[color-mix(in_oklab,var(--color-brand)_45%,transparent)] bg-surface-hover shadow-sm"
-            : "border-[var(--color-border)] hover:bg-surface-hover"
+            ? "border-[color-mix(in_oklab,var(--color-foreground)_45%,transparent)] bg-[var(--spark-pill-surface,var(--color-surface-hover))] shadow-sm"
+            : "border-[color-mix(in_oklab,var(--color-foreground)_28%,transparent)] bg-[var(--spark-pill-surface,transparent)] hover:bg-surface-hover"
         }`}
       >
         <Columns2Icon aria-hidden="true" className="size-3.5 shrink-0 text-foreground-subtle" />
@@ -75,8 +76,8 @@ export function SplitGroupRow({
               }}
               className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border px-2 py-1.5 text-left outline-none transition-all duration-200 ease-out animate-in fade-in-0 slide-in-from-left-2 motion-reduce:animate-none motion-reduce:transition-none ${
                 chipActive
-                  ? "border-[color-mix(in_oklab,var(--color-brand)_55%,transparent)] bg-[var(--color-popover)] shadow-sm"
-                  : "border-[var(--color-border)] bg-[var(--color-popover)] opacity-75 hover:opacity-100"
+                  ? "border-2 border-[var(--color-foreground)] bg-[var(--spark-pill-active,var(--color-selected))] font-semibold shadow-sm"
+                  : "border-[color-mix(in_oklab,var(--color-foreground)_35%,transparent)] bg-[var(--spark-pill-hover,var(--color-surface-hover))] hover:bg-[var(--spark-pill-active,var(--color-selected))]"
               }`}
             >
               <MessageSquareIcon aria-hidden="true" className="size-3 shrink-0 text-foreground-subtle" />

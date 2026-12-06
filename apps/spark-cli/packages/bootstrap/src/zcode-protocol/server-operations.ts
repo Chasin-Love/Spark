@@ -2,6 +2,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { classifyLocalSessionDirectory } from "@spark/adapters/config";
 import { resolveModelSelectionAtAdmission } from "../zcode-protocol-v4/commands/input-admission.js";
 import { subscribeSessionContextComposition } from "./context-composition/index.js";
+import { startAiCommentWatchForSession } from "./ai-comment-watch.js";
 
 import {
   isAuxiliarySessionKind,
@@ -202,6 +203,8 @@ interface SessionStartupPreferences {
   nativeSearchEnhancementsEnabled: boolean;
   toolSearchMode: AppToolSearchMode;
   totalTokensReminderEnabled: boolean;
+  /** Idea 2: watch the workspace for AI! / AI? editor comments and pick them up as user turns. Default off. */
+  aiCommentWatchEnabled: boolean;
   agentAlwaysBackgroundEnabled: boolean;
   resolveInitialBashShellSelection: () => Promise<ExecutionShellSelection | undefined>;
 }
@@ -3709,6 +3712,7 @@ async function requestSessionRuntimePreferences(
         nativeSearchEnhancementsEnabled: true,
         toolSearchMode: "off",
         totalTokensReminderEnabled: false,
+        aiCommentWatchEnabled: false,
         // An old Host does not know this switch; default on per the product default.
         agentAlwaysBackgroundEnabled: true,
       };
@@ -3735,6 +3739,8 @@ async function resolveSessionStartupPreferences(
       nativeSearchEnhancementsEnabled: source.parent.nativeSearchEnhancementsEnabled,
       toolSearchMode: source.parent.toolSearchMode,
       totalTokensReminderEnabled: source.parent.totalTokensReminderEnabled,
+      // A child session never starts its own watcher; the root session's watcher already covers the workspace.
+      aiCommentWatchEnabled: false,
       agentAlwaysBackgroundEnabled: source.parent.agentAlwaysBackgroundEnabled,
       resolveInitialBashShellSelection: async () => inheritedShellSelection,
     };
@@ -3761,6 +3767,7 @@ async function resolveSessionStartupPreferences(
     nativeSearchEnhancementsEnabled: runtimePreferences.nativeSearchEnhancementsEnabled,
     toolSearchMode: runtimePreferences.toolSearchMode,
     totalTokensReminderEnabled: runtimePreferences.totalTokensReminderEnabled,
+    aiCommentWatchEnabled: runtimePreferences.aiCommentWatchEnabled === true,
     agentAlwaysBackgroundEnabled: runtimePreferences.agentAlwaysBackgroundEnabled,
     resolveInitialBashShellSelection: async () => {
       const executionPreferences = await requestSessionRuntimePreferences(
@@ -4046,6 +4053,11 @@ async function createRecord(
   );
   // Bound to the owning session, for automation-port to read this session live model/mode/thought.
   ownSessionRecord = record;
+  // Idea 2: AI comment watch (Settings toggle, default off). One watcher per workspace root; stopped when the
+  // session record is released (session-residency).
+  if (startupPreferences.aiCommentWatchEnabled) {
+    startAiCommentWatchForSession({ context, sessionId, root: workspace.workspacePath });
+  }
   return record;
 }
 

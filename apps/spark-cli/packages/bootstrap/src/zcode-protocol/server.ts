@@ -8,6 +8,10 @@ import {
   type SparkWorkspaceRef,
 } from "@spark/shared";
 import { querySessionDebug } from "./session-debug.js";
+import {
+  listAiCommentStagedForProtocol,
+  resolveAiCommentStagedForProtocol,
+} from "./ai-comment-watch.js";
 import { offPeakControlParamsSchema, offPeakControlResultSchema } from "@spark/shared";
 import { getConversationContextComposition } from "./context-composition/index.js";
 import { createNodeNetworkCapture } from "@spark/shared/node";
@@ -854,6 +858,10 @@ export class ZCodeProtocolAgentServer {
         return await setThoughtLevel(this.context, request.params);
       case zcodeProtocolMethods.sessionSetMode:
         return await setMode(this.context, request.params);
+      case zcodeProtocolMethods.aiCommentWatchListStaged:
+        return listAiCommentStagedForProtocol(request.params);
+      case zcodeProtocolMethods.aiCommentWatchResolve:
+        return await resolveAiCommentStagedForProtocol(this.context, request.params);
       case zcodeProtocolMethods.sessionClose:
         return await closeSession(this.context, request.params);
       case zcodeProtocolMethods.sessionReleaseUnderDirectory:

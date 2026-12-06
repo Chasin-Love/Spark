@@ -193,7 +193,12 @@ export interface ConversationRowRenderContext {
   previewFileRewind?: (
     target: ConversationRowTarget,
   ) => Promise<V4ConversationFileRewindPreviewResult>;
-  applyFileRewind?: (target: ConversationRowTarget) => Promise<CommandAck>;
+  applyFileRewind?: (
+    target: ConversationRowTarget,
+    afterCheckpointId?: string,
+    // v124: true = "Restore files and chat" - the chat rolls back to the step atomically with the files.
+    rollbackConversation?: boolean,
+  ) => Promise<CommandAck>;
   /**
    * File undo is locked by the session (availability.rewindFiles rejected), and can be undone as soon as the lock is released. When locked the pane
    * does not issue the two callbacks above; for a read-only pane or when the runtime is not ready it is false, and the disabled button shows no lock hint.

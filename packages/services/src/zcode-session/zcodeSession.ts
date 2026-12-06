@@ -94,6 +94,28 @@ export interface ZCodeSessionSetModeParams extends ZCodeTaskTarget {
   expectedRevision?: number;
 }
 
+/** v128: one staged AI comment awaiting in-app review (mirrors the host's staged entry). */
+export interface ZCodeSessionStagedAiComment {
+  id: string;
+  path: string;
+  comment: { line: number; kind: "act" | "answer"; text: string; key: string };
+  stagedAt: number;
+}
+
+export interface ZCodeSessionListStagedAiCommentsParams extends ZCodeTaskTarget {
+  root: string;
+}
+
+export interface ZCodeSessionResolveStagedAiCommentParams extends ZCodeTaskTarget {
+  root: string;
+  id: string;
+  action: "approve" | "dismiss";
+}
+
+export interface ZCodeSessionResolveStagedAiCommentResult {
+  outcome: "sent" | "queued" | "dismissed" | "rejected" | "unknown";
+}
+
 export interface ZCodeSessionRespondProviderRuntimeHeadersParams extends ZCodeTaskTarget {
   requestId: string;
   response: ProviderRuntimeHeadersUiResponse;
@@ -159,6 +181,14 @@ export interface IZCodeSessionService {
   setModel(params: ZCodeSessionSetModelParams): Promise<ZCodeSessionStateSnapshot>;
   setThoughtLevel(params: ZCodeSessionSetThoughtLevelParams): Promise<ZCodeSessionStateSnapshot>;
   setMode(params: ZCodeSessionSetModeParams): Promise<ZCodeSessionStateSnapshot>;
+  /** v128: staged AI comments for the review card (empty when the root is not watched). */
+  listStagedAiComments(
+    params: ZCodeSessionListStagedAiCommentsParams,
+  ): Promise<ZCodeSessionStagedAiComment[]>;
+  /** v128: Chasin's explicit per-comment decision; approve is the only path that sends. */
+  resolveStagedAiComment(
+    params: ZCodeSessionResolveStagedAiCommentParams,
+  ): Promise<ZCodeSessionResolveStagedAiCommentResult>;
   respondProviderRuntimeHeaders(
     params: ZCodeSessionRespondProviderRuntimeHeadersParams,
   ): Promise<void>;

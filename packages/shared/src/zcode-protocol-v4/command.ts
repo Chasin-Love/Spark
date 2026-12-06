@@ -230,7 +230,16 @@ export const commandPayloadSchemas = {
     // Additional directories are not sent down here: the Host sends them uniformly at child session create/resume/subscribe (I16).
     targetCwd: forkTargetCwdSchema.optional(),
   }),
-  applyFileRewind: z.object({ target: conversationRowTargetSchema }),
+  applyFileRewind: z.object({
+    target: conversationRowTargetSchema,
+    // v120: restore the workspace to just after one checkpoint of the turn (undo only the actions after it).
+    // Absent keeps the whole-turn undo; the runtime slices by checkpoint id because event order is authoritative there.
+    afterCheckpointId: z.string().min(1).optional(),
+    // v124 (idea 5, Gemini-style restore with a choice): also roll the conversation back to just after the
+    // anchor checkpoint's message, inside the same atomic commit - a failed chat rewind rolls the files back.
+    // Only meaningful with afterCheckpointId (per-step restore); the chat side never re-sends a turn.
+    rollbackConversation: z.boolean().optional(),
+  }),
   editUserQuery: z
     .object({
       target: conversationRowTargetSchema,
@@ -520,6 +529,9 @@ export const commandResultSchema = z.discriminatedUnion("type", [
     applied: z.boolean(),
     preview: v4ConversationFileRewindPreviewResultSchema,
     response: z.string(),
+    // v126: after a files-and-chat restore, the text of the first undone user message so the UI can
+    // re-show it with run / edit / skip. Absent for files-only restores and non-user anchors.
+    rewoundPrompt: z.string().optional(),
   }),
   z.object({
     type: z.literal("editUserQuery"),

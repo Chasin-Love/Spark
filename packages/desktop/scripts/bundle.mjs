@@ -5,7 +5,7 @@
 // Keep the centralized implementation for now, and later split modules by "argument parsing / build execution / artifact verification".
 
 import { spawn } from "node:child_process";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import process from "node:process";
@@ -140,6 +140,30 @@ function isMisconfiguredNpmMirrorElectronRuntimeMirror(mirror) {
     .replace(/\/+$/, "")
     .toLowerCase()
     .includes("npmmirror.com/binaries/electron");
+}
+
+/**
+ * v122: the NSIS include must be the version whose customRemoveFiles calls an un.* function in the uninstaller
+ * pass. The pre-fix file (re-unpacked over the deltas when an old Setup kit runs again) only fails minutes into
+ * makensis with "Call must be used with function names starting with un.", so check it up front and say why.
+ */
+export function assertNsisInstallerScriptCurrent(
+  scriptPath = resolve(desktopRoot, "build", "installer.nsh"),
+) {
+  let content;
+  try {
+    content = readFileSync(scriptPath, "utf8");
+  } catch (error) {
+    if (error && error.code === "ENOENT") return; // no custom include: nothing to guard
+    throw error;
+  }
+  if (content.includes("un.SparkMigrateLegacyInstallManifest")) return;
+  console.error(
+    `[bundle] ${scriptPath} is the pre-fix version: it calls SparkMigrateLegacyInstallManifest without the un. ` +
+      "prefix that the uninstaller pass requires. An old Setup kit re-unpacked over the delta files. " +
+      "Re-run the latest B7c delivery bat to restore the fixed file, then bundle again.",
+  );
+  process.exit(1);
 }
 
 export function resolveElectronMirror(env = process.env) {
@@ -780,10 +804,17 @@ async function main() {
     run(pnpmCommand, ["build"], buildEnv);
   }
 
+  // v122: fail fast on a stale NSIS include before paying for a full electron-builder run. customRemoveFiles is
+  // compiled into the uninstaller script, where NSIS only accepts calls to un.* functions; the pre-fix installer.nsh
+  // (re-unpacked over the deltas by an old Setup kit) makes makensis abort minutes in with
+  // "Call must be used with function names starting with un.".
+  if (os === "win") {
+    assertNsisInstallerScriptCurrent();
+  }
+
   await runTimedAsync("bundle:electron-builder", () =>
     runElectronBuilderWithRetry(buildArgs, electronBuilderEnv),
   );
-
   await stampMacosUpdateManifests({ outputDir: desktopDistRoot, platform: os });
 
   runTimedSync("bundle:verify-runtime-dependencies", () =>

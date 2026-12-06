@@ -351,7 +351,9 @@ export type TurnInputSourceMetadata =
   // title reads old data only (spec 0.13): a title is a mutable derived display field; new data carries identity only.
   | { kind: "session"; sessionId: string; title?: string }
   // Extensions relay through the Window Host; injected by the Host only, never settable by model or tools.
-  | { kind: "extension"; pluginId: string };
+  | { kind: "extension"; pluginId: string }
+  // v122 (idea 2): an AI! / AI? comment picked up by the workspace file watch; path+line locate it.
+  | { kind: "aiComment"; path: string; line: number };
 
 // Carries this input capability only within the current CLI instance. Symbol keys never enter the JSON history, so a cold restore cannot inherit the old end authorization.
 export const PLUGIN_DISCOVERY_INPUT = Symbol("pluginDiscoveryInput");

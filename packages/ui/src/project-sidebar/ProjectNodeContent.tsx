@@ -1,7 +1,7 @@
 import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { ProjectIdentityHoverCard } from "@/project-sidebar/ProjectIdentityHoverCard.js";
 import { remoteHostLabel } from "@/project-sidebar/RemoteHostSection.js";
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { useSortable } from "@dnd-kit/sortable";
 import {
   Ellipsis,
@@ -67,6 +67,8 @@ export type ProjectNodeProps = {
   onCreate(): void;
   onViewFiles?(rootPath: string): void;
   onEdit(): void;
+  /** v127 (bug 4): direct rename from the project row menu; commits the new display name. */
+  onRename?(name: string): void;
   onDelete(): void;
   onPin(): void;
   onMove(task: { workspacePath: string; workspaceIdentity?: string; taskId: string }): void;
@@ -93,6 +95,7 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
   onCreate,
   onViewFiles,
   onEdit,
+  onRename,
   onDelete,
   onPin,
   onSelect,
@@ -117,6 +120,24 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
   }) {
   const { intl } = useSparkIntl();
   const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
+  // v127 (bug 4): inline rename of the project display name, started from the row menu.
+  const [renaming, setRenaming] = useState(false);
+  const [renameDraft, setRenameDraft] = useState(project.name);
+  const renameInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!renaming) return;
+    const frame = window.requestAnimationFrame(() => {
+      renameInputRef.current?.focus();
+      renameInputRef.current?.select();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [renaming]);
+  const commitRename = () => {
+    const next = renameDraft.trim();
+    setRenaming(false);
+    if (next && next !== project.name) onRename?.(next);
+    else setRenameDraft(project.name);
+  };
   // Fix reason: a new project row used to show a local folder unconditionally; the remote icon reads only the Host's existing projection, reusing the unified five states.
   const remotePresentation = remoteHost
     ? resolveRemoteConnectionPresentation({
@@ -151,6 +172,7 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
       : []),
     ...(editable
       ? [
+          { id: "rename", label: msg("rename"), icon: Pencil, run: () => { setRenameDraft(project.name); setRenaming(true); } },
           { id: "edit", label: msg("edit"), icon: Pencil, run: onEdit },
           {
             id: "pin",
@@ -275,9 +297,29 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
                     </span>
                     {/* Centering by box at different font sizes would float the device name baseline up; the text is aligned to the baseline separately, and the outer icon is still centered. */}
                     <span className="flex min-w-0 items-baseline gap-2">
-                      <span className="truncate text-ui-base text-foreground-subtle">
-                        {project.name}
-                      </span>
+                      {renaming ? (
+                        <input
+                          ref={renameInputRef}
+                          data-testid="project-rename-input"
+                          aria-label={msg("rename")}
+                          value={renameDraft}
+                          onChange={(event) => setRenameDraft(event.target.value)}
+                          onBlur={commitRename}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") commitRename();
+                            if (event.key === "Escape") {
+                              setRenameDraft(project.name);
+                              setRenaming(false);
+                            }
+                          }}
+                          onClick={(event) => event.stopPropagation()}
+                          className="min-w-0 flex-1 rounded border border-border bg-surface px-1 text-ui-base text-foreground"
+                        />
+                      ) : (
+                        <span className="truncate text-ui-base text-foreground-subtle">
+                          {project.name}
+                        </span>
+                      )}
                       {remoteHost && !hideDeviceName ? (
                         <span
                           data-testid="project-device"

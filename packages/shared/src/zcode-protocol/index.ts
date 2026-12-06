@@ -2217,6 +2217,8 @@ export const sparkSessionRuntimePreferencesResultSchema = z
     appControlEnabled: z.boolean().optional(),
     memoryEnabled: z.boolean().default(false),
     askUserQuestionAutoResolutionEnabled: z.boolean().default(false),
+    // Idea 2: watch the workspace for AI! / AI? editor comments. An old Host's absence means off (the safe default).
+    aiCommentWatchEnabled: z.boolean().default(false),
     integratedTerminalShell: integratedTerminalShellSelectionSchema.optional(),
     // Compatible with old Hosts: when the field is missing, the current default policy is used at the protocol parsing boundary.
     modelContextBudgetStrategy: sparkModelContextBudgetStrategySchema.default(
@@ -4496,6 +4498,11 @@ export const zcodeProtocolMethods = {
   // the desktop v4 UI wraps up) and the leftover auto value of setMode (the v4 value domain deliberately excludes auto).
   sessionSetThoughtLevel: "session/setThoughtLevel",
   sessionSetMode: "session/setMode",
+  // v128: AI comment watch review. Detection only stages; listing feeds the in-app review card, and resolve
+  // carries Chasin's explicit per-comment decision: "approve" sends the comment as his message (and settles the
+  // marker only once the send is admitted), "dismiss" drops it. A file change alone never reaches these.
+  aiCommentWatchListStaged: "aiCommentWatch/listStaged",
+  aiCommentWatchResolve: "aiCommentWatch/resolve",
   workspaceReadPresentation: "workspace/readPresentation",
   workspaceHookTrustGrant: "workspace/hooks/trustGrant",
   // The process-level Account Provider Config is separate from the workspace run directory.

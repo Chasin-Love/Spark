@@ -39,6 +39,7 @@ import { getTaskGroupDisplayTitle } from "@/project-sidebar/grouped/group-title.
 import { VirtualizedGroupedTaskList } from "@/project-sidebar/grouped/virtualized-group-task-list.js";
 import {
   TASK_GROUP_BORDER_COLOR_CLASS,
+  TASK_GROUP_SOLID_COLOR,
   TASK_GROUP_COLORS,
   TASK_GROUP_CONTAINER_CLASS,
   TASK_GROUP_CONTENT_CLASS,
@@ -531,6 +532,10 @@ export function GroupItem({
               renaming ? "cursor-default" : "cursor-pointer",
               dragging && "opacity-0",
             )}
+            style={{
+              backgroundColor: `color-mix(in srgb, ${TASK_GROUP_SOLID_COLOR[node.group.color]} 36%, transparent)`,
+              boxShadow: `inset 6px 0 0 ${TASK_GROUP_SOLID_COLOR[node.group.color]}`,
+            }}
             onClick={handleHeaderClick}
             onKeyDown={handleHeaderKeyDown}
           >
@@ -649,8 +654,12 @@ export function GroupItem({
                 />
               )}
             </div>
-            <span className={TASK_GROUP_COUNT_BADGE_CLASS}>
+            <span
+              className={TASK_GROUP_COUNT_BADGE_CLASS}
+              style={{ backgroundColor: TASK_GROUP_SOLID_COLOR[node.group.color] }}
+            >
               {node.tasks.length + (hasDraftTask ? 1 : 0)}
+              {node.tasks.length + (hasDraftTask ? 1 : 0) === 1 ? " chat" : " chats"}
             </span>
             {newTaskAction}
           </div>
@@ -717,6 +726,10 @@ export function GroupItem({
                 TASK_GROUP_CONTENT_CLASS,
                 TASK_GROUP_BORDER_COLOR_CLASS[node.group.color],
               )}
+              style={{
+                borderLeftColor: TASK_GROUP_SOLID_COLOR[node.group.color],
+                backgroundColor: `color-mix(in srgb, ${TASK_GROUP_SOLID_COLOR[node.group.color]} 14%, transparent)`,
+              }}
             >
               {hasDraftTask ? (
                 <>

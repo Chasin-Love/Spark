@@ -8039,6 +8039,7 @@ const koKR: Record<string, string> = {
   "taskGroup.cronGroupName": "예약된 작업",
   "workspace.openScheduledSettings": "자동화",
   "settings.automations.title": "자동화",
+  "settings.recipes.title": "Recipes",
   "automations.breadcrumbLabel": "자동화 경로",
   "settings.automations.betaBadge": "Beta",
   "automations.noWorkspace": "예약된 작업을 관리하려면 워크스페이스를 여세요.",

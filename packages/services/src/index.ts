@@ -211,6 +211,7 @@ export type {
   SparkSessionSetModeParams,
   SparkSessionSetModelParams,
   SparkSessionSetThoughtLevelParams,
+  SparkSessionStagedAiComment,
   SparkSessionSubscribeParams,
   SparkTaskTarget,
   SparkSessionWorkspaceTarget,

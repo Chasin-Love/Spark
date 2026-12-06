@@ -5,8 +5,10 @@ import {
   RewindScope,
   RewindStrategy,
   SessionEventType,
+  activeSessionMessages,
   getCurrentTraceContext,
   isFileSystemPortError,
+  parseCheckpointCreatedPayload,
   parseWorkspaceCheckpointArtifact,
   traceContextToLogContext,
 } from "../deps.js";
@@ -22,8 +24,11 @@ import {
   selectCheckpointsForMessages,
   throwIfTurnAborted,
 } from "../helpers/index.js";
+import { conversationRewindAnchorAfterCheckpoint,
+  rewoundUserPromptFromMessages } from "../helpers/file-rewind-chat-anchor.js";
 import type {
   WorkspaceFileRewindApplyResult,
+  WorkspaceFileRewindCheckpoint,
   WorkspaceFileRewindIgnoredFile,
   WorkspaceFileRewindPreview,
   WorkspaceFileRewindSafeFile,
@@ -85,6 +90,8 @@ export async function previewWorkspaceFileRewind(
     targetMessageIds?: MessageId[];
     targetTurnId?: TurnId;
     traceContext?: TraceContext;
+    // v120: undo only the checkpoints after this one within the target set (per-action restore).
+    undoAfterCheckpointId?: string;
   } = {},
 ): Promise<WorkspaceFileRewindPreview> {
   const plan = await buildWorkspaceFileRewindPlan.call(this, options);
@@ -100,10 +107,32 @@ export async function applyWorkspaceFileRewind(
     targetMessageIds?: MessageId[];
     targetTurnId?: TurnId;
     traceContext?: TraceContext;
+    // v120: undo only the checkpoints after this one within the target set (per-action restore).
+    undoAfterCheckpointId?: string;
     /** The commit gate of a combined rewind: commit the branch cut after all files are written successfully and before the workspace event is published. */
     commitAfterApply?: () => Promise<void>;
+    // v124 (idea 5): also roll the conversation back to just after this checkpoint's message.
+    // Runs inside the same commit gate as commitAfterApply, so a failed chat rewind compensates
+    // the restored files (fail closed, nothing half-rolled-back). The chat side never re-sends.
+    rewindConversationAfterCheckpoint?: string;
   } = {},
 ): Promise<WorkspaceFileRewindApplyResult> {
+  // v126: when the chat rolls back, capture the first undone user message so the UI can re-show
+  // it with run / edit / skip. Captured inside the commit gate but before the truncation.
+  let rewoundPrompt: string | undefined;
+  if (options.rewindConversationAfterCheckpoint) {
+    const anchorCheckpointId = options.rewindConversationAfterCheckpoint;
+    const userCommit = options.commitAfterApply;
+    options.commitAfterApply = async () => {
+      rewoundPrompt = await rewindConversationForCheckpoint.call(
+        this,
+        anchorCheckpointId,
+        traceContext,
+        options.abortSignal,
+      );
+      await userCommit?.();
+    };
+  }
   const traceContext =
     options.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
   const plan = await buildWorkspaceFileRewindPlan.call(this, {
@@ -247,6 +276,7 @@ export async function applyWorkspaceFileRewind(
     applied: true,
     preview: toPreview(plan),
     response: `Rewound ${plan.safeFiles.length} file${plan.safeFiles.length === 1 ? "" : "s"} from summary checkpoints.`,
+    ...(rewoundPrompt ? { rewoundPrompt } : {}),
   };
 }
 
@@ -283,6 +313,8 @@ async function buildWorkspaceFileRewindPlan(
     targetMessageIds?: MessageId[];
     targetTurnId?: TurnId;
     traceContext?: TraceContext;
+    // v120: undo only the checkpoints after this one within the target set (per-action restore).
+    undoAfterCheckpointId?: string;
   },
 ): Promise<WorkspaceFileRewindPlan> {
   const traceContext =
@@ -354,11 +386,32 @@ async function buildWorkspaceFileRewindPlan(
     }
   }
 
+  // v120: the listing covers every readable checkpoint of the target, in chronological order, so the dialog
+  // can offer per-action restore. The apply slice below decides which of them are actually undone.
+  const listedCheckpoints: WorkspaceFileRewindCheckpoint[] = artifacts.map(
+    ({ artifact, checkpoint }) => ({
+      checkpointId: checkpoint.checkpointId,
+      messageId: checkpoint.messageId,
+      ...(checkpoint.toolMessageId ? { toolMessageId: checkpoint.toolMessageId } : {}),
+      toolName: artifact.toolName,
+      fileCount: artifact.files.length,
+    }),
+  );
+  // Restore "to just after one action": undo only the checkpoints after the chosen one.
+  // An unknown id undoes nothing rather than guessing a scope.
+  let effectiveArtifacts = artifacts;
+  if (options.undoAfterCheckpointId) {
+    const cut = artifacts.findIndex(
+      (entry) => entry.checkpoint.checkpointId === options.undoAfterCheckpointId,
+    );
+    effectiveArtifacts = cut >= 0 ? artifacts.slice(cut + 1) : [];
+  }
+
   const ignoredByPath = new Map<string, IgnoredFileAggregate>();
   const operations: FileCheckpointOperation[] = [];
   const unsupportedByPath = new Map<string, FileAggregate>();
 
-  for (const { artifact, checkpoint } of artifacts) {
+  for (const { artifact, checkpoint } of effectiveArtifacts) {
     if (isIgnoredShellTool(artifact.toolName)) {
       for (const file of artifact.files) {
         addIgnoredFile(
@@ -466,6 +519,7 @@ async function buildWorkspaceFileRewindPlan(
 
   return {
     canApply: safeFiles.length > 0 && unsafeFiles.length === 0,
+    checkpoints: listedCheckpoints,
     ignoredFiles,
     operations: unsafeFiles.length === 0 ? applyOperations : [],
     safeFiles,
@@ -710,8 +764,54 @@ function compareByPath<T extends { path: string }>(left: T, right: T): number {
 function toPreview(plan: WorkspaceFileRewindPlan): WorkspaceFileRewindPreview {
   return {
     canApply: plan.canApply,
+    checkpoints: plan.checkpoints,
     ignoredFiles: plan.ignoredFiles,
     safeFiles: plan.safeFiles,
     unsafeFiles: plan.unsafeFiles,
   };
+}
+
+// v124 (idea 5): the chat side of "restore files and chat". Finds the truncation anchor for
+// the anchor checkpoint (the next active message after its message) and rewinds the
+// conversation to it. No anchor (unknown checkpoint, or its message already last) leaves the
+// chat untouched; a failed rewind throws so the file journal compensates - fail closed.
+async function rewindConversationForCheckpoint(
+  this: AgentRuntimeInternal,
+  anchorCheckpointId: string,
+  traceContext: TraceContext,
+  abortSignal?: AbortSignal,
+): Promise<string | undefined> {
+  const sessionEvents = await this.eventStore.getEvents(this.sessionId);
+  const checkpoints = sessionEvents
+    .filter((event) => event.type === SessionEventType.CheckpointCreated)
+    .map((event) => parseCheckpointCreatedPayload(event.payload));
+  const persistedMessages = this.sessionStore
+    ? await this.sessionStore.messages({ sessionID: this.sessionId })
+    : [];
+  const session = this.sessionStore
+    ? await this.sessionStore.getSession(this.sessionId)
+    : undefined;
+  const activeMessages = activeSessionMessages(persistedMessages, {
+    branchCutAfterMessageId: session?.revert?.branchCutAfterMessageID,
+    rewindCreatedMessageId: session?.revert?.createdMessageID,
+    rewindKeptMessageIds: session?.revert?.keptMessageIDs,
+    rewindTargetMessageId: session?.revert?.targetMessageID,
+  });
+  const anchor = conversationRewindAnchorAfterCheckpoint(
+    checkpoints,
+    activeMessages.map((message) => String(message.info.id)),
+    anchorCheckpointId,
+  );
+  if (!anchor) return undefined;
+  const rewoundPrompt = rewoundUserPromptFromMessages(activeMessages, String(anchor));
+  const result = await this.rewindConversationToMessage({
+    abortSignal,
+    events: [],
+    targetMessageId: anchor,
+    traceContext,
+  });
+  if (result.strategy !== RewindStrategy.ActiveChain) {
+    throw new Error(`conversation rewind unavailable for checkpoint ${anchorCheckpointId}: ${result.strategy}`);
+  }
+  return rewoundPrompt;
 }

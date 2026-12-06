@@ -2704,6 +2704,7 @@ export function createLocalServices(options: {
               nativeSearchEnhancementsEnabled: settings.nativeSearchEnhancementsEnabled !== false,
               toolSearchMode: leanToolSearchDecision.mode,
               totalTokensReminderEnabled: settings.totalTokensReminderEnabled === true,
+              aiCommentWatchEnabled: settings.aiCommentWatchEnabled === true,
               agentAlwaysBackgroundEnabled: settings.agentAlwaysBackgroundEnabled !== false,
               memoryEnabled: settings.memoryEnabled === true,
               modelContextBudgetStrategy,

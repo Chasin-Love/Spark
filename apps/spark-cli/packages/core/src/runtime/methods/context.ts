@@ -1,6 +1,7 @@
 import { join } from "node:path";
 
 import { CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED } from "@spark/contracts";
+import { buildSessionRepoMap } from "../repo-map/repoMapContext.js";
 import {
   isFileSystemPortError,
   traceContextToLogContext,
@@ -97,6 +98,16 @@ export async function ensureContextInitialized(
     unreadableInstructionPaths(this, snapshot, memoryIndex, traceContext),
   );
   await ensureGenUiOutputDirectory(this);
+  // Idea 1: build the workspace orientation map once per session for the stable context prefix. Skipped for
+  // subagents, whose compact context has no repo map section.
+  if (!this.config.subagentContext) {
+    this.repoMapText = await buildSessionRepoMap({
+      fileSystemPort: this.fileSystemPort,
+      root: this.workspaceRoot,
+      logger: this.logger,
+      traceContext,
+    });
+  }
   this.contextBuilder = this.createContextBuilderFromSnapshot(snapshot, this.memoryRoot, {
     memoryIndexContent: this.memoryIndexContent,
     model,
@@ -176,6 +187,7 @@ export function createContextBuilderFromSnapshot(
     currentDate: snapshot.currentDate,
     userInstructions: snapshot.userInstructions,
     projectContext: snapshot.projectContext,
+    repoMapText: this.repoMapText,
     memoryIndexContent: options.memoryIndexContent,
     memoryRoot,
     skills: this.skillLoadOutcome,

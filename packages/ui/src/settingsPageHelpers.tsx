@@ -62,6 +62,7 @@ import { ProfileSettingsCard } from "@/settings/ProfileSettingsCard.js";
 import { SparkUsageSetting } from "@/settings/SparkUsageSetting.js";
 import { SetupTimeLimitSetting } from "@/settings/SetupTimeLimitSetting.js";
 import { VendorEngineSetting } from "@/settings/VendorEngineSetting.js";
+import { AiCommentWatchSetting } from "@/settings/AiCommentWatchSetting.js";
 import { PluginAutoRecommendationSetting } from "@/settings/PluginAutoRecommendationSetting.js";
 import { DynamicWorkflowModeSetting } from "@/settings/DynamicWorkflowModeSetting.js";
 import { normalizeInterfaceMode, type InterfaceMode } from "@/lib/interfaceMode.js";
@@ -438,6 +439,7 @@ export function GeneralSectionContent({
         />
         {hasServices ? <ProactiveSuggestionsSetting /> : null}
         {hasServices ? <VendorEngineSetting /> : null}
+        {hasServices ? <AiCommentWatchSetting /> : null}
         {hasServices ? <SetupTimeLimitSetting /> : null}
         {hasServices ? <CafeModeSetting /> : null}
         <HideNotificationContentSetting />

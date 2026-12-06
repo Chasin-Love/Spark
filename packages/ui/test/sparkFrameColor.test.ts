@@ -52,12 +52,10 @@ describe("v34 frame colour per project", () => {
   });
 });
 
-describe("item 23 colour separation", () => {
-  it("off keeps saved colours but shows the default; on restores", () => {
+describe("item 23 colour separation (v116b: old flag ignored)", () => {
+  it("an old saved separationOff flag no longer hides the project colours", () => {
     const store = readFrameColorStore({ getItem: () => JSON.stringify({ byProject: { a: "#9fb8a3" }, separationOff: true }) });
-    expect(frameColorForProject(store, "a")).toBe(DEFAULT_FRAME_COLOR);
-    expect(store.byProject.a).toBe("#9fb8a3");
-    store.separationOff = false;
     expect(frameColorForProject(store, "a")).toBe("#9fb8a3");
+    expect(store.byProject.a).toBe("#9fb8a3");
   });
 });
