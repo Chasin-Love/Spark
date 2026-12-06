@@ -1,3 +1,4 @@
+import { emptyUserGroupIds } from "@/lib/sparkEmptyGroups.js";
 import { buildTaskWorkspaceKey } from "@/lib/taskQueryCache.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import { readComposerWorkspaceScope } from "@/v4/composer/composerDraftStore.js";
@@ -245,7 +246,34 @@ export function TaskGroupedView({
   };
   const updateColor = (id: string, color: TaskGroupColor) =>
     action(() => organization.save({ id, color }));
-  const ungroup = (id: string) => action(() => organization.ungroup(id));
+  // v133: Delete group. The group goes away, its chats stay and become ungrouped (nothing is deleted).
+  const ungroup = (id: string) =>
+    action(async () => {
+      const node = authoritativeView.nodes.find((n) => n.type === "group" && n.group.id === id);
+      const count = node && node.type === "group" ? node.tasks.length : 0;
+      if (count > 0) {
+        const ok = await confirmDialog({
+          intent: "task-group-delete",
+          title: intl.formatMessage({ id: "taskGroup.deleteConfirmTitle" }, { count }),
+          description: intl.formatMessage({ id: "taskGroup.deleteConfirmBody" }),
+        });
+        if (!ok) return;
+      }
+      await organization.ungroup(id);
+    }, "taskGroup.ungroupFailed");
+  const emptyGroups = emptyUserGroupIds(authoritativeView);
+  const deleteEmptyGroups = () =>
+    action(async () => {
+      const ids = emptyUserGroupIds(authoritativeView);
+      if (!ids.length) return;
+      const ok = await confirmDialog({
+        intent: "task-group-delete-empty",
+        title: intl.formatMessage({ id: "taskGroup.deleteEmptyTitle" }, { count: ids.length }),
+        description: intl.formatMessage({ id: "taskGroup.deleteEmptyBody" }),
+      });
+      if (!ok) return;
+      for (const id of ids) await organization.ungroup(id);
+    }, "taskGroup.ungroupFailed");
   const getWorkspaceLabel = (task: Pick<ProjectTask, "workspacePath" | "workspacePurpose">) =>
     task.workspacePurpose === "conversation"
       ? intl.formatMessage({ id: "workspaceSidebar.conversationsSection" })
@@ -432,6 +460,8 @@ export function TaskGroupedView({
                   onToggleCollapsed={toggleCollapsed}
                   onUpdateGroupColor={updateColor}
                   onUngroupGroup={ungroup}
+                  emptyGroupCount={emptyGroups.length}
+                  onDeleteEmptyGroups={deleteEmptyGroups}
                 />
               ) : null
             }
@@ -492,6 +522,8 @@ export function TaskGroupedView({
                     }
                     onUpdateGroupColor={updateColor}
                     onUngroupGroup={ungroup}
+                  emptyGroupCount={emptyGroups.length}
+                  onDeleteEmptyGroups={deleteEmptyGroups}
                     newGroupSetup={newGroupSetupId === node.group.id}
                     onNewGroupSetupStarted={(id) =>
                       setNewGroupSetupId((current) => (current === id ? null : current))

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import type { SparkTrashedTask } from "@spark/services";
 import { Button } from "@/components/ui/button.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
+import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { logger } from "@/logger.js";
 
 /**
@@ -19,6 +20,7 @@ export function RecentlyDeletedTasks() {
   const [error, setError] = useState(false);
   const [busyFile, setBusyFile] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const confirm = useConfirmDialog();
   const alive = useRef(true);
   useEffect(
     () => () => {
@@ -59,11 +61,45 @@ export function RecentlyDeletedTasks() {
       await load();
     }
   };
+  const emptyTrash = async () => {
+    if (!service.emptyTrash || busyFile || !items?.length) return;
+    const ok = await confirm({
+      intent: "recently-deleted-empty-trash",
+      title: msg("emptyTitle", { count: items.length }),
+      description: msg("emptyDescription"),
+      confirmLabel: msg("emptyConfirm"),
+      confirmVariant: "destructive",
+    });
+    if (!ok) return;
+    setBusyFile("*");
+    try {
+      const result = await service.emptyTrash();
+      if (alive.current) setNote(msg("emptied", { removed: result.removed, failed: result.failed }));
+    } catch (e) {
+      logger.warn("[recently-deleted] empty trash failed", { error: e });
+      if (alive.current) setNote(msg("emptyFailed"));
+    } finally {
+      if (alive.current) setBusyFile(null);
+      await load();
+    }
+  };
   return (
     <section data-testid="recently-deleted" className="min-w-0 space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-ui-xl font-medium">{msg("title")}</h2>
-        <p className="text-ui-sm text-foreground-subtle">{msg("description")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-ui-xl font-medium">{msg("title")}</h2>
+          <p className="text-ui-sm text-foreground-subtle">{msg("description")}</p>
+        </div>
+        <Button
+          data-testid="recently-deleted-empty-trash"
+          variant="ghost"
+          disabled={busyFile !== null || !items?.length || !service.emptyTrash}
+          className="bg-destructive-surface text-destructive-surface-foreground hover:bg-destructive-surface"
+          onClick={() => void emptyTrash()}
+        >
+          <Trash2 className="size-4" />
+          {msg("emptyButton")}
+        </Button>
       </div>
       {error ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-ui-base text-destructive">

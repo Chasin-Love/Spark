@@ -64,6 +64,9 @@ function ArchiveManagementContent() {
           {msg(query.trim() || project !== "all" ? "deleteFiltered" : "deleteAll")}
         </Button>
       </div>
+      <p data-testid="archive-scope-note" className="text-ui-sm text-foreground-subtle">
+        {msg("scopeNote")}
+      </p>
       <div
         data-testid="archive-filters"
         className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,13rem)]"

@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
@@ -104,4 +104,30 @@ export async function readTaskTrashEntry(configDir: string, fileName: string): P
   } catch {
     return null;
   }
+}
+
+/**
+ * v132: "Empty trash". Removes the backup copies written by Delete (only plain trash file names; foreign
+ * files are never touched). After this, Restore is no longer possible for those tasks.
+ */
+export async function purgeTaskTrashExports(configDir: string): Promise<{ removed: number; failed: number }> {
+  const dir = join(configDir, "trash");
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return { removed: 0, failed: 0 };
+  }
+  let removed = 0;
+  let failed = 0;
+  for (const name of names) {
+    if (!isSafeTrashFileName(name)) continue;
+    try {
+      await unlink(join(dir, name));
+      removed++;
+    } catch {
+      failed++;
+    }
+  }
+  return { removed, failed };
 }

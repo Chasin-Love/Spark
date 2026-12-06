@@ -212,12 +212,18 @@ export function setTaskFrameColor(chatKey: string, hex: string | null): void {
   writeStore(store);
 }
 
-/** v129: right click on a strip bubble removes that colour from EVERY chat that carries it. Returns the count. */
+/**
+ * v129: right click on a strip bubble removes that colour from EVERY chat that carries it. Returns the count.
+ * v132 root cause (his 1:43 report, "Remove colour does nothing"): a bubble can come from a PROJECT colour
+ * (a chat with no colour of its own inherits it), and this only cleared per-chat colours, so such a bubble
+ * stayed. It now clears the matching project colours too.
+ */
 export function removeTaskFrameColorEverywhere(hex: string): number {
   if (typeof window === "undefined") return 0;
   const store = memoryFallback ?? readFrameColorStore(window.localStorage);
   const normalized = normalizeHex(hex);
   const byTask = { ...(store.byTask ?? {}) };
+  const byProject = { ...store.byProject };
   let removed = 0;
   for (const [k, v] of Object.entries(byTask)) {
     if (v === normalized) {
@@ -225,11 +231,38 @@ export function removeTaskFrameColorEverywhere(hex: string): number {
       removed++;
     }
   }
+  for (const [k, v] of Object.entries(byProject)) {
+    if (v === normalized) {
+      delete byProject[k];
+      removed++;
+    }
+  }
   if (removed > 0) {
     store.byTask = byTask;
+    store.byProject = byProject;
     writeStore(store);
   }
   return removed;
+}
+
+/** v132: the colour a chat shows in the strip: its own, else its project's explicit colour. */
+export function readEffectiveChatColor(chatKey: string): string | undefined {
+  const own = readTaskFrameColor(chatKey);
+  if (own) return own;
+  const i = chatKey.lastIndexOf("::");
+  return i > 0 ? readExplicitProjectFrameColor(chatKey.slice(0, i)) : undefined;
+}
+
+/**
+ * v132: "Remove colour" in a chat's right-click menu. Clears the chat's own colour; if the chat would still
+ * show its project's colour (so nothing would visibly change), that project colour is cleared as well.
+ */
+export function removeChatColour(chatKey: string): void {
+  if (typeof window === "undefined") return;
+  setTaskFrameColor(chatKey, null);
+  const i = chatKey.lastIndexOf("::");
+  const projectKey = i > 0 ? chatKey.slice(0, i) : undefined;
+  if (projectKey && readExplicitProjectFrameColor(projectKey)) setProjectFrameColor(projectKey, null);
 }
 
 export function subscribeFrameColors(listener: () => void): () => void {

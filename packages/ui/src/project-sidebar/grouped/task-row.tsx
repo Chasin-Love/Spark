@@ -473,7 +473,7 @@ function GroupedTaskRowComponent({
                 <ArrowUpToLine className="size-3.5" />
               </TaskRowActionButton>
               <TaskRowActionButton
-                label={intl.formatMessage({ id: "common.close" })}
+                label={intl.formatMessage({ id: "taskList.closeIsArchive" })}
                 onClick={handleCloseTask}
                 showTooltip
                 disabledReason={workspaceActionsDisabledReason ?? archiveDisabledReason}

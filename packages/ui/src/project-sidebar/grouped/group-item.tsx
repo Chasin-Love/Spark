@@ -72,6 +72,8 @@ export function GroupItem({
   onRenameGroup,
   onUpdateGroupColor,
   onUngroupGroup,
+  emptyGroupCount = 0,
+  onDeleteEmptyGroups,
   onMoveTaskToGroup,
   onMoveTaskToTop,
   onStartRenameTask,
@@ -106,6 +108,9 @@ export function GroupItem({
   onRenameGroup: (groupId: string, title: string) => void;
   onUpdateGroupColor: (groupId: string, color: SparkTaskGroupColor) => void;
   onUngroupGroup: (groupId: string) => void;
+  /** v133: number of empty user groups, and the handler of "Delete all empty groups". */
+  emptyGroupCount?: number;
+  onDeleteEmptyGroups?: () => void;
   onMoveTaskToGroup: (task: SparkTaskMeta, groupId: string | null) => void;
   onMoveTaskToTop: (task: SparkTaskMeta) => void;
   onStartRenameTask: (task: SparkTaskMeta) => void;
@@ -702,6 +707,11 @@ export function GroupItem({
               >
                 {intl.formatMessage({ id: "taskGroup.ungroup" })}
               </ContextMenuItem>
+              {emptyGroupCount > 0 && onDeleteEmptyGroups ? (
+                <ContextMenuItem data-testid="task-group-delete-empty" onSelect={() => onDeleteEmptyGroups()}>
+                  {intl.formatMessage({ id: "taskGroup.deleteEmpty" }, { count: emptyGroupCount })}
+                </ContextMenuItem>
+              ) : null}
             </>
           )}
         </ContextMenuContent>

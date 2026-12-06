@@ -30,16 +30,21 @@ export function ProjectStrip<T extends StripTask>({
   activeTask?: T;
   onOpen: (task: T) => void;
 }) {
-  const [, bump] = useState(0);
-  useEffect(() => subscribeFrameColors(() => bump((n) => n + 1)), []);
+  // v131 root-cause fix (his 1:17 report: bubbles and the ring showed about 49 s late, the third bubble
+  // "missing"): v129 kept only the bump SETTER in the memo deps. A state setter identity never changes, so
+  // the memo never recomputed on a colour change; new bubbles, the ring and a freshly coloured third chat
+  // only appeared when the slow task-list poll replaced the tasks array. Keep the version VALUE and depend
+  // on it: every colour write re-reads the store in the same render.
+  const [colorVersion, setColorVersion] = useState(0);
+  useEffect(() => subscribeFrameColors(() => setColorVersion((n) => n + 1)), []);
   const colorOf = (task: T): string | undefined =>
     readTaskFrameColor(chatColorKeyOf(task)) ??
     readExplicitProjectFrameColor(task.workspaceIdentity?.trim() || task.workspacePath);
   const entries = useMemo(
     () => buildChatColorStrip(tasks, colorOf),
-    // bump re-reads the colour store on every change.
+    // colorVersion re-reads the colour store on every change, instantly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tasks, bump],
+    [tasks, colorVersion],
   );
   const activeColor = activeTask ? colorOf(activeTask) : undefined;
   useEffect(() => {

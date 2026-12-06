@@ -18,7 +18,9 @@ import {
 import type { ChatFolder, ChatOrganise } from "@/lib/sparkChatOrganise.js";
 import {
   FRAME_COLOR_PRESETS,
+  readEffectiveChatColor,
   readTaskFrameColor,
+  removeChatColour,
   setTaskFrameColor,
   subscribeFrameColors,
 } from "@/lib/sparkFrameColor.js";
@@ -303,6 +305,8 @@ function ChatColourSubMenu({ chatColorKey }: { chatColorKey: string }) {
   const [, bump] = useState(0);
   useEffect(() => subscribeFrameColors(() => bump((n) => n + 1)), []);
   const current = readTaskFrameColor(chatColorKey);
+  // v132: also offer Remove when the colour is inherited from the project (the strip shows it too).
+  const effective = readEffectiveChatColor(chatColorKey);
   return (
     <ContextMenuSub>
       <ContextMenuSubTrigger>
@@ -317,7 +321,7 @@ function ChatColourSubMenu({ chatColorKey }: { chatColorKey: string }) {
               type="button"
               title={preset.name}
               aria-label={preset.name}
-              aria-pressed={current === preset.hex}
+              aria-pressed={effective === preset.hex}
               onClick={() => {
                 setTaskFrameColor(chatColorKey, preset.hex);
                 bump((n) => n + 1);
@@ -340,10 +344,10 @@ function ChatColourSubMenu({ chatColorKey }: { chatColorKey: string }) {
             />
           </label>
         </div>
-        {current ? (
+        {effective ? (
           <ContextMenuItem
             data-testid="spark-chat-colour-remove"
-            onSelect={() => setTaskFrameColor(chatColorKey, null)}
+            onSelect={() => removeChatColour(chatColorKey)}
           >
             <X className="mr-2 size-3.5" />
             Remove colour

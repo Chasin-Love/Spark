@@ -747,6 +747,8 @@ export interface ISparkTaskService {
   listTrashedTasks?(): Promise<SparkTrashedTask[]>;
   /** Spark: bring a deleted task back from its trash entry. Never erases the backup file. */
   restoreTrashedTask?(params: { fileName: string }): Promise<SparkRestoreTrashedTaskResult>;
+  /** Spark v132: "Empty trash". Erases every Delete backup copy; those tasks can no longer be restored. */
+  emptyTrash?(): Promise<{ removed: number; failed: number }>;
 
   /** Rename a persisted task */
   renameTask(params: {

@@ -170,7 +170,7 @@ import {
   getLegacyDeletedTaskSessionSnapshotPath,
   getLegacyTaskSessionSnapshotPath,
 } from "#src/paths.js";
-import { listTaskTrashExports, readTaskTrashEntry, writeTaskTrashExport } from "#src/session/taskTrashExport.js";
+import { listTaskTrashExports, purgeTaskTrashExports, readTaskTrashEntry, writeTaskTrashExport } from "#src/session/taskTrashExport.js";
 import { claudeNativeSessionImportRepo } from "#src/session/claude-native/claudeNativeSessionImportRepo.js";
 import { importClaudeNativeSessions } from "#src/session/claude-native/claudeNativeSessionImportService.js";
 import { repairImportedClaudeSessionSnapshot } from "#src/session/claude-native/importedClaudeHistoryRepair.js";
@@ -3223,6 +3223,10 @@ export function createZCodeTaskServiceAdapter(
       if (!meta) return { status: "not-restorable", taskId: entry.taskId, reason: "not-deleted" };
       emitWorkspaceTaskListChanged(target, meta, "task_unarchived");
       return { status: "restored", taskId: entry.taskId };
+    },
+
+    async emptyTrash(): Promise<{ removed: number; failed: number }> {
+      return purgeTaskTrashExports(getAppConfigDir());
     },
 
     async archiveTask(params): Promise<ZCodeTaskMeta> {

@@ -44,6 +44,8 @@ export function StickyGroupHeader({
   onToggleCollapsed,
   onUpdateGroupColor,
   onUngroupGroup,
+  emptyGroupCount = 0,
+  onDeleteEmptyGroups,
 }: {
   node: StickyGroupNode;
   collapsed: boolean;
@@ -52,6 +54,9 @@ export function StickyGroupHeader({
   onToggleCollapsed: (groupId: string) => void;
   onUpdateGroupColor: (groupId: string, color: SparkTaskGroupColor) => void;
   onUngroupGroup: (groupId: string) => void;
+  /** v133: number of empty user groups, and the handler of "Delete all empty groups". */
+  emptyGroupCount?: number;
+  onDeleteEmptyGroups?: () => void;
 }) {
   const { intl } = useSparkIntl();
   const taskCount = node.tasks.length;
@@ -206,6 +211,11 @@ export function StickyGroupHeader({
               <ContextMenuItem onSelect={() => onUngroupGroup(node.group.id)}>
                 {intl.formatMessage({ id: "taskGroup.ungroup" })}
               </ContextMenuItem>
+              {emptyGroupCount > 0 && onDeleteEmptyGroups ? (
+                <ContextMenuItem data-testid="task-group-delete-empty" onSelect={() => onDeleteEmptyGroups()}>
+                  {intl.formatMessage({ id: "taskGroup.deleteEmpty" }, { count: emptyGroupCount })}
+                </ContextMenuItem>
+              ) : null}
             </>
           )}
         </ContextMenuContent>

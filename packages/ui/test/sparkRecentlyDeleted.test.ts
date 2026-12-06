@@ -27,3 +27,27 @@ describe("Recently deleted screen wiring", () => {
     for (const id of new Set(ids)) expect(en).toContain(`"recentlyDeleted.${id}"`);
   });
 });
+
+// v132: Empty trash button (confirm first) and the plain scope note on the archive list.
+describe("Empty trash wiring (v132)", () => {
+  const comp = read("project-sidebar/RecentlyDeletedTasks.tsx");
+  const en = read("i18n/locales/en-US.ts");
+  it("has an Empty trash button that asks for confirmation before calling the service", () => {
+    expect(comp).toContain("recently-deleted-empty-trash");
+    expect(comp.indexOf("await confirm(")).toBeGreaterThan(0);
+    expect(comp.indexOf("await confirm(")).toBeLessThan(comp.indexOf("service.emptyTrash()"));
+  });
+  it("archive list tells plainly what Permanently delete covers", () => {
+    expect(read("project-sidebar/ArchiveManagement.tsx")).toContain("archive-scope-note");
+    expect(en).toContain('"archives.scopeNote"');
+    expect(en).toContain('"recentlyDeleted.emptyConfirm"');
+  });
+});
+
+// v132: the X on a chat row archives (it is not Delete); its label must say so.
+describe("chat row X label (v132)", () => {
+  it("X button is labelled as Archive, and the key exists", () => {
+    expect(read("project-sidebar/grouped/task-row.tsx")).toContain('id: "taskList.closeIsArchive"');
+    expect(read("i18n/locales/en-US.ts")).toContain('"taskList.closeIsArchive"');
+  });
+});

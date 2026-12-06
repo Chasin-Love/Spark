@@ -5,6 +5,7 @@ import { WorkspaceTerminalToggleButton } from "@/WorkspaceTerminalToggleButton.j
 import { cn } from "@/components/lib/utils.js";
 import type { WorkspaceHeaderActionSectionProps } from "@/WorkspaceHeaderSections/shared.js";
 import { WorkspaceHelpMenuButton } from "@/WorkspaceHelpMenuButton.js";
+import { WorkspaceToolsMenuButton } from "@/WorkspaceToolsMenuButton.js";
 import { ConversationShareMenu } from "@/ConversationShareMenu.js";
 import { DesktopWindowControls } from "@/DesktopWindowControls.js";
 
@@ -62,6 +63,8 @@ export function WorkspaceHeaderActionSection({
       ) : null}
       {!simplifyForNarrowRemote ? (
         <>
+          {/* v131 request C: the six new features one click away in the top bar, next to Help. */}
+          {!hideHelpMenu ? <WorkspaceToolsMenuButton /> : null}
           {!hideHelpMenu ? <WorkspaceHelpMenuButton isDesktop={Boolean(isDesktop)} /> : null}
           {/* Bugfix: the header space on remote-control mobile is too narrow, and the terminal entry here would compete with the core actions for width. */}
           <WorkspaceTerminalToggleButton
