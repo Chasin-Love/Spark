@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@spark/browser-use-plugin",
+  "version": "0.5.2",
+  "private": true,
+  "description": "Browser Use skill and client runtime published as an official ZCode built-in plugin; the node_repl MCP server is provided by @spark/node-repl-host.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/mcp/server.js",
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "clean": "node ../../scripts/clean-dist.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run test",
+    "lint": "oxlint src --no-ignore"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "@spark/contracts": "workspace:*",
+    "@spark/core": "workspace:*",
+    "@spark/node-repl-host": "workspace:*",
+    "@spark/shared": "workspace:*",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.0.0",
+    "@types/node": "^24.0.0",
+    "@spark/adapters": "workspace:*",
+    "@spark/bootstrap": "workspace:*",
+    "esbuild": "^0.25.0",
+    "playwright-core": "1.59.1",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.5"
+  }
+}

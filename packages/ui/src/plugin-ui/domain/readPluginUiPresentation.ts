@@ -1,0 +1,27 @@
+import { mcpToolDisplayUiSchema } from "@spark/shared/mcp-apps";
+import type { PluginUiPresentation } from "../contract.js";
+
+/**
+ * Reads plugin UI presentation info from the legacy raw.display of a ToolCallRow. display.ui is projected by the agent and persisted after strict schema
+ * validation; it is validated once more here to guard against old snapshots or hand-edited data, and on failure it falls back to the ordinary McpToolCallBlock.
+ */
+export function readPluginUiPresentation(raw: unknown): PluginUiPresentation | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const display = (raw as { display?: unknown }).display;
+  if (typeof display !== "object" || display === null) return null;
+  const record = display as Record<string, unknown>;
+  if (record.kind !== "mcp_tool" || typeof record.serverName !== "string") return null;
+  const parsed = mcpToolDisplayUiSchema.safeParse(record.ui);
+  if (!parsed.success) return null;
+  return { serverName: record.serverName, ...parsed.data };
+}
+
+/** Parses the structuredContent / widgetMeta persisted as JSON text in display.ui; invalid JSON is treated as missing. */
+export function parseJsonText(text: string | undefined): unknown {
+  if (typeof text !== "string" || text.length === 0) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}

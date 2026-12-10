@@ -1,0 +1,5 @@
+/* Radix reports the real expansion direction on the adjacent popover; only flip this component's trailing arrow instead of storing position state. */
+.file-application-more-trigger:has(+ [data-radix-popper-content-wrapper] > [data-side="left"])
+  > svg:last-child {
+  transform: rotate(180deg);
+}

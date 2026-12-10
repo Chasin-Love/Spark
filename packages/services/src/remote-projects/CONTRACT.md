@@ -1,0 +1,29 @@
+# Local remote project entries
+
+The local SQLite is the sole authority on "which remote projects the user added". Remote project CRUD keeps going through the remote project service. Entries store only basic info, not session indexes, ownership, messages, or pending operations. Connection run state and credentials follow existing services.
+
+The entry cache carries remote projects' deletion state (\`cached_deleted\`). Online refresh writes it together with names and roots; an explicit add means the project is usable and is written as undeleted. When offline or the remote read fails, the sidebar builds project rows from the cache, deleted entries are not shown, and the settings compatibility projection does not export them. The deletion state is only a cache of remote facts; this module neither deletes entries nor triggers remote writes based on it.
+
+Adding is an explicit user action; refresh only updates existing entry IDs and compares lastSyncedAt from the request start. Re-adding after removal produces a new ID, and stale network responses cannot revive or overwrite the new entry. Only one version of a concurrent refresh commits; the rest reread on the next refresh. Removing a host cascades only local entries, inside a transaction; saving a host and confirming a different Source both write inside transactions, with no hard cap on saved count. All changes publish via afterChange on the current Host; desktop and phone read the same local data, and no new runtime or message recovery path is created.
+
+The schema is prepared by project-storage's startup migration. This module operates only hosts and remote_project_entries; the factory injects an already-migrated connection, opens no second database, and does not touch the CLI. The settings double-write is derived by the assembly layer from the committed entry snapshot and cannot import old settings again.
+
+A client directly connected to a remote owner has no local Controller entry table. Assembly forbids all entry writes with controller=false, and readDirectory returns an empty directory without touching the database; the current owner's authoritative projects are still read from projectService. The whole authoritative project tree must not be rejected just because queries do not support Controller entries.
+
+Historical shadow hosts' target_json=NULL placeholders are not connection entries and are not shown. A refresh that changes no cached content still advances the CAS version but does not broadcast a project change.
+
+connectHost takes the saved connection from the member table, then calls the existing connector's retain path through the assembly port; it does not load credentials, retry, create a Host/runtime, or add entries itself. readDirectory may attach the current connectionStatus from the connection manager; the field is only a live display projection and must not be persisted or become a connection instance's second owner.
+
+Connection member instances are identified by membership_id; explicit remove/re-add changes the generation. The handshake bindHost compares the instance ID from the start, and a mismatch must not insert. When an old address merges with a stable Source, only local entries migrate, and duplicate resolved projects keep the target's existing entry IDs; an old stable Source may not rebind directly to another stable Source. Connection instances and Profile routing still belong to the existing connection manager/Directory.
+
+createRemoteProjectConnectionAdmission gives the assembly layer narrow ports for pre-probe admission and pre-online commit; auto-connect is read-only on membership. bindHost's createDistinctHost is only for use after an existing-identity change confirmation passes: on a condition match it adds a distinct Source, keeping the old Source and entries, without migrating ownership.
+
+releaseRemoteProjectProfileHost is admission's symmetric release: after an unidentified line (no sourceServerId) is deleted or re-addressed, if no other unarchived line maps to the same address and the address row has no entries, the reserved row is removed. Identified lines return directly; old migrated rows with entries are kept and removed only by explicit user action. A line whose address cannot form a membership identity (such as an IPv6 host) is never written as a reservation, and release is a no-op for it, not joining same-address comparison.
+
+remoteProjectHostIdForProfile is for admission, throwing and refusing the connection on invalid identity; findRemoteProjectHostIdForProfile enumerates member rows by line (release, connection-state projection, connectHost line picking), returning null on invalid identity to mean the line owns no member row. Enumeration must not use the throwing version, or one invalid line fails the whole enumeration.
+
+When an old workspace entry first matches a project, only a project on the same Host uniquely containing that cwd is accepted; zero or multiple matches keep the original entry pending user choice. If several old entries resolve to the same project, the already-resolved entry ID is kept and the duplicate old entries removed, so late responses can no longer write through old IDs.
+
+The connector rechecks cancellation and the physical connection owner after every wait in admission/commit. An unpublished socket is owned exclusively by the current connect call and released in a unified finally until handed to the online map on success; a close callback may only affect the online object it actually owns and must not take another live connection offline.
+
+The connection-state port projects both the current error and the original state name; after online it must not fall back to reading the old persisted error. Project connection logs correlate the existing connection progress context by hostId+membershipId, and the UI consumes only the current member; this key is not a workspace identity and plays no part in task/queue isolation.

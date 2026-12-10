@@ -1,0 +1,22 @@
+# mcp-apps-protocol
+
+A pure domain module, zero IO. It holds the MCP Apps Spark extension constants, tool \`_meta\` normalization results, \`display.ui\` projection schemas, and sandbox contract types. The page <-> host wire protocol (\`ui/*\` methods, handshake, version negotiation, JSON-RPC, error codes) belongs to the official \`@modelcontextprotocol/ext-apps\`; this module no longer copies method names or schemas.
+
+Invariants beyond types and tests:
+
+- \`resourceUri\` sources by priority: \`_meta.ui.resourceUri\` -> deprecated flat key \`_meta["ui/resourceUri"]\` (spec MUST compatibility) -> \`openai/outputTemplate\`; it must start with \`ui://\` and be at most 2048 chars, else the whole \`ui\` description is treated as absent, not partially accepted.
+- \`visibility\` defaults to \`["model", "app"]\`; a tool without \`"model"\` must not enter provider contracts; \`readMcpToolVisibility(meta)\` reads independently of resourceUri.
+- The agent's \`initialize\` to every MCP server must declare \`extensions["io.modelcontextprotocol/ui"].mimeTypes = ["text/html;profile=mcp-app"]\` (\`buildMcpAppsClientCapabilities\`), else a server written to the official template only registers plain-text tools.
+- Spark extension capabilities always go in \`hostCapabilities.experimental["zcode/..."]\` (widgetState, resourceSubscribe, surface, csp, nestedFrames); the official SDK's zod strips unknown keys beyond the standard bits.
+- \`experimental["zcode/nestedFrames"]\` declares that child-frame navigation inside a plugin document is not treated as a page reload; old hosts do not declare this key, and plugins with nested previews should degrade accordingly.
+- CSP defaults to the spec block; \`'unsafe-eval'\` / \`'wasm-unsafe-eval'\` pass only when the resource's \`_meta["zcode/csp"]\` declares them true; unknown keys and non-boolean values are dropped.
+- A sandbox handle's \`shellUrl\` derives from \`sandboxId\` (\`spark-sandbox://shell-<id>/\`); \`partition\` derives from server identity (\`persist:plugin-sandbox-v1-<hash>\`); pages of the same server share persistent storage, not cleared when a card closes; \`sandboxId\` contains only \`[A-Za-z0-9-]\` (the CSP host-source charset).
+- Host renderer <-> relay shell has exactly one MessageChannel (\`PLUGIN_SANDBOX_PORT_NAME\`) running raw JSON-RPC; the shell does not parse the protocol.
+- \`widgetState\` is a Spark extension: its initial value comes down with the handshake via hostContext's \`zcode/widgetState\` key; the page hands it to the host renderer's in-memory keeping via \`ui/set-widget-state { widgetState }\` (not persisted, no visibility parameter; model-visible info always goes through \`ui/update-model-context\`).
+- \`_meta.ui.surface\` and manifest surface ids share the charset \`^[A-Za-z0-9][A-Za-z0-9_.-]*$\`, <= 128 chars; illegal values are dropped.
+- Boundary constants for page-initiated \`resources/read\` live here: \`MCP_APPS_UI_READ_RESOURCE_MAX_BYTES\` (8 MiB) and \`MCP_APPS_UI_READ_RESOURCE_MIME_ALLOWLIST\` (a trailing \`/\` means prefix match, ignoring parameters and case); the executor is the agent's mcp-ui.
+- Common documents, images, audio/video, archives, and fonts are admitted by explicit MIME entries, with no new top-level prefixes; unknown MIMEs and blobs with missing MIME are still rejected. Scope and regression requirements: [Resource MIME spec](../../../../docs/mcp-apps-resource-mime-spec.md).
+
+Gen UI reuses the sandbox registration payload with explicit \`contentKind: "gen-ui"\`; pluginId/serverName stay empty and no permission claims are allowed; a plain MCP App must still provide its original plugin and server ownership. Extension views (\`docs/plugins/extension-host.md\` §8) have explicit \`contentKind: "extension"\`: only they do not belong to a session, do not fill \`sessionId\` (no forged session id), do not fill serverName, allow no permission claims, and must carry pluginId; MCP App and Gen UI \`sessionId\` remain required (a discriminated union at type level, enforced at runtime by the registration schema and Main's registry). Gen UI's page business schema lives separately in \`@spark/shared/gen-ui\`.
+
+The page resource \`_meta.ui.backgroundRetention\` accepts only booleans; tool metadata does not grant retention. After normalization it passes through sandbox registration and the resourceMeta handle; default false, with the host applying the window-level 4/30 recycle policy.

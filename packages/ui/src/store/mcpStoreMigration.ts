@@ -1,0 +1,130 @@
+import type { McpServerConfig, NativeMcpServerRecord } from "@spark/shared";
+import { logger } from "@/logger.js";
+import {
+  fetchNativeMcpServers,
+  persistCliMcpToUserDirectory,
+  type McpPlatformService,
+  type MigrateLegacyResult,
+} from "@/store/mcpStoreDesktop.js";
+import {
+  clearLegacyCommonMcpServers,
+  readLegacyCommonMcpServers,
+} from "@/store/mcpStoreHelpers.js";
+
+interface CommonMcpMigrationResult extends MigrateLegacyResult {
+  completed: boolean;
+  changed: boolean;
+}
+
+function isSparkAgentUserServer(server: NativeMcpServerRecord): boolean {
+  return (
+    server.source === "sparkagentmcp" &&
+    server.scope === "user" &&
+    (!server.location || server.location.source === "zcode")
+  );
+}
+
+export async function importLegacyCommonServersToSparkAgent(
+  platform: McpPlatformService | null,
+  legacyServers: Record<string, McpServerConfig>,
+  nativeServers: NativeMcpServerRecord[],
+  sourcePath?: string,
+): Promise<CommonMcpMigrationResult> {
+  const entries = Object.entries(legacyServers);
+  const totalCount = entries.length;
+  if (totalCount === 0) {
+    return {
+      totalCount: 0,
+      importedCount: 0,
+      skippedCount: 0,
+      sourcePath,
+      completed: true,
+      changed: false,
+    };
+  }
+
+  const existingNames = new Set(
+    nativeServers.filter(isSparkAgentUserServer).map((server) => server.name),
+  );
+  let importedCount = 0;
+  let skippedCount = 0;
+
+  for (const [name, config] of entries) {
+    if (existingNames.has(name)) {
+      skippedCount += 1;
+      continue;
+    }
+
+    try {
+      const persisted = await persistCliMcpToUserDirectory(platform, {
+        action: "upsert",
+        source: "sparkagentmcp",
+        name,
+        config,
+      });
+      if (!persisted) {
+        return {
+          totalCount,
+          importedCount,
+          skippedCount,
+          sourcePath,
+          completed: false,
+          changed: importedCount > 0,
+        };
+      }
+    } catch (error) {
+      logger.warn(`[mcpStore] migrate legacy common MCP ${name} failed`, String(error));
+      return {
+        totalCount,
+        importedCount,
+        skippedCount,
+        sourcePath,
+        completed: false,
+        changed: importedCount > 0,
+      };
+    }
+
+    existingNames.add(name);
+    importedCount += 1;
+  }
+
+  return {
+    totalCount,
+    importedCount,
+    skippedCount,
+    sourcePath,
+    completed: true,
+    changed: importedCount > 0,
+  };
+}
+
+export async function migrateStoredCommonMcpToSparkAgent(
+  platform: McpPlatformService | null,
+  nativeServers: NativeMcpServerRecord[],
+  workspacePath?: string,
+): Promise<NativeMcpServerRecord[]> {
+  const legacyServers = readLegacyCommonMcpServers();
+  if (Object.keys(legacyServers).length === 0) {
+    return nativeServers;
+  }
+
+  // The old common MCP is stored in localStorage; removing the common read directly without migrating would make the user's config disappear from the settings page and the runtime.
+  const migration = await importLegacyCommonServersToSparkAgent(
+    platform,
+    legacyServers,
+    nativeServers,
+    "localStorage:spark-mcp-config",
+  );
+  if (migration.completed) {
+    // Clean up the old data only after confirming the write to the spark agent directory, to avoid losing config on Web where there is no desktop bridge.
+    clearLegacyCommonMcpServers();
+  }
+  if (!migration.changed) {
+    return nativeServers;
+  }
+
+  logger.info(
+    `[mcpStore] migrated ${migration.importedCount} legacy common MCP servers to zcode agent config`,
+  );
+  return fetchNativeMcpServers(platform, { workspacePath });
+}

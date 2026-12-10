@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' file: data: blob:; media-src 'self' file: blob:; font-src 'self' file: data:; connect-src 'self' file:">
+<title>Spark update</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;font-family:'Segoe UI','DejaVu Sans',sans-serif}
+#gl,#hud{position:absolute;left:0;top:0;width:100%;height:100%}
+#hud{pointer-events:none}
+.btn{position:absolute;display:none;padding:12px 26px;border-radius:12px;border:2px solid #ffc85a;background:rgba(8,26,38,.92);color:#eafcff;font-size:17px;font-weight:600;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 22px rgba(80,220,255,.45)}
+.btn:hover{background:rgba(20,60,80,.95)}
+.btn.sec{border-color:#50e0ff;color:#9fd3e2;font-weight:400;font-size:14px;padding:8px 18px;box-shadow:none}
+video{display:none}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<button class="btn" id="bInstall">Install now</button>
+<button class="btn sec" id="bLater">Later</button>
+<button class="btn" id="bRestart">Restart now</button>
+<button class="btn sec" id="bClose">Close</button>
+<video id="vBuild" muted playsinline preload="auto" src="art-build.webm"></video>
+<video id="vHold" muted playsinline preload="auto" loop src="art-hold.webm"></video>
+<video id="vImpl" muted playsinline preload="auto" src="art-implode.webm"></video>
+<script src="fx.js"></script>
+</body></html>

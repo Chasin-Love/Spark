@@ -1,0 +1,1644 @@
+import {
+  isSameOAuthAccountMaterial,
+  type OAuthAccountMaterial,
+} from "#src/oauth/repo/oauthCredentialRepo.js";
+import {
+  ApiError,
+  resolveOptionalSparkAuthorization,
+  readValidatedRequestVerificationConfig,
+  requestVerificationClaimHeaders,
+  isRequestVerificationMessage,
+  type RequestVerificationClientConfig,
+  isVendorEndpointsAllowed,
+} from "@spark/shared";
+/* eslint-disable max-lines -- the Coding Plan provider must maintain centrally the interface mapping of BigModel Alipay and Z.ai Stripe/PayPal, and splitting would make the shared auth and response unwrapping harder to trace. */
+import type {
+  ApiClient,
+  ApiRequestInit,
+  RequestVerificationConfig,
+  ForceUpdateConfig,
+  CodingPlanAgreementResponse,
+  CodingPlanBatchPreviewRequest,
+  CodingPlanBatchPreviewResponse,
+  CodingPlanCreateSignRequest,
+  CodingPlanPaymentCheckRequest,
+  CodingPlanPaymentCheckResponse,
+  CodingPlanPendingOrderCheckResponse,
+  CodingPlanPaypalSetupTokenRequest,
+  CodingPlanPaypalSetupTokenResponse,
+  CodingPlanPaypalSubscribeRequest,
+  CodingPlanPaypalSubscribeResponse,
+  CodingPlanPaypalSupportRequest,
+  CodingPlanPaypalSupportResponse,
+  CodingPlanProductInfo,
+  CodingPlanProductInfoRequest,
+  CodingPlanBillingDiscountConfig,
+  CodingPlanStaticTeamProduct,
+  CodingPlanStaticProductsConfig,
+  CodingPlanStaticTeamProductsConfig,
+  CodingPlanSubscriptionProviderId,
+  CodingPlanPreviewRequest,
+  CodingPlanPreviewResponse,
+  CodingPlanStripeBindRequest,
+  CodingPlanStripeBindResponse,
+  CodingPlanStripeCard,
+  CodingPlanStripePayRequest,
+  CodingPlanStripePayResponse,
+  CodingPlanStripeUnbindRequest,
+  CodingPlanUpdateSignRequest,
+  EnterpriseCodingPlanCancelOrderRequest,
+  EnterpriseCodingPlanCancelOrderResponse,
+  EnterpriseCodingPlanCreateOrderRequest,
+  EnterpriseCodingPlanCreateOrderResponse,
+  EnterpriseCodingPlanBalanceResponse,
+  EnterpriseCodingPlanContinuePayRequest,
+  EnterpriseCodingPlanOrderCalculateRequest,
+  EnterpriseCodingPlanOrderCalculateResponse,
+  EnterpriseCodingPlanPendingOrder,
+  EnterpriseCodingPlanOrderStatusRequest,
+  EnterpriseCodingPlanOrderStatusResponse,
+  EnterpriseCodingPlanPricingRequest,
+  EnterpriseCodingPlanPricingResponse,
+  EnterpriseCodingPlanPricingProduct,
+  EnterpriseCodingPlanProjectApiKeyUnavailableReason,
+  EnterpriseCodingPlanProjectContext,
+  StartPlanPreviewConfig,
+  ManualClaimPlanClaimRequest,
+  ManualClaimPlanClaimResult,
+  ManualClaimPlanPreviewSnapshot,
+  SparkModelContextBudgetStrategy,
+  DynamicWorkflowClientConfig,
+} from "@spark/shared";
+import type { ModelSelectionView } from "@spark/provider";
+import type { OffPeakClientConfig } from "./codingPlanSubscription.js";
+import {
+  BUILTIN_MODEL_PROVIDER_IDS,
+  REQUEST_VERIFICATION_REQUIRED,
+  CODING_PLAN_SYSTEM_BUSY,
+  buildRuntimeSparkApiUrl,
+  isZaiCodingPlanProviderId,
+  resolveBigModelApiOrigin,
+  resolveZaiBusinessBaseUrl,
+  SPARK_VERSION,
+  DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY,
+  createDynamicWorkflowClientConfig,
+  normalizeDynamicWorkflowMode,
+  resolveDynamicWorkflowClientConfig,
+  DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE,
+  SPARK_DYNAMIC_WORKFLOW_MODE_ENV,
+} from "@spark/shared";
+import type { ICredentialService } from "../credential/credential.js";
+import { readApiJson } from "../providers/api/apiJson.js";
+import { createServiceLogger } from "../logger/serviceLogger.js";
+import {
+  ensureBigModelTeamPlanProjectApiKeyWithStatus,
+  type BigModelTeamPlanApiKeyEnsureResult,
+  type BigModelTeamPlanBizContext,
+} from "#src/bigmodel/teamPlanApiKey.js";
+import { isOffPeakMockRequested } from "../session/devMockSwitch.js";
+
+const BIGMODEL_CODING_PLAN_API_PREFIX = "/api/biz";
+const ZAI_CODING_PLAN_PAY_API_PREFIX = "/api/pay";
+const SPARK_CLIENT_CONFIG_API_PREFIX = "/api/v1/client/configs";
+const REQUEST_TIMEOUT_MS = 15_000;
+const CLIENT_CONFIG_CACHE_TTL_MS = 60 * 60 * 1000;
+const CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED = "coding_plan_zai_overseas_payment_required";
+const SPARK_JWT_TOKEN_KEY = "sparkjwttoken";
+const log = createServiceLogger("codingPlanSubscription");
+
+// On merge the seconds-to-milliseconds boundary conversion was once lost, making the client misjudge pending entitlements by local time.
+function readServerTimeMilliseconds(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value * 1_000
+    : undefined;
+}
+
+interface RemoteEnvelope<T> {
+  code?: number;
+  msg?: string;
+  success?: boolean;
+  data?: T | null;
+}
+
+interface ManualClaimPlanPreviewPayload {
+  server_time?: number;
+  plans?: Array<{
+    plan_id?: string;
+    name?: string;
+    description?: string;
+    priority?: number;
+    entitlements?: Array<{
+      entitlement_id?: string;
+      show_name?: string;
+      meter?: string;
+      unit_type?: string;
+      capabilities?: string[];
+      grant_units?: number;
+      period?: string;
+      priority?: number;
+      effective_at?: number;
+    }>;
+  }>;
+}
+
+interface ManualClaimPlanClaimPayload {
+  server_time?: number;
+  message?: unknown;
+  plan?: {
+    user_plan_id?: string;
+    plan_id?: string;
+    status?: string;
+    starts_at?: number;
+    ends_at?: number;
+    entitlements?: Array<{
+      entitlement_id?: string;
+      show_name?: string;
+      effective_at?: number;
+    }>;
+  };
+}
+
+interface SparkClientConfigEnvelope {
+  code?: number;
+  msg?: string;
+  success?: boolean;
+  data?: {
+    configs?:
+      | (RequestVerificationClientConfig & {
+          forceUpdate?: ForceUpdateConfig | null;
+          codingPlanBillingDiscount?: CodingPlanBillingDiscountConfig;
+          codingPlanStaticProducts?: CodingPlanStaticProductsConfig;
+          codingPlanStaticTeamProducts?: CodingPlanStaticTeamProductsConfig;
+          startPlanPreview?: StartPlanPreviewConfig | null;
+          // Off-peak task gray release (server side): the inner fields are snake_case on the server, mixed with the outer camelCase.
+          offPeak?: {
+            enable_offpeak_task?: boolean;
+          } | null;
+          modelContextBudget?: {
+            strategy?: unknown;
+          } | null;
+          // Dynamic workflow gray release: the value domain of mode is decided by
+          // normalizeDynamicWorkflowMode in shared; it stays unknown here, and the type layer does not assume the server is valid.
+          dynamicWorkflow?: {
+            mode?: unknown;
+          } | null;
+        })
+      | null;
+  } | null;
+}
+
+interface BigModelCodingPlanSubscriptionProviderOptions {
+  apiClient: ApiClient;
+  loadOAuthAccountMaterial: (family: "zai" | "bigmodel") => Promise<OAuthAccountMaterial | null>;
+  credentialService: Pick<ICredentialService, "load">;
+  resolveOffPeakModelSelectionView?: () => Promise<ModelSelectionView>;
+}
+
+interface TeamPlanProjectApiKeyPrewarmStatus {
+  status: "available" | "unavailable";
+  reason?: EnterpriseCodingPlanProjectApiKeyUnavailableReason;
+  message?: string | null;
+}
+
+interface CodingPlanEndpointConfig {
+  providerId: CodingPlanSubscriptionProviderId;
+  host: string;
+  headers: Record<string, string>;
+}
+
+interface BigModelCustomerInfoResponse {
+  organizations?: Array<{
+    organizationId?: string | null;
+    organizationName?: string | null;
+    projects?: Array<{
+      projectId?: string | null;
+      projectName?: string | null;
+      projectType?: number | string | null;
+    }> | null;
+  }> | null;
+}
+
+export class BigModelCodingPlanSubscriptionProvider {
+  protected readonly apiClient: ApiClient;
+  private readonly loadOAuthAccountMaterial: BigModelCodingPlanSubscriptionProviderOptions["loadOAuthAccountMaterial"];
+  protected readonly credentialService: Pick<ICredentialService, "load">;
+  private readonly resolveOffPeakModelSelectionView?: () => Promise<ModelSelectionView>;
+  private clientConfigKey = "";
+  private clientConfigSnapshot: SparkClientConfigEnvelope | null = null;
+  private clientConfigSnapshotExpiresAt = 0;
+  private clientConfigRequest: Promise<SparkClientConfigEnvelope> | null = null;
+
+  constructor(options: BigModelCodingPlanSubscriptionProviderOptions) {
+    this.apiClient = options.apiClient;
+    this.loadOAuthAccountMaterial = options.loadOAuthAccountMaterial;
+    this.credentialService = options.credentialService;
+    this.resolveOffPeakModelSelectionView = options.resolveOffPeakModelSelectionView;
+  }
+
+  // ─────────── family dimension abstraction (for ZaiCodingPlanSubscriptionProvider to override) ───────────
+  // The original enterprise read methods (getEnterprisePricing / enrichEnterprisePricingTeamProjects etc.)
+  // hardcoded the family to bigmodel: providerId=bigmodelCodingPlan, host=resolveBigModelApiOrigin,
+  // token=loadBigModelAccessToken. They could not be reused when the zai family was made symmetric.
+  // Here the family dimension is extracted into protected virtual methods; the bigmodel default implementation keeps the original behavior, and the zai subclass just overrides.
+
+  /** The Coding Plan providerId of the current family (bigmodelCodingPlan / zaiCodingPlan). */
+  protected codingPlanProviderId(): CodingPlanSubscriptionProviderId {
+    return BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan;
+  }
+
+  /** The business domain of the current family (bigmodel domain / zai domain). */
+  protected resolveFamilyEnterpriseHost(): string {
+    return resolveBigModelApiOrigin(process.env);
+  }
+
+  /** The business auth header of the current family. */
+  protected createFamilyEnterpriseAuthHeaders(token: string): Record<string, string> {
+    return createBigModelLoginAuthHeaders(token);
+  }
+
+  async batchPreview(
+    request: CodingPlanBatchPreviewRequest = {},
+  ): Promise<CodingPlanBatchPreviewResponse> {
+    return this.post<CodingPlanBatchPreviewResponse>(request.providerId, "/pay/batch-preview", {
+      invitationCode: request.invitationCode,
+    });
+  }
+
+  async getStaticProducts(): Promise<CodingPlanStaticProductsConfig> {
+    const payload = await this.getClientConfigs();
+    return unwrapClientConfigProducts(payload);
+  }
+
+  async getStaticTeamProducts(): Promise<CodingPlanStaticTeamProductsConfig> {
+    const payload = await this.getClientConfigs();
+    return unwrapClientConfigTeamProducts(payload);
+  }
+
+  async getStartPlanPreview(): Promise<StartPlanPreviewConfig | null> {
+    const payload = await this.getClientConfigs();
+    return unwrapClientConfigStartPlanPreview(payload);
+  }
+
+  async getManualClaimPlanPreviews(): Promise<ManualClaimPlanPreviewSnapshot> {
+    const token = (await this.credentialService.load(SPARK_JWT_TOKEN_KEY))?.trim();
+    const url = new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/zcode-plan/billing/preview"));
+    url.searchParams.set("app_version", SPARK_VERSION);
+    url.searchParams.set("platform", resolveClientPlatformKey());
+    const payload = await readCodingPlanApiJson<RemoteEnvelope<ManualClaimPlanPreviewPayload>>(
+      this.apiClient,
+      url,
+      {
+        method: "GET",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        timeoutMs: REQUEST_TIMEOUT_MS,
+      },
+    );
+    // The new Spark billing interface follows the platform envelope (code=0 means success), and must not reuse
+    // the code=200 unwrapper of the BigModel payment interface, otherwise a valid preview would be misjudged as failed.
+    if (payload.code !== undefined && payload.code !== 0) {
+      throw new Error(payload.msg?.trim() || "manual_claim_preview_failed");
+    }
+    if (!payload.data) {
+      throw new Error(payload.msg?.trim() || "manual_claim_preview_missing_data");
+    }
+    const data = payload.data;
+    const serverTime = readServerTimeMilliseconds(data.server_time);
+    const plans = (data.plans ?? []).flatMap((plan) => {
+      const planId = plan.plan_id?.trim() ?? "";
+      if (!planId) return [];
+      return [
+        {
+          planId,
+          name: plan.name?.trim() || planId,
+          description: plan.description?.trim() ?? "",
+          priority: Number.isFinite(plan.priority) ? (plan.priority ?? 0) : 0,
+          entitlements: (plan.entitlements ?? []).flatMap((entitlement) => {
+            const entitlementId = entitlement.entitlement_id?.trim() ?? "";
+            if (!entitlementId) return [];
+            return [
+              {
+                entitlementId,
+                showName: entitlement.show_name?.trim() ?? "",
+                meter: entitlement.meter?.trim() ?? "",
+                unitType: entitlement.unit_type?.trim() ?? "",
+                capabilities: entitlement.capabilities ?? [],
+                grantUnits: Number.isFinite(entitlement.grant_units)
+                  ? (entitlement.grant_units ?? 0)
+                  : 0,
+                period: entitlement.period?.trim() ?? "",
+                priority: Number.isFinite(entitlement.priority) ? (entitlement.priority ?? 0) : 0,
+                ...(Number.isFinite(entitlement.effective_at)
+                  ? { effectiveAt: entitlement.effective_at }
+                  : {}),
+              },
+            ];
+          }),
+        },
+      ];
+    });
+    return { ...(serverTime === undefined ? {} : { serverTime }), plans };
+  }
+
+  async claimManualPlan(request: ManualClaimPlanClaimRequest): Promise<ManualClaimPlanClaimResult> {
+    const token = (await this.credentialService.load(SPARK_JWT_TOKEN_KEY))?.trim();
+    if (!token) {
+      return { success: false, code: 401, message: "" };
+    }
+    const payload = await readCodingPlanApiJson<
+      Omit<RemoteEnvelope<ManualClaimPlanClaimPayload>, "code"> & { code?: number | string }
+    >(
+      this.apiClient,
+      new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/zcode-plan/billing/claim")),
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          ...requestVerificationClaimHeaders(request),
+          "X-ZCode-App-Version": SPARK_VERSION,
+          "X-Platform": resolveClientPlatformKey(),
+        },
+        body: JSON.stringify({ plan_id: request.planId }),
+        timeoutMs: REQUEST_TIMEOUT_MS,
+      },
+    );
+    // The error code of the claim interface may be a numeric string; a missing code still does not infer success.
+    const rawCode = payload.code;
+    const code =
+      typeof rawCode === "number"
+        ? rawCode
+        : typeof rawCode === "string" && /^\d+$/.test(rawCode)
+          ? Number(rawCode)
+          : -1;
+    const serverTime = readServerTimeMilliseconds(payload.data?.server_time);
+    if (code !== 0 || !payload.data?.plan) {
+      const failureEndsAt = payload.data?.plan?.ends_at;
+      return {
+        success: false,
+        code,
+        // The server has already translated, and the top-level msg is not user-facing copy; an empty value is covered by the UI's local localization.
+        message: typeof payload.data?.message === "string" ? payload.data.message : "",
+        ...(serverTime === undefined ? {} : { serverTime }),
+        // Keep the existing result fields for compatibility with other callers; marketing hints no longer derive copy from them.
+        ...(Number.isFinite(failureEndsAt) ? { failureEndsAt } : {}),
+      };
+    }
+    const plan = payload.data.plan;
+    return {
+      success: true,
+      code,
+      message: payload.msg?.trim() ?? "",
+      ...(serverTime === undefined ? {} : { serverTime }),
+      plan: {
+        userPlanId: plan.user_plan_id?.trim() ?? "",
+        planId: plan.plan_id?.trim() || request.planId,
+        status: plan.status?.trim() ?? "",
+        ...(Number.isFinite(plan.starts_at) ? { startsAt: plan.starts_at } : {}),
+        ...(Number.isFinite(plan.ends_at) ? { endsAt: plan.ends_at } : {}),
+        entitlements: (plan.entitlements ?? []).flatMap((entitlement) => {
+          const entitlementId = entitlement.entitlement_id?.trim() ?? "";
+          if (!entitlementId) return [];
+          return [
+            {
+              entitlementId,
+              showName: entitlement.show_name?.trim() ?? "",
+              ...(Number.isFinite(entitlement.effective_at)
+                ? { effectiveAt: entitlement.effective_at }
+                : {}),
+            },
+          ];
+        }),
+      },
+    };
+  }
+
+  /**
+   * Off-peak task gray release config: reuses the client/configs channel with zero new requests.
+   * forceRefresh is for "opening the Automations entry triggers a refetch" (with the 1h snapshot, a gray-release flip could otherwise stay invisible for up to 1h).
+   */
+  async getOffPeakClientConfig(options?: { forceRefresh?: boolean }): Promise<OffPeakClientConfig> {
+    if (isOffPeakMockRequested(process.env)) {
+      // The mock has explicitly replaced the remote exposure config, so it must not wait for /client/configs first:
+      // offline Desktop E2E would stay stuck at Loading forever and never enter the off-peak execution chain.
+      const modelSelectionView = await this.resolveOffPeakModelSelectionView?.();
+      return resolveOffPeakClientConfig({}, process.env, modelSelectionView);
+    }
+    // Spark 7az 14: off-peak is a vendor perk. With the vendor switch off the feature is reported
+    // disabled on this machine, with no request, so every off-peak screen stays hidden. The code
+    // stays in place for a later repoint to the user's own server.
+    if (!isVendorEndpointsAllowed(process.env)) {
+      const modelSelectionView = await this.resolveOffPeakModelSelectionView?.();
+      return { enabled: false, modelSelectionView: modelSelectionView ?? EMPTY_OFF_PEAK_MODEL_SELECTION_VIEW };
+    }
+    if (options?.forceRefresh) {
+      this.clientConfigSnapshot = null;
+      this.clientConfigSnapshotExpiresAt = 0;
+    }
+    const payload = await this.getClientConfigs();
+    const modelSelectionView = await this.resolveOffPeakModelSelectionView?.();
+    return resolveOffPeakClientConfig(payload, process.env, modelSelectionView);
+  }
+
+  /**
+   * Dynamic workflow gray release snapshot: goes through the same
+   * client/configs as off-peak tasks, with zero new requests. Three boundaries:
+   *   1. The local override (SPARK_DYNAMIC_WORKFLOW_MODE) is decided before any network action, returning on a hit --
+   *      so preview builds and developer manual tests are not affected by the 1h snapshot and the first-Host race;
+   *   2. forceRefresh is synonymous with Off-Peak: clear the snapshot and refetch (a gray-release flip could stay invisible for up to 1h);
+   *   3. On request failure load on demand: return default (onDemand) and warn, never throwing the exception to the caller --
+   *      the caller is on the session create/client ready path, and a gray-release read failure must not block ordinary chat.
+   */
+  async getDynamicWorkflowClientConfig(options?: {
+    forceRefresh?: boolean;
+  }): Promise<DynamicWorkflowClientConfig> {
+    // A valid override short-circuits: both the criterion (normalize) and the snapshot construction (resolve) stay in shared, and the value domain is not restated here.
+    if (normalizeDynamicWorkflowMode(process.env[SPARK_DYNAMIC_WORKFLOW_MODE_ENV])) {
+      return resolveDynamicWorkflowClientConfig({ remote: undefined, env: process.env });
+    }
+    // Spark 47k: with the vendor switch off there is no remote "gray release". Workflows are offered
+    // on demand, decided on this machine, with no request.
+    if (process.env["SPARK_ALLOW_VENDOR_ENDPOINTS"]?.trim() !== "1") {
+      return createDynamicWorkflowClientConfig(DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE, "default");
+    }
+    if (options?.forceRefresh) {
+      this.clientConfigSnapshot = null;
+      this.clientConfigSnapshotExpiresAt = 0;
+    }
+    try {
+      const payload = await this.getClientConfigs();
+      return resolveDynamicWorkflowClientConfig({
+        remote: payload.data?.configs?.dynamicWorkflow,
+        env: process.env,
+      });
+    } catch (error) {
+      // A request failure (network down, HTTP error, a remote device unable to reach the server) does not mean the server wants it off; on-demand loading provides:
+      // the entries are all there, and the ten workflow tools are deferred and registered only at /workflow (alwaysOn registers them in the first turn of every new session, taking too much context).
+      // This used to be handled as disabled, so on an offline launch the UI had no workflow entry. A missing key still goes through the resolve above -> disabled.
+      log.warn(undefined, "Failed to read the dynamic workflow rollout config, loading on demand", {
+        errorMessage: error instanceof Error ? error.message : String(error),
+      });
+      return createDynamicWorkflowClientConfig(DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE, "default");
+    }
+  }
+
+  async getModelContextBudgetStrategy(): Promise<SparkModelContextBudgetStrategy> {
+    // 3.12.2: the budget is unified to preflight-v1; the compatibility method is kept, but it must no longer wait for the remote config on every session creation.
+    return DEFAULT_SPARK_MODEL_CONTEXT_BUDGET_STRATEGY;
+  }
+
+  async getBillingDiscount(): Promise<CodingPlanBillingDiscountConfig | undefined> {
+    const payload = await this.getClientConfigs();
+    return unwrapClientConfigBillingDiscount(payload);
+  }
+
+  async getRequestVerificationConfig(): Promise<RequestVerificationConfig | null> {
+    const payload = await this.getClientConfigs();
+    // HTTP success does not mean the config is valid; a bad config must not be auto-retried as a network fault, much less turn on skipping validation.
+    if ((payload.code !== undefined && payload.code !== 0) || payload.success === false) {
+      throw new Error("Request verification configuration is invalid");
+    }
+    return readValidatedRequestVerificationConfig(payload.data?.configs);
+  }
+
+  async getForceUpdateConfig(): Promise<ForceUpdateConfig | null> {
+    const payload = await this.getClientConfigs();
+    return unwrapClientConfigForceUpdate(payload);
+  }
+
+  async preview(request: CodingPlanPreviewRequest): Promise<CodingPlanPreviewResponse> {
+    return this.post<CodingPlanPreviewResponse>(
+      request.providerId,
+      resolvePreviewPath(request.providerId),
+      {
+        productId: request.productId,
+        invitationCode: request.invitationCode,
+        imRef: request.imRef ?? null,
+        ticket: request.ticket ?? null,
+        randstr: request.randstr ?? null,
+        // The Coding Plan trial-calculation interface handles the Maas channel by default, and not marking it explicitly would lose the spark source attribution.
+        salesChannel: request.salesChannel ?? "zcode",
+      },
+    );
+  }
+
+  async productInfo(request: CodingPlanProductInfoRequest): Promise<CodingPlanProductInfo> {
+    const url = new URL(
+      `${resolveCodingPlanHost(request.providerId)}${BIGMODEL_CODING_PLAN_API_PREFIX}/product/info`,
+    );
+    url.searchParams.set("productId", request.productId);
+    return this.get<CodingPlanProductInfo>(request.providerId, url);
+  }
+
+  async createSign(request: CodingPlanCreateSignRequest): Promise<CodingPlanAgreementResponse> {
+    if (request.providerId && isZaiCodingPlanProviderId(request.providerId)) {
+      throw new Error(CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED);
+    }
+
+    return this.post<CodingPlanAgreementResponse>(request.providerId, "/pay/create-sign", {
+      bizId: request.bizId,
+      payType: request.payType ?? "ALI",
+      invitationCode: request.invitationCode,
+      renew: request.renew ?? null,
+      isDelay: request.isDelay ?? 0,
+      effectiveTime: request.effectiveTime ?? null,
+    });
+  }
+
+  async updateSign(request: CodingPlanUpdateSignRequest): Promise<CodingPlanAgreementResponse> {
+    if (request.providerId && isZaiCodingPlanProviderId(request.providerId)) {
+      throw new Error(CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED);
+    }
+
+    return this.post<CodingPlanAgreementResponse>(request.providerId, "/pay/product/update/sign", {
+      bizId: request.bizId,
+      payType: request.payType ?? "ALI",
+    });
+  }
+
+  async checkPayment(
+    request: CodingPlanPaymentCheckRequest,
+  ): Promise<CodingPlanPaymentCheckResponse> {
+    const url = new URL(
+      `${resolveCodingPlanHost(request.providerId)}${BIGMODEL_CODING_PLAN_API_PREFIX}/pay/check`,
+    );
+    url.searchParams.set("bizId", request.bizId);
+    const status = await this.get<string>(request.providerId, url);
+    return { status };
+  }
+
+  async checkPendingOrders(
+    request: {
+      providerId?: CodingPlanSubscriptionProviderId;
+    } = {},
+  ): Promise<CodingPlanPendingOrderCheckResponse> {
+    return this.get<CodingPlanPendingOrderCheckResponse>(
+      request.providerId,
+      new URL(
+        `${resolveCodingPlanHost(request.providerId)}${BIGMODEL_CODING_PLAN_API_PREFIX}/pay/check-pending-orders`,
+      ),
+    );
+  }
+
+  async queryStripeCards(
+    request: {
+      providerId?: CodingPlanSubscriptionProviderId;
+    } = {},
+  ): Promise<CodingPlanStripeCard[]> {
+    return this.getZaiPay<CodingPlanStripeCard[]>(request.providerId, "/stripe/query");
+  }
+
+  async bindStripeCard(
+    request: CodingPlanStripeBindRequest,
+  ): Promise<CodingPlanStripeBindResponse> {
+    return this.postZaiPay<CodingPlanStripeBindResponse>(request.providerId, "/stripe/bind", {
+      paymentMethodId: request.paymentMethodId,
+      returnUrl: request.returnUrl,
+      trackingContext: request.trackingContext,
+    });
+  }
+
+  async unbindStripeCard(request: CodingPlanStripeUnbindRequest): Promise<string> {
+    return this.postZaiPay<string>(request.providerId, "/stripe/unbind", {
+      paymentMethodId: request.paymentMethodId,
+    });
+  }
+
+  async payStripe(request: CodingPlanStripePayRequest): Promise<CodingPlanStripePayResponse> {
+    return this.postZaiPay<CodingPlanStripePayResponse>(request.providerId, "/stripe/pay", {
+      productId: request.productId,
+      paymentMethodId: request.paymentMethodId,
+      isSubscribe: request.isSubscribe ?? true,
+      returnUrl: request.returnUrl,
+      channelCode: request.channelCode,
+      estimatePayAmount: request.estimatePayAmount,
+      invitationCode: request.invitationCode,
+      bizId: request.bizId,
+      renew: request.renew ?? false,
+    });
+  }
+
+  async checkPaypalSupport(
+    request: CodingPlanPaypalSupportRequest = {},
+  ): Promise<CodingPlanPaypalSupportResponse> {
+    return this.getZaiPay<CodingPlanPaypalSupportResponse>(request.providerId, "/paypal/isSupport");
+  }
+
+  async createPaypalSetupToken(
+    request: CodingPlanPaypalSetupTokenRequest,
+  ): Promise<CodingPlanPaypalSetupTokenResponse> {
+    return this.postZaiPay<CodingPlanPaypalSetupTokenResponse>(
+      request.providerId,
+      "/paypal/setupToken",
+      {
+        returnUrl: request.returnUrl,
+        cancelUrl: request.cancelUrl,
+      },
+    );
+  }
+
+  async subscribePaypal(
+    request: CodingPlanPaypalSubscribeRequest,
+  ): Promise<CodingPlanPaypalSubscribeResponse> {
+    return this.postZaiPay<CodingPlanPaypalSubscribeResponse>(
+      request.providerId,
+      "/paypal/subscribe",
+      {
+        productId: request.productId,
+        productDesc: request.productDesc,
+        setupTokenId: request.setupTokenId,
+        amount: request.amount,
+        isSubscribe: request.isSubscribe ?? true,
+        estimatePayAmount: request.estimatePayAmount,
+        invitationCode: request.invitationCode,
+        bizId: request.bizId,
+        channelCode: request.channelCode,
+      },
+    );
+  }
+
+  async getEnterprisePricing(
+    request: EnterpriseCodingPlanPricingRequest = {},
+  ): Promise<EnterpriseCodingPlanPricingResponse> {
+    const providerId = this.codingPlanProviderId();
+    const host = this.resolveFamilyEnterpriseHost();
+    if (request.authenticated === false) {
+      const payload = await readCodingPlanApiJson<
+        RemoteEnvelope<EnterpriseCodingPlanPricingResponse>
+      >(
+        this.apiClient,
+        `${host}${BIGMODEL_CODING_PLAN_API_PREFIX}/campaign/partner/enterprise/pricing`,
+        {
+          method: "GET",
+          timeoutMs: REQUEST_TIMEOUT_MS,
+        },
+      );
+      return unwrapEnvelope(payload, providerId);
+    }
+
+    const family = isZaiCodingPlanProviderId(providerId) ? "zai" : "bigmodel";
+    const account = await this.loadOAuthAccountMaterial(family);
+    if (
+      !account?.accessToken ||
+      (family === "bigmodel" && account.accessToken === account.zcodeJwtToken)
+    )
+      throw new Error(`${family}_oauth_required`);
+    const assertCurrent = async () => {
+      if (!isSameOAuthAccountMaterial(account, await this.loadOAuthAccountMaterial(family)))
+        throw new Error("oauth_account_changed");
+    };
+    // Pricing, the organization query and Key creation must use the same session, and must not splice in another login midway.
+    const apiClient: ApiClient = {
+      request: async (input, init) => {
+        await assertCurrent();
+        const response = await this.apiClient.request(input, init);
+        await assertCurrent();
+        return response;
+      },
+    };
+    const payload = await readCodingPlanApiJson<
+      RemoteEnvelope<EnterpriseCodingPlanPricingResponse>
+    >(apiClient, `${host}${BIGMODEL_CODING_PLAN_API_PREFIX}/subscription/enterprise/v2/pricing`, {
+      method: "GET",
+      timeoutMs: REQUEST_TIMEOUT_MS,
+      headers: this.createFamilyEnterpriseAuthHeaders(account.accessToken),
+    });
+    const result = await this.enrichEnterprisePricingTeamProjects(
+      unwrapEnvelope(payload, providerId),
+      account.accessToken,
+      apiClient,
+    );
+    await assertCurrent();
+    return result;
+  }
+
+  async getEnterpriseBalance(): Promise<EnterpriseCodingPlanBalanceResponse> {
+    return this.get<EnterpriseCodingPlanBalanceResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      new URL(
+        `${resolveBigModelEnterpriseHost()}${BIGMODEL_CODING_PLAN_API_PREFIX}/subscription/enterprise/v2/balance`,
+      ),
+    );
+  }
+
+  async calculateEnterpriseOrder(
+    request: EnterpriseCodingPlanOrderCalculateRequest,
+  ): Promise<EnterpriseCodingPlanOrderCalculateResponse> {
+    return this.post<EnterpriseCodingPlanOrderCalculateResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      "/subscription/enterprise/v2/order/calculate",
+      { ...request },
+    );
+  }
+
+  async createEnterpriseOrder(
+    request: EnterpriseCodingPlanCreateOrderRequest,
+  ): Promise<EnterpriseCodingPlanCreateOrderResponse> {
+    return this.post<EnterpriseCodingPlanCreateOrderResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      "/subscription/enterprise/v2/order",
+      { ...request },
+    );
+  }
+
+  async getEnterprisePendingOrders(): Promise<EnterpriseCodingPlanPendingOrder[]> {
+    const url = new URL(
+      `${resolveBigModelEnterpriseHost()}${BIGMODEL_CODING_PLAN_API_PREFIX}/subscription/enterprise/v2/orders/pending`,
+    );
+    return this.get<EnterpriseCodingPlanPendingOrder[]>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      url,
+    );
+  }
+
+  async cancelEnterpriseOrder(
+    request: EnterpriseCodingPlanCancelOrderRequest,
+  ): Promise<EnterpriseCodingPlanCancelOrderResponse> {
+    return this.post<EnterpriseCodingPlanCancelOrderResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      `/subscription/enterprise/v2/order/${encodeURIComponent(request.orderNo)}/cancel`,
+      {},
+    );
+  }
+
+  async continueEnterpriseOrderPayment(
+    request: EnterpriseCodingPlanContinuePayRequest,
+  ): Promise<EnterpriseCodingPlanCreateOrderResponse> {
+    return this.post<EnterpriseCodingPlanCreateOrderResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      `/subscription/enterprise/v2/order/${encodeURIComponent(request.orderNo)}/pay`,
+      {},
+    );
+  }
+
+  async checkEnterpriseOrderStatus(
+    request: EnterpriseCodingPlanOrderStatusRequest,
+  ): Promise<EnterpriseCodingPlanOrderStatusResponse> {
+    const url = new URL(
+      `${resolveBigModelEnterpriseHost()}${BIGMODEL_CODING_PLAN_API_PREFIX}/subscription/enterprise/v2/order/${encodeURIComponent(request.orderNo)}/status`,
+    );
+    return this.get<EnterpriseCodingPlanOrderStatusResponse>(
+      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
+      url,
+    );
+  }
+
+  private async post<T>(
+    providerId: CodingPlanSubscriptionProviderId | undefined,
+    path: string,
+    body: Record<string, unknown>,
+  ): Promise<T> {
+    const endpoint = await this.resolveEndpointConfig(providerId);
+    const payload = await readCodingPlanApiJson<RemoteEnvelope<T>>(
+      this.apiClient,
+      `${endpoint.host}${BIGMODEL_CODING_PLAN_API_PREFIX}${path}`,
+      {
+        method: "POST",
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        headers: endpoint.headers,
+        body: JSON.stringify(dropUndefined(body)),
+      },
+    );
+    return unwrapEnvelope(payload, endpoint.providerId);
+  }
+
+  private async get<T>(
+    providerId: CodingPlanSubscriptionProviderId | undefined,
+    url: URL,
+  ): Promise<T> {
+    const endpoint = await this.resolveEndpointConfig(providerId);
+    const payload = await readCodingPlanApiJson<RemoteEnvelope<T>>(this.apiClient, url, {
+      method: "GET",
+      timeoutMs: REQUEST_TIMEOUT_MS,
+      headers: endpoint.headers,
+    });
+    return unwrapEnvelope(payload, endpoint.providerId);
+  }
+
+  private async postZaiPay<T>(
+    providerId: CodingPlanSubscriptionProviderId | undefined,
+    path: string,
+    body: Record<string, unknown>,
+  ): Promise<T> {
+    const endpoint = await this.resolveEndpointConfig(providerId);
+    assertZaiPaymentProvider(endpoint.providerId);
+    const payload = await readCodingPlanApiJson<RemoteEnvelope<T>>(
+      this.apiClient,
+      `${endpoint.host}${ZAI_CODING_PLAN_PAY_API_PREFIX}${path}`,
+      {
+        method: "POST",
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        headers: endpoint.headers,
+        body: JSON.stringify(dropUndefined(body)),
+      },
+    );
+    return unwrapEnvelope(payload, endpoint.providerId);
+  }
+
+  private async getZaiPay<T>(
+    providerId: CodingPlanSubscriptionProviderId | undefined,
+    path: string,
+  ): Promise<T> {
+    const endpoint = await this.resolveEndpointConfig(providerId);
+    assertZaiPaymentProvider(endpoint.providerId);
+    const payload = await readCodingPlanApiJson<RemoteEnvelope<T>>(
+      this.apiClient,
+      `${endpoint.host}${ZAI_CODING_PLAN_PAY_API_PREFIX}${path}`,
+      {
+        method: "GET",
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        headers: endpoint.headers,
+      },
+    );
+    return unwrapEnvelope(payload, endpoint.providerId);
+  }
+
+  private async getClientConfigs(): Promise<SparkClientConfigEnvelope> {
+    const authorization = await resolveOptionalSparkAuthorization(() =>
+      this.credentialService.load(SPARK_JWT_TOKEN_KEY),
+    );
+    const url = resolveCodingPlanClientConfigUrl(process.env);
+    url.searchParams.set("app_version", SPARK_VERSION);
+    url.searchParams.set("platform", resolveClientPlatformKey());
+    const key = JSON.stringify([url.toString(), authorization]);
+    // After login, account switch, logout or endpoint switch, the plan config of the previous context must not be carried over.
+    if (this.clientConfigKey !== key) {
+      this.clientConfigKey = key;
+      this.clientConfigSnapshot = null;
+      this.clientConfigSnapshotExpiresAt = 0;
+      this.clientConfigRequest = null;
+    }
+    if (this.clientConfigSnapshot && this.clientConfigSnapshotExpiresAt > Date.now()) {
+      return this.clientConfigSnapshot;
+    }
+    if (this.clientConfigRequest) return this.clientConfigRequest;
+
+    const request = readCodingPlanApiJson<SparkClientConfigEnvelope>(this.apiClient, url, {
+      method: "GET",
+      redirect: "error",
+      timeoutMs: REQUEST_TIMEOUT_MS,
+      ...(authorization ? { headers: { Authorization: authorization } } : {}),
+    });
+    this.clientConfigRequest = request;
+    try {
+      const payload = await request;
+      // When an old request arrives late it completes only its own original call, and must neither overwrite the new identity's cache nor clear its in-flight state.
+      if (this.clientConfigRequest === request) {
+        this.clientConfigSnapshot = payload;
+        this.clientConfigSnapshotExpiresAt = Date.now() + CLIENT_CONFIG_CACHE_TTL_MS;
+      }
+      return payload;
+    } finally {
+      if (this.clientConfigRequest === request) this.clientConfigRequest = null;
+    }
+  }
+
+  private async resolveEndpointConfig(
+    providerId: CodingPlanSubscriptionProviderId | undefined,
+  ): Promise<CodingPlanEndpointConfig> {
+    const normalizedProviderId =
+      providerId ?? BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan;
+    if (isZaiCodingPlanProviderId(normalizedProviderId)) {
+      const authorization = await this.loadZaiAuthorization();
+      return {
+        providerId: normalizedProviderId,
+        host: resolveZaiCodingPlanHost(),
+        headers: createZaiLoginAuthHeaders(authorization),
+      };
+    }
+
+    const token = await this.loadBigModelAccessToken();
+    return {
+      providerId: normalizedProviderId,
+      host: resolveBigModelApiOrigin(process.env),
+      headers: createBigModelLoginAuthHeaders(token),
+    };
+  }
+
+  private async loadBigModelAccessToken(): Promise<string> {
+    const account = await this.loadOAuthAccountMaterial("bigmodel");
+    const token = account?.accessToken.trim();
+    if (!token) {
+      throw new Error("bigmodel_oauth_required");
+    }
+    const zcodeJwtToken = account?.zcodeJwtToken;
+    if (zcodeJwtToken && token === zcodeJwtToken) {
+      // The old BigModel OAuth callback once wrote the spark JWT into both
+      // oauth:bigmodel:access_token, and the paid plan preview would take it to hit bigmodel.cn and report an expired token.
+      // Here the old polluted state is intercepted at the service boundary, to avoid continuing to send wrong credentials to the BigModel business interface.
+      log.warn(undefined, "BigModel access token is stale zcode JWT; login required");
+      throw new Error("bigmodel_oauth_required");
+    }
+    return token;
+  }
+
+  protected async enrichEnterprisePricingTeamProjects(
+    response: EnterpriseCodingPlanPricingResponse,
+    token: string,
+    apiClient: ApiClient,
+  ): Promise<EnterpriseCodingPlanPricingResponse> {
+    if (response.productList.length === 0) {
+      return response;
+    }
+    const hasSubscribedProduct = response.productList.some(
+      (product) => product.subscribed === true,
+    );
+    const hasSubscribedProductMissingProjectContext = response.productList.some(
+      (product) =>
+        product.subscribed === true &&
+        (!product.projectId?.trim() || !product.organizationId?.trim()),
+    );
+    if (hasSubscribedProduct && !hasSubscribedProductMissingProjectContext) {
+      const apiKeyStatuses = await this.ensureSubscribedTeamPlanProjectApiKeys(
+        response,
+        token,
+        apiClient,
+      );
+      return applyTeamPlanProjectApiKeyStatuses(response, apiKeyStatuses);
+    }
+
+    const host = this.resolveFamilyEnterpriseHost();
+    const customerInfo = await readCodingPlanApiJson<RemoteEnvelope<BigModelCustomerInfoResponse>>(
+      apiClient,
+      `${host}${BIGMODEL_CODING_PLAN_API_PREFIX}/customer/getCustomerInfo`,
+      {
+        method: "GET",
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        headers: this.createFamilyEnterpriseAuthHeaders(token),
+      },
+    );
+    const teamProjects = resolveBigModelTeamProjects(customerInfo.data);
+    if (teamProjects.length === 0) {
+      return response;
+    }
+    const fallbackSubscribedProductId = hasSubscribedProduct
+      ? null
+      : (resolveFallbackEnterpriseTeamPlanProduct(response.productList)?.productId ?? null);
+
+    const enrichedResponse = {
+      ...response,
+      productList: response.productList.map((product) => {
+        const shouldEnrichProduct =
+          product.subscribed === true ||
+          (fallbackSubscribedProductId !== null &&
+            product.productId === fallbackSubscribedProductId);
+        if (!shouldEnrichProduct) {
+          return product;
+        }
+        const matchedTeamProjects = resolveProductTeamProjects(product, teamProjects);
+        if (matchedTeamProjects.length === 0) {
+          return product;
+        }
+        const primaryProject = matchedTeamProjects[0];
+        return {
+          ...product,
+          // The subscribed products of enterprise pricing return only productId/tier, not org/project.
+          // Some accounts return only organizationId and not projectId; the customerInfo.organizations array must still be read,
+          // and team projects matched by organization, otherwise a multi-organization account would miss the real Team Plan connection method.
+          // Also, some test-environment accounts have pricing returning subscribed=false throughout, yet customerInfo already has a projectType=2 team project;
+          // in that case customerInfo is the more reliable proof of purchase, and the current team plan entry must be filled in backwards.
+          organizationId: primaryProject?.organizationId ?? product.organizationId,
+          organizationName: primaryProject?.organizationName ?? product.organizationName,
+          projectId: primaryProject?.projectId ?? product.projectId,
+          projectName: primaryProject?.projectName ?? product.projectName,
+          teamProjects: matchedTeamProjects,
+          subscribed: true,
+        };
+      }),
+    };
+    const apiKeyStatuses = await this.ensureSubscribedTeamPlanProjectApiKeys(
+      enrichedResponse,
+      token,
+      apiClient,
+    );
+    return applyTeamPlanProjectApiKeyStatuses(enrichedResponse, apiKeyStatuses);
+  }
+
+  protected async ensureSubscribedTeamPlanProjectApiKeys(
+    response: EnterpriseCodingPlanPricingResponse,
+    token: string,
+    apiClient: ApiClient,
+  ): Promise<Map<string, TeamPlanProjectApiKeyPrewarmStatus>> {
+    const teamContexts = collectSubscribedTeamPlanProjectContexts(response.productList);
+    const statuses = new Map<string, TeamPlanProjectApiKeyPrewarmStatus>();
+    if (teamContexts.length === 0) {
+      return statuses;
+    }
+    const host = this.resolveFamilyEnterpriseHost();
+    log.info(undefined, "Team Plan project api key prewarm started", {
+      family: this.codingPlanProviderId(),
+      teamProjectCount: teamContexts.length,
+    });
+    for (const teamContext of teamContexts) {
+      try {
+        const result = await ensureBigModelTeamPlanProjectApiKeyWithStatus({
+          apiClient,
+          authorization: token,
+          host,
+          teamContext,
+          timeoutMs: REQUEST_TIMEOUT_MS,
+        });
+        log.info(undefined, "Team Plan project api key prewarm result", {
+          family: this.codingPlanProviderId(),
+          diagnostics: result.diagnostics,
+          organizationId: teamContext.organizationId,
+          projectId: teamContext.projectId,
+          status: result.status,
+        });
+        statuses.set(
+          createTeamPlanProjectStatusKey(teamContext),
+          createTeamPlanProjectApiKeyPrewarmStatusFromEnsureResult(result),
+        );
+      } catch (error) {
+        // Each project of a multi-team plan needs its own zcode-team-api-key.
+        // A creation failure of a single team project must not block the pricing return, otherwise the other team entries would become invisible too.
+        log.warn(undefined, "Team Plan project api key prewarm failed", {
+          family: this.codingPlanProviderId(),
+          organizationId: teamContext.organizationId,
+          projectId: teamContext.projectId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        statuses.set(createTeamPlanProjectStatusKey(teamContext), {
+          status: "unavailable",
+          reason: "request_failed",
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return statuses;
+  }
+
+  protected async loadZaiAuthorization(): Promise<string> {
+    const token = (await this.loadOAuthAccountMaterial("zai"))?.accessToken.trim();
+    if (!token) {
+      throw new Error("zai_oauth_required");
+    }
+
+    return token;
+  }
+}
+
+export function resolveCodingPlanClientConfigUrl(env: NodeJS.ProcessEnv): URL {
+  return new URL(buildRuntimeSparkApiUrl(env, SPARK_CLIENT_CONFIG_API_PREFIX));
+}
+
+function resolveFallbackEnterpriseTeamPlanProduct(
+  products: EnterpriseCodingPlanPricingProduct[],
+): EnterpriseCodingPlanPricingProduct | null {
+  let selected: EnterpriseCodingPlanPricingProduct | null = null;
+  let selectedScore = Number.NEGATIVE_INFINITY;
+  for (const product of products) {
+    const score = getEnterpriseTeamPlanFallbackProductScore(product);
+    if (score > selectedScore) {
+      selected = product;
+      selectedScore = score;
+    }
+  }
+  return selected;
+}
+
+function applyTeamPlanProjectApiKeyStatuses(
+  response: EnterpriseCodingPlanPricingResponse,
+  statuses: Map<string, TeamPlanProjectApiKeyPrewarmStatus>,
+): EnterpriseCodingPlanPricingResponse {
+  if (statuses.size === 0) {
+    return response;
+  }
+  return {
+    ...response,
+    productList: response.productList.map((product) =>
+      applyTeamPlanProjectApiKeyStatus(product, statuses),
+    ),
+  };
+}
+
+function applyTeamPlanProjectApiKeyStatus(
+  product: EnterpriseCodingPlanPricingProduct,
+  statuses: Map<string, TeamPlanProjectApiKeyPrewarmStatus>,
+): EnterpriseCodingPlanPricingProduct {
+  const teamProjects = product.teamProjects?.map((project) =>
+    applyTeamPlanProjectContextApiKeyStatus(project, statuses),
+  );
+  const productStatus = getTeamPlanProjectApiKeyStatus(
+    {
+      organizationId: product.organizationId ?? "",
+      projectId: product.projectId ?? "",
+    },
+    statuses,
+  );
+  return {
+    ...product,
+    ...(teamProjects ? { teamProjects } : {}),
+    ...(productStatus ? createTeamPlanProjectApiKeyStatusFields(productStatus) : {}),
+  };
+}
+
+function applyTeamPlanProjectContextApiKeyStatus(
+  project: EnterpriseCodingPlanProjectContext,
+  statuses: Map<string, TeamPlanProjectApiKeyPrewarmStatus>,
+): EnterpriseCodingPlanProjectContext {
+  const status = getTeamPlanProjectApiKeyStatus(project, statuses);
+  if (!status) {
+    return project;
+  }
+  return {
+    ...project,
+    ...createTeamPlanProjectApiKeyStatusFields(status),
+  };
+}
+
+function createTeamPlanProjectApiKeyStatusFields(
+  status: TeamPlanProjectApiKeyPrewarmStatus,
+): Pick<
+  EnterpriseCodingPlanProjectContext,
+  "apiKeyStatus" | "apiKeyUnavailableReason" | "apiKeyUnavailableMessage"
+> {
+  return {
+    apiKeyStatus: status.status,
+    apiKeyUnavailableReason: status.status === "unavailable" ? (status.reason ?? null) : null,
+    apiKeyUnavailableMessage: status.status === "unavailable" ? (status.message ?? null) : null,
+  };
+}
+
+function getTeamPlanProjectApiKeyStatus(
+  project: Pick<EnterpriseCodingPlanProjectContext, "organizationId" | "projectId">,
+  statuses: Map<string, TeamPlanProjectApiKeyPrewarmStatus>,
+): TeamPlanProjectApiKeyPrewarmStatus | null {
+  const organizationId = project.organizationId?.trim() ?? "";
+  const projectId = project.projectId?.trim() ?? "";
+  if (!organizationId || !projectId) {
+    return null;
+  }
+  return statuses.get(createTeamPlanProjectStatusKey({ organizationId, projectId })) ?? null;
+}
+
+function createTeamPlanProjectApiKeyPrewarmStatusFromEnsureResult(
+  result: BigModelTeamPlanApiKeyEnsureResult,
+): TeamPlanProjectApiKeyPrewarmStatus {
+  if (result.apiKey) {
+    return { status: "available" };
+  }
+  return {
+    status: "unavailable",
+    reason: isNoValidTeamPlanAuthorizationMessage(result.diagnostics.create?.msg)
+      ? "no_valid_team_plan_authorization"
+      : "request_failed",
+    message: result.diagnostics.create?.msg ?? result.diagnostics.list.msg ?? null,
+  };
+}
+
+function createTeamPlanProjectStatusKey(
+  project: Pick<EnterpriseCodingPlanProjectContext, "organizationId" | "projectId">,
+): string {
+  return `${project.organizationId.trim()}:${project.projectId.trim()}`;
+}
+
+function isNoValidTeamPlanAuthorizationMessage(message: string | null | undefined): boolean {
+  return Boolean(message?.includes("暂无有效的团队套餐授权记录"));
+}
+
+function getEnterpriseTeamPlanFallbackProductScore(
+  product: EnterpriseCodingPlanPricingProduct,
+): number {
+  let score = 0;
+  if (product.tier === "PRO") {
+    score += 100;
+  }
+  if (product.subscribeMode === "ONE_TIME") {
+    score += 20;
+  }
+  if (product.subscribePeriod === "MONTHLY") {
+    score += 10;
+  }
+  return score;
+}
+
+function resolveProductTeamProjects(
+  product: EnterpriseCodingPlanPricingProduct,
+  teamProjects: EnterpriseCodingPlanProjectContext[],
+): EnterpriseCodingPlanProjectContext[] {
+  const organizationId = product.organizationId?.trim() ?? "";
+  const projectId = product.projectId?.trim() ?? "";
+  return teamProjects.filter((project) => {
+    if (organizationId && project.organizationId !== organizationId) {
+      return false;
+    }
+    if (projectId && project.projectId !== projectId) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function collectSubscribedTeamPlanProjectContexts(
+  products: readonly EnterpriseCodingPlanPricingProduct[],
+): BigModelTeamPlanBizContext[] {
+  const result: BigModelTeamPlanBizContext[] = [];
+  const seen = new Set<string>();
+  for (const product of products) {
+    if (product.subscribed !== true) {
+      continue;
+    }
+    const projectContexts =
+      product.teamProjects && product.teamProjects.length > 0
+        ? product.teamProjects
+        : [
+            {
+              organizationId: product.organizationId ?? null,
+              projectId: product.projectId ?? null,
+            },
+          ];
+    for (const projectContext of projectContexts) {
+      const organizationId = projectContext.organizationId?.trim() ?? "";
+      const projectId = projectContext.projectId?.trim() ?? "";
+      if (!organizationId || !projectId) {
+        continue;
+      }
+      const key = `${organizationId}\0${projectId}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      result.push({ organizationId, projectId });
+    }
+  }
+  return result;
+}
+
+function resolveBigModelTeamProjects(
+  customerInfo: BigModelCustomerInfoResponse | null | undefined,
+): EnterpriseCodingPlanProjectContext[] {
+  const result: EnterpriseCodingPlanProjectContext[] = [];
+  for (const organization of customerInfo?.organizations ?? []) {
+    const organizationId = organization.organizationId?.trim() ?? "";
+    if (!organizationId) {
+      continue;
+    }
+    for (const project of organization.projects ?? []) {
+      const projectId = project.projectId?.trim() ?? "";
+      if (!projectId || !isBigModelTeamCodingPlanProject(project)) {
+        continue;
+      }
+      result.push({
+        organizationId,
+        organizationName: organization.organizationName ?? null,
+        projectId,
+        projectName: project.projectName ?? null,
+      });
+    }
+  }
+  return result;
+}
+
+function isBigModelTeamCodingPlanProject(
+  project: NonNullable<
+    NonNullable<BigModelCustomerInfoResponse["organizations"]>[number]["projects"]
+  >[number],
+): boolean {
+  // The team plan project type is identified by customerInfo.projectType.
+  // The project name must not be hardcoded, otherwise a renamed team project or a changed internationalized name would be missed.
+  return String(project.projectType ?? "").trim() === "2";
+}
+
+export function createBigModelLoginAuthHeaders(token: string): Record<string, string> {
+  return {
+    // The BigModel login-state business interface requires Authorization to carry the accessToken directly.
+    // No Bearer wrapping here; Bearer applies only to model/API Key type interfaces.
+    Authorization: token,
+    "Content-Type": "application/json",
+  };
+}
+
+export function createZaiLoginAuthHeaders(token: string): Record<string, string> {
+  return {
+    // The Z.ai provider connection has already persisted access_token as the business JWT.
+    // Here the model API key must not be used, and no Bearer prefix may be added to the business JWT.
+    Authorization: token,
+    "Content-Type": "application/json",
+  };
+}
+
+function resolveCodingPlanHost(providerId: CodingPlanSubscriptionProviderId | undefined): string {
+  return providerId && isZaiCodingPlanProviderId(providerId)
+    ? resolveZaiCodingPlanHost()
+    : resolveBigModelApiOrigin(process.env);
+}
+
+function resolveZaiCodingPlanHost(): string {
+  // The /api/biz and /api/pay business interfaces of the Z.ai Coding Plan must follow the product environment.
+  // The business token must be sent to the ZAI Business origin configured in .env; when not overridden, it defaults to api.z.ai.
+  return resolveZaiBusinessBaseUrl(process.env);
+}
+
+function resolveBigModelEnterpriseHost(): string {
+  // The enterprise plan token must be sent to the BigModel origin configured in .env; when not overridden, it defaults to bigmodel.cn,
+  // and an empty response from the server was normalized into system busy.
+  return resolveBigModelApiOrigin(process.env);
+}
+
+function resolvePreviewPath(providerId: CodingPlanSubscriptionProviderId | undefined): string {
+  return providerId && isZaiCodingPlanProviderId(providerId) ? "/pay/zai-preview" : "/pay/preview";
+}
+
+function assertZaiPaymentProvider(providerId: CodingPlanSubscriptionProviderId): void {
+  if (!isZaiCodingPlanProviderId(providerId)) {
+    throw new Error(CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED);
+  }
+}
+
+function unwrapEnvelope<T>(
+  payload: RemoteEnvelope<T>,
+  providerId: CodingPlanSubscriptionProviderId,
+): T {
+  if (payload.code !== undefined && payload.code !== 200) {
+    throw new Error(normalizeRemoteErrorMessage(payload.msg, providerId, payload.code));
+  }
+  if (payload.success === false) {
+    throw new Error(normalizeRemoteErrorMessage(payload.msg, providerId));
+  }
+  if (payload.data === null || payload.data === undefined) {
+    const providerName = resolveCodingPlanProviderName(providerId);
+    throw new Error(payload.msg?.trim() || `${providerName} response missing data`);
+  }
+  return payload.data;
+}
+
+/** The old server directory still uses the builtin key; convert only at the config boundary, and do not let it spread into a runtime identity alias. */
+function normalizeStaticProductProviderIds<T>(
+  products: Partial<Record<CodingPlanSubscriptionProviderId, T[]>>,
+): Partial<Record<CodingPlanSubscriptionProviderId, T[]>> {
+  const normalized = { ...products };
+  const raw = products as Record<string, T[]>;
+  for (const [legacyId, currentId] of [
+    ["builtin:bigmodel-coding-plan", BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan],
+    ["builtin:zai-coding-plan", BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan],
+  ] as const) {
+    // An explicit empty array means closing that directory; the new key is used only when the old key does not exist, and a length check must not be used for fallback.
+    if (Object.hasOwn(raw, legacyId)) normalized[currentId] = raw[legacyId];
+    delete (normalized as Record<string, T[]>)[legacyId];
+  }
+  return normalized;
+}
+
+function unwrapClientConfigProducts(
+  payload: SparkClientConfigEnvelope,
+): CodingPlanStaticProductsConfig {
+  if (payload.code !== undefined && payload.code !== 0) {
+    throw new Error(payload.msg?.trim() || "Spark client config request failed");
+  }
+  const products = payload.data?.configs?.codingPlanStaticProducts;
+  if (!products || typeof products !== "object") {
+    throw new Error("Spark client config missing Coding Plan products");
+  }
+  return normalizeStaticProductProviderIds(products);
+}
+
+function unwrapClientConfigTeamProducts(
+  payload: SparkClientConfigEnvelope,
+): CodingPlanStaticTeamProductsConfig {
+  if (payload.code !== undefined && payload.code !== 0) {
+    throw new Error(payload.msg?.trim() || "Spark client config request failed");
+  }
+  const products: unknown = payload.data?.configs?.codingPlanStaticTeamProducts;
+  if (!products || typeof products !== "object") {
+    throw new Error("Spark client config missing Coding Plan team products");
+  }
+  for (const providerProducts of Object.values(products)) {
+    if (
+      !Array.isArray(providerProducts) ||
+      !providerProducts.every(isCodingPlanStaticTeamProduct)
+    ) {
+      // The remote config has no runtime type guarantee; an invalid static directory must degrade as a whole into a read failure,
+      // so the UI keeps using live pricing to recover the team subscription identity, and must not throw during the merge stage.
+      throw new Error("Spark client config has invalid Coding Plan team products");
+    }
+  }
+  return normalizeStaticProductProviderIds(products as CodingPlanStaticTeamProductsConfig);
+}
+
+function isCodingPlanStaticTeamProduct(value: unknown): value is CodingPlanStaticTeamProduct {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const product = value as Record<string, unknown>;
+  return (
+    isNonEmptyString(product.productId) &&
+    isNonEmptyString(product.productName) &&
+    (product.tier === "LITE" || product.tier === "PRO" || product.tier === "MAX") &&
+    (product.subscribeMode === "CONTINUOUS" || product.subscribeMode === "ONE_TIME") &&
+    (product.subscribePeriod === "MONTHLY" ||
+      product.subscribePeriod === "QUARTERLY" ||
+      product.subscribePeriod === "YEARLY") &&
+    isNonEmptyString(product.purchaseMethodName) &&
+    product.priceCurrency === "CNY" &&
+    isValidCardCopyConfig(product.equity) &&
+    isValidCardCopyConfig(product.description)
+  );
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isValidCardCopyConfig(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.every(isValidCardCopyConfigItem));
+}
+
+function isValidCardCopyConfigItem(value: unknown): boolean {
+  if (typeof value === "string") {
+    return value.trim().length > 0;
+  }
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const item = value as Record<string, unknown>;
+  return (
+    isNonEmptyString(item.text) && (item.tooltip === undefined || typeof item.tooltip === "string")
+  );
+}
+
+function unwrapClientConfigBillingDiscount(
+  payload: SparkClientConfigEnvelope,
+): CodingPlanBillingDiscountConfig | undefined {
+  if (payload.code !== undefined && payload.code !== 0) {
+    throw new Error(payload.msg?.trim() || "Spark client config request failed");
+  }
+  const configs = payload.data?.configs;
+  if (!configs || !("codingPlanBillingDiscount" in configs)) {
+    return undefined;
+  }
+  return configs.codingPlanBillingDiscount;
+}
+
+function unwrapClientConfigStartPlanPreview(
+  payload: SparkClientConfigEnvelope,
+): StartPlanPreviewConfig | null {
+  if (payload.code !== undefined && payload.code !== 0) {
+    throw new Error(payload.msg?.trim() || "Spark client config request failed");
+  }
+  const preview = payload.data?.configs?.startPlanPreview;
+  if (!preview) {
+    return null;
+  }
+  if (
+    typeof preview.planId !== "string" ||
+    typeof preview.name !== "string" ||
+    !Array.isArray(preview.entitlements)
+  ) {
+    throw new Error("Spark client config invalid Start Plan preview");
+  }
+  return {
+    planId: preview.planId,
+    name: preview.name,
+    entitlements: preview.entitlements.filter(isValidStartPlanPreviewEntitlement),
+  };
+}
+
+function unwrapClientConfigForceUpdate(
+  payload: SparkClientConfigEnvelope,
+): ForceUpdateConfig | null {
+  if (payload.code !== undefined && payload.code !== 0) {
+    throw new Error(payload.msg?.trim() || "Spark client config request failed");
+  }
+
+  const forceUpdate = payload.data?.configs?.forceUpdate;
+  if (!forceUpdate) {
+    return null;
+  }
+
+  const minimalVersion = forceUpdate.minimalVersion;
+  if (typeof minimalVersion !== "string" || minimalVersion.trim() === "") {
+    return null;
+  }
+
+  return { minimalVersion: minimalVersion.trim() };
+}
+
+function isValidStartPlanPreviewEntitlement(
+  entitlement: StartPlanPreviewConfig["entitlements"][number],
+): boolean {
+  return (
+    typeof entitlement?.grantUnits === "number" &&
+    typeof entitlement.meter === "string" &&
+    typeof entitlement.period === "string" &&
+    typeof entitlement.showName === "string" &&
+    typeof entitlement.unitType === "string"
+  );
+}
+
+function resolveClientPlatformKey(): string {
+  return `${process.platform}-${process.arch}`;
+}
+
+function normalizeRemoteErrorMessage(
+  msg: string | undefined,
+  providerId: CodingPlanSubscriptionProviderId,
+  code?: number,
+) {
+  const message = msg?.trim();
+  if (message && isUnrenderableRemoteErrorMessage(message)) {
+    return CODING_PLAN_SYSTEM_BUSY;
+  }
+  if (message && isRequestVerificationMessage(message)) {
+    return REQUEST_VERIFICATION_REQUIRED;
+  }
+  const providerName = resolveCodingPlanProviderName(providerId);
+  return message || `${providerName} request failed${code ? `: ${code}` : ""}`;
+}
+
+async function readCodingPlanApiJson<T>(
+  apiClient: ApiClient,
+  input: string | URL,
+  init?: ApiRequestInit,
+): Promise<T> {
+  try {
+    return await readApiJson<T>(apiClient, input, init);
+  } catch (error) {
+    const message = readRemoteErrorMessage(error);
+    if (isUnrenderableRemoteErrorMessage(message)) {
+      // The payment interface occasionally returns a WAF/HTML page or a non-JSON response, and passing it through as is would render the whole
+      // HTML onto the payment confirmation page. The service boundary first narrows it to a stable error code, and the UI then does localized hints.
+      // HTML affects only display, and the HTTP status and transport reason must not be dropped, otherwise the config read could not tell 503 from 401.
+      if (error instanceof ApiError) {
+        throw new ApiError({
+          message: CODING_PLAN_SYSTEM_BUSY,
+          url: error.url,
+          method: error.method,
+          status: error.status,
+          responseHeaders: error.responseHeaders,
+          // The original ApiError.message may be a full HTML; carry on only the underlying cause, and do not bring the body back into the error chain.
+          cause: error.cause,
+        });
+      }
+      throw new Error(CODING_PLAN_SYSTEM_BUSY);
+    }
+    throw error;
+  }
+}
+
+function readRemoteErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message || error.name;
+  }
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string") {
+      return message;
+    }
+  }
+  return String(error);
+}
+
+function isUnrenderableRemoteErrorMessage(message: string): boolean {
+  const normalized = message.trim().toLowerCase();
+  if (!normalized) {
+    return false;
+  }
+  return (
+    normalized.startsWith("<!doctype") ||
+    /<\s*(html|head|body|script|style|title|meta)\b/.test(normalized) ||
+    normalized.includes("errors.aliyun.com") ||
+    normalized.includes("request has been blocked") ||
+    normalized.includes("unexpected token '<'") ||
+    normalized.includes("unexpected end of json input") ||
+    normalized.includes("invalid json response")
+  );
+}
+
+function resolveCodingPlanProviderName(providerId: CodingPlanSubscriptionProviderId): string {
+  return isZaiCodingPlanProviderId(providerId) ? "Z.ai" : "BigModel";
+}
+
+function dropUndefined(value: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
+}
+
+/**
+ * Off-peak task gray release criterion (a pure function for unit tests): the remote provides only the exposure switch, and the model members and facts
+ * come from the Spark Built-in Provider / Model Config.
+ * Mock mode (SPARK_OFFPEAK_MOCK=1) replaces only product exposure and plan state; model candidates still come from the Registry.
+ */
+export function resolveOffPeakClientConfig(
+  payload: SparkClientConfigEnvelope,
+  env: NodeJS.ProcessEnv,
+  modelSelectionView: ModelSelectionView = EMPTY_OFF_PEAK_MODEL_SELECTION_VIEW,
+): OffPeakClientConfig {
+  const hasModels = modelSelectionView.providers.some((provider) => provider.models.length > 0);
+  if (isOffPeakMockRequested(env)) {
+    return {
+      enabled: hasModels,
+      modelSelectionView,
+      // SPARK_OFFPEAK_MOCK_NO_PLAN=1 demonstrates the "non-coding-plan locked" state; by default it is treated as subscribed.
+      codingPlanActive: env["SPARK_OFFPEAK_MOCK_NO_PLAN"] !== "1",
+    };
+  }
+  const raw = payload.data?.configs?.offPeak;
+  return {
+    enabled: raw?.enable_offpeak_task === true && hasModels,
+    modelSelectionView,
+  };
+}
+
+const EMPTY_OFF_PEAK_MODEL_SELECTION_VIEW: ModelSelectionView = Object.freeze({
+  revision: 0,
+  providers: Object.freeze([]),
+});

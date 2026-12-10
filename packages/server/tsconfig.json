@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["ES2022"]
+  },
+  "include": ["src"],
+  // server also directly imports shared / services / client / rpc.
+  // with incomplete references, the build used to fall back to pulling sources through package entries, amplifying rpc errors repeatedly.
+  "references": [
+    { "path": "../shared" },
+    { "path": "../services" },
+    { "path": "../client" },
+    { "path": "../rpc" }
+  ]
+}

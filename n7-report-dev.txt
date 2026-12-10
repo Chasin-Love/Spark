@@ -1,0 +1,69 @@
+SPARK-CHECK report (read-only). Created Tue Dec 01 2026 23:06:17 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=73d44dfbe4ff435940f2d569f0407c659265aa3293410dfedeac10120c950a86
+
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 161.3 GB
+
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-n6: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
+   electron.exe: C:\spark-n6\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-clean: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-clean\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+-- C:\ssrc: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\ssrc-state: none
+   electron.exe: C:\ssrc\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: NOT FOUND
+
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: not found
+C:\Users\Chasin-Love\AppData\Roaming\Spark: not found
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: not found
+
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\spark-n7\n7-icon.log  modified Tue Dec 01 2026 23:04:46 GMT+0530 (India Standard Time)
+[electron-icon] applied to C:\spark-n7\node_modules\electron\dist\electron.exe (backup: C:\spark-n7\node_modules\electron\dist\electron.exe.orig-before-spark-icon)
+[electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+
+Lines about paths and taskbar icon in that file (last 4):
+(none in the last 200 KB)
+
+=== 6. Telemetry switch and running Spark processes ===
+SPARK_TELEMETRY_ENABLED is not set to 1 (telemetry is OFF) in this window.
+SPARK_ALLOW_VENDOR_ENDPOINTS is not set to 1 (vendor hosts blocked) in this window.
+Running programs named electron or Spark (path only):
+none
+
+=== 7. Type check result (error lines only, first 60) ===
+no 'error TS' lines found
+
+End of report. Nothing was changed on this PC.

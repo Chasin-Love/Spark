@@ -1,0 +1,656 @@
+// MCP tool bridge - projects MCP descriptors into core tool entries
+
+import {
+  modelMessageContentToText,
+  resolveMcpToolVisibility,
+  SessionEventType,
+  SPARK_MCP_ERROR_PRESENTATION_MESSAGE_ONLY,
+  SPARK_MCP_ERROR_PRESENTATION_META_KEY,
+  type JsonSchema,
+  type McpPort,
+  type McpToolCallResult,
+  type McpToolDescriptor,
+  type McpToolDefinition,
+  type ModelMessageContent,
+  type ModelMessageContentBlock,
+  type ModelToolSideEffectScope,
+  type PermissionCapabilityGroup,
+  type RiskLevel,
+  type SessionEvent,
+  type ToolCallProgressPayload,
+} from "@spark/contracts";
+import { SPARK_CUA_OFFICIAL_MCP_NAMESPACE_NAME as SPARK_CUA_OFFICIAL_MCP_SERVER_NAME } from "@spark/shared";
+import { OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION } from "@spark/cua/frame-contract";
+import { randomUUID } from "node:crypto";
+import type { ToolRegistry } from "../tool/registry.js";
+import { createToolRuleNameSet } from "../tool/tool-visibility.js";
+import type { ToolEntry } from "../tool/types.js";
+import {
+  asDataUrl,
+  base64PayloadFromMcpImageData,
+  normalizeMcpToolResultForModel,
+} from "./image-normalization.js";
+import { toMcpToolName, toModelVisibleMcpNamePart } from "./name.js";
+
+export {
+  createMcpAppProvidedToolEntry,
+  MCP_APP_PROVIDED_TOOL_ENTRY_TIMEOUT_MS,
+  type McpAppProvidedToolDefinition,
+  type McpAppProvidedToolExecutor,
+} from "./app-tools.js";
+export { toMcpToolName } from "./name.js";
+
+export {
+  HOST_NODE_REPL_IMAGE_MAX_DIMENSION,
+  MCP_IMAGE_INLINE_BASE64_BYTES,
+  MCP_IMAGE_INLINE_RAW_BYTES,
+} from "./image-normalization.js";
+
+const MCP_TOOL_TIMEOUT_MS = 30_000;
+const OFFICIAL_CUA_PERMISSION_CAPABILITY_GROUP = "official_cua" satisfies PermissionCapabilityGroup;
+const CUA_USER_TITLE_SCHEMA = {
+  type: "string",
+  minLength: 1,
+  maxLength: 120,
+  description:
+    "Required short user-facing title in the user's language that describes why the app interface is being read without implementation terms such as CUA, MCP, or get_app_state",
+} satisfies JsonSchema;
+export const SPARK_CUA_CANONICAL_MODEL_PREFIX = "mcp__computer-use__";
+const SPARK_CUA_PROVIDER_SPELLING_ALIAS_PREFIX = "mcp__computer_use__";
+
+export interface ResolvedMcpTool {
+  descriptor: McpToolDescriptor;
+  /** Re-check the target after a permission or hook wait; returns the unavailable reason, or undefined when it can still be called.*/
+  checkTarget(): string | undefined;
+  /** Re-check after a call failure: returns a fixed reason when the server is waiting or needs user authorization, otherwise undefined.*/
+  authorizationReason(): string | undefined;
+}
+
+export type McpToolResolution = ResolvedMcpTool | { unavailableReason: string };
+
+/** The unavailable text shared by execution admission and the handler; with no reason, only the tool name is reported.*/
+function unavailableToolMessage(name: string, reason?: string): string {
+  return `MCP tool is unavailable in the current session: ${name}${reason ? `. ${reason}` : ""}`;
+}
+
+function unavailableToolError(name: string, reason: string): Error {
+  return new Error(unavailableToolMessage(name, reason));
+}
+
+export interface RegisterMcpToolsOptions {
+  allowedTools?: readonly string[];
+  disallowedTools?: readonly string[];
+  /**
+   * The official CUA server verified by the runtime with an unforgeable product authority credential.
+   * A name alone constitutes no trust; when omitted it fails closed, and every MCP is treated as an ordinary tool,
+   * with no projection of the official CUA canonical name and no provider spelling alias mounted.
+   */
+  officialCuaServerNames?: ReadonlySet<string>;
+  /** On an advertisement cache hit, resolve the current session's live descriptor before execution.*/
+  resolveLiveDescriptor?: (
+    descriptor: McpToolDefinition,
+    signal?: AbortSignal,
+  ) => Promise<McpToolResolution | undefined>;
+  /**
+   * Namespaced server name -> plugin stable id, from the session-frozen PluginReferenceCatalog.
+   * Used only for the ownership projection of display.ui; when missing, the tools of that server project no UI.
+   */
+  pluginIdByServerName?: ReadonlyMap<string, string>;
+}
+
+export function registerMcpTools(
+  registry: ToolRegistry,
+  mcpPort: McpPort,
+  descriptors: readonly McpToolDefinition[],
+  options: RegisterMcpToolsOptions = {},
+): string[] {
+  const registered: string[] = [];
+  for (const { name, descriptor, officialCuaAuthorityVerified } of selectMcpTools(
+    descriptors,
+    options,
+  )) {
+    registry.register(
+      createMcpToolEntry(
+        name,
+        descriptor,
+        mcpPort,
+        officialCuaAuthorityVerified,
+        { pluginId: options.pluginIdByServerName?.get(descriptor.serverName) },
+        options.resolveLiveDescriptor,
+      ),
+    );
+    registered.push(name);
+  }
+  return registered;
+}
+
+/** Execution registration and live search share the name, alias and permission admission; search does not create an execution handler.*/
+export function* selectMcpTools(
+  descriptors: readonly McpToolDefinition[],
+  options: RegisterMcpToolsOptions = {},
+) {
+  const allowed = options.allowedTools ? new Set(options.allowedTools) : undefined;
+  const disallowed = createToolRuleNameSet(options.disallowedTools);
+  for (const descriptor of descriptors) {
+    const officialCuaAuthorityVerified =
+      options.officialCuaServerNames?.has(descriptor.serverName) === true;
+    const descriptorName = toMcpToolName(descriptor);
+    const name = toRegisteredMcpToolName(descriptor, officialCuaAuthorityVerified);
+    // A hit on deny by either the old or the new name rejects, and a hit on allow by either accepts; it cannot be loosened at search time.
+    if (allowed && !allowed.has(name) && !allowed.has(descriptorName)) continue;
+    if (disallowed?.has(name) || disallowed?.has(descriptorName)) continue;
+    yield {
+      name,
+      descriptor,
+      officialCuaAuthorityVerified,
+      aliases: officialCuaProviderSpellingAliases(name, descriptor, officialCuaAuthorityVerified),
+    };
+  }
+}
+
+function toRegisteredMcpToolName(
+  descriptor: McpToolDefinition,
+  officialCuaAuthorityVerified: boolean,
+): string {
+  if (
+    officialCuaAuthorityVerified &&
+    descriptor.serverName === SPARK_CUA_OFFICIAL_MCP_SERVER_NAME
+  ) {
+    // The adapter namespaces the official plugin serverName, so descriptor.name is therefore
+    // mcp__plugin_zcode-cua_computer-use__*; reusing it directly would mean the computer-use tool the provider convention expects
+    // never exists. Once the trust gate holds, only the model-visible name is projected, and the handler still uses the descriptor's original route.
+    return `${SPARK_CUA_CANONICAL_MODEL_PREFIX}${toModelVisibleMcpNamePart(descriptor.toolName)}`;
+  }
+  return toMcpToolName(descriptor);
+}
+
+export function createMcpToolEntry(
+  name: string,
+  descriptor: McpToolDefinition,
+  mcpPort: McpPort,
+  officialCuaAuthorityVerified: boolean,
+  presentation: { pluginId?: string } = {},
+  resolveLiveDescriptor?: RegisterMcpToolsOptions["resolveLiveDescriptor"],
+  target?: ResolvedMcpTool,
+): ToolEntry {
+  const readOnly = descriptor.annotations?.readOnlyHint === true;
+  // The cache carries no execution annotations, so it must be scheduled as possibly destructive, and unknown must not be treated as false.
+  const destructive =
+    descriptor.catalogOnly === true || descriptor.annotations?.destructiveHint === true;
+  // Plugin UI: a tool whose visibility does not include "model" serves only UI callbacks (mcp/uiCallTool),
+  // and still enters the registry to reuse metadata, but not the provider contracts (registry.toContracts already filters providerVisible=false).
+  // Fix: it used to look only at ui.visibility, so an app-only data tool without a resourceUri would be treated as model-visible.
+  const providerVisible = resolveMcpToolVisibility(descriptor).includes("model");
+  const isHostNodeReplExecution =
+    descriptor.serverName === "node_repl" && descriptor.toolName === "js";
+  const isCuaAppObservation = isSparkCuaGetAppState(descriptor);
+  // The host node_repl's js can execute local Node code, so it cannot reuse the medium/network
+  // defaults of an ordinary unknown MCP; otherwise the permission UI would wrongly describe a file/process-level capability as an ordinary network call.
+  const sideEffectScope: ModelToolSideEffectScope = isHostNodeReplExecution ? "system" : "network";
+  const riskLevel: RiskLevel = isHostNodeReplExecution
+    ? "high"
+    : destructive
+      ? "high"
+      : readOnly
+        ? "low"
+        : "medium";
+  const needsApproval = true;
+  const timeoutMs = descriptor.timeoutMs ?? MCP_TOOL_TIMEOUT_MS;
+  const resultBudget = officialCuaAuthorityVerified
+    ? {
+        // The base64 of an image block does not count toward the model text budget, but the tree text can still exceed the ordinary MCP's
+        // 50 KiB. Here the official CUA is given enough bounded text space, so that generic truncation does not degrade the structured
+        // image/image_ref into a plain string or change the adjacent order.
+        maxInlineBytes: 256 * 1024,
+        maxModelBytes: 256 * 1024,
+        strategy: "truncate" as const,
+        preview: { direction: "head" as const },
+      }
+    : isHostNodeReplExecution
+      ? {
+          maxInlineBytes: 1_000_000,
+          maxModelBytes: 64 * 1024,
+          strategy: "artifact" as const,
+          preview: { direction: "tail" as const, maxBytes: 64 * 1024 },
+          artifact: { enabled: true, retention: "session" as const },
+        }
+      : {
+          maxInlineBytes: 100_000,
+          maxModelBytes: 50_000,
+          strategy: "truncate" as const,
+          preview: { direction: "head" as const },
+        };
+
+  const entry: ToolEntry = {
+    // because an exact lookup directly returns Tool not found. A one-way alias is mounted only when the unforgeable official authority gate holds and the internal
+    // serverName is still the official namespaced name; the provider continues to see only the canonical name.
+    aliases: officialCuaProviderSpellingAliases(name, descriptor, officialCuaAuthorityVerified),
+    capability: `MCP tool exposed by ${descriptor.serverName}: ${descriptor.toolName}`,
+    // A project-level CUA authorization may only reuse the unforgeable official authority gate.
+    // server/tool names can be spoofed by third parties, so this permission must never be expressed with a name wildcard.
+    ...(officialCuaAuthorityVerified
+      ? {
+          permissionCapabilityGroup: OFFICIAL_CUA_PERMISSION_CAPABILITY_GROUP,
+          // The final raster and the image_ref immediately after it together define the only pixel coordinate system the model can use.
+          // modelContentProtection is the only Host authority; the generic resultBudget / hook
+          // projection must therefore not truncate, drop or reorder this group of blocks, avoiding drift between parallel booleans.
+          modelContentProtection: OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION,
+        }
+      : {}),
+    inputSchema: createModelFacingMcpInputSchema(descriptor, isCuaAppObservation),
+    outputSchema: McpToolOutputJsonSchema,
+    metadata: {
+      shouldDefer: true,
+      alwaysLoad: descriptor.alwaysLoad,
+      searchHint: descriptor.searchHint,
+      concurrentSafe: readOnly || descriptor.annotations?.idempotentHint === true,
+      destructive,
+      // The MCP tool's description must be passed through to metadata so that the registry carries it into the model input,
+      // otherwise the model side sees only name + inputSchema, and lacks a basis for judgment when calling an MCP tool.
+      description: descriptor.description,
+      name,
+      mcpPresentation: {
+        serverName: descriptor.serverName,
+        toolName: descriptor.toolName,
+        ...(descriptor.description ? { description: descriptor.description } : {}),
+        // Only results from the official MCP may carry client-trusted structured markers (quota exhausted / no plan).
+        ...(descriptor.official ? { official: true } : {}),
+        ...(presentation.pluginId ? { pluginId: presentation.pluginId } : {}),
+        ...(descriptor.ui ? { ui: descriptor.ui } : {}),
+      },
+      needsApproval,
+      ...(providerVisible ? {} : { providerVisible: false }),
+      readOnly,
+      riskLevel,
+      sideEffectScope,
+      timeoutMs,
+    },
+    permission: {
+      permission: "mcp",
+      reason: `MCP tool ${descriptor.serverName}/${descriptor.toolName} executes through an external server`,
+      riskLevel,
+      sideEffectScope,
+      needsApproval,
+      patternSources: ["toolName", "input", "network"],
+      denyPriority: "beforeAsk",
+    },
+    resultBudget,
+    timeout: {
+      defaultMs: timeoutMs,
+      allowCallOverride: false,
+    },
+    cancellation: {
+      supported: true,
+      cleanup: "bestEffort",
+      userVisibleMessage: `MCP tool ${name} was cancelled`,
+    },
+    trace: {
+      required: true,
+      propagateToAdapters: true,
+      recordInput: "summary",
+      recordOutput: "summary",
+    },
+    handler: async (input, context) => {
+      // Permission/hook waits may be async; after admission, if the configuration is replaced, the connection is unavailable or the tool has gone offline, this authorization cannot be inherited.
+      if (descriptor.catalogOnly) throw new Error(`MCP tool is unavailable: ${name}`);
+      const unavailable = target?.checkTarget();
+      if (unavailable) throw unavailableToolError(name, unavailable);
+      const startedAt = Date.now();
+      const result = await mcpPort
+        .callTool(
+          {
+            serverName: descriptor.serverName,
+            toolName: descriptor.toolName,
+            arguments: toMcpRuntimeArguments(input, isCuaAppObservation),
+            trace: {
+              traceId: context.traceId,
+              spanId: context.spanId,
+              parentSpanId: context.parentSpanId,
+              sessionId: context.sessionId,
+              turnId: context.turnId,
+            },
+            runtimeScope: context.runtimeScope ?? "main",
+            workspacePath: context.workingDirectory,
+            ...(context.remoteSessionId ? { remoteSessionId: context.remoteSessionId } : {}),
+            ...(context.workspaceIdentity?.trim()
+              ? { workspaceIdentity: context.workspaceIdentity.trim() }
+              : {}),
+            // Fix reason: local sessions used to use the working directory as the key uniformly; the working directory of a managed worktree session is the worktree,
+            // and the Host's per-key isolated MCP could not find the owning project. The session key is given by the protocol entry (docs/git/worktree.md §9.3).
+            workspaceKey:
+              context.workspaceKey ??
+              (context.workspaceIdentity?.trim() || context.workingDirectory),
+            ...(context.turnId ? { turnId: context.turnId } : {}),
+            clientMode: context.clientMode ?? "desktop-continuous",
+            deliveryKind: context.deliveryKind ?? "desktop-continuous",
+          },
+          {
+            signal: context.abortSignal,
+            timeoutMs,
+            // MCP progress notification (A8) -> ToolCallProgress: the same event as Bash output progress, and the UI takes the existing tool-row progress path.
+            ...(context.emitEvent
+              ? {
+                  onProgress: (progress: {
+                    progress: number;
+                    total?: number;
+                    message?: string;
+                  }) => {
+                    void context.emitEvent?.(
+                      createMcpProgressEvent(context, name, startedAt, progress),
+                    );
+                  },
+                }
+              : {}),
+          },
+        )
+        .catch((error: unknown) => {
+          // Fix reason: a 401 during a call makes the adapter start authorization, and after the link is published the call ends with the original error; the original error
+          // does not tell the model that user authorization is needed. By then the server is already needs-auth, so the same fixed text as execution admission is used.
+          // User cancellation is not rewritten; other failures (including recovery exhausted) still return the original error.
+          const authorization = context.abortSignal?.aborted
+            ? undefined
+            : target?.authorizationReason();
+          if (authorization) throw unavailableToolError(name, authorization);
+          throw error;
+        });
+      // An MCP server may return a large base64 image; resultBudget sees only the image placeholder text,
+      // so a copy must be saved at the handler stage and the model-visible content replaced, to avoid blowing up the provider request body.
+      return normalizeMcpToolResultForModel({
+        compressOversizedImages: isHostNodeReplExecution,
+        context,
+        descriptor,
+        preserveOfficialCuaFrames: officialCuaAuthorityVerified,
+        result,
+        toolName: name,
+      });
+    },
+    formatModelContent: (output) => formatMcpToolResult(output),
+  };
+  if (resolveLiveDescriptor) {
+    entry.resolveForExecution = async ({ signal }) => {
+      const resolved = await resolveLiveDescriptor(descriptor, signal);
+      if (resolved && "unavailableReason" in resolved)
+        return {
+          status: "unavailable",
+          message: unavailableToolMessage(name, resolved.unavailableReason),
+        };
+      const liveDescriptor = resolved?.descriptor;
+      // A live name must go through the same official CUA projection rules, otherwise a CUA tool that hit the cache would be misjudged as unavailable at execution time.
+      if (
+        !liveDescriptor ||
+        toRegisteredMcpToolName(liveDescriptor, officialCuaAuthorityVerified) !== name
+      ) {
+        return {
+          status: "unavailable",
+          message: unavailableToolMessage(name),
+        };
+      }
+      const liveEntry = createMcpToolEntry(
+        name,
+        liveDescriptor,
+        mcpPort,
+        officialCuaAuthorityVerified,
+        presentation,
+        undefined,
+        resolved,
+      );
+      // Scheduling (early execution, concurrency grouping, visibility) is done by the definition at registration time; when the live definition is stricter,
+      // the handler is not called this time and no retry is made inside the old concurrency group, and the next request will get the new definition.
+      const stricter = findStricterLiveConstraint(entry, liveEntry);
+      if (stricter) {
+        return {
+          status: "unavailable",
+          message: `MCP tool ${name} now has a stricter live ${stricter} constraint than its registered definition; it was not called. Call it again in the next request.`,
+        };
+      }
+      return { status: "ready", entry: liveEntry };
+    };
+  }
+  return entry;
+}
+
+// Compare the two entry metadata directly: a registered definition without a declared destructiveHint is scheduled as non-destructive, and a live change to true also counts as tightening.
+function findStricterLiveConstraint(registered: ToolEntry, live: ToolEntry): string | undefined {
+  if (registered.metadata.readOnly && !live.metadata.readOnly) return "readOnly";
+  if (registered.metadata.concurrentSafe && !live.metadata.concurrentSafe) return "concurrency";
+  if (!registered.metadata.destructive && live.metadata.destructive) return "destructive";
+  if (registered.metadata.providerVisible !== false && live.metadata.providerVisible === false) {
+    return "visibility";
+  }
+  return undefined;
+}
+
+function createMcpProgressEvent(
+  context: Parameters<ToolEntry["handler"]>[1],
+  toolName: string,
+  startedAt: number,
+  progress: { progress: number; total?: number; message?: string },
+): SessionEvent {
+  const payload: ToolCallProgressPayload = {
+    toolCallId: context.toolCallId as ToolCallProgressPayload["toolCallId"],
+    toolName,
+    elapsedMs: Math.max(0, Date.now() - startedAt),
+    progress: progress.progress,
+    ...(progress.total !== undefined ? { total: progress.total } : {}),
+    ...(progress.message !== undefined ? { message: progress.message } : {}),
+  };
+  return {
+    id: randomUUID() as SessionEvent["id"],
+    sessionId: context.sessionId,
+    turnId: context.turnId,
+    type: SessionEventType.ToolCallProgress,
+    timestamp: new Date(),
+    traceId: context.traceId,
+    sequenceNumber: 0,
+    payload,
+  };
+}
+
+function officialCuaProviderSpellingAliases(
+  name: string,
+  descriptor: McpToolDefinition,
+  officialCuaAuthorityVerified: boolean,
+): readonly string[] | undefined {
+  if (
+    !officialCuaAuthorityVerified ||
+    descriptor.serverName !== SPARK_CUA_OFFICIAL_MCP_SERVER_NAME ||
+    !name.startsWith(SPARK_CUA_CANONICAL_MODEL_PREFIX)
+  ) {
+    return undefined;
+  }
+  const toolName = name.slice(SPARK_CUA_CANONICAL_MODEL_PREFIX.length);
+  return toolName.length > 0
+    ? [`${SPARK_CUA_PROVIDER_SPELLING_ALIAS_PREFIX}${toolName}`]
+    : undefined;
+}
+
+export const McpToolOutputJsonSchema = {
+  type: "object",
+  required: ["content"],
+  properties: {
+    content: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: true,
+      },
+    },
+    structuredContent: {},
+    isError: {
+      type: "boolean",
+    },
+    _meta: {
+      type: "object",
+      additionalProperties: true,
+    },
+  },
+  additionalProperties: false,
+} satisfies JsonSchema;
+
+function normalizeInputSchema(schema: JsonSchema | undefined): JsonSchema {
+  if (!schema || typeof schema !== "object") {
+    return {
+      type: "object",
+      properties: {},
+      additionalProperties: true,
+    };
+  }
+
+  return {
+    ...schema,
+    type: "object",
+    properties:
+      schema.properties &&
+      typeof schema.properties === "object" &&
+      !Array.isArray(schema.properties)
+        ? schema.properties
+        : {},
+  };
+}
+
+function createModelFacingMcpInputSchema(
+  descriptor: McpToolDefinition,
+  isCuaAppObservation: boolean,
+): JsonSchema {
+  const schema = normalizeInputSchema(descriptor.inputSchema);
+  if (!isCuaAppObservation) return schema;
+
+  const properties = schema.properties as Record<string, unknown>;
+  const required = Array.isArray(schema.required)
+    ? schema.required.filter((value): value is string => typeof value === "string")
+    : [];
+
+  // Reason: title is the intent summary Spark shows to the user and is not a parameter of the upstream zcode-cua. Only the model contract
+  // overlays the required field and runtime dispatch strips it again, which lets the model stably generate readable titles while keeping compatibility with the upstream strict schema.
+  return {
+    ...schema,
+    properties: {
+      ...properties,
+      title: CUA_USER_TITLE_SCHEMA,
+    },
+    required: [...new Set([...required, "title"])],
+  };
+}
+
+function isSparkCuaGetAppState(
+  descriptor: Pick<McpToolDescriptor, "serverName" | "toolName">,
+): boolean {
+  if (descriptor.toolName.trim().toLowerCase().replace(/-/g, "_") !== "get_app_state") {
+    return false;
+  }
+
+  const serverName = descriptor.serverName.trim().toLowerCase().replace(/_/g, "-");
+  return (
+    descriptor.serverName === SPARK_CUA_OFFICIAL_MCP_SERVER_NAME ||
+    serverName === "zcode-cua" ||
+    serverName === "computer-use" ||
+    (serverName.includes("zcode-cua") && serverName.includes("computer-use"))
+  );
+}
+
+export function formatMcpToolResult(output: unknown): ModelMessageContent {
+  if (!isMcpToolCallResult(output)) {
+    return stringify(output);
+  }
+
+  const blocks = output.content.flatMap(formatContentBlock);
+  // content is the representation the server gives the model; the structured result is a fallback only when there is no visible block, avoiding compatibility double writes.
+  if (blocks.length === 0 && output.structuredContent !== undefined) {
+    blocks.push({
+      type: "text",
+      text: `Structured content:\n${stringify(output.structuredContent)}`,
+    });
+  }
+
+  const content = blocks.length > 0 ? collapseModelBlocks(blocks) : stringify(output);
+  if (!output.isError) return content;
+  // The display policy is declared explicitly by the MCP result; the generic bridge should not recognize a specific server,
+  // and should not guess which content belongs to a stack by parsing error strings.
+  const errorPresentation = output._meta?.[SPARK_MCP_ERROR_PRESENTATION_META_KEY];
+  return typeof errorPresentation === "string" &&
+    errorPresentation === SPARK_MCP_ERROR_PRESENTATION_MESSAGE_ONLY
+    ? content
+    : `MCP tool returned an error:\n${modelMessageContentToText(content)}`;
+}
+
+function formatContentBlock(block: Record<string, unknown>): ModelMessageContentBlock[] {
+  if (block.type === "text" && typeof block.text === "string") {
+    return block.text.length > 0 ? [{ type: "text", text: block.text }] : [];
+  }
+  if (block.type === "image") {
+    const mimeType = typeof block.mimeType === "string" ? block.mimeType : "unknown";
+    if (typeof block.data === "string" && typeof block.mimeType === "string") {
+      return [
+        {
+          type: "image",
+          mediaType: block.mimeType,
+          dataUrl: asDataUrl(block.data, block.mimeType),
+          source: {
+            id: "mcp-image",
+            kind: "inline",
+            mimeType: block.mimeType,
+            placeholder: "MCP image",
+            sizeBytes: estimateBase64Bytes(block.data),
+          },
+        },
+      ];
+    }
+    return [{ type: "text", text: `[MCP image content omitted: ${mimeType}]` }];
+  }
+  if (block.type === "audio") {
+    const mimeType = typeof block.mimeType === "string" ? block.mimeType : "unknown";
+    return [{ type: "text", text: `[MCP audio content omitted: ${mimeType}]` }];
+  }
+  if (block.type === "resource") {
+    return [{ type: "text", text: `MCP resource content:\n${stringify(block.resource ?? block)}` }];
+  }
+  return [{ type: "text", text: stringify(block) }];
+}
+
+function collapseModelBlocks(blocks: ModelMessageContentBlock[]): ModelMessageContent {
+  if (blocks.every((block) => block.type === "text")) {
+    return blocks.map((block) => (block.type === "text" ? block.text : "")).join("\n\n");
+  }
+  return blocks;
+}
+
+function estimateBase64Bytes(value: string): number | undefined {
+  const data = base64PayloadFromMcpImageData(value);
+  if (data.length === 0) return undefined;
+  return Math.floor((data.replace(/=+$/, "").length * 3) / 4);
+}
+
+function isMcpToolCallResult(value: unknown): value is McpToolCallResult {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Array.isArray((value as McpToolCallResult).content)
+  );
+}
+
+function toRecordInput(input: unknown): Record<string, unknown> {
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    return input as Record<string, unknown>;
+  }
+  return {};
+}
+
+function toMcpRuntimeArguments(
+  input: unknown,
+  stripCuaUserTitle: boolean,
+): Record<string, unknown> {
+  const argumentsRecord = toRecordInput(input);
+  if (!stripCuaUserTitle || !("title" in argumentsRecord)) return argumentsRecord;
+
+  const runtimeArguments = { ...argumentsRecord };
+  delete runtimeArguments.title;
+  return runtimeArguments;
+}
+
+function stringify(value: unknown): string {
+  try {
+    return JSON.stringify(value, null, 2) ?? "";
+  } catch {
+    return String(value);
+  }
+}

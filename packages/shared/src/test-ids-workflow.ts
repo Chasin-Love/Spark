@@ -1,0 +1,67 @@
+// Test ids related to the dynamic workflow.
+// test-ids.ts has hit the oxlint max-lines limit (400 lines), so the workflow family is split out as a whole;
+// it is still exported from the @spark/shared barrel file, and the consumers' import paths do not change.
+
+// The GUI hub of saved workflows.
+export const TID_AUTOMATIONS_PAGE_TAB = "automations-page-tab";
+export const TID_WORKFLOWS_LIST = "workflows-list";
+export const TID_WORKFLOWS_EMPTY = "workflows-empty";
+export const TID_WORKFLOWS_REFRESH = "workflows-refresh";
+export const TID_WORKFLOWS_CREATE_VIA_CHAT = "workflows-create-via-chat";
+export const TID_WORKFLOW_PROJECT_GROUP = "workflow-project-group";
+export const TID_WORKFLOW_GLOBAL_GROUP = "workflow-global-group";
+export const TID_WORKFLOW_CARD = "workflow-card";
+export const TID_WORKFLOW_CARD_RUN = "workflow-card-run";
+export const TID_WORKFLOW_CARD_MENU = "workflow-card-menu";
+export const TID_WORKFLOW_ACTION_DELETE = "workflow-action-delete";
+export const TID_WORKFLOW_LAUNCH_DIALOG = "workflow-launch-dialog";
+// The only part of the argument window that scrolls ("Run on" + the argument fields); the header and the footer (description, error area, buttons) are outside it.
+export const TID_WORKFLOW_LAUNCH_FIELDS = "workflow-launch-fields";
+export const TID_WORKFLOW_LAUNCH_ARG = "workflow-launch-arg";
+export const TID_WORKFLOW_LAUNCH_TARGET = "workflow-launch-target";
+export const TID_WORKFLOW_LAUNCH_SUBMIT = "workflow-launch-submit";
+// Direct launch: the inline error area of the argument window. What grows at the top of the conversation is an ordinary end-of-turn run card.
+export const TID_WORKFLOW_LAUNCH_ERROR = "workflow-launch-error";
+// The end-of-turn run card; suffix = `${turnKey}-${toolCallId}`.
+export const TID_CHAT_WORKFLOW_RUN_DIGEST = "workflow-run-digest";
+export const TID_WORKFLOW_ACTION_MOVE = "workflow-action-move";
+export const TID_WORKFLOW_MOVE_DIALOG = "workflow-move-dialog";
+export const TID_WORKFLOW_MOVE_DIALOG_TARGET = "workflow-move-dialog-target";
+export const TID_WORKFLOW_MOVE_DIALOG_SUBMIT = "workflow-move-dialog-submit";
+export const TID_WORKFLOW_DETAIL = "workflow-detail";
+export const TID_WORKFLOW_DETAIL_RUN = "workflow-detail-run";
+export const TID_WORKFLOW_DETAIL_MENU = "workflow-detail-menu";
+// The ownership badge beside the detail page title: the project name or "Global". The breadcrumb has no project level, so ownership is stated only here.
+export const TID_WORKFLOW_DETAIL_PROJECT = "workflow-detail-project";
+export const TID_WORKFLOW_DETAIL_TAB = "workflow-detail-tab";
+export const TID_WORKFLOW_DETAIL_DESCRIPTION = "workflow-detail-description";
+export const TID_WORKFLOW_DETAIL_WHEN_TO_USE = "workflow-detail-when-to-use";
+export const TID_WORKFLOW_DETAIL_SCRIPT = "workflow-detail-script";
+export const TID_WORKFLOW_META_SAVE = "workflow-meta-save";
+export const TID_WORKFLOW_META_DISCARD = "workflow-meta-discard";
+export const TID_WORKFLOW_RUN_ROW = "workflow-run-row";
+
+// The four surfaces of user-facing artifacts.
+//
+// ⚠ Terminology: the artifact here is the output a script **publishes for the user to see** through `artifact.*` (file / markdown /
+// board), not the same-named term for the engine-internal `RunSettlement.artifact`, the "script top-level return value".
+//
+// Only the **entry-level** four (zone, card, tab root, chip) go here: they are the desktop e2e landing points, and writing the literal
+// twice in two places would sooner or later drift. The version stepper inside the zone, the body kinds and the header actions remain literals inside the components, matching the habit of the
+// other sections of the run detail page (`workflow-run-questions` etc.).
+export const TID_WORKFLOW_ARTIFACTS_SECTION = "workflow-run-artifacts";
+export const TID_WORKFLOW_ARTIFACTS_TOGGLE = "workflow-run-artifacts-toggle";
+export const TID_WORKFLOW_ARTIFACT_CARD = "workflow-run-artifact-card";
+/** The root node of the `workflow-artifact` side-panel tab. */
+export const TID_WORKFLOW_ARTIFACT_PANE = "workflow-artifact-pane";
+/** The chip on the hub (a run history row / "recent artifacts" on the detail page). */
+export const TID_WORKFLOW_ARTIFACT_CHIP = "workflow-run-artifact-chip";
+/** The chip on the collapsed header of a terminal-state notification row in the conversation; deliberately a **different id** from the one on the hub: the two have different payload sources,
+ *  e2e must be able to point separately at "chips appeared on the notification row" and "chips appeared on the hub history row".*/
+export const TID_CHAT_WORKFLOW_ARTIFACT_CHIP = "workflow-notification-artifact-chip";
+
+// The dynamic workflow mode settings row and the hub jump (docs/dynamic-workflow/launch.md "The user's choice").
+export const TID_SETTINGS_DYNAMIC_WORKFLOW_MODE_TRIGGER = "settings-dynamic-workflow-mode-trigger";
+/** The dynamic suffix is the mode (disabled / onDemand / alwaysOn). */
+export const TID_SETTINGS_DYNAMIC_WORKFLOW_MODE_ITEM = "settings-dynamic-workflow-mode-item";
+export const TID_WORKFLOWS_OPEN_SETTINGS = "workflows-open-settings";

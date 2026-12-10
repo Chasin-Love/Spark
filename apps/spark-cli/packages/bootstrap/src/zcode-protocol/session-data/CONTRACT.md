@@ -1,0 +1,12 @@
+# cli-session-data
+
+The CLI execution surface of `v4/storage/sessionData/measure` / `purge`. It uses the session store, the session file port and this process's session residency facts through the narrow interface `SessionDataHost`. For the spec see "Permanently delete data" in `docs/superpowers/specs/2026-10-24-project-management.md`, and for the storage details see "Permanent deletion" in `apps/spark-cli/docs/design/v2/session-persistence.md`.
+
+Invariants:
+
+- The unit is the session root: the root and its own descendants (excluding forks) form a tree, and the whole tree is deleted or the whole tree is kept.
+- When any session in the tree is busy in this process (an in-flight turn, a pending interaction or a queued command), the whole tree is kept and `kept` (`running`) is returned; when the attachment of any session in the tree is still referenced by an undeleted session that is not deleted this time (`zcode-artifact://<sid>/…` in a part), the whole tree is kept (`referenced`), propagated to a fixed point. An idle loaded session is only de-activated from residency (the same path as the resident-capacity de-activation), and **no** `session.removed` is sent.
+- Delete files first and then rows: when a file deletion fails, the row is kept and `failed` is returned, and a retry can still find the files by session. Only after both files and rows are deleted is it removed from all sessions-index projections of this process, to prevent the next snapshot from reviving it; on failure the list and the Host mirror do not change.
+- The Host is responsible for handing a session to the process that holds its runtime state (when that cwd already has an Agent process); other processes can only see the sessions they loaded themselves.
+
+Archive permanent deletion additionally provides `deletionPreview` / `deletionExecute`, returning the revision, the owned tree that will be deleted, the retained forks/attachments and the blocking reasons. Execution must carry the full workspace identity, the revision and the operationId; the states are deleted / blocked / incomplete. A shared attachment only keeps the file, and does not block the body deletion; the admission credential and the write barrier support retry and prevent an old upsert from reviving it. The whole-tree referenced semantics of the old `purge` are unchanged. For details see the archive spec and the CLI persistence spec.

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#161616" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Bugfix: Chrome dev may not issue a favicon network request; embed a small App icon so the tab does not fall back to the default icon. -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="data:image/png;base64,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"
+      sizes="32x32"
+    />
+    <title>Spark</title>
+    <script>
+      (() => {
+        // Bugfix: when Web remote control jumps across workspaces, the startup shell renders before the JS bundle executes.
+        // Here the first-frame base color is decided early from the local theme preference, so a dark user does not see a white flash in that frame.
+        const STORAGE_KEY = "spark-theme";
+        // One-upgrade fallback: the bundle migrates the key below to STORAGE_KEY on load;
+        // this inline script runs before the bundle, so it must still read the old name once.
+        const LEGACY_STORAGE_KEY = "zcode-theme";
+        const DEFAULT_THEME = "zai-dark";
+        const BROWSER_THEME_COLORS = {
+          dark: "#161616",
+          light: "#f8f8f8",
+        };
+        const BOOTSTRAP_SNAPSHOT_KEY = "spark:web-remote-control:bootstrap-shell";
+
+        const normalizeResolvedTheme = (theme) => {
+          if (theme === "dark") return "dark";
+          if (theme === "light") return "light";
+          if (theme === "zai-dark") return "dark";
+          if (theme === "zai-light") return "light";
+          return theme;
+        };
+
+        const syncBrowserThemeSurface = (theme) => {
+          document.documentElement.setAttribute("data-zcode-browser-theme-surface", theme);
+          document.documentElement.style.colorScheme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", BROWSER_THEME_COLORS[theme]);
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme);
+        };
+
+        try {
+          let bootstrapTheme = null;
+          const bootstrapSnapshotRaw = window.sessionStorage.getItem(BOOTSTRAP_SNAPSHOT_KEY);
+          if (bootstrapSnapshotRaw) {
+            window.sessionStorage.removeItem(BOOTSTRAP_SNAPSHOT_KEY);
+            try {
+              const snapshot = JSON.parse(bootstrapSnapshotRaw);
+              if (snapshot && typeof snapshot === "object") {
+                const normalizedTheme = snapshot.theme === "dark" ? "dark" : "light";
+                bootstrapTheme = normalizedTheme;
+                document.documentElement.style.setProperty(
+                  "--zcode-bootstrap-bg",
+                  typeof snapshot.background === "string"
+                    ? snapshot.background
+                    : normalizedTheme === "dark"
+                      ? "#0f172a"
+                      : "#f8fafc",
+                );
+                document.documentElement.style.setProperty(
+                  "--zcode-bootstrap-fg",
+                  typeof snapshot.foreground === "string"
+                    ? snapshot.foreground
+                    : normalizedTheme === "dark"
+                      ? "#e2e8f0"
+                      : "#334155",
+                );
+                if (typeof snapshot.border === "string") {
+                  document.documentElement.style.setProperty(
+                    "--zcode-bootstrap-border",
+                    snapshot.border,
+                  );
+                }
+                if (typeof snapshot.card === "string") {
+                  document.documentElement.style.setProperty(
+                    "--zcode-bootstrap-card",
+                    snapshot.card,
+                  );
+                }
+              }
+            } catch {
+              // ignore invalid snapshot
+            }
+          }
+
+          const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY) || DEFAULT_THEME;
+          const resolved =
+            saved === "system"
+              ? window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+              : normalizeResolvedTheme(saved);
+          const fallbackTheme = resolved === "dark" ? "dark" : "light";
+          const finalTheme = bootstrapTheme ?? fallbackTheme;
+          document.documentElement.setAttribute("data-zcode-bootstrap-theme", finalTheme);
+          syncBrowserThemeSurface(finalTheme);
+          if (finalTheme === "dark") {
+            document.documentElement.classList.add("dark");
+          }
+        } catch {
+          document.documentElement.setAttribute("data-zcode-bootstrap-theme", "dark");
+          syncBrowserThemeSurface("dark");
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <style>
+      html,
+      body,
+      #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: var(--zcode-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--zcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      html[data-zcode-bootstrap-theme="light"] body {
+        background: var(--zcode-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--zcode-bootstrap-fg, var(--color-foreground, #334155));
+      }
+
+      html[data-zcode-browser-theme-surface],
+      html[data-zcode-browser-theme-surface] body,
+      html[data-zcode-browser-theme-surface] #root {
+        /* Reason for the fix: the shared UI styles force a transparent root background for Electron vibrancy; the browser entry must override
+           that desktop-only behavior with a semantic background, otherwise the browser toolbar, overscroll and page canvas fall back to system white. */
+        background: var(--color-background, var(--zcode-bootstrap-bg, #161616)) !important;
+      }
+
+      html[data-zcode-browser-theme-surface="light"],
+      html[data-zcode-browser-theme-surface="light"] body,
+      html[data-zcode-browser-theme-surface="light"] #root {
+        background: var(--color-background, var(--zcode-bootstrap-bg, #f8f8f8)) !important;
+      }
+
+      .zcode-boot-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        /* Bugfix: the UI global styles make body/#root transparent; the pre-rendered shell must carry the theme background itself, otherwise dark themes would show the browser's white. */
+        background: var(--zcode-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--zcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+      }
+
+      html[data-zcode-bootstrap-theme="light"] .zcode-boot-loading {
+        background: var(--zcode-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--zcode-bootstrap-fg, var(--color-foreground, #334155));
+      }
+
+      .zcode-boot-loading__logo-shell {
+        position: relative;
+        display: flex;
+        width: 96px;
+        height: 96px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        background: linear-gradient(180deg, #000000 0%, #151718 100%);
+        box-shadow:
+          0 20px 25px -5px rgb(0 0 0 / 0.2),
+          0 8px 10px -6px rgb(0 0 0 / 0.2);
+      }
+
+      .zcode-boot-loading__logo-shell::before {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        /* Reason for the fix: the startup logo shell has a fixed dark base; its border must not follow light theme tokens, otherwise the first-frame border looks too heavy. */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: inherit;
+      }
+
+      .zcode-boot-loading__logo {
+        width: 56px;
+        height: auto;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Bugfix: remote control across workspaces jumps the whole page; present a loading shell before the JS entry executes, avoiding a blank white gap. -->
+      <div
+        class="zcode-boot-loading"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        aria-label="Loading..."
+      >
+        <div class="zcode-boot-loading__logo-shell">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="118px"
+            height="100px"
+            fill="none"
+            viewBox="0 0 256 218"
+            class="zcode-boot-loading__logo"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M134.4 0.130152L116.48 25.6022C113.665 29.5699 109.054 32.0019 104.064 32.0019H6.3999V0C6.3999 0.130149 134.4 0.130152 134.4 0.130152Z"
+            >
+              <animate
+                attributeName="opacity"
+                dur="1.5s"
+                repeatCount="indefinite"
+                values="1;0.3;1"
+              />
+            </path>
+            <path fill="currentColor" d="M256 0.130127L102.401 217.732H0L153.599 0.130127H256Z">
+              <animate
+                attributeName="opacity"
+                begin="0.75s"
+                dur="1.5s"
+                repeatCount="indefinite"
+                values="1;0.3;1"
+              />
+            </path>
+            <path
+              fill="currentColor"
+              d="M121.601 217.732L139.65 192.134C142.465 188.166 147.076 185.734 152.067 185.734H249.604V217.736H121.601V217.732Z"
+            >
+              <animate
+                attributeName="opacity"
+                dur="1.5s"
+                repeatCount="indefinite"
+                values="1;0.3;1"
+              />
+            </path>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

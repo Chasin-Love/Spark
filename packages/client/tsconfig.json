@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["es2025", "dom", "dom.iterable"]
+  },
+  "include": ["src"],
+  // client depends on rpc directly; without an explicit reference to the rpc project, typecheck recompiles the rpc sources through the workspace package entry.
+  // With references added, client reads rpc's generated declaration files first.
+  "references": [{ "path": "../services" }, { "path": "../rpc" }]
+}

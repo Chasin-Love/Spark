@@ -1,0 +1,11 @@
+# managed-worktree-tasks
+
+Task orchestration service for managed worktrees (RPC channel \`managed-worktrees\`); spec: \`docs/git/worktree.md\` §2.1, §3.3-§3.6, §3.11, §8. Local desktop Host only; phone attachments do not pass this channel.
+
+- Single source of truth: whether a worktree exists follows \`git worktree list\` + the managed layout; "tasks using it" match tasks-index \`worktree_root\` exactly; creation records and deletion leases live only in this service's memory.
+- \`startNewTask\` / \`forkToWorktree\`: the creation record drives the creation view; once the worktree is built, a task row is reserved (workspace = project, cwd and \`worktree_root\` written once, additional directories mapped per §2.1), then a command with \`cwd\` / \`targetCwd\` is sent to the project CLI as the Host trusted identity. fork carries the parent task cwd's uncommitted changes.
+- \`removeWorktree\`: first synchronously takes the deletion lease (\`removal-gate.ts\`), then checks tasks and terminals; after all session operations that passed the gate before the lease wait finish, it asks the project CLI \`session/releaseUnderDirectory\` to unload every resident session whose cwd is inside the worktree (session selection and busy state follow the CLI). Deletion aborts on busy or unload failure; finally it runs \`git worktree remove\` and releases the lease.
+- \`dismissCreation\` / \`continueWithoutWorktree\`: first queries the CLI by the last issued command (\`commands/query\`); if executed, it ends as "session already started" without deleting. Otherwise it revokes the reserved row that has no CLI fact yet, then deletes the leftover worktree; when the reserved row already has CLI facts, it likewise ends as "session already started".
+- The deletion lease is provided by \`createWorktreeRemovalGate\`; \`node.ts\` hands the same instance to the Agent service (session commands, cold subscriptions) and the terminal service (new terminals).
+- File split: \`service.ts\` creation flow and external interface; \`removal.ts\` deletion flow and "ask the CLI to unload sessions under the directory"; \`removal-gate.ts\` deletion lease and session-operation gate; \`ports.ts\` injected ports.
+- All external side effects are injected via \`ManagedWorktreeServicePorts\` (\`ports.ts\`), assembled by \`node.ts\`.

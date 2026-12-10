@@ -1,0 +1,4 @@
+@import "@spark/ui/styles.css";
+
+/* Shared styles only scan the UI package; the Web standalone entry's state classes must also take part in Tailwind generation. */
+@source "./**/*.{ts,tsx}";

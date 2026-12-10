@@ -1,0 +1,169 @@
+SPARK-CHECK report (read-only). Created Thu Dec 10 2026 15:15:20 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=be0114470dd6f49905db0e886a935d5703451015d4340503359edb34fa3c24dc
+
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 126 GB
+
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: spark 4.0.0
+   build label file: v184
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=6)
+-- C:\spark-n6: NOT FOUND
+-- C:\spark-clean: NOT FOUND
+-- C:\ssrc: NOT FOUND
+
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: exists
+   total: 3491 files, 156.7 MB
+   folder backup: 4 files, 0.2 MB
+   folder cli: 3455 files, 144.1 MB
+   folder export-log: 1 files, 0.5 MB
+   folder export-log-stage: 0 files, 0.0 MB
+   folder plugin-workspace: 0 files, 0.0 MB
+   folder preinstalled-tools: 0 files, 0.0 MB
+   folder v2: 31 files, 12.0 MB
+   folder workspace: 0 files, 0.0 MB
+Task index database: C:\Users\Chasin-Love\.spark\v2\tasks-index.sqlite (0.3 MB)
+   tasks in index: 48 (deleted flag: 0, archived: 0)
+   rows whose meta_json is missing a required field (field NAMES only): 45  {"taskId":45,"traceId":45,"title":45,"workspacePath":45,"createdAt":45,"updatedAt":45,"mode":45}
+   key names found in those incomplete rows (names only, no values): {"(empty object)":45}
+
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: not found
+C:\Users\Chasin-Love\AppData\Roaming\Spark: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: not found
+
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\spark-native-data\home\.spark\v2\logs\2026-12-10.log  modified Thu Dec 10 2026 15:15:23 GMT+0530 (India Standard Time)
+[2026-12-10 15:14:44.498] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.414] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.501] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.414] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.504] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.415] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.506] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.415] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.509] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.415] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.511] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.415] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.514] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.415] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.517] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.416] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.520] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.416] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.523] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.416] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.526] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.417] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.529] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.417] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.532] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.417] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.535] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.417] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.539] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.417] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.541] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.418] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:44.544] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.440] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (20.8ms)
+[2026-12-10 15:14:44.546] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.444] [pid:24392] [spark-host] [rpc:call] project.readTree OK (1.7ms)
+[2026-12-10 15:14:44.549] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.456] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (7.6ms)
+[2026-12-10 15:14:44.552] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.458] [pid:24392] [spark-agent-service] The account provider config was delivered to the Spark agent {"providerCount":10,"reason":"workspace_read_presentation","receivedRevision":"account:[\"zcode-builtin:49:[hidden-long-string]\",[{\"providerId\":\"account:zai-individual-coding-plan\",\"config\":{\
+[2026-12-10 15:14:44.565] [debug] [pid:29180] [main] [browser-use] execute start browserId=iab:[hidden-long-string] sessionId=[hidden-long-string] method=closeSession
+[2026-12-10 15:14:44.569] [debug] [pid:29180] [main] [browser-use] execute requestId=[hidden-long-string] browserId=iab:[hidden-long-string] generation=1 windowId=1 sessionId=[hidden-long-string] method=closeSession
+[2026-12-10 15:14:44.573] [debug] [pid:29180] [main] [browser-use] execute done sessionId=[hidden-long-string] method=closeSession ok=true elapsedMs=0
+[2026-12-10 15:14:44.577] [debug] [pid:29180] [main] [browser-use] execute start browserId=iab:[hidden-long-string] sessionId=[hidden-long-string] method=closeSession
+[2026-12-10 15:14:44.580] [debug] [pid:29180] [main] [browser-use] execute requestId=[hidden-long-string] browserId=iab:[hidden-long-string] generation=1 windowId=1 sessionId=[hidden-long-string] method=closeSession
+[2026-12-10 15:14:44.582] [debug] [pid:29180] [main] [browser-use] execute done sessionId=[hidden-long-string] method=closeSession ok=true elapsedMs=0
+[2026-12-10 15:14:44.585] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.563] [pid:24392] [lean-tools] Lean tools decision {"scope":"runtime-materialization","mode":"auto","reason":"user-set-mode","modelBaseUrlKnown":true,"modelBaseUrlHost":"127.0.0.1:11434"}
+[2026-12-10 15:14:45.411] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.409] [pid:24392] [extensions] static table rev=1 plugins=11 extensions=0 held=0 items=0 (startup)
+[2026-12-10 15:14:45.414] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.413] [pid:24392] [extensions] declarations pushed gen=1 extensions=0
+[2026-12-10 15:14:45.417] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.414] [pid:24392] [extensions] declarations pushed gen=1 extensions=0
+[2026-12-10 15:14:45.419] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-agent-service] ZCode Protocol workspace/readPresentation finished {"durationMs":1996,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\Desktop\\test","workspacePath":"C:\\Users\\Chasin-Love\\Desktop\\test"}
+[2026-12-10 15:14:45.422] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-host] [rpc:call] zcode-session.readWorkspacePresentation OK (1996.4ms)
+[2026-12-10 15:14:45.630] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.629] [pid:24392] [spark-host] [rpc:call] spark-agent.sendConversationCommandV4 OK (2176.5ms)
+[2026-12-10 15:14:45.634] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.630] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (8.8ms)
+[2026-12-10 15:14:45.644] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.643] [pid:24392] [spark-host] [rpc:listen] spark-agent.onDynamicSessionLifecycle subscribed
+[2026-12-10 15:14:45.648] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.644] [pid:24392] [spark-host] [rpc:listen] spark-agent.onAgentRuntimeRestarted subscribed
+[2026-12-10 15:14:45.651] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.649] [pid:24392] [spark-host] [rpc:call] spark-agent.getSessionLifecycle OK (4.6ms)
+[2026-12-10 15:14:45.657] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.656] [pid:24392] [extensions] workbench report sessions=1 drafts=1
+[2026-12-10 15:14:45.660] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.656] [pid:24392] [spark-host] [rpc:call] extensions.reportWorkbench OK (1.9ms)
+[2026-12-10 15:14:46.153] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:46.151] [pid:24392] [spark-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (487.0ms)
+[2026-12-10 15:14:46.178] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:46.176] [pid:24392] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-10 15:14:46.205] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:46.204] [pid:24392] [spark-host] [rpc:call] spark-agent.subscribeConversationV4 OK (539.0ms)
+[2026-12-10 15:14:46.231] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:46.230] [pid:24392] [spark-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (2.9ms)
+[2026-12-10 15:14:46.971] [info] [pid:29180] [main] [welcome-fx] skipped by a key or click: the real window is shown at once (25067 ms after the welcome began)
+[2026-12-10 15:14:46.979] [info] [pid:29180] [main] [b4diag] window shown {"id":1,"bounds":{"x":0,"y":0,"width":1538,"height":865}}
+[2026-12-10 15:14:47.059] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:46.996] [pid:24392] [spark-host] [rpc:call] window-controller.listTaskList OK (0.4ms)
+[2026-12-10 15:14:47.074] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:47.002] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (8.4ms)
+[2026-12-10 15:14:47.079] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:47.005] [pid:24392] [spark-host] [rpc:call] project.readTree OK (1.6ms)
+[2026-12-10 15:14:47.084] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:47.021] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (13.6ms)
+[2026-12-10 15:14:47.088] [warn] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:47.058] [pid:24392] [cua-pip-session] [cua-pip-session] event delivery dropped {"kind":"focus-changed","revision":3,"sessionId":null,"sourceWindowId":"window-1","skipReason":"service-disabled"}
+[2026-12-10 15:14:47.218] [info] [pid:29180] [main] [welcome-fx] app settled 4377 ms after its content appeared (workspace read done, last key call 0.9 s ago, page quiet 0.8 s)
+[2026-12-10 15:14:47.225] [info] [pid:29180] [main] [welcome-fx] app settled 23184 ms after the clip started, saved for the next start
+[2026-12-10 15:14:47.231] [info] [pid:29180] [main] [welcome-fx] the real app is settled (it finished loading behind the clip or before it) (25327 ms after the welcome began)
+[2026-12-10 15:14:47.234] [info] [pid:29180] [main] [welcome-fx] real window shown in its place under the clip (the clip's frames are opaque) (25330 ms after the welcome began)
+[2026-12-10 15:14:47.739] [info] [pid:29180] [main] [welcome-fx] clip told 'app ready': its own end fade shows the live window (25835 ms after the welcome began)
+[2026-12-10 15:14:47.747] [info] [pid:29180] [main] [welcome-fx] mouse and keys now go through to the live window (25843 ms after the welcome began)
+[2026-12-10 15:14:48.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:48.131] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (3.7ms)
+[2026-12-10 15:14:48.401] [info] [pid:29180] [main] [welcome-fx] welcome ended: skipped (26497 ms after the welcome began)
+[2026-12-10 15:14:48.430] [info] [pid:29180] [main] [welcome-fx] front-check (0 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
+[2026-12-10 15:14:48.603] [info] [pid:29180] [main] [welcome-fx] front-check (200 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
+[2026-12-10 15:14:49.297] [info] [pid:29180] [main] [welcome-fx] front-check (900 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
+[2026-12-10 15:14:49.985] [info] [pid:29180] [main] [welcome-fx] finished window picture saved: 1920x1080, 109 KB
+[2026-12-10 15:14:49.986] [info] [pid:29180] [main] [welcome-fx] picture of the finished window saved for the next start (28082 ms after the welcome began)
+[2026-12-10 15:14:50.621] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:50.621] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.9ms)
+[2026-12-10 15:14:50.908] [info] [pid:29180] [main] [welcome-fx] front-check (2500 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
+[2026-12-10 15:14:53.129] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:53.128] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.3ms)
+[2026-12-10 15:14:55.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:55.622] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.6ms)
+[2026-12-10 15:14:58.134] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:58.133] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.4ms)
+[2026-12-10 15:15:00.625] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:00.624] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.7ms)
+[2026-12-10 15:15:03.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:03.133] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
+[2026-12-10 15:15:05.624] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:05.623] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.3ms)
+[2026-12-10 15:15:08.122] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:08.121] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.7ms)
+[2026-12-10 15:15:10.627] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:10.626] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.1ms)
+[2026-12-10 15:15:13.128] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:13.127] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.8ms)
+[2026-12-10 15:15:13.175] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:13.174] [pid:24392] [spark-host] [rpc:call] off-peak-task.list OK (0.9ms)
+[2026-12-10 15:15:15.620] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:15.619] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
+[2026-12-10 15:15:18.121] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:18.120] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (2.0ms)
+[2026-12-10 15:15:20.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:20.621] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (2.0ms)
+[2026-12-10 15:15:21.932] [info] [pid:29180] [main] [memory] role=main reason=first rssKb=138120 heapUsedKb=33658 heapTotalKb=34936 externalKb=3706 arrayBuffersKb=0 app.willDownloadListeners=0 app.windows=1 broadcast.claims=0 broadcast.processes=1 guest.closedTabIds=0 guest.tabs=0 taskBus.leases=0 taskBus.sessionRoutes=5 taskBus.streamBatches=0 ws.chromium_other=230632 ws.gpu=121336 ws.host=115356
+[2026-12-10 15:15:23.123] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:23.123] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
+
+Lines about paths and taskbar icon in that file (last 4):
+[2026-12-10 15:14:21.457] [info] [pid:29180] [main] [spark-paths] app=Spark userData=C:\spark-native-data\userdata dataRoot=C:\spark-native-data\home\.spark appPath=C:\spark-native\Spark\resources\app.asar
+
+=== 5b. Send-to-answer timing (ttft.spark lines, newest 30) and log folders ===
+   log folder C:\Users\Chasin-Love\.spark\logs: not there
+   log folder C:\Users\Chasin-Love\.spark\cli\logs: not there
+   log folder C:\Users\Chasin-Love\.spark\v2\logs: 9 files
+   log folder C:\spark-native-data\home\.spark\logs: not there
+   log folder C:\spark-native-data\home\.spark\cli\logs: not there
+   log folder C:\spark-native-data\home\.spark\v2\logs: 9 files
+no ttft.spark lines yet (this build has no timing log, or no message was sent since it was installed)
+
+=== 6. Telemetry switch and running Spark processes ===
+SPARK_TELEMETRY_ENABLED is not set to 1 (telemetry is OFF) in this window.
+SPARK_ALLOW_VENDOR_ENDPOINTS is not set to 1 (vendor hosts blocked) in this window.
+Running programs whose name starts with electron or Spark (path only):
+C:\spark-native\Spark\Spark.exe
+
+=== 8. Native app isolation (names, sizes, counts only) ===
+Native data folder C:\spark-native-data: exists
+   folder appdata: 0 files, 0.0 MB
+   folder home: 3276 files, 158.7 MB
+      folder .spark: 3235 files, 136.5 MB
+      folder appdata: 40 files, 22.3 MB
+      folder C: 0 files, 0.0 MB
+      folder Desktop: 1 files, 0.0 MB
+   file   launch-stderr.txt
+   file   launch-stdout.txt
+   folder localappdata: 0 files, 0.0 MB
+   folder LocalLow: 3 files, 0.0 MB
+      folder Intel: 3 files, 0.0 MB
+   folder userdata: 605 files, 57.9 MB
+      file   embedded-browser-site-permissions.json
+      folder host-compile-cache: 246 files, 9.5 MB
+      file   lockfile
+      folder session: 352 files, 48.1 MB
+      file   spark-data-size-telemetry.json
+      file   welcome-last-app-v168.png
+      file   welcome-last-app.png
+      file   welcome-load-ms.txt
+      file   welcome-standin-v179.png
+
+End of report. Nothing was changed on this PC.

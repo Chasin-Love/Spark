@@ -1,0 +1,19 @@
+{
+  // Type checking: tsc -b writes declarations to out/tsc (not into the packed dist). Example plugins moved to the marketplace repo and are installed from npm as published packages.
+  // The two protocol entries resolve through paths to the shared sources (no workspace dependency, see §17.9); shared is swapped for its declarations via project references.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out/tsc",
+    "tsBuildInfoFile": "out/tsc/tsconfig.tsbuildinfo",
+    // The referenced session-control contract sources use AbortSignal, so the DOM lib is taken.
+    "lib": ["es2024", "dom"],
+    "types": [],
+    "paths": {
+      "@spark/shared/extension-host": ["../shared/src/extension-host/index.ts"],
+      "@spark/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"]
+    }
+  },
+  "include": ["src"],
+  "references": [{ "path": "../shared" }]
+}

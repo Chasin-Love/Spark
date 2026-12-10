@@ -1,0 +1,2606 @@
+version: 1
+
+# Existing modules are marked legacy first; new or fully migrated modules set managed: true.
+modules:
+  # windows-runtime-host: registered by architecture:adopt
+  - id: windows-runtime-host
+    roots:
+      - packages/services/src/windows-runtime-host
+    managed: true
+    requires: [services]
+    publicEntrypoints:
+      - packages/services/src/windows-runtime-host/index.ts
+      - packages/services/src/windows-runtime-host/contract.ts
+    layers:
+      adapters: .
+    owner: runtime
+  - id: session-control
+    roots: [packages/session-control/src, packages/session-control/vitest.config.ts]
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/session-control/src/contract.ts
+      - packages/session-control/src/application/cli/index.ts
+      - packages/session-control/src/application/app/index.ts
+      - packages/session-control/src/testing/index.ts
+    layers: {contract: contract, domain: domain, app: application}
+    owner: conversation
+  - id: app-control-protocol
+    roots: [packages/shared/src/app-control]
+    managed: true
+    requires: [session-control]
+    publicEntrypoints:
+      - packages/shared/src/app-control/contract.ts
+    layers: {contract: .}
+    owner: conversation
+  - id: app-control
+    roots: [packages/services/src/app-control]
+    managed: true
+    requires: [session-control, shared, services, session, project, project-storage, provider, remote-projects]
+    publicEntrypoints:
+      - packages/services/src/app-control/index.ts
+      - packages/services/src/app-control/contract.ts
+      - packages/services/src/app-control/discovery-directory.ts
+    layers: {adapters: .}
+    owner: conversation
+  - id: cli-session-control-tools
+    roots: [apps/spark-cli/packages/core/src/tool/session-control]
+    managed: true
+    requires: [session-control, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/session-control/contract.ts
+      - apps/spark-cli/packages/core/src/tool/session-control/index.ts
+    layers: {app: .}
+    owner: agent
+  - id: cli-session-control-bootstrap
+    roots: [apps/spark-cli/packages/bootstrap/src/session-control]
+    managed: true
+    requires: [session-control, app-control-protocol, shared, spark-cli, cli-session-control-tools]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/session-control/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/session-control/index.ts
+    layers: {adapters: .}
+    owner: agent
+  - id: cli-session-control-runtime
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/cli-session-control
+      - apps/spark-cli/packages/bootstrap/tests/cli-session-control/vitest.config.ts
+    managed: true
+    requires: [session-control, spark-cli, cli-active-transcript]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/cli-session-control/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/cli-session-control/index.ts
+    layers: {adapters: .}
+    owner: agent
+  - id: cli-active-transcript
+    roots: [apps/spark-cli/packages/bootstrap/src/active-transcript]
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/active-transcript/index.ts
+      - apps/spark-cli/packages/bootstrap/src/active-transcript/contract.ts
+    layers: {adapters: .}
+    owner: conversation
+  - id: cli-session-fork-commit
+    roots: [apps/spark-cli/packages/core/src/runtime/session-fork-commit]
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/runtime/session-fork-commit/index.ts
+      - apps/spark-cli/packages/core/src/runtime/session-fork-commit/contract.ts
+    layers: {app: .}
+    owner: conversation
+  - id: cli-conversation-materialization
+    roots: [apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization]
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/index.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/contract.ts
+    layers: {adapters: .}
+    owner: conversation
+  - id: app-control-navigation
+    roots: [packages/desktop/src/app-control-navigation]
+    managed: true
+    requires: [app-control, shared, desktop, services]
+    publicEntrypoints:
+      - packages/desktop/src/app-control-navigation/contract.ts
+      - packages/desktop/src/app-control-navigation/host.ts
+      - packages/desktop/src/app-control-navigation/main.ts
+      - packages/desktop/src/app-control-navigation/renderer.ts
+    layers: {adapters: .}
+    owner: conversation
+  - id: rpc
+    roots: [packages/rpc/src]
+    managed: false
+  - id: shared
+    roots: [packages/shared/src]
+    managed: false
+  - id: provider
+    roots: [packages/provider/src]
+    managed: false
+  - id: provider-node
+    roots: [packages/provider-node/src]
+    managed: false
+  - id: services
+    roots: [packages/services/src]
+    managed: false
+  - id: session
+    roots: [packages/services/src/session]
+    managed: false
+    requires: [shared]
+    publicEntrypoints:
+      - packages/services/src/session/contract.ts
+      - packages/services/src/session/taskIndexRepo.ts
+      - packages/services/src/session/automationRepo.ts
+      - packages/services/src/session/offPeakTaskRepo.ts
+      - packages/services/src/session/tasksDatabase/migrations.ts
+      - packages/services/src/session/tasksDatabase/prepared.ts
+    owner: conversation
+  - id: storage
+    roots: [packages/services/src/storage]
+    managed: true
+    requires: [shared, rpc, services]
+    publicEntrypoints: [packages/services/src/storage/contract.ts]
+    layers: {domain: domain, app: app, adapters: adapters}
+    layerOrder: [domain, app, adapters]
+    owner: desktop-settings
+  - id: client
+    roots: [packages/client/src]
+    managed: false
+  - id: server
+    roots: [packages/server/src]
+    managed: false
+  - id: zcode-server-cli
+    roots: [packages/spark-server-cli/src]
+    managed: false
+  - id: ui
+    roots: [packages/ui/src]
+    managed: false
+  - id: web
+    roots: [packages/web/src]
+    managed: false
+  - id: desktop
+    roots: [packages/desktop/src]
+    managed: false
+  - id: formal-proof
+    roots: [packages/formal-proof/src]
+    managed: false
+  - id: stream-animate
+    roots: [packages/stream-animate/src]
+    managed: false
+  - id: e2e-report
+    roots: [packages/e2e-report/src]
+    managed: false
+  # design-runtime: runtime injected into pages by the built-in browser design mode (docs/browser-use/2026-11-03-browser-design-mode-spec.md)
+  - id: design-runtime
+    roots: [packages/design-runtime/src]
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/design-runtime/src/index.ts
+      - packages/design-runtime/src/contract.ts
+    layers: {app: "."}
+    owner: browser
+  - id: spark-cli
+    roots: [apps/spark-cli]
+    managed: false
+  # sqlite-migrations: registered by architecture:adopt
+  # Agent runtime exit diagnostics: pure-function predicates shared by desktop stability reporting and the Host exit prompt.
+  - id: agent-crash-diagnostic
+    roots: [packages/shared/src/agent-crash-diagnostic]
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/agent-crash-diagnostic/index.ts
+      - packages/shared/src/agent-crash-diagnostic/contract.ts
+    layers: {app: "."}
+    owner: desktop
+  - id: conversation-telemetry-engine
+    roots: [packages/shared/src/conversation-telemetry, packages/shared/vitest.config.ts]
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/conversation-telemetry/index.ts
+      - packages/shared/src/conversation-telemetry/contract.ts
+      - packages/shared/src/conversation-telemetry/messageTelemetry.ts
+      - packages/shared/src/conversation-telemetry/providerTelemetryIdentity.ts
+      - packages/shared/src/conversation-telemetry/remoteTelemetryEvent.ts
+    layers: {app: "."}
+    owner: conversation
+  - id: conversation-telemetry-service
+    roots: [packages/services/src/conversation-telemetry]
+    managed: true
+    requires: [shared, services, rpc, conversation-telemetry-engine]
+    publicEntrypoints:
+      - packages/services/src/conversation-telemetry/remoteConversationTelemetry.ts
+      - packages/services/src/conversation-telemetry/contract.ts
+    layers: {app: "."}
+    owner: conversation
+  - id: sqlite-migrations
+    roots:
+      - packages/shared/src/sqlite-migrations
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/sqlite-migrations/index.ts
+      - packages/shared/src/sqlite-migrations/contract.ts
+    layers:
+      adapters: .
+    owner: persistence
+  # project-storage: registered by architecture:adopt
+  - id: project-storage
+    roots:
+      - packages/services/src/project-storage
+      - packages/services/src/session/tasksDatabase
+    managed: true
+    requires:
+      - shared
+      - sqlite-migrations
+      - services
+      - session
+      - task-groups
+    publicEntrypoints:
+      - packages/services/src/session/tasksDatabase/migrations.ts
+      - packages/services/src/session/tasksDatabase/prepared.ts
+      - packages/services/src/project-storage/index.ts
+      - packages/services/src/project-storage/contract.ts
+      - packages/services/src/project-storage/startup.ts
+      - packages/services/src/project-storage/startup-entry.ts
+    layers:
+      adapters: .
+    owner: conversation
+  # project: registered by architecture:adopt
+  - id: project
+    roots:
+      - packages/services/src/project
+    managed: true
+    requires: [project-storage, services, shared]
+    publicEntrypoints:
+      - packages/services/src/project/index.ts
+      - packages/services/src/project/contract.ts
+    layers:
+      adapters: .
+    owner: conversation
+  # task-facts: registered by architecture:adopt
+  - id: task-facts
+    roots:
+      - packages/services/src/task-facts
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/services/src/task-facts/index.ts
+      - packages/services/src/task-facts/contract.ts
+      - packages/services/src/task-facts/repairSubagentTaskIndex.ts
+    layers:
+      app: .
+    owner: conversation
+  # project-sidebar: registered by architecture:adopt
+  - id: project-sidebar
+    roots:
+      - packages/ui/src/project-sidebar
+    managed: true
+    requires:
+      - resource-manager
+      - services
+      - shared
+      - ui
+      - conversation-workspace-target
+      - web-remote-control-ui
+      - remote-connection-flow
+      - data-sync
+      - managed-worktree-ui
+      # Grouped conversation rows reuse the same hover card (docs/ui/task-row-hover-details.md).
+      - task-row-hover
+      # Main navigation mounts the nav.primary slot component (docs/plugins/extension-host.md §16.4).
+      - extension-slots
+    publicEntrypoints:
+      - packages/ui/src/project-sidebar/index.tsx
+      - packages/ui/src/project-sidebar/contract.ts
+      - packages/ui/src/project-sidebar/remote-project-connection.ts
+      - packages/ui/src/project-sidebar/useSavedWorkflowProjectOptions.ts
+      - packages/ui/src/project-sidebar/useRemoteProjectConnectionPresentation.ts
+      - packages/ui/src/project-sidebar/RemoteConversationDisconnected.tsx
+    layers:
+      contract: contract.ts
+      ui: .
+    owner: conversation
+  # remote-projects: registered by architecture:adopt
+  - id: remote-projects
+    roots:
+      - packages/services/src/remote-projects
+    managed: true
+    requires: [services, shared, project-storage]
+    publicEntrypoints:
+      - packages/services/src/remote-projects/index.ts
+      - packages/services/src/remote-projects/contract.ts
+    layers:
+      adapters: .
+    owner: conversation
+  # startup-storage: registered by architecture:adopt
+  - id: startup-storage
+    roots:
+      - packages/services/src/startup-storage
+    managed: true
+    requires:
+      - sqlite-migrations
+    publicEntrypoints:
+      - packages/services/src/startup-storage/index.ts
+      - packages/services/src/startup-storage/contract.ts
+    layers:
+      adapters: .
+    owner: persistence
+  # workspace-config-catalog: registered by architecture:adopt
+  - id: workspace-config-catalog
+    roots:
+      - packages/ui/src/workspace-config-catalog
+    managed: true
+    requires: [services, shared, ui]
+    publicEntrypoints:
+      - packages/ui/src/workspace-config-catalog/index.ts
+      - packages/ui/src/workspace-config-catalog/contract.ts
+    layers:
+      contract: contract.ts
+      app: catalog.ts
+      ui: .
+    owner: configuration
+  # project-catalog: registered by architecture:adopt
+  - id: project-catalog
+    roots:
+      - packages/services/src/project-catalog
+    managed: true
+    requires: [project, remote-projects]
+    publicEntrypoints:
+      - packages/services/src/project-catalog/index.ts
+      - packages/services/src/project-catalog/contract.ts
+    layers:
+      contract: contract.ts
+      domain: selection-id.ts
+      app: .
+    owner: conversation
+  # bot-project-runtime: registered by architecture:adopt
+  - id: bot-project-runtime
+    roots:
+      - packages/services/src/bot-project-runtime
+    managed: true
+    requires: [services, shared, remote-projects]
+    publicEntrypoints:
+      - packages/services/src/bot-project-runtime/index.ts
+      - packages/services/src/bot-project-runtime/contract.ts
+    layers:
+      contract: contract.ts
+      app: .
+    owner: conversation
+  # project-workspace-navigation: registered by architecture:adopt
+  - id: project-workspace-navigation
+    roots:
+      - packages/services/src/project-workspace-navigation
+    managed: true
+    requires: [project, project-catalog, remote-projects, shared]
+    publicEntrypoints:
+      - packages/services/src/project-workspace-navigation/index.ts
+      - packages/services/src/project-workspace-navigation/contract.ts
+    layers:
+      contract: contract.ts
+      app: .
+    owner: conversation
+  # conversation-workspace-target: registered by architecture:adopt
+  - id: conversation-workspace-target
+    roots:
+      - packages/ui/src/conversation-workspace-target
+    managed: true
+    requires: [shared, ui]
+    publicEntrypoints:
+      - packages/ui/src/conversation-workspace-target/index.ts
+      - packages/ui/src/conversation-workspace-target/contract.ts
+      - packages/ui/src/conversation-workspace-target/purpose.ts
+      - packages/ui/src/conversation-workspace-target/sourceIdentity.ts
+      - packages/ui/src/conversation-workspace-target/workbenchTarget.ts
+      - packages/ui/src/conversation-workspace-target/usePluginCreator.ts
+      - packages/ui/src/conversation-workspace-target/PluginAddMenu.tsx
+    layers:
+      contract: contract.ts
+      app: .
+    owner: conversation
+
+  - id: gen-ui-protocol
+    roots: [packages/shared/src/gen-ui]
+    managed: true
+    requires: []
+    publicEntrypoints: [packages/shared/src/gen-ui/index.ts, packages/shared/src/gen-ui/contract.ts]
+    layers: {domain: "."}
+    owner: conversation
+  - id: gen-ui-service
+    roots: [packages/services/src/gen-ui]
+    managed: true
+    requires: [services, shared, rpc, gen-ui-protocol, mcp-apps-protocol]
+    publicEntrypoints: [packages/services/src/gen-ui/contract.ts, packages/services/src/gen-ui/node.ts]
+    layers: {domain: domain, app: app, adapters: adapters}
+    layerOrder: [domain, app, adapters]
+    owner: conversation
+
+  - id: gen-ui
+    roots: [packages/ui/src/gen-ui]
+    managed: true
+    requires: [ui, services, gen-ui-service, gen-ui-protocol, mcp-apps-protocol, plugin-ui]
+    publicEntrypoints: [packages/ui/src/gen-ui/index.ts, packages/ui/src/gen-ui/contract.ts, packages/ui/src/gen-ui/host.ts]
+    layers: {domain: domain, app: app, adapters: adapters, ui: components}
+    layerOrder: [domain, app, adapters, ui]
+    owner: conversation
+
+  # Plugin UI (MCP Apps sandbox): module boundaries live in each module's CONTRACT.md.
+  - id: mcp-apps-protocol
+    roots: [packages/shared/src/mcp-apps]
+    managed: true
+    requires: []
+    publicEntrypoints: [packages/shared/src/mcp-apps/index.ts, packages/shared/src/mcp-apps/contract.ts, packages/shared/src/mcp-apps/hostContract.ts]
+    layers:
+      domain: "."
+    owner: plugin
+  - id: mcp-ui
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui
+      - apps/spark-cli/packages/core/src/runtime/methods/sample-model.ts
+    managed: true
+    requires: [spark-cli, shared, mcp-apps-protocol]
+    publicEntrypoints: [apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/index.ts, apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/contract.ts, apps/spark-cli/packages/core/src/runtime/methods/sample-model.ts]
+    layers:
+      app: "."
+    owner: plugin
+  - id: plugin-ui-bridge
+    roots: [packages/services/src/plugin-ui-bridge]
+    managed: true
+    requires: [services, shared, mcp-apps-protocol]
+    publicEntrypoints: [packages/services/src/plugin-ui-bridge/index.ts, packages/services/src/plugin-ui-bridge/contract.ts, packages/services/src/plugin-ui-bridge/appToolsContract.ts, packages/services/src/plugin-ui-bridge/samplingContract.ts]
+    layers:
+      app: "."
+    owner: plugin
+  - id: plugin-sandbox
+    roots:
+      - packages/desktop/src/main/pluginSandbox
+      - packages/desktop/src/host/pluginSandbox
+      - packages/desktop/src/preload/pluginSandbox
+      - packages/desktop/src/renderer/src/plugin-sandbox
+    managed: true
+    requires: [desktop, shared, mcp-apps-protocol, gen-ui-protocol]
+    publicEntrypoints:
+      [
+        packages/desktop/src/host/pluginSandbox/index.ts,
+        packages/desktop/src/host/pluginSandbox/contract.ts,
+        packages/desktop/src/preload/pluginSandbox/hostBridge.ts,
+        packages/desktop/src/main/pluginSandbox/index.ts,
+        packages/desktop/src/main/pluginSandbox/contract.ts,
+        # The page compatibility interface is maintained by the host and its contract tests.
+        packages/desktop/src/renderer/src/plugin-sandbox/aliasRuntime.ts,
+        packages/desktop/src/renderer/src/plugin-sandbox/aliasApi.ts
+      ]
+    layers:
+      adapters: "."
+    owner: plugin
+  - id: plugin-ui
+    roots: [packages/ui/src/plugin-ui]
+    managed: true
+    requires: [ui, shared, services, mcp-apps-protocol, plugin-ui-bridge, plugin-sandbox]
+    publicEntrypoints: [packages/ui/src/plugin-ui/index.ts, packages/ui/src/plugin-ui/contract.ts, packages/ui/src/plugin-ui/hostPrimitives.ts]
+    layers:
+      domain: domain
+      app: app
+      adapters: adapters
+      ui: components
+    layerOrder: [domain, app, adapters, ui]
+    owner: plugin
+  # remote-connection-flow: registered by architecture:adopt
+  - id: remote-connection-flow
+    roots:
+      - packages/ui/src/remote-connection-flow
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/remote-connection-flow/index.ts
+      - packages/ui/src/remote-connection-flow/contract.ts
+      - packages/ui/src/remote-connection-flow/ui/RemoteConnectionProgress.tsx
+    layers:
+      app: .
+      ui: ui
+    layerOrder: [app, ui]
+    owner: remote
+  # project-workflow: registered by architecture:adopt
+  - id: project-workflow
+    roots:
+      - packages/ui/src/project-workflow
+    managed: true
+    requires:
+      - shared
+      - ui
+      - project-sidebar
+    publicEntrypoints:
+      - packages/ui/src/project-workflow/contract.ts
+      - packages/ui/src/project-workflow/useWorkflowRunSave.ts
+      - packages/ui/src/project-workflow/WorkflowRunSaveControls.tsx
+      - packages/ui/src/project-workflow/WorkflowRunPaneSaveSlots.tsx
+    layers:
+      app: .
+    owner: conversation
+  # host-database-startup: registered by architecture:adopt
+  - id: host-database-startup
+    roots:
+      - packages/desktop/src/host/database-startup
+    managed: true
+    requires:
+      - project-storage
+      - shared
+      - desktop
+    publicEntrypoints:
+      - packages/desktop/src/host/database-startup/contract.ts
+      - packages/desktop/src/host/database-startup/tasksStorageWorker.ts
+      - packages/desktop/src/host/database-startup/hostDatabaseStartup.ts
+      - packages/desktop/src/host/database-startup/storagePreparationProcesses.ts
+    layers:
+      adapters: .
+    owner: persistence
+  # cli-subagent-config: registered by architecture:adopt
+  - id: cli-subagent-config
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/runtime-subagents
+      - apps/spark-cli/packages/bootstrap/tests/runtime-subagents
+    managed: true
+    requires:
+      - shared
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/runtime-subagents/index.ts
+      - apps/spark-cli/packages/bootstrap/src/runtime-subagents/contract.ts
+    layers:
+      domain: .
+    owner: agent
+  # cli-session-execution: registered by architecture:adopt
+  - id: cli-session-execution
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/session-execution
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-response-race.ts
+      - apps/spark-cli/packages/bootstrap/tests/session-execution
+      - apps/spark-cli/packages/core/src/runtime/permission-full-access.ts
+      - apps/spark-cli/packages/adapters/src/storage/session-store/repositories/permission-full-access.ts
+      - apps/spark-cli/packages/contracts/src/interfaces/permission-full-access.ts
+      - apps/spark-cli/packages/core/tests/permission-full-access.test.ts
+      - apps/spark-cli/packages/bootstrap/tests/draft-permission-full-access.test.ts
+    managed: true
+    requires:
+      - shared
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/session-execution/index.ts
+      - apps/spark-cli/packages/bootstrap/src/session-execution/contract.ts
+      - apps/spark-cli/packages/core/src/runtime/permission-full-access.ts
+    layers:
+      app: .
+    owner: conversation
+  # web-remote-relay: registered by architecture:adopt
+  - id: web-remote-relay
+    roots:
+      - packages/shared/src/web-remote-relay
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/web-remote-relay/index.ts
+      - packages/shared/src/web-remote-relay/contract.ts
+    layers:
+      contract: contract.ts
+      domain: domain
+      adapters: .
+    owner: remote
+    layerOrder:
+      - contract
+      - domain
+      - app
+      - adapters
+      - ui
+  # desktop-web-remote-relay: registered by architecture:adopt
+  - id: desktop-web-remote-relay
+    roots:
+      - packages/desktop/src/main/web-remote-relay
+    managed: true
+    requires:
+      - client
+      - desktop
+      - shared
+      - web-remote-relay
+    publicEntrypoints:
+      - packages/desktop/src/main/web-remote-relay/index.ts
+      - packages/desktop/src/main/web-remote-relay/contract.ts
+    layers:
+      contract: contract.ts
+      adapters: .
+    owner: remote
+    layerOrder:
+      - contract
+      - domain
+      - app
+      - adapters
+      - ui
+  # mobile-ui: registered by architecture:adopt
+  - id: mobile-ui
+    roots:
+      - packages/ui/src/components/mobile-ui
+    managed: true
+    requires:
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/components/mobile-ui/contract.ts
+      - packages/ui/src/components/mobile-ui/DevicePlatformIcon.tsx
+      - packages/ui/src/components/mobile-ui/SparkAppLogo.tsx
+      - packages/ui/src/components/mobile-ui/bottom-sheet.tsx
+    layers:
+      contract: contract.ts
+      ui: .
+    owner: remote
+    layerOrder:
+      - contract
+      - domain
+      - app
+      - adapters
+      - ui
+  # web-remote-control-ui: registered by architecture:adopt
+  - id: web-remote-control-ui
+    roots:
+      - packages/ui/src/web-remote-control
+    managed: true
+    requires:
+      - mobile-ui
+      - services
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/web-remote-control/index.ts
+      - packages/ui/src/web-remote-control/contract.ts
+      - packages/ui/src/web-remote-control/WebRemoteControlDeviceHeader.tsx
+      - packages/ui/src/web-remote-control/app/useWebRemoteControlAuthSync.ts
+    layers:
+      contract: contract.ts
+      domain: domain
+      app: app
+      ui: .
+    owner: remote
+    layerOrder:
+      - contract
+      - domain
+      - app
+      - adapters
+      - ui
+  # web-remote-control: registered by architecture:adopt
+  - id: web-remote-control
+    roots:
+      - packages/web/src/web-remote-control
+    managed: true
+    requires:
+      - client
+      - mobile-ui
+      - shared
+      - ui
+      - web
+      - web-auth
+      - web-remote-relay
+    publicEntrypoints:
+      - packages/web/src/web-remote-control/index.ts
+      - packages/web/src/web-remote-control/contract.ts
+      - packages/web/src/web-remote-control/views.ts
+      - packages/web/src/web-remote-control/adapters/webRemoteControlThemeSeed.ts
+    layers:
+      contract: contracts
+      domain: domain
+      app: app
+      adapters: adapters
+      ui: ui
+    owner: remote
+    layerOrder:
+      - contract
+      - domain
+      - app
+      - adapters
+      - ui
+
+  # Keep existing source locations; register exact source files, do not widen to the whole CLI or handlers directories.
+  - id: cli-arguments
+    roots:
+      - apps/spark-cli/packages/cli/src/argument-parsing
+      - apps/spark-cli/packages/cli/src/arguments.ts
+      - apps/spark-cli/packages/cli/tests/argument-parsing
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - apps/spark-cli/packages/cli/src/arguments.ts
+      - apps/spark-cli/packages/cli/src/argument-parsing/contract.ts
+    layers: {adapters: .}
+    owner: agent
+  - id: workflow-tool-entrypoints
+    roots:
+      - apps/spark-cli/packages/core/src/tool/workflow-entrypoints
+      - apps/spark-cli/packages/core/src/tool/handlers/amend-workflow.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/list-models.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/fill-workflow-hole.ts
+      - apps/spark-cli/packages/core/tests/workflow-entrypoints
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/handlers/amend-workflow.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/list-models.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/fill-workflow-hole.ts
+      - apps/spark-cli/packages/core/src/tool/workflow-entrypoints/contract.ts
+    layers: {app: .}
+    owner: agent
+  # bash-cmd-readonly-policy: when the shell is cmd / legacy-shell, do conservative read-only detection with CMD syntax (replaces the Bash AST, see tool/04-bash.md).
+  - id: bash-cmd-readonly-policy
+    roots:
+      - apps/spark-cli/packages/core/src/tool/cmd-readonly
+      - apps/spark-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts
+      - apps/spark-cli/packages/core/tests/cmd-readonly
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts
+      - apps/spark-cli/packages/core/src/tool/cmd-readonly/contract.ts
+    layers: {app: .}
+    owner: agent
+
+  # MCP connection infrastructure, config bridging and session consumption; tool implementations belong to the tools themselves, not mixed into the wait module.
+  - id: mcp-runtime
+    roots:
+      - apps/spark-cli/packages/core/src/mcp/runtime
+      - apps/spark-cli/packages/adapters/src/mcp/resource-subscriptions.ts
+      - apps/spark-cli/packages/adapters/src/mcp/tool-catalog-cache.ts
+      - apps/spark-cli/packages/adapters/src/mcp/config-source.ts
+      - apps/spark-cli/packages/adapters/src/mcp/config-loader.ts
+      - apps/spark-cli/packages/adapters/src/mcp/transport-errors.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-mcp-config.ts
+      - apps/spark-cli/packages/core/tests/mcp
+      - apps/spark-cli/packages/core/tests/mcp-runtime-fixture.ts
+    managed: true
+    requires: [spark-cli, shared, plugin-discovery, live-config-watch, plugin-host-queries]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/mcp/runtime/session.ts
+      - apps/spark-cli/packages/core/src/mcp/runtime/contract.ts
+      - apps/spark-cli/packages/adapters/src/mcp/resource-subscriptions.ts
+      - apps/spark-cli/packages/adapters/src/mcp/config-source.ts
+      - apps/spark-cli/packages/adapters/src/mcp/tool-catalog-cache.ts
+      - apps/spark-cli/packages/adapters/src/mcp/transport-errors.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-mcp-config.ts
+      - apps/spark-cli/packages/core/tests/mcp-runtime-fixture.ts
+    layers:
+      contract: contract.ts
+      app: ../../../../core/src/mcp/runtime
+      adapters: .
+    owner: agent
+
+  # Shared primitives for rereading config and plugins in open sessions: process-level entries, anchor watching, debounce and plugin manifest reading.
+  # Both the MCP config source and the Skill live catalog loaders build on it (docs/skills-live-catalog.md).
+  - id: live-config-watch
+    roots:
+      - apps/spark-cli/packages/adapters/src/watch
+      - apps/spark-cli/packages/adapters/src/plugins/live-inventory.ts
+      - apps/spark-cli/packages/adapters/tests/watched-source-directories.test.ts
+    managed: true
+    requires: [spark-cli, plugin-discovery, workspace-plugin-declaration]
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/watch/watched-source.ts
+      - apps/spark-cli/packages/adapters/src/watch/contract.ts
+      - apps/spark-cli/packages/adapters/src/plugins/live-inventory.ts
+    layers: {contract: contract.ts, adapters: .}
+    owner: agent
+
+  # Skill live catalog: process-level catalog snapshot, the snapshot-reading SkillPort, and append-only incremental list announcements.
+  - id: skill-live-catalog
+    roots:
+      - apps/spark-cli/packages/core/src/skills
+      - apps/spark-cli/packages/adapters/src/skills/catalog.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-skill-catalog.ts
+      - apps/spark-cli/packages/adapters/tests/skill-catalog.test.ts
+      - apps/spark-cli/packages/core/tests/skills-listing.test.ts
+    managed: true
+    requires: [spark-cli, shared, live-config-watch]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/skills/listing.ts
+      - apps/spark-cli/packages/core/src/skills/listing-metadata.ts
+      - apps/spark-cli/packages/core/src/skills/contract.ts
+      - apps/spark-cli/packages/adapters/src/skills/catalog.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-skill-catalog.ts
+    layers: {contract: contract.ts, app: .}
+    owner: agent
+
+  - id: plugin-discovery
+    roots: [apps/spark-cli/packages/adapters/src/plugins/discovery, apps/spark-cli/packages/adapters/tests/plugin-discovery]
+    managed: true
+    requires: [spark-cli, shared]
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/plugins/discovery/index.ts
+      - apps/spark-cli/packages/adapters/src/plugins/discovery/contract.ts
+    layers: {contract: contract.ts, adapters: .}
+    owner: plugin
+
+  - id: tool-result-settlement
+    roots:
+      - apps/spark-cli/packages/core/src/runtime/tool-result-settlement
+      - apps/spark-cli/packages/core/src/runtime/methods/tool-result-settlement.ts
+      - apps/spark-cli/packages/core/tests/tool-result-settlement
+    managed: true
+    requires: [spark-cli, session-features]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/runtime/methods/tool-result-settlement.ts
+      - apps/spark-cli/packages/core/src/runtime/tool-result-settlement/contract.ts
+    layers: {app: .}
+    owner: agent
+
+  # remote-input-prediction: phone remote-control input prediction (v4 wire format, Host-side switch, CLI read-only query).
+  # Spec: docs/web-remote-control/mobile-input-prediction.md.
+  - id: remote-input-prediction
+    roots:
+      - packages/shared/src/zcode-protocol-v4/input-prediction
+      - packages/services/src/spark-agent/inputPredictionSwitch.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
+      - apps/spark-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - packages/shared/src/zcode-protocol-v4/input-prediction/contract.ts
+      - packages/services/src/spark-agent/inputPredictionSwitch.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
+      - apps/spark-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
+    layers: {app: .}
+    owner: remote
+  # context-composition: context composition (extension process P1): v4 wire format, CLI classify/rehearse/revision/protocol handling, App-side query and notify.
+  # Spec: apps/spark-cli/docs/design/v2/model/context-composition.md.
+  - id: context-composition
+    roots:
+      - packages/shared/src/zcode-protocol-v4/context-composition
+      - apps/spark-cli/packages/core/src/runtime/context-composition
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition
+      - packages/services/src/spark-agent/contextCompositionClient.ts
+      - apps/spark-cli/packages/core/tests/context-composition
+      - apps/spark-cli/packages/bootstrap/tests/context-composition
+    managed: true
+    requires: [rpc, services, shared, tool-discovery, spark-cli]
+    publicEntrypoints:
+      - packages/shared/src/zcode-protocol-v4/context-composition/contract.ts
+      - apps/spark-cli/packages/core/src/runtime/context-composition/index.ts
+      # Change points inside runtime reference state.ts directly: going through index would form a context-refresh -> query -> preview -> context-refresh cycle.
+      - apps/spark-cli/packages/core/src/runtime/context-composition/state.ts
+      - apps/spark-cli/packages/core/src/runtime/context-composition/query.ts
+      - apps/spark-cli/packages/core/src/runtime/context-composition/classifier.ts
+      - apps/spark-cli/packages/core/src/runtime/context-composition/items.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition/index.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition/tracker.ts
+      - packages/services/src/spark-agent/contextCompositionClient.ts
+    layers: {app: .}
+    owner: agent
+  # plugin-host-queries: plugin host queries for extension process P2 - private storage for sensitive options, plugins/readUserOptions,
+  # wire format for plugins/mentionItems, CLI implementation and App-side client. Spec: apps/spark-cli/docs/design/v2/plugin-compat.md
+  # 「Sensitive Option Storage」「Composer Mention Items」。
+  - id: plugin-host-queries
+    roots:
+      - packages/shared/src/zcode-protocol/plugin-host-queries
+      - apps/spark-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
+      - apps/spark-cli/packages/bootstrap/src/plugin-secrets.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - packages/services/src/spark-agent/pluginHostQueriesClient.ts
+    managed: true
+    requires: [services, shared, spark-cli]
+    publicEntrypoints:
+      - packages/shared/src/zcode-protocol/plugin-host-queries/contract.ts
+      - apps/spark-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
+      - apps/spark-cli/packages/bootstrap/src/plugin-secrets.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - packages/services/src/spark-agent/pluginHostQueriesClient.ts
+    layers: {app: .}
+    owner: plugin
+  # remote-resident-rows-range: Host-side execution capability confirmation for rowsRange read-only hot sessions (residency="resident-only"),
+  # used by the phone task list preload; when an old CLI does not know the parameter, the Host rejects directly without cold recovery.
+  - id: remote-resident-rows-range
+    roots:
+      - packages/services/src/spark-agent/resident-rows-range
+    managed: true
+    requires: [shared, services]
+    publicEntrypoints:
+      - packages/services/src/spark-agent/resident-rows-range/contract.ts
+    layers: {app: .}
+    owner: remote
+  # Official marketplace tools are only offered when the input supports cards; catalog ordering and installation belong to the CLI.
+  - id: agent-plugin-discovery
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/plugin-discovery
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-install-interaction.ts
+      - apps/spark-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
+      - apps/spark-cli/packages/contracts/src/tools/plugin-discovery.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/plugin-discovery.ts
+    managed: true
+    requires: [shared, spark-cli, plugin-install-interaction]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/plugin-discovery/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/plugin-discovery/subscription.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
+      - apps/spark-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
+      - apps/spark-cli/packages/contracts/src/tools/plugin-discovery.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/plugin-discovery.ts
+    layers: {app: .}
+    owner: plugin
+  # The card only projects the protocol payload and submits the selection; it does not own install or reload state.
+  - id: plugin-install-interaction
+    roots:
+      - packages/shared/src/plugin-discovery
+      - packages/shared/src/plugin-store-visibility.ts
+      - packages/shared/src/zcode-protocol-v4/pluginInstall.ts
+      - packages/ui/src/v4/PluginInstallCard.tsx
+      - packages/ui/src/settings/PluginAutoRecommendationSetting.tsx
+    managed: true
+    requires: [shared, ui]
+    publicEntrypoints:
+      - packages/shared/src/plugin-discovery/contract.ts
+      - packages/shared/src/plugin-store-visibility.ts
+      - packages/shared/src/zcode-protocol-v4/pluginInstall.ts
+      - packages/ui/src/v4/PluginInstallCard.tsx
+      - packages/ui/src/settings/PluginAutoRecommendationSetting.tsx
+    layers: {app: .}
+    owner: plugin
+  - id: tool-discovery
+    roots:
+      - apps/spark-cli/packages/core/src/tool/search
+      - apps/spark-cli/packages/core/src/tool/handlers/tool-search.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/deferred-tool-call.ts
+      - apps/spark-cli/packages/contracts/src/tools/tool-search.ts
+      # When ToolSearch is off, describe the tools of the connected MCP servers.
+      - apps/spark-cli/packages/core/src/tool/handlers/wait-for-mcp-servers.ts
+      - apps/spark-cli/packages/contracts/src/tools/wait-for-mcp-servers.ts
+      - apps/spark-cli/packages/core/tests/tool-discovery
+      - apps/spark-cli/packages/core/tests/tool-search
+      - apps/spark-cli/packages/core/src/agent/tool-search-hydration.ts
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/search/contract.ts
+      - apps/spark-cli/packages/core/src/tool/search/exposure.ts
+      - apps/spark-cli/packages/core/src/tool/search/history.ts
+      - apps/spark-cli/packages/core/src/tool/search/search.ts
+      - apps/spark-cli/packages/core/src/tool/search/description.ts
+      - apps/spark-cli/packages/core/src/tool/search/local-projection.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/tool-search.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/deferred-tool-call.ts
+      - apps/spark-cli/packages/contracts/src/tools/tool-search.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/wait-for-mcp-servers.ts
+      - apps/spark-cli/packages/contracts/src/tools/wait-for-mcp-servers.ts
+      - apps/spark-cli/packages/core/src/agent/tool-search-hydration.ts
+    layers: {app: .}
+    owner: agent
+  # node-repl-call-ledger: the single source of trusted facts in node_repl results (apps/spark-cli/docs/design/v2/tool/20-node-repl-call-ledger.md)
+  - id: node-repl-call-ledger
+    roots:
+      - apps/spark-cli/packages/node-repl-host/src/call-ledger
+      - apps/spark-cli/packages/node-repl-host/test/call-ledger
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/node-repl-host/src/call-ledger/contract.ts
+    layers: {adapters: .}
+    owner: agent
+  - id: session-features
+    roots:
+      - apps/spark-cli/packages/core/src/runtime/session-features
+      - apps/spark-cli/packages/core/tests/session-features
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/runtime/session-features/contract.ts
+    layers: {app: .}
+    owner: agent
+  - id: provider-tool-rounds
+    roots:
+      - apps/spark-cli/packages/core/src/runtime/provider-tool-rounds
+      - apps/spark-cli/packages/core/tests/provider-tool-rounds
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/runtime/provider-tool-rounds/contract.ts
+    layers: {app: .}
+    owner: agent
+  - id: provider-builtin-tool-compat
+    roots:
+      - apps/spark-cli/packages/adapters/src/model/provider-builtin-tool-compat
+      - apps/spark-cli/packages/adapters/tests/provider-builtin-tool-compat
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/model/provider-builtin-tool-compat/contract.ts
+    layers: {adapters: .}
+    owner: agent
+  - id: conversation-quote-context
+    roots:
+      - apps/spark-cli/packages/core/src/runtime/conversation-quote-context
+      - apps/spark-cli/packages/core/src/runtime/helpers/conversation-quotes.ts
+      - apps/spark-cli/packages/core/tests/conversation-quote-context
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/runtime/conversation-quote-context/contract.ts
+      - apps/spark-cli/packages/core/src/runtime/helpers/conversation-quotes.ts
+    layers: {domain: .}
+    owner: agent
+  - id: tool-search-comparison
+    roots:
+      - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison-contract
+      - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+      - apps/spark-cli/tools/prompt-trajectory/tests/tool-search-comparison
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison-contract/contract.ts
+      - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+    layers: {domain: .}
+    owner: agent
+  - id: window-topic-resource-relay
+    roots:
+      - packages/desktop/src/host/topic-resource-relay
+      - packages/desktop/src/host/windowTopicResourceRelay.ts
+      - packages/desktop/test/topic-resource-relay
+    managed: true
+    requires: [services, shared]
+    publicEntrypoints:
+      - packages/desktop/src/host/topic-resource-relay/contract.ts
+      - packages/desktop/src/host/windowTopicResourceRelay.ts
+    layers: {adapters: .}
+    owner: desktop
+  - id: channel-reply-tool
+    roots:
+      - apps/spark-cli/packages/core/src/tool/channel-reply
+      - apps/spark-cli/packages/core/src/tool/handlers/reply-to-channel.ts
+      - apps/spark-cli/packages/core/tests/channel-reply
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/handlers/reply-to-channel.ts
+      - apps/spark-cli/packages/core/src/tool/channel-reply/contract.ts
+    layers: {app: .}
+    owner: agent
+  # topic-resource-tool: the topic resource tool split out of ReadSessionContext(topic, attachment) (session tool design 0.8).
+  - id: topic-resource-tool
+    roots:
+      - apps/spark-cli/packages/core/src/tool/topic-resource
+      - apps/spark-cli/packages/core/src/tool/handlers/read-topic-resource.ts
+    managed: true
+    requires: [shared, spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/core/src/tool/handlers/read-topic-resource.ts
+      - apps/spark-cli/packages/core/src/tool/topic-resource/contract.ts
+    layers: {app: .}
+    owner: agent
+  # bot-topic-history-attachment: registers the existing topic history attachment construction; adopt it when prompts point to ReadTopicResource.
+  - id: bot-topic-history-attachment
+    roots:
+      - packages/services/src/bots/topic-history-attachment
+      - packages/services/src/bots/topicHistoryAttachment.ts
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/services/src/bots/topicHistoryAttachment.ts
+      - packages/services/src/bots/topic-history-attachment/contract.ts
+    layers: {app: .}
+    owner: conversation
+
+  # composer-toolbar-layout: registers the existing DOM layout entry; call paths unchanged.
+  - id: composer-toolbar-layout
+    roots:
+      - packages/ui/src/composer-toolbar-layout
+      - packages/ui/src/prompt-editor/useComposerToolbarFit.ts
+      - packages/ui/test/composer-toolbar-layout
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/ui/src/prompt-editor/useComposerToolbarFit.ts
+      - packages/ui/src/composer-toolbar-layout/contract.ts
+    layers: {ui: .}
+    owner: conversation
+
+  # task-groups: registered by architecture:adopt
+  - id: task-groups
+    roots:
+      - packages/services/src/task-groups
+    managed: true
+    requires:
+      - services
+      - session
+      - shared
+    publicEntrypoints:
+      - packages/services/src/task-groups/index.ts
+      - packages/services/src/task-groups/contract.ts
+      - packages/services/src/task-groups/migration-v6.ts
+    layers:
+      adapters: .
+    owner: conversation
+
+  # window-project-directory: registered by architecture:adopt
+  - id: window-project-directory
+    roots:
+      - packages/services/src/window-project-directory
+    managed: true
+    requires:
+      - project
+      - remote-projects
+      - rpc
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/window-project-directory/index.ts
+      - packages/services/src/window-project-directory/contract.ts
+    layers:
+      adapters: .
+    owner: conversation
+  # conversation-share-interaction: registered by architecture:adopt
+  - id: conversation-share-interaction
+    roots:
+      - packages/ui/src/conversation-share-interaction
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/conversation-share-interaction/contract.ts
+      - packages/ui/src/conversation-share-interaction/ConversationSharePopover.tsx
+      - packages/ui/src/conversation-share-interaction/ConversationShareExpiryPicker.tsx
+      - packages/ui/src/conversation-share-interaction/ConversationSharePreflightStatus.tsx
+      - packages/ui/src/conversation-share-interaction/conversationSharePopoverActions.ts
+      - packages/ui/src/conversation-share-interaction/conversationSharePreflightRequest.ts
+      - packages/ui/src/conversation-share-interaction/conversationSharePreflightResponse.ts
+      - packages/ui/src/conversation-share-interaction/conversationSharePreflightCache.ts
+      - packages/ui/src/conversation-share-interaction/SettingsShareManagement.tsx
+    layers:
+      contract: contract.ts
+      ui: .
+    owner: conversation
+
+  # workspace-plugin-preview: registered by architecture:adopt
+  - id: workspace-plugin-preview
+    roots:
+      - packages/ui/src/workspace-plugin-preview
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/workspace-plugin-preview/index.ts
+      - packages/ui/src/workspace-plugin-preview/contract.ts
+    layers:
+      ui: .
+    owner: plugin
+
+  # office-runtime: shared runtime for the built-in document plugin viewer panels, registered by architecture:adopt
+  - id: office-runtime
+    roots:
+      - apps/spark-cli/packages/office-runtime
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - apps/spark-cli/packages/office-runtime/index.ts
+      - apps/spark-cli/packages/office-runtime/contract.ts
+    layers:
+      app: .
+    owner: plugin
+
+  # embedded-browser-permission: registered by architecture:adopt
+  - id: embedded-browser-permission
+    roots:
+      - packages/desktop/src/main/embedded-browser-permission-contract
+      - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+    managed: true
+    requires:
+      - desktop
+      - shared
+    publicEntrypoints:
+      - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+      - packages/desktop/src/main/embedded-browser-permission-contract/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # marketing-touch-controller: registered by architecture:adopt
+  - id: marketing-touch-controller
+    roots:
+      - packages/ui/src/marketing-touch-contract
+      - packages/ui/src/components/marketing-touch/marketingTouchController.ts
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/components/marketing-touch/marketingTouchController.ts
+      - packages/ui/src/marketing-touch-contract/contract.ts
+    layers:
+      app: .
+    owner: desktop
+  # data-sync-service: data sync classification service shape and local device sync state (docs/remote/data-sync.md)
+  - id: data-sync-service
+    roots:
+      - packages/services/src/data-sync
+    managed: true
+    requires:
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/data-sync/index.ts
+      - packages/services/src/data-sync/contract.ts
+      - packages/services/src/data-sync/node.ts
+    layers:
+      app: .
+    owner: remote
+  # voice-input-service: local Host ASR connection for Composer voice input (docs/chat/composer-voice-input.md)
+  - id: voice-input-service
+    roots:
+      - packages/services/src/voice-input
+    managed: true
+    requires:
+      - services
+      - shared
+      - rpc
+    publicEntrypoints:
+      - packages/services/src/voice-input/index.ts
+      - packages/services/src/voice-input/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # provider-provisioning-status: the Provisioning lane of the model provider read/retry Main coordinator for the data sync page (R3 §8.3.6)
+  - id: provider-provisioning-status
+    roots:
+      - packages/services/src/provider-provisioning-status
+    managed: true
+    requires:
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/provider-provisioning-status/index.ts
+      - packages/services/src/provider-provisioning-status/contract.ts
+      - packages/services/src/provider-provisioning-status/node.ts
+    layers:
+      app: .
+    owner: remote
+  # data-sync: the settings "Data Sync" page and the sync dialog (docs/remote/data-sync.md)
+  - id: data-sync
+    roots:
+      - packages/ui/src/data-sync
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+      - conversation-workspace-target
+    publicEntrypoints:
+      - packages/ui/src/data-sync/index.ts
+      - packages/ui/src/data-sync/contract.ts
+    layers:
+      contract: contract.ts
+      domain: domain
+      app: app
+      ui: .
+    layerOrder: [contract, domain, app, ui]
+    owner: remote
+  # voice-input: Composer voice input button, state machine and microphone capture (docs/chat/composer-voice-input.md)
+  - id: voice-input
+    roots:
+      - packages/ui/src/voice-input
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+      - shortcuts
+    publicEntrypoints:
+      - packages/ui/src/voice-input/index.ts
+      - packages/ui/src/voice-input/contract.ts
+    layers:
+      contract: contract.ts
+      domain: domain
+      adapters: adapters
+      ui: .
+    layerOrder: [contract, domain, adapters, ui]
+    owner: desktop
+  # settings-scope: the settings page Scope menu grouped by device (docs/remote/data-sync.md "Scope menu grouped by device")
+  - id: settings-scope
+    roots:
+      - packages/ui/src/settings-scope
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+      - conversation-workspace-target
+      - workspace-config-catalog
+    publicEntrypoints:
+      - packages/ui/src/settings-scope/index.ts
+      - packages/ui/src/settings-scope/contract.ts
+    layers:
+      contract: contract.ts
+      domain: domain
+      app: app
+      ui: .
+    layerOrder: [contract, domain, app, ui]
+    owner: remote
+  # side-pane-full-view: registered by architecture:adopt
+  - id: side-pane-full-view
+    roots:
+      - packages/ui/src/side-pane-full-view
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/side-pane-full-view/index.ts
+      - packages/ui/src/side-pane-full-view/contract.ts
+    layers:
+      ui: .
+    owner: conversation
+
+  # The release policy uses its own directory; modified files get their boundary checks from this module.
+  - id: request-security-edition
+    roots: [packages/shared/src/request-security-edition]
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/request-security-edition/index.ts
+      - packages/shared/src/request-security-edition/policy.ts
+      - packages/shared/src/request-security-edition/verification-policy.ts
+      - packages/shared/src/request-security-edition/contract.ts
+    layers: {adapters: .}
+    owner: request-security
+
+  # local-ttft-contract: registered by architecture:adopt
+  - id: local-ttft-contract
+    roots:
+      - packages/shared/src/local-ttft
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/local-ttft/contract.ts
+    layers:
+      contract: .
+  # local-ttft-renderer: registered by architecture:adopt
+  - id: local-ttft-renderer
+    roots:
+      - packages/ui/src/v4/telemetry/local-ttft
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/v4/telemetry/local-ttft/contract.ts
+    layers:
+      ui: .
+  # local-ttft-desktop: registered by architecture:adopt
+  - id: local-ttft-desktop
+    roots:
+      - packages/desktop/src/renderer/src/local-ttft
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/desktop/src/renderer/src/local-ttft/contract.ts
+    layers:
+      ui: .
+  # local-ttft-cli: registered by architecture:adopt
+  - id: local-ttft-cli
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft
+    managed: true
+    requires:
+      - shared
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft/contract.ts
+    layers:
+      adapters: .
+  # cli-official-command-endpoint: registered by architecture:adopt
+  - id: cli-official-command-endpoint
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/official-command-endpoint
+      - apps/spark-cli/packages/bootstrap/tests/official-command-endpoint
+    managed: true
+    requires:
+      - shared
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/official-command-endpoint/index.ts
+      - apps/spark-cli/packages/bootstrap/src/official-command-endpoint/contract.ts
+    layers:
+      adapters: .
+    owner: identity
+  # zcode-site-panel: the Sites panel shipped with the zcode-site plugin (MCP server + page), registered by architecture:adopt
+  - id: zcode-site-panel
+    roots:
+      - apps/spark-cli/packages/zcode-site-plugin/src
+    managed: true
+    requires:
+      - shared
+    publicEntrypoints:
+      - apps/spark-cli/packages/zcode-site-plugin/src/index.ts
+      - apps/spark-cli/packages/zcode-site-plugin/src/contract.ts
+    layers:
+      app: .
+    owner: plugin
+
+  # file-open-apps: registered by architecture:adopt
+  - id: file-open-apps
+    roots:
+      - packages/desktop/src/main/file-open-apps
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/desktop/src/main/file-open-apps/index.ts
+      - packages/desktop/src/main/file-open-apps/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # ui-file-menu: registered by architecture:adopt
+  - id: ui-file-menu
+    roots:
+      - packages/ui/src/file-menu
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/file-menu/index.ts
+      - packages/ui/src/file-menu/contract.ts
+    layers:
+      ui: .
+    owner: file-preview
+
+  # web-platform: registered by architecture:adopt
+  - id: web-platform
+    roots:
+      - packages/web/src/platform
+    managed: true
+    requires:
+      - shared
+      - ui
+      - web
+    publicEntrypoints:
+      - packages/web/src/platform/index.ts
+      - packages/web/src/platform/contract.ts
+    layers:
+      adapters: .
+    owner: web
+
+  # image-preview-editor: registered by architecture:adopt
+  - id: image-preview-editor
+    roots:
+      - packages/ui/src/image-preview-editor
+      - packages/ui/src/hooks/useImageFilePreview.ts
+      - packages/ui/src/lib/copyPreviewImage.ts
+      - packages/ui/src/lib/imagePreviewDownload.ts
+      - packages/ui/src/v4/ConversationImageFileMention.tsx
+    managed: true
+    requires: [ui, shared, ui-file-menu]
+    publicEntrypoints:
+      - packages/ui/src/image-preview-editor/index.ts
+      - packages/ui/src/image-preview-editor/contract.ts
+      - packages/ui/src/hooks/useImageFilePreview.ts
+      - packages/ui/src/lib/copyPreviewImage.ts
+      - packages/ui/src/lib/imagePreviewDownload.ts
+      - packages/ui/src/v4/ConversationImageFileMention.tsx
+    layers:
+      ui: .
+    owner: conversation
+  # User message body composition; keep the existing v4 entry, register the display layer's ownership with an exact root.
+  - id: conversation-user-input-presentation
+    roots:
+      - packages/ui/src/conversation-user-input-presentation
+      - packages/ui/src/v4/ConversationUserInputBubble.tsx
+    managed: true
+    requires: [ui, shared, image-preview-editor]
+    publicEntrypoints:
+      - packages/ui/src/conversation-user-input-presentation/contract.ts
+      - packages/ui/src/v4/ConversationUserInputBubble.tsx
+    layers:
+      ui: .
+    owner: conversation
+
+  # protocol-session-data: registered by architecture:adopt
+  - id: protocol-session-data
+    roots:
+      - packages/shared/src/zcode-protocol-v4/session-data
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/zcode-protocol-v4/session-data/index.ts
+      - packages/shared/src/zcode-protocol-v4/session-data/contract.ts
+    layers:
+      domain: .
+  # cli-session-data-files: registered by architecture:adopt
+  - id: cli-session-data-files
+    roots:
+      - apps/spark-cli/packages/adapters/src/storage/session-data-files
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/storage/session-data-files/index.ts
+      - apps/spark-cli/packages/adapters/src/storage/session-data-files/contract.ts
+    layers:
+      adapters: .
+  # cli-session-data: registered by architecture:adopt
+  - id: cli-session-data
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data
+    managed: true
+    requires:
+      - shared
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data/index.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data/contract.ts
+    layers:
+      app: .
+
+  - id: cli-plugin-startup-budget
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/plugin-startup-budget
+    managed: true
+    requires: [spark-cli]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/plugin-startup-budget/index.ts
+      - apps/spark-cli/packages/bootstrap/src/plugin-startup-budget/contract.ts
+    layers:
+      app: .
+    owner: plugin
+  - id: provider-regression
+    roots: [apps/spark-cli/tools/provider-regression]
+    managed: true
+    requires: [spark-cli, provider, provider-node, shared]
+    publicEntrypoints:
+      - apps/spark-cli/tools/provider-regression/index.ts
+      - apps/spark-cli/tools/provider-regression/contract.ts
+    layers: {adapters: .}
+    owner: agent
+  # session-lifecycle: registered by architecture:adopt
+  - id: session-lifecycle
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/session-lifecycle
+      - apps/spark-cli/packages/bootstrap/tests/session-lifecycle
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/session-lifecycle/index.ts
+      - apps/spark-cli/packages/bootstrap/src/session-lifecycle/contract.ts
+    layers:
+      app: .
+    owner: agent-runtime
+  # workspace-mcp-trust: registered by architecture:adopt
+  - id: workspace-mcp-trust
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/workspace-mcp-trust
+    managed: true
+    requires: [spark-cli, shared]
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/workspace-mcp-trust/index.ts
+      - apps/spark-cli/packages/bootstrap/src/workspace-mcp-trust/contract.ts
+    layers:
+      adapters: .
+    owner: cli
+  # composer-edit-mode: registered by architecture:adopt
+  - id: composer-edit-mode
+    roots:
+      - packages/ui/src/composer-edit-mode
+    managed: true
+    requires: [shared, ui]
+    publicEntrypoints:
+      - packages/ui/src/composer-edit-mode/index.ts
+      - packages/ui/src/composer-edit-mode/contract.ts
+    layers:
+      contract: contract.ts
+      ui: .
+    owner: conversation
+  # desktop-microphone-access: registered by architecture:adopt
+  - id: desktop-microphone-access
+    roots:
+      - packages/desktop/src/main/microphone-access
+    managed: true
+    requires:
+      - shared
+    publicEntrypoints:
+      - packages/desktop/src/main/microphone-access/index.ts
+      - packages/desktop/src/main/microphone-access/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # web-share-manage: registered by architecture:adopt
+  - id: web-share-manage
+    roots:
+      - packages/web/src/share-manage
+    managed: true
+    requires:
+      - shared
+      - ui
+      - web
+      - web-auth
+    publicEntrypoints:
+      - packages/web/src/share-manage/contract.ts
+    layers:
+      ui: .
+    owner: conversation
+  # managed-worktree-shared: registered by architecture:adopt
+  - id: managed-worktree-shared
+    roots:
+      - packages/shared/src/managed-worktree
+    managed: true
+    # The trust identity is built from the host part of the remote identity plus the execution directory, reusing shared's unified identity tool; no separate parsing rules.
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/managed-worktree/index.ts
+      - packages/shared/src/managed-worktree/contract.ts
+    layers:
+      app: .
+    owner: desktop
+  # managed-worktree-repo: registered by architecture:adopt
+  - id: managed-worktree-repo
+    roots:
+      - packages/services/src/git/managed-worktree
+    managed: true
+    requires:
+      - managed-worktree-shared
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/git/managed-worktree/index.ts
+      - packages/services/src/git/managed-worktree/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # managed-worktree-tasks: registered by architecture:adopt
+  - id: managed-worktree-tasks
+    roots:
+      - packages/services/src/managed-worktree-tasks
+    managed: true
+    requires:
+      - managed-worktree-repo
+      - managed-worktree-shared
+      - project-storage
+      - rpc
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/managed-worktree-tasks/index.ts
+      - packages/services/src/managed-worktree-tasks/contract.ts
+    layers:
+      app: .
+    owner: desktop
+  # managed-worktree-ui: registered by architecture:adopt
+  - id: managed-worktree-ui
+    roots:
+      - packages/ui/src/managed-worktrees
+    managed: true
+    requires:
+      - services
+      - shared
+      - ui
+      - conversation-user-input-presentation
+    publicEntrypoints:
+      - packages/ui/src/managed-worktrees/index.ts
+      - packages/ui/src/managed-worktrees/contract.ts
+    layers:
+      contract: contract.ts
+      ui: .
+    owner: desktop
+
+  - id: session-tool-presentation
+    roots: [packages/ui/src/ToolCallBlocks/session]
+    managed: true
+    requires: [ui]
+    publicEntrypoints: [packages/ui/src/ToolCallBlocks/session/contract.ts]
+    layers: {ui: "."}
+    owner: conversation
+  # extension-host-protocol: pure schemas, types and pure functions shared by the three sides of the extension process (docs/plugins/extension-host.md §4).
+  - id: extension-host-protocol
+    roots:
+      - packages/shared/src/extension-host
+    managed: true
+    # The capability table references the context composition wire format and the model selection schema (docs/plugins/extension-host.md §7.2, §9);
+    # composer.mention candidates share one schema with CLI plugins/mentionItems (§16.6);
+    # session capability inputs and returns use the session-control port schemas directly (§17.3).
+    requires: [context-composition, plugin-host-queries, session-control, shared]
+    publicEntrypoints:
+      - packages/shared/src/extension-host/index.ts
+      - packages/shared/src/extension-host/contract.ts
+    layers:
+      domain: .
+    owner: plugin
+  # extensions-service: the Window Host extension facade and capability gateway (docs/plugins/extension-host.md §3.5).
+  - id: extensions-service
+    roots:
+      - packages/services/src/extensions
+    managed: true
+    requires:
+      - extension-host-protocol
+      # Extension views reuse the MCP App sandbox handles and HTML picking (§8).
+      - mcp-apps-protocol
+      - plugin-ui-bridge
+      # The settings capability uses the plugins/readUserOptions reader inside the Window Host process (§16.7).
+      - plugin-host-queries
+      # Session capabilities call AppControlService.bindClient as a client-type caller (§17.2); errors map to session-control codes.
+      - app-control
+      - session-control
+      # Plugin projects (§17.4): only through IProjectService readProjects / saveProject; never touch the project store.
+      - project
+      - rpc
+      - services
+      - shared
+    publicEntrypoints:
+      - packages/services/src/extensions/index.ts
+      - packages/services/src/extensions/contract.ts
+      - packages/services/src/extensions/node.ts
+    layers:
+      app: .
+    owner: plugin
+  # extension-host: the App's single extension process and its Main-side supervisor (docs/plugins/extension-host.md §12.1).
+  - id: extension-host
+    roots:
+      - packages/desktop/src/extension-host
+      - packages/desktop/src/main/extensionHostSupervisor.ts
+    managed: true
+    requires:
+      - extension-host-protocol
+      # The extension view's in-process MCP Client declares MCP Apps capabilities and page resource mimeTypes (§8).
+      - mcp-apps-protocol
+      - rpc
+      - desktop
+    publicEntrypoints:
+      - packages/desktop/src/extension-host/index.ts
+      - packages/desktop/src/extension-host/contract.ts
+      - packages/desktop/src/main/extensionHostSupervisor.ts
+    layers:
+      adapters: .
+    owner: plugin
+  # extension-slots: the Renderer's contribution table snapshot and slot components (docs/plugins/extension-host.md §6).
+  - id: extension-slots
+    roots:
+      - packages/ui/src/extension-slots
+    managed: true
+    requires:
+      - extension-host-protocol
+      # Extension view pages reuse the MCP App sandbox handles, handshake constants and page primitives (docs/plugins/extension-host.md §8).
+      - mcp-apps-protocol
+      - plugin-ui
+      - services
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/extension-slots/index.ts
+      - packages/ui/src/extension-slots/contract.ts
+    layers:
+      domain: domain
+      app: app
+      adapters: adapters
+      ui: components
+    layerOrder: [domain, app, adapters, ui]
+    owner: plugin
+
+  # Controlled file-read boundary for local HTML in the built-in browser.
+  - id: browser-local-preview
+    roots:
+      - packages/desktop/src/main/browser-local-preview
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/desktop/src/main/browser-local-preview/index.ts
+      - packages/desktop/src/main/browser-local-preview/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+  # plugin-api: the types package for plugin authors @spark-dev/plugin-api (docs/plugins/extension-host.md §17.9).
+  # Only re-exports types from extension-host-protocol and the v4 protocol (shared); all four sub-entries are public entries.
+  # tsup.config.ts and scripts/ produce the dist declarations used outside the repo.
+  - id: plugin-api
+    roots:
+      - packages/plugin-api/src
+      - packages/plugin-api/scripts
+      - packages/plugin-api/tsup.config.ts
+    managed: true
+    requires:
+      - extension-host-protocol
+      - shared
+    publicEntrypoints:
+      - packages/plugin-api/src/contract.ts
+      - packages/plugin-api/src/manifest.ts
+      - packages/plugin-api/src/sessions.ts
+      - packages/plugin-api/src/protocol-v4.ts
+    layers:
+      contract: .
+    owner: plugin
+  # Selection annotation input overlay; the caller is the v4 selection overlay, referenced data still belongs to the ui lib.
+  - id: selection-comment
+    roots:
+      - packages/ui/src/selection-comment
+    managed: true
+    requires:
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/selection-comment/index.ts
+      - packages/ui/src/selection-comment/contract.ts
+    layers:
+      ui: .
+    owner: conversation
+
+  - id: web-auth
+    roots:
+      - packages/web/src/auth
+    managed: true
+    requires:
+      - mobile-ui
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/web/src/auth/contract.ts
+    layers:
+      app: .
+    owner: identity
+
+  - id: credential-security
+    roots:
+      - packages/shared/src/credential-security
+    managed: true
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/credential-security/module.ts
+      - packages/shared/src/credential-security/contract.ts
+    layers:
+      adapters: .
+    owner: authentication
+
+  # preinstalled-tools-contract: registered by architecture:adopt
+  - id: preinstalled-tools-contract
+    roots:
+      - packages/shared/src/preinstalled-tools
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/preinstalled-tools/contract.ts
+      - packages/shared/src/preinstalled-tools/node.ts
+    layers:
+      adapters: .
+    owner: desktop
+
+  # desktop-preinstalled-tools: registered by architecture:adopt
+  - id: desktop-preinstalled-tools
+    roots:
+      - packages/desktop/src/preinstalled-tools
+    managed: true
+    requires: [desktop, services, shared, preinstalled-tools-contract]
+    publicEntrypoints:
+      - packages/desktop/src/preinstalled-tools/index.ts
+      - packages/desktop/src/preinstalled-tools/contract.ts
+    layers:
+      adapters: .
+    owner: desktop
+
+  # ui-preinstalled-tools: registered by architecture:adopt
+  - id: ui-preinstalled-tools
+    roots:
+      - packages/ui/src/preinstalled-tools
+    managed: true
+    requires: [ui, shared, preinstalled-tools-contract]
+    publicEntrypoints:
+      - packages/ui/src/preinstalled-tools/index.ts
+      - packages/ui/src/preinstalled-tools/contract.ts
+    layers:
+      ui: .
+    owner: desktop
+
+  - id: resource-manager
+    roots:
+      - packages/ui/src/resource-manager
+      - packages/services/src/process/processResourceSampler.ts
+    managed: true
+    requires: [shared, ui]
+    publicEntrypoints:
+      - packages/ui/src/resource-manager/ResourceManagerApp.tsx
+      - packages/ui/src/resource-manager/contract.ts
+      - packages/ui/src/resource-manager/resourceUsageView.ts
+      - packages/services/src/process/processResourceSampler.ts
+    layers:
+      contract: contract.ts
+      adapters: ../../../services/src/process/processResourceSampler.ts
+      ui: .
+    layerOrder: [contract, adapters, ui]
+    owner: desktop
+  # settings-search: registered by architecture:adopt
+  - id: settings-search
+    roots:
+      - packages/ui/src/settings-search
+    managed: true
+    requires:
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/settings-search/index.ts
+      - packages/ui/src/settings-search/contract.ts
+    layers:
+      ui: .
+    owner: settings
+  # task-row-hover: conversation row hover card (docs/ui/task-row-hover-details.md)
+  - id: task-row-hover
+    roots:
+      - packages/ui/src/task-row-hover
+    managed: true
+    requires:
+      - managed-worktree-ui
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/task-row-hover/index.ts
+      - packages/ui/src/task-row-hover/contract.ts
+    layers:
+      ui: .
+    owner: conversation
+
+  # cli-memory-diagnostics: registered by architecture:adopt
+  - id: cli-memory-diagnostics
+    roots:
+      - apps/spark-cli/packages/adapters/src/memory-diagnostics
+      - apps/spark-cli/packages/adapters/tests/memory-diagnostics
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - packages/services/src/feedback/feedbackLogArchive.ts
+      - packages/desktop/scripts/cli-diagnostic-evidence-smoke.mjs
+      - packages/services/src/spark-agent/agentStderrCollector.ts
+    managed: true
+    requires: [shared, spark-cli, agent-crash-diagnostic]
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/memory-diagnostics/index.ts
+      - apps/spark-cli/packages/adapters/src/memory-diagnostics/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - packages/services/src/feedback/feedbackLogArchive.ts
+      - packages/services/src/spark-agent/agentStderrCollector.ts
+    layers:
+      adapters: .
+    owner: agent
+  # shortcuts: the keyboard shortcut kernel (docs/desktop/shortcut-settings-spec.md). Public entries keep the files referenced directly before registration
+  - id: shortcuts
+    roots:
+      - packages/ui/src/shortcuts
+    managed: true
+    requires:
+      - shared
+      - ui
+    publicEntrypoints:
+      - packages/ui/src/shortcuts/contract.ts
+      - packages/ui/src/shortcuts/bindings.ts
+      - packages/ui/src/shortcuts/conflicts.ts
+      - packages/ui/src/shortcuts/label.ts
+      - packages/ui/src/shortcuts/useShortcutBindings.ts
+      - packages/ui/src/shortcuts/composerShortcuts.ts
+    layers:
+      ui: .
+    owner: desktop
+  # workspace-plugin-trust: registered by architecture:adopt
+  - id: workspace-plugin-trust
+    roots:
+      - apps/spark-cli/packages/bootstrap/src/workspace-plugin-trust
+    managed: true
+    requires:
+      - shared
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/bootstrap/src/workspace-plugin-trust/index.ts
+      - apps/spark-cli/packages/bootstrap/src/workspace-plugin-trust/contract.ts
+    layers:
+      adapters: .
+    owner: cli
+  # workspace-plugin-declaration: registered by architecture:adopt
+  - id: workspace-plugin-declaration
+    roots:
+      - apps/spark-cli/packages/adapters/src/plugins/workspace-plugin-declaration
+    managed: true
+    requires:
+      - plugin-discovery
+      - spark-cli
+    publicEntrypoints:
+      - apps/spark-cli/packages/adapters/src/plugins/workspace-plugin-declaration/index.ts
+      - apps/spark-cli/packages/adapters/src/plugins/workspace-plugin-declaration/contract.ts
+    layers:
+      adapters: .
+    owner: cli
+
+  # windows-git-bash-discovery: registered by architecture:adopt
+  - id: windows-git-bash-discovery
+    roots:
+      - packages/shared/src/node/windowsGitBashDiscovery
+    managed: true
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/node/windowsGitBashDiscovery/index.ts
+      - packages/shared/src/node/windowsGitBashDiscovery/contract.ts
+    layers:
+      adapters: .
+    owner: runtime
+
+global:
+  # Temporary timestamp (2026-09-10): unmanaged-new-file only constrains files first checked in after this date.
+  # When starting work on a branch far ahead of staging, files "added" before the merge-base should not be retroactively counted.
+  newFilesEnforcedSince: "2026-09-10"
+  acceptedUpstreamCommits: []
+  maxFileLines: 800
+  maxContractLines: 300
+  maxPublicMethods: 12
+  forbidCycles: true
+  forbidDeepImports: true
+  managedOnly: true
+  acceptedUpstreamSnapshot: scripts/architecture/upstream-snapshot.json
+
+exceptions:
+  - id: region-copy-suggested-prompts-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/v4/featureSuggestedPrompts.ts]
+    reason: The pattern-recommendation prompt already introduced upstream in f3fcc23e04 only replaced one regional term ("国内" -> "中国"); this round does not adopt the whole unmanaged ui module.
+  - id: workflow-fill-frames-scrollbar-loop-fix
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/app-shell/WorkflowRunFillFrames.tsx]
+    reason: The side-pane completion box already upstream only gets one crash fix - its svg no longer sizes its box from measured dimensions, removing the infinite update loop it triggered with the scrollbar (Maximum update depth); no new imports, no module boundary change, and this round does not adopt the whole unmanaged ui module.
+  - id: removed-tool-grouping-action-catalog
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/lib/userActionTraceCatalog.ts]
+    reason: The telemetry catalog already upstream only drops the three event declarations of a removed group option; this round does not adopt the whole UI lib directory.
+  - id: assistant-block-order-tool-part-order-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/agent/tool-part-order.ts]
+    reason: The admitted tool part selection only adds blockIndex ordering (apps/spark-cli/docs/design/v2/model/assistant-block-order.md); declarationIndex and the physical-order fallback are unchanged; adopting the whole core package is out of scope.
+  - id: assistant-block-order-prompt-trajectory-continuity-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/tools/prompt-trajectory/src/message-continuity.ts]
+    reason: The admitted debug tool collapses multiple text blocks before comparing replies, fitting per-block replay (apps/spark-cli/docs/design/v2/model/assistant-block-order.md); read-only comparison logic, module boundaries unchanged.
+  - id: session-features-attribution-header-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/adapters/src/model/runner-attribution.ts]
+    reason: The admitted attribution header builder only appends x-zcode-session-features (docs/design/v2/model/session-features-header.md); it is still the only writer of all attribution headers, signature and module boundaries unchanged; adopting the whole adapters package is out of scope.
+  - id: session-features-workflow-command-pattern-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/methods/dynamic-workflow-activation.ts]
+    reason: The admitted dynamic workflow activation only exports the existing `/workflow` history predicate constant so session-features history derivation reuses the same predicate; activation behavior, owner and module boundaries unchanged.
+  - id: node-repl-call-ledger-cua-bridge-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/node-repl-host/src/cua-bridge.ts]
+    reason: The admitted node_repl CUA bridge only drops the Worker-side session info construction and target app identity recording, both moved to the main-thread CUA broker (apps/spark-cli/docs/design/v2/tool/20-node-repl-call-ledger.md); subagent refusal and model-facing behavior unchanged; adopting the whole node-repl-host package is out of scope.
+  - id: node-repl-call-ledger-cua-broker-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/node-repl-host/src/cua-broker.ts]
+    reason: The admitted node_repl CUA broker now only accepts the per-call token issued by node-repl-call-ledger, builds session info from the ledger entry and records the target app identity in the ledger (20-node-repl-call-ledger.md "CUA broker"); MR !3207 also records computerUse for session capability labels after token validation (docs/design/v2/model/session-features-header.md); runtime call and response format unchanged.
+  - id: node-repl-call-ledger-result-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/node-repl-host/src/result.ts]
+    reason: The admitted node_repl result assembly now takes trusted keys only from ledger facts, ignoring same-named fields in Worker result messages (20-node-repl-call-ledger.md "result assembly"); MR !3207 adds zcode/nodeReplBrowserUse and zcode/nodeReplComputerUse keys under the same handling (docs/design/v2/model/session-features-header.md); result content and other meta handling unchanged.
+  - id: offpeak-expiration-codes-existing-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/off-peak/model-binding.ts]
+    reason: The admitted idle-time request wrapper only reuses the shared error-code check, adding the existing lifecycle notification for 3106 run timeout; owner, control protocol and module boundaries unchanged; not expanded into adopting the whole CLI runtime directory.
+  - id: multi-cursor-badge-title-passthrough-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/node-repl-host/src/cua-broker.ts
+    reason: The admitted node_repl CUA broker only adds passthrough of the optional actionTitle field (node_repl cell title -> badge text, docs/cua/producer/multi-session-cursor-overlay-spec.md §4.8) - cua-broker injects the requestContext built from ledger meta and parseContext whitelist gains the field; signature, broker shape and module boundaries unchanged; the zcode-cli directory is not adopted.
+  - id: conversation-share-manage-scope-passthrough-edit
+    rule: unmanaged-new-file
+    paths: [packages/services/src/conversation-share/conversationShareConnectionScope.ts]
+    reason: 'The admitted share attachment scope wrapper only appends the four methods of settings page share management (docs/conversation-share-v1.md "settings page share management"): the desktop branch passes through unchanged, the phone remote-control branch rejects; R3 trusted connections, publish/import scopes and module boundaries unchanged; adopting the whole services/conversation-share directory (including its existing overlong files) is out of scope.'
+  - id: conversation-selection-comment-quote-schema-edit
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/conversationSelection.ts]
+    reason: The admitted conversation quote schema only appends the optional comment and agent fields (selection annotations, docs/ui/conversation-selection-side-chat.md "selection annotations"); still the only schema of conversationQuotes, length limits and module boundaries unchanged; adopting the whole shared package is out of scope.
+  - id: conversation-selection-comment-model-guidance-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/helpers/conversation-quotes.ts]
+    reason: The admitted quoted-material assembly only appends one note when a quote carries an annotation (docs/ui/conversation-selection-side-chat.md "selection annotations"); still the only implementation of withConversationQuotes, canonical body and Bot delivery boundaries unchanged; adopting the whole core package is out of scope.
+  - id: side-pane-full-view-shortcut-command-edit
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/shortcutCommands.ts]
+    reason: The admitted shortcut command table only appends one toggleSidePaneFullView command (Side Pane full view, docs/ui/side-pane-full-view.md); the command table is still the single data source, signature and module boundaries unchanged; adopting the whole shared package is out of scope.
+  - id: browser-session-recent-visits-ui
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/store/browserRecentVisitsStore.ts
+    reason: Session recency is renderer in-memory display data only, reusing the existing UI store and browser owner; UI module boundaries and cross-layer contracts unchanged.
+  - id: zcode-site-deploy-runtime-template
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/zcode-site-plugin/skills/site-deploy/templates/static-server.mjs]
+    reason: The static-site server template the site-deploy skill copies into user deployment packages runs only inside the Sites runner container via start.sh; repo code does not import it and it belongs to no runtime module. The start.sh template in the same directory is shell, not covered by this rule.
+  - id: opensource-cua-broker-placeholder
+    rule: unmanaged-new-file
+    paths: [packages/spark-cua/broker-in-process.js]
+    reason: At export time this path is provided by the public placeholder package and only reports Computer Use unavailable. The real broker implementation lives in the producer src directory and keeps being checked by its own architecture rules.
+  - id: opensource-cua-test-project-config
+    rule: unmanaged-new-file
+    paths: [packages/spark-cua/vitest.config.ts]
+    reason: This file only assembles test projects; the open-source placeholder version keeps the root unit-test entry runnable; it contains no producer runtime logic and opens no exception for sibling implementation files.
+  - id: project-location-cache-recovery-existing-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/project-access-token.ts
+      - packages/shared/src/project-access-token-client.ts
+      - packages/services/src/model-provider/accountProjectTokenClient.ts
+      - packages/services/src/credential/credentialService.ts
+    reason: The existing project Token and credential store gains a local recovery port for derived caches, and credential renewal failures get fixed-category codes (ZCT-2111046389485834240); confirmed PAT issuance transient failures retry once inside the original pending only, not extended to Key creation or OAuth; original owner and shared file lock kept, no whole-directory adoption.
+  - id: plugin-agent-permission-mode-restrict-only-existing-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/subagent-profile.ts
+      - packages/shared/src/subagent-profile-parser.ts
+    reason: The admitted existing file adds an in-process profile marker field for the plugin agent permissionMode tighten-only rule (ZP-20261028-13) and updates comments; cross-process schema and parsing behavior unchanged; adopting the shared directory is out of scope.
+  - id: test-ids-subpath-import-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/browser-use/EmbeddedBrowserPermissionPrompts.tsx
+      - packages/ui/src/hooks/useStartPlanRecommendation.ts
+      - packages/ui/src/settings/DynamicWorkflowModeSetting.tsx
+    reason: The admitted existing file only switches the TID import from the @spark/shared root entry to the @spark/shared/test-ids subpath (the root entry no longer exports test-ids, narrowing the affected unit-test scope); behavior and module boundaries unchanged; adopting the ui directory is out of scope.
+  - id: settings-personalization-section-new-file
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/settings/PersonalizationSection.tsx]
+    reason: The personalization settings section component only orchestrates ISettingService getUserInstructions/saveUserInstructions and existing settings page UI primitives (spec docs/ui/settings-personalization.md); the single source of truth for reads/writes stays in the service layer with no parallel state added; adopting the whole ui directory is out of scope.
+  - id: settings-personalization-size-constant-new-file
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/userInstructions.ts]
+    reason: Shared constant for the user custom instruction byte limit (aligned with CLI read truncation, spec docs/ui/settings-personalization.md); service-layer validation and UI counting share the same value; only two constant exports; adopting the whole shared directory is out of scope.
+  - id: remote-workspace-admission-deadline-existing-edit
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/host/remoteWorkspacePreparation.ts]
+    reason: The admitted remote project directory admission only adds a 30-second deadline and a retryable unresponsive error code (3.16.2 remote regression R8, docs/remote/project-first-remote-navigation-spec.md §2.4); owner, callers and module boundaries unchanged; adopting the desktop host directory is out of scope for this fix.
+  - id: gen-ui-existing-capability-check
+    rule: unmanaged-new-file
+    paths: [packages/services/src/spark-agent/independentPlanSupport.ts]
+    reason: Add a GenUI context capability check to the existing CLI capability query entry, preventing old CLIs from silently dropping state; existing services/agent boundaries kept; this fix is not expanded into adopting the whole zcode-agent module.
+  - id: connection-log-secret-token-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/source-server/connectionLog.ts]
+    reason: The existing connection log filter only changes known-secret redaction from substring replacement to full token matching, fixing short-password inference leaks; signature and module boundaries unchanged; adopting the whole shared package is out of scope for this fix.
+  - id: connection-errors-econnreset-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/source-server/connectionErrors.ts]
+    reason: The existing connection error normalization table gains one entry ECONNRESET -> remote-host-unreachable, fixing online disconnect recovery failures misreported as preflight failures; signature and module boundaries unchanged; adopting the whole shared package is out of scope for this fix.
+  - id: remote-authentication-unsupported-presentation-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/lib/remoteConnectionPresentationErrors.ts]
+    reason: The existing remote connection error display mapping gains a title and a "view details" action for the new public code remote-authentication-unsupported, fixing SSH second-factor failures being shown as a wrong-password prompt; signature and module boundaries unchanged; adopting the ui directory is out of scope for this fix.
+  - id: source-server-operation-log-level-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/host/sourceServerOperationLogs.ts]
+    reason: The existing connection log wrapper passes through the level already defined on TransportContext, so the low-glibc hint keeps warn; the Host is still the only log owner, signature and module boundaries unchanged; adopting the whole desktop package is out of scope.
+  - id: client-config-public-field-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/clientConfig.ts]
+    reason: Existing upstream public config parser gains one validated recommendation field; ownership and module boundaries remain unchanged, and adopting the shared package is outside this change.
+  - id: draft-model-migration-composer-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/v4/composer/draftModelMigration.ts
+      - packages/ui/src/v4/composer/newTaskDraft.ts
+    reason: Server-rule-driven draft model migration (docs/chat/draft-model-migration.md). The new file contains only pure predicates and a this-device localStorage flag; newTaskDraft only additionally returns the Recent source. The draft owner is still useDraftConfigControl; no new module, IO channel or state owner; adopting the whole ui directory is out of scope for this urgent release.
+  - id: highspeed-transcript-owner-existing-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/highspeed/highspeedTurnHydration.ts]
+    reason: This file already exists in the integration baseline; this round only keeps a stable anonymous ownerKey in the existing transcript hydration mapping, adding no module, IO or state owner. Account ownership checks are still done by the Host, and the UI store keeps owning the temporary query placeholder. Adopting the whole UI directory is out of scope; behavior and acceptance are in docs/highspeed/highspeed-card-spec.md.
+  - id: client-config-optional-authorization-existing-readers
+    rule: unmanaged-new-file
+    paths:
+      - packages/services/src/client-config/clientConfigService.ts
+      - packages/provider-node/src/zcode-builtin-download.ts
+    reason: The existing config reader gains an optional host-injected JWT, isolating the identity cache and CDN request headers; no new source files and no owner change for the service or downloader; whole-package architecture adoption is not part of this request-header fix.
+  - id: highspeed-fallback-snapshot-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/methods/turn-execution-fallback.ts]
+    reason: Merge the accelerator-card fallback module already on staging, only replacing mutable Session reads with this round's fixed candidates; existing Core module boundaries kept; no mechanical split of the whole runtime while syncing the branch.
+  - id: session-owned-workflow-shutdown-existing-files
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-run-submit.ts
+      - apps/spark-cli/packages/bootstrap/src/app/workflow-driver-quiescence.ts
+    reason: Both files already exist in the integration baseline; this round adds start/stop mutual exclusion and actor cleanup waiting inside the existing bootstrap owner, adding no module or cross-layer dependency. Adoption of the whole bootstrap/app is governed separately; lifecycle public module boundaries stay unchanged.
+  - id: workflow-quota-auto-resume-unmanaged-file
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-quota-resume.ts]
+    reason: Quota-stopped runs auto-resuming at their time is a host module next to the run service (read-only journal rows, settlement subscription, resume through the injected resume); it belongs with the run service files to the unmanaged zcode-cli bootstrap, and adopting that directory needs its own module boundary cleanup.
+  - id: mcp-node-fallback-unmanaged-file
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/adapters/src/mcp/node-fallback.ts
+      - apps/spark-cli/packages/bootstrap/src/app/mcp-node-fallback.ts
+    reason: node/npm/npx fallback for stdio MCP under desktop Electron Node (apps/spark-cli/docs/design/v2/mcp-node-fallback.md). The adapters file only handles the shim directory and subprocess env merging, injected via CreateMcpAdapterOptions.nodeFallback; the bootstrap file only detects Electron and provides the bundled npm candidate directory. Both belong to unmanaged zcode-cli; adopting adapters/mcp or bootstrap/app needs its own module boundary cleanup.
+  - id: workflow-unrecognized-code-cap-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/adapters/src/model/workflow-model-failure-policy.ts]
+    reason: The admitted workflow model error policy table only adds one row (stop the run when a business code the classifier does not know appears 10 times in a row within one request), one consecutive-count input and two counting pure functions; runner and driver keep reading the same function, constraints and module boundaries unchanged; adopting the adapters/model directory is out of scope.
+  - id: plugin-async-discovery-existing-callers
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-ui-surfaces.ts
+      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/runtime-cleanup.ts
+      - apps/spark-cli/packages/cli/src/plugins-command-shared.ts
+      - apps/spark-cli/packages/cli/src/plugins-marketplace-command.ts
+      - apps/spark-cli/packages/cli/src/tui-prompt-handler-queries.ts
+    reason: The existing plugin discovery caller migrates to await; runtime-cleanup releases the injected preparation owner in the original process shutdown orchestration, with no new files. The corresponding contract is docs/workspace-capability-discovery-cache.md; the whole CLI or protocol directory is not adopted for this async migration and warmup.
+  - id: automation-self-pause-turn-visibility-existing-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/methods/turn-tool-visibility.ts]
+    reason: The existing turn tool visibility owner only adds the reverse visibility rule for the current automation self-pause; no new cross-module dependency or owner; adopting the whole zcode-cli runtime exceeds this defect fix.
+  - id: compact-bundle-reminder-builder-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/methods/runtime-reminder-persistence.ts]
+    reason: The checked-in hidden reminder persistence function is split so one function only builds the record, letting compaction hand the announcement, summary and attachments to the same store transaction; the record no longer writes the tools field and the interrupt marker takes its body as ordinary user text; Core module boundaries unchanged; adopting the whole runtime directory is out of scope.
+  - id: tool-search-schema-key-order-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/contracts/src/tools/tool-search.ts]
+    reason: The checked-in ToolSearch input schema now goes through the unified toToolJsonSchema so key order matches other tools, and $schema moves from draft-07 to 2020-12 with it; contracts module boundaries unchanged; adopting the whole tools directory is out of scope.
+  - id: tool-search-removal-reason-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/adapters/src/model/tool-search.ts
+      - apps/spark-cli/packages/core/src/tool/search/exposure.ts
+      - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+    reason: The checked-in ToolSearch capability parsing, announcement rendering and offline trajectory recognition are segmented by deletion reason, and the adapter declares the Anthropic protocol reminder-folding capability; incremental facts, persistence and module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: interrupt-marker-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/methods/interrupt-marker.ts]
+    reason: The interrupt marker given to the model after stopping turns lives in its own small file under runtime/methods, avoiding growing the already over-limit turn.ts further; it reuses the hidden reminder persistence function (persistRuntimeReminderMessage) and history commits; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: instruction-files-delta-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/context/sections/instruction-files.ts]
+    reason: Per-file rendering, hashing and incremental text for instruction files and the MEMORY.md index live in their own small file under context/sections, shared by the full announcement and the incremental announcement (apps/spark-cli/docs/design/v2/loop/meta-user-context.md); referenced only by request-user-context and context-refresh in the same package; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: prompt-snapshot-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/helpers/prompt-snapshot.ts]
+    reason: Snapshot read/write of the main session's sent system lives in its own small file under runtime/helpers (apps/spark-cli/docs/design/v2/loop/prompt-snapshot.md); data is stored in the existing session_entry (type runtime/prompt_snapshot) with no table change, referenced only by turn-loop, resume, compact-active, session-fork and rebuildContextPrefix in the same package; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: gen-ui-output-fork-session-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/helpers/gen-ui-output.ts]
+    reason: The checked-in Gen UI output directory resolution gains an optional session id parameter; on fork the child session's own directory is written into the environment update (docs/specs/gen-ui-output-directory.md); the default is still the current session, callers and Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: off-peak-takeover-context-prefix-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/off-peak/turn.ts]
+    reason: After the checked-in idle-time takeover function switches to the user's model, it rebuilds the Context Prefix for the new model, sharing rebuildContextPrefix with guide's model switch; takeover timing, ownership and Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+  - id: turn-work-segment-comment-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/v4/conversationTurnRenderUnitTypes.ts]
+    reason: The checked-in render unit type only updates the workSegments field comment to match the behavior of sharing one segment with guide at the same drain boundary; type and ui module boundaries unchanged; adopting the whole v4 directory is out of scope.
+  - id: shortcut-settings-existing-ui-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/components/ui/kbd.tsx
+      - packages/ui/src/settings/ShortcutSearchBar.tsx
+      - packages/ui/src/settings/ShortcutSettingsSection.tsx
+    reason: Existing upstream shortcut components and keycap primitive edited for shared controls, responsive layout and save admission; adopting the entire settings directory requires a separate boundary refactor.
+  - id: sidebar-workflow-tooltip-existing-ui-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/components/workflow-run-line/WorkflowRunRail.tsx]
+    reason: Existing upstream workflow rail edited only to adapt native titles within the sidebar tooltip scope; workflow ownership and imports remain unchanged except for the shared UI tooltip adapter.
+  - id: onboarding-existing-module-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/services/src/onboarding/
+      - packages/ui/src/onboarding/
+    reason: The onboarding directory (record persistence service and trigger hook) is an existing feature module already merged into staging; this fix tightens old-user detection and fallbacks within its existing boundaries; module adopt registration needs its own boundary cleanup and is not expanded in this defect fix.
+  - id: settings-search-existing-row-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/settings/ProactiveSuggestionsSetting.tsx]
+    reason: The existing proactive task recommendation settings row only gains a stable locator id on SettingsRow, without changing guided record read/write or module dependencies; the search implementation is registered separately in the settings-search module, and the existing guided settings are not moved into the search module.
+  - id: remote-connection-flow-existing-size
+    rule: max-file-lines
+    paths: [packages/ui/src/remote-connection-flow/index.ts]
+    reason: Preserve the existing single hook owner and closure; module adoption must not mechanically split state to satisfy line counts.
+  - id: gen-ui-tweak-runtime-size
+    rule: max-file-lines
+    paths: [packages/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
+    reason: Keep parameter binding and registration lifecycle together; runtime-manifest.json and tests verify file integrity.
+  - id: gen-ui-tweak-runtime-lint
+    rule: disable-count
+    paths: [packages/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
+    reason: Allow the control-character validation regex and the single-file parameter-control runtime.
+  - id: workflow-amend-provider-boundary-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/contracts/src/tools/amend-workflow.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/amend-workflow-resolve.ts
+    reason: Admitted upstream files edited only to make an own-run AmendWorkflow that brings in a new provider ask the user; adopting the zcode-cli contracts and core handlers needs a separate module boundary refactor.
+  - id: remote-device-list-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/settings/SourceServerDeviceRow.tsx
+      - packages/ui/src/settings/sourceServerDeviceList.ts
+      - packages/ui/src/lib/remoteConnectionPresentation.ts
+    reason: Settings remote device list (RDUX-13) splits the presentational row and pure ordering/search helpers out of the existing SourceServerManagementPanel, and removes the now-unused settings navigation status aggregate from the admitted presentation model; adopting packages/ui/src/settings or packages/ui/src/lib needs a separate module boundary refactor (same pattern as settings-machine-unmanaged-edit).
+  - id: workflow-share-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/services/src/conversation-share/conversationShareInlineImages.ts
+      - packages/services/src/conversation-share/conversationShareWorkflowSnapshot.ts
+      - packages/shared/src/conversation-share-content.ts
+      - packages/shared/src/conversation-share-tool-presentation.ts
+      - packages/ui/src/v4/ConversationShareContent.tsx
+      - packages/ui/src/v4/ConversationShareWorkflow.tsx
+      - packages/ui/src/v4/conversationShareItems.ts
+      - packages/ui/src/ToolCallBlocks/ToolPresentation.tsx
+      - packages/ui/src/ToolCallBlocks/presentationCapabilities.tsx
+      - packages/ui/src/ToolCallBlocks/renderers/list-models.tsx
+      - packages/ui/src/ToolCallBlocks/renderers/list-saved-workflows-presentation.tsx
+      - packages/ui/src/ToolCallBlocks/renderers/web-fetch.tsx
+      - packages/ui/src/hooks/useToolPresentationHostCapabilities.ts
+      - packages/ui/src/chat-input-toolbar/thoughtLevelLabels.ts
+      - packages/ui/src/components/workflow-timeline/subagent-model-label.ts
+      - packages/desktop/src/main/fileApplications.ts
+    reason: Feature-branch files admitted path-exact; adopting conversation-share, tool presentation or renderer directories needs a separate module boundary refactor (same pattern as settings-machine-unmanaged-edit).
+  # Display adjustments to the existing workflow summary renderer; only these two files are registered, the whole renderer directory is not opened up.
+  - id: workflow-summary-row-existing-ui-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/ToolCallBlocks/renderers/workflow-draft-row.tsx
+      - packages/ui/src/ToolCallBlocks/renderers/workflow-fill-row.tsx
+    reason: Existing workflow row renderers edited only to replace decorative summary dots with layout spacing; adopting the renderer directory requires a separate module boundary refactor. Other architecture rules remain enforced.
+  - id: workflow-notifications-unmanaged-files
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/core/src/runtime-task/workflow-blocked-reminder.ts
+      - apps/spark-cli/packages/core/src/runtime/methods/dynamic-workflow-blocked-reminder.ts
+      - apps/spark-cli/packages/core/src/runtime-task/workflow-notification-copy.ts
+      - apps/spark-cli/packages/core/src/runtime/methods/dynamic-workflow-run-hole-notification.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/model-reference.ts
+      - packages/shared/src/test-ids-workflow.ts
+    reason: Workflow reminder, notification and model reference files reached staging without the MR architecture gate running; adopting the zcode-cli core and shared test ids needs a separate module boundary refactor.
+  - id: composer-toolbar-unmanaged-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/ControlShortcutBadge.tsx
+      - packages/ui/src/chat-input-toolbar/ComposerEffortHeading.tsx
+      - packages/ui/src/chat-input-toolbar/ComposerModelMenu.tsx
+      - packages/ui/src/chat-input-toolbar/ComposerProviderMenu.tsx
+      - packages/ui/src/chat-input-toolbar/ComposerTriggerTransition.tsx
+      - packages/ui/src/hooks/useComposerConnectionSwitch.ts
+      - packages/ui/src/lib/composerPlanGroups.ts
+      - packages/ui/src/lib/providerFamilyConnectionTransition.ts
+      - packages/ui/src/prompt-editor/useComposerToolbarFit.ts
+    reason: Composer model, provider and toolbar files reached staging without the MR architecture gate running; adopting the packages/ui composer toolbar needs a separate module boundary refactor.
+  - id: provider-endpoint-routing-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/adapters/src/model/endpoint-routing-edition/index.ts
+      - apps/spark-cli/packages/adapters/src/model/provider-endpoint-routing-options.ts
+    reason: Existing upstream routing assembly files gain the endpoint origin and injected JWT reader; adopting the full CLI model adapter directory needs a separate module boundary refactor.
+  - id: workflow-mode-user-choice-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/dynamic-workflow-feature.ts
+      - packages/ui/src/settings/DynamicWorkflowModeSetting.tsx
+      - packages/ui/src/store/dynamicWorkflowAvailabilityStore.ts
+      - packages/ui/src/hooks/useDynamicWorkflowAvailability.ts
+    reason: Admitted upstream files edited only to let the user's dynamic workflow mode choice always win, keep the settings row visible, and describe that the snapshot reload no longer waits for CLI answers; adopting packages/shared/src and packages/ui/src needs a separate module boundary refactor.
+  - id: workflow-source-error-hint-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/contracts/src/tools/fill-workflow-hole.ts
+    reason: Admitted upstream file edited only to rename the constant its comment refers to (CREATE_WORKFLOW_SOURCE_ERROR split into conflict and missing messages); adopting apps/spark-cli needs a separate module boundary refactor.
+  - id: workflow-analyzer-complexity-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-bindings.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-calls.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-functions.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-loops.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-settle.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-state.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-strands.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/causality-order-types.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/flow-strands.ts
+    reason: Admitted upstream analyzer files edited only to stop the workflow analysis from growing much faster than the script (callback bindings, loop regions, join control, flow strands); adopting apps/spark-cli/packages/dynamic-workflow needs a separate module boundary refactor that first breaks its 24 internal import cycles.
+  - id: off-peak-model-descriptor-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/off-peak/model-binding.ts]
+    reason: The checked-in idle-time Model wrapper now copies all data fields via contracts modelDescriptorOf, fixing field-by-field hand copying that missed requestCapabilities; wrapper behavior and Core module boundaries unchanged; adopting the whole runtime directory is out of scope.
+  - id: workflow-draft-read-state-per-path-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/tool/handlers/workflow-draft-read-state.ts]
+    reason: The checked-in workflow draft read-state registration now goes through setReadFileStateEntry, and follow-read state changes to one entry per path; draft flow and Core module boundaries unchanged; adopting the whole tool directory is out of scope.
+  - id: workflow-skill-gate-compact-read-state-comment-unmanaged-edit
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/tool/handlers/workflow-skill-gate.ts]
+    reason: The checked-in workflow skill gate only updates one comment, following the post-compaction read state now keeping only backfilled files; the gate's predicate, code and Core module boundaries unchanged; adopting the whole tool directory is out of scope.
+  - id: conversation-telemetry-existing-state-machine-size
+    rule: max-file-lines
+    paths:
+      - packages/shared/src/conversation-telemetry/conversationTelemetryEngine.ts
+      - packages/shared/src/conversation-telemetry/messageTelemetry.ts
+    reason: Relocate the existing renderer state machine and builders unchanged so desktop and execution share token/step semantics; retain one lifecycle owner instead of splitting state to meet line counts.
+  - id: conversation-telemetry-existing-state-machine-lint
+    rule: disable-count
+    paths:
+      - packages/shared/src/conversation-telemetry/conversationTelemetryEngine.ts
+      - packages/shared/src/conversation-telemetry/messageTelemetry.ts
+    reason: Preserve the two original file-length annotations while relocating the existing implementation.
+  - id: host-service-telemetry-existing-file
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/host/hostServiceResourceTelemetry.ts]
+    reason: Existing main-branch registration point gains a Host-only event and capability gate; adopting the whole Host runtime is outside this telemetry change.
+  - id: browser-device-presets-export-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/browser-use/browserPageExport.ts
+      - packages/ui/src/browser-use/useBrowserPageExport.ts
+      - packages/desktop/src/main/desktopCaptureBrowserGuestPage.ts
+    reason: Browser pane export (docs/browser-use/2026-10-16-browser-device-presets-and-export-spec.md) colocates with the existing unmanaged browser-use view and toolbar it extends, and its main-side PNG capture sits next to the existing unmanaged desktopPrintToPdf handler it mirrors; adopting packages/ui/src/browser-use and packages/desktop/src/main as managed modules needs a separate boundary refactor of the embedded browser.
+  - id: browser-element-screenshot-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/browser-use/browserElementScreenshot.ts]
+    reason: Element picker screenshots (docs/browser-use/2026-11-03-browser-element-screenshot-and-live-reload-spec.md) reuse the unmanaged browser-use main-side capture; the helper sits next to the existing unmanaged browser view, and the composer side reuses plugin-ui's public useContextImageAttachments; adopting packages/ui/src/browser-use as a managed module needs a separate boundary refactor.
+  - id: browser-file-live-reload-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/browser-use/useBrowserFileLiveReload.ts]
+    reason: Browser file:// live reload (docs/browser-use/2026-11-03-browser-element-screenshot-and-live-reload-spec.md) mirrors the unmanaged usePptxFileWatch pattern and is wired only into the existing unmanaged UnifiedBrowserView; adopting packages/ui/src/browser-use as a managed module needs a separate boundary refactor of the embedded browser.
+  - id: browser-design-mode-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/browser-use/BrowserDesignInspector.tsx
+      - packages/ui/src/browser-use/BrowserDesignFields.tsx
+      - packages/ui/src/browser-use/browserDesignProperties.ts
+      - packages/ui/src/browser-use/BrowserDesignToolbar.tsx
+      - packages/ui/src/browser-use/useBrowserDesignMode.ts
+      - packages/ui/src/browser-use/useBrowserDesignRuntime.ts
+      - packages/ui/src/browser-use/useBrowserDesignSourceWriter.ts
+      - packages/ui/src/v4/composer/ElementMentionSyncPlugin.tsx
+    reason: Browser design mode (docs/browser-use/2026-11-03-browser-design-mode-spec.md) adds the thin host layer next to the existing unmanaged UnifiedBrowserView it extends; page logic lives in the managed design-runtime package. Adopting packages/ui/src/browser-use as a managed module needs a separate boundary refactor of the embedded browser.
+  - id: browser-design-preload-bridge-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths: [packages/desktop/src/preload/embeddedBrowserDesignBridge.ts]
+    reason: The design runtime's page-to-host forwarder (docs/browser-use/2026-11-03-browser-design-mode-spec.md) is installed by the existing unmanaged embedded browser guest preload next to its embeddedBrowserWheel forwarder and reuses the same sendToHost channel registry; adopting packages/desktop/src/preload as a managed module needs a separate boundary refactor.
+  - id: file-tree-html-click-browser-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx]
+    reason: The opt-in "open HTML in the built-in browser on click" switch (docs/browser-use/2026-11-03-browser-element-screenshot-and-live-reload-spec.md) is a self-contained settings row rendered by the existing unmanaged BrowserSettingsSection, following the ProactiveSuggestionsSetting pattern; adopting packages/ui/src/settings needs a separate module boundary refactor.
+  - id: request-verification-config-recovery-presentation
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/request-security-edition/errors.ts
+    reason: Add classification and localization of config read failures to the existing official version security check display entry, without changing state owner or module boundaries; the public errors.ts entry and its open-source placeholder implementation carry the same contract, keeping this exact-path admission; adopting the whole UI security check directory is not part of this network recovery fix.
+  - id: node-repl-no-progress-hint-unmanaged-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/node-repl-host/src/tool-contract.ts
+    reason: Admitted upstream node_repl host keeps bumping its serverInfo version in tool-contract.ts (the no-progress hint file itself was removed in 0.7.1); adopting the whole node-repl-host package needs a separate module boundary refactor.
+  - id: zcode-cua-unmanaged-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/spark-cua/src/**
+    reason: The whole zcode-cua producer package (broker, native adapters, tools) entered the repo after the gate timestamp as pre-existing code moved from a separate repository; adopting its internal layers needs a dedicated CONTRACT pass (it has known internal cycles by design), not a mechanical split in this branch.
+  - id: ui-more-locales-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/shared/src/locale.ts
+      - packages/desktop/src/main/desktopApplicationLocaleBootstrap.ts
+      - packages/ui/src/i18n/localeMessages.ts
+      - packages/ui/src/i18n/locales/ja-JP.ts
+      - packages/ui/src/i18n/locales/ko-KR.ts
+      - packages/ui/src/i18n/locales/ru-RU.ts
+    reason: Add Japanese/Russian/Korean UI languages (docs/i18n/ui-locales.md). locale.ts is the single source of truth for language parsing and fallback; Main cold start reads only setting.json for the UI language; localeMessages only assembles the per-language text tables; the three text tables are isomorphic to en-US/zh-CN, and each single file far exceeds the 800-line limit, so registering a managed module would also need a line-count exception. Adopting the whole ui/shared/desktop directory is out of scope.
+  - id: visualize-plugin-icon-existing-edit
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/lib/pluginIconSource.ts]
+    reason: The admitted existing icon resolution file only adds the mapping of the Visualize official identity to a local PNG (docs/builtin-plugin-icons.md); resolution functions, trusted image rules, state ownership and module boundaries unchanged; no exception opened for other UI files.
+  - id: ui-loader-circle-existing-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/components/workflow-timeline/WorkflowRoll.tsx
+      - packages/ui/src/components/workflow-timeline/WorkflowRosterParts.tsx
+      - packages/ui/src/v4/BotTopicPreparation.tsx
+    reason: The four admitted existing UI files only unify the Lucide icon to LoaderCircle (docs/design/loading-icons.md), adding no files and changing no state owner, public contract or module dependency; their business modules are not adopted this round.
+  - id: ui-more-locales-existing-edit
+    rule: unmanaged-new-file
+    paths:
+      - packages/desktop/src/host/hostSessionCreateTelemetry.ts
+      - packages/services/src/marketing-touch/marketingTouch.ts
+      - packages/services/src/marketing-touch/marketingTouchService.ts
+      - packages/shared/src/marketingTouch.ts
+      - packages/ui/src/app-shell/WorkflowRunHoleParts.tsx
+      - packages/ui/src/app-shell/WorkflowRunProvenance.tsx
+      - packages/ui/src/components/marketing-touch/MarketingDialogs.tsx
+      - packages/ui/src/components/marketing-touch/MarketingTouchProvider.tsx
+      - packages/ui/src/components/workflow-timeline/WorkflowSettingsChangeRow.tsx
+      - packages/ui/src/components/workflow-timeline/WorkflowTimelineFills.tsx
+    reason: The admitted existing file only widens the Chinese/English-only locale type to all UI languages (X-Client-Language carries the real UI language, delivered content still renders as Chinese/English), session creation telemetry receives the Host UI language, and time formatting takes the UI language; owner, signature shape and module boundaries unchanged; adopting the marketing-touch/workflow-timeline directories is out of scope.
+  - id: dwf-held-elsewhere-and-leftovers-existing-edit
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-run-fill.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-run-roster-phases.ts
+      - apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-run-roster.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/amend-workflow-source.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/fill-workflow-hole-resolve.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/get-workflow-run-format-roster.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/get-workflow-run-summary.ts
+    reason: Existing dynamic-workflow files only gain the refusal for a run held by another process and accurate wording for unfinished steps (docs/dynamic-workflow/launch.md); no new file, owner or module boundary changes.
+  - id: dwf-websearch-budget
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/bootstrap/src/app/workflow-driver-types.ts
+      - apps/spark-cli/packages/bootstrap/src/app/workflow-driver-web-search-budget.ts
+      - apps/spark-cli/packages/contracts/src/interfaces/workflow-web-search-budget.port.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/actor-budgets.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/analysis/actor-models.ts
+      - apps/spark-cli/packages/dynamic-workflow/src/engine/persona.ts
+    reason: The per-task WebSearch limit for workflow subagents (docs/dynamic-workflow/authoring.md, "A subagent's search budget") adds three small files beside the workflow driver, the contracts interfaces and the compiler's persona check, and edits three existing ones; it follows the existing escalation path and changes no owner or module boundary.
+  - id: tool-executor-live-entry-resolution-unmanaged-file
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/tool/executor/live-entry-resolution.ts]
+    reason: The pure function that swaps a cached advertisement entry for the live entry before execution is split out of the same-directory call-runner, only consolidating the unavailable and cancelled error shapes; it belongs with the same-directory files to unmanaged zcode-cli core, and adopting the whole tool/executor directory needs its own module boundary cleanup.
+  - id: design-plugin-third-party-resources
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/design-plugin/skills/design/design-resources/**
+    reason: Third-party design resources shipped with the built-in design plugin (example assets in the skeletons like deck-stage.js, schema.ts) are kept byte-identical to upstream and registered in third-party/copied-components.json; they only serve as templates the skill reads or copies for the user, are not imported by any product code, and do not form a product module.
+  - id: agent-runtime-exit-banner
+    rule: unmanaged-new-file
+    paths: [packages/ui/src/v4/AgentRuntimeExitBanner.tsx]
+    reason: The explanatory banner at the conversation bottom and its subscription hook for unexpected background runtime exits (docs/ui/agent-runtime-exit-notice.md), at the same level as PendingCommandRecoveryBanner; it only reads services onAgentRuntimeExited, holds no session state, and does not adopt the whole unmanaged ui module.
+  - id: background-subagent-stall-notice
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/core/src/subagent/background-stall.ts
+      - apps/spark-cli/packages/core/src/runtime/methods/subagent-stall-reminder.ts
+      - apps/spark-cli/packages/core/src/tool/handlers/task-output-projection.ts
+    reason: The background Agent no-progress reminder (apps/spark-cli/docs/design/v2/tool/07-subagent.md "background Agent no-progress reminder") adds two small files, a pure-logic stall clock and the runtime wiring, isomorphic to the existing workflow idle reminder clock; task-output-projection only adds an activity projection for running local_agent. Progress facts still belong to RuntimeTaskRegistry, delivery reuses the background notification queue, and module boundaries are unchanged.
+  - id: previous-runtime-subagent-leftovers-observation
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/bootstrap/src/app/subagent-observation.ts]
+    reason: TUI subagent observation and V4 cold recovery share projectSessionSubagents; only this process's start time is passed additionally, so children left by a previous runtime crash no longer show as running (apps/spark-cli/docs/design/v2/tool/07-subagent.md "agents left by the previous runtime"). Module boundaries unchanged.
+  - id: total-tokens-reminder
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/core/src/context/total-tokens.ts
+      - apps/spark-cli/packages/core/src/runtime/helpers/total-tokens-budget.ts
+      - apps/spark-cli/packages/core/src/runtime/helpers/provider-entry-origins.ts
+    reason: The token budget reminder (apps/spark-cli/docs/design/v2/loop/meta-user-context.md "Total-tokens reminder") adds two small files, the budget row text and counter pure functions; the admitted provider-entry-origins only appends detection of real user prompts, reusing the existing origin predicate. Reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+  - id: startup-failure-export-logs
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/root/GlobalDatabaseStartupLoading.tsx
+    reason: The startup failure page adds an export-logs button next to the existing copy-diagnostics/retry/quit (docs/desktop/database-migration-startup-gate-plan.md). It only extends the existing failure page interaction, adding no files and changing no startup state owner or module boundary; adopting packages/ui/src/root is out of scope.
+  - id: message-markdown-cjk-bare-url-unmanaged-new-file
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/lib/markdownCjkBareUrl.ts
+    reason: The pre-parse preprocessing of message Markdown adds the "Chinese-boundary bare link" rewrite (docs/ui/markdown-preview-renderers.md), called by the existing unmanaged message.tsx preprocessing chain. State owner and module boundaries unchanged; adopting the whole ui directory is out of scope for this fix.
+  - id: workflow-draft-symlink-index-lines
+    rule: disable-count
+    paths: [apps/spark-cli/packages/adapters/src/fs/index.ts]
+    reason: An existing file at 1673 counted lines, over the max-lines limit; this round only adds the symlink check on the draft write path for ZP-20261110-04, and the check was moved to fs/symlink-guard.ts to limit growth. Splitting index.ts is a separate ticket, not in this security fix.
+  - id: workflow-draft-symlink-guard-new-file
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/adapters/src/fs/symlink-guard.ts
+    reason: The symlink write check split out of fs/index.ts (ZP-20261110-04), containing only assertNoSymlinkBetween and its error type, used to verify the parent directory before draft writes. The split limits index.ts growth and adds no module boundary; adopting the whole zcode-cli is out of scope.
+  - id: compact-task-status-restore
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/helpers/compact-task-status.ts]
+    reason: Backfilling background task state after compaction (apps/spark-cli/docs/design/v2/rewind-compact.md "background task state") adds one small pure-function file that only converts the RuntimeTaskRegistry snapshot into task_status reminder text; called only by compact-active in the same package. Task facts still belong to RuntimeTaskRegistry, reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+  - id: output-token-continuation-persisted
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/core/src/runtime/helpers/compact-preservation.ts]
+    reason: After output-limit Continue became a persisted hidden row (docs/model-request-output-tokens.md "Output-limit Continue recovery"), the admitted compact-preservation only drops the queryScope exclusion so Continue counts as ordinary history. No new file, owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+  - id: contracts-zod4-tool-json-schema
+    rule: unmanaged-new-file
+    paths: [apps/spark-cli/packages/contracts/src/tools/deferred-tool-call.ts]
+    reason: After the tool contract moved to zod 4 (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool JSON Schema generation"), the admitted deferred-tool-call only swaps zod-to-json-schema for the unified toToolJsonSchema, and record is written with two parameters. No new file, owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+  - id: tool-error-wrapping-texts
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/contracts/src/model/unparsed-tool-input.ts
+      - apps/spark-cli/packages/core/src/tool/levenshtein.ts
+      - apps/spark-cli/packages/core/src/tool/deferred-call.ts
+    reason: 'The wrapping and wording of tool errors (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool error wrapping and wording") adds two small pure-function files: a symbol marker for input JSON parse failure (written by the adapter, read by the executor), and an edit-distance function merged from the Read/Edit local copies (also used for Skill similar-name suggestions); the admitted deferred-call only turns the rejection result into a coded tool failure. No new owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.'
+  - id: cli-browser-state-loader-new-file
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/adapters/src/browser/storage-state.ts
+    reason: File reading and schema validation for CLI headless Browser Use login-state injection (docs/browser-use/2026-11-17-cli-browser-state-spec.md), called only by the existing unmanaged managed CDP adapter in the same directory (browser/index.ts) and exported through its public entry. No new module boundary or state owner; adopting the whole zcode-cli is out of scope.
+  - id: cli-browser-state-option-new-file
+    rule: unmanaged-new-file
+    paths:
+      - apps/spark-cli/packages/cli/src/browser-state-option.ts
+    reason: Argument validation and source resolution for --browser-state and --no-browser-state (docs/browser-use/2026-11-17-cli-browser-state-spec.md §4), called only by the existing unmanaged CLI entry run.ts. No new module boundary or state owner; adopting the whole zcode-cli is out of scope.

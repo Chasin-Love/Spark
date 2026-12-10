@@ -1,0 +1,87 @@
+/* Top-bar action menu of the idle-time task edit page: "⋯" to the right of Save -> Pause/Resume + Delete depending on state.
+   Same meaning as the list card menu, for direct actions inside the edit page; queued -> pause, paused -> resume, terminal states keep only Delete.
+   Styling comes from the same source as the scheduled-task edit page top-bar menu. */
+import { type SparkOffPeakTask } from "@spark/shared";
+import { TID_OFFPEAK_CARD_MENU } from "@spark/shared/test-ids";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu.js";
+import {
+  AutomationContinueIcon,
+  AutomationMoreHorizontalIcon,
+  AutomationPauseActionIcon,
+  AutomationTrashIcon,
+} from "@/settings/AutomationDesignPrimitives.js";
+import { useSparkIntl } from "@/i18n/IntlProvider.js";
+
+export function OffPeakEditActionsMenu({
+  task,
+  onPause,
+  onContinue,
+  onDelete,
+}: {
+  task: SparkOffPeakTask;
+  onPause?: (task: SparkOffPeakTask) => void;
+  onContinue?: (task: SparkOffPeakTask) => void;
+  onDelete?: (task: SparkOffPeakTask) => void;
+}) {
+  const { intl } = useSparkIntl();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          data-testid={TID_OFFPEAK_CARD_MENU}
+          aria-label={intl.formatMessage({ id: "automations.moreActions" })}
+          className="flex size-8 items-center justify-center rounded-lg border-0 bg-white/[0.06] text-foreground-subtle shadow-none outline-none transition-colors hover:bg-white/10 hover:text-foreground data-[state=open]:bg-white/10 data-[state=open]:text-foreground focus-visible:ring-0"
+        >
+          <AutomationMoreHorizontalIcon className="size-4" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        sideOffset={4}
+        className="w-[190px] min-w-[190px] border-0 px-1 py-1.5"
+      >
+        {task.status === "queued" && onPause ? (
+          <DropdownMenuItem
+            className="min-h-9 gap-1 rounded-md leading-5"
+            onSelect={() => onPause(task)}
+          >
+            <span className="flex size-5 items-center justify-center">
+              <AutomationPauseActionIcon className="size-4" aria-hidden="true" />
+            </span>
+            {intl.formatMessage({ id: "offPeak.action.pause" })}
+          </DropdownMenuItem>
+        ) : null}
+        {task.status === "paused" && onContinue ? (
+          <DropdownMenuItem
+            className="min-h-9 gap-1 rounded-md leading-5"
+            onSelect={() => onContinue(task)}
+          >
+            <span className="flex size-5 items-center justify-center">
+              <AutomationContinueIcon className="size-4" aria-hidden="true" />
+            </span>
+            {intl.formatMessage({ id: "offPeak.action.continue" })}
+          </DropdownMenuItem>
+        ) : null}
+        {onDelete ? (
+          <>
+            <DropdownMenuSeparator className="mx-0 my-0.5" />
+            <DropdownMenuItem
+              className="min-h-9 gap-1 rounded-md leading-5 !text-destructive data-[highlighted]:!bg-menu-hover data-[highlighted]:!text-destructive focus:!text-destructive [&_svg]:!text-destructive"
+              onSelect={() => onDelete(task)}
+            >
+              <AutomationTrashIcon />
+              {intl.formatMessage({ id: "common.delete" })}
+            </DropdownMenuItem>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

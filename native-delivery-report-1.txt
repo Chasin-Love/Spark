@@ -1,0 +1,167 @@
+SPARK-CHECK report (read-only). Created Wed Dec 02 2026 09:38:34 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=83a3ab75e6093fdcf4c459f7edc3791e33bc65c6a5195dbc876a9d94cd9963df
+
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 151.9 GB
+
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark native build (Dec 2, 2026)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-n6: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
+   electron.exe: C:\spark-n6\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-clean: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-clean\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+-- C:\ssrc: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\ssrc-state: none
+   electron.exe: C:\ssrc\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: exists
+   total: 1881 files, 84.0 MB
+   folder backup: 2 files, 0.0 MB
+   folder cli: 1864 files, 82.7 MB
+   folder plugin-workspace: 0 files, 0.0 MB
+   folder preinstalled-tools: 0 files, 0.0 MB
+   folder v2: 15 files, 1.3 MB
+   folder workspace: 0 files, 0.0 MB
+Task index database: C:\Users\Chasin-Love\.spark\v2\tasks-index.sqlite (0.2 MB)
+   tasks in index: 5 (deleted flag: 0, archived: 0)
+   rows whose meta_json is missing a required field (field NAMES only): 5  {"taskId":5,"traceId":5,"title":5,"workspacePath":5,"createdAt":5,"updatedAt":5,"mode":5}
+   key names found in those incomplete rows (names only, no values): {"(empty object)":5}
+
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: exists
+
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\Users\Chasin-Love\.spark\v2\logs\2026-12-02.log  modified Wed Dec 02 2026 09:38:39 GMT+0530 (India Standard Time)
+[2026-12-02 09:37:51.608] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:51.592] [pid:22808] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
+[2026-12-02 09:37:51.656] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:51.654] [pid:22808] [zcode-agent-service] The account provider config was delivered to the Spark agent {"providerCount":10,"reason":"workspace_read_presentation","receivedRevision":"account:[\"zcode-builtin:49:[hidden-long-string]\",[{\"providerId\":\"account:zai-individual-coding-plan\",\"config\":{\
+[2026-12-02 09:37:51.738] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:51.732] [pid:22808] [lean-tools] Lean tools decision {"scope":"runtime-materialization","mode":"local","reason":"small-local-model","modelBaseUrlKnown":true,"modelBaseUrlHost":"127.0.0.1:11434"}
+[2026-12-02 09:37:52.711] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:52.710] [pid:22808] [extensions] static table rev=1 plugins=9 extensions=0 held=0 items=0 (startup)
+[2026-12-02 09:37:52.714] [info] [pid:27064] [renderer] [extension-slots] static table {"rev":1,"plugins":9,"items":0}
+[2026-12-02 09:37:52.723] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:52.719] [pid:22808] [extensions] declarations pushed gen=1 extensions=0
+[2026-12-02 09:37:52.727] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:52.725] [pid:22808] [zcode-agent-service] ZCode Protocol workspace/readPresentation finished {"durationMs":3493,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
+[2026-12-02 09:37:52.729] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:52.726] [pid:22808] [zcode-host] [rpc:call] zcode-session.readWorkspacePresentation OK (3494.1ms)
+[2026-12-02 09:37:52.732] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:52.728] [pid:22808] [extensions] declarations pushed gen=1 extensions=0
+[2026-12-02 09:37:53.030] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.029] [pid:22808] [zcode-host] [rpc:call] spark-agent.sendConversationCommandV4 OK (3765.2ms)
+[2026-12-02 09:37:53.059] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.055] [pid:22808] [zcode-host] [rpc:listen] spark-agent.onDynamicSessionLifecycle subscribed
+[2026-12-02 09:37:53.065] [info] [pid:27064] [renderer] v4 conversation store connect started {"event":"v4.conversation.store.connect.started","generation":1,"hasBase":false,"module":"ui.v4.conversation_projection_store","status":"started","topic":"[hidden-long-string]"}
+[2026-12-02 09:37:53.069] [info] [pid:27064] [renderer] v4 session data lease acquired {"event":"v4.session_data.acquire","keepWarm":false,"module":"ui.v4.session_data_layer","openKind":"cold","refCount":1,"sessionId":"[hidden-long-string]","status":"completed","topic":"[hidden-long-string]"}
+[2026-12-02 09:37:53.072] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.058] [pid:22808] [zcode-host] [rpc:listen] spark-agent.onAgentRuntimeRestarted subscribed
+[2026-12-02 09:37:53.078] [info] [pid:27064] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
+[2026-12-02 09:37:53.087] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.082] [pid:22808] [extensions] workbench report sessions=1 drafts=1
+[2026-12-02 09:37:53.095] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.085] [pid:22808] [zcode-host] [rpc:call] extensions.reportWorkbench OK (5.6ms)
+[2026-12-02 09:37:53.689] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.686] [pid:22808] [zcode-host] [rpc:call] spark-agent.getSessionLifecycle OK (626.8ms)
+[2026-12-02 09:37:53.696] [info] [pid:27064] [renderer] v4 conversation subscription started {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","event":"v4.conversation.subscribe.started","module":"ui.v4.conversation_transport","runtimeGeneration":0,"sessionId":"[hidden-long-string]","status":"started","topic":"
+[2026-12-02 09:37:53.728] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.719] [pid:22808] [zcode-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (3.0ms)
+[2026-12-02 09:37:53.822] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:53.821] [pid:22808] [zcode-host] [rpc:call] spark-agent.subscribeConversationV4 OK (92.4ms)
+[2026-12-02 09:37:53.828] [info] [pid:27064] [renderer] v4 conversation subscription acknowledged {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","durationMs":132,"event":"v4.conversation.subscribe.acknowledged","module":"ui.v4.conversation_transport","runtimeGeneration":0,"sessionId":"[hidden-long-string]","
+[2026-12-02 09:37:53.831] [info] [pid:27064] [renderer] v4 conversation subscription activated {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","event":"v4.conversation.subscribe.activated","module":"ui.v4.conversation_transport","runtimeGeneration":0,"status":"completed","subscriptionId":"sub-mx5luy1d-37w8xid
+[2026-12-02 09:37:53.837] [info] [pid:27064] [renderer] v4 conversation store connect completed {"durationMs":766,"event":"v4.conversation.store.connect.completed","generation":1,"logEpoch":"mx5luy1d-37w8xidn","mode":"snapshot","module":"ui.v4.conversation_projection_store","status":"completed","subscriptionId":"sub-mx5luy1d-37w8xidn-1","topic":"[hidden-long-string]"}
+[2026-12-02 09:37:55.877] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.875] [pid:22808] [zcode-host] [rpc:listen] model-selection.onDidChange subscribed
+[2026-12-02 09:37:55.888] [info] [pid:27064] [main] [task-realtime] updated host workspace scopes {"hostId":"[hidden-long-string]","workspaceKeyCount":1}
+[2026-12-02 09:37:55.912] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.881] [pid:22808] [zcode-host] [rpc:call] setting.get OK (6.9ms)
+[2026-12-02 09:37:55.915] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.886] [pid:22808] [zcode-host] [rpc:call] model-selection.getView OK (10.0ms)
+[2026-12-02 09:37:55.928] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.906] [pid:22808] [zcode-host] [rpc:listen] source-server-management.onDidChangeState subscribed
+[2026-12-02 09:37:55.955] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.911] [pid:22808] [zcode-host] [rpc:listen] source-server-management.onDidChangeDirectory subscribed
+[2026-12-02 09:37:55.976] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.912] [pid:22808] [zcode-host] [rpc:call] system.info OK (0.1ms)
+[2026-12-02 09:37:56.002] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.919] [pid:22808] [zcode-host] [rpc:call] setting.get OK (6.4ms)
+[2026-12-02 09:37:56.016] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.930] [pid:22808] [zcode-host] [rpc:call] source-server-management.getSnapshot OK (24.4ms)
+[2026-12-02 09:37:56.033] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.957] [pid:22808] [zcode-host] [rpc:call] setting.get OK (42.7ms)
+[2026-12-02 09:37:56.037] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:55.978] [pid:22808] [zcode-host] [rpc:call] remote-projects.readDirectory OK (63.0ms)
+[2026-12-02 09:37:56.046] [info] [pid:27064] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
+[2026-12-02 09:37:56.055] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.025] [pid:22808] [extensions] workbench report sessions=1 drafts=1
+[2026-12-02 09:37:56.058] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.030] [pid:22808] [zcode-host] [rpc:call] extensions.reportWorkbench OK (6.0ms)
+[2026-12-02 09:37:56.105] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.103] [pid:22808] [zcode-host] [rpc:call] setting.get OK (2.9ms)
+[2026-12-02 09:37:56.181] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.176] [pid:22808] [zcode-host] [rpc:call] project.readTree OK (0.7ms)
+[2026-12-02 09:37:56.192] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.182] [pid:22808] [zcode-host] [rpc:call] system.listIntegratedTerminalShells OK (8.3ms)
+[2026-12-02 09:37:56.300] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.297] [pid:22808] [settingService] writing settings to: C:\Users\Chasin-Love\.spark\v2\setting.json keys: recentProjects,locale,localePreference,terminalInheritSystemProfile,[hidden-long-string],fileTreeHtmlClickOpensBrowser,vendorEngineEnabled,remoteSetupTimeLimitMinutes,cafeModeMinutes,cafeModeExp
+[2026-12-02 09:37:56.337] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.331] [pid:22808] [settingService] write done
+[2026-12-02 09:37:56.345] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.343] [pid:22808] [zcode-host] [rpc:call] setting.update OK (93.2ms)
+[2026-12-02 09:37:56.373] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:37:56.363] [pid:22808] [zcode-host] [rpc:call] remote-projects.readDirectory OK (91.1ms)
+[2026-12-02 09:38:01.845] [info] [pid:27064] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
+[2026-12-02 09:38:01.847] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:01.845] [pid:22808] [extensions] workbench report sessions=1 drafts=1
+[2026-12-02 09:38:01.850] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:01.846] [pid:22808] [zcode-host] [rpc:call] extensions.reportWorkbench OK (0.8ms)
+[2026-12-02 09:38:02.132] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:02.131] [pid:22808] [zcode-host] [rpc:call] setting.get OK (1.0ms)
+[2026-12-02 09:38:02.148] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:02.148] [pid:22808] [settingService] writing settings to: C:\Users\Chasin-Love\.spark\v2\setting.json keys: recentProjects,locale,localePreference,terminalInheritSystemProfile,[hidden-long-string],fileTreeHtmlClickOpensBrowser,vendorEngineEnabled,remoteSetupTimeLimitMinutes,cafeModeMinutes,cafeModeExp
+[2026-12-02 09:38:02.165] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:02.164] [pid:22808] [settingService] write done
+[2026-12-02 09:38:02.179] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:02.177] [pid:22808] [zcode-host] [rpc:call] setting.update OK (44.9ms)
+[2026-12-02 09:38:10.823] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.822] [pid:22808] [zcode-host] [rpc:listen] model-selection.onDidChange subscribed
+[2026-12-02 09:38:10.825] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.823] [pid:22808] [zcode-host] [rpc:listen] source-server-management.onDidChangeState subscribed
+[2026-12-02 09:38:10.828] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.824] [pid:22808] [zcode-host] [rpc:listen] source-server-management.onDidChangeDirectory subscribed
+[2026-12-02 09:38:10.829] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.824] [pid:22808] [zcode-host] [rpc:call] system.info OK (0.1ms)
+[2026-12-02 09:38:10.832] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.827] [pid:22808] [zcode-host] [rpc:call] setting.get OK (5.2ms)
+[2026-12-02 09:38:10.834] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.829] [pid:22808] [zcode-host] [rpc:call] model-selection.getView OK (5.9ms)
+[2026-12-02 09:38:10.836] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.830] [pid:22808] [zcode-host] [rpc:call] setting.get OK (5.9ms)
+[2026-12-02 09:38:10.839] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.832] [pid:22808] [zcode-host] [rpc:call] source-server-management.getSnapshot OK (9.0ms)
+[2026-12-02 09:38:10.843] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.834] [pid:22808] [zcode-host] [rpc:call] setting.get OK (9.2ms)
+[2026-12-02 09:38:10.866] [info] [pid:27064] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
+[2026-12-02 09:38:10.868] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.867] [pid:22808] [extensions] workbench report sessions=1 drafts=1
+[2026-12-02 09:38:10.871] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.867] [pid:22808] [zcode-host] [rpc:call] extensions.reportWorkbench OK (0.6ms)
+[2026-12-02 09:38:10.882] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:10.881] [pid:22808] [zcode-host] [rpc:call] system.listIntegratedTerminalShells OK (1.5ms)
+[2026-12-02 09:38:11.097] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:11.094] [pid:22808] [zcode-host] [rpc:call] setting.get OK (3.8ms)
+[2026-12-02 09:38:11.137] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:11.133] [pid:22808] [settingService] writing settings to: C:\Users\Chasin-Love\.spark\v2\setting.json keys: recentProjects,locale,localePreference,terminalInheritSystemProfile,[hidden-long-string],fileTreeHtmlClickOpensBrowser,vendorEngineEnabled,remoteSetupTimeLimitMinutes,cafeModeMinutes,cafeModeExp
+[2026-12-02 09:38:11.169] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:11.167] [pid:22808] [settingService] write done
+[2026-12-02 09:38:11.181] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:11.176] [pid:22808] [zcode-host] [rpc:call] setting.update OK (77.0ms)
+[2026-12-02 09:38:16.387] [info] [pid:27064] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
+[2026-12-02 09:38:16.390] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.388] [pid:22808] [extensions] workbench report sessions=1 drafts=1
+[2026-12-02 09:38:16.391] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.388] [pid:22808] [zcode-host] [rpc:call] extensions.reportWorkbench OK (0.6ms)
+[2026-12-02 09:38:16.682] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.681] [pid:22808] [zcode-host] [rpc:call] setting.get OK (1.1ms)
+[2026-12-02 09:38:16.690] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.690] [pid:22808] [settingService] writing settings to: C:\Users\Chasin-Love\.spark\v2\setting.json keys: recentProjects,locale,localePreference,terminalInheritSystemProfile,[hidden-long-string],fileTreeHtmlClickOpensBrowser,vendorEngineEnabled,remoteSetupTimeLimitMinutes,cafeModeMinutes,cafeModeExp
+[2026-12-02 09:38:16.705] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.703] [pid:22808] [settingService] write done
+[2026-12-02 09:38:16.713] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:16.710] [pid:22808] [zcode-host] [rpc:call] setting.update OK (28.3ms)
+[2026-12-02 09:38:18.509] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:18.508] [pid:22808] [zcode-host] [rpc:call] off-peak-task.list OK (0.8ms)
+[2026-12-02 09:38:36.439] [info] [pid:27064] [main] [memory] role=main reason=first rssKb=138692 heapUsedKb=37121 heapTotalKb=38196 externalKb=6164 arrayBuffersKb=0 app.willDownloadListeners=0 app.windows=1 broadcast.claims=0 broadcast.processes=1 guest.closedTabIds=0 guest.tabs=0 taskBus.leases=0 taskBus.sessionRoutes=0 taskBus.streamBatches=0 ws.chromium_other=121632 ws.gpu=132356 ws.host=83448 
+[2026-12-02 09:38:39.373] [info] [pid:27064] [main] [desktop-command] execute toggleMaximizeWindow windowId=1
+[2026-12-02 09:38:39.548] [info] [pid:27064] [main] [host-log] (local-1) [host] [2026-12-02 09:38:39.542] [pid:22808] [zcode-host] [memory] role=utility_host reason=first rssKb=67240 heapUsedKb=33952 heapTotalKb=37008 externalKb=6565 arrayBuffersKb=0 agent.pendingPermissions=0 agent.pendingUserInputs=0 agent.seqStates=0 agent.sessionEmitters=0 bots.liveStatusProgress=0 bots.runningTasks=0 bots.str
+
+Lines about paths and taskbar icon in that file (last 4):
+[2026-12-02 09:37:35.445] [info] [pid:27064] [main] [spark-paths] app=Spark Preview userData=C:\Users\Chasin-Love\AppData\Roaming\Spark Preview dataRoot=C:\Users\Chasin-Love\.spark appPath=C:\spark-native\Spark\resources\app.asar
+
+=== 6. Telemetry switch and running Spark processes ===
+SPARK_TELEMETRY_ENABLED is not set to 1 (telemetry is OFF) in this window.
+SPARK_ALLOW_VENDOR_ENDPOINTS is not set to 1 (vendor hosts blocked) in this window.
+Running programs whose name starts with electron or Spark (path only):
+C:\spark-native\Spark\Spark Preview.exe
+
+=== 8. Native app isolation (names, sizes, counts only) ===
+Native data folder C:\spark-native-data: exists
+   folder appdata: 0 files, 0.0 MB
+   folder home: 7 files, 0.1 MB
+      folder .spark: 4 files, 0.0 MB
+      folder appdata: 3 files, 0.1 MB
+   folder localappdata: 0 files, 0.0 MB
+   folder LocalLow: 3 files, 0.0 MB
+      folder Intel: 3 files, 0.0 MB
+   folder userdata: 69 files, 2.9 MB
+      folder session: 69 files, 2.9 MB
+
+End of report. Nothing was changed on this PC.

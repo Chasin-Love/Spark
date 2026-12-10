@@ -1,0 +1,167 @@
+SPARK-CHECK report (read-only). Created Thu Dec 03 2026 10:04:38 GMT+0530 (India Standard Time)
+Read it before you send it. It holds paths, versions, counts and the last log lines with secrets hidden. No chat text, no keys.
+This checker file: C:\spark-n7\scripts\spark-check.mjs  sha256=83a3ab75e6093fdcf4c459f7edc3791e33bc65c6a5195dbc876a9d94cd9963df
+
+=== 1. Machine ===
+Windows user folder: C:\Users\Chasin-Love
+Node: v24.22.1 | pnpm: 10.33.2 | OS: Windows_NT 10.0.26300 x64
+Disk free (system drive): 130.9 GB
+
+=== 2. Source trees ===
+-- C:\spark-n7: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark native build (Dec 2, 2026)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-n7\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-n6: exists
+   package.json name/version: zcode 4.0.0
+   build label file: Spark N6 (clean-install package)
+   Settings auto-hide switch code present: YES
+   installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
+   electron.exe: C:\spark-n6\node_modules\electron\dist\electron.exe (235.0 MB)
+   backup of original exe present: true
+   icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
+-- C:\spark-clean: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
+   electron.exe: C:\spark-clean\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+-- C:\ssrc: exists
+   package.json name/version: zcode 4.0.0
+   build label file: none (this tree is older than N6)
+   Settings auto-hide switch code present: NO
+   installer state folder C:\ssrc-state: none
+   electron.exe: C:\ssrc\node_modules\electron\dist\electron.exe (234.9 MB)
+   backup of original exe present: false
+   icon check: script not in this tree (older than N6)
+
+=== 3. Where Spark keeps its data (names, sizes, counts only) ===
+C:\Users\Chasin-Love\.spark: exists
+   total: 1893 files, 85.5 MB
+   folder backup: 2 files, 0.0 MB
+   folder cli: 1874 files, 83.3 MB
+   folder plugin-workspace: 0 files, 0.0 MB
+   folder preinstalled-tools: 0 files, 0.0 MB
+   folder v2: 17 files, 2.2 MB
+   folder workspace: 0 files, 0.0 MB
+Task index database: C:\Users\Chasin-Love\.spark\v2\tasks-index.sqlite (0.2 MB)
+   tasks in index: 10 (deleted flag: 0, archived: 0)
+   rows whose meta_json is missing a required field (field NAMES only): 9  {"taskId":9,"traceId":9,"title":9,"workspacePath":9,"createdAt":9,"updatedAt":9,"mode":9}
+   key names found in those incomplete rows (names only, no values): {"(empty object)":9}
+
+=== 4. Electron profile of the dev app (only the sidebar auto-hide key is looked at) ===
+C:\Users\Chasin-Love\AppData\Roaming\Spark Dev: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark: exists
+C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: exists
+
+=== 5. Last 80 lines of the newest log (secrets hidden) ===
+file: C:\spark-n7\native-delivery-build-b4.log  modified Thu Dec 03 2026 10:03:29 GMT+0530 (India Standard Time)
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=44.7.0 appOutDir=dist\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=C:\spark-n7\packages\desktop\dist\win-unpacked
+  • searching for node modules  pm=pnpm searchDir=C:\spark-n7\packages\desktop
+[bundle][heartbeat] electron-builder running elapsed_ms=30001 idle_ms=14935
+[bundle][heartbeat] electron-builder running elapsed_ms=60015 idle_ms=44949
+  • duplicate dependency references  dependencies=["@modelcontextprotocol/core@2.0.0","@modelcontextprotocol/server@2.0.0","@opentelemetry/resources@2.6.1","@opentelemetry/sdk-metrics@2.6.1","@opentelemetry/sdk-trace-base@2.6.1","@spark/provider@link:../provider","@spark/provider-node@link:../provider-node","@spark/services@link:../services","@spark/shared@link:../shared","@spark/zcode-cua@link:..
+  • platform-specific optional dependencies not bundled — add them to your project's optionalDependencies if your app requires them (pnpm 10+ does not auto-install transitive platform binaries)  dependencies=["@napi-rs/keyring-freebsd-x64@2.1.2","@[hidden-long-string]@2.1.2","@[hidden-long-string]@2.1.2","@napi-rs/keyring-win32-ia32-msvc@2.1.2","@napi-rs/canvas-android-arm64@0.1.100","@[hidden-lon
+[bundle][heartbeat] electron-builder running elapsed_ms=90018 idle_ms=25871
+[bundle][heartbeat] electron-builder running elapsed_ms=120032 idle_ms=55885
+[bundle][heartbeat] electron-builder running elapsed_ms=150047 idle_ms=85900
+[bundle][heartbeat] electron-builder running elapsed_ms=180058 idle_ms=115911
+[bundle][heartbeat] electron-builder running elapsed_ms=210062 idle_ms=145915
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\Spark Preview.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\tools\ugrep\ugrep.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\tools\ripgrep\rg.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\glm\packages\zcode-cua-plugin\node_modules\koffi\build\koffi\win32_x64\koffi.node
+[ci][timer] afterPack:[hidden-long-string] start
+[ci][timer] afterPack:scan-missing-runtime-modules start
+[ci][timer] afterPack:scan-missing-runtime-modules end duration_ms=1953
+[afterPack] runtime modules already complete, skip app.asar rewrite
+[ci][timer] afterPack:[hidden-long-string] end duration_ms=1963
+[ci][timer] afterPack:[hidden-long-string] start
+[ci][timer] afterPack:sourcemap-cleanup:asar-extract start
+[bundle][heartbeat] electron-builder running elapsed_ms=240073 idle_ms=9291
+[bundle][heartbeat] electron-builder running elapsed_ms=270087 idle_ms=39305
+[ci][timer] afterPack:sourcemap-cleanup:asar-extract end duration_ms=60736
+[bundle][heartbeat] electron-builder running elapsed_ms=300099 idle_ms=8574
+[afterPack] stripped sourceMappingURL references=5617 files=5593 maps=0
+[ci][timer] afterPack:sourcemap-cleanup:asar-pack start
+[bundle][heartbeat] electron-builder running elapsed_ms=330103 idle_ms=13966
+[bundle][heartbeat] electron-builder running elapsed_ms=360104 idle_ms=43967
+[bundle][heartbeat] electron-builder running elapsed_ms=390113 idle_ms=73976
+[ci][timer] afterPack:sourcemap-cleanup:asar-pack end duration_ms=99070
+[bundle][heartbeat] electron-builder running elapsed_ms=420115 idle_ms=4907
+[afterPack] resources sourcemap cleanup references=229 files=229 maps=0
+[ci][timer] afterPack:[hidden-long-string] end duration_ms=199587
+[ci][timer] afterPack:[hidden-long-string] start
+[ci][timer] afterPack:[hidden-long-string] end duration_ms=898
+[ci][timer] afterPack:assertPackagedNodePtyPrebuild start
+[ci][timer] afterPack:assertPackagedNodePtyPrebuild end duration_ms=1
+[ci][timer] afterPack:assertPackagedCuaSharp start
+[ci][timer] afterPack:assertPackagedCuaSharp end duration_ms=1
+[ci][timer] afterPack:assertPackagedCuaKoffi start
+[ci][timer] afterPack:assertPackagedCuaKoffi end duration_ms=1
+[ci][timer] afterPack:assertPackagedCuaHelper start
+[ci][timer] afterPack:assertPackagedCuaHelper end duration_ms=1
+[ci][timer] afterPack:[hidden-long-string] start
+[ci][timer] afterPack:[hidden-long-string] end duration_ms=0
+[ci][timer] afterPack:signPreinstalledEntryShim start
+[ci][timer] afterPack:signPreinstalledEntryShim end duration_ms=0
+  • executing @electron/fuses  electronPath=dist\win-unpacked\Spark Preview.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\d3dcompiler_47.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\dxcompiler.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\dxil.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\ffmpeg.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\Spark Preview.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\vk_swiftshader.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\vulkan-1.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\ssh2\util\pagent.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\ssh2\lib\protocol\crypto\build\Release\sshcrypto.node
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-x64\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-x64\conpty.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-arm64\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\third_party\conpty\1.23.251008001\win10-arm64\conpty.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty.node
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty_console_list.node
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\pty.node
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\winpty-agent.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\winpty.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty\OpenConsole.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty\conpty.dll
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\app.asar.unpacked\node_modules\@napi-rs\keyring-win32-x64-msvc\keyring.win32-x64-msvc.node
+[ci][timer] afterSign:[hidden-long-string] start
+[ci][timer] afterSign:[hidden-long-string] end duration_ms=0
+[ci][timer] bundle:electron-builder end duration_ms=434132
+[ci][timer] bundle:verify-runtime-dependencies start
+[ci][timer] bundle:verify-runtime-dependencies end duration_ms=1836
+[bundle] dir-only build done: C:\spark-n7\packages\desktop\dist\win-unpacked
+
+Lines about paths and taskbar icon in that file (last 4):
+(none in the last 200 KB)
+
+=== 6. Telemetry switch and running Spark processes ===
+SPARK_TELEMETRY_ENABLED is not set to 1 (telemetry is OFF) in this window.
+SPARK_ALLOW_VENDOR_ENDPOINTS is not set to 1 (vendor hosts blocked) in this window.
+Running programs whose name starts with electron or Spark (path only):
+none
+
+=== 8. Native app isolation (names, sizes, counts only) ===
+Native data folder C:\spark-native-data: exists
+   folder appdata: 0 files, 0.0 MB
+   folder home: 7 files, 0.1 MB
+      folder .spark: 4 files, 0.0 MB
+      folder appdata: 3 files, 0.1 MB
+   folder localappdata: 0 files, 0.0 MB
+   folder LocalLow: 3 files, 0.0 MB
+      folder Intel: 3 files, 0.0 MB
+   folder userdata: 69 files, 2.9 MB
+      folder session: 69 files, 2.9 MB
+
+End of report. Nothing was changed on this PC.

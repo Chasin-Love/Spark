@@ -1,0 +1,22 @@
+{
+  "name": "image-search",
+  "version": "0.2.0",
+  "description": "Spark image search MCP server (local, openly licensed images) for illustrations and reference images.",
+  "description_i18n": {
+    "en": "Spark image search MCP server (local, openly licensed images) for illustrations and reference images.",
+    "zh-CN": "Spark 官方搜图 MCP 服务，用于查找插图与参考配图。"
+  },
+  "author": {
+    "name": "Spark"
+  },
+  "license": "Apache-2.0",
+  "mcpServers": {
+    "image_search": {
+      "command": "node",
+      "args": [
+        "${SPARK_PLUGIN_ROOT}/dist/server.mjs"
+      ],
+      "timeoutMs": 90000
+    }
+  }
+}

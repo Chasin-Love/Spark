@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [],
+  "files": [
+    "src/hooks/useAppPanels.ts",
+    "src/app-shell/types.ts",
+    "src/DesktopTopOverlay.tsx",
+    "src/quickpick/quickPickCommands.ts"
+  ],
+  "compilerOptions": { "noEmit": true, "skipLibCheck": true }
+}

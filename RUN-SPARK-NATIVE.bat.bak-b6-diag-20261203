@@ -1,0 +1,42 @@
+@echo off
+setlocal
+title Spark NATIVE app - EMPTY profile (your real chats and settings are not touched)
+rem Starts the packaged Spark.exe with its own empty home, profile and caches in C:\spark-native-data.
+rem It does not read or write C:\Users\<you>\.spark or %APPDATA%\Spark Dev. Delete C:\spark-native-data to reset.
+rem NOT yet proven on Windows.
+set "ROOT=C:\spark-native-data"
+if not exist "%ROOT%\home" mkdir "%ROOT%\home"
+if not exist "%ROOT%\appdata" mkdir "%ROOT%\appdata"
+if not exist "%ROOT%\localappdata" mkdir "%ROOT%\localappdata"
+if not exist "%ROOT%\userdata" mkdir "%ROOT%\userdata"
+set "USERPROFILE=%ROOT%\home"
+set "HOME=%ROOT%\home"
+set "APPDATA=%ROOT%\appdata"
+set "LOCALAPPDATA=%ROOT%\localappdata"
+set "SPARK_DESKTOP_HOME_DIR=%ROOT%\home"
+set "SPARK_DESKTOP_USER_DATA_DIR=%ROOT%\userdata"
+set "SPARK_TELEMETRY_ENABLED="
+set "SPARK_ALLOW_VENDOR_ENDPOINTS="
+echo Starting the native Spark with the empty profile %ROOT%
+if not exist "%~dp0Spark\Spark.exe" (
+  echo.
+  echo PROBLEM: %~dp0Spark\Spark.exe is missing - the app was not installed correctly.
+  echo Re-run the delivery bat, then try again.
+  pause
+  exit /b 1
+)
+tasklist /fi "imagename eq Spark.exe" 2>nul | find /i "Spark.exe" >nul
+if not errorlevel 1 (
+  echo.
+  echo Spark is ALREADY RUNNING. Windows allows only one copy per profile:
+  echo this launch would hand over to the running copy and show nothing.
+  echo Either switch to the existing window, or end "Spark Preview" in Task Manager
+  echo (all of its processes), then run this bat again.
+  pause
+  exit /b 1
+)
+start "" "%~dp0Spark\Spark.exe"
+echo The app opens in its own window as "Spark Preview" - look for it on the taskbar.
+echo This window closes by itself in 15 seconds; you can also close it now.
+timeout /t 15 >nul
+endlocal

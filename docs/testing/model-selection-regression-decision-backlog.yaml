@@ -1,0 +1,1854 @@
+schemaVersion: 1
+backlogId: model-selection-regression-decisions
+title: Implicit decisions and contract verification checklist of the model-selection regression matrix
+status: planning
+language: zh-CN
+purpose: >-
+  List separately the edge cases across model providers, model selection, thinking depth, Registry, request projection, Session, queue, remote resume and
+  downstream model consumers that cannot be safely assumed, for product rulings, documentation convergence, implementation verification and later pruning.
+statusValues:
+  undefined: "Product behavior is not yet clear enough and needs a ruling"
+  contract-conflict: "Existing specs, implementations or established cases conflict with each other; the authoritative account must converge first"
+  resolved-needs-proof: "A design tendency or implementation fact exists, but test/log/request evidence is still needed"
+  pruned-by-contract: "Pruned by an explicit invariant; the record is kept to prevent it from being added back by mistake"
+decisionRule: >-
+  undefined and contract-conflict must not directly generate formal E2E that asserts product behavior; resolved-needs-proof
+  enters the verification queue instead of asking the user again; pruned-by-contract may only prune after citing an invariant.
+summary:
+  totalEntries: 114
+  decisionEntries: 64
+  contractConflictEntries: 12
+  proofEntries: 38
+  note: "decisionEntries only marks undefined items that need a product/contract decision; it does not mean only these items need testing."
+evidenceConventions:
+  - "newer-design: the newer Provider refactor interaction/selection design"
+  - "state-space: conversation-product-state-space.md"
+  - "protocol: conversation-product-protocol.md or conversation-protocol-declaration.md"
+  - "runtime: the resolver, input-intent, ModelFactory or handler of the current live code"
+  - "case-catalog: existing cases in conversation-session-case-catalog.md"
+  - "graph: the feature-boundary-planner graph; when there is no live codegraph index, results must not be fabricated"
+entries:
+  - id: DEC-001
+    domain: selection
+    status: undefined
+    question: "When a blank new conversation first opens the picker, Recent is invalid and Host preferred is also invalid; what should be shown?"
+    options:
+      [
+        "Empty state and block sending",
+        "The picker shows the unavailable reason but lets the user enter Provider settings",
+        "Automatically select any available model",
+      ]
+    recommendation: "Prefer the empty state with a clear repair entry; silently selecting any model is forbidden."
+    evidence:
+      [
+        "runtime: modelSelectionRecent only accepts selectable Recent, otherwise falls back to Host preferred",
+        "blocking: the first send cannot form a complete selection",
+      ]
+    blockingCases: [MSR-DRAFT-001]
+
+  - id: DEC-002
+    domain: selection
+    status: undefined
+    question: "Recent recorded provider/model, but the model is later disabled; should the draft keep the intent, switch to preferred, or clear?"
+    options: ["Keep the intent and show unavailable", "Switch to Host preferred", "Clear and require re-selection"]
+    recommendation: "Keep the intent by default until the user explicitly re-selects; whether sending is allowed is decided separately by the capability guard."
+    evidence:
+      [
+        "newer-design: selection-state requires an existing Session not to silently fall back when unavailable",
+        "runtime: Recent only serves as an optional initial value when selectable",
+      ]
+    blockingCases: [MSR-DRAFT-003, MSR-SESSION-007]
+
+  - id: DEC-003
+    domain: selection
+    status: undefined
+    question: "When Recent, Host preferred and provider family default all exist, is the priority fixed as Recent > Host preferred > family default?"
+    options: ["Fix that priority", "Use different priorities per surface", "Only allow explicit Host preferred"]
+    recommendation: "Keep a unified priority; any surface exception must be declared explicitly."
+    evidence:
+      [
+        "runtime: the workspace-keyed fallback chain of modelSelectionRecent",
+        "docs: new-task/manual-switch resolution chain",
+      ]
+    blockingCases: [MSR-DRAFT-001, MSR-SURFACE-007]
+
+  - id: DEC-004
+    domain: selection
+    status: undefined
+    question: "When the user only switches provider without re-selecting a model, is the original modelId kept as cross-provider intent?"
+    options:
+      ["Changing the provider clears modelId and re-resolves", "Migrate by same-name model", "Keep the original modelId until validation fails"]
+    recommendation: "Do not auto-migrate by same-name string; re-resolve the model after the provider changes."
+    evidence:
+      [
+        "runtime: the providerId/modelId of ModelSelection is the complete identity",
+        "risk: two Providers may have same-named models",
+      ]
+    blockingCases: [MSR-SELECT-002, MSR-REG-002]
+
+  - id: DEC-005
+    domain: selection
+    status: resolved-needs-proof
+    question: "Can the model selection display value directly use provider/model$variant as the cross-process and persisted value?"
+    options:
+      [
+        "Display encoding only; the protocol uses a structured ModelSelection",
+        "Allow the string as a compatibility format",
+        "Use the display string everywhere",
+      ]
+    recommendation: "Adopt the first option; round-trip evidence for slash, colon, dollar and empty values must be added."
+    evidence:
+      [
+        "runtime: packages/shared/src/model-selection.ts",
+        "newer-design: sparse intent separated from canonical submission",
+      ]
+    blockingCases: [MSR-REG-002, MSR-REG-003]
+
+  - id: DEC-006
+    domain: selection
+    status: undefined
+    question: "When one operation changes provider, model and thought together, should a validation failure roll back everything or keep part of the draft?"
+    options:
+      ["Atomically roll back to the authoritative draft", "Keep acceptable fields and clear the failed ones", "Keep user input and mark it red"]
+    recommendation: "Commits use atomic semantics; whether the renderer draft keeps uncommitted intent needs a separate definition."
+    evidence:
+      [
+        "newer-design: authoritative draft model config and CAS",
+        "runtime: the composer draft has renderer-local reactive intent",
+      ]
+    blockingCases: [MSR-DRAFT-004, MSR-SESSION-002]
+
+  - id: DEC-007
+    domain: selection
+    status: undefined
+    question: "When model capability changes after the picker opens, should sending use the snapshot from open time or the Registry at submit time?"
+    options: ["Re-validate the Registry at submit time", "Reuse the picker-open snapshot", "Block and require a refresh when the two disagree"]
+    recommendation: "Re-validate at submit time; if the selected value has become invalid, keep the intent and give an explainable error."
+    evidence:
+      ["runtime: the target Host Registry is the authority", "risk: remote Registry loading/revision changes"]
+    blockingCases: [MSR-DRAFT-005, MSR-REG-006]
+
+  - id: DEC-008
+    domain: selection
+    status: undefined
+    question: "When selectable, disabled and deprecated versions of the same modelId appear together, how should picker grouping and default resolution be decided?"
+    options:
+      [
+        "Only selectable versions go into the default candidates; historical values stay locked separately",
+        "Show all mixed and sort by revision",
+        "deprecated automatically maps to the new model",
+      ]
+    recommendation: "Separate candidates from historical display; implicit revision migration is forbidden."
+    evidence:
+      ["registry: model membership and enablement design", "blocking: disabled-current UI still has conflicts"]
+    blockingCases: [MSR-REG-005, MSR-UI-003]
+
+  - id: DEC-009
+    domain: selection
+    status: undefined
+    question: "When a model's default thought/variant changes, does an existing sparse selection's empty option follow the new default?"
+    options:
+      [
+        "The empty option resolves the latest default at each ModelFactory creation",
+        "Freeze to the Session after first resolution",
+        "Write back the Session selection whenever the Registry updates",
+      ]
+    recommendation: "The empty option does not persist a concrete default; resolution follows the current design at execution time, but an explicit override is never overwritten."
+    evidence:
+      [
+        "newer-design: ModelSelection sparse intent, missing options resolved at ModelFactory creation",
+      ]
+    blockingCases: [MSR-REASON-006, MSR-SESSION-008]
+
+  - id: DEC-010
+    domain: selection
+    status: undefined
+    question: "After the user switches across models, is the previous thought override cleared, migrated, or kept and validated on the new model?"
+    options: ["Clear thought override across models", "Keep and validate, block when incompatible", "Migrate by same-name thought"]
+    recommendation: "Clear thought override across models; this is the current composer fact, but all surfaces must be unified."
+    evidence:
+      [
+        "runtime: useDraftConfigControl cross-model clears thought",
+        "risk: Automation/Off-Peak/CLI may have different paths",
+      ]
+    blockingCases: [MSR-REASON-007, MSR-SURFACE-009]
+
+  - id: DEC-011
+    domain: selection
+    status: resolved-needs-proof
+    question: "Does a model menu selection change Recent immediately, or only when the Submission is accepted?"
+    options:
+      [
+        "Write Recent only on an accepted Submission",
+        "Write Recent immediately when a menu item is selected",
+        "Write Recent after the first real response",
+      ]
+    recommendation: "Write Recent only on an accepted Submission; evidence is needed for desktop, remote and failure/cancel paths."
+    evidence:
+      [
+        "newer-design: the App Recent update point is App accepts Submission",
+        "runtime: SessionPane writes recent after accepted ACK",
+      ]
+    blockingCases: [MSR-DRAFT-006, MSR-SESSION-009]
+
+  - id: DEC-012
+    domain: selection
+    status: resolved-needs-proof
+    question: "When Edit/Retry/Guide/Queue copies the model selection from a source Submission, may the user explicitly choose 'use current model'?"
+    options:
+      [
+        "Inherit the source Submission by default; using the current model must be an explicit new selection",
+        "Always read the current Session",
+        "Edit/Retry inherit while Queue does not",
+      ]
+    recommendation: "Inherit the source Submission by default; in the future current-model becomes an explicit SelectionSource."
+    evidence:
+      [
+        "newer-design: edit/retry inherit source Submission ModelSelection",
+        "state-space: queue freezes model/thought Selection",
+      ]
+    blockingCases: [MSR-QUEUE-003, MSR-EDIT-001]
+
+  - id: DEC-013
+    domain: registry
+    status: undefined
+    question: "When the Built-in, Account and Personal provider layers define the same providerId/modelId, what are the override order and field merge rules?"
+    options: ["Override wholesale by explicit precedence", "Merge by field", "Detect the conflict and hide that provider"]
+    recommendation: "Provider identity first converges by explicit precedence; field merge is only allowed for fields the schema explicitly lists."
+    evidence:
+      [
+        "registry: provider-and-model-configuration-overview",
+        "runtime: ProviderConfigResolver source overlays",
+      ]
+    blockingCases: [MSR-REG-004, MSR-REG-007]
+
+  - id: DEC-014
+    domain: registry
+    status: undefined
+    question: "When old, current and unknown revisions of the same Provider config exist, does the Registry publish atomically?"
+    options:
+      ["Publish only complete, revision-consistent snapshots", "Publish some fields first", "Fall back to the old revision and stay usable"]
+    recommendation: "Publish only complete consistent snapshots; on failure keep the last usable snapshot and record the reason."
+    evidence:
+      ["registry: atomic Registry publish seed case", "risk: built-in/account revision mismatch"]
+    blockingCases: [MSR-REG-004, MSR-REG-008]
+
+  - id: DEC-015
+    domain: registry
+    status: undefined
+    question: "When provider config is missing but model membership exists, should the candidate be hidden, shown unavailable, or allowed to save and wait for config?"
+    options: ["Show unavailable and block sending", "Hide the candidate", "Allow saving the selection and fail at execution"]
+    recommendation: "Saving the intent may be allowed, but execution must fail closed; the display state keeps the unavailable reason."
+    evidence:
+      [
+        "registry: membership/enablement layered from complete config",
+        "runtime: target Host Registry authority",
+      ]
+    blockingCases: [MSR-REG-009, MSR-AUTH-004]
+
+  - id: DEC-016
+    domain: registry
+    status: undefined
+    question: "After a provider endpoint/baseURL change, do already-created Active Models hot-update, or does it only affect later ModelFactory creations?"
+    options:
+      [
+        "Active Model is immutable; only later models are affected",
+        "Hot-update at the next chunk",
+        "Terminate the old model and auto-retry on the new endpoint",
+      ]
+    recommendation: "Active Model is immutable; endpoint changes only affect future creations, in-flight requests are not rewritten."
+    evidence:
+      [
+        "newer-design: active Model immutable; provider config changes apply to future Model creation",
+      ]
+    blockingCases: [MSR-REG-010, MSR-SESSION-005]
+
+  - id: DEC-017
+    domain: registry
+    status: undefined
+    question: "During Registry loading, refresh and publish, should the picker show the old snapshot, an empty state or a loading lock?"
+    options: ["Show the old snapshot marked stale", "Clear and lock selection", "Keep showing merged candidates under loading"]
+    recommendation: "Stale-read when a usable old snapshot exists; without a snapshot, block submissions that depend on the Registry."
+    evidence:
+      [
+        "runtime: remote Registry loading must not fallback local",
+        "state: registry revision/readiness dimension",
+      ]
+    blockingCases: [MSR-REG-003, MSR-REG-011]
+
+  - id: DEC-018
+    domain: registry
+    status: undefined
+    question: "May remote and local workspace provider registries share a cache?"
+    options: ["Strictly isolate by workspaceKey", "Same providerId may share read-only facts", "Share by workspacePath"]
+    recommendation: "Isolate by workspaceKey; any sharing must go through an explicit immutable facts cache design."
+    evidence:
+      [
+        "AGENTS: workspaceIdentity and workspacePath semantics are separated",
+        "runtime: model-selection-recent key uses workspaceKey",
+      ]
+    blockingCases: [MSR-REMOTE-001, MSR-REMOTE-004]
+
+  - id: DEC-019
+    domain: registry
+    status: contract-conflict
+    question: "Are the old client-config/magic_name/fallback/tombstone paths still semantic sources of the current Registry?"
+    options:
+      [
+        "The Provider Registry is the only current source; old paths only do migration",
+        "Old paths and the Registry are bidirectionally compatible",
+        "Surfaces keep reading separately",
+      ]
+    recommendation: "Adopt the Registry as the single current source; keep migration compatibility but forbid new cases from depending on legacy semantics."
+    evidence:
+      [
+        "newer-design: design-v2 authority order",
+        "planning: graph drift marks legacy references stale",
+      ]
+    blockingCases: [MSR-REG-012, MSR-MIGRATION-001]
+
+  - id: DEC-020
+    domain: registry
+    status: contract-conflict
+    question: "Does the Provider registry's provider identity include account, workspace, host and endpoint, not just providerId?"
+    options:
+      [
+        "Identity is providerId plus host/workspace/account scope",
+        "providerId only",
+        "An endpoint change generates a new providerId",
+      ]
+    recommendation: "Selection identity and config scope are separated; authority across workspace/host must carry identity."
+    evidence:
+      ["AGENTS: remote workspaceIdentity must carry through", "newer-design: target Host Registry authority"]
+    blockingCases: [MSR-REG-003, MSR-REMOTE-001]
+
+  - id: DEC-021
+    domain: registry
+    status: contract-conflict
+    question: "When a Registry publish fails, may consumers see a mixed old/new provider/model snapshot?"
+    options:
+      [
+        "Partial publish forbidden; keep using the previous snapshot",
+        "Allow per-provider updates",
+        "Allow the renderer to see an optimistic snapshot first",
+      ]
+    recommendation: "Partial publish forbidden; a renderer optimistic state only represents intent and must not masquerade as Registry authority."
+    evidence:
+      [
+        "registry: atomic Registry publish design/case",
+        "AGENTS: UI cannot call Repo and Host is authority",
+      ]
+    blockingCases: [MSR-REG-004, MSR-REG-013]
+
+  - id: DEC-022
+    domain: registry
+    status: resolved-needs-proof
+    question: "Do Provider config and credential updates only affect later ModelFactory creations, without modifying historical provenance already persisted?"
+    options:
+      [
+        "Historical provenance is immutable; future models read the latest config",
+        "Recompute history retroactively from provider config",
+        "Rerun the current task on update",
+      ]
+    recommendation: "Historical provenance is immutable; add request/usage evidence for the same Session before and after the config update."
+    evidence:
+      ["newer-design: active Model immutable", "planning: provenance is a separate assertion layer"]
+    blockingCases: [MSR-REG-010, MSR-RECOVERY-004]
+
+  - id: DEC-023
+    domain: registry
+    status: resolved-needs-proof
+    question: "When the Provider/model display label, opaque modelId and wire model name disagree, which one enters provenance?"
+    options:
+      ["Persist the structured providerId/modelId and the final wire name", "Persist only the display label", "Persist only the wire name"]
+    recommendation: "Persist at least the structured identity and the wire projection; the display label can only be a derived value."
+    evidence:
+      [
+        "runtime: model selection type and adapter request projection",
+        "risk: opaque IDs contain reserved display characters",
+      ]
+    blockingCases: [MSR-REG-002, MSR-REQ-004]
+
+  - id: DEC-024
+    domain: entitlement
+    status: undefined
+    question: "When the Provider is connected but plan entitlement is still loading, may the saved selection keep displaying and queueing?"
+    options:
+      [
+        "Keep the intent, block execution until entitlement is ready",
+        "Fall back to preferred immediately",
+        "Allow the request and let the server reject it",
+      ]
+    recommendation: "Keep the intent and fail closed before execution; temporary loading must not break the user's choice."
+    evidence:
+      [
+        "factor: entitlement loading is separate from provider auth",
+        "seed: MSR-AUTH-002 preserves saved selection",
+      ]
+    blockingCases: [MSR-AUTH-002, MSR-QUEUE-004]
+
+  - id: DEC-025
+    domain: entitlement
+    status: undefined
+    question: "When entitlement flips from allowed to denied, how are existing Sessions, queued Submissions and Automation records each handled?"
+    options:
+      ["Keep history; block future execution with a notice", "Migrate everything to an available preferred", "Clean up all unavailable selections"]
+    recommendation: "History and records keep the intent; future execution fails closed per scope; automatic migration needs an explicit product contract."
+    evidence:
+      [
+        "planning: Session/Automation/Off-Peak records are separate authorities",
+        "risk: saved explicit models must not silently change",
+      ]
+    blockingCases: [MSR-AUTH-005, MSR-QUEUE-005, MSR-SURFACE-002]
+
+  - id: DEC-026
+    domain: entitlement
+    status: undefined
+    question: "When a model is selectable but the operation (such as tools, image, long context) exceeds entitlement, does validation happen in the picker or at request preflight?"
+    options:
+      [
+        "The picker does static capability filtering, preflight does the final validation",
+        "Filter only in the picker",
+        "Handle only after the network response",
+      ]
+    recommendation: "Two-layer validation with static filtering plus pre-execution preflight; a server rejection must not be treated as normal pruning."
+    evidence:
+      [
+        "planning: adapter preflight + request body",
+        "factor: entitlement and model capability are independent dimensions",
+      ]
+    blockingCases: [MSR-AUTH-006, MSR-REQ-001]
+
+  - id: DEC-027
+    domain: entitlement
+    status: undefined
+    question: "During account switching, OAuth refresh or coding-plan changes, does the current Active Model finish its in-flight requests?"
+    options:
+      ["In-flight uses the already-bound auth; later requests use the new auth", "Abort immediately and retry", "Share the latest auth token"]
+    recommendation: "The auth context bound at request time is not rewritten mid-flight; later ModelFactory creations use the latest credentials."
+    evidence:
+      [
+        "planning: request auth is execution-local and dynamic",
+        "AGENTS: fail before network for auth failure",
+      ]
+    blockingCases: [MSR-AUTH-007, MSR-SESSION-010]
+
+  - id: DEC-028
+    domain: entitlement
+    status: undefined
+    question: "When a personal key, OAuth and a team proxy are all available for the same provider, is selection by auth priority or by provider config priority?"
+    options:
+      ["Auth sources have an explicit priority and record provenance", "The last-written credential wins", "Try each in turn after a request fails"]
+    recommendation: "Unbounded retry forbidden; pick a single auth context that is observable before failure."
+    evidence:
+      [
+        "planning: provider/account/personal config are separate layers",
+        "risk: retry can duplicate side effects",
+      ]
+    blockingCases: [MSR-AUTH-008, MSR-REQ-006]
+
+  - id: DEC-029
+    domain: entitlement
+    status: undefined
+    question: "When an organization policy forbids a model but the user already has history, is the history page readable, retryable, editable or fully locked?"
+    options: ["History stays readable; retry/new submissions are blocked per policy", "History is also hidden", "History auto-migrates to an allowed model"]
+    recommendation: "Separate read from write; silently changing historical provenance is forbidden."
+    evidence:
+      [
+        "planning: provenance/history is immutable",
+        "factor: policy, access, operation and recovery are separate",
+      ]
+    blockingCases: [MSR-AUTH-009, MSR-EDIT-002]
+
+  - id: DEC-030
+    domain: entitlement
+    status: contract-conflict
+    question: "When a model is unavailable, is the existing case's 'fall back to an available model and promote as last-selected' still the current contract?"
+    options:
+      [
+        "Keep explicit intent; silent fallback forbidden",
+        "Keep the old fallback and update Recent",
+        "Fall back only for new conversations; existing Sessions do not fall back",
+      ]
+    recommendation: "Follow the newer selection-state: no silent fallback; old I56/I58/I61 must be marked legacy or rewritten."
+    evidence:
+      [
+        "newer-design: existing Session unavailable selection preserves intent",
+        "case-catalog: I56/I58/I61 define fallback behavior",
+      ]
+    blockingCases: [MSR-SESSION-007, MSR-REG-005]
+
+  - id: DEC-031
+    domain: entitlement
+    status: resolved-needs-proof
+    question: "When entitlement changes before execution, is a failure guaranteed not to write Recent, Session Selection, usage or provenance?"
+    options:
+      [
+        "Fail closed before admission/commit; none of the four side effects is written",
+        "Write the selection first and fail asynchronously",
+        "Write new provenance after fallback",
+      ]
+    recommendation: "No accepted-Submission side effect occurs before failure; add failure ledger evidence."
+    evidence:
+      [
+        "newer-design: Recent and Session Selection update on accepted Submission",
+        "planning: auth fail before network",
+      ]
+    blockingCases: [MSR-AUTH-005, MSR-SESSION-009]
+
+  - id: DEC-032
+    domain: entitlement
+    status: resolved-needs-proof
+    question: "For the same model capability under different account entitlements, may the candidate signature be reused?"
+    options:
+      [
+        "The capability signature may be reused; entitlement is a separate access dimension",
+        "The whole candidate object is isolated per account",
+        "Reuse only by display label",
+      ]
+    recommendation: "Model capability and access separately; tests must prove pruning does not leak selectable state across accounts."
+    evidence:
+      [
+        "catalog: model expansion by capability-and-wire signature",
+        "factor: provider access profile is independent dimension",
+      ]
+    blockingCases: [MSR-AUTH-006, MSR-REMOTE-005]
+
+  - id: DEC-033
+    domain: reasoning
+    status: undefined
+    question: "Must the four thought-option states - missing, null, default and explicit-off - be distinguished?"
+    options:
+      [
+        "Distinguish missing/default/explicit-off/explicit-value",
+        "null and missing are equivalent",
+        "Keep only the final wire value",
+      ]
+    recommendation: "Keep at least the missing vs explicit-off distinction of sparse intent; provider mapping happens at the wire layer."
+    evidence:
+      [
+        "newer-design: sparse ModelSelection intent",
+        "factor: reasoning source and wire profile are separate",
+      ]
+    blockingCases: [MSR-REASON-001, MSR-REASON-008]
+
+  - id: DEC-034
+    domain: reasoning
+    status: undefined
+    question: "When the user sets both reasoning effort and thinking budget, which is the authority?"
+    options:
+      [
+        "Provider-specific mapping produces one canonical budget",
+        "budget overrides effort",
+        "effort overrides budget",
+      ]
+    recommendation: "Define each provider's canonical mapping first; the generic layer must not guess priority from field names."
+    evidence:
+      [
+        "planning: provider reasoning wire profile",
+        "seed: Anthropic fixed/adaptive budget and GLM max/high",
+      ]
+    blockingCases: [MSR-REASON-003, MSR-REASON-009]
+
+  - id: DEC-035
+    domain: reasoning
+    status: undefined
+    question: "Do same-named high/medium/low across providers mean the same product semantics, or are they merely provider-local enums?"
+    options:
+      [
+        "The product layer is intent; adapters allow provider-local mapping",
+        "Same-named values must be wire-identical",
+        "The picker shows independent labels per provider",
+      ]
+    recommendation: "The product layer keeps intent but provenance must record the final wire mapping; same names are not equivalent."
+    evidence:
+      [
+        "factor: reasoning profile and provider wire profile are separate",
+        "seed: Qwen/Kimi/MiMo and GLM mappings differ",
+      ]
+    blockingCases: [MSR-REASON-001, MSR-REASON-002]
+
+  - id: DEC-036
+    domain: reasoning
+    status: undefined
+    question: "When switching to a model that does not support reasoning, is an explicit thought cleared, an error raised, or downgraded to no-think?"
+    options: ["Clear and require confirmation", "Auto-downgrade to no-think", "Keep and block at send time"]
+    recommendation: "Clear the draft override across models; an existing explicit Session intent is kept and the failure is explained at execution preflight."
+    evidence:
+      [
+        "runtime: composer cross-model clears thought",
+        "risk: existing Session intent must not silently mutate",
+      ]
+    blockingCases: [MSR-REASON-010, MSR-SESSION-008]
+
+  - id: DEC-037
+    domain: reasoning
+    status: undefined
+    question: "May reasoning parameters be used together with tools, structured output and JSON mode?"
+    options:
+      [
+        "Explicitly allowed/forbidden by the adapter capability matrix",
+        "Always allowed by the generic layer",
+        "tools/schema disabled whenever reasoning is present",
+      ]
+    recommendation: "Preflight against the adapter capability matrix; every conflicting combination must have a wire assertion."
+    evidence:
+      [
+        "planning: modality/tool/structured output is a high-risk projection",
+        "factor: capability cross-product",
+      ]
+    blockingCases: [MSR-REQ-001, MSR-REASON-011]
+
+  - id: DEC-038
+    domain: reasoning
+    status: undefined
+    question: "When the reasoning max budget conflicts with the model max output/context budget, truncate, reject, or auto-compress?"
+    options: ["Reject at preflight and explain the budget relationship", "Auto-clamp to the available limit", "Send first and let the provider truncate"]
+    recommendation: "Reject implicit clamp by default; if the product wants clamping, the effective value must be recorded."
+    evidence:
+      [
+        "factor: context/max-output and reasoning budget are separate dimensions",
+        "seed: Anthropic thinking budget",
+      ]
+    blockingCases: [MSR-REASON-003, MSR-REQ-002]
+
+  - id: DEC-039
+    domain: reasoning
+    status: undefined
+    question: "Is the wire semantics of nothink/no-reasoning omitting the field, sending false, sending a zero budget, or a provider-specific extra body?"
+    options:
+      ["Map per the provider wire contract, defaulting to the minimal request", "Uniformly send false", "Uniformly send a zero budget"]
+    recommendation: "Follow the provider contract; a generic false/zero must not override adapters that do not support the field."
+    evidence:
+      ["seed: GLM-5.2 max/high/nothink", "seed: Qwen/Kimi/MiMo extra-body minimal projection"]
+    blockingCases: [MSR-REASON-001, MSR-REQ-003]
+
+  - id: DEC-040
+    domain: reasoning
+    status: undefined
+    question: "When the provider does not support thought but the UI still receives an old Session thought, is that intent kept in history, snapshot and usage?"
+    options:
+      ["Keep intent/provenance; do not project it into the request", "Clear everything", "Project it as the provider default and overwrite history"]
+    recommendation: "Historical intent and this request's projection are separate; history is not rewritten."
+    evidence:
+      [
+        "planning: four-layer assertions include Selection, Active Model, Request Projection, Provenance",
+      ]
+    blockingCases: [MSR-REASON-010, MSR-RECOVERY-005]
+
+  - id: DEC-041
+    domain: reasoning
+    status: contract-conflict
+    question: "When the current protocol/state-space conflicts over a queued thought's 'latest Session config' vs 'freeze on enqueue', which is authoritative?"
+    options:
+      [
+        "Freeze the full Submission's model/thought; only Provider facts refresh at execution",
+        "Read the latest Session at consumption",
+        "Distinguish by delivery kind",
+      ]
+    recommendation: "Adopt the frozen-Submission semantics of the newer interaction design, state-space and input-intent; clean up old invariants."
+    evidence:
+      [
+        "newer-design: queue item stores complete Submission",
+        "protocol: queuedPromptUsesLatestSessionConfig conflicts with queuedSubmissionPreservesSelection",
+      ]
+    blockingCases: [MSR-QUEUE-001, MSR-QUEUE-002]
+
+  - id: DEC-042
+    domain: reasoning
+    status: resolved-needs-proof
+    question: "When reasoning wire mapping fails, is it guaranteed that a trimmed 'approximate request' is not sent?"
+    options: ["Preflight fail closed", "Drop incompatible fields and continue", "Fall back to the model default"]
+    recommendation: "Fail closed; only an explicit adapter contract may drop fields."
+    evidence:
+      ["planning: adapter preflight", "factor: request projection must be independently asserted"]
+    blockingCases: [MSR-REASON-011, MSR-REQ-003]
+
+  - id: DEC-043
+    domain: reasoning
+    status: resolved-needs-proof
+    question: "Do resend, retry, compact and the title sidecar copy the main request's thought intent?"
+    options:
+      [
+        "Per operation-specific policy; sidecars may force no reasoning",
+        "Copy everything",
+        "All use the provider default",
+      ]
+    recommendation: "Record querySource per operation; title/Git sidecars must not pollute the main Session thought."
+    evidence:
+      [
+        "planning: title sidecar forces no reasoning; Git commit has querySource-specific behavior",
+        "factor: downstream consumers are separate surfaces",
+      ]
+    blockingCases: [MSR-SIDE-001, MSR-SIDE-002]
+
+  - id: DEC-044
+    domain: reasoning
+    status: resolved-needs-proof
+    question: "When switching thought/model mid-stream, must the current response, usage and reasoning trace all belong to the old Active Model?"
+    options:
+      [
+        "Everything in-flight is immutable; the switch only affects later Submissions",
+        "Later chunks use the new model",
+        "The switch request waits for the response to complete before ACK",
+      ]
+    recommendation: "In-flight is immutable; add same-model proof for chunks, usage and provenance."
+    evidence: ["newer-design: active Model immutable", "seed: MSR-SESSION-005 stream model switch"]
+    blockingCases: [MSR-SESSION-005, MSR-RECOVERY-006]
+
+  - id: DEC-045
+    domain: reasoning
+    status: resolved-needs-proof
+    question: "When the reasoning trace is unavailable or the provider returns an invalid signature, does repair/retry change the original model/thought provenance?"
+    options:
+      [
+        "repair history encoding only，model/thought provenance immutable",
+        "retry with lower reasoning",
+        "fallback model and mark repaired",
+      ]
+    recommendation: "repair only fixes canonical history/request encoding; any model fallback must be an explicit new Submission."
+    evidence:
+      [
+        "seed: MSR-RECOVERY-001 unsigned reasoning repair",
+        "planning: canonical history immutability",
+      ]
+    blockingCases: [MSR-RECOVERY-001, MSR-RECOVERY-007]
+
+  - id: DEC-046
+    domain: session-queue
+    status: contract-conflict
+    question: "After busy input is queued, does consumption use the model/thought frozen at admission, or read the latest Session config?"
+    options:
+      [
+        "Freeze the complete Submission; only Provider config/credentials refresh at execution",
+        "Read the latest Session at consumption",
+        "desktop and mobile use different semantics",
+      ]
+    recommendation: "Adopt frozen Submission; desktop-continuous and web-remote-replayable only differ in delivery, not in selection semantics."
+    evidence:
+      [
+        "newer-design: Queue item stores complete Submission",
+        "protocol: queuedPromptUsesLatestSessionConfig conflicts with queuedSubmissionPreservesSelection",
+      ]
+    blockingCases: [MSR-QUEUE-001, MSR-QUEUE-002]
+
+  - id: DEC-047
+    domain: session-queue
+    status: undefined
+    question: "The user edits the draft before queue admission, clicks send, then edits the draft again immediately; can the later change affect the already-queued item?"
+    options:
+      [
+        "No; an accepted Submission is an immutable snapshot",
+        "Read the draft before execution",
+        "Only thought changes allowed, model changes not",
+      ]
+    recommendation: "It cannot affect queued items; the renderer draft only affects future Submissions."
+    evidence:
+      [
+        "newer-design: canonical Submission at acceptance",
+        "AGENTS: renderer keeps draft and optimistic overlay, CLI owns accepted FIFO",
+      ]
+    blockingCases: [MSR-QUEUE-006, MSR-DRAFT-002]
+
+  - id: DEC-048
+    domain: session-queue
+    status: undefined
+    question: "When Provider config changes while a queue item waits, which facts refresh and which selections do not?"
+    options:
+      [
+        "Refresh credentials/endpoint/revision facts; do not refresh provider/model/thought intent",
+        "Re-resolve the whole item to preferred",
+        "All fields frozen",
+      ]
+    recommendation: "Selection and provider facts are separate; refresh facts at execution and fail closed if the selection has become invalid."
+    evidence:
+      [
+        "newer-design: execution refreshes current Provider config/credentials",
+        "planning: Active Model and Request Projection are separate layers",
+      ]
+    blockingCases: [MSR-QUEUE-007, MSR-REG-010]
+
+  - id: DEC-049
+    domain: session-queue
+    status: undefined
+    question: "When a queue item's explicit thought is no longer supported after a provider revision update, should the item be dropped, blocked, or auto-changed to default?"
+    options: ["Block the item and keep the retryable intent", "Drop it and record the reason", "Auto-change to provider default"]
+    recommendation: "Keep the intent and block execution; a new Submission is only created after the user explicitly re-selects."
+    evidence:
+      [
+        "newer-design: unavailable explicit selection preserves intent",
+        "factor: queue item stores full Submission",
+      ]
+    blockingCases: [MSR-QUEUE-008, MSR-REASON-010]
+
+  - id: DEC-050
+    domain: session-queue
+    status: contract-conflict
+    question: "Is Session Selection updated when the model switch ACK is accepted, or when an ordinary Submission is accepted and starts the Loop/Guide?"
+    options:
+      [
+        "Session Selection updates only when an ordinary Submission is accepted",
+        "Update as soon as the switch ACK is accepted",
+        "Both update but distinguished by source",
+      ]
+    recommendation: "Follow the newer selection-state: update only on accepted ordinary Submissions; the switch ACK only changes runtime intent."
+    evidence:
+      [
+        "newer-design: Session Selection updates when ordinary Submission starts Loop or Guide",
+        "case-catalog: I54 says switch ACK updates global recent tuple before Submission",
+      ]
+    blockingCases: [MSR-SESSION-009, MSR-DRAFT-006]
+
+  - id: DEC-051
+    domain: session-queue
+    status: undefined
+    question: "When switchModelConfig and send arrive together, is send guaranteed to see either the complete pre-switch or complete post-switch config?"
+    options:
+      [
+        "Atomic ordering through the CLI CommandInbox barrier",
+        "Renderer timestamp decides",
+        "send may use a mixed provider/model",
+      ]
+    recommendation: "It must be an atomic snapshot in CommandInbox admission order; mixed identity is forbidden."
+    evidence:
+      [
+        "AGENTS: CLI/runtime CommandInbox is one FIFO authority",
+        "seed: MSR-SESSION-003 switch barrier and send race",
+      ]
+    blockingCases: [MSR-SESSION-003, MSR-QUEUE-009]
+
+  - id: DEC-052
+    domain: session-queue
+    status: undefined
+    question: "When a switch command is stale/noop/duplicate, must the ACK carry the authoritative effective config, or only return success/failure?"
+    options:
+      ["ACK returns the authoritative config and revision", "Only return a boolean", "Force a full snapshot refresh on failure"]
+    recommendation: "The ACK should carry enough authoritative config/revision so the renderer stops using a stale optimistic draft."
+    evidence:
+      [
+        "runtime: V4 model-config handler and CAS",
+        "seed: MSR-SESSION-002 noop/stale/duplicate/failed switch",
+      ]
+    blockingCases: [MSR-SESSION-002, MSR-SESSION-011]
+
+  - id: DEC-053
+    domain: session-queue
+    status: undefined
+    question: "When a model-switch command is accepted but the first subsequent Submission is rejected, do Recent and Session Selection roll back?"
+    options:
+      [
+        "Nothing is written, or commit once per accepted Submission, so no rollback is needed",
+        "Write first, then roll back",
+        "Keep the switch result but mark it unused",
+      ]
+    recommendation: "Without a Submission side effect, Recent/Session Selection is not written; whether a runtime switch persists follows the command contract separately."
+    evidence:
+      [
+        "newer-design: Recent/Session Selection are tied to accepted Submission",
+        "risk: failure after switch ACK",
+      ]
+    blockingCases: [MSR-SESSION-009, MSR-SESSION-012]
+
+  - id: DEC-054
+    domain: session-queue
+    status: undefined
+    question: "When Queue, Guide and ordinary send share one FIFO, may Guide's model-step switch overtake an already-queued ordinary Submission?"
+    options:
+      [
+        "Strict FIFO; no overtaking accepted items",
+        "Guide boundary has priority",
+        "Merge execution by the current Session model",
+      ]
+    recommendation: "Keep a single FIFO; Guide switches only at its own model-step boundary."
+    evidence:
+      [
+        "newer-design: Queue and Guide use Submission fixed selection; Guide switches at model-step boundary",
+        "AGENTS: FIFO follows CLI serial admission order",
+      ]
+    blockingCases: [MSR-QUEUE-010, MSR-SURFACE-010]
+
+  - id: DEC-055
+    domain: session-queue
+    status: undefined
+    question: "When cancel, stop, timeout or provider failure happens between admission and execution, does the queue item keep its original model intent?"
+    options:
+      ["Keep it in the discard/failure ledger; it cannot be rewritten to a new model", "Delete with no record", "Auto-retry with the current model"]
+    recommendation: "Keep the auditable original intent; a retry must create an explicit new Submission."
+    evidence: ["planning: queue facts/discard ledger", "factor: exactly-once output and provenance"]
+    blockingCases: [MSR-QUEUE-011, MSR-RECOVERY-008]
+
+  - id: DEC-056
+    domain: session-queue
+    status: resolved-needs-proof
+    question: "Does a new Submission from Edit/Retry fully copy the source's provider/model/thought, rather than only the text?"
+    options: ["Fully copy the selection intent", "Copy only provider/model", "Read the current Session config"]
+    recommendation: "Fully copy the source selection; add three layers of provenance: source, new submission and request."
+    evidence:
+      [
+        "newer-design: Edit/Retry inherit source Submission ModelSelection",
+        "runtime: composerSubmissionConfig freezes at click",
+      ]
+    blockingCases: [MSR-EDIT-001, MSR-QUEUE-003]
+
+  - id: DEC-057
+    domain: session-queue
+    status: resolved-needs-proof
+    question: "When a Queue item moves from the desktop continuous path to mobile replayable recovery, does the selection snapshot stay fully consistent?"
+    options:
+      [
+        "Keep the Submission selection consistent; only fill the replay gap/snapshot",
+        "Read the latest Session at recovery",
+        "mobile uses its own model default",
+      ]
+    recommendation: "Keep the selection consistent; delivery only affects recovery and event delivery, not model semantics."
+    evidence:
+      [
+        "AGENTS: continuous/replayable boundary",
+        "newer-design: same CLI Session runtime and frozen Submission",
+      ]
+    blockingCases: [MSR-QUEUE-002, MSR-REMOTE-006]
+
+  - id: DEC-058
+    domain: session-queue
+    status: resolved-needs-proof
+    question: "When a queued Submission finds a workspace identity mismatch at execution, is it rejected without falling back to a workspace with the same path?"
+    options:
+      ["Reject mismatches by workspaceKey and remoteSessionId", "Try matching by workspacePath", "Reuse the most recent host"]
+    recommendation: "Reject mismatches; workspacePath is only for execution and must not carry identity isolation."
+    evidence:
+      [
+        "AGENTS: workspaceIdentity is isolation identity, workspacePath is execution path",
+        "remote constraint: remoteSessionId must be carried",
+      ]
+    blockingCases: [MSR-REMOTE-001, MSR-REMOTE-004]
+
+  - id: DEC-059
+    domain: session-queue
+    status: resolved-needs-proof
+    question: "Can the same accepted Submission execute twice after reconnect/replay, producing two model provenances?"
+    options:
+      [
+        "admission ID/idempotency guarantees exactly-once admission",
+        "Allow duplicates but merge outputs",
+        "Execute per the last replay",
+      ]
+    recommendation: "Deduplicate by accepted Submission/admission identity; replay only restores facts, it does not re-admit."
+    evidence:
+      [
+        "AGENTS: stale run/owner protection and replayable recovery",
+        "factor: command result/idempotency dimension",
+      ]
+    blockingCases: [MSR-REMOTE-006, MSR-RECOVERY-008]
+
+  - id: DEC-060
+    domain: session-queue
+    status: resolved-needs-proof
+    question: "When Session restore hits a not-yet-ready Registry, may a local preferred model temporarily fill in?"
+    options:
+      [
+        "No cross-Host fallback; keep the unbound intent",
+        "Allow a temporary local preferred",
+        "Auto-fallback after a wait timeout",
+      ]
+    recommendation: "No cross-Host fallback; wait for target Host readiness or fail explicitly."
+    evidence:
+      [
+        "newer-design: cold resume preserves unavailable selection and reports unbound",
+        "seed: MSR-REG-003 remote loading does not fallback local",
+      ]
+    blockingCases: [MSR-REG-003, MSR-RECOVERY-009]
+
+  - id: DEC-061
+    domain: session-queue
+    status: undefined
+    question: "May concurrent Submissions in the same Session use different models, or must a model switch barrier complete first?"
+    options:
+      [
+        "Each Submission may carry its own selection",
+        "They must share the Session Active Model",
+        "Only queue items may differ, ordinary sends may not",
+      ]
+    recommendation: "The Submission selection is authoritative, but the protocol must define whether the runtime serializes execution; a UI ban is no substitute."
+    evidence:
+      [
+        "newer-design: canonical Submission carries ModelSelection",
+        "risk: active model versus submission intent",
+      ]
+    blockingCases: [MSR-SESSION-013, MSR-QUEUE-012]
+
+  - id: DEC-062
+    domain: session-queue
+    status: undefined
+    question: "When compact happens before or after a queued Submission, which model/thought does compact use, and does it affect the queue item?"
+    options:
+      [
+        "compact is a request-local policy; it does not change queued Submissions",
+        "compact uses the queue item's model",
+        "compact rewrites the queue item's model",
+      ]
+    recommendation: "compact does not change existing Submissions; its own model policy is recorded independently."
+    evidence:
+      [
+        "planning: Compact is a request-local downstream consumer",
+        "factor: compact and queue are separate operations",
+      ]
+    blockingCases: [MSR-QUEUE-013, MSR-SIDE-003]
+
+  - id: DEC-063
+    domain: session-queue
+    status: undefined
+    question: "Do internal Submissions from Goal, Guide or Automation share the Recent/Session Selection update rules with ordinary user Submissions?"
+    options:
+      [
+        "Internal Submissions do not pollute App Recent; update by surface record",
+        "All update Recent",
+        "All update Session Selection",
+      ]
+    recommendation: "Isolate side effects by source/surface; only contract-defined ordinary Chat Submissions update Chat Recent."
+    evidence:
+      [
+        "newer-design: Off-Peak does not write App Recent/Configured Default/Session Selection",
+        "planning: downstream consumers have isolated persistence",
+      ]
+    blockingCases: [MSR-SURFACE-003, MSR-SIDE-004]
+
+  - id: DEC-064
+    domain: session-queue
+    status: undefined
+    question: "When session switch, task restore and remote reconnect happen together, is the authority for model selection the timeline, the snapshot, or the current runtime?"
+    options:
+      [
+        "runtime command/result is the execution authority; snapshot/timeline serve as recovery evidence",
+        "The latest timeline row overrides runtime",
+        "The renderer snapshot overrides runtime",
+      ]
+    recommendation: "runtime is the execution authority; recovery must verify snapshot revision and stale runs."
+    evidence:
+      [
+        "AGENTS: owner/lease/stale run protection",
+        "planning: Session runtime, Snapshot and timeline have separate roles",
+      ]
+    blockingCases: [MSR-RECOVERY-009, MSR-REMOTE-007]
+
+  - id: DEC-065
+    domain: product-surface
+    status: contract-conflict
+    question: "Does a missing Automation modelSelection mean follow Workspace, follow Host preferred, or resolve-and-fix at save time?"
+    options:
+      [
+        "Missing means follow Workspace; Host preferred is resolved at dispatch",
+        "Fix the current model at save time",
+        "Read the Chat Session on every run",
+      ]
+    recommendation: "Adopt follow Workspace; only an explicit model is persisted, and dispatch only reads the Automation record and Host facts."
+    evidence:
+      [
+        "newer-design: Automation missing modelSelection means follow Workspace",
+        "planning: Automation record/run snapshot is separate from Chat Draft",
+      ]
+    blockingCases: [MSR-SURFACE-001, MSR-AUTH-010]
+
+  - id: DEC-066
+    domain: product-surface
+    status: contract-conflict
+    question: "When a Subagent has no explicit model, does it inherit the Parent Active Model, the Parent Submission model, or the Workspace preferred?"
+    options:
+      ["Inherit the Parent Active Model", "Inherit the Parent Submission that triggered it", "Use the Workspace preferred"]
+    recommendation: "Adopt Parent Active Model; only an explicit child override breaks inheritance, and child provenance is recorded."
+    evidence:
+      [
+        "newer-design: Subagent no explicit model inherits Parent Active Model",
+        "planning: Subagent has child runtime/timeline authority",
+      ]
+    blockingCases: [MSR-SURFACE-002, MSR-SUBAGENT-001]
+
+  - id: DEC-067
+    domain: product-surface
+    status: contract-conflict
+    question: "Is App Recent written at picker selection, switch ACK accepted, or ordinary Submission accepted?"
+    options: ["ordinary Submission accepted", "switch ACK accepted", "picker selection"]
+    recommendation: "Adopt ordinary Submission accepted; old I54 needs reclassification or updating."
+    evidence:
+      [
+        "newer-design: App Recent updates when App accepts Submission",
+        "case-catalog: I54 records switch ACK as earlier update point",
+      ]
+    blockingCases: [MSR-DRAFT-006, MSR-SESSION-009]
+
+  - id: DEC-068
+    domain: product-surface
+    status: undefined
+    question: "After an Off-Peak hidden model's option becomes invalid, should the edit page show the record, auto-repair, or refuse to save?"
+    options:
+      ["Keep the hidden exact model and show the unavailable state", "Auto-switch to preferred when the editor opens", "Refuse to load that task"]
+    recommendation: "Keep the record intent; run entitlement and Registry validation before save/execution."
+    evidence:
+      [
+        "planning: Off-Peak uses hidden exact model and separate task record",
+        "factor: Off-Peak is not ordinary Chat runtime",
+      ]
+    blockingCases: [MSR-OFF-001, MSR-AUTH-005]
+
+  - id: DEC-069
+    domain: product-surface
+    status: undefined
+    question: "May Off-Peak execution keep the thought from creation time, or should each schedule use the latest provider default?"
+    options:
+      [
+        "Explicit thought is frozen; empty thought uses the dispatch-time default",
+        "The whole item is fully frozen at creation",
+        "The whole item uses the dispatch-time Session config",
+      ]
+    recommendation: "Follow sparse selection semantics: explicit is frozen, missing resolves at execution."
+    evidence:
+      [
+        "newer-design: sparse intent and ModelFactory-time default resolution",
+        "planning: task record and run snapshot are distinct",
+      ]
+    blockingCases: [MSR-OFF-002, MSR-REASON-006]
+
+  - id: DEC-070
+    domain: product-surface
+    status: undefined
+    question: "Must the models used by Project memory and the Title sidecar be visible, configurable and auditable in the UI?"
+    options:
+      [
+        "At least auditable provenance; configuration per operation policy",
+        "Fully reuse the main conversation selection, visibly",
+        "Fully hidden and unrecorded",
+      ]
+    recommendation: "Record provenance at minimum; whether configuration is exposed is up to each operation owner."
+    evidence:
+      [
+        "planning: downstream consumers include Wiki, title, memory",
+        "factor: sidecar must not create ordinary user turn",
+      ]
+    blockingCases: [MSR-SURFACE-003, MSR-SIDE-005]
+
+  - id: DEC-071
+    domain: product-surface
+    status: undefined
+    question: "When the main model is unsupported, may sidecars like Git commit, Title, Goal verifier and Compact fall back independently?"
+    options:
+      [
+        "Fall back only per each one's explicit policy, defaulting to fail closed",
+        "Uniformly fall back to Workspace preferred",
+        "Uniformly reuse the main Active Model",
+      ]
+    recommendation: "operation-specific; a sidecar fallback must not be written back into the Chat Session or Recent."
+    evidence:
+      [
+        "planning: title/Git/Goal/Compact each have separate policy",
+        "risk: fallback can corrupt provenance",
+      ]
+    blockingCases: [MSR-SIDE-001, MSR-SIDE-002, MSR-SIDE-006]
+
+  - id: DEC-072
+    domain: product-surface
+    status: undefined
+    question: "Do Bot, TUI and CLI /model, /effort and /variant share schema and default chain with the V4 ModelSelection?"
+    options:
+      [
+        "Share the canonical schema with surface-local adapters",
+        "Fully independent schemas",
+        "CLI as global authority overrides the UI",
+      ]
+    recommendation: "Share the canonical type/resolver, keep surface-local commit/persistence."
+    evidence:
+      [
+        "catalog: tui is a distinct surface",
+        "planning: shared UI/source does not imply shared behavior",
+      ]
+    blockingCases: [MSR-SURFACE-011, MSR-CLI-001]
+
+  - id: DEC-073
+    domain: product-surface
+    status: undefined
+    question: "May the official MCP Coding Plan's provider/account facts be injected directly into the ordinary Model Registry?"
+    options:
+      [
+        "Share only auth facts, not ordinary model authority",
+        "Fully reuse the ordinary Registry",
+        "MCP facts override ordinary provider config",
+      ]
+    recommendation: "Share only explicit auth/access capability; the MCP credential owner does not become the ordinary model owner."
+    evidence:
+      [
+        "planning: official MCP is a separate auth context",
+        "AGENTS: domain boundaries prohibit cross-domain non-types imports",
+      ]
+    blockingCases: [MSR-AUTH-011, MSR-SURFACE-012]
+
+  - id: DEC-074
+    domain: product-surface
+    status: resolved-needs-proof
+    question: "After an Automation saves an explicit model, does a Host preferred change affect the next run?"
+    options:
+      [
+        "It does not affect the explicit record; it only affects follow Workspace",
+        "All Automations follow preferred",
+        "Copy one at save time and one at run time",
+      ]
+    recommendation: "An explicit record is unaffected by preferred changes; run snapshot and provenance evidence is needed."
+    evidence:
+      ["newer-design: explicit models persist; missing follows Workspace", "seed: MSR-SURFACE-001"]
+    blockingCases: [MSR-SURFACE-001, MSR-AUTH-010]
+
+  - id: DEC-075
+    domain: product-surface
+    status: resolved-needs-proof
+    question: "Does a Subagent explicit model pollute the parent Session Selection, App Recent or parent timeline?"
+    options:
+      [
+        "Only write child runtime/timeline provenance",
+        "Update parent Recent",
+        "Update parent Session Selection",
+      ]
+    recommendation: "Child authority is isolated from parent selection; add child/parent dual-provenance assertions."
+    evidence:
+      [
+        "newer-design: child explicit model and parent inheritance",
+        "planning: child runtime/timeline is separate owner",
+      ]
+    blockingCases: [MSR-SURFACE-002, MSR-SUBAGENT-002]
+
+  - id: DEC-076
+    domain: product-surface
+    status: resolved-needs-proof
+    question: "May a failed model request from an internal operation like Off-Peak, Wiki or Title trigger a main Session fallback?"
+    options:
+      [
+        "No; return failure per operation and stay isolated",
+        "May fall back to the main Active Model",
+        "May fall back without recording",
+      ]
+    recommendation: "No cross-operation fallback; failures and provenance must be locally auditable."
+    evidence:
+      [
+        "newer-design: Off-Peak does not write Chat Session state",
+        "planning: separate downstream consumers and persistence",
+      ]
+    blockingCases: [MSR-OFF-001, MSR-SURFACE-003, MSR-SIDE-001]
+
+  - id: DEC-077
+    domain: remote
+    status: undefined
+    question: "When mobile /remote opens the picker, are candidates sourced from the shared host snapshot, the remote workspace Registry, or the renderer cache?"
+    options:
+      [
+        "trusted shared host/target workspace Registry",
+        "mobile local cache",
+        "The relay aggregates provider facts",
+      ]
+    recommendation: "Only the target Host authority may be used; relay/main owns no model business state."
+    evidence:
+      [
+        "AGENTS: mobile attaches existing shared host; relay/main only transport and attachment",
+        "planning: remote Registry is target-host authority",
+      ]
+    blockingCases: [MSR-REMOTE-002, MSR-REG-003]
+
+  - id: DEC-078
+    domain: remote
+    status: undefined
+    question: "After reconnect, is a remote picker's optimistic selection restored, discarded, or merged with the snapshot?"
+    options:
+      [
+        "Only accepted Submissions are restored; uncommitted drafts are discarded or kept locally",
+        "Force-merge into runtime",
+        "Overwrite the host snapshot with the mobile draft",
+      ]
+    recommendation: "accepted and draft are separate; replayable only restores accepted facts and never promotes a draft into a command."
+    evidence:
+      [
+        "AGENTS: renderer keeps unsubmitted draft; replayable recovery has snapshot/gap boundary",
+        "planning: delivery profile is trusted host attachment",
+      ]
+    blockingCases: [MSR-REMOTE-003, MSR-REMOTE-006]
+
+  - id: DEC-079
+    domain: remote
+    status: undefined
+    question: "When a remote Session's provider/model selection hits a stale revision, should the client auto-refresh, replay the command, or ask the user to re-select?"
+    options:
+      ["One authoritative refresh; if still invalid, ask for re-selection", "Unlimited auto-replay", "Force-overwrite with the local draft"]
+    recommendation: "A single refresh/retry; revision/CAS must not be bypassed and replay must not loop forever."
+    evidence:
+      [
+        "seed: MSR-SESSION-004 provider.notInRegistry refresh/retry",
+        "AGENTS: stale run and owner protection",
+      ]
+    blockingCases: [MSR-REMOTE-003, MSR-SESSION-004]
+
+  - id: DEC-080
+    domain: remote
+    status: undefined
+    question: "When the same workspacePath is reachable on two remote identities, may remote-control reconnect match by path?"
+    options:
+      [
+        "Exact workspaceIdentity + remoteSessionId match required",
+        "Match by path, then ask the user",
+        "Most recent connection wins",
+      ]
+    recommendation: "Exact identity matching required; path is only for command cwd and display."
+    evidence:
+      [
+        "AGENTS: remote identity must not be replaced by workspacePath",
+        "planning: workspace identity dimension",
+      ]
+    blockingCases: [MSR-REMOTE-001, MSR-REMOTE-004]
+
+  - id: DEC-081
+    domain: remote
+    status: resolved-needs-proof
+    question: "Do desktop-continuous and web-remote-replayable share the same accepted Submission and model provenance?"
+    options:
+      [
+        "Share business facts; differ only in delivery/recovery",
+        "Each side produces its own Submissions",
+        "mobile re-resolves the model at recovery",
+      ]
+    recommendation: "Share the same CLI Session Runtime and Submission; add identity/provenance evidence for cross-side switching."
+    evidence:
+      [
+        "AGENTS: desktop continuous vs mobile replayable boundary",
+        "planning: same CLI Session Runtime",
+      ]
+    blockingCases: [MSR-QUEUE-002, MSR-REMOTE-006]
+
+  - id: DEC-082
+    domain: remote
+    status: resolved-needs-proof
+    question: "Can a remote owner/lease change alter a queued Submission's model selection or rebind the provider?"
+    options:
+      [
+        "owner/lease only routes; it does not change selection",
+        "The new owner re-resolves",
+        "A lease change cancels and falls back",
+      ]
+    recommendation: "Only routing/stale-run protection; selection and provider intent are held by the accepted Submission."
+    evidence:
+      [
+        "AGENTS: owner/lease routes commands and protects stale runs; must not delete owner checks",
+        "newer-design: queue freezes selection",
+      ]
+    blockingCases: [MSR-REMOTE-007, MSR-QUEUE-002]
+
+  - id: DEC-083
+    domain: remote
+    status: resolved-needs-proof
+    question: "When the replay gap lacks a model-switch ACK or a provider Registry update, which snapshot should recovery backfill?"
+    options:
+      [
+        "Recover from the runtime authoritative snapshot, then fill the gap",
+        "Rebuild from renderer local events",
+        "Rebuild from the relay cache",
+      ]
+    recommendation: "The runtime snapshot is authoritative; the relay only passes through and cannot fabricate model facts."
+    evidence:
+      [
+        "AGENTS: relay/main do not own Session/Task/Snapshot state",
+        "planning: recovery snapshot and timeline roles",
+      ]
+    blockingCases: [MSR-REMOTE-006, MSR-RECOVERY-009]
+
+  - id: DEC-084
+    domain: remote
+    status: resolved-needs-proof
+    question: "After a remote model request failure, can replay display a wrong fallback candidate as the accepted selection?"
+    options:
+      [
+        "failure/replay keeps the original intent; only an accepted new command changes selection",
+        "Show the current preferred",
+        "Show the model of the last successful request",
+      ]
+    recommendation: "Keep the original intent; the failure ledger, snapshot and renderer must agree."
+    evidence:
+      [
+        "newer-design: unavailable selection preserves intent",
+        "AGENTS: replayable recovery must not bypass accepted command boundary",
+      ]
+    blockingCases: [MSR-REMOTE-003, MSR-RECOVERY-009]
+
+  - id: DEC-085
+    domain: presentation
+    status: undefined
+    question: "When the model list is long with many same-named models, do sorting, grouping, search and keyboard navigation affect selection identity?"
+    options:
+      [
+        "Display ordering is purely derived; submission always uses structured identity",
+        "Ordering decides the default model",
+        "Search results may reverse-resolve the model by label",
+      ]
+    recommendation: "Display behavior must not change identity; search must carry the original candidate key."
+    evidence:
+      [
+        "planning: shared ModelConfigSelect only shares candidate/display conventions",
+        "risk: two providers can have same model name",
+      ]
+    blockingCases: [MSR-REG-002, MSR-UI-004]
+
+  - id: DEC-086
+    domain: presentation
+    status: undefined
+    question: "Must a disabled/unavailable current model have identical semantics across keyboard, screen reader, touch and mouse input?"
+    options: ["Unify locked/unavailable semantics", "Only guarantee mouse behavior", "Selectable by keyboard but not by mouse"]
+    recommendation: "Unify accessibility semantics; an input method must not bypass the capability/entitlement guard."
+    evidence:
+      [
+        "factor: presentation dimensions include keyboard/mouse/touch/a11y",
+        "blocking: disabled current model UI contract unresolved",
+      ]
+    blockingCases: [MSR-UI-003, MSR-UI-005]
+
+  - id: DEC-087
+    domain: presentation
+    status: undefined
+    question: "Must provider/model/reasoning error, loading, stale and unavailable states be shown separately, or merged into unavailable?"
+    options: ["At least distinguish loading/stale/unavailable/error", "Uniform disabled", "Only show provider error"]
+    recommendation: "Keep state semantics separate; copy may be shared but recovery actions and authority information must not be lost."
+    evidence:
+      [
+        "planning: Registry readiness, entitlement, capability and request failure are distinct",
+        "factor: state dimensions",
+      ]
+    blockingCases: [MSR-REG-003, MSR-AUTH-002, MSR-UI-006]
+
+  - id: DEC-088
+    domain: presentation
+    status: undefined
+    question: "How is the pending optimistic overlay of a model/thinking-depth change cleaned up on ACK, failure, disconnect and stale response?"
+    options:
+      ["Clean up precisely by command ID/revision", "Clean up on any snapshot arrival", "Clean up after a timeout and keep the local value"]
+    recommendation: "Clean up by command identity and authoritative revision; unrelated snapshots must not overwrite it."
+    evidence:
+      [
+        "AGENTS: renderer keeps pending optimistic overlay; host owner/lease is routing only",
+        "runtime: V4 command/CAS path",
+      ]
+    blockingCases: [MSR-UI-007, MSR-REMOTE-003]
+
+  - id: DEC-089
+    domain: presentation
+    status: undefined
+    question: "Under themes, languages, narrow viewports and mobile bottom sheets, must model identity and the unavailable reason stay fully visible?"
+    options:
+      [
+        "identity and reason must not be omitted; responsive collapsing is allowed",
+        "Narrow screens show only the model label",
+        "mobile uses a simplified candidate identity",
+      ]
+    recommendation: "The full identity stays in the accessible label/detail; it may collapse visually but a label must not replace the key."
+    evidence:
+      [
+        "AGENTS: UI changes must support desktop/mobile, two themes and i18n",
+        "planning: presentation is low-weight cross dimension",
+      ]
+    blockingCases: [MSR-UI-004, MSR-REMOTE-002]
+
+  - id: DEC-090
+    domain: presentation
+    status: resolved-needs-proof
+    question: "Can model switch, Submission accepted, request projection and final provenance be correlated to the same operation ID in UI and logs?"
+    options:
+      [
+        "Use command/submission/request/provenance correlation IDs",
+        "Rely only on sessionId",
+        "Only record the final model label",
+      ]
+    recommendation: "Use layered correlation IDs; high-frequency stream details go to debug, lifecycle outcomes stay at info/warn/error."
+    evidence:
+      [
+        "AGENTS: service logger level rules and RPC logging middleware",
+        "planning: four-layer assertions and provenance",
+      ]
+    blockingCases: [MSR-OBS-001, MSR-OBS-002]
+
+  - id: DEC-091
+    domain: migration
+    status: contract-conflict
+    question: "When a historical Session snapshot from an early version or old format has only a model string and no providerId/thought source, how should recovery complete it?"
+    options:
+      [
+        "Complete it via an explicit legacy decoder and mark migration provenance",
+        "Complete it from the current preferred",
+        "Refuse recovery and require rebuilding",
+      ]
+    recommendation: "Allow reversible legacy decode; when identity cannot be proven, stay unbound and never silently guess preferred."
+    evidence:
+      [
+        "planning: opaque model IDs and legacy migration boundary",
+        "risk: old snapshots may lack structured Selection",
+      ]
+    blockingCases: [MSR-MIGRATION-002, MSR-RECOVERY-009]
+
+  - id: DEC-092
+    domain: migration
+    status: contract-conflict
+    question: "How should early accepted cases already written into the conversation case catalog (fallback, latest-Session queue, switch ACK writes Recent) be handled?"
+    options:
+      [
+        "Reclassify as legacy/undefined per the newer accepted design and update",
+        "Keep as the current regression contract",
+        "Keep both behaviors as compatibility branches",
+      ]
+    recommendation: "Old cases must not override the newer accepted design; after reclassification, decide the compatibility window and migration tests."
+    evidence:
+      [
+        "design-v2 README: authority order puts newer accepted design and current proof above old design",
+        "case-catalog: I04/I54/I56/I58/I61 conflict with newer selection-state",
+      ]
+    blockingCases: [MSR-MIGRATION-003, MSR-QUEUE-001, MSR-SESSION-007]
+
+  - id: DEC-093
+    domain: migration
+    status: resolved-needs-proof
+    question: "When old persisted Recent uses a workspacePath key, how does migration to a workspaceIdentity key avoid mixing data across remote workspaces?"
+    options:
+      [
+        "Local paths may migrate compatibly; remote identities get no fuzzy migration",
+        "Migrate all paths directly to identities",
+        "Clear all Recent",
+      ]
+    recommendation: "Local may use explicit fallback; remote must migrate only after identity/session proof."
+    evidence:
+      [
+        "runtime: modelSelectionRecent key is workspaceIdentity?.trim() || workspacePath",
+        "AGENTS: remote identity must not be replaced by path",
+      ]
+    blockingCases: [MSR-REMOTE-001, MSR-MIGRATION-004]
+
+  - id: DEC-094
+    domain: migration
+    status: resolved-needs-proof
+    question: "After migration, can the magic_name, fallback and tombstone fields of an old provider config still change the current model candidates?"
+    options:
+      [
+        "Only generate a migration audit; they do not feed the new resolver",
+        "Keep working as implicit fallback",
+        "Map field by field into the new schema",
+      ]
+    recommendation: "The new resolver does not read old semantics; the migration tool emits an audit and explicitly alarms on unmappable items."
+    evidence:
+      [
+        "planning: legacy paths are migration-only",
+        "design-v2 README: old design is lower authority than current resolver/tests",
+      ]
+    blockingCases: [MSR-MIGRATION-001, MSR-REG-012]
+
+  - id: DEC-095
+    domain: observability
+    status: resolved-needs-proof
+    question: "Which secret-free facts must the model-selection regression record to distinguish selection, Registry, auth and adapter projection failures?"
+    options:
+      [
+        "Record hashed identity, revision, selection source, capability and wire-shape summaries",
+        "Record the full request/auth",
+        "Record only the error string",
+      ]
+    recommendation: "Record redactable structured summaries; never persist live credentials or complete sensitive requests."
+    evidence:
+      [
+        "AGENTS: logger production volume and secret boundaries",
+        "planning: evidence layers include request/provenance without credentials",
+      ]
+    blockingCases: [MSR-OBS-003, MSR-AUTH-007]
+
+  - id: DEC-096
+    domain: observability
+    status: resolved-needs-proof
+    question: "When a provider adapter returns model mismatch, reasoning mismatch or empty completion, does the error classification affect retry/fallback policy?"
+    options:
+      [
+        "Classify as projection/auth/transport/content, with retry defined per class",
+        "Retry all provider errors the same way",
+        "Fall back the model on all errors",
+      ]
+    recommendation: "Error classification must come before retry/fallback; empty completion must not be lumped with auth failure."
+    evidence:
+      [
+        "seed: MSR-RECOVERY-002 empty completion retry",
+        "planning: adapter preflight, auth fail-before-network and exactly-once output",
+      ]
+    blockingCases: [MSR-RECOVERY-002, MSR-RECOVERY-010]
+
+  - id: DEC-097
+    domain: observability
+    status: resolved-needs-proof
+    question: "Must the test generator's pruning report record the pruned combinations, the invariants relied on, and the uncovered pairs/triples?"
+    options: ["Record all three, replayably", "Record only the kept cases", "Record only the total count"]
+    recommendation: "Prune reasons and coverage gaps must be recorded; otherwise Cartesian pruning safety cannot be proven."
+    evidence:
+      [
+        "feature-boundary-planner: every prune needs named guard/invariant",
+        "planning: pairwise/3-wise strategy and formal-state-space handoff",
+      ]
+    blockingCases: [MSR-GEN-001, MSR-GEN-002]
+
+  - id: DEC-098
+    domain: config-release
+    status: undefined
+    question: "When the Configured Default file's schemaVersion is unknown or its JSON/schema is corrupt, should it be deleted, quarantined, kept with an alarm, or rolled back to legacy?"
+    options:
+      [
+        "Delete only confirmed-corrupt content; unknown versions are quarantined first",
+        "Delete on all parse failures",
+        "Roll back to legacy on all parse failures",
+      ]
+    recommendation: "Distinguish corruption from a future version; do not delete an unparseable newer version as if it were corrupt data."
+    evidence:
+      [
+        "runtime: model-selection-config-file-codec rejects unsupported version",
+        "runtime: repository currently removes decode failures under file lock",
+      ]
+    blockingCases: [MSR-MIGRATION-005, MSR-REG-014]
+
+  - id: DEC-099
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When Configured Default reads hit lock failure, permission failure, ENOENT or decode failure, must they produce distinct observable reasons?"
+    options:
+      [
+        "Distinguish unavailable/empty/corrupt, keeping a safe fallback",
+        "Return undefined for all failures",
+        "Block Registry startup on any failure",
+      ]
+    recommendation: "Distinguish the reasons; an unavailable watcher/lock must not masquerade as corrupt content."
+    evidence:
+      [
+        "runtime: NodeModelSelectionConfigRepository catches outer IO/lock errors separately from locked decode",
+        "code comment: lock/read/import failure cannot prove corruption",
+      ]
+    blockingCases: [MSR-REG-014, MSR-OBS-004]
+
+  - id: DEC-100
+    domain: config-release
+    status: undefined
+    question: "Does the Legacy importer run only when the file is missing, or also attempt import on corruption/unsupported versions?"
+    options: ["Import only on explicit ENOENT", "Import on all read failures", "Quarantine first, then import"]
+    recommendation: "Import only on ENOENT by default; otherwise an old value could overwrite a new config the user explicitly saved."
+    evidence:
+      [
+        "runtime: #readLocked invokes importLegacy only when readTextIfExists returns null",
+        "risk: corrupt/new config must not be silently overwritten",
+      ]
+    blockingCases: [MSR-MIGRATION-005, MSR-REG-014]
+
+  - id: DEC-101
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When the Configured Default file watcher is unavailable, must preference read/write and Registry startup keep working?"
+    options: ["The watcher only delivers invalidation; reads/writes continue", "Watcher failure blocks startup", "Fall back to in-memory values and stop persisting"]
+    recommendation: "Adopt a non-blocking watcher; add Linux/macOS/Windows and rename/atomic-write event evidence."
+    evidence:
+      [
+        "runtime: repository explicitly treats watcher as invalidation-only",
+        "AGENTS: multi-OS and async IO constraints",
+      ]
+    blockingCases: [MSR-REG-015, MSR-REMOTE-008]
+
+  - id: DEC-102
+    domain: config-release
+    status: undefined
+    question: "When the Config repository is disposed while read/save/watch refreshes are in flight, should the promises complete, cancel, or reject?"
+    options:
+      [
+        "Started IO completes but no longer emits; later calls reject",
+        "Abort everything",
+        "dispose waits for all watchers/IO to finish",
+      ]
+    recommendation: "Define an explicit lifecycle contract, avoiding post-dispose emits or writes to the wrong workspace."
+    evidence:
+      [
+        "runtime: repository has #disposed checks and watcher close but no universal abort signal",
+        "risk: async lifecycle affects model default visibility",
+      ]
+    blockingCases: [MSR-REG-016, MSR-REMOTE-008]
+
+  - id: DEC-103
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When the Bundled and Active/LKG Built-in Release revisions match but contents differ, trust Bundled, keep Active, or block startup?"
+    options: ["Trust Bundled and atomically repair Active", "Trust Active/LKG", "The whole release is invalid; block startup"]
+    recommendation: "The current implementation favors Bundled as the trusted baseline; add same-revision conflict evidence for source, rewrite and Registry snapshot."
+    evidence:
+      [
+        "runtime: selectReleaseCandidate returns bundled on same-revision content conflict",
+        "code comment: Active cache invalidation must not block trusted Bundled",
+      ]
+    blockingCases: [MSR-REG-017, MSR-MIGRATION-006]
+
+  - id: DEC-104
+    domain: config-release
+    status: undefined
+    question: "When the Active/LKG revision is higher than the current Bundled revision, may it drive candidates, or must it wait for a bundled upgrade?"
+    options:
+      [
+        "Allow a newer valid Active/LKG, with Bundled as fallback",
+        "Trust only Bundled",
+        "Treat any higher revision as a future version and quarantine",
+      ]
+    recommendation: "An explicit release compatibility policy is needed; a product contract cannot be replaced by the implementation detail of 'take the latest revision'."
+    evidence:
+      [
+        "runtime: selectReleaseCandidate chooses highest valid revision",
+        "risk: downgrade, forward-compatibility and offline startup",
+      ]
+    blockingCases: [MSR-REG-018, MSR-MIGRATION-006]
+
+  - id: DEC-105
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When a Built-in Release contains a retired Provider (such as builtin:zapi), reject the whole release or filter the single provider?"
+    options:
+      [
+        "Reject the whole release and go back to compatible candidates",
+        "Filter out the retired provider and publish the rest",
+        "Keep it but disable everything",
+      ]
+    recommendation: "The current implementation favors rejecting the whole release; add consistent evidence across remote, active and bundled sources."
+    evidence:
+      [
+        "runtime: decodeZCodeBuiltinRelease rejects RETIRED_ZAPI_PROVIDER_ID",
+        "code comment: prevent re-publishing retired provider through Host Registry",
+      ]
+    blockingCases: [MSR-REG-019, MSR-MIGRATION-007]
+
+  - id: DEC-106
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When endpointKey changes during a remote release fetch, must the old response be discarded without writing Active/LKG?"
+    options:
+      [
+        "Discard the old response and release the old lease",
+        "Still write it, to be overwritten by the new endpoint",
+        "Merge provider facts from both endpoints",
+      ]
+    recommendation: "Discard the old response; the endpoint is part of the release identity and cannot be merged."
+    evidence:
+      [
+        "runtime: synchronizer re-resolves endpointKey after fetch and returns skipped on change",
+        "AGENTS: remote identity and workspace boundaries",
+      ]
+    blockingCases: [MSR-REMOTE-008, MSR-REG-018]
+
+  - id: DEC-107
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When the shared refresh control file is corrupt, its schema unsupported, or a lease is left over, may it be rebuilt under the lock and refresh continue?"
+    options:
+      [
+        "The control file is a rebuildable coordination fact; rebuild under the lock",
+        "A corrupt control file blocks permanently",
+        "Every process ignores the file and refreshes concurrently",
+      ]
+    recommendation: "Rebuild under the lock; network requests do not hold the file lock, preserving the single lease."
+    evidence:
+      [
+        "runtime: readControl invalid JSON/schema returns emptyControl",
+        "runtime: refresh uses withFileLock and releases lease after network",
+      ]
+    blockingCases: [MSR-REMOTE-008, MSR-OBS-005]
+
+  - id: DEC-108
+    domain: config-release
+    status: undefined
+    question: "May force refresh bypass nextEligibleAt, and may it preempt another process's valid lease?"
+    options: ["force only bypasses backoff; it does not preempt a valid lease", "force may preempt", "force always queues and waits"]
+    recommendation: "force must not break a valid lease; otherwise duplicate fetches and revision races appear."
+    evidence:
+      [
+        "runtime: refresh distinguishes leaseUntil from nextEligibleAt",
+        "risk: multi-process refresh and duplicate provider release requests",
+      ]
+    blockingCases: [MSR-REMOTE-008, MSR-REG-020]
+
+  - id: DEC-109
+    domain: config-release
+    status: undefined
+    question: "Is a remote fetch returning null (resource missing) handled differently from network/parse failure?"
+    options:
+      [
+        "null marks missing and keeps the current Active; exceptions enter backoff",
+        "Both clear Active",
+        "Both retry forever",
+      ]
+    recommendation: "Model missing, stale, unchanged and error separately; one failed fetch must not clear a usable Registry."
+    evidence:
+      [
+        "runtime: synchronizer has missing result and failureCount/backoff paths",
+        "factor: recovery-state and registry-state are separate dimensions",
+      ]
+    blockingCases: [MSR-REMOTE-009, MSR-REG-021]
+
+  - id: DEC-110
+    domain: config-release
+    status: resolved-needs-proof
+    question: "Do same-revision-same-content, same-revision-different-content, lower revision and higher revision map to stable updated/unchanged/stale/error results?"
+    options: ["Results strictly distinguishable, without altering error state", "All treated as unchanged", "All overwrite Active"]
+    recommendation: "Keep results distinguishable; a same-revision conflict must fail closed or return to Bundled, never overwrite."
+    evidence:
+      [
+        "runtime: applyRemoteRelease implements updated/unchanged/stale and same-revision conflict",
+        "tests: packages/provider-node/test/zcode-builtin-release.test.ts",
+      ]
+    blockingCases: [MSR-REG-017, MSR-REMOTE-009]
+
+  - id: DEC-111
+    domain: config-release
+    status: resolved-needs-proof
+    question: "With atomic writes, file permissions, leftover temp files, process crashes and multi-process read/write, can the model default briefly read half a config?"
+    options: ["Readers only see a complete old/new snapshot", "Reading partial then retrying is allowed", "Delete the file when partial is detected"]
+    recommendation: "Require a complete old/new snapshot; add crash, permission and concurrent-writer tests."
+    evidence:
+      [
+        "runtime: atomicWritePrivateTextFile plus withFileLock",
+        "AGENTS: file/network IO should be async and persistence boundaries explicit",
+      ]
+    blockingCases: [MSR-REG-014, MSR-REMOTE-008]
+
+  - id: DEC-112
+    domain: config-release
+    status: undefined
+    question: "When the Configured Default is empty, should the file omit configuredDefault, write null, or be deleted?"
+    options:
+      ["Keep schemaVersion and omit configuredDefault", "Write configuredDefault: null", "Delete the whole file"]
+    recommendation: "The current codec favors schemaVersion + omitted field; the interaction of empty values with legacy import/watch needs confirmation."
+    evidence:
+      [
+        "runtime: encodeModelSelectionConfigFile omits configuredDefault when undefined",
+        "risk: empty persistence affects default chain and file watchers",
+      ]
+    blockingCases: [MSR-DRAFT-001, MSR-MIGRATION-005]
+
+  - id: DEC-113
+    domain: config-release
+    status: resolved-needs-proof
+    question: "When an external atomic rename/write triggers the watcher, does the Registry guarantee publishing only the final snapshot, not intermediate events?"
+    options:
+      ["A watch event only triggers a re-read; final snapshots are deduplicated", "Publish on every FS event", "Ignore rename events"]
+    recommendation: "Re-read and deduplicate by signature; add platform watcher behavior evidence."
+    evidence:
+      [
+        "runtime: both repositories watch directory and emit file-changed; builtin source serializes watch refresh",
+        "risk: atomic write commonly emits multiple filesystem events",
+      ]
+    blockingCases: [MSR-REG-015, MSR-REMOTE-008]
+
+  - id: DEC-114
+    domain: config-release
+    status: undefined
+    question: "Must the remote refresh endpointKey include account/host/workspace scope, or is a bare endpoint URL enough?"
+    options:
+      [
+        "endpointKey includes a distinguishable auth/host/workspace scope",
+        "Use only the URL",
+        "Maintained per workspace but the key still uses only the URL",
+      ]
+    recommendation: "The endpoint URL and the authority scope are separate; the same URL must not automatically share the wrong release lease or cache."
+    evidence:
+      [
+        "runtime: synchronizer control file keys by endpointKey",
+        "AGENTS: workspaceIdentity/remoteSessionId must be carried for remote isolation",
+      ]
+    blockingCases: [MSR-REMOTE-001, MSR-REMOTE-008]
