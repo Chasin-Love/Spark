@@ -34,7 +34,7 @@ export class OffPeakCredentialsUnavailableError extends OffPeakPermanentDispatch
   constructor(readonly missing: "jwt" | "codingPlanApiKey") {
     super(
       missing === "jwt"
-        ? "off-peak requires zcode login (jwt missing)"
+        ? "off-peak requires forge login (jwt missing)"
         : "off-peak requires a coding plan provider api key",
     );
     this.name = "OffPeakCredentialsUnavailableError";
@@ -67,7 +67,7 @@ export interface OffPeakCredentialSnapshot {
   /** Business JWT of the same master session, only for internal callers using the dual-JWT contract. */
   codingPlanAuthorization: string;
   accountScope?: string;
-  zcodeUserId?: string;
+  forgeUserId?: string;
   kind: OffPeakCodingPlanKind;
   providerFamily: "zai" | "bigmodel";
   providerId: string;
@@ -166,7 +166,7 @@ export async function resolveOffPeakCredentials(
     // The login channel is not the plan family; the linking material must be provided once by the master session owner.
     const account = await deps.loadOAuthAccountMaterial(selection.providerFamily);
     if (!account) throw new OffPeakCodingPlanUnavailableError("connection_unavailable");
-    const jwt = account.zcodeJwtToken?.trim();
+    const jwt = account.forgeJwtToken?.trim();
     if (!jwt || !account.accessToken.trim()) {
       throw new OffPeakCredentialsUnavailableError("jwt");
     }
@@ -215,7 +215,7 @@ export async function resolveOffPeakCredentials(
       jwt,
       codingPlanApiKey,
       codingPlanAuthorization: account.accessToken.trim(),
-      zcodeUserId: account.zcodeUserId,
+      forgeUserId: account.forgeUserId,
       ...(accountScope ? { accountScope } : {}),
       ...(provider.baseURL ? { providerBaseURL: provider.baseURL } : {}),
     };

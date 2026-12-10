@@ -9,7 +9,7 @@ import { readApiJson } from "../providers/api/apiJson.js";
 const REQUEST_TIMEOUT_MS = 15_000;
 const ZAI_START_PLAN_BALANCE_URL = buildRuntimeSparkEndpointUrls(
   process.env,
-).zcodePlanBillingBalanceUrl;
+).forgePlanBillingBalanceUrl;
 
 export interface ZaiStartPlanPlan {
   // user_plan_id identifies the user plan instance; quota reminders use it to associate that same instance's entitlement cycle type.

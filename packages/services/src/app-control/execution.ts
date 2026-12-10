@@ -14,7 +14,7 @@ import {
   type CommandEnvelope,
   type CommandPayloadMap,
   type ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ProjectDirectories, ProjectTask } from "#src/project/contract.js";
 import type { AppControlServiceDependencies } from "#src/app-control/contract.js";
 import { getAppControlBinding } from "#src/app-control/context.js";

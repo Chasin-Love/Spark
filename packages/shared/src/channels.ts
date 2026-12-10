@@ -124,13 +124,13 @@ export const ServiceChannels = {
   /** Cross-window broadcast */
   Broadcast: "broadcast",
   /** Spark task wrapper service */
-  SparkTask: "zcode-task",
+  SparkTask: "forge-task",
   /** The window Host aggregates the workspace/task projection and list write routing */
   WindowController: "window-controller",
   /** Spark Protocol agent service */
   SparkAgent: "spark-agent",
   /** Spark session application service */
-  SparkSession: "zcode-session",
+  SparkSession: "forge-session",
   Project: "project",
   /** Managed worktree task management (list, delete, starting point, fork into a new worktree), local desktop Host only. */
   ManagedWorktrees: "managed-worktrees",
@@ -175,7 +175,7 @@ export const ServiceChannels = {
   ClientScenes: "client-scenes",
   CloudContent: "cloud-content",
   MarketingTouch: "marketing-touch",
-  /** The desktop Host's voice input: connects to zcode-server ASR (docs/chat/composer-voice-input.md, this machine's base connection only) */
+  /** The desktop Host's voice input: connects to forge-server ASR (docs/chat/composer-voice-input.md, this machine's base connection only) */
   VoiceInput: "voice-input",
   /** Skills management service */
   Skills: "skills",
@@ -233,13 +233,13 @@ export const PlatformChannels = {
   GetPreinstalledToolsState: "spark:preinstalled-tools:get-state",
   PreinstalledToolsState: "spark:preinstalled-tools:state",
   /** renderer -> main: release the plugin UI sandbox (close ports, remove the protocol handler, clear the partition) */
-  PluginSandboxDispose: "zcode:plugin-sandbox-dispose",
-  PluginSandboxCopyImage: "zcode:plugin-sandbox-copy-image",
-  PluginSandboxExecutionActive: "zcode:plugin-sandbox-execution-active",
+  PluginSandboxDispose: "forge:plugin-sandbox-dispose",
+  PluginSandboxCopyImage: "forge:plugin-sandbox-copy-image",
+  PluginSandboxExecutionActive: "forge:plugin-sandbox-execution-active",
   /** renderer -> main: consume once the user gesture token of the plugin UI sandbox guest */
-  PluginSandboxConsumeUserGesture: "zcode:plugin-sandbox-consume-user-gesture",
+  PluginSandboxConsumeUserGesture: "forge:plugin-sandbox-consume-user-gesture",
   /** renderer -> main: query its own webContents id, as the owner of the sandbox registration */
-  PluginSandboxOwnerWebContentsId: "zcode:plugin-sandbox-owner-web-contents-id",
+  PluginSandboxOwnerWebContentsId: "forge:plugin-sandbox-owner-web-contents-id",
   /** Open the system directory picker */
   SelectDirectory: "spark:select-directory",
   /** Open the system multi-directory picker */
@@ -537,7 +537,7 @@ export const PlatformChannels = {
   /** Main -> Renderer: the page zoom level of the current window changed */
   DesktopZoomLevelChanged: "spark:desktop-zoom-level-changed",
   /** Renderer -> Main: read the dev-mode stdio tap proxy switch state */
-  GetSparkStdioTapDevState: "spark:get-zcode-stdio-tap-dev-state",
+  GetSparkStdioTapDevState: "spark:get-forge-stdio-tap-dev-state",
   /** Main -> Renderer: the local setting.json has been updated by the main process */
   SettingsChanged: "spark:settings-changed",
   /** Main -> Renderer: the app language has been switched */
@@ -598,7 +598,7 @@ export const EmbeddedBrowserWebviewChannels = {
 
 /** The design runtime postMessage envelope: `{ [messageKey]: 1, events: unknown[] }`; a message whose events exceed the cap (UTF-8 bytes) after serialization is dropped directly by the preload. */
 export const EMBEDDED_BROWSER_DESIGN_BRIDGE = {
-  messageKey: "__zcodeDesign",
+  messageKey: "__forgeDesign",
   maxMessageBytes: 256 * 1024,
 } as const;
 
@@ -613,7 +613,7 @@ export interface EmbeddedBrowserWheelBoundaryPayload {
 
 /**
  * The `sendToHost` / `ipc-message` channel of the Electron `<webview>` (partition=persist:spark-coding-plan).
- * The official website page calls through window.zcodeBridge injected by the preload, which does not go through the main process.
+ * The official website page calls through window.forgeBridge injected by the preload, which does not go through the main process.
  */
 export const CodingPlanWebviewChannels = {
   /** After a successful purchase on the official website page, notify the App to refresh entitlements and close the webview. */
@@ -626,7 +626,7 @@ export const CodingPlanWebviewChannels = {
  */
 export const PluginSandboxChannels = {
   /** main -> guest: { sandboxId, initId, names } + port1[], by which the shell establishes the host ports */
-  Init: "zcode:plugin-sandbox-init",
+  Init: "forge:plugin-sandbox-init",
 } as const;
 
 /** The payload passed back when the purchase completes. provider is isomorphic with the official website CodingPlanProvider / the auth-ready event detail.provider. */
@@ -637,14 +637,14 @@ export interface CodingPlanPurchaseCompletePayload {
 }
 
 /**
- * The value of the official website page's window.__zcodeLang__, consistent with the App IntlProvider's Locale.
+ * The value of the official website page's window.__forgeLang__, consistent with the App IntlProvider's Locale.
  * When the App locale changes, this variable is rewritten through executeJavaScript and a lang-change event is dispatched.
  */
 export type CodingPlanWebviewLocale = "zh-CN" | "en-US";
 
 /**
  * The detail of the official website page's lang-change event. The App dispatches, with executeJavaScript in the main world,
- * the `zcode-coding-plan-lang-change` CustomEvent, and after the website side (zcodeBridge.onLangChange or
+ * the `forge-coding-plan-lang-change` CustomEvent, and after the website side (forgeBridge.onLangChange or
  * a direct window.addEventListener) subscribes, it switches the copy.
  */
 export interface CodingPlanWebviewLangChangeDetail {
@@ -671,13 +671,13 @@ export const InternalChannels = {
   /** preload -> renderer: the main process has confirmed the system notification was shown, and the renderer may play the notification sound */
   TaskNotificationSound: "spark:task-notification-sound",
   /** main -> host renderer: the MessagePort group (port2[]) of the plugin UI sandbox, payload { sandboxId, initId, names } */
-  PluginSandboxPorts: "zcode:plugin-sandbox-ports",
+  PluginSandboxPorts: "forge:plugin-sandbox-ports",
 } as const;
 
 /** @deprecated `/ws` already ignores this header; the constant is kept only for old client compatibility. */
-export const SPARK_RPC_CLIENT_MODE_HEADER = "x-zcode-rpc-client-mode";
+export const SPARK_RPC_CLIENT_MODE_HEADER = "x-forge-rpc-client-mode";
 /** desktop first requests it through the protected HTTP endpoint, then consumes it once at the `/ws/host` handshake. */
-export const SPARK_RPC_HOST_CAPABILITY_HEADER = "x-zcode-rpc-host-capability";
+export const SPARK_RPC_HOST_CAPABILITY_HEADER = "x-forge-rpc-host-capability";
 
 // ============================================================================
 // Inter-process message types -- postMessage between main <-> host process

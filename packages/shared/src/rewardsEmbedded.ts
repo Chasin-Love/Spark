@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { INERT_ENDPOINT_ORIGIN } from "./zcodeEndpoint.js";
+import { INERT_ENDPOINT_ORIGIN } from "./forgeEndpoint.js";
 
 export const REWARDS_PARTITION = "persist:spark-rewards";
-export const REWARDS_CONTEXT_EVENT = "zcode-rewards-context";
+export const REWARDS_CONTEXT_EVENT = "forge-rewards-context";
 export const rewardsContextSchema = z.object({
   theme: z.enum(["zai-light", "zai-dark"]),
   locale: z.enum(["zh-CN", "en-US"]),
@@ -27,7 +27,7 @@ export function isTrustedRewardsUrl(
       options.allowVendor === true ||
       (typeof process !== "undefined" && process.env?.SPARK_ALLOW_VENDOR_ENDPOINTS === "1");
     const trusted =
-      (allowVendor && url.origin === "https://zcode.z.ai") ||
+      (allowVendor && url.origin === "https://forge.z.ai") ||
       (options.dev === true && url.origin === "http://localhost:3000") ||
       (options.e2e === true &&
         url.protocol === "http:" &&
@@ -50,7 +50,7 @@ export function resolveRewardsOrigin(options: {
   /** Vendor master switch: without it the vendor rewards host is never returned (private copy). */
   allowVendor?: boolean;
 }): string {
-  const vendor = "https://zcode.z.ai";
+  const vendor = "https://forge.z.ai";
   const gate = (origin: string) =>
     origin === vendor && options.allowVendor !== true ? INERT_ENDPOINT_ORIGIN : origin;
   try {

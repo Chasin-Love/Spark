@@ -14,11 +14,11 @@ import {
   type ContextComposition,
   type ContextCompositionChangedEvent,
   type ModelRequestMetricsFact,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ModelSelection } from "@spark/shared";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { SparkAgentWorkspaceTarget } from "#src/spark-agent/sparkAgentPluginParams.js";
-import type { ZCodeProtocolClient } from "#src/spark-agent/zcodeProtocolClient.js";
+import type { ForgeProtocolClient } from "#src/spark-agent/forgeProtocolClient.js";
 
 /** JSON-RPC method-not-found: the old CLI does not recognize the query method. */
 const METHOD_NOT_FOUND_CODE = -32601;
@@ -31,7 +31,7 @@ export interface SparkAgentContextCompositionParams extends SparkAgentWorkspaceT
 
 export interface ContextCompositionClientDeps {
   /** existing-only: when the workspace has no running CLI, throws a runtime-unavailable error and starts no process. */
-  getExistingClient(target: SparkAgentWorkspaceTarget): Promise<ZCodeProtocolClient>;
+  getExistingClient(target: SparkAgentWorkspaceTarget): Promise<ForgeProtocolClient>;
   isRuntimeUnavailableError(error: unknown): boolean;
   resolveWorkspaceKey(target: SparkAgentWorkspaceTarget): string;
   logger: Pick<ServiceLogger, "debug">;
@@ -74,7 +74,7 @@ export function createContextCompositionClient(
         sessionId: params.sessionId,
         ...(params.modelSelection ? { modelSelection: params.modelSelection } : {}),
       });
-      let client: ZCodeProtocolClient;
+      let client: ForgeProtocolClient;
       try {
         client = await deps.getExistingClient(params);
       } catch (error) {

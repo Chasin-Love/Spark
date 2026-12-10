@@ -281,7 +281,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 
   async getManualClaimPlanPreviews(): Promise<ManualClaimPlanPreviewSnapshot> {
     const token = (await this.credentialService.load(SPARK_JWT_TOKEN_KEY))?.trim();
-    const url = new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/zcode-plan/billing/preview"));
+    const url = new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/forge-plan/billing/preview"));
     url.searchParams.set("app_version", SPARK_VERSION);
     url.searchParams.set("platform", resolveClientPlatformKey());
     const payload = await readCodingPlanApiJson<RemoteEnvelope<ManualClaimPlanPreviewPayload>>(
@@ -348,14 +348,14 @@ export class BigModelCodingPlanSubscriptionProvider {
       Omit<RemoteEnvelope<ManualClaimPlanClaimPayload>, "code"> & { code?: number | string }
     >(
       this.apiClient,
-      new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/zcode-plan/billing/claim")),
+      new URL(buildRuntimeSparkApiUrl(process.env, "/api/v1/forge-plan/billing/claim")),
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
           ...requestVerificationClaimHeaders(request),
-          "X-ZCode-App-Version": SPARK_VERSION,
+          "X-Forge-App-Version": SPARK_VERSION,
           "X-Platform": resolveClientPlatformKey(),
         },
         body: JSON.stringify({ plan_id: request.planId }),
@@ -516,7 +516,7 @@ export class BigModelCodingPlanSubscriptionProvider {
         ticket: request.ticket ?? null,
         randstr: request.randstr ?? null,
         // The Coding Plan trial-calculation interface handles the Maas channel by default, and not marking it explicitly would lose the spark source attribution.
-        salesChannel: request.salesChannel ?? "zcode",
+        salesChannel: request.salesChannel ?? "forge",
       },
     );
   }
@@ -679,7 +679,7 @@ export class BigModelCodingPlanSubscriptionProvider {
     const account = await this.loadOAuthAccountMaterial(family);
     if (
       !account?.accessToken ||
-      (family === "bigmodel" && account.accessToken === account.zcodeJwtToken)
+      (family === "bigmodel" && account.accessToken === account.forgeJwtToken)
     )
       throw new Error(`${family}_oauth_required`);
     const assertCurrent = async () => {
@@ -920,12 +920,12 @@ export class BigModelCodingPlanSubscriptionProvider {
     if (!token) {
       throw new Error("bigmodel_oauth_required");
     }
-    const zcodeJwtToken = account?.zcodeJwtToken;
-    if (zcodeJwtToken && token === zcodeJwtToken) {
+    const forgeJwtToken = account?.forgeJwtToken;
+    if (forgeJwtToken && token === forgeJwtToken) {
       // The old BigModel OAuth callback once wrote the spark JWT into both
       // oauth:bigmodel:access_token, and the paid plan preview would take it to hit bigmodel.cn and report an expired token.
       // Here the old polluted state is intercepted at the service boundary, to avoid continuing to send wrong credentials to the BigModel business interface.
-      log.warn(undefined, "BigModel access token is stale zcode JWT; login required");
+      log.warn(undefined, "BigModel access token is stale forge JWT; login required");
       throw new Error("bigmodel_oauth_required");
     }
     return token;
@@ -1049,7 +1049,7 @@ export class BigModelCodingPlanSubscriptionProvider {
           createTeamPlanProjectApiKeyPrewarmStatusFromEnsureResult(result),
         );
       } catch (error) {
-        // Each project of a multi-team plan needs its own zcode-team-api-key.
+        // Each project of a multi-team plan needs its own forge-team-api-key.
         // A creation failure of a single team project must not block the pricing return, otherwise the other team entries would become invisible too.
         log.warn(undefined, "Team Plan project api key prewarm failed", {
           family: this.codingPlanProviderId(),

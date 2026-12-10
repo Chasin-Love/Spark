@@ -121,7 +121,7 @@ export function findSparkAgentRuntimeBinary(): string | null {
     return envPath;
   }
 
-  // import.meta.dirname is undefined in the packaged CJS bundle (zcode-server.cjs),
+  // import.meta.dirname is undefined in the packaged CJS bundle (forge-server.cjs),
   // and passing it directly to resolvePath would report the "paths[0]" argument must be of type string.
   // A null guard is done here, and the corresponding candidate path is built only when import.meta.dirname exists.
   const moduleDir: string | undefined = import.meta.dirname;
@@ -183,7 +183,7 @@ export function findBinary(provider: string): string | null {
 /**
  * GLM dev-state source entry discovery.
  * SPARK_AGENT_WORKDIR is read first.
- * When not set, look for zcode-cli / glm in directories adjacent to the cwd.
+ * When not set, look for forge-cli / glm in directories adjacent to the cwd.
  */
 interface GlmDevEntry {
   workdir: string;
@@ -218,14 +218,14 @@ function findGlmDevEntry(): GlmDevEntry | null {
     }
   }
   // Bugfix: the cwd of the desktop dev process is packages/desktop, and the old logic checked only the cwd's parent,
-  // so it would wrongly find packages/zcode-cli instead of ../zcode-cli next to the repo. Here the repo root is first located upward,
+  // so it would wrongly find packages/forge-cli instead of ../forge-cli next to the repo. Here the repo root is first located upward,
   // and then the local GLM source is discovered by "directories adjacent to the repo", while keeping the cwd-adjacent directories as a non-monorepo fallback.
   const repoRoot = findWorkspaceRoot(process.cwd());
   const anchorDirs = [repoRoot, process.cwd()].filter((anchor): anchor is string =>
     Boolean(anchor),
   );
   // A historical R&D directory would unexpectedly preempt the release entry; custom directories are uniformly specified explicitly by SPARK_AGENT_WORKDIR.
-  const candidates = ["zcode-cli", "glm"];
+  const candidates = ["forge-cli", "glm"];
   const seen = new Set<string>();
   for (const anchorDir of anchorDirs) {
     for (const name of candidates) {

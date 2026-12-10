@@ -10,9 +10,9 @@ export interface DefaultPluginMarketplace {
 export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID = "spark-plugins-official";
 
 // LEGACY COMPAT: previous canonical marketplace id. User settings written before the rename
-// (marketplace registrations, enabled-plugin keys like `name@zcode-plugins-official`) and the
+// (marketplace registrations, enabled-plugin keys like `name@forge-plugins-official`) and the
 // on-disk plugin cache folder still carry it; read both, write only the new id.
-export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
+export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE_ID = "forge-plugins-official";
 
 /** True for the official Spark marketplace under either its current or its legacy id. */
 export function isSparkOfficialMarketplaceId(id: string): boolean {
@@ -44,7 +44,7 @@ export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   "node-repl-host@spark-plugins-official",
   "skill-creator@spark-plugins-official",
   "plugin-creator@spark-plugins-official",
-  "zcode-guide@spark-plugins-official",
+  "forge-guide@spark-plugins-official",
   // Computer control and the interactive view are off by default, so computer-use and visualize are not in this list.
   // This set must correspond one to one with the plugins marked defaultEnabled in official-plugin-definitions.ts,
   // and the bootstrap unit test 'the Settings default-enabled set matches the CLI's official plugin declarations' mechanically checks the two.
@@ -57,8 +57,8 @@ export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [
     id: SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID,
     // Vendor master switch: vendor CDN only when SPARK_ALLOW_VENDOR_ENDPOINTS=1, else inert.
     source: (typeof process !== "undefined" && process.env?.SPARK_ALLOW_VENDOR_ENDPOINTS === "1")
-      ? "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json"
-      : "http://127.0.0.1:9/zcode/official-plugin/marketplace.json",
+      ? "https://cdn-forge.z.ai/forge/official-plugin/marketplace.json"
+      : "http://127.0.0.1:9/forge/official-plugin/marketplace.json",
     name: SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID,
     description: "Official Spark plugins marketplace: built-in and community plugins for Spark.",
     pluginCount: 0,

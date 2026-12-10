@@ -16,8 +16,8 @@ import {
   type ConversationSnapshot,
   type ConversationTopicFrame,
   type ConversationTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
-import { zcodeProtocolErrorCodes, sparkTurnStartedEventPayloadSchema } from "@spark/shared";
+} from "@spark/shared/forge-protocol-v4";
+import { forgeProtocolErrorCodes, sparkTurnStartedEventPayloadSchema } from "@spark/shared";
 import {
   SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE,
   type ISparkAgentService,
@@ -77,7 +77,7 @@ export async function readAppLiveSummary(
     const code = (error as { code?: unknown })?.code;
     if (
       code === SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE ||
-      code === zcodeProtocolErrorCodes.sessionUnavailable
+      code === forgeProtocolErrorCodes.sessionUnavailable
     )
       return undefined;
     throw error;
@@ -317,7 +317,7 @@ export async function observeAppConversation(
             const code = (error as { code?: unknown } | null)?.code;
             if (
               code !== SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE &&
-              code !== zcodeProtocolErrorCodes.sessionUnavailable
+              code !== forgeProtocolErrorCodes.sessionUnavailable
             )
               throw error;
           })

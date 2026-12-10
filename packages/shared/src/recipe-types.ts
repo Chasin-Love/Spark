@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { modelSelectionSchema } from "./model-selection.js";
-import { submissionModeSchema } from "./zcode-protocol-v4/submission.js";
+import { submissionModeSchema } from "./forge-protocol-v4/submission.js";
 
 /**
  * A Recipe (idea 6, inspired by Goose recipes, own code): a saved one-click starter.

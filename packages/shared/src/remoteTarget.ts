@@ -27,7 +27,7 @@ export interface DockerConnectOptions {
 
 export interface ServerConnectOptions {
   kind: "server";
-  /** The entry point of an already running zcode-server HTTP(S)/WS(S). */
+  /** The entry point of an already running forge-server HTTP(S)/WS(S). */
   url: string;
   /** A user-readable name, used for display only. */
   name?: string;

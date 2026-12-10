@@ -172,7 +172,7 @@ export function createPluginUiBridgeService(
         scopeId: params.scopeId,
         html,
         ...(csp ? { csp } : {}),
-        // Resource-level `_meta["zcode/csp"]`: relaxing unsafe-eval / wasm-unsafe-eval recognizes only the resource's own declaration.
+        // Resource-level `_meta["forge/csp"]`: relaxing unsafe-eval / wasm-unsafe-eval recognizes only the resource's own declaration.
         ...(meta?.cspRelaxations ? { cspRelaxations: meta.cspRelaxations } : {}),
         ...(meta?.permissions ? { permissions: meta.permissions } : {}),
         ...(prefersBorder !== undefined ? { prefersBorder } : {}),

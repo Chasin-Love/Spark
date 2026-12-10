@@ -2,11 +2,11 @@ import type {
   V4SessionDeletionPreview,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 /* eslint-disable max-lines -- the Spark task wrapper service interface centrally carries the app/runtime API; splitting it up would make the replacement phase harder to track. */
 import type { Event } from "@spark/rpc";
 import { ServiceChannels } from "@spark/shared";
-import type { CommandAck, CommandPayloadMap } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, CommandPayloadMap } from "@spark/shared/forge-protocol-v4";
 import { createServiceDescriptor } from "#src/descriptors.js";
 import type {
   SparkImportSessionsResult,
@@ -299,7 +299,7 @@ export interface ISparkTaskService {
     ownerId: string;
     botId: string;
     chatId: string;
-  }): Promise<import("@spark/shared/zcode-protocol-v4").CommandAck>;
+  }): Promise<import("@spark/shared/forge-protocol-v4").CommandAck>;
   submitBotGroupInput?(params: {
     workspacePath?: string;
     workspaceIdentity?: string;
@@ -310,7 +310,7 @@ export interface ISparkTaskService {
     conversationQuotes?: import("@spark/shared").ConversationSelectionText[];
     attachments?: SparkPromptAttachment[];
     source: import("@spark/shared").BotGroupInputSource;
-  }): Promise<import("@spark/shared/zcode-protocol-v4").CommandAck>;
+  }): Promise<import("@spark/shared/forge-protocol-v4").CommandAck>;
 
   /**
    * Send a prompt to the specified task.

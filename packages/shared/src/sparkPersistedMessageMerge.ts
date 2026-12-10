@@ -1,4 +1,4 @@
-import type { SparkPersistedMessage, SparkPersistedMessagePart } from "./zcode-task-types-core.js";
+import type { SparkPersistedMessage, SparkPersistedMessagePart } from "./forge-task-types-core.js";
 
 // The Spark runtime persists **every LLM call round** within the same user turn as its own assistant message (each with time.created/completed).
 // The old task projection model had only one assistant per turn, and the UI was designed on that model (one assistant → one "worked X seconds" block).

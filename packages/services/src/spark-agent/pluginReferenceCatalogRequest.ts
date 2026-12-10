@@ -1,18 +1,18 @@
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkPluginsReferenceCatalogResultSchema,
   type SparkPluginsReferenceCatalogParams,
 } from "@spark/shared";
-import type { ZCodeProtocolClient } from "#src/spark-agent/zcodeProtocolClient.js";
+import type { ForgeProtocolClient } from "#src/spark-agent/forgeProtocolClient.js";
 
 /** The old protocol validates the response strictly; new display fields go through a separate entry, and only -32601 can prove that an old Agent does not support them. */
 export async function requestPluginReferenceCatalog(
-  client: Pick<ZCodeProtocolClient, "request">,
+  client: Pick<ForgeProtocolClient, "request">,
   params: SparkPluginsReferenceCatalogParams,
 ) {
   try {
     return await client.request(
-      zcodeProtocolMethods.pluginsReferenceCatalogWithCategory,
+      forgeProtocolMethods.pluginsReferenceCatalogWithCategory,
       params,
       sparkPluginsReferenceCatalogResultSchema,
     );
@@ -20,7 +20,7 @@ export async function requestPluginReferenceCatalog(
     if (!(typeof error === "object" && error !== null && "code" in error && error.code === -32601))
       throw error;
     return client.request(
-      zcodeProtocolMethods.pluginsReferenceCatalog,
+      forgeProtocolMethods.pluginsReferenceCatalog,
       params,
       sparkPluginsReferenceCatalogResultSchema,
     );

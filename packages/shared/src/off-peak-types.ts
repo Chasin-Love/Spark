@@ -1,4 +1,4 @@
-import type { SparkTaskMode } from "./zcode-task-types-core.js";
+import type { SparkTaskMode } from "./forge-task-types-core.js";
 import type { ModelSelection } from "./model-selection.js";
 
 // ---- Idle-time task (Off-Peak Task) domain types ----

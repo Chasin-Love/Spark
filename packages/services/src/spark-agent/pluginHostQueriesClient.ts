@@ -15,12 +15,12 @@ import {
   sparkPluginsMentionItemsResultSchema,
   sparkPluginsReadUserOptionsParamsSchema,
   sparkPluginsReadUserOptionsResultSchema,
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   type SparkPluginMentionItem,
   type SparkPluginsReadUserOptionsResult,
 } from "@spark/shared";
 import type { SparkAgentWorkspaceTarget } from "#src/spark-agent/sparkAgentPluginParams.js";
-import type { ZCodeProtocolClient } from "#src/spark-agent/zcodeProtocolClient.js";
+import type { ForgeProtocolClient } from "#src/spark-agent/forgeProtocolClient.js";
 
 /** JSON-RPC method-not-found: an old CLI does not recognize the query method. */
 const METHOD_NOT_FOUND_CODE = -32601;
@@ -56,9 +56,9 @@ export interface PluginUserOptionsReader {
 
 export interface PluginHostQueriesClientDeps {
   /** The local CLI for the plugin management surface: user-level settings are workspace-independent and go through the same process as the settings page's plugin management. */
-  getPluginManagementClient(): Promise<ZCodeProtocolClient>;
+  getPluginManagementClient(): Promise<ForgeProtocolClient>;
   /** existing-only: the workspace CLI that holds the session; throws runtime-unavailable when no CLI is running, and never starts a process. */
-  getExistingClient(target: SparkAgentWorkspaceTarget): Promise<ZCodeProtocolClient>;
+  getExistingClient(target: SparkAgentWorkspaceTarget): Promise<ForgeProtocolClient>;
 }
 
 export interface PluginHostQueriesClient extends PluginUserOptionsReader {
@@ -76,7 +76,7 @@ export function createPluginHostQueriesClient(
       const client = await deps.getPluginManagementClient();
       try {
         const result = await client.request(
-          zcodeProtocolMethods.pluginsReadUserOptions,
+          forgeProtocolMethods.pluginsReadUserOptions,
           wire,
           sparkPluginsReadUserOptionsResultSchema,
         );
@@ -98,7 +98,7 @@ export function createPluginHostQueriesClient(
       const client = await deps.getExistingClient(params);
       try {
         const result = await client.request(
-          zcodeProtocolMethods.pluginsMentionItems,
+          forgeProtocolMethods.pluginsMentionItems,
           wire,
           sparkPluginsMentionItemsResultSchema,
           // The first call may wait in the session for user approval (the CLI sets no timeout). A long wait does not mean the CLI is hung: the timeout only fails this query,

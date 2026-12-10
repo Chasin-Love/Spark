@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   SPARK_PLUGIN_MENTION_LIMITS,
   sparkPluginMentionItemsSchema,
-} from "#src/zcode-protocol/plugin-host-queries/contract.js";
+} from "#src/forge-protocol/plugin-host-queries/contract.js";
 import { resolvedScopeSchema } from "#src/extension-host/slots.js";
 
 // The candidate query for composer.mention (docs/plugins/extension-host.md section 16.6): Renderer -> Window Host.

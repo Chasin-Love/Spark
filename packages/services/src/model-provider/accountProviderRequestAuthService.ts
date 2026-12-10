@@ -51,10 +51,10 @@ interface AccountProviderRequestAuthServiceOptions {
   ): Promise<SparkAccountAccess | null>;
   loadOAuthTokenSet(providerId: OAuthProviderId): Promise<{
     accessToken?: string | null;
-    zcodeJwtToken?: string | null;
+    forgeJwtToken?: string | null;
     sessionRevision?: string | null;
     accountIdentity?: string;
-    zcodeUserId?: string;
+    forgeUserId?: string;
   } | null>;
   /** Start uses only the shared Spark JWT; it does not go through the paid plan's family token set. */
   loadStartPlanZcodeJwt(family: ProviderFamilyDomain): Promise<string | null>;
@@ -135,10 +135,10 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
             ? [access.organizationId, access.projectId, access.productId]
             : null,
           login.accessToken.trim(),
-          login.zcodeJwtToken?.trim() ?? null,
+          login.forgeJwtToken?.trim() ?? null,
           login.sessionRevision ?? null,
           login.accountIdentity ?? null,
-          login.zcodeUserId ?? null,
+          login.forgeUserId ?? null,
         ]),
       )
       .digest("hex");

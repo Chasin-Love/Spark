@@ -1,6 +1,6 @@
 // The injected ports of the managed worktree service (docs/git/worktree.md sections 5, 6): git, task rows, session commands, terminal queries and
 // deletion leases are all injected through here, and assembled by node.ts.
-import type { CommandAck, CommandEnvelope, CommandKey } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, CommandEnvelope, CommandKey } from "@spark/shared/forge-protocol-v4";
 import type { GitWorktreeRepo } from "#src/git/managed-worktree/contract.js";
 import type { WorktreeRemovalGate } from "#src/managed-worktree-tasks/removal-gate.js";
 import type { ProjectRepositoryContract } from "#src/project-storage/contract.js";

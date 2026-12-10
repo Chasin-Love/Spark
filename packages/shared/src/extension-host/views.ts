@@ -15,7 +15,7 @@ export function extensionViewResourceUri(pluginId: string, viewId: string): stri
 }
 
 /**
- * The request methods the page initiates through the MCP App page layer (window.zcode) and the host forwards to the view MCP server.
+ * The request methods the page initiates through the MCP App page layer (window.forge) and the host forwards to the view MCP server.
  * Methods outside the table are always rejected: a page cannot use the view channel to call other MCP methods.
  */
 export const EXTENSION_VIEW_REQUEST_METHODS = [

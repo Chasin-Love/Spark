@@ -12,8 +12,8 @@ import { importLegacyPersonalProviderConfig } from "./legacyPersonalProviderConf
 export interface ProviderConfigRuntimeOptions {
   readonly sparkBuiltinFilePath: string;
   readonly sparkBuiltinActiveFilePath?: string;
-  readonly zcodeBuiltinRemote?: NodeProviderConfigRuntimeOptions["zcodeBuiltinRemote"];
-  readonly zcodeBuiltinEnvironment?: NodeProviderConfigRuntimeOptions["zcodeBuiltinEnvironment"];
+  readonly forgeBuiltinRemote?: NodeProviderConfigRuntimeOptions["forgeBuiltinRemote"];
+  readonly forgeBuiltinEnvironment?: NodeProviderConfigRuntimeOptions["forgeBuiltinEnvironment"];
   readonly onSparkBuiltinRefreshError?: (error: unknown) => void;
   readonly onPersonalConfigRecovery?: (event: PersonalProviderConfigRecoveryEvent) => void;
   readonly onPersonalConfigPollingError?: (error: unknown) => void;
@@ -35,8 +35,8 @@ export class ProviderConfigRuntime {
     const runtimeOptions: NodeProviderConfigRuntimeOptions = {
       sparkBuiltinFilePath: options.sparkBuiltinFilePath,
       sparkBuiltinActiveFilePath: options.sparkBuiltinActiveFilePath,
-      zcodeBuiltinRemote: options.zcodeBuiltinRemote,
-      zcodeBuiltinEnvironment: options.zcodeBuiltinEnvironment,
+      forgeBuiltinRemote: options.forgeBuiltinRemote,
+      forgeBuiltinEnvironment: options.forgeBuiltinEnvironment,
       onSparkBuiltinRefreshError: options.onSparkBuiltinRefreshError,
       onPersonalConfigRecovery: options.onPersonalConfigRecovery,
       onPersonalConfigPollingError: options.onPersonalConfigPollingError,

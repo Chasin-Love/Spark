@@ -141,7 +141,7 @@ const PROTECTED_BASENAMES = new Set([
   "credentials.json",
   ".credentials.json",
   ".tokens",
-  "zcode-stdio-tap.json",
+  "forge-stdio-tap.json",
 ]);
 const PROTECTED_PREFIXES = ["v2/crash/live", "preinstalled-tools"];
 

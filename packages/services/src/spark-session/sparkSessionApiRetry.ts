@@ -114,7 +114,7 @@ function apiRetryFromSessionPayload(
   if (runtimeRetry !== undefined) {
     return runtimeRetry;
   }
-  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).zcode).apiRetry);
+  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).forge).apiRetry);
   if (metaRetry !== undefined) {
     return metaRetry;
   }

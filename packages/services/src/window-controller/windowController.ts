@@ -2,7 +2,7 @@ import type {
   V4SessionDeletionPreview,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { Event } from "@spark/rpc";
 import { isProxyMethodNotFoundError } from "@spark/rpc";
 import { ServiceChannels } from "@spark/shared";
@@ -17,7 +17,7 @@ import type {
   WindowHostControllerTaskRow,
   WindowHostControllerWorkspaceFrame,
   WindowHostTaskAddress,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { createServiceDescriptor } from "../descriptors.js";
 import type { SparkArchivedTaskDeletionResult } from "#src/session/sparkTaskService.js";
 import type {

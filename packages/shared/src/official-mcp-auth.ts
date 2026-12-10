@@ -5,7 +5,7 @@
    The two sides must share one source, otherwise when a new identity header is added the blacklist would miss it, leaving a gap where a static header overrides the credential. */
 
 /** The only legal value of `auth.type` in `.mcp.json`; case-sensitive, aliases are not accepted. */
-export const SPARK_OFFICIAL_MCP_AUTH_TYPE = "zcode_official" as const;
+export const SPARK_OFFICIAL_MCP_AUTH_TYPE = "forge_official" as const;
 
 /** The only legal provider in the first phase. A short-lived Token added later should add a new provider value, and not change the semantics of this one. */
 export const SPARK_OFFICIAL_MCP_AUTH_PROVIDER_JWT_TOKEN = "jwt_token" as const;
@@ -28,9 +28,9 @@ export const OFFICIAL_MCP_AUTH_HEADER_NAMES = {
  *
  * This is a **cross-language protocol constant** with the plugin process: the Plugin side (such as a plugin's Python server)
  * reads it by the same string. Renaming it breaks all published plugins, equivalent to a protocol breaking change.
- * The namespace prefix continues to use `com.zcode/`, consistent with the existing `com.zcode/request-context`.
+ * The namespace prefix continues to use `com.forge/`, consistent with the existing `com.forge/request-context`.
  */
-export const OFFICIAL_MCP_AUTH_META_KEY = "com.zcode/official-mcp-auth" as const;
+export const OFFICIAL_MCP_AUTH_META_KEY = "com.forge/official-mcp-auth" as const;
 
 /**
  * The reserved headers forbidden in static Plugin `headers` (lowercase, compared case-insensitively).
@@ -71,7 +71,7 @@ export function findOfficialMcpReservedHeaders(
   return [...hits].sort();
 }
 
-/** The values of the server `Bigmodel-Target-Type` (aligned with zcode-server's CodingPlanTargetType). */
+/** The values of the server `Bigmodel-Target-Type` (aligned with forge-server's CodingPlanTargetType). */
 export type OfficialMcpTargetType = "PERSONAL" | "TEAM";
 
 /**
@@ -95,7 +95,7 @@ export type OfficialMcpAuthPortFailureReason =
 
 /**
  * The consumer type of the identity headers. `mcp-server` is the official MCP (the default, and old agents do not carry this field);
- * `plugin-command` is the command process of an official plugin, accessing zcode-server through an agent-side proxy endpoint (technical design 5.8).
+ * `plugin-command` is the command process of an official plugin, accessing forge-server through an agent-side proxy endpoint (technical design 5.8).
  */
 export const OFFICIAL_AUTH_CONSUMER_KINDS = ["mcp-server", "plugin-command"] as const;
 
@@ -171,7 +171,7 @@ export function summarizeOfficialMcpIdentityHeaders(
 export interface OfficialMcpTrustResult {
   trusted: boolean;
   /** The readable reason at rejection, used only for logs, not for flow branching. */
-  detail: "ok" | "invalid_input" | "origin_mismatch" | "zcode_origin_unresolved";
+  detail: "ok" | "invalid_input" | "origin_mismatch" | "forge_origin_unresolved";
 }
 
 export interface IsOfficialMcpOriginTrustedInput {
@@ -184,7 +184,7 @@ export interface IsOfficialMcpOriginTrustedInput {
    */
   pluginId: string;
   /** The current Spark API origin, resolved by the caller by its own convention and passed in. */
-  zcodeApiOrigin: string | undefined;
+  forgeApiOrigin: string | undefined;
 }
 
 /**
@@ -215,8 +215,8 @@ export function isOfficialMcpOriginTrusted(
     }
   }
 
-  const expected = input.zcodeApiOrigin ? normalizeHttpsOrigin(input.zcodeApiOrigin) : undefined;
-  if (!expected) return { detail: "zcode_origin_unresolved", trusted: false };
+  const expected = input.forgeApiOrigin ? normalizeHttpsOrigin(input.forgeApiOrigin) : undefined;
+  if (!expected) return { detail: "forge_origin_unresolved", trusted: false };
   if (normalizeHttpsOrigin(origin) !== expected) {
     return { detail: "origin_mismatch", trusted: false };
   }
@@ -262,18 +262,18 @@ export function createOfficialMcpTrustedOriginRegistry(
 ): OfficialMcpTrustedOriginRegistry {
   return {
     async isTrusted({ origin, pluginId }) {
-      let zcodeApiOrigin: string | undefined;
+      let forgeApiOrigin: string | undefined;
       try {
-        zcodeApiOrigin = await options.resolveSparkApiOrigin();
+        forgeApiOrigin = await options.resolveSparkApiOrigin();
       } catch {
         // A resolution failure is treated as untrusted, and never allowed just because the origin could not be obtained.
-        return { detail: "zcode_origin_unresolved", trusted: false };
+        return { detail: "forge_origin_unresolved", trusted: false };
       }
       return isOfficialMcpOriginTrusted({
         devTrustedOriginsRaw: options.devTrustedOriginsRaw,
         origin,
         pluginId,
-        zcodeApiOrigin,
+        forgeApiOrigin,
       });
     },
   };

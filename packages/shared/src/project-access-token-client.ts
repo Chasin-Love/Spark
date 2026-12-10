@@ -226,7 +226,7 @@ export class ProjectAccessTokenClient {
                 {
                   method: "POST",
                   headers,
-                  body: JSON.stringify({ clientType: "zcode", clientVersion: SPARK_VERSION }),
+                  body: JSON.stringify({ clientType: "forge", clientVersion: SPARK_VERSION }),
                 },
               );
               break;
@@ -354,7 +354,7 @@ export class ProjectAccessTokenClient {
       };
     }
     const url = keyListUrl(origin, location);
-    const name = input.team ? "zcode-team-api-key" : "zcode-api-key";
+    const name = input.team ? "forge-team-api-key" : "forge-api-key";
     const keyHeaders = input.team
       ? {
           ...headers,

@@ -5,18 +5,18 @@ export const GEN_UI_HTML_MAX_BYTES = 5_000_000;
 export const GEN_UI_STATE_MAX_BYTES = 16 * 1024;
 export const GEN_UI_STATE_MAX_ENTRIES = 100;
 export const GEN_UI_CONTEXT_MAX_BYTES = 64 * 1024;
-export const GEN_UI_GLOBALS_EVENT = "zcode:set_globals";
-export const GEN_UI_STATE_CONTEXT_KEY = "zcode/genUiState";
-export const GEN_UI_TWEAK_CONTEXT_KEY = "zcode/genUiTweaks";
-export const GEN_UI_STYLE_CONTEXT_KEY = "zcode/genUiStyles";
+export const GEN_UI_GLOBALS_EVENT = "forge:set_globals";
+export const GEN_UI_STATE_CONTEXT_KEY = "forge/genUiState";
+export const GEN_UI_TWEAK_CONTEXT_KEY = "forge/genUiTweaks";
+export const GEN_UI_STYLE_CONTEXT_KEY = "forge/genUiStyles";
 export const genUiStyleVariablesSchema = z.record(
   z.string().regex(/^--gen-ui-[a-z-]+$/),
   z.string(),
 );
-export const GEN_UI_STATE_METHOD = "zcode/gen-ui/state";
-export const GEN_UI_FOLLOW_UP_METHOD = "zcode/gen-ui/follow-up";
-export const GEN_UI_TWEAK_METHOD = "zcode/gen-ui/tweak";
-export const GEN_UI_PRESENTATION_METHOD = "zcode/gen-ui/presentation";
+export const GEN_UI_STATE_METHOD = "forge/gen-ui/state";
+export const GEN_UI_FOLLOW_UP_METHOD = "forge/gen-ui/follow-up";
+export const GEN_UI_TWEAK_METHOD = "forge/gen-ui/tweak";
+export const GEN_UI_PRESENTATION_METHOD = "forge/gen-ui/presentation";
 const GEN_UI_PUBLIC_STATIC_DOMAINS = [
   "cdnjs.cloudflare.com",
   "esm.sh",
@@ -27,7 +27,7 @@ const GEN_UI_PUBLIC_STATIC_DOMAINS = [
   "fonts.bunny.net",
 ] as const;
 /** Vendor-owned static host. Allowed only when the vendor master switch is on. */
-export const GEN_UI_VENDOR_STATIC_DOMAIN = "zcode.z.ai";
+export const GEN_UI_VENDOR_STATIC_DOMAIN = "forge.z.ai";
 
 /**
  * v135: generated pages load nothing from public CDNs or font hosts unless SPARK_ALLOW_GENUI_CDN=1 is set on purpose.

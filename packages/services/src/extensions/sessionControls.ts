@@ -11,7 +11,7 @@ import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type CommandAck,
   type PendingInteraction,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { AppSessionRef } from "@spark/session-control/contracts";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { ISparkAgentService } from "#src/spark-agent/sparkAgent.js";
@@ -20,7 +20,7 @@ import {
   assertV4CommandAckOk,
   createHostCommandEnvelope,
   sendHostCasCommandV4,
-} from "#src/spark-agent/zcodeV4HostCommand.js";
+} from "#src/spark-agent/forgeV4HostCommand.js";
 import type { CapabilityCallContext } from "#src/extensions/capabilityTypes.js";
 import type { PluginProjects } from "#src/extensions/pluginProjects.js";
 import type { SessionInteractionsRead, SessionReads } from "#src/extensions/sessionReads.js";

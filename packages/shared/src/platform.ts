@@ -105,7 +105,7 @@ export type BrowserTabResidencyState =
   | "restoring";
 
 /** Used only to create a residency restore guest that has not yet committed its first navigation entry. */
-export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "zcode-browser-restore://pending";
+export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "forge-browser-restore://pending";
 
 /** The Renderer reports the display facts of the tab shell; windowId must be bound by main to a trusted IPC sender. */
 export interface BrowserViewResidencyReportPayload {
@@ -152,8 +152,8 @@ export interface BrowserViewPromoteDraftTabsRequest {
   sessionId: string;
 }
 
-export const LOCAL_MEDIA_PREVIEW_SCHEME = "zcode-media";
-export const BROWSER_LOCAL_PREVIEW_SCHEME = "zcode-html";
+export const LOCAL_MEDIA_PREVIEW_SCHEME = "forge-media";
+export const BROWSER_LOCAL_PREVIEW_SCHEME = "forge-html";
 
 /** Restores only the display / external-open address; directory authorization and signature verification are always executed by main. */
 export function browserPreviewSourceUrl(input: string): string {

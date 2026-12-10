@@ -28,7 +28,7 @@ export type FeedbackTicketModule =
   | "文档 / 使用咨询"
   | "其它";
 
-export type FeedbackTicketFramework = "zcode-agent";
+export type FeedbackTicketFramework = "forge-agent";
 
 /**
  * The UI layer Select does not allow an empty string as an option value (Radix would throw),
@@ -60,7 +60,7 @@ export interface FeedbackDeviceInfo {
   osArch?: string;
   /** The current Agent when feedback is submitted. In single Spark Agent mode it is fixed to Spark Agent. */
   agentProvider?: string;
-  /** The framework identifier normalized to the feedback platform when feedback is submitted, currently fixed to zcode-agent. */
+  /** The framework identifier normalized to the feedback platform when feedback is submitted, currently fixed to forge-agent. */
   agentFramework?: FeedbackTicketFramework;
   /** The raw selected value in the current model configuration when feedback is submitted. */
   agentModel?: string;
@@ -208,12 +208,12 @@ export const FEEDBACK_TICKET_TYPES: { value: FeedbackTicketType; label: string }
 
 export const FEEDBACK_TICKET_SEVERITIES: FeedbackTicketSeverity[] = ["P1-高", "P2-中", "P3-低"];
 
-export const DEFAULT_FEEDBACK_TICKET_FRAMEWORK: FeedbackTicketFramework = "zcode-agent";
+export const DEFAULT_FEEDBACK_TICKET_FRAMEWORK: FeedbackTicketFramework = "forge-agent";
 
 export const FEEDBACK_TICKET_FRAMEWORK_OPTIONS: {
   value: FeedbackTicketFramework;
   label: string;
-}[] = [{ value: "zcode-agent", label: "Spark Agent" }];
+}[] = [{ value: "forge-agent", label: "Spark Agent" }];
 
 /** The full list including 'Unspecified', for scenarios such as the admin side. */
 export const FEEDBACK_TICKET_FRAMEWORKS: {

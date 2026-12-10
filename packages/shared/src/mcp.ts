@@ -4,15 +4,15 @@
  */
 
 import type { SettingsDirectoryLocation } from "./settings-source.js";
-import type { McpServerFailureKind, WorkspaceMcpTrustReview } from "./zcode-protocol/index.js";
+import type { McpServerFailureKind, WorkspaceMcpTrustReview } from "./forge-protocol/index.js";
 
 // CUA official plugin identity constants (ported from feat; reused by the UI settings panel + bootstrap to avoid literal drift).
 export const SPARK_CUA_OFFICIAL_PLUGIN_ID = "computer-use@spark-plugins-official";
-// The CUA server identity string (ported from feat mcp.ts): server key = the model-visible tool prefix segment (deliberately without zcode-);
+// The CUA server identity string (ported from feat mcp.ts): server key = the model-visible tool prefix segment (deliberately without forge-);
 // namespace name = the official plugin runtime namespace plugin:<pluginId>:<serverKey>.
 export const SPARK_CUA_OFFICIAL_MCP_NAMESPACE_NAME = "plugin:computer-use:computer-use";
 // The plugin identity env key: the resolver (adapters/src/plugins/mcp.ts) authoritatively writes loaded.id, and manifest/user env cannot override it.
-// bootstrap + cli/plugin-host-command.ts reuse this constant to recognize the official zcode-cua plugin server, avoiding literal drift.
+// bootstrap + cli/plugin-host-command.ts reuse this constant to recognize the official forge-cua plugin server, avoiding literal drift.
 export const SPARK_PLUGIN_ID_ENV_KEY = "SPARK_PLUGIN_ID";
 
 export type McpSource =
@@ -231,12 +231,12 @@ export function getMcpServerRequestHeaders(
   return config.headers ?? config.http_headers;
 }
 
-// The single source of truth for recognizing the zcode-cua MCP server. The two injection entries, the desktop product broker resolver (mcpBrokerInjection of @spark/services)
+// The single source of truth for recognizing the forge-cua MCP server. The two injection entries, the desktop product broker resolver (mcpBrokerInjection of @spark/services)
 // and the CLI bootstrap (mcp-config of apps/spark-cli), must use
 // exactly the same judgment; otherwise the same MCP config behaves differently at different entries, and the product broker might be missed, letting
 // Python/uvx hold the macOS TCC permission itself (violating the fail-closed boundary). Changing this changes both chains at once.
-function zcodeCuaArgLeaf(value: string): string {
-  // First strip the trailing path separator and then take the leaf: a direct split of `.../zcode-cua/` would get an empty-string leaf -> missed judgment -> fail-open.
+function forgeCuaArgLeaf(value: string): string {
+  // First strip the trailing path separator and then take the leaf: a direct split of `.../forge-cua/` would get an empty-string leaf -> missed judgment -> fail-open.
   return (
     value
       .replace(/[\\/]+$/, "")
@@ -245,38 +245,38 @@ function zcodeCuaArgLeaf(value: string): string {
   );
 }
 
-// Whether a single candidate string is a package spec of zcode-cua. PyPI treats `_`/`-` as equivalent, so first normalize underscores to hyphens (zcode_cua ->
-// zcode-cua); covers uv/npm `@version`, pip `==version`, extras `[...]`, git `.git`/`.git@`,
-// and dotted submodules such as `python -m zcode_cua.server` (`zcode-cua.<submodule>`). A fail-closed boundary would rather
-// over-judge than miss; it still will not misjudge `zcode-cua-proxy` (a hyphen continuation, not a continuation at a `.`/`@`/`[`/`==` boundary).
+// Whether a single candidate string is a package spec of forge-cua. PyPI treats `_`/`-` as equivalent, so first normalize underscores to hyphens (forge_cua ->
+// forge-cua); covers uv/npm `@version`, pip `==version`, extras `[...]`, git `.git`/`.git@`,
+// and dotted submodules such as `python -m forge_cua.server` (`forge-cua.<submodule>`). A fail-closed boundary would rather
+// over-judge than miss; it still will not misjudge `forge-cua-proxy` (a hyphen continuation, not a continuation at a `.`/`@`/`[`/`==` boundary).
 function matchesSparkCuaSpec(candidate: string): boolean {
   const c = candidate.replace(/_/g, "-");
   return (
-    c === "zcode-cua" ||
-    c.startsWith("zcode-cua[") ||
-    c.startsWith("zcode-cua@") ||
-    c.startsWith("zcode-cua==") ||
-    // The `.` branch covers both `zcode-cua.git` / `zcode-cua.git@v1` and python submodules such as `zcode-cua.server`.
-    c.startsWith("zcode-cua.")
+    c === "forge-cua" ||
+    c.startsWith("forge-cua[") ||
+    c.startsWith("forge-cua@") ||
+    c.startsWith("forge-cua==") ||
+    // The `.` branch covers both `forge-cua.git` / `forge-cua.git@v1` and python submodules such as `forge-cua.server`.
+    c.startsWith("forge-cua.")
   );
 }
 
 /**
- * Whether the command of an MCP server points to zcode-cua. Judged with the same package spec as args (and compared with the path leaf),
- * covering `command: "zcode-cua"`, `/opt/bin/zcode-cua`, and writing the package spec directly as the command
- * (`zcode-cua@1.2.3` and so on). For a fail-closed boundary, it is better to over-judge than to miss.
+ * Whether the command of an MCP server points to forge-cua. Judged with the same package spec as args (and compared with the path leaf),
+ * covering `command: "forge-cua"`, `/opt/bin/forge-cua`, and writing the package spec directly as the command
+ * (`forge-cua@1.2.3` and so on). For a fail-closed boundary, it is better to over-judge than to miss.
  */
 export function isSparkCuaMcpCommand(command: string): boolean {
-  return matchesSparkCuaSpec(command) || matchesSparkCuaSpec(zcodeCuaArgLeaf(command));
+  return matchesSparkCuaSpec(command) || matchesSparkCuaSpec(forgeCuaArgLeaf(command));
 }
 
 /**
- * Whether a single arg is a package spec of zcode-cua. Covers `zcode-cua`, `zcode-cua[macos]`, `zcode-cua@1.2.3`,
- * `zcode-cua==1.2.3`, `zcode_cua`, and git / local path forms (`.../zcode-cua`, `zcode-cua.git`,
- * `git+https://.../zcode-cua.git@v1`). Both the raw value and the path leaf are compared, covering `--from <path>`, `--from <git-url>`.
+ * Whether a single arg is a package spec of forge-cua. Covers `forge-cua`, `forge-cua[macos]`, `forge-cua@1.2.3`,
+ * `forge-cua==1.2.3`, `forge_cua`, and git / local path forms (`.../forge-cua`, `forge-cua.git`,
+ * `git+https://.../forge-cua.git@v1`). Both the raw value and the path leaf are compared, covering `--from <path>`, `--from <git-url>`.
  */
 export function isSparkCuaMcpPackageArg(value: string): boolean {
-  return matchesSparkCuaSpec(value) || matchesSparkCuaSpec(zcodeCuaArgLeaf(value));
+  return matchesSparkCuaSpec(value) || matchesSparkCuaSpec(forgeCuaArgLeaf(value));
 }
 
 /** The review summary and the Host DTO share Windows command normalization, to avoid an npx run after approving cmd /c being wrongly rejected. */

@@ -11,9 +11,9 @@ import { REMOTE_ASSET_INSTALL_MODES } from "./remoteAssetInstallMode.js";
 import { isKnownRemoteResourcePackageId } from "./remoteResourcePackages.js";
 import { wslUserSchema } from "./wslUserValidation.js";
 import { sparkRecipeListSchema, sparkRecipeSchema } from "./recipe-types.js";
-import { SPARK_ENABLED_AGENT_PROVIDERS } from "./zcode-agent-policy.js";
+import { SPARK_ENABLED_AGENT_PROVIDERS } from "./forge-agent-policy.js";
 import { DYNAMIC_WORKFLOW_MODES } from "./dynamic-workflow-feature.js";
-import { normalizeSparkEndpointOrigin } from "./zcodeEndpoint.js";
+import { normalizeSparkEndpointOrigin } from "./forgeEndpoint.js";
 import {
   DEFAULT_EMBEDDED_BROWSER_VIEWPORT_PREFERENCE,
   embeddedBrowserViewportPreferenceSchema,
@@ -194,10 +194,10 @@ function sanitizeSparkEndpointOrigin(value: unknown): unknown {
     return value;
   }
   let raw = value as Record<string, unknown>;
-  // LEGACY COMPAT: settings written before the key rename carry `zcodeEndpointOrigin`;
+  // LEGACY COMPAT: settings written before the key rename carry `forgeEndpointOrigin`;
   // read it as the new key (the old key is then dropped by the strict schema, never rewritten).
-  if (!("sparkEndpointOrigin" in raw) && "zcodeEndpointOrigin" in raw) {
-    const { zcodeEndpointOrigin: legacyValue, ...rest } = raw;
+  if (!("sparkEndpointOrigin" in raw) && "forgeEndpointOrigin" in raw) {
+    const { forgeEndpointOrigin: legacyValue, ...rest } = raw;
     raw = { ...rest, sparkEndpointOrigin: legacyValue };
   }
   if (!("sparkEndpointOrigin" in raw)) {

@@ -22,10 +22,10 @@ export const BIGMODEL_OAUTH_PROVIDER_CONFIG: Omit<OAuthProviderRuntimeConfig, "a
   enabled: true,
   order: 0,
   authorizeUrl: VENDOR_ENDPOINTS_ON ? "https://bigmodel.cn/login" : `${INERT}/login`,
-  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://zcode.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
+  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://forge.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
   // buildBigModelApiUrl gates on the env object it is given; without the switch this fallback is already inert.
   userinfoUrl: buildBigModelApiUrl({ SPARK_ENV: "production" }, BIGMODEL_USERINFO_PATH),
-  appId: "zcode",
+  appId: "forge",
   redirectUri: "spark://oauth/callback",
 };
 

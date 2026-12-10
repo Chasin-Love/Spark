@@ -21,7 +21,7 @@ import {
   type CommandAck,
   type CommandEnvelope,
   type CommandKey,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ManagedWorktreeServicePorts } from "#src/managed-worktree-tasks/ports.js";
 import { createWorktreeRemoval, errorOf } from "#src/managed-worktree-tasks/removal.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";

@@ -46,7 +46,7 @@ interface ResolvedUserSkill {
   /** Skill directory (may be a symlink path). */
   directoryPath: string;
   skillFilePath: string;
-  location: "zcode" | "agents";
+  location: "forge" | "agents";
   /** The skill directory or an ancestor directory of it within the skill root is a symlink. */
   isSymlink: boolean;
 }
@@ -61,13 +61,13 @@ function normalizeSkillConfigPath(path: string): string {
 
 /** User-level skills aligned by normalized name; on the same name, keep the first in the candidate ordering (`.spark` first). */
 async function resolveUserSkills(): Promise<Map<string, ResolvedUserSkill>> {
-  const zcodeRoot = getUserZcodeSkillRoot();
+  const forgeRoot = getUserZcodeSkillRoot();
   const result = new Map<string, ResolvedUserSkill>();
   for (const candidate of await collectUserSkillCandidates()) {
     const key = normalizeSkillNameKey(candidate.name);
     if (result.has(key)) continue;
     const directoryPath = dirname(candidate.path);
-    const location = isPathWithin(zcodeRoot, directoryPath) ? "zcode" : "agents";
+    const location = isPathWithin(forgeRoot, directoryPath) ? "forge" : "agents";
     result.set(key, {
       key,
       name: candidate.name,
@@ -76,7 +76,7 @@ async function resolveUserSkills(): Promise<Map<string, ResolvedUserSkill>> {
       directoryPath,
       skillFilePath: candidate.path,
       location,
-      isSymlink: location === "zcode" ? await hasSymlinkWithin(zcodeRoot, directoryPath) : false,
+      isSymlink: location === "forge" ? await hasSymlinkWithin(forgeRoot, directoryPath) : false,
     });
   }
   return result;
@@ -271,7 +271,7 @@ export function createSkillDataSyncMethods(options: {
     }
 
     if (!existing) return { key: item.key, status: "conflict" };
-    if (existing.location !== "zcode" || existing.isSymlink) {
+    if (existing.location !== "forge" || existing.isSymlink) {
       return failed(`target cannot be overwritten: ${existing.directoryPath}`);
     }
     // Fix: overwrite is a whole-directory replacement, and it used not to check other skills nested in that directory on the target side (for example parent/child),

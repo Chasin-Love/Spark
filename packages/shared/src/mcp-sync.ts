@@ -1,6 +1,6 @@
 import type { McpServerConfig } from "./mcp.js";
 
-export type McpSyncSource = "zcode" | "agents";
+export type McpSyncSource = "forge" | "agents";
 
 /** Data sync: the result of MCP export, which is also the input of import. The target end rewrites by the source paths here. */
 export interface McpDataSyncPayload {

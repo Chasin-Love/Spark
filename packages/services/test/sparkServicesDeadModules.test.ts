@@ -15,7 +15,7 @@
 // - **/module.ts and **/contract.example.ts, plus the four unwired **/contract.ts
 //   (composer-toolbar-layout, conversation-user-input-presentation, marketing-touch-contract,
 //   shortcuts): architecture-governance artifacts read by scripts/architecture tooling.
-// - no locale or worker exclusions apply in this package. Cross-checks: external packages import only the 5 exported paths (@spark/services, /node, /storage-startup, /cua-permission-broker, /process/processTreeTerminator); repo-wide exact-name sweeps confirm no deep links. ui files with look-alike names (useZCodeTaskService, settings-sync/types) are ui-local and do not import these.
+// - no locale or worker exclusions apply in this package. Cross-checks: external packages import only the 5 exported paths (@spark/services, /node, /storage-startup, /cua-permission-broker, /process/processTreeTerminator); repo-wide exact-name sweeps confirm no deep links. ui files with look-alike names (useForgeTaskService, settings-sync/types) are ui-local and do not import these.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -28,8 +28,8 @@ const REGISTRY: string[] = [
   "hooks/index.ts",
   "hooks/workspaceHookConfigMutation.ts",
   "memory/index.ts",
-  "model-provider/legacyZCodeConfigProviderReader.ts",
-  "model-provider/zcodeBuiltinRemoteConfig.ts",
+  "model-provider/legacyForgeConfigProviderReader.ts",
+  "model-provider/forgeBuiltinRemoteConfig.ts",
   "output-style/index.ts",
   "plugins/officialPluginCache.ts",
   "providers/api/apiKeyHeaders.ts",
@@ -37,8 +37,8 @@ const REGISTRY: string[] = [
   "providers/codexConfigToml.ts",
   "session/continuousStreamCoalescer.ts",
   "session/toolPlanAdapter.ts",
-  "session/zcodeTaskListTypes.ts",
-  "session/zcodeTaskService.ts",
+  "session/forgeTaskListTypes.ts",
+  "session/forgeTaskService.ts",
   "settings-sync/types.ts",
   "symlinkPointsToTarget.ts",
   "usage-stats/usageStatsConfig.ts",

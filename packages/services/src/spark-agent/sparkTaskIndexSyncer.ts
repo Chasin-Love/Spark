@@ -32,7 +32,7 @@ import {
   type V4WorkspaceConfigSubscribeResult,
   type WorkspaceConfigTopicFrame,
   type WorkspaceConfigTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { Emitter, type Event, type IDisposable } from "@spark/rpc";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { TaskIndexRepo } from "#src/session/taskIndexRepo.js";
@@ -43,13 +43,13 @@ import type {
   SparkAgentWorkspaceTarget,
 } from "./sparkAgent.js";
 import { SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE } from "./sparkAgent.js";
-import { formatTaskMetaModelSelectionFromSnapshot } from "./zcodeConfigOptions.js";
+import { formatTaskMetaModelSelectionFromSnapshot } from "./forgeConfigOptions.js";
 
 import { createTaskFacts, type TaskFactMutation } from "#src/task-facts/index.js";
 import {
   assertV4CommandAckOk,
   createHostCommandEnvelope,
-} from "#src/spark-agent/zcodeV4HostCommand.js";
+} from "#src/spark-agent/forgeV4HostCommand.js";
 
 const logger = createServiceLogger("spark-task-index-syncer");
 

@@ -3,7 +3,7 @@ import type { ProjectDisplayOrderKey } from "#src/window-controller/windowContro
 import type {
   PendingInteractionSummary,
   WindowHostControllerTaskRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 /**
  * The live pending-interaction overlay of the phone project tree.

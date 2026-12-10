@@ -27,7 +27,7 @@ import {
   type ConversationSnapshot,
   type ConversationTopicFrame,
   type ConversationTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { ISparkAgentService, SparkAgentWorkspaceTarget } from "#src/spark-agent/sparkAgent.js";
 import {

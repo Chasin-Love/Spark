@@ -4,9 +4,9 @@ import {
   SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID,
   type RendererTelemetryEventPayload,
 } from "@spark/shared";
-import type { ConversationTelemetryFact } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryFact } from "@spark/shared/forge-protocol-v4";
 // Thin service implementation for plugin management on the settings page -- the only host-side consumption point of the old plugins/* protocol words.
-// The source of truth for plugin install/marketplace/enable-disable is in the zcode-cli process (it reads and writes the ~/.spark plugin directory and hot-updates
+// The source of truth for plugin install/marketplace/enable-disable is in the forge-cli process (it reads and writes the ~/.spark plugin directory and hot-updates
 // the runtime state); the host has no copy, so the implementation keeps the agent-protocol round trip; the value of consolidation is that the UI layer no longer touches
 // ISparkAgentService directly, and the consumption surface of the vocabulary is gathered from scattered UI points into this one file.
 import type { ISparkAgentService } from "../spark-agent/sparkAgent.js";

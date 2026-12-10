@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PROTOCOL_V4_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@spark/shared/forge-protocol-v4";
 import type { BotTopicHistoryBatch, SparkPromptFileAttachment } from "@spark/shared";
 
 /** History body is written as a single attachment; the server-side archive is used for permission and checkpoints and no longer generates model-hidden messages. */

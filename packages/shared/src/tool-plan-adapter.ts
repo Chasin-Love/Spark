@@ -1,4 +1,4 @@
-import type { SparkPlanStep } from "./zcode-task-types-core.js";
+import type { SparkPlanStep } from "./forge-task-types-core.js";
 
 const TODO_TOOL_NAME_PATTERN =
   /(?:^|[_\s-])(?:todo[_\s-]*(?:read|write)|update[_\s-]*plan)(?:$|[_\s-])/i;

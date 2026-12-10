@@ -19,7 +19,7 @@ import {
   bindAppDiscoverySources,
   createAppDiscoveryPorts,
 } from "#src/app-control/discovery.js";
-import { zcodeProtocolErrorCodes } from "@spark/shared";
+import { forgeProtocolErrorCodes } from "@spark/shared";
 import { SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE } from "#src/spark-agent/sparkAgent.js";
 import { observeAppOperation, readAppLiveSummary } from "#src/app-control/observation.js";
 export type {
@@ -57,7 +57,7 @@ async function readOwnerMessages<T>(read: () => Promise<T>): Promise<T> {
     const code = (error as { code?: unknown } | null)?.code;
     if (
       code === SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE ||
-      code === zcodeProtocolErrorCodes.sessionUnavailable
+      code === forgeProtocolErrorCodes.sessionUnavailable
     )
       throw new SessionControlError("unavailable", "Session transcript is not available to read");
     throw error;

@@ -63,11 +63,11 @@ const SANITIZED_RUNTIME_ENV_KEYS = [
   SPARK_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
   SPARK_REMOTE_HTTP_PROXY_ENV_KEY,
   SPARK_REMOTE_NO_PROXY_ENV_KEY,
-  // The CUA broker socket is connection material meant only for the target zcode-cua MCP server (injected into its env by desktop/CLI
+  // The CUA broker socket is connection material meant only for the target forge-cua MCP server (injected into its env by desktop/CLI
   // when that server is resolved). It must never leak to other MCP servers / Bash / tool child processes through the agent's global env
   // otherwise a malicious MCP in the same agent, or a command triggered by prompt injection, could directly drive
   // the authorized Helper (confused deputy). It is removed here uniformly from all child process envs; the targeted
-  // env injection of the zcode-cua server is spread after buildMcpStdioEnv, so it can still get it (see adapters/mcp StdioClientTransport).
+  // env injection of the forge-cua server is spread after buildMcpStdioEnv, so it can still get it (see adapters/mcp StdioClientTransport).
   SPARK_CUA_BROKER_SOCKET_ENV_KEY,
   // Legacy bearer token: the current broker is in identity mode (socket + authority, no password, see
   // captureSparkCuaBrokerCredentials), and this process neither produces nor consumes it any more. It is still removed, because an old Helper
@@ -151,8 +151,8 @@ const capturedSparkAgentTelemetryEnv: Record<string, string> = {};
 
 // The CUA broker socket is removed from child process envs by the sanitize above (confused-deputy protection: other
 // MCP servers / Bash / tool child processes must not directly drive the authorized Helper). But the CLI entry sanitizes process.env at bootstrap
-// before it resolves the `zcode-cua` server in the global ~/.spark/cli/config.json, so at targeted
-// injection time the credentials can no longer be read → the global zcode-cua falls back to `--backend auto`, making Python/uvx the TCC principal
+// before it resolves the `forge-cua` server in the global ~/.spark/cli/config.json, so at targeted
+// injection time the credentials can no longer be read → the global forge-cua falls back to `--backend auto`, making Python/uvx the TCC principal
 // (fail-open, violating "Python/uvx must never become the implicit permission owner"). So before the removal the
 // credentials are captured into private storage of this process, exposed only through getCapturedSparkCuaBrokerCredentials() to the targeted
 // injection path of the bootstrap, and never written back to any child process env.

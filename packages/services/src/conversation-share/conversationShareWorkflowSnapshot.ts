@@ -14,7 +14,7 @@ import {
   type ArtifactRow,
   type WorkflowRunsState,
   type ToolCallCreateWorkflowCausalityGraph,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ISparkAgentService } from "../spark-agent/sparkAgent.js";
 import type { PublishTextConversationInput } from "./conversationShare.js";
 

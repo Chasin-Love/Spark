@@ -14,7 +14,7 @@ export const HIGHSPEED_CARD_EXPIRED_PROVIDER_ERROR_CODE = "3402";
 
 /**
  * The hidden Built-in Provider of the boost card; the endpoint and model list are provided by the Spark Built-in Provider Config
- * (config/provider/zcode-builtin.json), and here only the ID referenced across layers is kept.
+ * (config/provider/forge-builtin.json), and here only the ID referenced across layers is kept.
  * Split by account Family under the same rule as Off-Peak: the card is a draw on the current account's Coding Plan benefit,
  * and does not silently migrate across Families.
  */

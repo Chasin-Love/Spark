@@ -10,7 +10,7 @@ import {
   conversationArtifactTypeSchema,
   conversationRowSchema,
   type WireConversationRow,
-} from "./zcode-protocol-v4/rows.js";
+} from "./forge-protocol-v4/rows.js";
 
 /**
  * The share site has separate paths per language: the Chinese site carries the /cn prefix, and the English site is a bare /share.
@@ -126,7 +126,7 @@ const conversationShareArtifactDescriptorFields = {
   artifact_version: z.number().int().positive(),
   state: z.literal("current"),
   // LEGACY COMPAT: share refs created before the scheme rename use the old scheme.
-  ref: z.string().regex(/^(?:spark|zcode)-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u),
+  ref: z.string().regex(/^(?:spark|forge)-artifact:\/\/share\/[A-Za-z0-9._~-]+$/u),
   artifact_type: conversationArtifactTypeSchema,
   display_name: z.string().trim().min(1),
   original_path: z.string().min(1).optional(),

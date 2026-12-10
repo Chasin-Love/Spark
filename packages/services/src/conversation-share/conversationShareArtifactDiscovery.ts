@@ -15,12 +15,12 @@ import type {
   ConversationArtifactType,
   WireConversationRow,
   TurnHeaderRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   SPARK_ATTACHMENT_FAULT_CODES,
   readSparkAttachmentFaultCode,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 import type { ISparkAgentService } from "../spark-agent/sparkAgent.js";
 import type {

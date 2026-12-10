@@ -4,7 +4,7 @@ import type {
   AppSessionRef,
   AppTrustedContext,
 } from "@spark/session-control/contracts";
-import type { ConversationInputSource } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationInputSource } from "@spark/shared/forge-protocol-v4";
 import type { IProjectService, ProjectTree } from "#src/project/contract.js";
 import type { ISparkTaskService } from "#src/index.js";
 import type { ISparkAgentService, SparkAgentWorkspaceTarget } from "#src/spark-agent/sparkAgent.js";
@@ -27,7 +27,7 @@ export interface AppControlBinding extends SparkAgentWorkspaceTarget, AppControl
   uiTarget?: string;
   turnId?: string;
   callId?: string;
-  trace?: import("@spark/shared").ZCodeProtocolTrace;
+  trace?: import("@spark/shared").ForgeProtocolTrace;
 }
 
 /**

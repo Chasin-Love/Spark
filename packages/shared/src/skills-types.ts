@@ -35,7 +35,7 @@ export interface SkillsCapability {
 
 export type SkillDiagnosticSeverity = "warning" | "error";
 
-/** Kept in sync with `SkillDiagnosticCode` of zcode-cli. When it changes, also change apps/spark-cli/packages/contracts/src/skills/index.ts. */
+/** Kept in sync with `SkillDiagnosticCode` of forge-cli. When it changes, also change apps/spark-cli/packages/contracts/src/skills/index.ts. */
 export type SkillDiagnosticCode =
   | "skill_root_not_found"
   | "skill_scan_failed"

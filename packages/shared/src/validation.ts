@@ -71,9 +71,9 @@ import { REMOTE_ASSET_INSTALL_MODES } from "./remoteAssetInstallMode.js";
 import { isKnownRemoteResourcePackageId } from "./remoteResourcePackages.js";
 import type { WebRemoteControlAppPayload } from "./web-remote-control.js";
 import { webRemoteControlMobileLogAppPayloadSchemas } from "#src/web-remote-relay/index.js";
-import { PROTOCOL_V4_LIMITS } from "./zcode-protocol-v4/core.js";
+import { PROTOCOL_V4_LIMITS } from "./forge-protocol-v4/core.js";
 import { sourceServerArtifactPolicySchema } from "./source-server/release.js";
-import { sessionWorkflowActivitySchema } from "./zcode-protocol-v4/sessions-index-workflow-activity.js";
+import { sessionWorkflowActivitySchema } from "./forge-protocol-v4/sessions-index-workflow-activity.js";
 import {
   webRemoteControlRpcTransportAckSchema,
   webRemoteControlRpcTransportFrameSchema,
@@ -92,15 +92,15 @@ import {
   taskStreamMirrorTargetSchema,
 } from "./task-realtime-core.js";
 import { wslUserSchema } from "./wslUserValidation.js";
-import { legacySparkProviderSchema } from "./zcode-agent-policy.js";
-import { errorAttributionSchema } from "./zcode-protocol-v4/snapshot.js";
+import { legacySparkProviderSchema } from "./forge-agent-policy.js";
+import { errorAttributionSchema } from "./forge-protocol-v4/snapshot.js";
 import {
   sparkMcpResourceSamplesSchema,
   sparkMcpTelemetryEventSchema,
-  zcodeProcessResourceSampleSchema,
+  forgeProcessResourceSampleSchema,
   sparkToolExecResourceSchema,
-} from "./zcode-protocol/index.js";
-import { sparkTaskModeSchema } from "./zcode-task-mode-schema.js";
+} from "./forge-protocol/index.js";
+import { sparkTaskModeSchema } from "./forge-task-mode-schema.js";
 
 export {
   appSettingsOccupationEnum,
@@ -111,7 +111,7 @@ export {
   REPLY_LANGUAGE_MAX_LENGTH,
 } from "./validationAppSettings.js";
 export { isValidWslUser, WSL_USER_MAX_LENGTH, wslUserSchema } from "./wslUserValidation.js";
-export { sparkTaskModeSchema } from "./zcode-task-mode-schema.js";
+export { sparkTaskModeSchema } from "./forge-task-mode-schema.js";
 
 export function formatZodError(error: z.ZodError): string {
   return error.issues
@@ -313,12 +313,12 @@ export const webRemoteControlRendererActionResultSchema = z.union([
 
 const webRemoteControlActionPayloadSchemas = [
   z.object({
-    zcode_type: z.literal("workspace-create-request"),
+    forge_type: z.literal("workspace-create-request"),
     requestId: nonEmptyStringSchema,
     name: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("workspace-create-response"),
+    forge_type: z.literal("workspace-create-response"),
     requestId: nonEmptyStringSchema,
     success: z.literal(true),
     workspacePath: nonEmptyStringSchema,
@@ -327,44 +327,44 @@ const webRemoteControlActionPayloadSchemas = [
     hostId: nonEmptyStringSchema.optional(),
   }),
   z.object({
-    zcode_type: z.literal("workspace-create-response"),
+    forge_type: z.literal("workspace-create-response"),
     requestId: nonEmptyStringSchema,
     success: z.literal(false),
     error: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("task-pin-request"),
+    forge_type: z.literal("task-pin-request"),
     ...webRemoteControlTaskActionTargetShape,
     pinned: z.boolean(),
   }),
   z.object({
-    zcode_type: z.literal("task-pin-response"),
+    forge_type: z.literal("task-pin-response"),
     requestId: nonEmptyStringSchema,
     taskId: nonEmptyStringSchema,
     success: z.literal(true),
     pinned: z.boolean(),
   }),
   z.object({
-    zcode_type: z.literal("task-pin-response"),
+    forge_type: z.literal("task-pin-response"),
     requestId: nonEmptyStringSchema,
     taskId: nonEmptyStringSchema,
     success: z.literal(false),
     error: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("task-archive-request"),
+    forge_type: z.literal("task-archive-request"),
     ...webRemoteControlTaskActionTargetShape,
     archived: z.boolean().optional(),
   }),
   z.object({
-    zcode_type: z.literal("task-archive-response"),
+    forge_type: z.literal("task-archive-response"),
     requestId: nonEmptyStringSchema,
     taskId: nonEmptyStringSchema,
     success: z.literal(true),
     archived: z.boolean(),
   }),
   z.object({
-    zcode_type: z.literal("task-archive-response"),
+    forge_type: z.literal("task-archive-response"),
     requestId: nonEmptyStringSchema,
     taskId: nonEmptyStringSchema,
     success: z.literal(false),
@@ -375,38 +375,38 @@ const webRemoteControlActionPayloadSchemas = [
 const webRemoteControlAppPayloadSchemas = [
   z
     .object({
-      zcode_type: z.literal("telemetry-report"),
+      forge_type: z.literal("telemetry-report"),
       event: z.union([sessionCreateTelemetrySchema, mobilePluginDiscoveryTelemetrySchema]),
     })
     .strict(),
   z.object({
-    zcode_type: z.literal("bootstrap-request"),
+    forge_type: z.literal("bootstrap-request"),
     terminalClientSessionId: webRemoteControlTransportIdSchema.optional(),
     requestId: nonEmptyStringSchema,
   }),
   z.object({
-    zcode_type: z.literal("bootstrap-response"),
+    forge_type: z.literal("bootstrap-response"),
     requestId: nonEmptyStringSchema,
     success: z.literal(true),
     result: webRemoteControlWindowBootstrapResultSchema,
   }),
   z.object({
-    zcode_type: z.literal("workspace-list-request"),
+    forge_type: z.literal("workspace-list-request"),
     requestId: nonEmptyStringSchema,
   }),
   z.object({
-    zcode_type: z.literal("workspace-list-response"),
+    forge_type: z.literal("workspace-list-response"),
     requestId: nonEmptyStringSchema,
     success: z.literal(true),
     result: webRemoteControlWorkspaceListResultSchema,
   }),
   z.object({
-    zcode_type: z.literal("workspace-list-updated"),
+    forge_type: z.literal("workspace-list-updated"),
     result: webRemoteControlWorkspaceListResultSchema,
   }),
   z
     .object({
-      zcode_type: z.literal("workspace-bridge-open"),
+      forge_type: z.literal("workspace-bridge-open"),
       terminalClientSessionId: webRemoteControlTransportIdSchema.optional(),
       requestId: nonEmptyStringSchema,
       bridgeSessionId: webRemoteControlTransportIdSchema,
@@ -441,7 +441,7 @@ const webRemoteControlAppPayloadSchemas = [
       "Project draft cannot target an existing task",
     ),
   z.object({
-    zcode_type: z.literal("workspace-bridge-ready"),
+    forge_type: z.literal("workspace-bridge-ready"),
     requestId: nonEmptyStringSchema,
     bridgeSessionId: webRemoteControlTransportIdSchema,
     bridgeGeneration: z.number().int().nonnegative().optional(),
@@ -449,7 +449,7 @@ const webRemoteControlAppPayloadSchemas = [
     bridge: webRemoteControlExternalWorkspaceBridgeSchema,
   }),
   z.object({
-    zcode_type: z.literal("workspace-bridge-error"),
+    forge_type: z.literal("workspace-bridge-error"),
     requestId: nonEmptyStringSchema,
     bridgeSessionId: webRemoteControlTransportIdSchema.optional(),
     bridgeGeneration: z.number().int().nonnegative().optional(),
@@ -458,31 +458,31 @@ const webRemoteControlAppPayloadSchemas = [
     error: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("workspace-reconnect-request"),
+    forge_type: z.literal("workspace-reconnect-request"),
     requestId: nonEmptyStringSchema,
     workspaceKey: nonEmptyStringSchema,
   }),
   z.object({
-    zcode_type: z.literal("workspace-reconnect-response"),
+    forge_type: z.literal("workspace-reconnect-response"),
     requestId: nonEmptyStringSchema,
     workspaceKey: nonEmptyStringSchema,
     success: z.literal(true),
   }),
   z.object({
-    zcode_type: z.literal("workspace-reconnect-response"),
+    forge_type: z.literal("workspace-reconnect-response"),
     requestId: nonEmptyStringSchema,
     workspaceKey: nonEmptyStringSchema,
     success: z.literal(false),
     error: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("mobile-view-state-update"),
+    forge_type: z.literal("mobile-view-state-update"),
     viewState: webRemoteControlMobileViewStateSchema,
     deviceInfo: webRemoteControlMobileDeviceInfoSchema.optional(),
   }),
   z
     .object({
-      zcode_type: z.literal("mobile-task-view-update"),
+      forge_type: z.literal("mobile-task-view-update"),
       epoch: webRemoteControlTransportIdSchema,
       seq: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
       bridgeSessionId: webRemoteControlTransportIdSchema,
@@ -492,25 +492,25 @@ const webRemoteControlAppPayloadSchemas = [
     .strict(),
   z
     .object({
-      zcode_type: z.literal("mobile-task-view-request"),
+      forge_type: z.literal("mobile-task-view-request"),
       epoch: webRemoteControlTransportIdSchema,
     })
     .strict(),
   z.object({
-    zcode_type: z.literal("platform-request"),
+    forge_type: z.literal("platform-request"),
     requestId: nonEmptyStringSchema,
     method: webRemoteControlPlatformMethodSchema,
     args: z.unknown().optional(),
   }),
   z.object({
-    zcode_type: z.literal("platform-response"),
+    forge_type: z.literal("platform-response"),
     requestId: nonEmptyStringSchema,
     method: webRemoteControlPlatformMethodSchema,
     success: z.literal(true),
     result: z.unknown(),
   }),
   z.object({
-    zcode_type: z.literal("platform-response"),
+    forge_type: z.literal("platform-response"),
     requestId: nonEmptyStringSchema,
     method: webRemoteControlPlatformMethodSchema,
     success: z.literal(false),
@@ -521,7 +521,7 @@ const webRemoteControlAppPayloadSchemas = [
   webRemoteControlRpcTransportFrameSchema,
   webRemoteControlRpcTransportAckSchema,
   z.object({
-    zcode_type: z.literal("bridge-degraded"),
+    forge_type: z.literal("bridge-degraded"),
     bridgeSessionId: webRemoteControlTransportIdSchema,
     bridgeGeneration: z.number().int().nonnegative().optional(),
     recoveryId: webRemoteControlTransportIdSchema.optional(),
@@ -538,14 +538,14 @@ const webRemoteControlAppPayloadSchemas = [
     droppedCount: z.number().int().nonnegative().optional(),
   }),
   z.object({
-    zcode_type: z.literal("app-error"),
+    forge_type: z.literal("app-error"),
     requestId: nonEmptyStringSchema.optional(),
     bridgeSessionId: webRemoteControlTransportIdSchema.optional(),
     reason: webRemoteControlFailureReasonSchema,
     error: z.string(),
   }),
   z.object({
-    zcode_type: z.literal("mobile-diagnostic"),
+    forge_type: z.literal("mobile-diagnostic"),
     event: z.enum([
       "state-transition",
       "socket-close",
@@ -574,8 +574,8 @@ const webRemoteControlAppPayloadSchemas = [
   ...webRemoteControlMobileLogAppPayloadSchemas,
 ] as const;
 
-// Bugfix: several messages in the app payload share zcode_type (for example platform-response),
-// so z.discriminatedUnion("zcode_type") cannot be used directly, otherwise schema initialization fails on the duplicate value.
+// Bugfix: several messages in the app payload share forge_type (for example platform-response),
+// so z.discriminatedUnion("forge_type") cannot be used directly, otherwise schema initialization fails on the duplicate value.
 // The same set of runtime constraints is kept here, using an ordinary union, so the untrusted payload of the external relay
 // is still mechanically validated first before entering desktop/web routing.
 export const webRemoteControlAppPayloadSchema = z.union(webRemoteControlAppPayloadSchemas);
@@ -636,7 +636,7 @@ export const remoteTargetSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const helloMessageSchema = z.object({
-  type: z.literal("zcode-hello"),
+  type: z.literal("forge-hello"),
   version: z.string(),
   platform: z.string(),
   arch: z.string(),
@@ -644,7 +644,7 @@ export const helloMessageSchema = z.object({
 });
 
 export const helloAckMessageSchema = z.object({
-  type: z.literal("zcode-hello-ack"),
+  type: z.literal("forge-hello-ack"),
   version: z.string(),
   clientId: nonEmptyStringSchema,
 });
@@ -735,7 +735,7 @@ export const hostInitLocalMessageSchema = z.object({
   locale: localeSchema.optional(),
   /** The Agent reply language held by Main at spawn time (null means unset); later changes are pushed by reply-language-changed. */
   replyLanguage: replyLanguageSchema.nullable().optional(),
-  zcodeBuiltinProviderConfigFilePath: nonEmptyStringSchema,
+  forgeBuiltinProviderConfigFilePath: nonEmptyStringSchema,
   runtimeProcessEnvPatch: z
     .record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/), z.string())
     .optional(),
@@ -1410,7 +1410,7 @@ export type HostAgentProcessExceptionResponse = z.infer<
  * is rejected directly by the protocol layer. `lane` is optional for compatibility with remote servers that are on an older version and not yet tagging.
  */
 export const processResourceCliLaneSchema = z.enum(PROCESS_RESOURCE_CLI_LANES);
-export const agentLaneResourceSampleSchema = zcodeProcessResourceSampleSchema
+export const agentLaneResourceSampleSchema = forgeProcessResourceSampleSchema
   .extend({ lane: processResourceCliLaneSchema.optional() })
   .strict();
 export type AgentLaneResourceSample = z.infer<typeof agentLaneResourceSampleSchema>;
@@ -1437,7 +1437,7 @@ export const nodeSelfResourceSampleSchema = z
   .object({
     /**
      * The whole-machine normalized CPU percentage; 100 means all logical cores are fully used.
-     * The upper limit is deliberately loosened (the same convention as the CLI's `zcodeProcessResourceSampleSchema`): when a reading is abnormal, it is better to let
+     * The upper limit is deliberately loosened (the same convention as the CLI's `forgeProcessResourceSampleSchema`): when a reading is abnormal, it is better to let
      * the sample go up with an absurd value and be exposed by the platform-side numeric anomaly rules, than to silently drop the sample on the client.
      */
     cpuPercent: z.number().finite().nonnegative().max(100_000),
@@ -1730,7 +1730,7 @@ export const hostPluginSandboxRegisterRequestResponseSchema = z
       })
       .strict()
       .optional(),
-    // The resource-level `_meta["zcode/csp"]` relaxation items; kept in sync with mcpAppCspRelaxationsSchema of mcp-apps.
+    // The resource-level `_meta["forge/csp"]` relaxation items; kept in sync with mcpAppCspRelaxationsSchema of mcp-apps.
     cspRelaxations: z
       .object({ unsafeEval: z.boolean().optional(), wasmUnsafeEval: z.boolean().optional() })
       .strict()
@@ -2150,7 +2150,7 @@ export const sparkTaskIndexEntrySchema = z.object({
   taskId: nonEmptyStringSchema,
 });
 
-export const zcodePinnedTasksFileSchema = z.object({
+export const forgePinnedTasksFileSchema = z.object({
   version: z.literal("1"),
   tasks: z.array(sparkTaskIndexEntrySchema),
 });

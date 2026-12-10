@@ -104,7 +104,7 @@ export function normalizeMcpAppResourcePermissions(value: unknown): McpAppsResou
 }
 
 /**
- * The resource-level `_meta["zcode/csp"]`: recognizes only the boolean keys in `MCP_APPS_CSP_RELAXATION_FLAGS`, and drops unknown keys and non-boolean values;
+ * The resource-level `_meta["forge/csp"]`: recognizes only the boolean keys in `MCP_APPS_CSP_RELAXATION_FLAGS`, and drops unknown keys and non-boolean values;
  * returns null when no key is true (false equals not declaring).
  */
 export function normalizeMcpAppCspRelaxations(meta: unknown): McpAppCspRelaxations | null {

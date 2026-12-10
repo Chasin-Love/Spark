@@ -4,7 +4,7 @@ import type { RemoteAssetInstallMode } from "./remoteAssetInstallMode.js";
 import type { RemoteResourcePackageSelection } from "./remoteResourcePackages.js";
 import type { ProviderFamilyDomain } from "./model-provider-family.js";
 import type { ProviderFamilyConnectionSelectionSettings } from "./provider-family-connection-selection.js";
-import type { SparkProvider } from "./zcode-task-types-core.js";
+import type { SparkProvider } from "./forge-task-types-core.js";
 import type { WorkspacePurpose } from "./workspacePurpose.js";
 import type { DynamicWorkflowMode } from "./dynamic-workflow-feature.js";
 import type { EmbeddedBrowserViewportPreference } from "./browser-use/command-metadata.js";
@@ -232,7 +232,7 @@ export type ResourceUsageBaseGroupKey = "main" | "gpu" | "renderer" | "host" | "
 /** One process row in the resource manager (CPU is a whole-machine normalized percentage, memory is in bytes) */
 export interface ResourceUsageProcess {
   pid: number;
-  /** The process display name, such as zcode-main / zcode-agent-zcode-demo / node_repl */
+  /** The process display name, such as forge-main / forge-agent-forge-demo / node_repl */
   name: string;
   category: ResourceUsageCategory;
   groupKey: string;

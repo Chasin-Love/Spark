@@ -5,7 +5,7 @@ import {
   type ConversationTopicFrame,
   type SessionControl,
   type ConversationTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ISparkAgentService, SparkAgentSessionTarget } from "#src/spark-agent/sparkAgent.js";
 
 /** A Bot control operation temporarily reads the CLI's authoritative snapshot and does not build a second input queue. */

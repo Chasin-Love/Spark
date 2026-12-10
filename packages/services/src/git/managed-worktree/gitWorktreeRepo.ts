@@ -59,8 +59,8 @@ const COPY_CONCURRENCY = 16;
 /** Copy-on-write first (APFS / btrfs / xfs), and when unsupported Node falls back to an ordinary copy; EXCL guarantees existing files are not overwritten. */
 const COPY_MODE = fsConstants.COPYFILE_EXCL | fsConstants.COPYFILE_FICLONE;
 /** The temporary patch file when a fork carries changes in, written in the bucket (outside the worktree), and deleted after applying. */
-const CARRY_STAGED_PATCH = ".zcode-carry-staged.patch";
-const CARRY_UNSTAGED_PATCH = ".zcode-carry-unstaged.patch";
+const CARRY_STAGED_PATCH = ".forge-carry-staged.patch";
+const CARRY_UNSTAGED_PATCH = ".forge-carry-unstaged.patch";
 
 class WorktreeCopyError extends Error {
   constructor(

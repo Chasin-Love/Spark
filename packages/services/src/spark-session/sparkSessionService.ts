@@ -24,7 +24,7 @@ import type {
   SparkTaskTarget,
   SparkSessionWorkspaceTarget,
 } from "#src/spark-session/sparkSession.js";
-import { formatModelPickerValue } from "#src/spark-agent/zcodeConfigOptions.js";
+import { formatModelPickerValue } from "#src/spark-agent/forgeConfigOptions.js";
 import { createSparkSessionApiRetryRuntimeTracker } from "#src/spark-session/sparkSessionApiRetry.js";
 import { appendWorkspaceToFilesystemMcpServers } from "#src/session/mcpWorkspaceScope.js";
 import { repairEmptyImportedClaudeSessionSnapshot } from "#src/spark-session/importedClaudeSessionRepair.js";
@@ -147,7 +147,7 @@ export function createSparkSessionService({
     } catch (error) {
       logger.warn(
         undefined,
-        `[zcode-session-service] ${tag} syncSnapshotAndBroadcast failed taskId=${snapshot.session.sessionId}`,
+        `[forge-session-service] ${tag} syncSnapshotAndBroadcast failed taskId=${snapshot.session.sessionId}`,
         error,
       );
     }
@@ -216,13 +216,13 @@ export function createSparkSessionService({
       const startedAt = Date.now();
       const sessionTraceId = params.sessionTraceId ?? createSessionTraceId();
       const agentParams = await withResolvedMcpServers({ ...params, sessionTraceId });
-      logger.info(sessionTraceId, "[zcode-session-service] createSession allocated a session trace", {
+      logger.info(sessionTraceId, "[forge-session-service] createSession allocated a session trace", {
         persistence: agentParams.persistence,
         workspaceIdentity: agentParams.workspaceIdentity,
         workspacePath: agentParams.workspacePath,
       });
       const snapshot = await agentService.createSession(agentParams);
-      logger.info(sessionTraceId, "[zcode-session-service] createSession agent returned", {
+      logger.info(sessionTraceId, "[forge-session-service] createSession agent returned", {
         durationMs: Date.now() - startedAt,
         mcpServerCount: agentParams.mcpServers?.length ?? 0,
         persistence: agentParams.persistence,
@@ -256,7 +256,7 @@ export function createSparkSessionService({
         // making it semantic as task_created (insert-active) requires changing it together with the optimistic-insert dedup.
         broadcastReason: "task_meta_changed",
       });
-      logger.info(sessionTraceId, "[zcode-session-service] createSession task index sync finished", {
+      logger.info(sessionTraceId, "[forge-session-service] createSession task index sync finished", {
         broadcastDurationMs: Date.now() - broadcastStartedAt,
         durationMs: Date.now() - startedAt,
         sessionId: snapshot.session.sessionId,
@@ -292,7 +292,7 @@ export function createSparkSessionService({
           thoughtLevelOverride = undefined;
           logger.warn(
             undefined,
-            "[zcode-session-service] resumeSession skipped an unsupported task thinking level",
+            "[forge-session-service] resumeSession skipped an unsupported task thinking level",
             {
               availableThoughtLevels: Array.from(
                 readSnapshotAvailableThoughtLevels(snapshot) ?? [],
@@ -307,7 +307,7 @@ export function createSparkSessionService({
         }
       }
       if (thoughtLevelOverride && snapshot.settings.thoughtLevel.current !== thoughtLevelOverride) {
-        logger.info(undefined, "[zcode-session-service] resumeSession replayed the task thinking level", {
+        logger.info(undefined, "[forge-session-service] resumeSession replayed the task thinking level", {
           requestedThoughtLevel: thoughtLevelOverride,
           sessionId: agentParams.sessionId,
           snapshotThoughtLevel: snapshot.settings.thoughtLevel.current ?? null,
@@ -359,7 +359,7 @@ export function createSparkSessionService({
           modelOverride,
         );
       }
-      logger.info(undefined, "[zcode-session-service] resumeSession history restore finished", {
+      logger.info(undefined, "[forge-session-service] resumeSession history restore finished", {
         agentDurationMs,
         broadcastDurationMs: shouldBroadcastSnapshot ? Date.now() - broadcastStartedAt : 0,
         broadcastSnapshot: shouldBroadcastSnapshot,
@@ -383,7 +383,7 @@ export function createSparkSessionService({
         withApiRetryRuntime(await agentService.readSession(params)),
         params,
       );
-      logger.info(undefined, "[zcode-session-service] readSession history snapshot read finished", {
+      logger.info(undefined, "[forge-session-service] readSession history snapshot read finished", {
         deliveryKind: params.deliveryKind,
         durationMs: Date.now() - startedAt,
         messageLimit: params.messageLimit ?? null,
@@ -412,7 +412,7 @@ export function createSparkSessionService({
       // The phone's replayable first send consumes the deferred draft through the task facade, so the draft flag needs to be cleared here
       // and the task index sync notified, so the desktop, when later controlling the same task, does not skip the sync under the deferred rule.
       notifySyncer(params);
-      logger.info(undefined, "[zcode-session-service] A deferred draft session was promoted to a task", {
+      logger.info(undefined, "[forge-session-service] A deferred draft session was promoted to a task", {
         sessionId: params.sessionId,
         workspaceIdentity: params.workspaceIdentity ?? null,
         workspacePath: params.workspacePath,
@@ -440,7 +440,7 @@ export function createSparkSessionService({
         // and it must not fall back to an unconditional close, otherwise it may close an active task just promoted by another client.
         logger.warn(
           undefined,
-          "[zcode-session-service] Conditionally closing the deferred draft failed, keeping the old session",
+          "[forge-session-service] Conditionally closing the deferred draft failed, keeping the old session",
           {
             error: error instanceof Error ? error.message : String(error),
             sessionId: params.sessionId,

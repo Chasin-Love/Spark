@@ -25,12 +25,12 @@ async function resolveHelper(): Promise<string> {
   const candidates = process.env.SPARK_RUNTIME_HOST_PATH
     ? [process.env.SPARK_RUNTIME_HOST_PATH]
     : [
-        ...(resources ? [join(resources, "tools/runtime-host/zcode-runtime-host.exe")] : []),
+        ...(resources ? [join(resources, "tools/runtime-host/forge-runtime-host.exe")] : []),
         ...(process.env.SPARK_SERVER_RUNTIME_ROOT
           ? [
               join(
                 process.env.SPARK_SERVER_RUNTIME_ROOT,
-                "tools/runtime-host/zcode-runtime-host.exe",
+                "tools/runtime-host/forge-runtime-host.exe",
               ),
             ]
           : []),
@@ -38,19 +38,19 @@ async function resolveHelper(): Promise<string> {
           process.cwd(),
           "bundled-tools",
           `win32-${process.arch}`,
-          "runtime-host/zcode-runtime-host.exe",
+          "runtime-host/forge-runtime-host.exe",
         ),
         join(
           process.cwd(),
           "packages/desktop/bundled-tools",
           `win32-${process.arch}`,
-          "runtime-host/zcode-runtime-host.exe",
+          "runtime-host/forge-runtime-host.exe",
         ),
         join(
           process.cwd(),
           "../desktop/bundled-tools",
           `win32-${process.arch}`,
-          "runtime-host/zcode-runtime-host.exe",
+          "runtime-host/forge-runtime-host.exe",
         ),
       ];
   for (const candidate of candidates) {
@@ -81,8 +81,8 @@ export async function spawnWindowsRuntimeHost(
 ): Promise<WindowsRuntimeHost> {
   const helper = await resolveHelper();
   options.signal.throwIfAborted();
-  const jobName = `Local\\zcode-runtime-${randomUUID()}`;
-  const pipeName = `\\\\.\\pipe\\zcode-runtime-${randomUUID()}`;
+  const jobName = `Local\\forge-runtime-${randomUUID()}`;
+  const pipeName = `\\\\.\\pipe\\forge-runtime-${randomUUID()}`;
   const runId = randomUUID();
   let helperPid: number | undefined;
   const ready = Promise.withResolvers<number>();

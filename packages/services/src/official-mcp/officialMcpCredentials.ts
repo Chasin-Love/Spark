@@ -249,9 +249,9 @@ async function readIdentitySnapshot(
     ok: true,
     snapshot: {
       activeProvider,
-      userId: identity.zcodeUserId,
+      userId: identity.forgeUserId,
       sessionRevision: identity.sessionRevision,
-      jwt: identity.zcodeJwtToken,
+      jwt: identity.forgeJwtToken,
       registry,
       registryRevision,
       selectionFingerprint: createSelectionFingerprint(registry),
@@ -342,9 +342,9 @@ export async function resolveOfficialMcpCredentials(
     if (
       !material ||
       material.loginProvider !== identity.snapshot.activeProvider ||
-      material.zcodeUserId !== identity.snapshot.userId ||
+      material.forgeUserId !== identity.snapshot.userId ||
       material.sessionRevision !== identity.snapshot.sessionRevision ||
-      material.zcodeJwtToken !== identity.snapshot.jwt
+      material.forgeJwtToken !== identity.snapshot.jwt
     )
       continue;
     const codingPlanAuthorization = material.accessToken.trim();

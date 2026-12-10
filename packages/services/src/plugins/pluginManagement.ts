@@ -3,7 +3,7 @@
 // Background: pluginManagementStore / usePluginUninstall used to inject ISparkAgentService directly,
 // so the UI layer scattered 13 consumption points of the old plugins/* protocol words. After consolidating into a separate thin service, the UI depends only on
 // this interface; the host-side consumption points of the plugins/* vocabulary are gathered into pluginManagementService in one place (the plugin's
-// source of truth is in the zcode-cli process, and the service implementation still goes through the agent protocol round trip -- the ownership of closing out the plugins vocabulary
+// source of truth is in the forge-cli process, and the service implementation still goes through the agent protocol round trip -- the ownership of closing out the plugins vocabulary
 // belongs to the protocol evolution of the plugin capability surface itself, outside the scope of the session v4 vocabulary).
 // Note the distinction from the existing IPluginsService (the retired marketplace pluginStore channel):
 // that interface is addressed by pluginName+marketplace and its method semantics are outdated; it is not reused, to avoid signature conflicts.

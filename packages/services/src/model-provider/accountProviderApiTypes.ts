@@ -35,4 +35,4 @@ export interface RemoteApiKeySecret {
 
 export const DEFAULT_ORG_NAME = "Default organization";
 export const DEFAULT_PROJECT_NAME = "Default project";
-export const SPARK_API_KEY_NAME = "zcode-api-key";
+export const SPARK_API_KEY_NAME = "forge-api-key";

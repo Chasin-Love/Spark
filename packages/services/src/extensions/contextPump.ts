@@ -1,5 +1,5 @@
 import { Emitter, type Event } from "@spark/rpc";
-import type { ContextComposition } from "@spark/shared/zcode-protocol-v4";
+import type { ContextComposition } from "@spark/shared/forge-protocol-v4";
 import type { ISparkAgentService } from "#src/spark-agent/sparkAgent.js";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {

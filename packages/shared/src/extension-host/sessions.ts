@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { appSessionRefSchema, sessionSummarySchema } from "@spark/session-control/contracts";
-import { displayConversationRowSchema } from "#src/zcode-protocol-v4/rows.js";
-import { sessionPhaseSchema } from "#src/zcode-protocol-v4/snapshot.js";
+import { displayConversationRowSchema } from "#src/forge-protocol-v4/rows.js";
+import { sessionPhaseSchema } from "#src/forge-protocol-v4/snapshot.js";
 
 // The projection of the session read connection (docs/plugins/extension-host.md sections 17.3, 17.5 and 17.6, P3b):
 // list row v1, session state, full row and readRows. Only adding fields does not bump the version; removing a field or changing its meaning does (section 17.6).

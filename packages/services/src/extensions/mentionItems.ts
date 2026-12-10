@@ -8,7 +8,7 @@ import {
   type ProvideMentionItemsInput,
   type StaticSlotItem,
 } from "@spark/shared/extension-host";
-import { zcodeProtocolErrorCodes } from "@spark/shared";
+import { forgeProtocolErrorCodes } from "@spark/shared";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE,
@@ -53,7 +53,7 @@ function toolErrorCode(error: unknown): string {
     }
     const code = (error as { code?: unknown }).code;
     if (
-      code === zcodeProtocolErrorCodes.sessionUnavailable ||
+      code === forgeProtocolErrorCodes.sessionUnavailable ||
       code === SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE
     ) {
       return MENTION_ITEMS_ERROR_CODES.sessionUnavailable;

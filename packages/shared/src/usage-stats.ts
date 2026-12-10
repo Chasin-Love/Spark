@@ -4,7 +4,7 @@ import { z } from "zod";
 // The quota types are split into usage-quota.ts, see the header note of that file; they are re-exported here so existing import paths do not change.
 export * from "./usage-quota.js";
 import type { UsageMcpQuotaSnapshot, UsageQuotaSnapshot } from "./usage-quota.js";
-import type { SparkAccountAccess, SparkProviderAccountAccess } from "./zcode-protocol/index.js";
+import type { SparkAccountAccess, SparkProviderAccountAccess } from "./forge-protocol/index.js";
 
 export const ESTIMATED_TOKEN_CHAR_DIVISOR = 3;
 

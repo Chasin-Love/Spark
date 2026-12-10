@@ -33,12 +33,12 @@ import {
   type ConversationArtifactType,
   type ConversationRow,
   type WireConversationRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   SPARK_ATTACHMENT_FAULT_CODES,
   readSparkAttachmentFaultCode,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { Emitter } from "@spark/rpc";
 
 import type { ISparkAgentService } from "../spark-agent/sparkAgent.js";
@@ -463,7 +463,7 @@ function rowTurnOrdinal(
 }
 
 function hasUnsupportedArtifactReference(value: unknown): boolean {
-  if (typeof value === "string") return /^(?:spark|zcode)-artifact:\/\//iu.test(value); // LEGACY COMPAT: refs written before the scheme rename use the old scheme.
+  if (typeof value === "string") return /^(?:spark|forge)-artifact:\/\//iu.test(value); // LEGACY COMPAT: refs written before the scheme rename use the old scheme.
   if (Array.isArray(value)) return value.some(hasUnsupportedArtifactReference);
   if (!value || typeof value !== "object") return false;
   return Object.entries(value as Record<string, unknown>).some(([key, entry]) =>
@@ -638,7 +638,7 @@ function attachmentDisplayName(fileName: string): string {
  *
  * It must not classify by regex on `error.message`: it breaks whenever RPC wrapping/schema validation changes --
  * the ZodError of an oversized attachment was once misjudged as "unknown" and degraded to deferred, silently dropping content.
- * Only when the fault code is absent is an errno-text fallback kept, for old zcode-cli that does not yet carry structured codes.
+ * Only when the fault code is absent is an errno-text fallback kept, for old forge-cli that does not yet carry structured codes.
  */
 function isDefiniteMissingAttachment(error: unknown): boolean {
   const faultCode = readSparkAttachmentFaultCode(error);
@@ -1043,7 +1043,7 @@ export class ConversationShareService implements IConversationShareService {
     this.downloadTimeoutMs = options.downloadTimeoutMs ?? DOWNLOAD_TIMEOUT_MS;
     this.conversationWorkspaceRoot =
       options.conversationWorkspaceRoot ?? getConversationWorkspaceDir();
-    // The fallback hardcoded the production site https://zcode.z.ai/cn/share, so in the test environment (API base goes through the
+    // The fallback hardcoded the production site https://forge.z.ai/cn/share, so in the test environment (API base goes through the
     // configured Spark origin) the back link after import still pointed to the production site, and clicking the divider opened a share in another environment.
     // Switched to the same environment resolver as the API base (buildRuntimeSparkApiUrl uses it too), guaranteeing the same environment.
     // Priority unchanged: explicit option > SPARK_CONVERSATION_SHARE_WEB_URL > derived by environment.
@@ -1052,7 +1052,7 @@ export class ConversationShareService implements IConversationShareService {
       process.env.SPARK_CONVERSATION_SHARE_WEB_URL ??
       `${resolveRuntimeSparkEndpointOrigin(process.env)}/cn/share`
     ).replace(/\/+$/u, "");
-    this.importIndexPath = join(this.conversationWorkspaceRoot, ".zcode-share-imports.json");
+    this.importIndexPath = join(this.conversationWorkspaceRoot, ".forge-share-imports.json");
     this.logger = options.logger ?? createServiceLogger("conversation-share");
     this.completedImportsLoaded = this.loadCompletedImportIndex();
     if (this.sparkSessionService) {
@@ -1920,9 +1920,9 @@ export class ConversationShareService implements IConversationShareService {
         : this.conversationWorkspaceRoot;
     const workspaceIdentity =
       input.targetWorkspaceIdentity && !remoteTarget ? input.targetWorkspaceIdentity : undefined;
-    const shareRoot = join(workspacePath, ".zcode-share");
+    const shareRoot = join(workspacePath, ".forge-share");
     const importRoot = join(shareRoot, sanitizeFileSegment(continuation.share.share_id));
-    const markerPath = join(importRoot, ".zcode-share-import.json");
+    const markerPath = join(importRoot, ".forge-share-import.json");
     const stagingPath = join(importRoot, ".share-import-staging");
     const finalArtifactsPath = join(importRoot, "shared-artifacts");
     const conversationPath = join(importRoot, "shared-conversation.json");
@@ -2114,7 +2114,7 @@ export class ConversationShareService implements IConversationShareService {
         });
         installedArtifacts.push({
           artifactId: artifact.artifact_id,
-          workspaceRelativePath: `.zcode-share/${sanitizeFileSegment(continuation.share.share_id)}/shared-artifacts/${fileName}`,
+          workspaceRelativePath: `.forge-share/${sanitizeFileSegment(continuation.share.share_id)}/shared-artifacts/${fileName}`,
           displayName: artifact.display_name,
           mimeType: artifact.mime_type,
           sha256: artifact.sha256,
@@ -2276,14 +2276,14 @@ export class ConversationShareService implements IConversationShareService {
    * Finds the public rows persisted at import time by contextId.
    *
    * The directory name uses share_id rather than contextId (the two are not equivalent), so scan each
-   * importRoot under .zcode-share/ and compare the contextId inside the file -- no extra index is maintained, and historical imports can be read too.
+   * importRoot under .forge-share/ and compare the contextId inside the file -- no extra index is maintained, and historical imports can be read too.
    * The content comes from disk and crosses a storage boundary, so it must pass the schema before being handed to the rendering layer.
    */
   async getImportedConversation(input: {
     workspacePath: string;
     contextId: string;
   }): Promise<ImportedConversationShare | null> {
-    const shareRoot = join(input.workspacePath, ".zcode-share");
+    const shareRoot = join(input.workspacePath, ".forge-share");
     let entries: Dirent[];
     try {
       entries = await readdir(shareRoot, { withFileTypes: true });
@@ -2853,12 +2853,12 @@ export class ConversationShareService implements IConversationShareService {
     await this.completedImportsLoaded;
     // Scan only the import-owned subdirectories of the default conversation workspace; markers of other workspaces
     // are handled on the next import request carrying a target, avoiding enumerating and touching user project directories at startup.
-    const shareRoot = join(this.conversationWorkspaceRoot, ".zcode-share");
+    const shareRoot = join(this.conversationWorkspaceRoot, ".forge-share");
     const imports = await readdir(shareRoot, { withFileTypes: true }).catch(() => []);
     for (const entry of imports) {
       if (!entry.isDirectory()) continue;
       const importRoot = join(shareRoot, entry.name);
-      const markerPath = join(importRoot, ".zcode-share-import.json");
+      const markerPath = join(importRoot, ".forge-share-import.json");
       let marker: {
         sessionId?: unknown;
         shareCode?: unknown;

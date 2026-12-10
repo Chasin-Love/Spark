@@ -53,7 +53,7 @@ export interface IFileService {
    * JSON-escape the large string (measured 6-9s main-thread long task). A single chunk must not exceed ~4MB: reassembling large messages from frames
    * on the renderer receiving side is a seconds-long task (measured 4.6-6.3s); with chunking plus yielding between chunks,
    * the main thread handles only a small chunk at a time (~50ms), so input never freezes.
-   * The Host side has a whole-package cache with a 60s TTL + .zcodeignore fingerprint signature; chunking is only slicing.
+   * The Host side has a whole-package cache with a 60s TTL + .forgeignore fingerprint signature; chunking is only slicing.
    */
   listWorkspaceFilesRange(params: {
     rootPath: string;
@@ -61,7 +61,7 @@ export interface IFileService {
     length: number;
   }): Promise<string>;
   /**
-   * Read/write of the workspace search ignore rules (.zcodeignore), for editing in the settings page.
+   * Read/write of the workspace search ignore rules (.forgeignore), for editing in the settings page.
    * source: "file" is existing file content; "template" is a preview of the initial content when not yet created (written to disk only on save).
    */
   readWorkspaceFileSearchIgnore(params: {

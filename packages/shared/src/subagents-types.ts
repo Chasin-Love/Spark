@@ -1,4 +1,4 @@
-import type { SparkProvider } from "./zcode-task-types-core.js";
+import type { SparkProvider } from "./forge-task-types-core.js";
 import { modelSelectionSchema, type ModelSelection } from "./model-selection.js";
 
 export type AgentScope = "built-in" | "workspace" | "user";

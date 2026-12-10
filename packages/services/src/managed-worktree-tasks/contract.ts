@@ -8,7 +8,7 @@ import type {
   RemoveManagedWorktreeResult,
 } from "@spark/shared";
 import { ServiceChannels } from "@spark/shared";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import { createServiceDescriptor } from "#src/descriptors.js";
 
 export interface ManagedWorktreeGroup {

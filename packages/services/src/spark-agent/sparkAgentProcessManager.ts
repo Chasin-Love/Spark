@@ -39,9 +39,9 @@ import {
 } from "../runtime-tools/providerRuntimeResolver.js";
 import { isEffectiveDevelopmentNodeEnv } from "#src/runtime-tools/nodeEnv.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
-import { ZCodeProtocolClient } from "./zcodeProtocolClient.js";
-import { SparkStdioTransport } from "./zcodeStdioTransport.js";
-import { readSparkStdioTapDevState } from "./zcodeStdioTapDevConfig.js";
+import { ForgeProtocolClient } from "./forgeProtocolClient.js";
+import { SparkStdioTransport } from "./forgeStdioTransport.js";
+import { readSparkStdioTapDevState } from "./forgeStdioTapDevConfig.js";
 import type { SparkAgentPresentationSurface } from "./sparkAgentPresentationSurface.js";
 import { shouldSpawnInDetachedProcessGroup } from "../process/processTreeTerminator.js";
 import type { RuntimeProcessLifecycleReporter } from "../process/runtimeProcessLifecycle.js";
@@ -126,7 +126,7 @@ export interface SparkAgentProcessManagerOptions {
 }
 
 interface ManagedSparkAgentProcess {
-  client: ZCodeProtocolClient;
+  client: ForgeProtocolClient;
   child: ChildProcessWithoutNullStreams;
   runtimePid: number | undefined;
   cleanupPromise?: Promise<void>;
@@ -212,7 +212,7 @@ export function buildE2EAgentCoverageEnv(
   }
   const directory = resolve(artifactDir, "coverage", "raw", "cli");
   mkdirSync(directory, { recursive: true });
-  const preloadPath = resolve(directory, "zcode-e2e-coverage-preload.cjs");
+  const preloadPath = resolve(directory, "forge-e2e-coverage-preload.cjs");
   // When the CLI bundle is uncompressed, parse time may exceed the E2E early-exit window, and the ordinary shutdown
   // handler receives SIGTERM before it is registered. Use a NODE_OPTIONS preload to take over the disk flush before the bundle is parsed.
   writeFileSync(preloadPath, E2E_COVERAGE_PRELOAD_SOURCE, "utf8");
@@ -362,7 +362,7 @@ function resolveBundledWorkspaceSparkAgentCommand(
     const useBytecode =
       process.versions.electron && process.env.SPARK_DESKTOP_AGENT_BYTECODE === "1";
     const entrypoint = useBytecode
-      ? join(dirname(distEntrypoint), "zcode.bytecode.cjs")
+      ? join(dirname(distEntrypoint), "forge.bytecode.cjs")
       : distEntrypoint;
     // This synchronous command resolver keeps the existing existsSync contract; an explicit experiment must not silently fall back to JS.
     if (useBytecode && !existsSync(entrypoint)) {
@@ -375,7 +375,7 @@ function resolveBundledWorkspaceSparkAgentCommand(
       storagePreparationEntry: distEntrypoint,
       cwd: context.workspacePath,
       // The desktop host runs in an Electron utility process, and process.execPath points to the Electron Helper.
-      // Node run mode is explicitly enabled here, to avoid the built-in zcode-agent being started as an Electron/Chromium child process and hanging on GPU initialization.
+      // Node run mode is explicitly enabled here, to avoid the built-in forge-agent being started as an Electron/Chromium child process and hanging on GPU initialization.
       env: { ELECTRON_RUN_AS_NODE: "1" },
     };
   }
@@ -396,8 +396,8 @@ function resolveDeployedSparkAgentBinaryCommand(
   context: SparkAgentCommandResolverContext,
 ): SparkAgentCommand | null {
   // The old resolver recognized only the SPARK_AGENT_SERVER_COMMAND env and the monorepo source tree.
-  // An SSH remote deploys the single file zcode-server.cjs to ~/.spark/server/, the host process cwd is not inside the repo,
-  // and the env is not inherited by ssh exec either; even if zcode-agent is already deployed to ~/.spark/server/agents/glm/,
+  // An SSH remote deploys the single file forge-server.cjs to ~/.spark/server/, the host process cwd is not inside the repo,
+  // and the env is not inherited by ssh exec either; even if forge-agent is already deployed to ~/.spark/server/agents/glm/,
   // the resolver cannot find it, and the very first getClient throws "Spark agent server command is not configured".
   // Here the candidate chain of findSparkAgentRuntimeBinary is reused (including the GLM_BINARY_PATH env,
   // packagedResourcesPath, ~/.spark/server/agents/glm, bundled-agents, etc.),
@@ -417,7 +417,7 @@ function resolveElectronRuntimeSparkAgentCommand(
   context: SparkAgentCommandResolverContext,
 ): SparkAgentCommand | null {
   // Desktop packaged state: the host runs in an Electron utility process, and process.execPath points to the Electron Helper,
-  // whose built-in Node runtime matches the zcode-cli target version (Electron 41 = Node 24.x).
+  // whose built-in Node runtime matches the forge-cli target version (Electron 41 = Node 24.x).
   // Here the app's own Electron Node directly runs the spark.cjs packed into resources/glm,
   // no longer bundling a separate Node binary in the package (size drops from ~180MB to ~16MB, and the same JS serves all platforms).
   // process.versions.electron is the gate: remote SSH/WSL hosts run on the system Node and have no electron,
@@ -510,7 +510,7 @@ export function wrapSparkAgentCommandWithStdioTapDevProxy(
     return command;
   }
 
-  const tapScript = findUpward("scripts/dev/zcode-stdio-tap.mjs");
+  const tapScript = findUpward("scripts/dev/forge-stdio-tap.mjs");
   if (!tapScript) {
     debugLog("Spark stdio tap proxy enabled but script not found");
     return command;
@@ -546,7 +546,7 @@ export class SparkAgentProcessManager {
   private readonly useSharedTaskRuntime: SparkAgentProcessManagerOptions["useSharedTaskRuntime"];
   private readonly processesByWorkspaceKey = new Map<string, ManagedSparkAgentProcess>();
   private readonly ownedProcesses = new Set<ManagedSparkAgentProcess>();
-  private readonly startingByWorkspaceKey = new Map<string, Promise<ZCodeProtocolClient>>();
+  private readonly startingByWorkspaceKey = new Map<string, Promise<ForgeProtocolClient>>();
   private readonly restartGenerationByWorkspaceKey = new Map<string, number>();
   private readonly runtimeGenerationByWorkspaceKey = new Map<string, number>();
   private readonly availableRuntimeIdentityByWorkspaceKey = new Map<string, string>();
@@ -1025,7 +1025,7 @@ export class SparkAgentProcessManager {
   async getClient(params: {
     workspacePath: string;
     workspaceIdentity?: string;
-  }): Promise<ZCodeProtocolClient> {
+  }): Promise<ForgeProtocolClient> {
     if (this.disposed) {
       throw new Error("Spark agent process manager is disposed.");
     }
@@ -1106,7 +1106,7 @@ export class SparkAgentProcessManager {
   getExistingClient(params: {
     workspacePath: string;
     workspaceIdentity?: string;
-  }): ZCodeProtocolClient | undefined {
+  }): ForgeProtocolClient | undefined {
     const managed = this.processesByWorkspaceKey.get(this.processKey(params));
     return managed && !managed.child.killed && !managed.client.isDisposed
       ? managed.client
@@ -1119,14 +1119,14 @@ export class SparkAgentProcessManager {
     workspacePath: string;
     workspaceIdentity?: string;
     lane?: string;
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
   }> {
     const result: Array<{
       pid: number;
       workspacePath: string;
       workspaceIdentity?: string;
       lane?: string;
-      client: ZCodeProtocolClient;
+      client: ForgeProtocolClient;
     }> = [];
     for (const managed of this.processesByWorkspaceKey.values()) {
       if (managed.exited || managed.child.killed || typeof managed.runtimePid !== "number")
@@ -1147,7 +1147,7 @@ export class SparkAgentProcessManager {
   /** Called after the Agent service first passes the provider/model gate; reported only once per runtime. */
   markReady(
     params: { workspacePath: string; workspaceIdentity?: string },
-    client: ZCodeProtocolClient,
+    client: ForgeProtocolClient,
   ): void {
     const managed = this.processesByWorkspaceKey.get(this.processKey(params));
     if (!managed || managed.client !== client || managed.readyAt != null || managed.exited) {
@@ -1167,7 +1167,7 @@ export class SparkAgentProcessManager {
     workspaceKey: string,
     startGeneration: number,
     admissionSignal: AbortSignal,
-  ): Promise<ZCodeProtocolClient> {
+  ): Promise<ForgeProtocolClient> {
     const startStartedAt = Date.now();
     const resolveCommandStartedAt = Date.now();
     const command = await this.commandResolver({
@@ -1389,7 +1389,7 @@ export class SparkAgentProcessManager {
       // owned by the Host; after an abnormal root exit, cleanup can still reclaim same-group descendants by group.
       ...(process.platform !== "win32" && runtimePid ? { ownedProcessGroupId: runtimePid } : {}),
     });
-    const client = new ZCodeProtocolClient(transport, {
+    const client = new ForgeProtocolClient(transport, {
       requireStorageStartup: effectiveCommand.supportsStorageStartup,
       requestTimeoutMs: this.requestTimeoutMs,
     });
@@ -1832,7 +1832,7 @@ export class SparkAgentProcessManager {
     this.startingByWorkspaceKey.clear();
 
     // When the app/host exits, the old logic only disposed the client synchronously, and the SIGKILL fallback of the underlying process tree
-    // depends on an unref timer; after the host itself exits the timer never runs, and zcode-cli would be left as an orphan process.
+    // depends on an unref timer; after the host itself exits the timer never runs, and forge-cli would be left as an orphan process.
     // Here the host can wait for each workspace's agent process tree to finish graceful + force cleanup.
     this.disposeAllInFlight = Promise.all(
       managedProcesses.map((managed) => this.cleanupManagedProcessForShutdown(managed)),

@@ -157,7 +157,7 @@ interface SparkOpenCodeProviderConfig {
   createdAt?: number;
   updatedAt?: number;
   models?: Record<string, SparkOpenCodeModelConfig>;
-  zcode?: SparkProviderConfigExtension;
+  forge?: SparkProviderConfigExtension;
   [key: string]: unknown;
 }
 
@@ -203,7 +203,7 @@ interface SparkOpenCodeModelConfig {
   priority?: number;
   modified?: boolean;
   deleted?: boolean;
-  zcode?: SparkModelConfigExtension;
+  forge?: SparkModelConfigExtension;
   [key: string]: unknown;
 }
 
@@ -252,7 +252,7 @@ const jsonObjectSchema = z.record(z.string(), z.unknown());
 const sparkModelProviderModalitySchema = z.enum(["text", "image", "video", "audio", "pdf"]);
 const sparkProviderModelMappingsSchema = z.record(z.string(), z.unknown());
 
-const zcodeReasoningConfigExtensionSchema = z
+const forgeReasoningConfigExtensionSchema = z
   .object({
     enabled: z.boolean().optional(),
     variants: z.array(z.string().min(1)).optional(),
@@ -261,7 +261,7 @@ const zcodeReasoningConfigExtensionSchema = z
   })
   .passthrough();
 
-const zcodeModelConfigExtensionSchema = z
+const forgeModelConfigExtensionSchema = z
   .object({
     kinds: z.array(modelProviderKindSchema).optional(),
     defaultKind: modelProviderKindSchema.optional(),
@@ -277,11 +277,11 @@ const zcodeModelConfigExtensionSchema = z
   })
   .passthrough();
 
-const zcodeOpenCodeModelConfigSchema: z.ZodType<SparkOpenCodeModelConfig> = z
+const forgeOpenCodeModelConfigSchema: z.ZodType<SparkOpenCodeModelConfig> = z
   .object({
     id: z.string().optional(),
     name: z.string().optional(),
-    reasoning: z.union([z.boolean(), zcodeReasoningConfigExtensionSchema]).optional(),
+    reasoning: z.union([z.boolean(), forgeReasoningConfigExtensionSchema]).optional(),
     limit: z
       .object({
         context: z.number().positive().optional(),
@@ -311,11 +311,11 @@ const zcodeOpenCodeModelConfigSchema: z.ZodType<SparkOpenCodeModelConfig> = z
     priority: z.number().finite().optional(),
     modified: z.boolean().optional(),
     deleted: z.boolean().optional(),
-    zcode: zcodeModelConfigExtensionSchema.optional(),
+    forge: forgeModelConfigExtensionSchema.optional(),
   })
   .passthrough();
 
-const zcodeProviderConfigExtensionSchema = z
+const forgeProviderConfigExtensionSchema = z
   .object({
     enabled: z.boolean().optional(),
     systemDisabledReason: modelProviderSystemDisabledReasonSchema.optional(),
@@ -337,7 +337,7 @@ const zcodeProviderConfigExtensionSchema = z
   })
   .passthrough();
 
-const zcodeOpenCodeProviderConfigSchema: z.ZodType<SparkOpenCodeProviderConfig> = z
+const forgeOpenCodeProviderConfigSchema: z.ZodType<SparkOpenCodeProviderConfig> = z
   .object({
     api: z.string().optional(),
     name: z.string().optional(),
@@ -364,15 +364,15 @@ const zcodeOpenCodeProviderConfigSchema: z.ZodType<SparkOpenCodeProviderConfig> 
     providerMappings: sparkProviderModelMappingsSchema.optional(),
     createdAt: z.number().optional(),
     updatedAt: z.number().optional(),
-    models: z.record(z.string(), zcodeOpenCodeModelConfigSchema).optional(),
-    zcode: zcodeProviderConfigExtensionSchema.optional(),
+    models: z.record(z.string(), forgeOpenCodeModelConfigSchema).optional(),
+    forge: forgeProviderConfigExtensionSchema.optional(),
   })
   .passthrough();
 
-const zcodeConfigFileSchema = z
+const forgeConfigFileSchema = z
   .object({
     $schema: z.string().optional(),
-    provider: z.record(z.string(), zcodeOpenCodeProviderConfigSchema).optional(),
+    provider: z.record(z.string(), forgeOpenCodeProviderConfigSchema).optional(),
   })
   .passthrough();
 
@@ -425,7 +425,7 @@ function inferModelProviderKindFromOpenCodeProvider(
 
 function hasOpenCodeProviderRuntimeFields(provider: SparkOpenCodeProviderConfig): boolean {
   // The authoritative runtime fields of config.json are kind/options.baseURL.
-  // The old endpoints/apiFormat/defaultKind/zcode may be historical migration leftovers; reading them first would override the new config.
+  // The old endpoints/apiFormat/defaultKind/forge may be historical migration leftovers; reading them first would override the new config.
   return Boolean(
     provider.kind ||
     readString(provider.options?.baseURL) ||
@@ -445,7 +445,7 @@ function resolveOpenCodeProviderDefaultKind(
   }
   return (
     provider.defaultKind ??
-    provider.zcode?.defaultKind ??
+    provider.forge?.defaultKind ??
     inferModelProviderKindFromOpenCodeProvider(provider)
   );
 }
@@ -476,7 +476,7 @@ function resolvePresetProviderKindFromRuntimeBaseUrl(
   if (path.includes("/coding/paas/v4")) {
     return "openai-compatible";
   }
-  if (path.includes("/api/anthropic") || path.includes("/zcode-plan/anthropic")) {
+  if (path.includes("/api/anthropic") || path.includes("/forge-plan/anthropic")) {
     return "anthropic";
   }
   return undefined;
@@ -540,7 +540,7 @@ function resolveOpenCodeProviderEndpoints(
       },
     };
   }
-  return provider.endpoints ?? provider.zcode?.endpoints ?? {};
+  return provider.endpoints ?? provider.forge?.endpoints ?? {};
 }
 
 function stripSparkPrefixedProviderMappings(
@@ -550,7 +550,7 @@ function stripSparkPrefixedProviderMappings(
     return undefined;
   }
   const entries = Object.entries(providerMappings ?? {}).filter(
-    ([key]) => !key.toLowerCase().startsWith("zcode"),
+    ([key]) => !key.toLowerCase().startsWith("forge"),
   );
   return Object.fromEntries(entries);
 }
@@ -562,8 +562,8 @@ function openCodeReasoningToModelReasoning(
   if (!options.preferOpenCodeFields && model.reasoningSpec) {
     return stripModelProviderReasoningPatches(model.reasoningSpec);
   }
-  if (!options.preferOpenCodeFields && model.zcode?.reasoning) {
-    return stripModelProviderReasoningPatches(model.zcode.reasoning);
+  if (!options.preferOpenCodeFields && model.forge?.reasoning) {
+    return stripModelProviderReasoningPatches(model.forge.reasoning);
   }
   const reasoning = model.reasoning;
   if (reasoning === undefined || reasoning === false) {
@@ -589,8 +589,8 @@ function openCodeModelToModelProviderModel(
   providerDefaultKind: ModelProviderKind,
   options: { preferOpenCodeFields: boolean },
 ): ModelProviderModelConfig {
-  const zcode = options.preferOpenCodeFields ? undefined : model.zcode;
-  const zcodeExtensions = model.zcode;
+  const forge = options.preferOpenCodeFields ? undefined : model.forge;
+  const forgeExtensions = model.forge;
   const contextWindow =
     readPositiveNumber(model.limit?.context) ?? readPositiveNumber(model.contextWindow);
   const maxOutputTokens =
@@ -601,13 +601,13 @@ function openCodeModelToModelProviderModel(
   // On read, compatibility order is limit > options > top level; the write-back still converges to the standard limit structure.
   const hasMaxOutputTokens =
     (!options.preferOpenCodeFields ? model.hasMaxOutputTokens : undefined) ??
-    zcode?.hasMaxOutputTokens ??
+    forge?.hasMaxOutputTokens ??
     maxOutputTokens !== undefined;
   const kinds =
     !options.preferOpenCodeFields && model.kinds?.length
       ? model.kinds
-      : zcode?.kinds?.length
-        ? zcode.kinds
+      : forge?.kinds?.length
+        ? forge.kinds
         : [providerDefaultKind];
   return createModelProviderModelConfig({
     id: model.id?.trim() || modelId,
@@ -615,7 +615,7 @@ function openCodeModelToModelProviderModel(
     kinds,
     defaultKind:
       (!options.preferOpenCodeFields ? model.defaultKind : undefined) ??
-      zcode?.defaultKind ??
+      forge?.defaultKind ??
       providerDefaultKind,
     contextWindow,
     maxOutputTokens: hasMaxOutputTokens ? maxOutputTokens : undefined,
@@ -624,12 +624,12 @@ function openCodeModelToModelProviderModel(
       output: model.modalities?.output,
     },
     reasoning: openCodeReasoningToModelReasoning(model, options),
-    priority: readFiniteNumber(model.priority) ?? readFiniteNumber(zcodeExtensions?.priority),
-    disabledReason: model.disabledReason ?? zcode?.disabledReason,
-    supportsTools: model.supportsTools ?? zcode?.supportsTools,
-    supportsStructuredOutput: model.supportsStructuredOutput ?? zcode?.supportsStructuredOutput,
-    modified: model.modified ?? zcodeExtensions?.modified,
-    deleted: model.deleted ?? zcodeExtensions?.deleted,
+    priority: readFiniteNumber(model.priority) ?? readFiniteNumber(forgeExtensions?.priority),
+    disabledReason: model.disabledReason ?? forge?.disabledReason,
+    supportsTools: model.supportsTools ?? forge?.supportsTools,
+    supportsStructuredOutput: model.supportsStructuredOutput ?? forge?.supportsStructuredOutput,
+    modified: model.modified ?? forgeExtensions?.modified,
+    deleted: model.deleted ?? forgeExtensions?.deleted,
   });
 }
 
@@ -666,7 +666,7 @@ function openCodeProviderToModelProviderConfig(
   providerId: string,
   provider: SparkOpenCodeProviderConfig,
 ): ModelProviderConfig {
-  const zcode = provider.zcode;
+  const forge = provider.forge;
   const preferOpenCodeFields = hasOpenCodeProviderRuntimeFields(provider);
   const configuredDefaultKind = resolveOpenCodeProviderDefaultKind(provider);
   const options = provider.options ?? {};
@@ -683,7 +683,7 @@ function openCodeProviderToModelProviderConfig(
     }),
   );
   const modelKeys = new Set(models.map((model) => model.id.trim().toLowerCase()).filter(Boolean));
-  for (const deletedModelId of normalizeDeletedModelIds(zcode?.deletedModels)) {
+  for (const deletedModelId of normalizeDeletedModelIds(forge?.deletedModels)) {
     const key = deletedModelId.toLowerCase();
     if (modelKeys.has(key)) {
       continue;
@@ -692,63 +692,63 @@ function openCodeProviderToModelProviderConfig(
     modelKeys.add(key);
   }
   const apiKeyRequired =
-    provider.apiKeyRequired ?? zcode?.apiKeyRequired ?? readBoolean(options.apiKeyRequired);
+    provider.apiKeyRequired ?? forge?.apiKeyRequired ?? readBoolean(options.apiKeyRequired);
   const providerMappings = preferOpenCodeFields
     ? undefined
-    : stripSparkPrefixedProviderMappings(provider.providerMappings ?? zcode?.providerMappings);
+    : stripSparkPrefixedProviderMappings(provider.providerMappings ?? forge?.providerMappings);
   return normalizeProviderForStore({
     id: provider.id?.trim() || providerId,
     name: provider.name?.trim() || providerId,
     ...(provider.enabled !== undefined
       ? { enabled: provider.enabled }
-      : zcode?.enabled !== undefined
-        ? { enabled: zcode.enabled }
+      : forge?.enabled !== undefined
+        ? { enabled: forge.enabled }
         : {}),
-    ...((provider.systemDisabledReason ?? zcode?.systemDisabledReason)
+    ...((provider.systemDisabledReason ?? forge?.systemDisabledReason)
       ? {
-          systemDisabledReason: provider.systemDisabledReason ?? zcode?.systemDisabledReason,
+          systemDisabledReason: provider.systemDisabledReason ?? forge?.systemDisabledReason,
         }
       : {}),
     endpoints,
     apiFormat: preferOpenCodeFields
       ? resolveModelProviderKindApiFormat(defaultKind)
-      : (provider.apiFormat ?? zcode?.apiFormat ?? resolveModelProviderKindApiFormat(defaultKind)),
-    ...((provider.source ?? zcode?.source)
-      ? { source: provider.source ?? zcode?.source }
+      : (provider.apiFormat ?? forge?.apiFormat ?? resolveModelProviderKindApiFormat(defaultKind)),
+    ...((provider.source ?? forge?.source)
+      ? { source: provider.source ?? forge?.source }
       : { source: "custom" }),
-    ...((provider.catalogSourceId ?? zcode?.catalogSourceId)
-      ? { catalogSourceId: provider.catalogSourceId ?? zcode?.catalogSourceId }
+    ...((provider.catalogSourceId ?? forge?.catalogSourceId)
+      ? { catalogSourceId: provider.catalogSourceId ?? forge?.catalogSourceId }
       : {}),
-    ...((provider.catalogProviderId ?? zcode?.catalogProviderId)
+    ...((provider.catalogProviderId ?? forge?.catalogProviderId)
       ? {
-          catalogProviderId: provider.catalogProviderId ?? zcode?.catalogProviderId,
+          catalogProviderId: provider.catalogProviderId ?? forge?.catalogProviderId,
         }
       : {}),
-    ...((provider.modelsDevProviderId ?? zcode?.modelsDevProviderId)
+    ...((provider.modelsDevProviderId ?? forge?.modelsDevProviderId)
       ? {
-          modelsDevProviderId: provider.modelsDevProviderId ?? zcode?.modelsDevProviderId,
+          modelsDevProviderId: provider.modelsDevProviderId ?? forge?.modelsDevProviderId,
         }
       : {}),
     ...(apiKeyRequired !== undefined ? { apiKeyRequired } : {}),
-    ...((provider.headers ?? zcode?.headers ?? readStringRecord(options.headers))
+    ...((provider.headers ?? forge?.headers ?? readStringRecord(options.headers))
       ? {
-          headers: provider.headers ?? zcode?.headers ?? readStringRecord(options.headers),
+          headers: provider.headers ?? forge?.headers ?? readStringRecord(options.headers),
         }
       : {}),
-    ...((provider.logoUrl ?? zcode?.logoUrl)
-      ? { logoUrl: provider.logoUrl ?? zcode?.logoUrl }
+    ...((provider.logoUrl ?? forge?.logoUrl)
+      ? { logoUrl: provider.logoUrl ?? forge?.logoUrl }
       : {}),
     apiKey,
-    ...((provider.apiKeyUrl ?? zcode?.apiKeyUrl)
-      ? { apiKeyUrl: provider.apiKeyUrl ?? zcode?.apiKeyUrl }
+    ...((provider.apiKeyUrl ?? forge?.apiKeyUrl)
+      ? { apiKeyUrl: provider.apiKeyUrl ?? forge?.apiKeyUrl }
       : {}),
     defaultKind,
     models,
     ...(providerMappings ? { providerMappings } : {}),
     createdAt:
-      (!preferOpenCodeFields ? (provider.createdAt ?? zcode?.createdAt) : undefined) ?? now,
+      (!preferOpenCodeFields ? (provider.createdAt ?? forge?.createdAt) : undefined) ?? now,
     updatedAt:
-      (!preferOpenCodeFields ? (provider.updatedAt ?? zcode?.updatedAt) : undefined) ?? now,
+      (!preferOpenCodeFields ? (provider.updatedAt ?? forge?.updatedAt) : undefined) ?? now,
   });
 }
 
@@ -771,7 +771,7 @@ async function readRawSparkConfigFile(): Promise<SparkConfigFile | null> {
     // Raw JSON/Zod errors may contain input values such as API Keys; they must not be written to logs or passed outward via cause.
     throw new Error(`Failed to parse the old Provider config stage=json path=${filePath}`);
   }
-  const parsed = zcodeConfigFileSchema.safeParse(json);
+  const parsed = forgeConfigFileSchema.safeParse(json);
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path.map(String).join(".").slice(0, 256) ?? "";
     throw new Error(`The old Provider config failed validation stage=schema path=${filePath} field=${field}`);

@@ -75,7 +75,7 @@ export interface WorkspaceFileSearchDecision {
 
 export interface WorkspaceFileSearchFilterContext {
   /**
-   * True when `.zcodeignore` rules loaded successfully: the single source of truth for directory exclusion is the rule file,
+   * True when `.forgeignore` rules loaded successfully: the single source of truth for directory exclusion is the rule file,
    * the built-in directory blacklist is retired (if the user deletes node_modules/ from the file, search should resume),
    * only file-level rules (.env/binary suffixes) and hidden-directory semantics continue to apply on top.
    * False/absent when fail-open (rule file entirely unavailable); the blacklist backstops as before.
@@ -122,7 +122,7 @@ function isInsideHiddenDirectory(relativePath: string): boolean {
 export const defaultWorkspaceFileSearchFilter: WorkspaceFileSearchFilter = {
   evaluate(entry, context) {
     if (entry.type === "directory") {
-      // When ignoreRulesActive, the directory blacklist is retired: the only source of directory exclusion is the .zcodeignore rule file.
+      // When ignoreRulesActive, the directory blacklist is retired: the only source of directory exclusion is the .forgeignore rule file.
       if (!context?.ignoreRulesActive && shouldSkipDirectory(entry.name)) {
         return { include: false, traverse: false };
       }

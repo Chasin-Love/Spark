@@ -5,7 +5,7 @@
 // shared channels.ts (the old host channel table).
 // The runtime zod schemas and resolveWorkspaceKey have moved to task-realtime-core.ts (the surviving surface);
 // the base transport types (TaskRealtimeReason/TaskStreamMirrorOp/TaskStreamWatermark etc.) have moved to
-// zcode-task-types-core.ts. This file shares its lifecycle with the old realtime bus group.
+// forge-task-types-core.ts. This file shares its lifecycle with the old realtime bus group.
 import type {
   SparkTaskClientMode,
   SparkTaskRuntimeCommand,
@@ -16,9 +16,9 @@ import type {
   TaskStreamMirrorUserMessageOp,
   TaskStreamMirrorStreamEventOp,
   TaskStreamMirrorOp,
-} from "./zcode-task-types-core.js";
-import type { SparkPermissionResponse } from "./zcode-protocol-legacy-types.js";
-import type { WorkspaceHookReviewDecision } from "./zcode-protocol-v4/workspace-hook-review.js";
+} from "./forge-task-types-core.js";
+import type { SparkPermissionResponse } from "./forge-protocol-legacy-types.js";
+import type { WorkspaceHookReviewDecision } from "./forge-protocol-v4/workspace-hook-review.js";
 
 export interface TaskRealtimeEnvelope {
   eventId: string;

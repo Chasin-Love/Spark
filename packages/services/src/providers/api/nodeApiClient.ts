@@ -335,7 +335,7 @@ export class NodeApiClient implements ApiClient {
       );
       if (isRequestForEndpoint(requestInput, activeEndpointOrigin)) {
         // Debug note: only header keys are recorded here, so sensitive values such as Authorization / token do not hit the disk.
-        log.debug(undefined, "zcode endpoint request headers prepared", {
+        log.debug(undefined, "forge endpoint request headers prepared", {
           headerKeys: readHeaderKeys(requestHeaders),
           method,
           url,
@@ -429,7 +429,7 @@ export class NodeApiClient implements ApiClient {
           );
         } catch (error) {
           if (signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");
-          log.warn("zcode jwt invalid response observation failed", { error });
+          log.warn("forge jwt invalid response observation failed", { error });
         }
       }
       if (signal?.aborted) throw new DOMException("The operation was aborted.", "AbortError");

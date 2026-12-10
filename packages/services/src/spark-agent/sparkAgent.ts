@@ -5,13 +5,13 @@ import type {
   V4SessionDeletionPreviewBatchParams,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { PluginUiToolResultNotification } from "@spark/shared/mcp-apps";
 import type {
   ContextComposition,
   ContextCompositionChangedEvent,
   ModelRequestMetricsFact,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { SparkAgentContextCompositionParams } from "#src/spark-agent/contextCompositionClient.js";
 import type {
   SparkAgentPluginMentionItemsParams,
@@ -146,14 +146,14 @@ import type {
   V4SessionsIndexSubscribeResult,
   V4WorkspaceConfigSubscribeResult,
   WorkspaceConfigTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   V4SessionDataMeasureResult,
   V4SessionDataParams,
   V4SessionDataPurgeResult,
   V4SessionRestoreParams,
   V4SessionRestoreResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { createServiceDescriptor } from "../descriptors.js";
 
 export * from "./sparkAgentPluginParams.js";
@@ -220,7 +220,7 @@ export interface SparkAgentResumeSessionParams extends SparkAgentSessionTarget {
   model?: ModelSelection;
   thoughtLevel?: string;
   mcpServers?: SparkAgentMcpServer[];
-  // Cold recovery rebuilds the runtime, and tool-surface isolation must keep the same security boundary as create (CUA lets through only zcode-cua tools and
+  // Cold recovery rebuilds the runtime, and tool-surface isolation must keep the same security boundary as create (CUA lets through only forge-cua tools and
   // forbids Bash etc.). Otherwise after resume the model-visible tool surface/execution permission would be wider than at creation.
   toolAllowlist?: string[];
   toolDenylist?: string[];
@@ -345,7 +345,7 @@ export interface SparkAgentGrantWorkspaceHookTrustParams extends SparkAgentWorks
 export interface SparkAgentSendPromptParamsBase extends SparkAgentSessionTarget {
   modelSelection?: ModelSelection;
   modelSelectionBasis?: ModelSelection;
-  modelExecution?: import("@spark/shared/zcode-protocol-v4").CommandPayloadMap["sendText"]["modelExecution"];
+  modelExecution?: import("@spark/shared/forge-protocol-v4").CommandPayloadMap["sendText"]["modelExecution"];
   inputId?: string;
   queryId?: string;
   messageId?: string;
@@ -591,7 +591,7 @@ export interface SparkAgentConversationFileRewindPreviewParams extends SparkAgen
  * A marker set when the Host in-process managed worktree service sends commands. Only commands with this marker may carry
  * createSession.cwd / worktreeCreation and forkAssistant.targetCwd; a Symbol key cannot be forged through RPC serialization.
  */
-export const HOST_WORKTREE_COMMAND: unique symbol = Symbol("zcode.hostWorktreeCommand");
+export const HOST_WORKTREE_COMMAND: unique symbol = Symbol("forge.hostWorktreeCommand");
 
 export interface SparkAgentConversationCommandParams extends SparkAgentWorkspaceTarget {
   /** Consumed by the Host only; an explicit NULL means a global task, and no project concept is sent to the CLI. */

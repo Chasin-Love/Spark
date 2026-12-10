@@ -1,7 +1,7 @@
-import type { SparkMessageWithParts } from "./zcode-protocol-legacy-types.js";
-import { textFromSparkMessageParts } from "./zcode-protocol-legacy-types.js";
-import type { SparkStreamEvent } from "./zcode-task-types-core.js";
-import { subagentResultMetaSchema } from "./zcode-protocol-v4/workflow-row-meta.js";
+import type { SparkMessageWithParts } from "./forge-protocol-legacy-types.js";
+import { textFromSparkMessageParts } from "./forge-protocol-legacy-types.js";
+import type { SparkStreamEvent } from "./forge-task-types-core.js";
+import { subagentResultMetaSchema } from "./forge-protocol-v4/workflow-row-meta.js";
 
 export interface SparkBackgroundTaskNotificationInfo {
   error?: string;
@@ -131,13 +131,13 @@ export function attachSparkBackgroundTaskNotificationToRaw(
   }
   const record = asPlainRecord(raw);
   const meta = asPlainRecord(record._meta);
-  const zcode = asPlainRecord(meta.zcode);
+  const forge = asPlainRecord(meta.forge);
   return {
     ...record,
     _meta: {
       ...meta,
-      zcode: {
-        ...zcode,
+      forge: {
+        ...forge,
         taskNotification: notification,
       },
     },

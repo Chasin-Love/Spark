@@ -221,7 +221,7 @@ function sanitizeDiagnosticLog(text: string): string {
     .split(/\r?\n/)
     .map((line) => {
       const match = line.match(
-        /^(\[\d{4}-\d{2}-\d{2}[ T][^\]]+\] \[error\].*?ZCode agent process exited unexpectedly[^{}]*)(\{.*\})$/,
+        /^(\[\d{4}-\d{2}-\d{2}[ T][^\]]+\] \[error\].*?Forge agent process exited unexpectedly[^{}]*)(\{.*\})$/,
       );
       if (!match) return line;
       try {
@@ -308,7 +308,7 @@ export async function createFeedbackDiagnosticArchive(options: {
   const isToday = (mtimeMs: number) => mtimeMs >= dayStart && mtimeMs < dayEnd;
   await mkdir(options.outputRootDir, { recursive: true });
   const outputDir = await mkdtemp(join(options.outputRootDir, "archive-"));
-  const path = join(outputDir, "zcode-diagnostic-logs.zip");
+  const path = join(outputDir, "forge-diagnostic-logs.zip");
   const entries: Array<{ name: string; data: Buffer }> = [];
   const skippedLogFilesByReason: Record<string, number> = {};
   const skipLogFile = (reason: string) => {

@@ -29,10 +29,10 @@ import { getCredentialsFilePath } from "../paths.js";
 const logger = createServiceLogger("credentialService");
 
 // LEGACY COMPAT: credentials written before the key rename may still live under the old
-// `zcodejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
+// `forgejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
 // also removes the legacy entry, so the old name is never written again.
 const LEGACY_CREDENTIAL_KEY_ALIASES: Readonly<Record<string, string>> = {
-  sparkjwttoken: "zcodejwttoken",
+  sparkjwttoken: "forgejwttoken",
 };
 
 function resolveWithLegacyAlias(creds: Record<string, string>, key: string): string | undefined {

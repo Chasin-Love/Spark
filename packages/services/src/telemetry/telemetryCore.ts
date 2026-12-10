@@ -22,7 +22,7 @@ const REPORT_ENDPOINT = SPARK_TELEMETRY_REPORT_ENDPOINT;
 
 function sessionCreateEventId(userId: string, sessionId: string): string {
   const bytes = createHash("sha256")
-    .update(JSON.stringify(["zcode:session_create:v1", userId, sessionId]))
+    .update(JSON.stringify(["forge:session_create:v1", userId, sessionId]))
     .digest()
     .subarray(0, 16);
   bytes[6] = (bytes[6]! & 0x0f) | 0x80;
@@ -309,7 +309,7 @@ async function ensureDeviceMidInLockedState(
 /**
  * Ensure deviceMid exists in telemetry-state.json and return it.
  *
- * Bug root cause: the host where the remote zcode-server runs has no Desktop main process, and in the past no process would write
+ * Bug root cause: the host where the remote forge-server runs has no Desktop main process, and in the past no process would write
  * telemetry-state.json there; buildSparkSourceHeaders() only read and did not generate, so requests sent from the remote to the Spark endpoint
  * always lacked X-Device-Mid, billing/balance was rejected by the server as a parameter error, and Start Plan was judged not activated in a remote
  * workspace. Here the ensure logic inside telemetry reporting is extracted into an independent entry, for the remote server to call at startup:

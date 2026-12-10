@@ -1,5 +1,5 @@
 import type { SparkTaskMeta, SparkWorkspaceTaskListChanged } from "@spark/shared";
-import type { SessionSummary, SessionsIndexReconcileResult } from "@spark/shared/zcode-protocol-v4";
+import type { SessionSummary, SessionsIndexReconcileResult } from "@spark/shared/forge-protocol-v4";
 
 export interface TaskWorkspace {
   workspacePath: string;

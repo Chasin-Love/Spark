@@ -1,9 +1,9 @@
-import type { SparkPluginStoreListing } from "./zcode-protocol/index.js";
+import type { SparkPluginStoreListing } from "./forge-protocol/index.js";
 
 const CANONICAL_PLUGIN_NAME_ACRONYMS: Readonly<Record<string, string>> = {
   aws: "AWS",
   mcp: "MCP",
-  zcode: "ZCode",
+  forge: "Forge",
 };
 
 /** The multi-language fields of the listing are matched exactly first, then fall back by language prefix. */

@@ -5,7 +5,7 @@ import {
 } from "@spark/shared";
 import { ConversationTelemetryEngine } from "@spark/shared/conversation-telemetry";
 import { buildPromptTelemetryExtraDetail } from "@spark/shared/conversation-telemetry/messageTelemetry";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 
 /** Consumes only the live facts of the execution service, and does not depend on the lifetime of the phone attachment or the desktop pane. */
 export class RemoteConversationTelemetry {

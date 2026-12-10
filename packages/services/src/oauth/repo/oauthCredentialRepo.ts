@@ -156,19 +156,19 @@ function toOAuthUserProfileFromRawZaiUser(raw: Record<string, unknown>): OAuthUs
 /** Host internal identity snapshot, without plan selection; only the primary business JWT may be used for Spark requests. */
 export interface OAuthIdentityMaterial {
   loginProvider: OAuthProviderId;
-  zcodeUserId: string;
+  forgeUserId: string;
   sessionRevision: string | null;
-  zcodeJwtToken: string;
+  forgeJwtToken: string;
 }
 
 export interface OAuthAccountMaterial {
   family: ProviderFamilyDomain;
   loginProvider: OAuthProviderId;
-  zcodeUserId: string;
+  forgeUserId: string;
   sessionRevision: string | null;
   accountIdentity: string;
   accessToken: string;
-  zcodeJwtToken: string | null;
+  forgeJwtToken: string | null;
 }
 
 /** Start Plan request-time material: contains only the principal and the shared Spark JWT, and carries no plan business token. */
@@ -284,7 +284,7 @@ export class OAuthCredentialRepo {
     const accessToken = snapshot[accessTokenKey(provider)];
     if (!accessToken) return null;
     const refreshToken = snapshot[refreshTokenKey(provider)];
-    const zcodeJwtToken = snapshot[SPARK_JWT_TOKEN_KEY];
+    const forgeJwtToken = snapshot[SPARK_JWT_TOKEN_KEY];
     let linkedBigModel: OAuthTokenSet["linkedBigModel"];
     try {
       const raw = JSON.parse(snapshot[OAUTH_LINKED_BIGMODEL_KEY] ?? "null");
@@ -304,7 +304,7 @@ export class OAuthCredentialRepo {
       accessToken,
       ...(linkedBigModel ? { linkedBigModel } : {}),
       ...(refreshToken ? { refreshToken } : {}),
-      ...(zcodeJwtToken ? { zcodeJwtToken } : {}),
+      ...(forgeJwtToken ? { forgeJwtToken } : {}),
     };
   }
 
@@ -323,9 +323,9 @@ export class OAuthCredentialRepo {
     if (!provider || !profile || !jwt) return null;
     return {
       loginProvider: provider,
-      zcodeUserId: profile.id,
+      forgeUserId: profile.id,
       sessionRevision: snapshot[SESSION_REVISION_KEY] ?? null,
-      zcodeJwtToken: jwt,
+      forgeJwtToken: jwt,
     };
   }
 
@@ -349,7 +349,7 @@ export class OAuthCredentialRepo {
       loginProvider: provider,
       userId: profile.id,
       sessionRevision: snapshot[SESSION_REVISION_KEY] ?? null,
-      zcodeJwtToken: tokens.zcodeJwtToken ?? null,
+      forgeJwtToken: tokens.forgeJwtToken ?? null,
       // China-region OAuth is used only for upstream authorization; the web page gets the association through the primary JWT's profile, and must not be misrouted to the global interface.
       legacyOAuthToken:
         provider === ZAI_PROVIDER_ID || provider === BIGMODEL_PROVIDER_ID
@@ -388,11 +388,11 @@ export class OAuthCredentialRepo {
     return {
       family,
       loginProvider,
-      zcodeUserId: profile.id,
+      forgeUserId: profile.id,
       sessionRevision: snapshot[SESSION_REVISION_KEY] ?? null,
       accountIdentity: linked?.customerId ?? profile.id,
       accessToken: linked?.accessToken ?? tokens.accessToken,
-      zcodeJwtToken: tokens.zcodeJwtToken ?? null,
+      forgeJwtToken: tokens.forgeJwtToken ?? null,
     };
   }
 
@@ -420,10 +420,10 @@ export class OAuthCredentialRepo {
     return {
       family,
       loginProvider,
-      zcodeUserId: profile.id,
+      forgeUserId: profile.id,
       sessionRevision: snapshot[SESSION_REVISION_KEY] ?? null,
       accountIdentity: profile.id,
-      zcodeJwtToken: tokens.zcodeJwtToken ?? null,
+      forgeJwtToken: tokens.forgeJwtToken ?? null,
     };
   }
 
@@ -440,7 +440,7 @@ export class OAuthCredentialRepo {
     Object.assign(changes, {
       [ACTIVE_PROVIDER_KEY]: provider,
       [SESSION_REVISION_KEY]: randomUUID(),
-      [SPARK_JWT_TOKEN_KEY]: tokenSet.zcodeJwtToken ?? null,
+      [SPARK_JWT_TOKEN_KEY]: tokenSet.forgeJwtToken ?? null,
       [OAUTH_LINKED_BIGMODEL_KEY]: tokenSet.linkedBigModel
         ? JSON.stringify({ userId: profile.id, ...tokenSet.linkedBigModel })
         : null,
@@ -617,7 +617,7 @@ export class OAuthCredentialRepo {
       {
         [accessTokenKey(provider)]: tokenSet.accessToken,
         [refreshTokenKey(provider)]: tokenSet.refreshToken ?? null,
-        [SPARK_JWT_TOKEN_KEY]: tokenSet.zcodeJwtToken ?? null,
+        [SPARK_JWT_TOKEN_KEY]: tokenSet.forgeJwtToken ?? null,
         [SESSION_REVISION_KEY]: randomUUID(),
       },
       { expected: expected ?? (await this.loadSessionSnapshot()) },

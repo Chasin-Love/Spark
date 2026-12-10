@@ -31,7 +31,7 @@ export const mcpToolUiCspSchema = z
   })
   .strict();
 
-/** The shape of the resource-level `_meta["zcode/csp"]` after normalization (only keys that are true). */
+/** The shape of the resource-level `_meta["forge/csp"]` after normalization (only keys that are true). */
 export const mcpAppCspRelaxationsSchema = z
   .object({ unsafeEval: z.boolean().optional(), wasmUnsafeEval: z.boolean().optional() })
   .strict();
@@ -50,7 +50,7 @@ export const mcpToolUiDescriptorSchema = z
 
 /**
  * `display.ui`: the plugin UI metadata the agent projects onto ToolCallRow.display.
- * The strict schemas in both contracts and zcode-protocol-v4 reuse it from here, to avoid three hand-written copies drifting apart.
+ * The strict schemas in both contracts and forge-protocol-v4 reuse it from here, to avoid three hand-written copies drifting apart.
  */
 export const mcpToolDisplayUiSchema = z
   .object({

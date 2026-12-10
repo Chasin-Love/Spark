@@ -4,24 +4,24 @@ import {
   v4AttachmentChunkResultSchema,
   v4AttachmentCommitResultSchema,
   v4AttachmentAbortResultSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   sparkTopicResourceReadResultSchema,
   type SparkPromptAttachment,
-  type ZCodeProtocolTrace,
+  type ForgeProtocolTrace,
 } from "@spark/shared";
 import { uploadBotGroupAttachments } from "./groupAttachmentUpload.js";
-import type { ZCodeProtocolClient } from "./zcodeProtocolClient.js";
+import type { ForgeProtocolClient } from "./forgeProtocolClient.js";
 import type { SparkAgentSessionTarget } from "./sparkAgent.js";
 
 /** The reverse request is bound to the actual CLI connection; uploads must not select a runtime by path again. */
 export async function uploadTopicResourceToClient(
-  client: Pick<ZCodeProtocolClient, "request">,
+  client: Pick<ForgeProtocolClient, "request">,
   connectionId: string,
   target: SparkAgentSessionTarget,
   attachment: SparkPromptAttachment,
   signal: AbortSignal,
-  trace?: ZCodeProtocolTrace,
+  trace?: ForgeProtocolTrace,
 ) {
   const [ref] = await uploadBotGroupAttachments(
     {

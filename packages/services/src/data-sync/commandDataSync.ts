@@ -20,7 +20,7 @@ import { errorMessage } from "./syncUtils.js";
 
 const COMMAND_EXTENSION = /\.md$/iu;
 
-type CommandRootSource = "zcode" | "agents";
+type CommandRootSource = "forge" | "agents";
 
 interface ResolvedUserCommand {
   key: string;
@@ -35,7 +35,7 @@ interface ResolvedUserCommand {
 }
 
 function commandsRoot(source: CommandRootSource): string {
-  return join(resolveUserHomeDir(), source === "zcode" ? ".spark" : ".agents", "commands");
+  return join(resolveUserHomeDir(), source === "forge" ? ".spark" : ".agents", "commands");
 }
 
 function hashContent(content: Uint8Array): string {
@@ -82,7 +82,7 @@ async function collectCommandFiles(
  */
 async function resolveUserCommands(): Promise<Map<string, ResolvedUserCommand>> {
   const commands = new Map<string, ResolvedUserCommand>();
-  for (const source of ["zcode", "agents"] as const) {
+  for (const source of ["forge", "agents"] as const) {
     const root = commandsRoot(source);
     for (const file of await collectCommandFiles(root)) {
       const relativePath = relative(root, file.path)
@@ -140,7 +140,7 @@ async function importOne(
     if (item.mode === "createOnly") {
       // A command with the same key (in either directory) appeared on the target side after the list loaded: do not write, and hint to refresh and retry.
       if (existing) return { key: item.key, status: "conflict" };
-      const targetPath = join(commandsRoot("zcode"), ...segments);
+      const targetPath = join(commandsRoot("forge"), ...segments);
       if (await pathExists(targetPath)) return failed(`target path already exists: ${targetPath}`);
       await mkdir(dirname(targetPath), { recursive: true });
       await writeFileAtomically(targetPath, content);
@@ -228,7 +228,7 @@ export function createCommandDataSyncMethods(): IDataSyncCategoryService<Command
 
     async checkSyncWriteAccess() {
       return await checkRemoteSyncDirectoriesWriteAccess([
-        commandsRoot("zcode"),
+        commandsRoot("forge"),
         join(resolveUserHomeDir(), ".spark", "cli"),
       ]);
     },

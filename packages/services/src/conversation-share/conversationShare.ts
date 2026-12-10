@@ -12,7 +12,7 @@ import type {
   Locale,
 } from "@spark/shared";
 import { conversationShareRejectionSchema, ServiceChannels } from "@spark/shared";
-import type { WireConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { WireConversationRow } from "@spark/shared/forge-protocol-v4";
 import { Event as RpcEvent, type Event } from "@spark/rpc";
 
 import { createServiceDescriptor } from "../descriptors.js";

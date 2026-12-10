@@ -2,11 +2,11 @@
  *
  * The server renders it as the **JSON text of the tool error content** (not `_meta`):
  * `{"error_code":"quota_exceeded","message":"...","request_id":"..."}`
- * see `ToolError.Error()` in zcode-server `internal/domain/servermcp/toolerror.go`.
+ * see `ToolError.Error()` in forge-server `internal/domain/servermcp/toolerror.go`.
  *
  * It is placed in shared because there are three consumers in different packages:
  * - `apps/spark-cli/packages/core`: parses the MCP result and carries the code into the tool result display;
- * - `packages/shared/src/zcode-protocol-v4/rows.ts`: the row schema validates the code;
+ * - `packages/shared/src/forge-protocol-v4/rows.ts`: the row schema validates the code;
  * - `packages/ui`: decides the copy and action of the prompt above the input box by code.
  * The three must share one source, otherwise when a new code is added one side would recognize it and another would drop it.
  */

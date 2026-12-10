@@ -12,7 +12,7 @@ import type {
   SparkStreamEvent,
   SparkUsage,
 } from "@spark/shared";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 import {
   activatePromptTelemetry,
   activateDetachedAgentStepTelemetry,

@@ -205,7 +205,7 @@ export interface CreateFileServiceOptions {
  * A full-repo scan of a 370k-file workspace takes seconds even when parallelized, and repeated opens of the same workspace
  * (the renderer semantics of the @ panel clearing on close, Command Center, file tree)
  * should not rescan every time. Isolated inside the service by workspaceIdentity (rootPath by default),
- * validating the fingerprint of rootPath + .zcodeignore mtime/size; the cache is invalidated after a rule edit,
+ * validating the fingerprint of rootPath + .forgeignore mtime/size; the cache is invalidated after a rule edit,
  * keeping the contract that edits to the rules take effect on next use.
  */
 const WORKSPACE_FILE_LIST_CACHE_TTL_MS = 60_000;
@@ -336,7 +336,7 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
     return check;
   };
 
-  // Full scan + packing (with 60s TTL / .zcodeignore fingerprint cache). Chunked RPCs share the same packed result.
+  // Full scan + packing (with 60s TTL / .forgeignore fingerprint cache). Chunked RPCs share the same packed result.
   const workspaceFileListScanning = new Map<
     string,
     { signature: string; promise: Promise<WorkspaceFileIndex> }

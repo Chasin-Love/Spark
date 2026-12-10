@@ -38,8 +38,8 @@ export interface UserMcpRecord {
 }
 
 const SPARK_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
-  source: "zcode",
-  directorySource: "zcode",
+  source: "forge",
+  directorySource: "forge",
   userConfigDirSegments: [".spark", "cli"],
   workspaceConfigDirSegments: [".spark"],
   fileName: "config.json",
@@ -153,9 +153,9 @@ function findDescriptorByLocation(location: SettingsDirectoryLocation): Director
 }
 
 export async function collectEffectiveUserMcpRecords(): Promise<UserMcpRecord[]> {
-  const zcodeRecords = await readUserMcpRecordsFromFile(SPARK_MCP_DESCRIPTOR);
-  if (zcodeRecords.length > 0) {
-    return sortMcpRecords(zcodeRecords);
+  const forgeRecords = await readUserMcpRecordsFromFile(SPARK_MCP_DESCRIPTOR);
+  if (forgeRecords.length > 0) {
+    return sortMcpRecords(forgeRecords);
   }
   return sortMcpRecords(await readUserMcpRecordsFromFile(AGENTS_MCP_DESCRIPTOR));
 }
@@ -222,13 +222,13 @@ async function readDirectoryServersFromPreferredSources(
   scope: Exclude<McpScope, "common">,
   workspacePath?: string,
 ): Promise<NativeMcpServerRecord[]> {
-  const zcodeServers = await readDirectoryServersFromFile(
+  const forgeServers = await readDirectoryServersFromFile(
     SPARK_MCP_DESCRIPTOR,
     scope,
     workspacePath,
   );
-  if (zcodeServers.length > 0) {
-    return zcodeServers;
+  if (forgeServers.length > 0) {
+    return forgeServers;
   }
   return readDirectoryServersFromFile(AGENTS_MCP_DESCRIPTOR, scope, workspacePath);
 }

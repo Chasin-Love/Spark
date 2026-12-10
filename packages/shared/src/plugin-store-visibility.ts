@@ -7,7 +7,7 @@ import { SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "./plugin-marketplaces.js";
  */
 export const RETIRED_STORE_PLUGIN_IDS: ReadonlySet<string> = new Set([
   `restore-legacy-sessions@${SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
-  `zcode-site@${SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
+  `forge-site@${SPARK_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
 ]);
 /** The store and Agent discovery share the retirement rule, to avoid an entry being hidden and then exposed again by conversation recommendations. */
 export function isPluginStoreVisible(pluginId: string): boolean {
@@ -20,7 +20,7 @@ export function isUserFacingPlugin(pluginId: string): boolean {
 export function isDiscoverableOfficialPlugin(pluginId: string): boolean {
   return (
     // LEGACY COMPAT: plugins installed under the previous official marketplace id stay store-visible.
-    /^[A-Za-z0-9][A-Za-z0-9._-]*@(spark-plugins-official|zcode-plugins-official)$/u.test(pluginId) &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]*@(spark-plugins-official|forge-plugins-official)$/u.test(pluginId) &&
     isUserFacingPlugin(pluginId) &&
     isPluginStoreVisible(pluginId)
   );

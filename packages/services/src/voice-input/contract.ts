@@ -4,7 +4,7 @@ import { createServiceDescriptor } from "../descriptors.js";
 
 /**
  * Voice input failure reasons (docs/chat/composer-voice-input.md, "Server-side failures").
- * The UI gives hints only by the classification here, and is not aware of zcode-server's raw error codes.
+ * The UI gives hints only by the classification here, and is not aware of forge-server's raw error codes.
  */
 export type VoiceInputErrorCode =
   | "network"

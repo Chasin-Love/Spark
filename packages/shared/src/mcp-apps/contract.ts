@@ -24,7 +24,7 @@ export function buildMcpAppsClientCapabilities(): {
 }
 
 /** The host hostInfo.name; hostInfo.version is only for page feature detection and has nothing to do with the app version. */
-export const MCP_APPS_HOST_NAME = "zcode";
+export const MCP_APPS_HOST_NAME = "forge";
 export const MCP_APPS_HOST_VERSION = "1";
 /** The `ui/initialize` handshake timeout (counted from port arrival) and the wait limit of `ui/resource-teardown` before unloading. */
 export const MCP_APPS_HANDSHAKE_TIMEOUT_MS = 15_000;
@@ -43,11 +43,11 @@ export interface McpToolUiCsp {
 }
 
 /**
- * The resource-level `_meta["zcode/csp"]`: by default the host follows the spec block (only 'self' 'unsafe-inline'), and does not allow `'unsafe-eval'` /
+ * The resource-level `_meta["forge/csp"]`: by default the host follows the spec block (only 'self' 'unsafe-inline'), and does not allow `'unsafe-eval'` /
  * `'wasm-unsafe-eval'`; a resource that needs eval / WebAssembly declares it explicitly here. The host announces the supported keys through
- * `hostCapabilities.experimental["zcode/csp"].flags`.
+ * `hostCapabilities.experimental["forge/csp"].flags`.
  */
-export const MCP_APPS_CSP_RELAXATION_META_KEY = "zcode/csp";
+export const MCP_APPS_CSP_RELAXATION_META_KEY = "forge/csp";
 export const MCP_APPS_CSP_RELAXATION_FLAGS = ["unsafeEval", "wasmUnsafeEval"] as const;
 export type McpAppCspRelaxationFlag = (typeof MCP_APPS_CSP_RELAXATION_FLAGS)[number];
 export type McpAppCspRelaxations = Partial<Record<McpAppCspRelaxationFlag, boolean>>;
@@ -125,12 +125,12 @@ export const MCP_APPS_RESOURCE_URI_MAX_CHARS = 2048;
 /**
  * The persistence limit of `display.ui.structuredContent` / `widgetMeta` / `content` (UTF-8 bytes of the JSON text).
  * Over the limit the string is not truncated (half a JSON has no meaning): the field is omitted entirely, `truncated: true` is set and `truncatedBytes` records the discarded byte count;
- * on the page side `toolOutput` is null and `toolResponseMetadata["zcode/truncated"] = { bytes }`, and tools/call can be used to fetch it again.
+ * on the page side `toolOutput` is null and `toolResponseMetadata["forge/truncated"] = { bytes }`, and tools/call can be used to fetch it again.
  */
 export const MCP_APPS_STRUCTURED_CONTENT_MAX_BYTES = 64 * 1024;
 export const MCP_APPS_WIDGET_META_MAX_BYTES = 16 * 1024;
 export const MCP_APPS_CONTENT_MAX_BYTES = 32 * 1024;
-export const MCP_APPS_TRUNCATED_META_KEY = "zcode/truncated";
+export const MCP_APPS_TRUNCATED_META_KEY = "forge/truncated";
 /** The host-side limit for accepted `ui://` HTML and the mimeType allowlist (the spec recognizes only ones with a profile; text/html without a profile is an intentionally lenient superset). */
 // The official pdf-server example's single-file page (inline pdf.js) is already 4.3 MB, and 4 MiB would reject it; raised to 16 MiB.
 export const MCP_APPS_HTML_MAX_BYTES = 16 * 1024 * 1024;
@@ -151,20 +151,20 @@ export {
  * Spark's extension keys inside `hostCapabilities.experimental`. The official SDK's zod strips unknown capability keys outside the standard bits,
  * so extensions always go in experimental (the spec's reserved slot), and pages feature-detect by key.
  */
-export const MCP_APPS_WIDGET_STATE_EXPERIMENTAL_KEY = "zcode/widgetState";
-export const MCP_APPS_RESOURCE_SUBSCRIBE_EXPERIMENTAL_KEY = "zcode/resourceSubscribe";
-export const MCP_APPS_SURFACE_EXPERIMENTAL_KEY = "zcode/surface";
+export const MCP_APPS_WIDGET_STATE_EXPERIMENTAL_KEY = "forge/widgetState";
+export const MCP_APPS_RESOURCE_SUBSCRIBE_EXPERIMENTAL_KEY = "forge/resourceSubscribe";
+export const MCP_APPS_SURFACE_EXPERIMENTAL_KEY = "forge/surface";
 /**
  * The host allows a plugin document to create child frames internally (srcdoc / about:blank preview, declared frameDomains) without treating it as a page reload that revokes the instance.
  * An old host stops the page on a child frame navigation; a plugin needing a nested preview degrades by this key, rather than creating a frame and being released.
  */
-export const MCP_APPS_NESTED_FRAMES_EXPERIMENTAL_KEY = "zcode/nestedFrames";
+export const MCP_APPS_NESTED_FRAMES_EXPERIMENTAL_KEY = "forge/nestedFrames";
 /**
  * The Spark extension method `ui/set-widget-state { widgetState }` (MCP Apps has no widgetState): the page hands the UI state to the host
- * renderer to keep in memory (not persisted; it can be restored on remount within the session); the initial value is sent down with the handshake through the `zcode/widgetState` key of hostContext.
+ * renderer to keep in memory (not persisted; it can be restored on remount within the session); the initial value is sent down with the handshake through the `forge/widgetState` key of hostContext.
  */
 export const MCP_APPS_SET_WIDGET_STATE_METHOD = "ui/set-widget-state";
-export const MCP_APPS_WIDGET_STATE_CONTEXT_KEY = "zcode/widgetState";
+export const MCP_APPS_WIDGET_STATE_CONTEXT_KEY = "forge/widgetState";
 
 /** The name of the only MessageChannel between the host renderer <-> relay shell; raw JSON-RPC (the official AppBridge / App) runs over it. */
 export const PLUGIN_SANDBOX_PORT_NAME = "plugin-sandbox-rpc";
@@ -235,7 +235,7 @@ interface PluginSandboxRegisterRequestBase {
   html: string;
   /** The effective CSP: resource-level first, tool-level as fallback (already merged by the host plugin-ui-bridge). */
   csp?: McpToolUiCsp;
-  /** The relaxations declared by the resource-level `_meta["zcode/csp"]`. */
+  /** The relaxations declared by the resource-level `_meta["forge/csp"]`. */
   cspRelaxations?: McpAppCspRelaxations;
   /** The browser permissions the resource declares; main uses them to relax Permissions-Policy and iframe allow, and hands permission requests to the gate. */
   permissions?: McpAppsResourcePermission[];

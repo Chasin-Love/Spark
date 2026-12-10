@@ -198,14 +198,14 @@ export type {
   SparkAgentCommandResolverContext,
   SparkAgentProcessManagerOptions,
 } from "./spark-agent/sparkAgentProcessManager.js";
-export { ZCodeProtocolClient } from "./spark-agent/zcodeProtocolClient.js";
-export type { ZCodeProtocolTransport } from "./spark-agent/zcodeProtocolTransport.js";
-export { SparkStdioTransport } from "./spark-agent/zcodeStdioTransport.js";
+export { ForgeProtocolClient } from "./spark-agent/forgeProtocolClient.js";
+export type { ForgeProtocolTransport } from "./spark-agent/forgeProtocolTransport.js";
+export { SparkStdioTransport } from "./spark-agent/forgeStdioTransport.js";
 export {
   getSparkStdioTapDevLogDir,
   readSparkStdioTapDevState,
   setSparkStdioTapDevEnabled,
-} from "./spark-agent/zcodeStdioTapDevConfig.js";
+} from "./spark-agent/forgeStdioTapDevConfig.js";
 export type { SparkStdioTapDevState } from "@spark/shared";
 export {
   createCuaHelperInstaller,
@@ -1246,7 +1246,7 @@ function isGlobalCliSparkCuaServer(name: string, config: unknown): boolean {
   if (typeof config.type === "string" && config.type !== "stdio") return false;
   if (name === "computer-use") return true;
   // Share the single source of truth in @spark/shared with the desktop/services resolver and the CLI bootstrap, avoiding a third
-  // place where the judgment can drift: if a git/.git/local-path zcode-cua is misjudged here, the global CLI env injection will not carry the broker
+  // place where the judgment can drift: if a git/.git/local-path forge-cua is misjudged here, the global CLI env injection will not carry the broker
   // socket/token, and the agent falls back to holding macOS TCC itself via Python/uvx (violating the product broker boundary).
   if (typeof config.command === "string" && isSparkCuaMcpCommand(config.command)) {
     return true;
@@ -1348,7 +1348,7 @@ export function createLocalServices(options: {
     noProxy?: string;
   };
   /** Physical path of the owning Environment's Spark Built-in Provider Config. */
-  zcodeBuiltinProviderConfigFilePath: string;
+  forgeBuiltinProviderConfigFilePath: string;
   /** The HTTP Server exposes the cross-Environment Provisioning target only when the caller explicitly configures auth. */
   providerProvisioningTargetEnabled?: boolean;
   /** Desktop Host private notification; asks Main to schedule the remote mirror only after the Source is persisted successfully. */
@@ -1483,7 +1483,7 @@ export function createLocalServices(options: {
         caCertPath: settings.httpProxyCaCertPath,
       };
     });
-  const zcodeJwtLogoutHandlerRef: {
+  const forgeJwtLogoutHandlerRef: {
     current: ((input: string | URL, headers: Headers) => void) | null;
   } = { current: null };
   const associatedProfileRefreshRef: {
@@ -1505,12 +1505,12 @@ export function createLocalServices(options: {
       return async () => {
         await associatedProfileRefreshRef.current?.({
           loginProvider: material.loginProvider,
-          userId: material.zcodeUserId,
+          userId: material.forgeUserId,
           sessionRevision: material.sessionRevision,
         });
       };
     },
-    onZcodeJwtInvalid: (input, headers) => zcodeJwtLogoutHandlerRef.current?.(input, headers),
+    onZcodeJwtInvalid: (input, headers) => forgeJwtLogoutHandlerRef.current?.(input, headers),
     isZcodeJwtRequest: (input, headers) =>
       isCurrentOAuthCredentialRequest({ input, headers, credentialService }),
     isBusinessUnauthorizedRequest: (input, _headers) =>
@@ -1584,10 +1584,10 @@ export function createLocalServices(options: {
     return account
       ? {
           accessToken: account.accessToken,
-          zcodeJwtToken: account.zcodeJwtToken,
+          forgeJwtToken: account.forgeJwtToken,
           sessionRevision: account.sessionRevision,
           accountIdentity: account.accountIdentity,
-          zcodeUserId: account.zcodeUserId,
+          forgeUserId: account.forgeUserId,
         }
       : null;
   };
@@ -1643,7 +1643,7 @@ export function createLocalServices(options: {
         }),
       loadOAuthTokenSet: loadOAuthFamilyTokenSet,
       loadStartPlanZcodeJwt: async (family) =>
-        (await loadStartPlanMaterial(family))?.zcodeJwtToken ?? null,
+        (await loadStartPlanMaterial(family))?.forgeJwtToken ?? null,
       async loadIndividualPlanMaterial(providerId, family, rejectedProjectTokenFingerprint) {
         const accountIdentity = (await loadOAuthAccountMaterial(family))?.accountIdentity;
         if (!accountIdentity) return null;
@@ -1671,8 +1671,8 @@ export function createLocalServices(options: {
   const providerConfigLog = createServiceLogger("provider-config");
   const clientConfigPlatform = resolveClientConfigPlatform();
   const providerConfigRuntime = createProviderConfigRuntime({
-    sparkBuiltinFilePath: options.zcodeBuiltinProviderConfigFilePath,
-    zcodeBuiltinEnvironment: {
+    sparkBuiltinFilePath: options.forgeBuiltinProviderConfigFilePath,
+    forgeBuiltinEnvironment: {
       environmentConfigRoot: resolveAppConfigDir(),
       platform: clientConfigPlatform,
       appVersion: SPARK_VERSION,
@@ -2643,8 +2643,8 @@ export function createLocalServices(options: {
         // independent of the UI language; here the Host's real-time UI language is sent down at spawn time, and a language switch takes effect on the next Agent start.
         // Remote Hosts do not inject resolveClientLanguage, keeping the remote Intl behavior.
         ...buildAgentClientLanguageEnv(options?.resolveClientLanguage?.()),
-        // broker credentials (socket/token) are injected into the agent spawn env, letting the built-in zcode-cua plugin's
-        // computer-use MCP server restore the token via __zcode-plugin-host and connect to the broker.
+        // broker credentials (socket/token) are injected into the agent spawn env, letting the built-in forge-cua plugin's
+        // computer-use MCP server restore the token via __forge-plugin-host and connect to the broker.
         ...cuaProductHelperEnv,
         ...buildAgentTelemetrySpawnEnv({
           deviceMid: telemetryDeviceMid,
@@ -2932,8 +2932,8 @@ export function createLocalServices(options: {
   associatedProfileRefreshRef.current = async (expected) => {
     await oauthService.refreshAccountProfile(expected);
   };
-  const zcodeJwtLogoutLogger = createServiceLogger("spark-jwt-logout");
-  zcodeJwtLogoutHandlerRef.current = (input, headers) => {
+  const forgeJwtLogoutLogger = createServiceLogger("spark-jwt-logout");
+  forgeJwtLogoutHandlerRef.current = (input, headers) => {
     // Conditional exit is already serially deduplicated; a new-credential 401 arriving while waiting on an old candidate must not be dropped.
     void oauthService
       .logoutIfCurrentCredentialRequest(input, headers)
@@ -2947,7 +2947,7 @@ export function createLocalServices(options: {
         }
       })
       .catch((error) => {
-        zcodeJwtLogoutLogger.warn("Spark JWT logout failed", { error });
+        forgeJwtLogoutLogger.warn("Spark JWT logout failed", { error });
       });
   };
   // The Desktop Host used to rescan the Account Provider from the Settings View, both bypassing
@@ -3005,7 +3005,7 @@ export function createLocalServices(options: {
         return null;
       }
       const tokenSet = await oauthCredentialRepo.loadTokenSet(activeProvider);
-      return tokenSet?.zcodeJwtToken ?? tokenSet?.accessToken ?? null;
+      return tokenSet?.forgeJwtToken ?? tokenSet?.accessToken ?? null;
     },
   });
   const conversationShareService: IConversationShareServiceType = isDesktopAttachedRemote
@@ -3247,9 +3247,9 @@ export function createLocalServices(options: {
           const identity = await oauthCredentialRepo.loadIdentityMaterial();
           return identity
             ? {
-                ownerKey: ownerKeyForUser(identity.zcodeUserId),
+                ownerKey: ownerKeyForUser(identity.forgeUserId),
                 sessionScope: JSON.stringify(identity),
-                zcodeJwt: identity.zcodeJwtToken,
+                forgeJwt: identity.forgeJwtToken,
               }
             : null;
         };
@@ -3264,7 +3264,7 @@ export function createLocalServices(options: {
                   allowMockCredentials: false,
                 });
                 return buildHighspeedCodingPlanAuthHeaders({
-                  zcodeJwt: credentials.jwt,
+                  forgeJwt: credentials.jwt,
                   codingPlanAuthorization: credentials.codingPlanAuthorization,
                   targetType:
                     credentials.organizationId && credentials.projectId ? "TEAM" : "PERSONAL",
@@ -3313,11 +3313,11 @@ export function createLocalServices(options: {
               allowMockCredentials: false,
             });
             return {
-              zcodeJwt: credentials.jwt,
+              forgeJwt: credentials.jwt,
               family: credentials.providerFamily,
               accountScope: credentials.accountScope,
-              ...(credentials.zcodeUserId
-                ? { ownerKey: ownerKeyForUser(credentials.zcodeUserId) }
+              ...(credentials.forgeUserId
+                ? { ownerKey: ownerKeyForUser(credentials.forgeUserId) }
                 : {}),
               codingPlanAuthorization: credentials.codingPlanAuthorization,
               targetType: credentials.organizationId && credentials.projectId ? "TEAM" : "PERSONAL",
@@ -3575,7 +3575,7 @@ export async function disposeServiceResourcesAndWait(services: ServiceCollection
     services.getOptional(IGenUiService) as (IGenUiService & { dispose?(): void }) | undefined
   )?.dispose?.();
   // On app shutdown the host needs to wait for the agent process tree to finish graceful + force cleanup.
-  // The old synchronous dispose dropped the force-kill timer when the host exited, leaving zcode-cli/app-server as orphan processes.
+  // The old synchronous dispose dropped the force-kill timer when the host exited, leaving forge-cli/app-server as orphan processes.
   // The CLI's EOF grace must not be consumed by cloud content or terminal cleanup; close Agent admission first and finish process reclamation.
   const disposableServices = [
     services.getOptional(ISparkAgentService),
@@ -3656,7 +3656,7 @@ export async function createServerHostServices(options: {
     Parameters<typeof createLocalServices>[0]
   >["topicResourceRelayChannel"];
   sourceServerId: string;
-  zcodeBuiltinProviderConfigFilePath: string;
+  forgeBuiltinProviderConfigFilePath: string;
   providerProvisioningTargetEnabled?: boolean;
   credentialCipherProvider?: CredentialCipher;
 }) {
@@ -3698,7 +3698,7 @@ export async function createServerHostServices(options: {
   const migrationFailedPathCount = await workspaceAliasRepo.getFailedPathCount();
   const services = createLocalServices({
     credentialCipherProvider,
-    zcodeBuiltinProviderConfigFilePath: options.zcodeBuiltinProviderConfigFilePath,
+    forgeBuiltinProviderConfigFilePath: options.forgeBuiltinProviderConfigFilePath,
     providerProvisioningTargetEnabled: options.providerProvisioningTargetEnabled,
     serviceAuthorityMode: "standalone-server",
     topicResourceRelayChannel: options.topicResourceRelayChannel,

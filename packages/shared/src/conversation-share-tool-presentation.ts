@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toolResultDisplaySchema } from "./zcode-protocol-v4/toolDisplay.js";
+import { toolResultDisplaySchema } from "./forge-protocol-v4/toolDisplay.js";
 
 // Derive the public allowlist from the strict members of the formal display, without inventing another tool result protocol.
 const OMIT = new Set(["outputPath", "input", "targetApp", "media", "ui", "permissionStatus"]);

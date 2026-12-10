@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 // In early startup or on a protocol fault stdout is not yet available, and process diagnostics use an independent single-line stderr contract.
-export const SPARK_PROCESS_DIAGNOSTIC_PREFIX = "[zcode-process-exception] ";
+export const SPARK_PROCESS_DIAGNOSTIC_PREFIX = "[forge-process-exception] ";
 export const SPARK_PROCESS_DIAGNOSTIC_NAME_MAX_CHARS = 128;
 export const SPARK_PROCESS_DIAGNOSTIC_MESSAGE_MAX_CHARS = 4_000;
 export const SPARK_PROCESS_DIAGNOSTIC_STACK_MAX_CHARS = 16_000;
 export const SPARK_PROCESS_DIAGNOSTIC_MAX_LINE_CHARS = 128 * 1024;
-export const SPARK_AGENT_LIFECYCLE_LOG_MARKER = "[zcode-agent-lifecycle-reported]";
+export const SPARK_AGENT_LIFECYCLE_LOG_MARKER = "[forge-agent-lifecycle-reported]";
 
 const processErrorKindSchema = z.enum(["uncaughtException", "unhandledRejection"]);
 export const sparkProcessDiagnosticSchema = z

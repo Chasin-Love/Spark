@@ -4,7 +4,7 @@ import {
   type SparkTopicResourceReadParams,
   type SparkTopicResourceReadResult,
   type SparkPromptAttachment,
-  type ZCodeProtocolTrace,
+  type ForgeProtocolTrace,
 } from "@spark/shared";
 
 const RESOURCE_TIMEOUT_MS = 120_000;
@@ -12,18 +12,18 @@ export interface TopicResourceBridgeDependencies {
   validate(
     request: SparkTopicResourceReadParams,
     signal: AbortSignal,
-    trace?: ZCodeProtocolTrace,
+    trace?: ForgeProtocolTrace,
   ): Promise<void>;
   read(
     request: SparkTopicResourceReadParams,
     signal: AbortSignal,
-    trace?: ZCodeProtocolTrace,
+    trace?: ForgeProtocolTrace,
   ): Promise<SparkPromptAttachment>;
   upload(
     request: SparkTopicResourceReadParams,
     attachment: SparkPromptAttachment,
     signal: AbortSignal,
-    trace?: ZCodeProtocolTrace,
+    trace?: ForgeProtocolTrace,
   ): Promise<SparkTopicResourceReadResult>;
 }
 
@@ -34,7 +34,7 @@ export function createTopicResourceBridge(
   const pending = new Map<string, { taskId: string; controller: AbortController }>();
   let disposed = false;
   return {
-    async read(value: unknown, trace?: ZCodeProtocolTrace): Promise<SparkTopicResourceReadResult> {
+    async read(value: unknown, trace?: ForgeProtocolTrace): Promise<SparkTopicResourceReadResult> {
       const request = sparkTopicResourceReadParamsSchema.parse(value);
       if (disposed) throw new Error("Topic resource connection is closed");
       if (pending.has(request.requestId))

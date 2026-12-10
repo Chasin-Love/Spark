@@ -350,7 +350,7 @@ interface PreparedTopicMessage {
 
 interface PreparedBotMessageContent {
   content: string;
-  zcodeAttachments: SparkPromptAttachment[];
+  forgeAttachments: SparkPromptAttachment[];
 }
 
 type BotAuthorizedCommand =
@@ -2035,7 +2035,7 @@ export function createBotsService(
       );
     }
     const rawAttachments = (message.attachments ?? []).slice(0, BOT_MAX_ATTACHMENTS_PER_MESSAGE);
-    const zcodeAttachments: SparkPromptAttachment[] = [];
+    const forgeAttachments: SparkPromptAttachment[] = [];
     const fileLines: string[] = [];
     for (const rawAttachment of rawAttachments) {
       const resolved = await resolveAttachmentBytes(bot, rawAttachment, message.actor);
@@ -2056,7 +2056,7 @@ export function createBotsService(
       const dataBase64 = Buffer.from(resolved.data).toString("base64");
       if (isGroup) {
         // The old compatibility entry only spliced the file path into the body, losing the V4 attachment and breaking the trailing reference block; group input goes only through standard deposit.
-        zcodeAttachments.push({
+        forgeAttachments.push({
           kind: cached.kind === "image" || cached.kind === "audio" ? cached.kind : "file",
           filename: cached.filename,
           mimeType: cached.mimeType,
@@ -2067,7 +2067,7 @@ export function createBotsService(
         continue;
       }
       if (cached.kind === "image" || cached.kind === "audio") {
-        zcodeAttachments.push({
+        forgeAttachments.push({
           kind: cached.kind,
           filename: cached.filename,
           mimeType: cached.mimeType,
@@ -2093,7 +2093,7 @@ export function createBotsService(
       trimmed || (rawAttachments.length > 0 ? msg(locale, "attachmentOnlyPrompt") : "");
     return {
       content: [baseContent, ...fileLines].filter(Boolean).join("\n\n"),
-      zcodeAttachments,
+      forgeAttachments,
     };
   }
 
@@ -3786,7 +3786,7 @@ export function createBotsService(
       // Trust only the service record; an external callback cannot claim to have received already to skip the first material preparation.
       materialPayload = {
         ...payload,
-        zcodeTopicHasAcceptedInput: Object.values(topic?.group?.inputs ?? {}).some(
+        forgeTopicHasAcceptedInput: Object.values(topic?.group?.inputs ?? {}).some(
           (input) => input.admission === "accepted",
         ),
       };
@@ -3795,17 +3795,17 @@ export function createBotsService(
       ? ((await adapter
           .prepareCallbackPayload?.(callbackBot, materialPayload)
           .catch((error: unknown) => ({
-            zcodeCallbackPrepareError: error instanceof Error ? error.message : String(error),
+            forgeCallbackPrepareError: error instanceof Error ? error.message : String(error),
           }))) ?? payload)
       : payload;
     if (
       isRecord(preparedPayload) &&
-      typeof preparedPayload.zcodeCallbackPrepareError === "string"
+      typeof preparedPayload.forgeCallbackPrepareError === "string"
     ) {
       return {
         ok: false,
         replies: [],
-        responseBody: { error: preparedPayload.zcodeCallbackPrepareError },
+        responseBody: { error: preparedPayload.forgeCallbackPrepareError },
         status: 401,
       };
     }
@@ -3824,7 +3824,7 @@ export function createBotsService(
       callbackBot &&
       isFeishuBotProvider(provider) &&
       isRecord(preparedPayload) &&
-      preparedPayload.zcodeBotRemoved === true
+      preparedPayload.forgeBotRemoved === true
     ) {
       const event = isRecord(preparedPayload.event) ? preparedPayload.event : preparedPayload;
       const chatId = readNestedString(event, "chat_id");
@@ -3850,7 +3850,7 @@ export function createBotsService(
     }
     let parsePayload =
       isFeishuBotProvider(provider) && isRecord(preparedPayload)
-        ? { ...preparedPayload, zcodeProvider: provider }
+        ? { ...preparedPayload, forgeProvider: provider }
         : preparedPayload;
     if (callbackBot && isFeishuBotProvider(provider) && isRecord(parsePayload)) {
       const event = isRecord(parsePayload.event) ? parsePayload.event : parsePayload;
@@ -3863,7 +3863,7 @@ export function createBotsService(
           states.bots[
             getBotConversationKey({ botId: callbackBot.id, chatType: "group", chatId: cardChatId })
           ];
-        if (group?.group) parsePayload = { ...parsePayload, zcodeChatType: "group" };
+        if (group?.group) parsePayload = { ...parsePayload, forgeChatType: "group" };
       }
     }
     const parsedInboundMessages = adapter.parseCallback(parsePayload);
@@ -4019,10 +4019,10 @@ export function createBotsService(
         const handledByFeishuSynchronousCardAction =
           isFeishuBotProvider(provider) &&
           isRecord(preparedPayload) &&
-          ((preparedPayload.zcodeFeishuSynchronousCardAction === true &&
+          ((preparedPayload.forgeFeishuSynchronousCardAction === true &&
             !(
-              isRecord(preparedPayload.zcodeFeishuCardResponseState) &&
-              preparedPayload.zcodeFeishuCardResponseState.deferred === true
+              isRecord(preparedPayload.forgeFeishuCardResponseState) &&
+              preparedPayload.forgeFeishuCardResponseState.deferred === true
             ) &&
             Boolean(outbound[0])) ||
             (inboundMessage.groupCardAction === true && outbound[0]?.callbackToastOnly === true));
@@ -6905,7 +6905,7 @@ export function createBotsService(
       const includeQuote = quote && !(isRoot && rootIncluded);
       const attachmentIndexes: number[] = [];
       let hasRootAttachment = false;
-      material.zcodeAttachments.forEach((attachment, index) => {
+      material.forgeAttachments.forEach((attachment, index) => {
         const resourceMessageId =
           original.attachments?.[index]?.providerMetadata?.resourceMessageId;
         const rootAttachment = !!inputRootMessageId && resourceMessageId === inputRootMessageId;
@@ -6915,7 +6915,7 @@ export function createBotsService(
         attachmentIndexes.push(admittedAttachments.length);
         admittedAttachments.push(attachment);
       });
-      attachmentOffset += material.zcodeAttachments.length;
+      attachmentOffset += material.forgeAttachments.length;
       if ((isRoot && includeQuote) || hasRootAttachment) rootIncluded = true;
       return {
         messageId: original.actor.providerMessageId!,
@@ -6929,7 +6929,7 @@ export function createBotsService(
       };
     });
     // The history text attachment is appended after the individual original attachments; keep it and do not attribute it to later messages.
-    if (topicBatch) admittedAttachments.push(...prepared.zcodeAttachments.slice(attachmentOffset));
+    if (topicBatch) admittedAttachments.push(...prepared.forgeAttachments.slice(attachmentOffset));
     const source = {
       authorizationId: context.group.authorizationId,
       botIdentity: { name: bot.name, ...(message.botOpenId ? { openId: message.botOpenId } : {}) },
@@ -6973,7 +6973,7 @@ export function createBotsService(
         : message.referencedMessage
           ? { conversationQuotes: [message.referencedMessage] }
           : {}),
-      attachments: topicBatch ? admittedAttachments : prepared.zcodeAttachments,
+      attachments: topicBatch ? admittedAttachments : prepared.forgeAttachments,
       source: {
         ...runtimeSource,
         ...(archive
@@ -7784,7 +7784,7 @@ export function createBotsService(
       preparedMessage = topicBatch
         ? {
             content: message.text,
-            zcodeAttachments: topicBatch.flatMap((entry) => entry.prepared.zcodeAttachments),
+            forgeAttachments: topicBatch.flatMap((entry) => entry.prepared.forgeAttachments),
           }
         : await prepareBotMessageContent(auth.bot, message, auth.locale);
       const historyMaterial = history.topicContext;
@@ -7798,7 +7798,7 @@ export function createBotsService(
           ),
           auth.context.group.topicTitle || auth.context.group.name,
         );
-        if (attachment) preparedMessage.zcodeAttachments.push(attachment);
+        if (attachment) preparedMessage.forgeAttachments.push(attachment);
       }
     } catch (error) {
       return [
@@ -7858,12 +7858,12 @@ export function createBotsService(
               ? [auth.context.group.topicTitle || auth.context.group.threadId]
               : []),
           ].join(" · ")
-        : deriveTaskTitle(preparedMessage.content, preparedMessage.zcodeAttachments);
+        : deriveTaskTitle(preparedMessage.content, preparedMessage.forgeAttachments);
       const broadcastTask = taskTitle ? { ...task, title: taskTitle } : task;
       const traceId = createInputTraceId(
         message,
         task.taskId,
-        preparedMessage.zcodeAttachments.length > 0,
+        preparedMessage.forgeAttachments.length > 0,
       );
       try {
         await applyDraftConfigOptions(
@@ -7929,8 +7929,8 @@ export function createBotsService(
         prompt: {
           content: preparedMessage.content,
           attachments:
-            preparedMessage.zcodeAttachments.length > 0
-              ? preparedMessage.zcodeAttachments
+            preparedMessage.forgeAttachments.length > 0
+              ? preparedMessage.forgeAttachments
               : undefined,
           messageId: `bot-${traceId}`,
           sentAt: Date.now(),
@@ -7943,7 +7943,7 @@ export function createBotsService(
         task.taskId,
         traceId,
         preparedMessage.content,
-        preparedMessage.zcodeAttachments,
+        preparedMessage.forgeAttachments,
         resolveAutomationBotDeliveryTarget(message.actor),
         submissionDraftOptions.modelSelection,
       );
@@ -7984,14 +7984,14 @@ export function createBotsService(
     const traceId = createInputTraceId(
       message,
       auth.context.activeTaskId,
-      preparedMessage.zcodeAttachments.length > 0,
+      preparedMessage.forgeAttachments.length > 0,
     );
     await broadcastTaskListChange(auth.context, auth.context.activeTaskId, "prompt_sent", {
       prompt: {
         content: preparedMessage.content,
         attachments:
-          preparedMessage.zcodeAttachments.length > 0
-            ? preparedMessage.zcodeAttachments
+          preparedMessage.forgeAttachments.length > 0
+            ? preparedMessage.forgeAttachments
             : undefined,
         messageId: `bot-${traceId}`,
         sentAt: Date.now(),
@@ -8004,7 +8004,7 @@ export function createBotsService(
       auth.context.activeTaskId,
       traceId,
       preparedMessage.content,
-      preparedMessage.zcodeAttachments,
+      preparedMessage.forgeAttachments,
       resolveAutomationBotDeliveryTarget(message.actor),
       effectiveSelection,
       originalSelection ?? undefined,

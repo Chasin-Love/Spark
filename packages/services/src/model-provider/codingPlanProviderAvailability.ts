@@ -246,13 +246,13 @@ async function validateSelectedTeamPlanAvailability(
   if (!token) {
     return { kind: "unavailable", reason: "coding_plan_not_connected" };
   }
-  const zcodeJwtToken =
+  const forgeJwtToken =
     context.accountMaterial !== undefined
-      ? context.accountMaterial?.zcodeJwtToken
+      ? context.accountMaterial?.forgeJwtToken
       : (await context.credentialService?.load(SPARK_JWT_TOKEN_KEY))?.trim();
   // Old BigModel versions may have wrongly written sparkjwttoken into the oauth access token;
   // but Z.ai's business JWT is itself a legitimate Bearer token, so this stale-token defense must not apply.
-  if (family === "bigmodel" && zcodeJwtToken && token === zcodeJwtToken) {
+  if (family === "bigmodel" && forgeJwtToken && token === forgeJwtToken) {
     return { kind: "unavailable", reason: "coding_plan_not_connected" };
   }
 
@@ -455,16 +455,16 @@ async function resolveStartPlanAuthorization(
   context: CodingPlanAvailabilityContext,
 ): Promise<StartPlanAuthorization> {
   if (context.startPlanMaterial !== undefined) {
-    const jwt = context.startPlanMaterial?.zcodeJwtToken;
+    const jwt = context.startPlanMaterial?.forgeJwtToken;
     return { value: jwt ? `Bearer ${jwt}` : "", missingReason: "coding_plan_not_authenticated" };
   }
   if (provider.family === "bigmodel") {
-    const zcodeJwtToken = await resolveBigModelStartPlanZcodeJwt({
+    const forgeJwtToken = await resolveBigModelStartPlanZcodeJwt({
       credentialService: context.credentialService,
       provider,
     });
     return {
-      value: zcodeJwtToken ? `Bearer ${zcodeJwtToken}` : "",
+      value: forgeJwtToken ? `Bearer ${forgeJwtToken}` : "",
       missingReason: "coding_plan_not_authenticated",
     };
   }
@@ -550,7 +550,7 @@ function hasActiveStartPlan(plans: ZaiStartPlanPlan[] | undefined): boolean {
       const status = plan.status?.trim().toLowerCase();
       const planId = plan.plan_id?.trim().toLowerCase();
       const name = plan.name?.trim().toLowerCase();
-      // billing/balance's plans really return `plan_id=zcode-v3-start-plan`
+      // billing/balance's plans really return `plan_id=forge-v3-start-plan`
       // and `name=Spark V3 Start Plan`; recognizing only `name === "start plan"`
       // would misreport an activated Start Plan as coding_plan_not_entitled.
       const identityMatches =

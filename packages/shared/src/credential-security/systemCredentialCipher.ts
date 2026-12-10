@@ -34,7 +34,7 @@ const ALGORITHM = "aes-256-gcm";
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
-const SYSTEM_SERVICE = "ZCode Credential Encryption";
+const SYSTEM_SERVICE = "Forge Credential Encryption";
 // The system key belongs to the in-process credential directory, not to some short-lived cipher.
 // Shared by success and failure: after authorization is refused, a background read request cannot trigger the system dialog again.
 interface KeyMaterial {
@@ -181,7 +181,7 @@ function legacyKeyCandidates(env: Readonly<Record<string, string | undefined>>):
   } catch {
     /* Compatible with the same default derivation rule of older versions. */
   }
-  const fallback = `zcode-credential-fallback:${platform()}:${homedir()}:${username}`;
+  const fallback = `forge-credential-fallback:${platform()}:${homedir()}:${username}`;
   const secret = env.SPARK_CREDENTIAL_SECRET;
   // The old Desktop used the raw string and the old CLI trims; the shared decoder must not break the upgrade of either side.
   // GCM authentication decides the correct historical key; ciphertext that fails to decrypt is never returned as plaintext.
@@ -695,7 +695,7 @@ export async function createServerCredentialCipher(
     // The first sentence keeps the operating method, so that the Supervisor's bounded error summary and the Desktop connection details can still show it.
     throw Object.assign(
       new Error(
-        `Remote credential storage unavailable. Restore or create the correct private (0600), 32–4096 byte credential-secret file in the remote ZCode config directory (${dirname(defaultFile)}), then reconnect. Or configure SPARK_CREDENTIAL_SECRET_FILE before starting the remote service. Existing encrypted data requires its original key.`,
+        `Remote credential storage unavailable. Restore or create the correct private (0600), 32–4096 byte credential-secret file in the remote Forge config directory (${dirname(defaultFile)}), then reconnect. Or configure SPARK_CREDENTIAL_SECRET_FILE before starting the remote service. Existing encrypted data requires its original key.`,
         { cause: error },
       ),
       { code: "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE" },

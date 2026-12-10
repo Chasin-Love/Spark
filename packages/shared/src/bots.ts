@@ -1,10 +1,10 @@
-import { zcodeProtocolTraceSchema, type ZCodeProtocolTrace } from "./zcode-protocol/trace.js";
+import { forgeProtocolTraceSchema, type ForgeProtocolTrace } from "./forge-protocol/trace.js";
 import { channelContentPartsSchema, type ChannelContentPart } from "./channel-mention.js";
 /* oxlint-disable eslint(max-lines) -- the Bot shared contract centrally maintains providers, states and schemas, keeping types and validation close together.*/
 import { z } from "zod";
 import { modelSelectionSchema, type ModelSelection } from "./model-selection.js";
 import { conversationQuotesSchema } from "./conversationSelection.js";
-import { SPARK_AGENT_PROVIDER, SPARK_AGENT_PROVIDER_LABEL } from "./zcode-agent-policy.js";
+import { SPARK_AGENT_PROVIDER, SPARK_AGENT_PROVIDER_LABEL } from "./forge-agent-policy.js";
 import type {
   SparkConfigOption,
   SparkElicitationRequest,
@@ -15,13 +15,13 @@ import type {
   SparkStreamEvent,
   SparkTaskMeta,
   SparkTaskRuntimeStatus,
-} from "./zcode-task-types-core.js";
+} from "./forge-task-types-core.js";
 import {
   sparkInteractionRequestOriginSchema,
   sparkPermissionResponseSchema,
   type SparkInteractionRequestOrigin,
   type SparkPermissionResponse,
-} from "./zcode-protocol-legacy-types.js";
+} from "./forge-protocol-legacy-types.js";
 import type { Locale } from "./protocol.js";
 
 export const botProviders = [
@@ -218,7 +218,7 @@ export const botGroupDeliverySchema = z
       .regex(/^[a-f0-9]{64}$/u)
       .optional(),
     appId: z.string().optional(),
-    trace: zcodeProtocolTraceSchema.optional(),
+    trace: forgeProtocolTraceSchema.optional(),
     authorizationId: z.string().optional(),
     id: z.string().min(1),
     taskId: z.string().min(1),
@@ -615,7 +615,7 @@ export interface BotInboundMessage {
 }
 
 export interface BotOutboundMessage {
-  trace?: ZCodeProtocolTrace;
+  trace?: ForgeProtocolTrace;
   contentParts?: ChannelContentPart[];
   groupCard?: BotGroupCard;
   threadId?: string;

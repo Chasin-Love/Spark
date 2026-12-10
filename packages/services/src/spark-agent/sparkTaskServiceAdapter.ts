@@ -159,12 +159,12 @@ import {
   errorAttributionSchema,
   type CommandAck,
   type CommandPayloadMap,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   assertV4CommandAckOk,
   createHostCommandEnvelope,
   sendHostCasCommandV4,
-} from "./zcodeV4HostCommand.js";
+} from "./forgeV4HostCommand.js";
 import {
   getAppConfigDir,
   getLegacyDeletedTaskSessionSnapshotPath,
@@ -184,7 +184,7 @@ import {
   getSparkAgentAvailableModes,
   normalizeAvailableSparkMode,
   settingsToConfigOptions,
-} from "./zcodeConfigOptions.js";
+} from "./forgeConfigOptions.js";
 import type { CuaProductMcpServerResolver } from "#src/cua-permission-broker/index.js";
 import { registerMemoryDiagnosticsProvider } from "#src/memoryDiagnostics.js";
 
@@ -988,7 +988,7 @@ export function createSparkTaskServiceAdapter(
 
     if (changed) {
       logger.debug(undefined, "The Spark snapshot merges the live tool projection", {
-        event: "zcode_task.snapshot.live_tool_projection.merged",
+        event: "forge_task.snapshot.live_tool_projection.merged",
         liveToolCount: liveTools.length,
         mergedToolCount,
         taskId: meta.taskId,
@@ -1229,7 +1229,7 @@ export function createSparkTaskServiceAdapter(
       const legacyMeta: SparkTaskMeta = {
         ...legacyFile.meta,
         // Bugfix: an old ACP task was written only to ~/.spark/v2/sessions/*.json, and not to
-        // the sqlite session table of zcode-cli. New-protocol resume treats taskId as sessionId
+        // the sqlite session table of forge-cli. New-protocol resume treats taskId as sessionId
         // and directly reports Session not found; here read-only history content is restored from the old snapshot, and the task index
         // fills in the user rename, archive state and terminal status, to avoid mistaking an old task for a subscribable new session.
         taskId: params.taskId,
@@ -1323,7 +1323,7 @@ export function createSparkTaskServiceAdapter(
       }
       logger.warn(
         undefined,
-        `The ZCode Protocol session is missing, restored from the legacy task snapshot taskId=${params.taskId}`,
+        `The Forge Protocol session is missing, restored from the legacy task snapshot taskId=${params.taskId}`,
         error,
       );
       return { kind: "legacy", snapshot: legacySnapshot };
@@ -1484,7 +1484,7 @@ export function createSparkTaskServiceAdapter(
     return apiRetryByTaskKey.get(taskKey(params)) != null;
   }
 
-  function snapshotToZCode(
+  function snapshotToForge(
     snapshot: SparkSessionStateSnapshot,
     options?: { includeEmptyPendingElicitations?: boolean },
   ): SparkTaskSnapshot {
@@ -2358,7 +2358,7 @@ export function createSparkTaskServiceAdapter(
       if (params.inputId && mayStartContinuation) {
         activePromptInputIds.set(taskKey(target), params.inputId);
       }
-      logger.info(params.inputId, "[zcode-task-service] goalSession start", {
+      logger.info(params.inputId, "[forge-task-service] goalSession start", {
         action: params.action,
         hasObjective: Boolean(params.objective?.trim()),
         mayStartContinuation,
@@ -2375,7 +2375,7 @@ export function createSparkTaskServiceAdapter(
         objective: params.objective,
         expectedRevision: params.expectedRevision,
       });
-      logger.info(params.inputId, "[zcode-task-service] goalSession agent returned", {
+      logger.info(params.inputId, "[forge-task-service] goalSession agent returned", {
         action: params.action,
         durationMs: Date.now() - startedAt,
         responseLength: result.response?.length ?? 0,
@@ -2389,7 +2389,7 @@ export function createSparkTaskServiceAdapter(
       const meta = await syncTaskIndexSnapshot(result.snapshot);
       // Snapshot convergence after a goal action is likewise a state sync and does not involve ownership, avoiding a global membership re-pull.
       emitWorkspaceTaskListChanged(target, meta, "task_status_changed");
-      logger.info(params.inputId, "[zcode-task-service] goalSession task index sync finished", {
+      logger.info(params.inputId, "[forge-task-service] goalSession task index sync finished", {
         action: params.action,
         durationMs: Date.now() - startedAt,
         startedTurn: result.startedTurn,
@@ -2632,7 +2632,7 @@ export function createSparkTaskServiceAdapter(
         const indexStartedAt = Date.now();
         const indexedMeta = (await taskIndexRepo.getTaskMeta(params)) ?? legacySnapshot.meta;
         const indexDurationMs = Date.now() - indexStartedAt;
-        logger.info(undefined, "[zcode-task-service] History snapshot read finished", {
+        logger.info(undefined, "[forge-task-service] History snapshot read finished", {
           clientMode: params.clientMode ?? "unknown",
           durationMs: Date.now() - startedAt,
           indexDurationMs,
@@ -2649,8 +2649,8 @@ export function createSparkTaskServiceAdapter(
       }
       const snapshot = restored.snapshot;
       const projectionStartedAt = Date.now();
-      const zcodeSnapshot = limitTaskSnapshotMessages(
-        snapshotToZCode(snapshot, {
+      const forgeSnapshot = limitTaskSnapshotMessages(
+        snapshotToForge(snapshot, {
           includeEmptyPendingElicitations: params.clientMode === "web-remote-replayable",
         }),
         params.messageLimit,
@@ -2660,7 +2660,7 @@ export function createSparkTaskServiceAdapter(
       const indexStartedAt = Date.now();
       const indexedMeta = await syncTaskIndexSnapshot(snapshot);
       const indexDurationMs = Date.now() - indexStartedAt;
-      logger.info(undefined, "[zcode-task-service] History snapshot read finished", {
+      logger.info(undefined, "[forge-task-service] History snapshot read finished", {
         clientMode: params.clientMode ?? "unknown",
         durationMs: Date.now() - startedAt,
         indexDurationMs,
@@ -2668,19 +2668,19 @@ export function createSparkTaskServiceAdapter(
         projectionDurationMs,
         resumeDurationMs,
         snapshotKind: "session",
-        stats: getTaskSnapshotMessageDiagnostics(zcodeSnapshot),
+        stats: getTaskSnapshotMessageDiagnostics(forgeSnapshot),
         taskId: params.taskId,
         workspaceIdentity: params.workspaceIdentity ?? null,
         workspacePath: params.workspacePath,
       });
-      return { ...zcodeSnapshot, meta: indexedMeta };
+      return { ...forgeSnapshot, meta: indexedMeta };
     },
 
     async getTaskSnapshotWithEtag(params) {
       const startedAt = Date.now();
       const snapshot = await service.getTaskSnapshot(params);
       if (!snapshot) {
-        logger.info(undefined, "[zcode-task-service] The history snapshot ETag read is empty", {
+        logger.info(undefined, "[forge-task-service] The history snapshot ETag read is empty", {
           clientMode: params.clientMode ?? "unknown",
           durationMs: Date.now() - startedAt,
           messageLimit: params.messageLimit ?? null,
@@ -2694,7 +2694,7 @@ export function createSparkTaskServiceAdapter(
       const etag = createHash("sha256").update(JSON.stringify(snapshot)).digest("hex");
       const etagDurationMs = Date.now() - etagStartedAt;
       if (params.ifNoneMatch && params.ifNoneMatch === etag) {
-        logger.info(undefined, "[zcode-task-service] The history snapshot ETag hit the cache", {
+        logger.info(undefined, "[forge-task-service] The history snapshot ETag hit the cache", {
           clientMode: params.clientMode ?? "unknown",
           durationMs: Date.now() - startedAt,
           etagDurationMs,
@@ -2706,7 +2706,7 @@ export function createSparkTaskServiceAdapter(
         });
         return { snapshot: null, etag, notModified: true };
       }
-      logger.info(undefined, "[zcode-task-service] History snapshot ETag generated", {
+      logger.info(undefined, "[forge-task-service] History snapshot ETag generated", {
         clientMode: params.clientMode ?? "unknown",
         durationMs: Date.now() - startedAt,
         etagDurationMs,
@@ -2988,7 +2988,7 @@ export function createSparkTaskServiceAdapter(
 
     async getTaskSessionFilePath(params) {
       return {
-        path: `${params.workspacePath}/${params.taskId}.zcode-session`,
+        path: `${params.workspacePath}/${params.taskId}.forge-session`,
         exists: false,
       };
     },
@@ -3291,7 +3291,7 @@ export function createSparkTaskServiceAdapter(
       return (listener) => {
         const localDisposable = getTaskEmitter(target).event(listener);
         if (legacySnapshotTaskKeys.has(taskKey(target))) {
-          // Bugfix: a legacy ACP task has no zcode-cli sqlite session, and after recovery it can only be read-only history.
+          // Bugfix: a legacy ACP task has no forge-cli sqlite session, and after recovery it can only be read-only history.
           // If we kept building desktop-continuous/replayable subscriptions to the Spark Protocol, it would repeatedly trigger
           // Session is not active and flood the log; the local emitter is enough to carry metadata events such as rename/archive.
           return localDisposable;
@@ -3347,7 +3347,7 @@ export function createSparkTaskServiceAdapter(
       }
       disposed = true;
       // On app exit, the task index syncer's subscriptions must be disconnected first, and then wait for the agent process tree to finish cleanup;
-      // otherwise when the host exits it would take along the SIGKILL fallback timer of zcode-cli.
+      // otherwise when the host exits it would take along the SIGKILL fallback timer of forge-cli.
       taskIndexSyncer.disposeAll();
       await Promise.all([...botConnectionScopes.values()].map((scope) => scope.dispose()));
       botConnectionScopes.clear();
@@ -3455,7 +3455,7 @@ function limitTaskSnapshotMessages(
 function parseModelPickerValue(value: string): ModelSelection {
   const customModel = decodeCustomModelValue(value);
   if (customModel?.providerId && customModel.modelName) {
-    // The custom:provider:model in the UI dropdown is only a display state and cannot be passed to zcode-cli as is.
+    // The custom:provider:model in the UI dropdown is only a display state and cannot be passed to forge-cli as is.
     // The old parsing would first truncate at the colon into custom, finally sending glm/custom and triggering Unsupported model.
     return {
       providerId: customModel.providerId,
@@ -3511,7 +3511,7 @@ function addSessionForkSnapshotFallback(
   return [
     ...messages,
     {
-      id: `zcode-timeline-fork-${parentSessionId}-`,
+      id: `forge-timeline-fork-${parentSessionId}-`,
       role: "user",
       content: "",
       timestamp: snapshot.session.createdAt,
@@ -3576,9 +3576,9 @@ function goalVerificationTimelineMessageId(
   item: Extract<SparkGoalVerificationTimelineMeta, { type: "goal_verification" }>,
 ): string {
   if (typeof item.goalIteration === "number") {
-    return `zcode-goal-verification-${item.targetId}-${item.goalIteration}`;
+    return `forge-goal-verification-${item.targetId}-${item.goalIteration}`;
   }
-  return `zcode-goal-verification-${item.verificationId}`;
+  return `forge-goal-verification-${item.verificationId}`;
 }
 
 function insertGoalVerificationTimelineMessages(
@@ -4641,9 +4641,9 @@ function logStreamingToolInputProjection(
     toolName?: string;
   },
 ): void {
-  logger.debug(traceId, "ZCode streaming tool input projected", {
+  logger.debug(traceId, "Forge streaming tool input projected", {
     ...details,
-    event: "zcode.task.streaming_tool_input.projected",
+    event: "forge.task.streaming_tool_input.projected",
   });
 }
 
@@ -4717,7 +4717,7 @@ function mapCompactTimelinePayload(
     // The compact lifecycle is a structured state event, not assistant body text.
     // Even if upstream wrongly carries text, the internal summary/prompt must not be projected into the chat area.
     content: "",
-    zcodeTimeline: timeline,
+    forgeTimeline: timeline,
   };
 }
 
@@ -4747,7 +4747,7 @@ function mapSyntheticTimelinePartPayload(
     content: stringValue(part.text) ?? "",
     // A fork notice is structured synthetic text in part.upserted, not a model body delta.
     // Here it is projected early into a timeline divider, so the UI does not render it as an ordinary message and lose the divider.
-    zcodeTimeline: timeline,
+    forgeTimeline: timeline,
   };
 }
 
@@ -4807,7 +4807,7 @@ function compactFailureToTimelineEvent(
     traceId,
     ...(inputId ? { inputId } : {}),
     content: "",
-    zcodeTimeline: {
+    forgeTimeline: {
       version: 1,
       kind: "synthetic",
       type: "context_compaction",
@@ -5636,7 +5636,7 @@ function apiRetryFromSessionInfoPayload(
     return runtimeRetry;
   }
 
-  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).zcode).apiRetry);
+  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).forge).apiRetry);
   if (metaRetry !== undefined) {
     return metaRetry;
   }
@@ -5692,7 +5692,7 @@ function buildAgentModelNetworkInterface(payload: Record<string, unknown>): stri
   const providerKind = safeNetworkDimension(stringValue(payload.providerKind)) ?? "unknown";
   const transport = safeNetworkDimension(stringValue(payload.transport)) ?? "unknown";
   const base = normalizeAgentModelBaseUrl(stringValue(payload.baseURL));
-  return `zcode_agent.model.${providerKind}.${transport}.${base}`;
+  return `forge_agent.model.${providerKind}.${transport}.${base}`;
 }
 
 function normalizeAgentModelBaseUrl(value: string | undefined): string {

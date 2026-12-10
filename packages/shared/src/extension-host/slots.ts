@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sparkPluginMentionItemsSchema } from "#src/zcode-protocol/plugin-host-queries/contract.js";
+import { sparkPluginMentionItemsSchema } from "#src/forge-protocol/plugin-host-queries/contract.js";
 
 // The slot catalog and dynamic values (docs/plugins/extension-host.md sections 6, 16.2 and 16.3).
 // EXTENSION_SLOTS is the only definition of slot ids: manifest validation, rendering and docs all read it, and slot ids are not hard-coded elsewhere.

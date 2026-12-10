@@ -55,7 +55,7 @@ export const webRemoteControlMobileLogDeviceSchema = z.object({
 export type WebRemoteControlMobileLogDevice = z.infer<typeof webRemoteControlMobileLogDeviceSchema>;
 
 export const webRemoteControlMobileLogPayloadSchema = z.object({
-  zcode_type: z.literal("mobile-log"),
+  forge_type: z.literal("mobile-log"),
   events: z.array(webRemoteControlMobileLogEntrySchema).min(1).max(limits.maxEventsPerFrame),
   device: webRemoteControlMobileLogDeviceSchema.optional(),
   /** The phone process/launch session identifier; logs of the same session land in the same set of files. */
@@ -70,7 +70,7 @@ export type WebRemoteControlMobileLogPullEncoding =
   (typeof WEB_REMOTE_CONTROL_MOBILE_LOG_PULL_ENCODINGS)[number];
 
 export const webRemoteControlMobileLogPullRequestPayloadSchema = z.object({
-  zcode_type: z.literal("mobile-log-pull-request"),
+  forge_type: z.literal("mobile-log-pull-request"),
   requestId: z.string().min(1).max(128),
   /** The event time window (epoch milliseconds, closed interval); unlimited when absent. */
   sinceTs: z.number().int().positive().optional(),
@@ -91,7 +91,7 @@ export type WebRemoteControlMobileLogPullRequestPayload = z.infer<
 >;
 
 const pullShardMetaShape = {
-  zcode_type: z.literal("mobile-log-pull-response"),
+  forge_type: z.literal("mobile-log-pull-response"),
   requestId: z.string().min(1).max(128),
   success: z.literal(true),
   /** The total number of matches after filtering and before truncation. */
@@ -127,7 +127,7 @@ export const webRemoteControlMobileLogCompressedEntriesSchema = z
   .max(limits.maxEntriesPerCompressedShard);
 
 export const webRemoteControlMobileLogPullFailureSchema = z.object({
-  zcode_type: z.literal("mobile-log-pull-response"),
+  forge_type: z.literal("mobile-log-pull-response"),
   requestId: z.string().min(1).max(128),
   success: z.literal(false),
   /** A machine-readable reason: unsupported-action (not supported) / busy / unexpected-error, etc. */

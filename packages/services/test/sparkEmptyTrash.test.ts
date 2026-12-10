@@ -31,7 +31,7 @@ describe("Empty trash", () => {
     expect(await purgeTaskTrashExports(dir)).toEqual({ removed: 0, failed: 0 });
   });
   it("both task-service adapters expose emptyTrash through the same helper", () => {
-    for (const f of ["spark-agent/sparkTaskServiceAdapter.ts", "zcode-agent/zcodeTaskServiceAdapter.ts"]) {
+    for (const f of ["spark-agent/sparkTaskServiceAdapter.ts", "forge-agent/forgeTaskServiceAdapter.ts"]) {
       const src = readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
       expect(src).toContain("async emptyTrash()");
       expect(src).toContain("purgeTaskTrashExports(getAppConfigDir())");

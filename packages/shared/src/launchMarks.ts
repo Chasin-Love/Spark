@@ -11,7 +11,7 @@ export interface LaunchMarks {
 }
 
 /** The parameter name carrying the launch marks in the main window loadURL query string */
-export const LAUNCH_MARKS_QUERY_KEY = "zcodeLaunchMarks";
+export const LAUNCH_MARKS_QUERY_KEY = "forgeLaunchMarks";
 
 export function serializeLaunchMarks(marks: LaunchMarks): string {
   return JSON.stringify(marks);

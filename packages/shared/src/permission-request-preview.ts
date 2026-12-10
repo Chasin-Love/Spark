@@ -1,4 +1,4 @@
-import type { SparkPermissionRequest } from "./zcode-task-types-core.js";
+import type { SparkPermissionRequest } from "./forge-task-types-core.js";
 
 export type PermissionRequestScope = "command" | "file" | "generic";
 

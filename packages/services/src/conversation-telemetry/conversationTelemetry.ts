@@ -1,5 +1,5 @@
 import type { Event } from "@spark/rpc";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 import type { ISparkAgentService } from "#src/spark-agent/sparkAgent.js";
 
 export interface ConversationTelemetryWorkspaceTarget {

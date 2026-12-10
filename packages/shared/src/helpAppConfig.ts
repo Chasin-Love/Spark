@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildSparkEndpointUrls } from "./zcodeEndpoint.js";
+import { buildSparkEndpointUrls } from "./forgeEndpoint.js";
 import { getCommunityUrlFromConfigs, getFeedbackUrlFromConfig } from "./remoteAppConfig.js";
 
 const helpConfigSchema = z.object({

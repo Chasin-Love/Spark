@@ -7,12 +7,12 @@ import {
 
 // Two-step manifest validation: a newer-version plugin installed on an older host gets incompatible, not invalid.
 export const incompatibleExample = validateExtensionManifest({
-  engines: { zcode: "^2.0.0" },
+  engines: { forge: "^2.0.0" },
   unknownField: true,
 });
 
 export const invalidExample = validateExtensionManifest({
-  engines: { zcode: "^1.0.0" },
+  engines: { forge: "^1.0.0" },
   contributes: { commands: [{ id: "open", titel: "typo" }] },
 });
 
@@ -25,7 +25,7 @@ export const staticEntryExample = resolvePluginManifest(
     manifest: {
       name: "demo",
       extension: {
-        engines: { zcode: "^1.0.0" },
+        engines: { forge: "^1.0.0" },
         main: "./dist/extension.js",
         contributes: { views: [{ id: "panel", title: "Demo" }] },
       },

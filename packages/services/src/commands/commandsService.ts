@@ -48,12 +48,12 @@ const HOME_PREFIX = "~/";
 const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_PLUGIN_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const ZCODE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const SPARK_COMMAND_DESCRIPTOR: CommandAgentSourceDescriptor = {
   agentSource: "sparkAgent",
-  directorySource: "zcode",
+  directorySource: "forge",
   userDirectorySegments: [".spark", "commands"],
   workspaceDirectorySegments: [".spark", "commands"],
   fileExtension: ".md",
@@ -1026,7 +1026,7 @@ async function discoverCommandsFromDirectorySources(params: {
       ...(params.projectPath ? { projectPath: params.projectPath } : {}),
     });
     // `.spark` is a strong-priority source; as long as a valid command is read, the `.agents` of the same scope no longer takes part.
-    if (descriptor.directorySource === "zcode" && discoveredCount > 0) {
+    if (descriptor.directorySource === "forge" && discoveredCount > 0) {
       break;
     }
   }

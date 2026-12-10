@@ -36,7 +36,7 @@ export interface HighspeedServiceTransport {
 export interface HighspeedInferenceAuth {
   accountScope?: string;
   ownerKey?: string;
-  zcodeJwt: string;
+  forgeJwt: string;
   family: "zai" | "bigmodel";
   codingPlanAuthorization: string;
   targetType: "PERSONAL" | "TEAM";
@@ -49,7 +49,7 @@ export interface HighspeedCardServiceOptions {
   resolveHealthyIdentity?: () => Promise<{
     ownerKey: string;
     sessionScope: string;
-    zcodeJwt: string;
+    forgeJwt: string;
   } | null>;
   now?: () => number;
   wait?: (milliseconds: number) => Promise<void>;
@@ -80,21 +80,21 @@ type SendBudget = <T>(task: Promise<T>) => Promise<SendBudgetOutcome<T>>;
  * authentication middleware: both must carry exactly the same Coding Plan credentials, and accelerated inference merely attaches the card ID in addition.
  */
 export function buildHighspeedCodingPlanAuthHeaders(params: {
-  zcodeJwt: string;
+  forgeJwt: string;
   codingPlanAuthorization: string;
   targetType: "PERSONAL" | "TEAM";
   organizationId?: string;
   projectId?: string;
 }): Record<string, string> {
-  const zcodeJwt = params.zcodeJwt.trim();
+  const forgeJwt = params.forgeJwt.trim();
   const codingPlanAuthorization = params.codingPlanAuthorization.trim();
-  if (!zcodeJwt) throw new Error("highspeed request requires zcode jwt");
+  if (!forgeJwt) throw new Error("highspeed request requires forge jwt");
   if (!codingPlanAuthorization) throw new Error("highspeed request requires Coding Plan jwt");
   if (params.targetType === "TEAM" && (!params.organizationId || !params.projectId)) {
     throw new Error("highspeed team request requires organization and project");
   }
   return {
-    Authorization: /^Bearer\s/i.test(zcodeJwt) ? zcodeJwt : `Bearer ${zcodeJwt}`,
+    Authorization: /^Bearer\s/i.test(forgeJwt) ? forgeJwt : `Bearer ${forgeJwt}`,
     // The endpoint contract requires the Bearer prefix; the credential store may hold a bare token, so it is normalized uniformly here.
     "X-Bigmodel-Authorization": /^Bearer\s/i.test(codingPlanAuthorization)
       ? codingPlanAuthorization
@@ -145,13 +145,13 @@ export function buildHighspeedTurnExecution(params: {
     },
     requestAuth: {
       // Anthropic-compatible clients send x-api-key; the server still decides by Authorization, the Coding Plan dual JWT and the card ID.
-      apiKey: params.auth.zcodeJwt,
+      apiKey: params.auth.forgeJwt,
       headers: {
         // Bug cause: accelerated inference used to send only the spark JWT + card ID, yet it goes through the same highspeed gateway and the same
         // authentication middleware as draw; lacking the Coding Plan dual JWT + Team identity headers, the gateway cannot verify plan entitlement and returns
         // 401 auth_failed. Here we reuse exactly the same Coding Plan headers as draw, and then attach this execution's card ID.
         ...buildHighspeedCodingPlanAuthHeaders({
-          zcodeJwt: params.auth.zcodeJwt,
+          forgeJwt: params.auth.forgeJwt,
           codingPlanAuthorization: params.auth.codingPlanAuthorization,
           targetType: params.auth.targetType,
           ...(params.auth.organizationId ? { organizationId: params.auth.organizationId } : {}),
@@ -207,7 +207,7 @@ export class HighspeedCardService implements IHighspeedCardService {
     this.#resolveInferenceAuth =
       options.resolveInferenceAuth ??
       (async () => ({
-        zcodeJwt: "mock-zcode-jwt",
+        forgeJwt: "mock-forge-jwt",
         family: "zai",
         codingPlanAuthorization: "mock-coding-plan-jwt",
         targetType: "PERSONAL",
@@ -315,7 +315,7 @@ export class HighspeedCardService implements IHighspeedCardService {
     const identity = await this.#resolveHealthyIdentity();
     if (!identity || identity.ownerKey !== ownerKey) return null;
     const usage = await this.transport.healthy(cardId, {
-      Authorization: `Bearer ${identity.zcodeJwt.replace(/^Bearer\s+/i, "")}`,
+      Authorization: `Bearer ${identity.forgeJwt.replace(/^Bearer\s+/i, "")}`,
     });
     const current = await this.#resolveHealthyIdentity();
     return current?.sessionScope === identity.sessionScope && usage.cardId === cardId
@@ -373,7 +373,7 @@ export class HighspeedCardService implements IHighspeedCardService {
     // Kept only in Host memory; the accountScope containing the session revision makes a re-login to the same account with the same JWT distinguishable.
     return JSON.stringify([
       auth.accountScope,
-      auth.zcodeJwt,
+      auth.forgeJwt,
       auth.family,
       auth.codingPlanAuthorization,
       auth.targetType,

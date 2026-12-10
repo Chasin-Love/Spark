@@ -23,7 +23,7 @@ import {
   sendToSessionResultSchema,
   waitSessionsResultSchema,
 } from "@spark/session-control/contracts";
-import { contextCompositionSchema } from "#src/zcode-protocol-v4/context-composition/contract.js";
+import { contextCompositionSchema } from "#src/forge-protocol-v4/context-composition/contract.js";
 import { EXTENSION_ERROR_CODES, type ExtensionError } from "#src/extension-host/errors.js";
 import {
   extensionGrantSchema,

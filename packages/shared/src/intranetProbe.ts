@@ -17,7 +17,7 @@ export interface IntranetProbeServiceTarget {
   url: string;
   /** The marker expected to be returned by the service (optional) */
   expectedMarker?: string;
-  /** A simple token (optional); placed in the x-zcode-intranet-token request header */
+  /** A simple token (optional); placed in the x-forge-intranet-token request header */
   token?: string;
   /** Timeout of a single probe, default 800ms */
   timeoutMs?: number;

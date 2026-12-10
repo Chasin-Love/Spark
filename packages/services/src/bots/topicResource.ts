@@ -3,9 +3,9 @@ import type {
   BotInboundAttachment,
   BotsConfigFile,
   BotsStateFile,
-  ZCodeProtocolTrace,
+  ForgeProtocolTrace,
 } from "@spark/shared";
-import { PROTOCOL_V4_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@spark/shared/forge-protocol-v4";
 
 export interface TopicResourceRequest {
   taskId: string;
@@ -16,7 +16,7 @@ export interface TopicResourceRequest {
   workspaceIdentity?: string;
   resourceIndex?: number;
   signal?: AbortSignal;
-  trace?: ZCodeProtocolTrace;
+  trace?: ForgeProtocolTrace;
   remoteSessionId?: string;
 }
 

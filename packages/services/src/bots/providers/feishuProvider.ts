@@ -288,7 +288,7 @@ function buildFeishuElicitationForm(
         type: "callback",
         value: {
           command: buildFeishuElicitationFormCommand(selection.token),
-          zcodeCardText: message.text,
+          forgeCardText: message.text,
         },
       },
     ],
@@ -545,7 +545,7 @@ function getFeishuDomainProvider(bot: Pick<BotConfig, "provider">): "feishu" | "
 }
 
 function readFeishuPayloadProvider(payload: Record<string, unknown>): BotProvider {
-  return readString(payload, "zcodeProvider") === "lark" ? "lark" : "feishu";
+  return readString(payload, "forgeProvider") === "lark" ? "lark" : "feishu";
 }
 
 function getFeishuBaseUrl(bot: Pick<BotConfig, "provider">): string {
@@ -728,13 +728,13 @@ function readFeishuTextMessage(
   const message = isRecord(event?.message) ? event.message : null;
   const sender = isRecord(event?.sender) ? event.sender : null;
   const senderId = isRecord(sender?.sender_id) ? sender.sender_id : null;
-  const content = isRecord(payload.zcodeNativeCardContent)
-    ? payload.zcodeNativeCardContent
+  const content = isRecord(payload.forgeNativeCardContent)
+    ? payload.forgeNativeCardContent
     : parseJsonRecord(message?.content);
   const msgType = readString(message, "message_type") || readString(message, "msg_type");
   // Interaction cards and their bot confirmation replies belong to the control flow; extracting card text used to falsely trigger another bot.
   if (
-    payload.zcodeIgnoreInteractionMessage === true ||
+    payload.forgeIgnoreInteractionMessage === true ||
     (isFeishuBotSender(readString(sender, "sender_type")) &&
       msgType === "interactive" &&
       isGroupControlCard(content))
@@ -742,8 +742,8 @@ function readFeishuTextMessage(
     return null;
   const attachment = readFeishuAttachment(msgType, content);
   const attachments: BotInboundAttachment[] = attachment ? [attachment] : [];
-  if (isRecord(payload.zcodeReferencedAttachment)) {
-    const ref = payload.zcodeReferencedAttachment;
+  if (isRecord(payload.forgeReferencedAttachment)) {
+    const ref = payload.forgeReferencedAttachment;
     if (
       (ref.kind === "image" || ref.kind === "file") &&
       typeof ref.providerFileId === "string" &&
@@ -763,8 +763,8 @@ function readFeishuTextMessage(
         });
     }
   }
-  if (Array.isArray(payload.zcodeReferencedInlineImages)) {
-    for (const image of payload.zcodeReferencedInlineImages) {
+  if (Array.isArray(payload.forgeReferencedInlineImages)) {
+    for (const image of payload.forgeReferencedInlineImages) {
       if (
         isRecord(image) &&
         typeof image.imageKey === "string" &&
@@ -809,7 +809,7 @@ function readFeishuTextMessage(
     readString(content, "text") ||
     readFeishuPostText(
       content,
-      readString(payload, "zcodeBotOpenId") || undefined,
+      readString(payload, "forgeBotOpenId") || undefined,
       message?.mentions,
     ) ||
     readString(event, "text_without_at_bot") ||
@@ -821,7 +821,7 @@ function readFeishuTextMessage(
       ? readGroupMessage(
           rawText,
           message?.mentions,
-          readString(payload, "zcodeBotOpenId"),
+          readString(payload, "forgeBotOpenId"),
           readString(sender, "sender_type"),
           readString(senderId, "open_id"),
         )
@@ -865,7 +865,7 @@ function readFeishuTextMessage(
           ...(isFeishuBotSender(readString(sender, "sender_type"))
             ? { senderType: "app" as const }
             : {}),
-          botOpenId: readString(payload, "zcodeBotOpenId") || undefined,
+          botOpenId: readString(payload, "forgeBotOpenId") || undefined,
           mentionedBot: groupMessage.mentionedBot,
           commandText: groupMessage.commandText,
           ...(groupMessage.contentParts
@@ -881,17 +881,17 @@ function readFeishuTextMessage(
                 ),
               }
             : {}),
-          topicRootIsCurrentBot: payload.zcodeTopicRootIsCurrentBot === true,
+          topicRootIsCurrentBot: payload.forgeTopicRootIsCurrentBot === true,
         }
       : {}),
-    ...(isRecord(payload.zcodeReferencedMessage) &&
-    typeof payload.zcodeReferencedMessage.messageId === "string" &&
-    typeof payload.zcodeReferencedMessage.text === "string"
+    ...(isRecord(payload.forgeReferencedMessage) &&
+    typeof payload.forgeReferencedMessage.messageId === "string" &&
+    typeof payload.forgeReferencedMessage.text === "string"
       ? {
           referencedMessage: {
-            ...payload.zcodeReferencedMessage,
-            messageId: payload.zcodeReferencedMessage.messageId,
-            text: payload.zcodeReferencedMessage.text,
+            ...payload.forgeReferencedMessage,
+            messageId: payload.forgeReferencedMessage.messageId,
+            text: payload.forgeReferencedMessage.text,
           },
         }
       : {}),
@@ -966,7 +966,7 @@ function readFeishuCardAction(
   }
   // Bugfix: context.open_chat_id in a Feishu card callback may also be present on a private-chat button.
   // Judging group chat by chatId presence before would mis-reject a private-chat card button as "private chat only".
-  const chatType = readFeishuChatType(readString(payload, "zcodeChatType") || contextChatType);
+  const chatType = readFeishuChatType(readString(payload, "forgeChatType") || contextChatType);
   const groupCard = botGroupCardSchema.safeParse(value?.groupCard ?? behaviorValue?.groupCard);
   return {
     botId,
@@ -1038,9 +1038,9 @@ function readFeishuCardOriginalText(payload: unknown): string | null {
   const behavior = Array.isArray(action?.behaviors) ? action.behaviors.find(isRecord) : null;
   const behaviorValue = isRecord(behavior?.value) ? behavior.value : null;
   return (
-    readString(value, "zcodeCardText") ||
+    readString(value, "forgeCardText") ||
     readString(value, "cardText") ||
-    readString(behaviorValue, "zcodeCardText") ||
+    readString(behaviorValue, "forgeCardText") ||
     readString(behaviorValue, "cardText") ||
     null
   );
@@ -1094,7 +1094,7 @@ function buildFeishuButtonElement(params: {
         type: "callback",
         value: {
           command: params.command,
-          zcodeCardText: params.originalText,
+          forgeCardText: params.originalText,
         },
       },
     ],
@@ -1763,15 +1763,15 @@ export function createFeishuWebSocketEventHandlers(params: {
       await onPayload({
         ...(isRecord(payload) ? payload : { payload }),
         botId: bot.id,
-        zcodeProvider: bot.provider,
+        forgeProvider: bot.provider,
       });
     },
     "im.chat.member.bot.deleted_v1": async (payload: unknown) => {
       await onPayload({
         ...(isRecord(payload) ? payload : {}),
         botId: bot.id,
-        zcodeProvider: bot.provider,
-        zcodeBotRemoved: true,
+        forgeProvider: bot.provider,
+        forgeBotRemoved: true,
       });
     },
     // Bugfix: we use a Typing reaction to simulate the typing state, and Feishu pushes the reaction we created back onto the long connection.
@@ -1781,13 +1781,13 @@ export function createFeishuWebSocketEventHandlers(params: {
       const responseState = { deferred: false };
       const callbackPayload = {
         ...(isRecord(payload) ? payload : { payload }),
-        zcodeFeishuCardResponseState: responseState,
+        forgeFeishuCardResponseState: responseState,
         botId: bot.id,
-        zcodeProvider: bot.provider,
-        zcodeFeishuSynchronousCardAction: true,
+        forgeProvider: bot.provider,
+        forgeFeishuSynchronousCardAction: true,
       };
       // Reason for the fix: the sync response after a Feishu click is the card state the client reliably adopts. The transport layer can no longer
-      // assemble a simplified card from zcodeCardText, nor return undefined and rely on a side-channel PATCH; it must consume the business layer's
+      // assemble a simplified card from forgeCardText, nor return undefined and rely on a side-channel PATCH; it must consume the business layer's
       // fully advanced outbound, and generate the next question's card from the same elicitation state.
       // Feishu requires a response within three seconds. A timeout only switches the card delivery method; the business request still executes once.
       let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -2472,7 +2472,7 @@ export function createFeishuBotProvider(deps: FeishuProviderDeps): BotProviderAd
             readString(isRecord(sender?.sender_id) ? sender.sender_id : null, "open_id") !==
               openId)) &&
         !(
-          payload.zcodeTopicHasAcceptedInput === true &&
+          payload.forgeTopicHasAcceptedInput === true &&
           parentId === rootId &&
           !isFeishuBotSender(readString(sender, "sender_type"))
         ) &&
@@ -2536,7 +2536,7 @@ export function createFeishuBotProvider(deps: FeishuProviderDeps): BotProviderAd
             isFeishuBotSender(referenced.sender?.sender_type ?? "") &&
             isGroupControlCard(parseJsonRecord(referenced.body?.content))
           )
-            return { ...payload, zcodeIgnoreInteractionMessage: true };
+            return { ...payload, forgeIgnoreInteractionMessage: true };
           const text = readGroupCardText(parseJsonRecord(referenced.body?.content));
           if (!text) throw new Error("Referenced message has no readable text");
           referencedMessage = { messageId: parentId, text };
@@ -2609,12 +2609,12 @@ export function createFeishuBotProvider(deps: FeishuProviderDeps): BotProviderAd
       }
       return {
         ...payload,
-        zcodeBotOpenId: openId,
-        ...(nativeCardContent ? { zcodeNativeCardContent: nativeCardContent } : {}),
-        zcodeTopicRootIsCurrentBot: topicRootIsCurrentBot,
-        zcodeReferencedAttachment: referencedAttachment,
-        zcodeReferencedMessage: referencedMessage,
-        zcodeReferencedInlineImages: referencedInlineImages,
+        forgeBotOpenId: openId,
+        ...(nativeCardContent ? { forgeNativeCardContent: nativeCardContent } : {}),
+        forgeTopicRootIsCurrentBot: topicRootIsCurrentBot,
+        forgeReferencedAttachment: referencedAttachment,
+        forgeReferencedMessage: referencedMessage,
+        forgeReferencedInlineImages: referencedInlineImages,
       };
     },
     splitStreamingReplyCardStates: splitFeishuStreamingCardStates,

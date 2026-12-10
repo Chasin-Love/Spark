@@ -130,7 +130,7 @@ export class BigModelProviderAdapter implements OAuthProviderAdapter {
     params: OAuthCallbackParams,
     context: OAuthProviderContext,
   ): Promise<OAuthTokenSet> {
-    log.info(undefined, "zcode token request", {
+    log.info(undefined, "forge token request", {
       method: "POST",
       url: this.config.tokenUrl,
       headers: { "Content-Type": "application/json" },
@@ -165,32 +165,32 @@ export class BigModelProviderAdapter implements OAuthProviderAdapter {
       if (payload.code !== undefined && payload.code !== 0) {
         // BigModel's one-time authCode is now handed only to the spark token route.
         // If this fails, a half-logged-in state must not be saved, otherwise Start Plan would still show as not connected.
-        log.warn(undefined, "zcode token business response rejected", {
+        log.warn(undefined, "forge token business response rejected", {
           code: payload.code,
           msg: payload.msg,
         });
         throw new Error(
-          payload.msg?.trim() || `BigModel zcode token exchange failed (code: ${payload.code})`,
+          payload.msg?.trim() || `BigModel forge token exchange failed (code: ${payload.code})`,
         );
       }
-      const zcodeJwtToken = payload.data?.token?.trim() || "";
-      if (!zcodeJwtToken) {
-        log.warn(undefined, "zcode token response missing data.token", {
+      const forgeJwtToken = payload.data?.token?.trim() || "";
+      if (!forgeJwtToken) {
+        log.warn(undefined, "forge token response missing data.token", {
           code: payload.code,
           msg: payload.msg,
         });
-        throw new Error("BigModel zcode token exchange failed: the response has no data.token");
+        throw new Error("BigModel forge token exchange failed: the response has no data.token");
       }
       const accessToken = resolveBigModelBusinessAccessToken(payload);
       if (!accessToken) {
         // Coding Plan paid plans still call the bigmodel.cn business interface, and can use only the
         // BigModel business access token; the spark JWT may be written only to sparkjwttoken for Start Plan to use.
         // If the spark JWT kept being written into oauth:bigmodel:access_token, plan preview would steadily report a token-expired error.
-        log.warn(undefined, "zcode token response missing bigmodel access token", {
+        log.warn(undefined, "forge token response missing bigmodel access token", {
           code: payload.code,
           msg: payload.msg,
         });
-        throw new Error("BigModel zcode token exchange failed: the response has no data.bigmodel.access_token");
+        throw new Error("BigModel forge token exchange failed: the response has no data.bigmodel.access_token");
       }
 
       const refreshToken =
@@ -200,12 +200,12 @@ export class BigModelProviderAdapter implements OAuthProviderAdapter {
       return {
         accessToken,
         ...(refreshToken ? { refreshToken } : {}),
-        zcodeJwtToken,
+        forgeJwtToken,
       };
     } catch (error) {
       // The BigModel callback code is one-time, and the client must not first call
       // tokenByAuthCode to consume it; when the spark token exchange fails, abort the login directly and record the chain headers.
-      log.warn(undefined, "zcode token request failed", {
+      log.warn(undefined, "forge token request failed", {
         message: error instanceof Error ? error.message : String(error),
         ...(error instanceof ApiError
           ? {
@@ -224,7 +224,7 @@ export class BigModelProviderAdapter implements OAuthProviderAdapter {
     tokenSet: OAuthTokenSet,
     _context: OAuthProviderContext,
   ): Promise<OAuthUserProfile> {
-    if (tokenSet.zcodeJwtToken && tokenSet.accessToken === tokenSet.zcodeJwtToken) {
+    if (tokenSet.forgeJwtToken && tokenSet.accessToken === tokenSet.forgeJwtToken) {
       // After removing tokenByAuthCode there is no BigModel access token in the callback stage.
       // The spark JWT cannot call the customer interface of bigmodel.cn, avoiding a meaningless auth-failure request.
       return {

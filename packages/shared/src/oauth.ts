@@ -155,7 +155,7 @@ export interface OAuthTokenSet {
   accessToken: string;
   refreshToken?: string;
   expiresAt?: number;
-  zcodeJwtToken?: string;
+  forgeJwtToken?: string;
   linkedBigModel?: OAuthLinkedBigModel;
 }
 
@@ -184,7 +184,7 @@ export interface OAuthWebsiteSession {
   loginProvider: OAuthProviderId;
   userId: string;
   sessionRevision: string | null;
-  zcodeJwtToken: string | null;
+  forgeJwtToken: string | null;
   legacyOAuthToken: string | null;
 }
 
@@ -192,7 +192,7 @@ export interface OAuthWebsiteSession {
 export type OAuthSessionState = "signed-in" | "signed-out";
 
 /** After detecting that the Spark JWT has expired, the Host notifies the Renderer to show a confirmation and restart. */
-export const SPARK_JWT_INVALID_BROADCAST_CHANNEL = "auth:zcode-jwt-invalid";
+export const SPARK_JWT_INVALID_BROADCAST_CHANNEL = "auth:forge-jwt-invalid";
 
 export type JwtExpirationResult =
   | { kind: "valid"; expiresAt: number }

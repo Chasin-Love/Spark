@@ -90,7 +90,7 @@ export async function resolveAgentSessionDbPath(
   if (fromEnv) return resolveMirroredSessionDbPath(fromEnv, home);
 
   // The default user config location of CLI createConfig is in home (~/.spark/cli/config.json),
-  // unrelated to the App dataBaseDir (review round 3 CR-01 item 1, verified empirically with zcode-protocol-entrypoint).
+  // unrelated to the App dataBaseDir (review round 3 CR-01 item 1, verified empirically with forge-protocol-entrypoint).
   const userConfigPath = options.userConfigPath ?? join(home, ".spark", "cli", "config.json");
   let raw: string;
   try {

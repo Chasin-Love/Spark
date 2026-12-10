@@ -120,9 +120,9 @@ describe("wiring", () => {
     expect(src).toContain("async listTrashedTasks()");
   });
   it("CLI exposes the restore method through the agent service and server", () => {
-    expect(read("shared/src/zcode-protocol-v4/transport.ts")).toContain("v4/storage/sessionData/restore");
+    expect(read("shared/src/forge-protocol-v4/transport.ts")).toContain("v4/storage/sessionData/restore");
     expect(read("services/src/spark-agent/sparkAgentService.ts")).toContain("V4_METHODS.sessionRestore");
-    expect(read("../apps/spark-cli/packages/bootstrap/src/zcode-protocol/server.ts")).toContain(
+    expect(read("../apps/spark-cli/packages/bootstrap/src/forge-protocol/server.ts")).toContain(
       "V4_METHODS.sessionRestore",
     );
   });

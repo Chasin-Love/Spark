@@ -8,7 +8,7 @@ import type { ServiceLogger } from "../logger/serviceLogger.js";
  * The single source of truth for workspace file search ignoring.
  *
  * `.sparkignore` (workspace root, gitignore syntax) is the only rule file of the search index
- * (a pre-rename `.zcodeignore` is still read when `.sparkignore` does not exist):
+ * (a pre-rename `.forgeignore` is still read when `.sparkignore` does not exist):
  * auto-creation is temporarily disabled: when the file does not exist, only the root `.gitignore` + default exclusion rules are used in memory;
  * later `.gitignore` changes no longer affect search, and users edit through the settings page or "re-sync from .gitignore".
  *
@@ -19,7 +19,7 @@ import type { ServiceLogger } from "../logger/serviceLogger.js";
 
 export const WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME = ".sparkignore";
 /** Old name from before the rename. An existing file with this name is still read and updated in place. */
-export const LEGACY_WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME = ".zcodeignore";
+export const LEGACY_WORKSPACE_FILE_SEARCH_IGNORE_FILE_NAME = ".forgeignore";
 
 /** New name first, old name second. With neither file present, the new name. */
 export async function resolveWorkspaceFileSearchIgnorePath(rootPath: string): Promise<string> {

@@ -337,8 +337,8 @@ export class ZaiProviderAdapter implements OAuthProviderAdapter {
       throw new Error(tokenPayload.msg?.trim() || "ZAI backend token exchange failed");
     }
 
-    const zcodeJwtToken = tokenPayload.data?.token;
-    if (!zcodeJwtToken) {
+    const forgeJwtToken = tokenPayload.data?.token;
+    if (!forgeJwtToken) {
       throw new Error("Token exchange failed: the response has no data.token");
     }
 
@@ -370,7 +370,7 @@ export class ZaiProviderAdapter implements OAuthProviderAdapter {
 
     return {
       accessToken: businessAccessToken,
-      zcodeJwtToken,
+      forgeJwtToken,
       linkedBigModel: readLinkedBigModel(tokenPayload.data?.bigmodel),
       ...(expiresAt ? { expiresAt } : {}),
     };
@@ -387,12 +387,12 @@ export class ZaiProviderAdapter implements OAuthProviderAdapter {
     }
 
     if (this.providerId === ZAI_CN_PROVIDER_ID) {
-      if (!tokenSet.zcodeJwtToken) throw new Error("The China-region profile has no Spark JWT");
+      if (!tokenSet.forgeJwtToken) throw new Error("The China-region profile has no Spark JWT");
       const payload = await readApiJson<ZaiBackendTokenPayload>(
         this.apiClient,
         this.config.userinfoUrl,
         {
-          headers: { Authorization: `Bearer ${tokenSet.zcodeJwtToken}` },
+          headers: { Authorization: `Bearer ${tokenSet.forgeJwtToken}` },
           authFailurePolicy: "caller-handled",
           timeoutMs: OAUTH_USERINFO_TIMEOUT_MS,
         },

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { appClientSessionModeSchema } from "@spark/session-control/contracts";
-import { commandPayloadSchemas } from "#src/zcode-protocol-v4/command.js";
-import { pendingInteractionSchema } from "#src/zcode-protocol-v4/snapshot.js";
+import { commandPayloadSchemas } from "#src/forge-protocol-v4/command.js";
+import { pendingInteractionSchema } from "#src/forge-protocol-v4/snapshot.js";
 
 // Plugins answer approvals, questions and switch permission modes (docs/plugins/extension-host.md section 17.12, P3e).
 // Open only to sessions in plugin projects; only two kinds of interaction are projected, tool approval (permission) and AskUserQuestion (userInput),

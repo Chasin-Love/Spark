@@ -10,7 +10,7 @@ import type {
 
 const log = createServiceLogger("voice-input");
 
-// For the zcode-server ASR protocol see docs/asr.md in its repository; only realtime mode is used here.
+// For the forge-server ASR protocol see docs/asr.md in its repository; only realtime mode is used here.
 const TICKET_PATH = "/api/v1/asr/tickets";
 const TICKET_TIMEOUT_MS = 10_000;
 

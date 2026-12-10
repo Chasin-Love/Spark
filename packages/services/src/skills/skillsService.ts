@@ -47,7 +47,7 @@ const HOME_PREFIX = "~/";
 const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_PLUGIN_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const ZCODE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 

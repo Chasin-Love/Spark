@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import type { WireConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { WireConversationRow } from "@spark/shared/forge-protocol-v4";
 
 import { ConversationShareServiceError } from "#src/conversation-share/conversationShare.js";
 
@@ -50,7 +50,7 @@ export function formatSharedContextV1(
         {
           const attachmentLines = (row.attachments ?? []).flatMap((attachment) => {
             // LEGACY COMPAT: both scheme spellings have the same length, so the slice below holds for either.
-            const artifactId = attachment.ref.startsWith("spark-artifact://share/") || attachment.ref.startsWith("zcode-artifact://share/")
+            const artifactId = attachment.ref.startsWith("spark-artifact://share/") || attachment.ref.startsWith("forge-artifact://share/")
               ? attachment.ref.slice("spark-artifact://share/".length)
               : "";
             const installed = paths.get(artifactId);

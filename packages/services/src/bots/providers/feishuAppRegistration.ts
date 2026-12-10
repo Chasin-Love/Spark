@@ -66,7 +66,7 @@ const FEISHU_ACCOUNTS_URL = "https://accounts.feishu.cn";
 const LARK_ACCOUNTS_URL = "https://accounts.larksuite.com";
 const FEISHU_APP_REGISTRATION_PATH = "/oauth/v1/app/registration";
 const FEISHU_APP_REGISTRATION_TIMEOUT_MS = 10_000;
-const FEISHU_APP_REGISTRATION_SOURCE = "node-sdk/zcode";
+const FEISHU_APP_REGISTRATION_SOURCE = "node-sdk/forge";
 
 function getAccountsBaseUrl(domain: FeishuAppRegistrationDomain): string {
   return domain === "lark" ? LARK_ACCOUNTS_URL : FEISHU_ACCOUNTS_URL;

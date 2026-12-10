@@ -5,13 +5,13 @@
 // task-realtime.ts keeps the old protocol compatibility interfaces; this file defines the matching runtime schemas in one place.
 
 import { z } from "zod";
-import type { SparkTaskMigrationSource, SparkTaskMode } from "./zcode-task-types-core.js";
-import { legacySparkProviderSchema } from "./zcode-agent-policy.js";
-import { sparkPermissionResponseSchema } from "./zcode-protocol-legacy-types.js";
+import type { SparkTaskMigrationSource, SparkTaskMode } from "./forge-task-types-core.js";
+import { legacySparkProviderSchema } from "./forge-agent-policy.js";
+import { sparkPermissionResponseSchema } from "./forge-protocol-legacy-types.js";
 // Merge conflict resolution: the two sides each added an independent import on adjacent lines (this branch's hook trust review
 // decision schema, and the staging telemetry error attribution schema); they have no semantic overlap, and both are kept.
-import { workspaceHookReviewDecisionSchema } from "./zcode-protocol-v4/workspace-hook-review.js";
-import { errorAttributionSchema } from "./zcode-protocol-v4/snapshot.js";
+import { workspaceHookReviewDecisionSchema } from "./forge-protocol-v4/workspace-hook-review.js";
+import { errorAttributionSchema } from "./forge-protocol-v4/snapshot.js";
 
 const nonEmptyString = z.string().trim().min(1);
 const sparkTaskModeRealtimeValues = [

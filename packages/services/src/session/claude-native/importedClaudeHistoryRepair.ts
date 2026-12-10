@@ -195,7 +195,7 @@ export async function repairImportedClaudeSessionSnapshot<T>(params: {
 
   params.onRepair?.(history);
   // An early import may already have created a real Spark session without writing the Claude history into
-  // the zcode-cli sessionStore, or used global msg_import_* causing cross-session mixing. Here importedHistory is uniformly
+  // the forge-cli sessionStore, or used global msg_import_* causing cross-session mixing. Here importedHistory is uniformly
   // backfilled idempotently with the same sessionId, so session/read, task snapshot, and remote-control recovery all follow the same repair.
   return params.createSession({
     workspacePath: params.target.workspacePath,

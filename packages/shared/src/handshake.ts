@@ -1,5 +1,5 @@
 export interface HelloMessage {
-  type: "zcode-hello";
+  type: "forge-hello";
   version: string;
   platform: string;
   arch: string;
@@ -7,7 +7,7 @@ export interface HelloMessage {
 }
 
 export interface HelloAckMessage {
-  type: "zcode-hello-ack";
+  type: "forge-hello-ack";
   version: string;
   clientId: string;
 }

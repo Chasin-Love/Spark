@@ -26,7 +26,7 @@ export const ZAI_OAUTH_PROVIDER_CONFIG: Omit<OAuthProviderRuntimeConfig, "appSec
   order: 1,
   // The current ZAI OAuth authorization entry uses the /api/oauth prefix, and continuing to use /auth/oauth would open the old entry.
   authorizeUrl: VENDOR_ENDPOINTS_ON ? "https://chat.z.ai/api/oauth/authorize" : `${INERT}/api/oauth/authorize`,
-  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://zcode.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
+  tokenUrl: VENDOR_ENDPOINTS_ON ? "https://forge.z.ai/api/v1/oauth/token" : `${INERT}/api/v1/oauth/token`,
   userinfoUrl: VENDOR_ENDPOINTS_ON ? "https://chat.z.ai/api/oauth/userinfo" : `${INERT}/api/oauth/userinfo`,
   businessLoginUrl: VENDOR_ENDPOINTS_ON ? "https://api.z.ai/api/auth/z/login" : `${INERT}/api/auth/z/login`,
   // The production client_id is not a secret, but keeping a fallback avoids old builds without env configured being unable to log in at all.

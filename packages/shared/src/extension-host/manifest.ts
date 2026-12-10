@@ -5,7 +5,7 @@ import { extensionGrantSchema, extensionProtocolsSchema } from "#src/extension-h
 // see manifestSlots.ts; both are validated by the Window Host when reading the manifest (section 16.1).
 
 /**
- * The version of the extension API, not the App version. The manifest engines.zcode judges compatibility by it.
+ * The version of the extension API, not the App version. The manifest engines.forge judges compatibility by it.
  * 1.1.0 (P3a): manifest `grants` / `protocols`, the four reads of the `sessions.*` capabilities, subscriptions with input, new error codes.
  * 1.2.0 (P3b + P4): session read connection (list, session state, rows, readRows); subscriptions can carry onError, and admission and backend errors reach the extension;
  *   the host capabilities dot and GitLab need (section 18.1: app-scope views, dataPath, models.list, navigation badge, grants.request, system notifications).
@@ -62,13 +62,13 @@ const viewSchema = z.strictObject({
 const ENGINE_RANGE_PATTERN = /^(\^)?(\d+)\.(\d+)\.(\d+)$/;
 
 const extensionEnginesSchema = z.strictObject({
-  zcode: z.string().regex(ENGINE_RANGE_PATTERN, "engines.zcode must be ^x.y.z or x.y.z"),
+  forge: z.string().regex(ENGINE_RANGE_PATTERN, "engines.forge must be ^x.y.z or x.y.z"),
 });
 
-/** Step one: reads only engines.zcode, and lets the other fields pass as is. */
+/** Step one: reads only engines.forge, and lets the other fields pass as is. */
 const extensionEnginesProbeSchema = z.object({
   engines: z.object({
-    zcode: z.string().regex(ENGINE_RANGE_PATTERN, "engines.zcode must be ^x.y.z or x.y.z"),
+    forge: z.string().regex(ENGINE_RANGE_PATTERN, "engines.forge must be ^x.y.z or x.y.z"),
   }),
 });
 
@@ -194,7 +194,7 @@ export function isExtensionEngineCompatible(
 
 /**
  * Two-step validation:
- * 1. Reads only engines.zcode. Missing or malformed is judged invalid; an incompatible version is judged incompatible, and the other fields are not looked at.
+ * 1. Reads only engines.forge. Missing or malformed is judged invalid; an incompatible version is judged incompatible, and the other fields are not looked at.
  * 2. After the version is compatible, validates the whole extension as a strict object. An unknown field is judged invalid, with the field path.
  */
 export function validateExtensionManifest(
@@ -205,7 +205,7 @@ export function validateExtensionManifest(
   if (!engines.success) {
     return { status: "invalid", ...firstManifestIssue(engines.error, "extension") };
   }
-  const required = engines.data.engines.zcode;
+  const required = engines.data.engines.forge;
   if (!isExtensionEngineCompatible(required, hostVersion)) {
     return {
       status: "incompatible",

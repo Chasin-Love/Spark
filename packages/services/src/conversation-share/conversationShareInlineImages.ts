@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ConversationShareCapabilities } from "@spark/shared";
-import type { WireConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { WireConversationRow } from "@spark/shared/forge-protocol-v4";
 import type { ConversationShareFailureIssue } from "./conversationShare.js";
 
 /** Inline images converted into existing artifacts; precheck and publish use the same deterministic conversion, and no new file-read channel is added. */

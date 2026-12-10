@@ -1,4 +1,4 @@
-import type { ConversationTelemetryFact } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryFact } from "@spark/shared/forge-protocol-v4";
 export const remoteTurnExample = {
   version: 1,
   eventId: "start",

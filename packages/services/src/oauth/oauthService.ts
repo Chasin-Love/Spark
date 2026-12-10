@@ -207,7 +207,7 @@ export class OAuthService implements IOAuthService {
     const provider = snapshot["oauth:active_provider"];
     const profile = provider ? this.repo.profileFromSnapshot(snapshot, provider) : null;
     const tokens = provider ? this.repo.tokenSetFromSnapshot(snapshot, provider) : null;
-    const jwt = tokens?.zcodeJwtToken;
+    const jwt = tokens?.forgeJwtToken;
     // Reject refreshes from old business requests: after classification, a re-login or logout may already have completed in another process.
     if (
       expected &&
@@ -323,7 +323,7 @@ export class OAuthService implements IOAuthService {
     const expired = tokens.find(
       ({ value }) => value && resolveJwtExpiration(value, this.now()).kind === "expired",
     );
-    const zcodeJwtToken = tokens[0]?.value ?? "";
+    const forgeJwtToken = tokens[0]?.value ?? "";
     if (expired) {
       serviceLog.info("cached session invalidated because login JWT expired", {
         provider: activeProvider,
@@ -379,10 +379,10 @@ export class OAuthService implements IOAuthService {
     }
 
     if (isZaiOAuthProvider(activeProvider)) {
-      if (!zcodeJwtToken) {
+      if (!forgeJwtToken) {
         // The sidebar login entry used to look only at the cached user_info, which would misjudge the state of "missing sparkjwttoken" as logged in.
         // Here the sparkjwttoken threshold is added, ensuring that with no backend JWT it is uniformly handled as not logged in.
-        log("restoreCachedSession skipped: missing zcodejwttoken:", activeProvider);
+        log("restoreCachedSession skipped: missing forgejwttoken:", activeProvider);
         return { status: "signed-out" };
       }
     }
@@ -703,7 +703,7 @@ export class OAuthService implements IOAuthService {
           activeProvider,
           {
             ...tokenSet,
-            zcodeJwtToken: tokenSet.zcodeJwtToken ?? snapshot[SPARK_JWT_TOKEN_KEY] ?? undefined,
+            forgeJwtToken: tokenSet.forgeJwtToken ?? snapshot[SPARK_JWT_TOKEN_KEY] ?? undefined,
           },
           withProviderProfileSchema(activeProvider, profile),
         ))
@@ -967,9 +967,9 @@ export class OAuthService implements IOAuthService {
         const providerAccessToken = isZaiOAuthProvider(pending.provider)
           ? readTrimmedString(zai?.access_token)
           : readTrimmedString(bigmodel?.access_token) || readTrimmedString(bigmodel?.accessToken);
-        const zcodeJwtToken = readTrimmedString(ready.token);
+        const forgeJwtToken = readTrimmedString(ready.token);
         const userId = readTrimmedString(user?.user_id);
-        if (!zcodeJwtToken || !providerAccessToken || !userId) {
+        if (!forgeJwtToken || !providerAccessToken || !userId) {
           throw new Error("The OAuth flow query response is invalid");
         }
         const username = readTrimmedString(user?.name) || readTrimmedString(user?.email) || userId;
@@ -993,13 +993,13 @@ export class OAuthService implements IOAuthService {
         const tokenSet = adapter.normalizePolledTokenSet
           ? await adapter.normalizePolledTokenSet({
               accessToken: providerAccessToken,
-              zcodeJwtToken,
+              forgeJwtToken,
               linkedBigModel,
               ...(refreshToken ? { refreshToken } : {}),
             })
           : {
               accessToken: providerAccessToken,
-              zcodeJwtToken,
+              forgeJwtToken,
               linkedBigModel,
               ...(refreshToken ? { refreshToken } : {}),
             };
@@ -1230,7 +1230,7 @@ export class OAuthService implements IOAuthService {
         {
           ...tokenSet,
           ...refreshed,
-          zcodeJwtToken: refreshed.zcodeJwtToken ?? tokenSet.zcodeJwtToken,
+          forgeJwtToken: refreshed.forgeJwtToken ?? tokenSet.forgeJwtToken,
         },
         snapshot,
       );

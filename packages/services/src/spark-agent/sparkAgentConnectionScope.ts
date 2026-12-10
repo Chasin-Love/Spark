@@ -14,7 +14,7 @@ import {
   type SessionsIndexTopicWireCandidate,
   type V4ConnectionFlowState,
   type WorkspaceConfigTopicWireCandidate,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   ISparkAgentService,
   SparkAgentConversationResyncParams,
@@ -40,8 +40,8 @@ export interface SparkAgentV4ConnectionContext {
   historyFirst?: boolean;
 }
 
-const TRUSTED_CONNECTION_FIELD = "__zcodeTrustedV4Connection";
-const TRUSTED_UNSUBSCRIBE_ROUTE_FIELD = "__zcodeTrustedV4UnsubscribeRoute";
+const TRUSTED_CONNECTION_FIELD = "__forgeTrustedV4Connection";
+const TRUSTED_UNSUBSCRIBE_ROUTE_FIELD = "__forgeTrustedV4UnsubscribeRoute";
 
 type TrustedConnectionCarrier = {
   [TRUSTED_CONNECTION_FIELD]?: SparkAgentV4ConnectionContext;

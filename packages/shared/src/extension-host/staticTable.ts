@@ -33,7 +33,7 @@ import {
 /** The location of plugin.json, with the same priority as when the CLI discovers plugins (the manifest directory convention of adapters/plugins/index.ts). */
 export const PLUGIN_MANIFEST_CANDIDATES = [
   [".spark-plugin", "plugin.json"],
-  [".zcode-plugin", "plugin.json"],
+  [".forge-plugin", "plugin.json"],
   [".claude-plugin", "plugin.json"],
   [".codex-plugin", "plugin.json"],
 ] as const;

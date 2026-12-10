@@ -403,7 +403,7 @@ const SUPPORTED_MCP_AGENT_SOURCES: ExternalAgentMcpPathSource[] = [
 ];
 
 const SPARK_PLUGIN_MANIFEST_PATH = [".spark-plugin", "plugin.json"] as const;
-const ZCODE_PLUGIN_MANIFEST_PATH = [".zcode-plugin", "plugin.json"] as const;
+const ZCODE_PLUGIN_MANIFEST_PATH = [".forge-plugin", "plugin.json"] as const;
 const CLAUDE_PLUGIN_MANIFEST_PATH = [".claude-plugin", "plugin.json"] as const;
 const CODEX_PLUGIN_MANIFEST_PATH = [".codex-plugin", "plugin.json"] as const;
 const INLINE_PLUGIN_MARKETPLACE = "inline";
@@ -774,9 +774,9 @@ async function findPluginManifestPath(pluginPath: string): Promise<string | null
   if (await pathExists(sparkManifestPath)) {
     return sparkManifestPath;
   }
-  const zcodeManifestPath = join(pluginPath, ...ZCODE_PLUGIN_MANIFEST_PATH);
-  if (await pathExists(zcodeManifestPath)) {
-    return zcodeManifestPath;
+  const forgeManifestPath = join(pluginPath, ...ZCODE_PLUGIN_MANIFEST_PATH);
+  if (await pathExists(forgeManifestPath)) {
+    return forgeManifestPath;
   }
   const claudeManifestPath = join(pluginPath, ...CLAUDE_PLUGIN_MANIFEST_PATH);
   if (await pathExists(claudeManifestPath)) {

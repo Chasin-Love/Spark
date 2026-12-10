@@ -135,7 +135,7 @@ interface AgentStepSkillMetadata {
   name?: string;
   qualifiedName?: string;
   pluginId?: string;
-  source?: "agents" | "zcode" | "bundled" | "plugin" | "remote";
+  source?: "agents" | "forge" | "bundled" | "plugin" | "remote";
 }
 
 interface AgentStepModelIdentity {
@@ -1220,7 +1220,7 @@ export function recordAgentStepTelemetryEvent(input: {
       return finalized;
 
     case "agent_message_chunk":
-      if (input.event.zcodeTimeline) {
+      if (input.event.forgeTimeline) {
         return finalized;
       }
       if (input.event.parentToolUseId) {

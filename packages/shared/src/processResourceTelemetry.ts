@@ -22,14 +22,14 @@ export const PROCESS_RESOURCE_ROLES = [
 export type ProcessResourceRole = (typeof PROCESS_RESOURCE_ROLES)[number];
 
 /**
- * The self-sampling period of zcode-cli, which is the beat contract between the CLI and the app:
+ * The self-sampling period of forge-cli, which is the beat contract between the CLI and the app:
  * on the CLI side it is the timer period, and on the main side it is both 'how long counts as one CLI sample' and the base of the expiry criterion (2 periods).
  * The two sides must share one source, otherwise changing the CLI beat would make main's `sample_count` silently deviate from the agreed value.
  */
 export const SPARK_CLI_RESOURCE_SAMPLE_INTERVAL_MS = 60_000;
 
 /**
- * The process lane of zcode-cli.
+ * The process lane of forge-cli.
  *
  * lane is not a CLI protocol field -- the CLI process does not know which process manager started it, and the app-side services layer
  * tags it by the owning process manager when parsing a sample (`chat` is the workspace-level Agent, and the other two are control plane lanes).

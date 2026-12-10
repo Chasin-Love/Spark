@@ -143,10 +143,10 @@ function collectWindowsForbiddenAppInstallDirs(
   const candidates = [
     options.appInstallDir,
     readEnvValue(env, SPARK_WINDOWS_APP_INSTALL_DIR_ENV),
-    programFiles ? win32.join(programFiles, "ZCode") : null,
-    programFilesX86 ? win32.join(programFilesX86, "ZCode") : null,
-    programW6432 ? win32.join(programW6432, "ZCode") : null,
-    localAppData ? win32.join(localAppData, "Programs", "ZCode") : null,
+    programFiles ? win32.join(programFiles, "Forge") : null,
+    programFilesX86 ? win32.join(programFilesX86, "Forge") : null,
+    programW6432 ? win32.join(programW6432, "Forge") : null,
+    localAppData ? win32.join(localAppData, "Programs", "Forge") : null,
   ];
   const seen = new Set<string>();
   const result: string[] = [];
@@ -255,7 +255,7 @@ export function getLegacyDeletedTaskSessionSnapshotPath(
 
 /**
  * Config directory of GLM (the only agent provider): ~/.spark/cli.
- * Bugfix: GLM config now reads/writes the new zcode-cli global config directory directly, without workspace isolation,
+ * Bugfix: GLM config now reads/writes the new forge-cli global config directory directly, without workspace isolation,
  * to avoid config drift between workspaces on the same machine.
  */
 export function getProviderWorkspaceConfigDir(): string {

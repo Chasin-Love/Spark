@@ -228,7 +228,7 @@ async function probeServiceEndpoint(params: ServiceProbeParams): Promise<Service
   try {
     const response = await fetch(params.url, {
       method: "GET",
-      headers: params.token ? { "x-zcode-intranet-token": params.token } : undefined,
+      headers: params.token ? { "x-forge-intranet-token": params.token } : undefined,
       signal: controller.signal,
     });
     if (!response.ok) {

@@ -28,7 +28,7 @@ export async function repairEmptyImportedClaudeSessionSnapshot(params: {
     onRepair: (history) => {
       logger.warn(
         undefined,
-        `[zcode-session-service] The Claude imported session history is abnormal, backfilling from ${history.source} taskId=${params.target.sessionId}`,
+        `[forge-session-service] The Claude imported session history is abnormal, backfilling from ${history.source} taskId=${params.target.sessionId}`,
       );
     },
   });

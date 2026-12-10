@@ -4,7 +4,7 @@ import {
   v4SessionDeletionPreviewBatchResultSchema,
   v4SessionDeletionResultSchema,
   type V4SessionDeletionPreviewBatchItem,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { sessionLifecycleSnapshotSchema, type SessionLifecycleSnapshot } from "@spark/shared";
 import { credentialCipherRequestSchema } from "@spark/shared";
 import {
@@ -79,7 +79,7 @@ import { uploadTopicResourceToClient } from "./topicResourceUpload.js";
 import {
   sparkTopicResourceCancelParamsSchema,
   type SparkTopicResourceReadParams,
-  type ZCodeProtocolTrace,
+  type ForgeProtocolTrace,
   type SparkPromptAttachment,
 } from "@spark/shared";
 import { mkdirSync } from "node:fs";
@@ -121,7 +121,7 @@ import {
   sparkPluginsOverviewResultSchema,
   sparkProcessChildProcessesResultSchema,
   type SparkProcessChildProcess,
-  zcodeSkillsReferenceCatalogResultSchema,
+  forgeSkillsReferenceCatalogResultSchema,
   sparkMcpReadResourceResultSchema,
   sparkMcpUiCallToolResultSchema,
   sparkMcpUiCancelCallResultSchema,
@@ -167,13 +167,13 @@ import {
   sparkOfficialMcpAuthHeadersRequestParamsSchema,
   type OfficialAuthConsumerKind,
   summarizeOfficialMcpIdentityHeaders,
-  zcodeProtocolEmptyResultSchema,
-  zcodeProtocolMethods,
-  zcodeProtocolNotifications,
+  forgeProtocolEmptyResultSchema,
+  forgeProtocolMethods,
+  forgeProtocolNotifications,
   sparkMcpTelemetryEventSchema,
   sparkMcpResourceSamplesSchema,
   sparkToolExecResourceSchema,
-  zcodeProcessResourceSampleSchema,
+  forgeProcessResourceSampleSchema,
   sparkSessionCloseResultSchema,
   sparkSessionReleaseUnderDirectoryResultSchema,
   sparkSessionCompactResultSchema,
@@ -236,7 +236,7 @@ import {
   type PluginUserOptionsReader,
 } from "#src/spark-agent/pluginHostQueriesClient.js";
 import type {
-  ZCodeProtocolRequestId,
+  ForgeProtocolRequestId,
   ModelSelection,
   SparkProviderRuntimeHeadersRequestParams,
   SparkProviderRuntimeHeadersCancelled,
@@ -429,7 +429,7 @@ import {
   type SessionsIndexTopicWireCandidate,
   type WorkspaceConfigTopicWireCandidate,
   type CommandEnvelope,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   readTrustedSparkAgentV4Connection,
   readTrustedSparkAgentV4UnsubscribeRoute,
@@ -447,9 +447,9 @@ import { SparkAgentProcessManager } from "./sparkAgentProcessManager.js";
 import type { SparkAgentProcessManagerOptions } from "./sparkAgentProcessManager.js";
 import type { IOffPeakTaskService } from "#src/session/offPeakTask.js";
 import {
-  ZCodeProtocolRequestTimeoutError,
-  type ZCodeProtocolClient,
-} from "./zcodeProtocolClient.js";
+  ForgeProtocolRequestTimeoutError,
+  type ForgeProtocolClient,
+} from "./forgeProtocolClient.js";
 import { getDataBaseDir } from "../paths.js";
 import {
   collectBrowserAmbientContext,
@@ -482,8 +482,8 @@ const PLUGIN_OPERATION_CANCEL_REQUEST_TIMEOUT_MS = 5_000;
 const SESSION_COMPACT_REQUEST_TIMEOUT_MS = 5 * 60_000;
 
 interface PendingPermissionRequest {
-  client: ZCodeProtocolClient;
-  protocolRequestId: ZCodeProtocolRequestId;
+  client: ForgeProtocolClient;
+  protocolRequestId: ForgeProtocolRequestId;
 }
 
 interface PendingProviderRuntimeHeadersRequest extends PendingPermissionRequest {
@@ -650,10 +650,10 @@ function ensurePluginManagementWorkspacePath(): string {
 // session/create params (the app→protocol channel). It is deliberately independent of the
 // CLI/bootstrap MCP servers configured in ~/.spark/cli/config.json (mcp.servers), which the agent
 // runtime connects separately and reports via the `mcp.server.connected`/toolCount events. So a
-// createSession log line with mcpServerCount:0 is EXPECTED when zcode-cua is a CLI-config MCP server
+// createSession log line with mcpServerCount:0 is EXPECTED when forge-cua is a CLI-config MCP server
 // (e.g. the product Helper broker path injected through the gated bootstrap env): the model still receives those
 // tools — the two numbers describe different channels, not a missing tool set. Verified on-machine:
-// real kimi-k2.6 turns call mcp__zcode-cua__* tools (get_app_state/type/open_application, status
+// real kimi-k2.6 turns call mcp__forge-cua__* tools (get_app_state/type/open_application, status
 // completed) in sessions whose createSession logged mcpServerCount:0.
 function getMcpServerCount(params: { mcpServers?: readonly unknown[] }): number {
   return params.mcpServers?.length ?? 0;
@@ -769,10 +769,10 @@ function getSessionSendCompatFields(error: unknown): SessionSendCompatField[] {
 }
 
 function isProtocolRequestTimeout(error: unknown, method: string): boolean {
-  if (error instanceof ZCodeProtocolRequestTimeoutError) {
+  if (error instanceof ForgeProtocolRequestTimeoutError) {
     return error.method === method;
   }
-  return error instanceof Error && error.message === `ZCode Protocol request timed out: ${method}`;
+  return error instanceof Error && error.message === `Forge Protocol request timed out: ${method}`;
 }
 
 function assertV4AttachmentNdjsonEnvelope(method: string, params: unknown): void {
@@ -1042,12 +1042,12 @@ function createProviderReadinessSnapshotFromSelectionView(
 interface WaitingWorkspaceStartup {
   cancelled: boolean;
   lastLoggedRevision?: string;
-  starting?: Promise<ZCodeProtocolClient>;
+  starting?: Promise<ForgeProtocolClient>;
   workspace: SparkAgentWorkspaceTarget;
 }
 
 interface ActiveWorkspaceClient {
-  client: ZCodeProtocolClient;
+  client: ForgeProtocolClient;
   interactionPreferencesReady?: Promise<void>;
   /**
    * Records only whether the provider/model startup gate was ever passed during this process's lifetime.
@@ -1242,12 +1242,12 @@ interface CreateSparkAgentServiceBaseOptions extends Omit<
   channelReplyExecutor?: (request: ChannelReplyHostRequest) => Promise<ChannelReplyResult>;
   topicResourceExecutor?: (
     request: SparkTopicResourceReadParams &
-      SparkAgentWorkspaceTarget & { trace?: ZCodeProtocolTrace },
+      SparkAgentWorkspaceTarget & { trace?: ForgeProtocolTrace },
     signal: AbortSignal,
   ) => Promise<SparkPromptAttachment>;
   topicResourceValidator?: (
     request: SparkTopicResourceReadParams &
-      SparkAgentWorkspaceTarget & { trace?: ZCodeProtocolTrace },
+      SparkAgentWorkspaceTarget & { trace?: ForgeProtocolTrace },
     signal: AbortSignal,
   ) => Promise<void>;
   /**
@@ -1349,8 +1349,8 @@ export const OFF_PEAK_INTERNAL_ERROR_MESSAGE = "Internal off-peak service error"
  * and outward a fixed stable error code + generic wording is used; business failure classification still goes through respond({ok:false}) and does not pass here.
  */
 async function respondOffPeakInternalError(
-  client: Pick<ZCodeProtocolClient, "respondError">,
-  request: { id: ZCodeProtocolRequestId; method: string },
+  client: Pick<ForgeProtocolClient, "respondError">,
+  request: { id: ForgeProtocolRequestId; method: string },
   workspace: SparkAgentWorkspaceTarget,
   error: unknown,
 ): Promise<void> {
@@ -1504,7 +1504,7 @@ export function createSparkAgentService(
   const processResourceSampleEmitter = new Emitter<AgentLaneResourceSample>();
   const pluginStartupDegradedEmitter = new Emitter<{
     workspaceKey: string;
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
   }>();
   const toolExecResourceEmitter = new Emitter<SparkToolExecResource>();
   const mcpResourceSamplesEmitter = new Emitter<SparkMcpResourceSample[]>();
@@ -1589,15 +1589,15 @@ export function createSparkAgentService(
     cuaOperationTurnTracker?.clearWorkspaceKey(workspaceKey);
   });
   const sessionEventSequenceStates = new Map<string, SessionEventSequenceState>();
-  const wiredClients = new WeakSet<ZCodeProtocolClient>();
+  const wiredClients = new WeakSet<ForgeProtocolClient>();
   const clientWorkspaces = new WeakMap<
-    ZCodeProtocolClient,
+    ForgeProtocolClient,
     Map<string, SparkAgentWorkspaceTarget>
   >();
-  const clientSessions = new WeakMap<ZCodeProtocolClient, Map<string, string>>();
+  const clientSessions = new WeakMap<ForgeProtocolClient, Map<string, string>>();
 
   function rememberClientTarget(
-    client: ZCodeProtocolClient,
+    client: ForgeProtocolClient,
     target: SparkAgentWorkspaceTarget,
     sessionId?: string,
   ): void {
@@ -1625,7 +1625,7 @@ export function createSparkAgentService(
   }
 
   function routeClientMessage(
-    client: ZCodeProtocolClient,
+    client: ForgeProtocolClient,
     value: unknown,
   ): SparkAgentWorkspaceTarget | undefined {
     const workspaces = clientWorkspaces.get(client);
@@ -1684,7 +1684,7 @@ export function createSparkAgentService(
     return workspace;
   }
 
-  const clientDisposables = new WeakMap<ZCodeProtocolClient, IDisposable[]>();
+  const clientDisposables = new WeakMap<ForgeProtocolClient, IDisposable[]>();
   const pendingPermissions = new Map<string, PendingPermissionRequest>();
   const pendingUserInputs = new Map<string, PendingPermissionRequest>();
   // Memory diagnostic counters: read only the size of each per-session mirror table.
@@ -1700,24 +1700,24 @@ export function createSparkAgentService(
     PendingSessionRuntimePreferencesRequest
   >();
   const activeClientsByWorkspaceKey = new Map<string, ActiveWorkspaceClient>();
-  const interactionPreferenceSyncByClient = new WeakMap<ZCodeProtocolClient, Promise<void>>();
+  const interactionPreferenceSyncByClient = new WeakMap<ForgeProtocolClient, Promise<void>>();
   let latestAppRuntimePreferences: SparkAgentAppRuntimePreferences | undefined;
   /** A single in-process read 'provided' by the server; see the comment of resolveDynamicWorkflowGate. */
   let dynamicWorkflowOffer: Promise<DynamicWorkflowClientConfig | undefined> | undefined;
   /** The user's choice pushed from desktop; used only when there is no local settings authority (resolveDynamicWorkflowUserMode not injected). */
   let pushedDynamicWorkflowUserMode: DynamicWorkflowMode | undefined;
   /** The policy sync chain of each physical CLI: a step queued later reads the effective mode and sends only after the previous step lands. */
-  const dynamicWorkflowPolicySyncByClient = new WeakMap<ZCodeProtocolClient, Promise<void>>();
+  const dynamicWorkflowPolicySyncByClient = new WeakMap<ForgeProtocolClient, Promise<void>>();
   const waitingWorkspaceStartups = new Map<string, WaitingWorkspaceStartup>();
   /** CLI connections that declare worktreeCwd in runtime/capabilities (docs/git/worktree.md section 9.3). */
-  const worktreeCwdClients = new WeakSet<ZCodeProtocolClient>();
+  const worktreeCwdClients = new WeakSet<ForgeProtocolClient>();
   /**
    * CLI connections that declare extensionInputSource in runtime/capabilities
    * （apps/spark-cli/docs/design/v2/conversation-input-source.md §7）。
    */
-  const extensionInputSourceClients = new WeakSet<ZCodeProtocolClient>();
+  const extensionInputSourceClients = new WeakSet<ForgeProtocolClient>();
   /** CLI connections that declare conversationQuoteComment in runtime/capabilities (selection annotation). */
-  const conversationQuoteCommentClients = new WeakSet<ZCodeProtocolClient>();
+  const conversationQuoteCommentClients = new WeakSet<ForgeProtocolClient>();
   function cancelWaitingWorkspaceStartup(workspaceKey: string): void {
     const waiting = waitingWorkspaceStartups.get(workspaceKey);
     if (waiting) {
@@ -1731,9 +1731,9 @@ export function createSparkAgentService(
     }
     waitingWorkspaceStartups.clear();
   }
-  const accountConfigSyncByClient = new WeakMap<ZCodeProtocolClient, Promise<void>>();
+  const accountConfigSyncByClient = new WeakMap<ForgeProtocolClient, Promise<void>>();
   // This cache only deduplicates account snapshots already delivered, and does not mean the Worker's Registry has applied that version.
-  const accountConfigReceivedRevisionByClient = new WeakMap<ZCodeProtocolClient, string>();
+  const accountConfigReceivedRevisionByClient = new WeakMap<ForgeProtocolClient, string>();
   const sessionTraceIdBySessionKey = new Map<string, TraceId>();
   const accountRequestAuthService = options?.accountRequestAuthService;
   const accountProviderConfigSource = options?.accountProviderConfigSource;
@@ -1741,7 +1741,7 @@ export function createSparkAgentService(
   const sessionRuntimePreferencesAuthority = options?.sessionRuntimePreferencesAuthority ?? "local";
   const resolveSessionRuntimePreferences = options?.resolveSessionRuntimePreferences;
 
-  function invalidateWorkspaceClient(workspaceKey: string, client: ZCodeProtocolClient): void {
+  function invalidateWorkspaceClient(workspaceKey: string, client: ForgeProtocolClient): void {
     for (const [key, pending] of pendingPermissions) {
       if (pending.client === client) {
         pendingPermissions.delete(key);
@@ -1972,8 +1972,8 @@ export function createSparkAgentService(
     // When the remote Host transport is still alive but the settings responder does not return, the old pending
     // has no termination condition and would block the Session lifecycle. A timeout ends only this request, with no retry or degradation.
     logger.warn(undefined, "The runtime preference request timed out waiting for the Host response", {
-      event: "zcode_agent.runtime_preferences.host_response_timeout",
-      module: "services.zcode_agent",
+      event: "forge_agent.runtime_preferences.host_response_timeout",
+      module: "services.forge_agent",
       requestId,
       scope: pending.request.scope,
       sessionId: pending.request.sessionId,
@@ -2018,7 +2018,7 @@ export function createSparkAgentService(
   });
 
   async function syncAccountProviderConfigToClient(params: {
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
     reason: string;
     refreshRegistry?: boolean;
   }): Promise<void> {
@@ -2034,7 +2034,7 @@ export function createSparkAgentService(
         const snapshot = await accountProviderConfigSource.read();
         if (accountConfigReceivedRevisionByClient.get(params.client) !== snapshot.revision) {
           const result = await params.client.request(
-            zcodeProtocolMethods.providerUpdateAccountConfig,
+            forgeProtocolMethods.providerUpdateAccountConfig,
             {
               revision: snapshot.revision,
               basedOnSparkBuiltinRevision: snapshot.basedOnSparkBuiltinRevision,
@@ -2062,7 +2062,7 @@ export function createSparkAgentService(
         }
         if (params.refreshRegistry) {
           await params.client.request(
-            zcodeProtocolMethods.providerRefreshRegistry,
+            forgeProtocolMethods.providerRefreshRegistry,
             { reason: params.reason },
             sparkProviderRefreshRegistryResultSchema,
           );
@@ -2079,7 +2079,7 @@ export function createSparkAgentService(
   }
 
   async function ensureAccountProviderConfigSynced(params: {
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
     reason: string;
     workspace: SparkAgentWorkspaceTarget;
     refreshRegistry?: boolean;
@@ -2103,7 +2103,7 @@ export function createSparkAgentService(
   }
 
   function enqueueInteractionPreferenceSync(params: {
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
     preferences: SparkAgentAppRuntimePreferences;
     workspace: SparkAgentWorkspaceTarget;
   }): Promise<void> {
@@ -2115,7 +2115,7 @@ export function createSparkAgentService(
       })
       .then(async () => {
         await params.client.request(
-          zcodeProtocolMethods.workspaceUpdateInteractionPreferences,
+          forgeProtocolMethods.workspaceUpdateInteractionPreferences,
           {
             workspace: buildWorkspaceRef(params.workspace),
             preferences: {
@@ -2127,7 +2127,7 @@ export function createSparkAgentService(
         );
         try {
           await params.client.request(
-            zcodeProtocolMethods.workspaceUpdateModelIoPreferences,
+            forgeProtocolMethods.workspaceUpdateModelIoPreferences,
             {
               workspace: buildWorkspaceRef(params.workspace),
               preferences: {
@@ -2400,7 +2400,7 @@ export function createSparkAgentService(
         subscriptionId: route.subscriptionId,
         connectionId: route.connectionId,
       },
-      zcodeProtocolEmptyResultSchema,
+      forgeProtocolEmptyResultSchema,
     );
     // While a request is in flight, a runtime restart/resubscribe may establish a new object with the same route key;
     // a late old response may clear only its own generation, and must not delete the new route by the composite key.
@@ -2540,7 +2540,7 @@ export function createSparkAgentService(
   }
 
   function wireClient(
-    client: ZCodeProtocolClient,
+    client: ForgeProtocolClient,
     initialWorkspace: SparkAgentWorkspaceTarget,
     /**
      * The process lane this client belongs to. The CLI process does not know which process manager started it,
@@ -2621,7 +2621,7 @@ export function createSparkAgentService(
         // callerSessionId comes from the CLI tool run context, but must still be checked against the persistent facts of the same actual connection.
         // Model parameters cannot be trusted, nor can an unknown root be downgraded to an arbitrary session in the current path.
         const { sessions } = await client.request(
-          zcodeProtocolMethods.sessionList,
+          forgeProtocolMethods.sessionList,
           { workspace: buildWorkspaceRef(currentWorkspace), sessionIds: [callerSessionId] },
           sparkSessionListResultSchema,
         );
@@ -2670,7 +2670,7 @@ export function createSparkAgentService(
         } | null;
         if (!routed && (data?.sessionId || data?.taskId || data?.topic || data?.workspace)) return;
         const workspace = routed ?? initialWorkspace;
-        if (message.method === zcodeProtocolMethods.sessionLifecycleChanged) {
+        if (message.method === forgeProtocolMethods.sessionLifecycleChanged) {
           if (activeClientsByWorkspaceKey.get(resolveWorkspaceKey(workspace))?.client !== client)
             return;
           const parsed = sessionLifecycleSnapshotSchema.safeParse(message.params);
@@ -2681,7 +2681,7 @@ export function createSparkAgentService(
             });
           return;
         }
-        if (message.method === zcodeProtocolNotifications.pluginStartupDegraded) {
+        if (message.method === forgeProtocolNotifications.pluginStartupDegraded) {
           if (client.pluginStartupDegraded && !client.isDisposed)
             pluginStartupDegradedEmitter.fire({
               workspaceKey: resolveWorkspaceKey(workspace),
@@ -2689,7 +2689,7 @@ export function createSparkAgentService(
             });
           return;
         }
-        if (message.method === zcodeProtocolNotifications.providerRuntimeHeadersCancelled) {
+        if (message.method === forgeProtocolNotifications.providerRuntimeHeadersCancelled) {
           const parsed = sparkProviderRuntimeHeadersCancelledSchema.safeParse(message.params);
           if (
             !parsed.success ||
@@ -2706,8 +2706,8 @@ export function createSparkAgentService(
           if (pending?.client === client) cancelProviderRuntimeHeaders(key, pending);
           return;
         }
-        if (message.method === zcodeProtocolNotifications.processResourceSample) {
-          const parsed = zcodeProcessResourceSampleSchema.safeParse(message.params);
+        if (message.method === forgeProtocolNotifications.processResourceSample) {
+          const parsed = forgeProcessResourceSampleSchema.safeParse(message.params);
           if (parsed.success) {
             processResourceSampleEmitter.fire({ ...parsed.data, lane });
           } else {
@@ -2721,19 +2721,19 @@ export function createSparkAgentService(
           return;
         }
 
-        if (message.method === zcodeProtocolNotifications.toolExecResource) {
+        if (message.method === forgeProtocolNotifications.toolExecResource) {
           const parsed = sparkToolExecResourceSchema.safeParse(message.params);
           if (parsed.success) toolExecResourceEmitter.fire(parsed.data);
           return;
         }
-        if (message.method === zcodeProtocolNotifications.mcpResourceSamples) {
+        if (message.method === forgeProtocolNotifications.mcpResourceSamples) {
           const parsed = sparkMcpResourceSamplesSchema.safeParse(message.params);
           if (parsed.success) mcpResourceSamplesEmitter.fire(parsed.data);
           else logger.debug(undefined, "Dropped an invalid MCP resource sample");
           return;
         }
 
-        if (message.method === zcodeProtocolNotifications.mcpTelemetry) {
+        if (message.method === forgeProtocolNotifications.mcpTelemetry) {
           const parsed = sparkMcpTelemetryEventSchema.safeParse(message.params);
           if (parsed.success) {
             mcpTelemetryEmitter.fire(parsed.data);
@@ -2748,12 +2748,12 @@ export function createSparkAgentService(
           return;
         }
 
-        if (message.method === zcodeProtocolNotifications.pluginOperationProgress) {
+        if (message.method === forgeProtocolNotifications.pluginOperationProgress) {
           const parsed = sparkPluginOperationProgressNotificationSchema.safeParse(message.params);
           if (parsed.success) {
             pluginOperationProgressEmitters.get(parsed.data.operationId)?.fire(parsed.data);
           } else {
-            logger.warn(undefined, "Dropped an invalid ZCode Protocol plugin operation progress", {
+            logger.warn(undefined, "Dropped an invalid Forge Protocol plugin operation progress", {
               issues: parsed.error.issues.map((issue) => ({
                 code: issue.code,
                 message: issue.message,
@@ -2764,14 +2764,14 @@ export function createSparkAgentService(
           return;
         }
 
-        if (message.method === zcodeProtocolMethods.computerUseOperationEvent) {
+        if (message.method === forgeProtocolMethods.computerUseOperationEvent) {
           const parsed = sparkComputerUseOperationEventSchema.safeParse(message.params);
           if (parsed.success) {
             // A v4 session does not project legacy session/event, and the CUA hint must consume the runtime sideband directly,
             // to avoid mixing the sequenceNumber/seq of two independent event streams into one ordering domain.
             cuaOperationTurnTracker?.accept(workspace, parsed.data);
           } else {
-            logger.warn(undefined, "Dropped an invalid ZCode Protocol Computer Use operation event", {
+            logger.warn(undefined, "Dropped an invalid Forge Protocol Computer Use operation event", {
               issues: parsed.error.issues.map((issue) => ({
                 code: issue.code,
                 message: issue.message,
@@ -2794,7 +2794,7 @@ export function createSparkAgentService(
                 : {};
             logger.warn(
               typeof rawParams.traceId === "string" ? rawParams.traceId : undefined,
-              "Dropped an invalid ZCode Protocol session event",
+              "Dropped an invalid Forge Protocol session event",
               {
                 eventId: rawParams.eventId,
                 issues: parsed.error.issues.map((issue) => ({
@@ -2974,7 +2974,7 @@ export function createSparkAgentService(
         }
       }),
       client.onRequest((request) => {
-        if (request.method === zcodeProtocolMethods.interactionRequestCredentialCipher) {
+        if (request.method === forgeProtocolMethods.interactionRequestCredentialCipher) {
           const parsed = credentialCipherRequestSchema.safeParse(request.params);
           if (!parsed.success || !options?.credentialCipherProvider) {
             void client
@@ -2993,7 +2993,7 @@ export function createSparkAgentService(
         }
         // The reply language is a Host-level value and is not routed by workspace; it sits after the guard, otherwise a CLI serving multiple workspaces
         // would be wrongly rejected. Answer synchronously from memory, with no IO (docs/i18n/agent-reply-language.md).
-        if (request.method === zcodeProtocolMethods.sessionReadReplyLanguage) {
+        if (request.method === forgeProtocolMethods.sessionReadReplyLanguage) {
           if (!sparkSessionReadReplyLanguageParamsSchema.safeParse(request.params).success) {
             void client
               .respondError(request.id, {
@@ -3014,7 +3014,7 @@ export function createSparkAgentService(
         if (appControl.handle(request)) return;
         const mcpStatusAuth =
           lane === "mcp-status" &&
-          request.method === zcodeProtocolMethods.interactionRequestOfficialMcpAuthHeaders
+          request.method === forgeProtocolMethods.interactionRequestOfficialMcpAuthHeaders
             ? sparkOfficialMcpAuthHeadersRequestParamsSchema.safeParse(request.params)
             : undefined;
         // The settings probe has its own CLI and is not the project's chat owner. Only a legitimate MCP authorization callback may use
@@ -3037,7 +3037,7 @@ export function createSparkAgentService(
             data?.taskId ||
             data?.workspace)
         ) {
-          if (request.method === zcodeProtocolMethods.interactionRequestOfficialMcpAuthHeaders) {
+          if (request.method === forgeProtocolMethods.interactionRequestOfficialMcpAuthHeaders) {
             logger.warn(request.trace?.traceId, "The official MCP identity header request did not pass the workspace routing", {
               lane,
               stage: "workspace-routing",
@@ -3053,7 +3053,7 @@ export function createSparkAgentService(
           return;
         }
         const workspace = routed ?? initialWorkspace;
-        if (request.method === zcodeProtocolMethods.subagentsReadRuntimeConfig) {
+        if (request.method === forgeProtocolMethods.subagentsReadRuntimeConfig) {
           void (async () => {
             const parsed = sparkSubagentsReadRuntimeConfigParamsSchema.safeParse(request.params);
             if (!parsed.success) {
@@ -3083,7 +3083,7 @@ export function createSparkAgentService(
           );
           return;
         }
-        if (request.method === zcodeProtocolMethods.channelReply) {
+        if (request.method === forgeProtocolMethods.channelReply) {
           void (async () => {
             const params = channelReplyRequestSchema.parse(request.params);
             if (!options?.channelReplyExecutor) throw new Error("Channel reply unavailable");
@@ -3108,7 +3108,7 @@ export function createSparkAgentService(
           );
           return;
         }
-        if (request.method === zcodeProtocolMethods.topicResourceRead) {
+        if (request.method === forgeProtocolMethods.topicResourceRead) {
           void getTopicResources(workspace)
             .read(request.params, request.trace)
             .then((result) => client.respond(request.id, result))
@@ -3120,7 +3120,7 @@ export function createSparkAgentService(
             );
           return;
         }
-        if (request.method === zcodeProtocolMethods.topicResourceCancel) {
+        if (request.method === forgeProtocolMethods.topicResourceCancel) {
           const parsed = sparkTopicResourceCancelParamsSchema.safeParse(request.params);
           void client.respond(request.id, {
             cancelled:
@@ -3129,7 +3129,7 @@ export function createSparkAgentService(
           });
           return;
         }
-        if (request.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+        if (request.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
           const reportResponseFailure = (error: unknown): void => {
             logger.debug(undefined, "Failed to send the runtime preference response", {
               error: error instanceof Error ? error.message : String(error),
@@ -3209,8 +3209,8 @@ export function createSparkAgentService(
             workspaceKey: resolveWorkspaceKey(workspace),
           });
           logger.info(undefined, "The runtime preference request was forwarded to the Host", {
-            event: "zcode_agent.runtime_preferences.host_request_dispatched",
-            module: "services.zcode_agent",
+            event: "forge_agent.runtime_preferences.host_request_dispatched",
+            module: "services.forge_agent",
             requestId,
             scope: dynamicRequest.scope,
             sessionId: dynamicRequest.sessionId,
@@ -3220,7 +3220,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.interactionRequestPermission) {
+        if (request.method === forgeProtocolMethods.interactionRequestPermission) {
           const parsed = sparkPermissionRequestParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3249,7 +3249,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.interactionRequestUserInput) {
+        if (request.method === forgeProtocolMethods.interactionRequestUserInput) {
           const parsed = sparkUserInputRequestParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3278,7 +3278,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.interactionRequestProviderRuntimeHeaders) {
+        if (request.method === forgeProtocolMethods.interactionRequestProviderRuntimeHeaders) {
           const parsed = sparkProviderRuntimeHeadersRequestParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3328,7 +3328,7 @@ export function createSparkAgentService(
 
         // Official Server MCP identity headers: a pure RPC relay, which the host resolves and answers automatically.
         // No emitSessionEvent and no entry into the pending map -- this request has no UI semantics, and the renderer does not take part.
-        if (request.method === zcodeProtocolMethods.interactionRequestOfficialMcpAuthHeaders) {
+        if (request.method === forgeProtocolMethods.interactionRequestOfficialMcpAuthHeaders) {
           const parsed =
             mcpStatusAuth ??
             sparkOfficialMcpAuthHeadersRequestParamsSchema.safeParse(request.params);
@@ -3449,7 +3449,7 @@ export function createSparkAgentService(
 
         // browser-use discovery: backend online status and whether plugin/skill is exposed are two layers of state.
         // When the executor is absent, return an empty list, and the facade is forbidden to fake IAB available.
-        if (request.method === zcodeProtocolMethods.interactionBrowserList) {
+        if (request.method === forgeProtocolMethods.interactionBrowserList) {
           const parsed = sparkBrowserListParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3479,7 +3479,7 @@ export function createSparkAgentService(
         // browser-use: the agent's agent.browsers.* reaches here through interaction/browserExecute.
         // A pure RPC relay -- forward to main (WebContentsView + CDP) to execute and then respondResult, with no emitSessionEvent,
         // and no entry into the pending map (unlike the UI-blocking semantics of permission). When the executor is absent, backend_unavailable.
-        if (request.method === zcodeProtocolMethods.interactionBrowserExecute) {
+        if (request.method === forgeProtocolMethods.interactionBrowserExecute) {
           const parsed = sparkBrowserExecuteParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3542,7 +3542,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationCreate) {
+        if (request.method === forgeProtocolMethods.automationCreate) {
           const parsed = sparkAutomationCreateParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3602,7 +3602,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.offPeakCreate) {
+        if (request.method === forgeProtocolMethods.offPeakCreate) {
           const parsed = sparkOffPeakCreateParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3714,7 +3714,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.offPeakList) {
+        if (request.method === forgeProtocolMethods.offPeakList) {
           const parsed = sparkOffPeakListParamsSchema.safeParse(request.params ?? {});
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3749,7 +3749,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationList) {
+        if (request.method === forgeProtocolMethods.automationList) {
           const parsed = sparkAutomationListParamsSchema.safeParse(request.params ?? {});
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3775,7 +3775,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationCheckTaskBinding) {
+        if (request.method === forgeProtocolMethods.automationCheckTaskBinding) {
           const parsed = sparkAutomationCheckTaskBindingParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3803,7 +3803,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationUpdate) {
+        if (request.method === forgeProtocolMethods.automationUpdate) {
           const parsed = sparkAutomationUpdateParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3845,7 +3845,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationDelete) {
+        if (request.method === forgeProtocolMethods.automationDelete) {
           const parsed = sparkAutomationDeleteParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3869,7 +3869,7 @@ export function createSparkAgentService(
           return;
         }
 
-        if (request.method === zcodeProtocolMethods.automationPause) {
+        if (request.method === forgeProtocolMethods.automationPause) {
           const parsed = sparkAutomationPauseParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client.respondError(request.id, {
@@ -3897,7 +3897,7 @@ export function createSparkAgentService(
 
         void client.respondError(request.id, {
           code: -32601,
-          message: `Unsupported ZCode Protocol request: ${request.method}`,
+          message: `Unsupported Forge Protocol request: ${request.method}`,
         });
       }),
       client.onClose(() => {
@@ -3998,7 +3998,7 @@ export function createSparkAgentService(
     }
     const workspaceKey = resolveWorkspaceKey(params);
     activeClientsByWorkspaceKey.delete(workspaceKey);
-    logger.warn(undefined, "The reused ZCode Protocol client was already disposed, cleaning the stale entry", {
+    logger.warn(undefined, "The reused Forge Protocol client was already disposed, cleaning the stale entry", {
       workspaceKey,
       workspacePath: params.workspacePath,
     });
@@ -4013,7 +4013,7 @@ export function createSparkAgentService(
   }
 
   async function readSessionDirectories(
-    client: ZCodeProtocolClient,
+    client: ForgeProtocolClient,
     params: SparkAgentSessionTarget,
   ): Promise<string[] | undefined> {
     let directorySessionId = params.sessionId;
@@ -4025,7 +4025,7 @@ export function createSparkAgentService(
         if (visited.has(directorySessionId)) throw new Error("project.session-lineage-invalid");
         visited.add(directorySessionId);
         const { sessions } = await client.request(
-          zcodeProtocolMethods.sessionList,
+          forgeProtocolMethods.sessionList,
           { workspace: buildWorkspaceRef(params), sessionIds: [directorySessionId] },
           sparkSessionListResultSchema,
         );
@@ -4055,7 +4055,7 @@ export function createSparkAgentService(
 
   async function getOrStartReadOnlyClient(
     params: SparkAgentWorkspaceTarget,
-    existingClient?: ZCodeProtocolClient,
+    existingClient?: ForgeProtocolClient,
   ): Promise<ActiveWorkspaceClient> {
     const workspaceKey = resolveWorkspaceKey(params);
     const active = activeClientsByWorkspaceKey.get(workspaceKey);
@@ -4104,7 +4104,7 @@ export function createSparkAgentService(
       if (!isOffPeakToolSupported(params)) return;
       try {
         await client.request(
-          zcodeProtocolMethods.workspaceUpdateOffPeakToolPolicy,
+          forgeProtocolMethods.workspaceUpdateOffPeakToolPolicy,
           { workspace: buildWorkspaceRef(params), enabled: true },
           sparkWorkspaceUpdateOffPeakToolPolicyResultSchema,
         );
@@ -4128,7 +4128,7 @@ export function createSparkAgentService(
     const directorySourceReady = (async () => {
       try {
         const capabilities = await client.request(
-          zcodeProtocolMethods.runtimeCapabilities,
+          forgeProtocolMethods.runtimeCapabilities,
           {
             hostCapabilities: {
               sessionDirectorySource: Boolean(options?.resolveSessionDirectories),
@@ -4148,7 +4148,7 @@ export function createSparkAgentService(
         }
         if (capabilities.sessionWorkspaceRouting) {
           await client.request(
-            zcodeProtocolMethods.runtimeCapabilities,
+            forgeProtocolMethods.runtimeCapabilities,
             { hostCapabilities: { sessionWorkspaceRouting: true } },
             sparkRuntimeCapabilitiesSchema,
           );
@@ -4221,7 +4221,7 @@ export function createSparkAgentService(
   async function startModelExecutionClient(
     params: SparkAgentWorkspaceTarget,
     waiting: WaitingWorkspaceStartup,
-  ): Promise<ZCodeProtocolClient> {
+  ): Promise<ForgeProtocolClient> {
     const workspaceKey = resolveWorkspaceKey(params);
     const active = activeClientsByWorkspaceKey.get(workspaceKey);
 
@@ -4275,7 +4275,7 @@ export function createSparkAgentService(
    * if either is unmet, report proto.sessionNotResident, and the caller (phone preload) skips, never starting a process for preloading.
    */
   async function getResidentRowsClient(params: SparkAgentConversationRowsRangeParams) {
-    let client: ZCodeProtocolClient;
+    let client: ForgeProtocolClient;
     try {
       client = await getReadOnlyClient(params, "existing-only");
     } catch {
@@ -4319,7 +4319,7 @@ export function createSparkAgentService(
     return (await getOrStartReadOnlyClient(params)).client;
   }
 
-  async function getPluginManagementClient(): Promise<ZCodeProtocolClient> {
+  async function getPluginManagementClient(): Promise<ForgeProtocolClient> {
     const workspace = { workspacePath: ensurePluginManagementWorkspacePath() };
     const client = await pluginProcessManager.getClient(workspace);
     wireClient(client, workspace, "plugin");
@@ -4346,14 +4346,14 @@ export function createSparkAgentService(
   /** The CLI carrier for permanent archive deletion: on this machine prefer an existing runtime, and use the management-plane process if there is none; for remote use only an existing connection. */
   async function sessionDeletionClient(
     workspace: SparkAgentWorkspaceTarget,
-  ): Promise<ZCodeProtocolClient> {
+  ): Promise<ForgeProtocolClient> {
     return isLocalActiveWorkspaceClient(workspace)
       ? await getReadOnlyClient(workspace, "existing-only").catch(() => getPluginManagementClient())
       : await getReadOnlyClient(workspace, "existing-only");
   }
 
   async function resolveGlobalSavedWorkflowCarrier(): Promise<{
-    client: ZCodeProtocolClient;
+    client: ForgeProtocolClient;
     workspace: SparkWorkspaceRef;
   }> {
     for (const active of activeClientsByWorkspaceKey.values()) {
@@ -4376,7 +4376,7 @@ export function createSparkAgentService(
   // with only `scope:"global"` leave it to services to choose a local carrier.
   async function resolveSavedWorkflowCarrier(
     params: SparkAgentSavedWorkflowTarget,
-  ): Promise<{ client: ZCodeProtocolClient; workspace: SparkWorkspaceRef }> {
+  ): Promise<{ client: ForgeProtocolClient; workspace: SparkWorkspaceRef }> {
     if (savedWorkflowTargetHasWorkspace(params)) {
       return { client: await getReadOnlyClient(params), workspace: buildWorkspaceRef(params) };
     }
@@ -4384,7 +4384,7 @@ export function createSparkAgentService(
   }
 
   // For mcp/list only: a process isolated from plugin management commands, see the note at mcpStatusProcessManager.
-  async function getMcpStatusClient(): Promise<ZCodeProtocolClient> {
+  async function getMcpStatusClient(): Promise<ForgeProtocolClient> {
     const workspace = { workspacePath: ensurePluginManagementWorkspacePath() };
     const client = await mcpStatusProcessManager.getClient(workspace);
     wireClient(client, workspace, "mcp-status");
@@ -4544,7 +4544,7 @@ export function createSparkAgentService(
       const enabled = isDynamicWorkflowModeEnabled(mode);
       try {
         await entry.client.request(
-          zcodeProtocolMethods.workspaceUpdateDynamicWorkflowPolicy,
+          forgeProtocolMethods.workspaceUpdateDynamicWorkflowPolicy,
           // mode goes on the same line as the boolean (launch.md 'On demand: activation'); the strict
           // schema of an old CLI that recognizes only booleans rejects mode and goes to the warn branch below, keeping the default off -- judged the same as other non--32601 errors.
           { workspace: buildWorkspaceRef(entry.workspace), enabled, ...(enabled ? { mode } : {}) },
@@ -4778,7 +4778,7 @@ export function createSparkAgentService(
         refreshRegistry: true,
       });
       const sessionTraceId = params.sessionTraceId;
-      logger.info(sessionTraceId, "Started requesting ZCode Protocol session/create", {
+      logger.info(sessionTraceId, "Started requesting Forge Protocol session/create", {
         hasInitialModel: params.model !== undefined,
         hasInitialThoughtLevel: params.thoughtLevel !== undefined,
         initialModel: formatModelSelectionForLog(params.model),
@@ -4793,13 +4793,13 @@ export function createSparkAgentService(
       const dynamicWorkflowFlags = await resolveDynamicWorkflowSessionFlags();
       try {
         const snapshot = await client.request(
-          zcodeProtocolMethods.sessionCreate,
+          forgeProtocolMethods.sessionCreate,
           buildSessionCreateParams({ ...params, offPeakToolEnabled, ...dynamicWorkflowFlags }),
           sparkSessionStateSnapshotSchema,
           sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
         );
         rememberSessionTrace({ ...params, sessionId: snapshot.session.sessionId }, snapshot);
-        logger.info(sessionTraceId, "ZCode Protocol session/create finished", {
+        logger.info(sessionTraceId, "Forge Protocol session/create finished", {
           durationMs: Date.now() - startedAt,
           messageCount: snapshot.messages.length,
           modelCurrent: formatModelSelectionForLog(snapshot.settings.model.current),
@@ -4814,7 +4814,7 @@ export function createSparkAgentService(
       } catch (error) {
         const compatFields = getSessionCreateCompatFields(error);
         if (compatFields.length === 0) {
-          logger.warn(sessionTraceId, "ZCode Protocol session/create failed", {
+          logger.warn(sessionTraceId, "Forge Protocol session/create failed", {
             durationMs: Date.now() - startedAt,
             message: error instanceof Error ? error.message : String(error),
             persistence: params.persistence,
@@ -4823,7 +4823,7 @@ export function createSparkAgentService(
           });
           throw error;
         }
-        logger.warn(sessionTraceId, "ZCode Protocol session/create hit the old/new protocol compatibility retry", {
+        logger.warn(sessionTraceId, "Forge Protocol session/create hit the old/new protocol compatibility retry", {
           compatFields,
           durationMs: Date.now() - startedAt,
           workspaceKey: resolveWorkspaceKey(params),
@@ -4833,7 +4833,7 @@ export function createSparkAgentService(
         // remotely deployed or still-alive old app-servers still use the old strict schema. Degrade and retry only for known
         // optional fields, to avoid a thoughtLevel/persistence version gap blocking first-send creation.
         const snapshot = await client.request(
-          zcodeProtocolMethods.sessionCreate,
+          forgeProtocolMethods.sessionCreate,
           buildSessionCreateParams(
             { ...params, offPeakToolEnabled, ...dynamicWorkflowFlags },
             new Set(compatFields),
@@ -4843,7 +4843,7 @@ export function createSparkAgentService(
         );
         rememberSessionTrace({ ...params, sessionId: snapshot.session.sessionId }, snapshot);
         if (!compatFields.includes("thoughtLevel") || !params.thoughtLevel) {
-          logger.info(sessionTraceId, "The ZCode Protocol session/create compatibility retry finished", {
+          logger.info(sessionTraceId, "The Forge Protocol session/create compatibility retry finished", {
             durationMs: Date.now() - startedAt,
             sessionId: snapshot.session.sessionId,
             snapshotTraceId: snapshot.session.traceId ?? null,
@@ -4855,7 +4855,7 @@ export function createSparkAgentService(
         // When the old create schema does not recognize thoughtLevel, after creation go through the old protocol's existing
         // session/setThoughtLevel, ensuring the first-round prompt still uses the reasoning strength the user chose in the toolbar.
         const snapshotWithThoughtLevel = await client.request(
-          zcodeProtocolMethods.sessionSetThoughtLevel,
+          forgeProtocolMethods.sessionSetThoughtLevel,
           {
             sessionId: snapshot.session.sessionId,
             thoughtLevel: params.thoughtLevel,
@@ -4870,7 +4870,7 @@ export function createSparkAgentService(
         );
         logger.info(
           sessionTraceId,
-          "Setting thoughtLevel after the ZCode Protocol session/create compatibility retry finished",
+          "Setting thoughtLevel after the Forge Protocol session/create compatibility retry finished",
           {
             durationMs: Date.now() - startedAt,
             sessionId: snapshot.session.sessionId,
@@ -4901,7 +4901,7 @@ export function createSparkAgentService(
       const offPeakToolEnabled = isOffPeakToolSupported(params);
       // Cold recovery likewise sends according to the Host's gray-release decision, otherwise a recovered session would lose the workflow tool cluster.
       const dynamicWorkflowFlags = await resolveDynamicWorkflowSessionFlags();
-      logger.info(cachedTraceId, "Started requesting ZCode Protocol session/resume", {
+      logger.info(cachedTraceId, "Started requesting Forge Protocol session/resume", {
         mcpServerCount: getMcpServerCount(params),
         mcpServerNames: getMcpServerNames(params),
         modelHint: params.model ?? null,
@@ -4911,12 +4911,12 @@ export function createSparkAgentService(
       });
       try {
         const snapshot = await client.request(
-          zcodeProtocolMethods.sessionResume,
+          forgeProtocolMethods.sessionResume,
           buildSessionResumeParams({ ...params, offPeakToolEnabled, ...dynamicWorkflowFlags }),
           sparkSessionStateSnapshotSchema,
         );
         const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
-        logger.info(sessionTraceId, "ZCode Protocol session/resume finished", {
+        logger.info(sessionTraceId, "Forge Protocol session/resume finished", {
           durationMs: Date.now() - startedAt,
           messageCount: snapshot.messages.length,
           modelCurrent: formatModelSelectionForLog(snapshot.settings.model.current),
@@ -4930,7 +4930,7 @@ export function createSparkAgentService(
       } catch (error) {
         const compatFields = getSessionResumeCompatFields(error);
         if (compatFields.length === 0) {
-          logger.warn(cachedTraceId, "ZCode Protocol session/resume failed", {
+          logger.warn(cachedTraceId, "Forge Protocol session/resume failed", {
             durationMs: Date.now() - startedAt,
             message: error instanceof Error ? error.message : String(error),
             sessionId: params.sessionId,
@@ -4939,7 +4939,7 @@ export function createSparkAgentService(
           });
           throw error;
         }
-        logger.warn(cachedTraceId, "ZCode Protocol session/resume hit the old/new protocol compatibility retry", {
+        logger.warn(cachedTraceId, "Forge Protocol session/resume hit the old/new protocol compatibility retry", {
           compatFields,
           durationMs: Date.now() - startedAt,
           sessionId: params.sessionId,
@@ -4947,7 +4947,7 @@ export function createSparkAgentService(
           workspacePath: params.workspacePath,
         });
         const snapshot = await client.request(
-          zcodeProtocolMethods.sessionResume,
+          forgeProtocolMethods.sessionResume,
           buildSessionResumeParams(
             { ...params, offPeakToolEnabled, ...dynamicWorkflowFlags },
             new Set(compatFields),
@@ -4955,7 +4955,7 @@ export function createSparkAgentService(
           sparkSessionStateSnapshotSchema,
         );
         const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
-        logger.info(sessionTraceId, "The ZCode Protocol session/resume compatibility retry finished", {
+        logger.info(sessionTraceId, "The Forge Protocol session/resume compatibility retry finished", {
           durationMs: Date.now() - startedAt,
           sessionId: params.sessionId,
           snapshotTraceId: snapshot.session.traceId ?? null,
@@ -4969,7 +4969,7 @@ export function createSparkAgentService(
     async listSessions(params: SparkAgentListSessionsParams) {
       const client = await getReadOnlyClient(params, params.runtimePolicy);
       const result = await client.request(
-        zcodeProtocolMethods.sessionList,
+        forgeProtocolMethods.sessionList,
         {
           workspace: buildWorkspaceRef(params),
           limit: params.limit,
@@ -4991,7 +4991,7 @@ export function createSparkAgentService(
     async listSessionSubagents(params: SparkAgentListSessionSubagentsParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.sessionSubagents,
+        forgeProtocolMethods.sessionSubagents,
         {
           sessionId: params.sessionId,
           endedCursor: params.endedCursor,
@@ -5028,8 +5028,8 @@ export function createSparkAgentService(
       // Reason for the fix: per-item prechecks make the CLI scan the whole table once per item (N x 13 synchronous scans). Group by the actual CLI client,
       // scan once per batch for the same client; a failure of one group marks only that group's items as errors and does not affect other groups.
       const results: V4SessionDeletionPreviewBatchItem[] = [];
-      const clients = new Map<string, Promise<ZCodeProtocolClient>>();
-      const groups = new Map<ZCodeProtocolClient, number[]>();
+      const clients = new Map<string, Promise<ForgeProtocolClient>>();
+      const groups = new Map<ForgeProtocolClient, number[]>();
       for (const [index, item] of params.items.entries()) {
         const key = JSON.stringify([
           item.workspace.workspacePath,
@@ -5153,7 +5153,7 @@ export function createSparkAgentService(
         });
       }
       const snapshot = await client.request(
-        zcodeProtocolMethods.sessionRead,
+        forgeProtocolMethods.sessionRead,
         {
           sessionId: params.sessionId,
           deliveryKind: params.deliveryKind,
@@ -5170,7 +5170,7 @@ export function createSparkAgentService(
     async readSessionMessages(params: SparkAgentReadSessionMessagesParams) {
       const client = await getReadOnlyClient(params);
       const result = await client.request(
-        zcodeProtocolMethods.sessionMessages,
+        forgeProtocolMethods.sessionMessages,
         {
           sessionId: params.sessionId,
           afterMessageId: params.afterMessageId,
@@ -5185,7 +5185,7 @@ export function createSparkAgentService(
     async readSessionDebug(params) {
       const client = await getReadOnlyClient(params, "existing-only");
       return client.request(
-        zcodeProtocolMethods.sessionDebug,
+        forgeProtocolMethods.sessionDebug,
         { sessionId: params.sessionId },
         sessionDebugSnapshotSchema,
       );
@@ -5194,7 +5194,7 @@ export function createSparkAgentService(
     async readSessionEvents(params: SparkAgentReadSessionEventsParams) {
       const client = await getReadOnlyClient(params, params.runtimePolicy);
       const result = await client.request(
-        zcodeProtocolMethods.sessionEvents,
+        forgeProtocolMethods.sessionEvents,
         {
           sessionId: params.sessionId,
           afterSeq: params.afterSeq,
@@ -5207,7 +5207,7 @@ export function createSparkAgentService(
 
     async readWorkspacePresentation(params: SparkAgentReadWorkspacePresentationParams) {
       const startedAt = Date.now();
-      logger.info(undefined, "Started requesting ZCode Protocol workspace/readPresentation", {
+      logger.info(undefined, "Started requesting Forge Protocol workspace/readPresentation", {
         workspaceKey: resolveWorkspaceKey(params),
         workspacePath: params.workspacePath,
       });
@@ -5222,7 +5222,7 @@ export function createSparkAgentService(
               workspace: params,
             });
             presentation = await client.request(
-              zcodeProtocolMethods.workspaceReadPresentation,
+              forgeProtocolMethods.workspaceReadPresentation,
               { workspace: buildWorkspaceRef(params) },
               sparkWorkspacePresentationSchema,
             );
@@ -5251,9 +5251,9 @@ export function createSparkAgentService(
           }
         }
         if (!presentation) {
-          throw new Error("ZCode Protocol workspace/readPresentation did not return a result");
+          throw new Error("Forge Protocol workspace/readPresentation did not return a result");
         }
-        logger.info(undefined, "ZCode Protocol workspace/readPresentation finished", {
+        logger.info(undefined, "Forge Protocol workspace/readPresentation finished", {
           durationMs: Date.now() - startedAt,
           slashCommandCount: presentation.slashCommands.length,
           workspaceKey: resolveWorkspaceKey(params),
@@ -5261,7 +5261,7 @@ export function createSparkAgentService(
         });
         return presentation;
       } catch (error) {
-        logger.warn(undefined, "ZCode Protocol workspace/readPresentation failed", {
+        logger.warn(undefined, "Forge Protocol workspace/readPresentation failed", {
           durationMs: Date.now() - startedAt,
           message: error instanceof Error ? error.message : String(error),
           workspaceKey: resolveWorkspaceKey(params),
@@ -5276,7 +5276,7 @@ export function createSparkAgentService(
       // a Settings operation, nor may it require provider/model to be ready.
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.workspaceHookTrustGrant,
+        forgeProtocolMethods.workspaceHookTrustGrant,
         {
           workspace: buildWorkspaceRef(params),
           bundleDigest: params.bundleDigest,
@@ -5289,7 +5289,7 @@ export function createSparkAgentService(
     async setWorkspaceMcpTrust(params) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.workspaceMcpTrust,
+        forgeProtocolMethods.workspaceMcpTrust,
         {
           workspace: buildWorkspaceRef(params),
           serverName: params.serverName,
@@ -5307,7 +5307,7 @@ export function createSparkAgentService(
         // Placed inside the retry closure, so neither a compat retry nor a process rebuild misses the registration.
         rememberClientTarget(client, params);
         return client.request(
-          zcodeProtocolMethods.mcpList,
+          forgeProtocolMethods.mcpList,
           {
             workspace: buildWorkspaceRef(params),
             ...(params.mcpServers !== undefined && !options?.omitMcpServers
@@ -5351,7 +5351,7 @@ export function createSparkAgentService(
             omitMode,
           });
         }
-        if (!isProtocolRequestTimeout(error, zcodeProtocolMethods.mcpList)) {
+        if (!isProtocolRequestTimeout(error, forgeProtocolMethods.mcpList)) {
           throw error;
         }
         logger.warn(undefined, "The MCP status list request timed out, restarting the unresponsive agent and retrying once", {
@@ -5369,7 +5369,7 @@ export function createSparkAgentService(
         // plugins/list reads only local plugin metadata, and like mcp/list uses the default protocol timeout,
         // so a stale client can trigger reclaim and retry within a reasonable time, instead of being held by the 5-minute marketplace I/O timeout.
         return client.request(
-          zcodeProtocolMethods.pluginsList,
+          forgeProtocolMethods.pluginsList,
           {
             workspace: buildWorkspaceRef(params),
             ...(params.configScope ? { configScope: params.configScope } : {}),
@@ -5380,7 +5380,7 @@ export function createSparkAgentService(
       try {
         return await requestPluginsList();
       } catch (error) {
-        if (!isProtocolRequestTimeout(error, zcodeProtocolMethods.pluginsList)) {
+        if (!isProtocolRequestTimeout(error, forgeProtocolMethods.pluginsList)) {
           throw error;
         }
         logger.warn(undefined, "The plugin list request timed out, restarting the unresponsive agent and retrying once", {
@@ -5411,19 +5411,19 @@ export function createSparkAgentService(
       // has no resident Session and cannot serve as the conversation authority.
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.skillsReferenceCatalog,
+        forgeProtocolMethods.skillsReferenceCatalog,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.sessionId ? { sessionId: params.sessionId } : {}),
         },
-        zcodeSkillsReferenceCatalogResultSchema,
+        forgeSkillsReferenceCatalogResultSchema,
       );
     },
 
     async openMcpUiInstance(params) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiOpenInstance,
+        forgeProtocolMethods.mcpUiOpenInstance,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5440,7 +5440,7 @@ export function createSparkAgentService(
     async validateMcpUiInstance(params) {
       const client = await getReadOnlyClient(params);
       await client.request(
-        zcodeProtocolMethods.mcpUiValidateInstance,
+        forgeProtocolMethods.mcpUiValidateInstance,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5454,7 +5454,7 @@ export function createSparkAgentService(
     async recycleMcpUiInstance(params) {
       const client = await getReadOnlyClient(params);
       const result = await client.request(
-        zcodeProtocolMethods.mcpUiCloseInstance,
+        forgeProtocolMethods.mcpUiCloseInstance,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5470,7 +5470,7 @@ export function createSparkAgentService(
     async closeMcpUiInstance(params) {
       const client = await getReadOnlyClient(params);
       await client.request(
-        zcodeProtocolMethods.mcpUiCloseInstance,
+        forgeProtocolMethods.mcpUiCloseInstance,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5485,7 +5485,7 @@ export function createSparkAgentService(
       // Like Skill / Plugin references, the session's frozen catalog exists only in the workspace agent process.
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpReadResource,
+        forgeProtocolMethods.mcpReadResource,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5504,7 +5504,7 @@ export function createSparkAgentService(
       const wire = { ...bound, workspace: buildWorkspaceRef(params) };
       try {
         return await client.request(
-          zcodeProtocolMethods.mcpUiSampling,
+          forgeProtocolMethods.mcpUiSampling,
           wire,
           sparkMcpUiSamplingResultSchema,
           { timeoutMs: MCP_APPS_SAMPLING_TRANSPORT_TIMEOUT_MS },
@@ -5514,7 +5514,7 @@ export function createSparkAgentService(
         const { request: _request, ...cancelParams } = wire;
         void client
           .request(
-            zcodeProtocolMethods.mcpUiCancelSampling,
+            forgeProtocolMethods.mcpUiCancelSampling,
             cancelParams,
             sparkMcpUiCancelCallResultSchema,
           )
@@ -5526,7 +5526,7 @@ export function createSparkAgentService(
       const client = await getReadOnlyClient(params, "existing-only");
       const { workspacePath: _path, workspaceIdentity: _identity, ...bound } = params;
       return client.request(
-        zcodeProtocolMethods.mcpUiCancelSampling,
+        forgeProtocolMethods.mcpUiCancelSampling,
         { ...bound, workspace: buildWorkspaceRef(params) },
         sparkMcpUiCancelCallResultSchema,
       );
@@ -5534,7 +5534,7 @@ export function createSparkAgentService(
     async callMcpToolForUi(params: SparkAgentCallMcpToolForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiCallTool,
+        forgeProtocolMethods.mcpUiCallTool,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5552,7 +5552,7 @@ export function createSparkAgentService(
     async cancelMcpToolCallForUi(params: SparkAgentCancelMcpToolCallForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiCancelCall,
+        forgeProtocolMethods.mcpUiCancelCall,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5569,7 +5569,7 @@ export function createSparkAgentService(
       // The same process as callMcpToolForUi: ownership (pluginId <-> serverName), the mimeType whitelist and the 8 MiB cap all fail closed on the agent side.
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiReadResource,
+        forgeProtocolMethods.mcpUiReadResource,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5585,7 +5585,7 @@ export function createSparkAgentService(
     async listMcpResourcesForUi(params: SparkAgentListMcpResourcesForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiListResources,
+        forgeProtocolMethods.mcpUiListResources,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5601,7 +5601,7 @@ export function createSparkAgentService(
     async listMcpResourceTemplatesForUi(params: SparkAgentListMcpResourcesForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiListResourceTemplates,
+        forgeProtocolMethods.mcpUiListResourceTemplates,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5618,7 +5618,7 @@ export function createSparkAgentService(
       // The subscription is registered on the agent side (reference-counted by server / uri and replayed on reconnect); the host only forwards the identity triple.
       const client = await getReadOnlyClient(params);
       await client.request(
-        zcodeProtocolMethods.mcpUiSubscribeResource,
+        forgeProtocolMethods.mcpUiSubscribeResource,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5636,7 +5636,7 @@ export function createSparkAgentService(
     async unsubscribeMcpResourceForUi(params: SparkAgentMcpResourceSubscriptionForUiParams) {
       const client = await getReadOnlyClient(params);
       await client.request(
-        zcodeProtocolMethods.mcpUiUnsubscribeResource,
+        forgeProtocolMethods.mcpUiUnsubscribeResource,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5654,7 +5654,7 @@ export function createSparkAgentService(
     async registerAppToolsForUi(params: SparkAgentRegisterAppToolsForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiRegisterAppTools,
+        forgeProtocolMethods.mcpUiRegisterAppTools,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5672,7 +5672,7 @@ export function createSparkAgentService(
     async unregisterAppToolsForUi(params: SparkAgentAppToolInstanceForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiUnregisterAppTools,
+        forgeProtocolMethods.mcpUiUnregisterAppTools,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5689,7 +5689,7 @@ export function createSparkAgentService(
     async claimAppToolCallForUi(params: SparkAgentAppToolCallForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiClaimAppToolCall,
+        forgeProtocolMethods.mcpUiClaimAppToolCall,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5707,7 +5707,7 @@ export function createSparkAgentService(
     async resolveAppToolCallForUi(params: SparkAgentResolveAppToolCallForUiParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.mcpUiResolveAppToolCall,
+        forgeProtocolMethods.mcpUiResolveAppToolCall,
         {
           workspace: buildWorkspaceRef(params),
           sessionId: params.sessionId,
@@ -5729,7 +5729,7 @@ export function createSparkAgentService(
       // and do not use the independent plugin management process (it has no start/stop state context for this workspace, for the same reason as mcp/readResource).
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.pluginsListUiSurfaces,
+        forgeProtocolMethods.pluginsListUiSurfaces,
         { workspace: buildWorkspaceRef(params) },
         sparkPluginsListUiSurfacesResultSchema,
       );
@@ -5742,7 +5742,7 @@ export function createSparkAgentService(
     async listSavedWorkflows(params: SparkAgentListSavedWorkflowsParams) {
       const { client, workspace } = await resolveSavedWorkflowCarrier(params);
       return client.request(
-        zcodeProtocolMethods.workflowsList,
+        forgeProtocolMethods.workflowsList,
         { workspace, ...savedWorkflowScopeParam(params) },
         sparkWorkflowsListResultSchema,
       );
@@ -5751,7 +5751,7 @@ export function createSparkAgentService(
     async getSavedWorkflow(params: SparkAgentGetSavedWorkflowParams) {
       const { client, workspace } = await resolveSavedWorkflowCarrier(params);
       return client.request(
-        zcodeProtocolMethods.workflowsGet,
+        forgeProtocolMethods.workflowsGet,
         { workspace, name: params.name, ...savedWorkflowScopeParam(params) },
         sparkWorkflowsGetResultSchema,
       );
@@ -5760,7 +5760,7 @@ export function createSparkAgentService(
     async updateSavedWorkflowMeta(params: SparkAgentUpdateSavedWorkflowMetaParams) {
       const { client, workspace } = await resolveSavedWorkflowCarrier(params);
       return client.request(
-        zcodeProtocolMethods.workflowsUpdateMeta,
+        forgeProtocolMethods.workflowsUpdateMeta,
         { workspace, name: params.name, meta: params.meta, ...savedWorkflowScopeParam(params) },
         sparkWorkflowsUpdateMetaResultSchema,
       );
@@ -5769,7 +5769,7 @@ export function createSparkAgentService(
     async deleteSavedWorkflow(params: SparkAgentDeleteSavedWorkflowParams) {
       const { client, workspace } = await resolveSavedWorkflowCarrier(params);
       return client.request(
-        zcodeProtocolMethods.workflowsDelete,
+        forgeProtocolMethods.workflowsDelete,
         { workspace, name: params.name, ...savedWorkflowScopeParam(params) },
         sparkWorkflowsDeleteResultSchema,
       );
@@ -5778,7 +5778,7 @@ export function createSparkAgentService(
     async listSavedWorkflowRuns(params: SparkAgentListSavedWorkflowRunsParams) {
       const { client, workspace } = await resolveSavedWorkflowCarrier(params);
       return client.request(
-        zcodeProtocolMethods.workflowsRuns,
+        forgeProtocolMethods.workflowsRuns,
         {
           workspace,
           ...(params.name === undefined ? {} : { name: params.name }),
@@ -5795,7 +5795,7 @@ export function createSparkAgentService(
     async moveSavedWorkflow(params: SparkAgentMoveSavedWorkflowParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.workflowsMove,
+        forgeProtocolMethods.workflowsMove,
         { workspace: buildWorkspaceRef(params), name: params.name },
         sparkWorkflowsMoveResultSchema,
       );
@@ -5807,7 +5807,7 @@ export function createSparkAgentService(
     async saveSavedWorkflowFromRun(params: SparkAgentSaveSavedWorkflowFromRunParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.workflowsSave,
+        forgeProtocolMethods.workflowsSave,
         {
           workspace: buildWorkspaceRef(params),
           runId: params.runId,
@@ -5823,7 +5823,7 @@ export function createSparkAgentService(
     async findSavedWorkflowForRun(params: SparkAgentFindSavedWorkflowForRunParams) {
       const client = await getReadOnlyClient(params);
       return client.request(
-        zcodeProtocolMethods.workflowsForRun,
+        forgeProtocolMethods.workflowsForRun,
         {
           workspace: buildWorkspaceRef(params),
           runId: params.runId,
@@ -5836,7 +5836,7 @@ export function createSparkAgentService(
     async resolveSuggestedPluginReference(params: SparkAgentResolveSuggestedPluginReferenceParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsResolveSuggestedReference,
+        forgeProtocolMethods.pluginsResolveSuggestedReference,
         {
           workspace: buildWorkspaceRef(params),
           stableId: params.stableId,
@@ -5864,7 +5864,7 @@ export function createSparkAgentService(
           let children: SparkProcessChildProcess[] = [];
           try {
             const result = await runtime.client.request(
-              zcodeProtocolMethods.processChildProcesses,
+              forgeProtocolMethods.processChildProcesses,
               {},
               sparkProcessChildProcessesResultSchema,
               { timeoutMs: CHILD_PROCESSES_REQUEST_TIMEOUT_MS, lifecycle: "observation", signal },
@@ -5890,7 +5890,7 @@ export function createSparkAgentService(
       // strict, an old CLI receiving the new parameter rejects the whole call; when not wanted the CLI also does not carry it, and old services do not parse the new key.
       const includeExtensionSummary = await supportsPluginExtensionSummary(client);
       return client.request(
-        zcodeProtocolMethods.pluginsOverview,
+        forgeProtocolMethods.pluginsOverview,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.configScope ? { configScope: params.configScope } : {}),
@@ -5904,7 +5904,7 @@ export function createSparkAgentService(
     async addPluginMarketplace(params: SparkAgentAddPluginMarketplaceParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsMarketplaceAdd,
+        forgeProtocolMethods.pluginsMarketplaceAdd,
         {
           workspace: buildWorkspaceRef(params),
           source: params.source,
@@ -5919,7 +5919,7 @@ export function createSparkAgentService(
     async removePluginMarketplace(params: SparkAgentRemovePluginMarketplaceParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsMarketplaceRemove,
+        forgeProtocolMethods.pluginsMarketplaceRemove,
         {
           workspace: buildWorkspaceRef(params),
           marketplace: params.marketplace,
@@ -5932,7 +5932,7 @@ export function createSparkAgentService(
     async updatePluginMarketplace(params: SparkAgentUpdatePluginMarketplaceParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsMarketplaceUpdate,
+        forgeProtocolMethods.pluginsMarketplaceUpdate,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.marketplace ? { marketplace: params.marketplace } : {}),
@@ -5946,7 +5946,7 @@ export function createSparkAgentService(
     async installPlugin(params: SparkAgentInstallPluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsInstall,
+        forgeProtocolMethods.pluginsInstall,
         {
           workspace: buildWorkspaceRef(params),
           pluginName: params.pluginName,
@@ -5963,7 +5963,7 @@ export function createSparkAgentService(
     async cancelPluginOperation(params: SparkAgentCancelPluginOperationParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsCancelOperation,
+        forgeProtocolMethods.pluginsCancelOperation,
         { operationId: params.operationId },
         sparkPluginsCancelOperationResultSchema,
         { timeoutMs: PLUGIN_OPERATION_CANCEL_REQUEST_TIMEOUT_MS },
@@ -5973,7 +5973,7 @@ export function createSparkAgentService(
     async uninstallPlugin(params: SparkAgentUninstallPluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsUninstall,
+        forgeProtocolMethods.pluginsUninstall,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.pluginId ? { pluginId: params.pluginId } : {}),
@@ -5989,7 +5989,7 @@ export function createSparkAgentService(
     async updatePlugin(params: SparkAgentUpdatePluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsUpdate,
+        forgeProtocolMethods.pluginsUpdate,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.pluginId ? { pluginId: params.pluginId } : {}),
@@ -6003,7 +6003,7 @@ export function createSparkAgentService(
     async restoreBuiltinPlugin(params: SparkAgentRestoreBuiltinPluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsRestoreBuiltin,
+        forgeProtocolMethods.pluginsRestoreBuiltin,
         {
           workspace: buildWorkspaceRef(params),
           pluginId: params.pluginId,
@@ -6016,7 +6016,7 @@ export function createSparkAgentService(
     async configurePlugin(params: SparkAgentConfigurePluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsConfigure,
+        forgeProtocolMethods.pluginsConfigure,
         {
           workspace: buildWorkspaceRef(params),
           pluginId: params.pluginId,
@@ -6033,7 +6033,7 @@ export function createSparkAgentService(
     async resetPluginConfig(params: SparkAgentResetPluginConfigParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsResetConfig,
+        forgeProtocolMethods.pluginsResetConfig,
         {
           workspace: buildWorkspaceRef(params),
           pluginId: params.pluginId,
@@ -6047,7 +6047,7 @@ export function createSparkAgentService(
     async validatePlugin(params: SparkAgentValidatePluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsValidate,
+        forgeProtocolMethods.pluginsValidate,
         {
           workspace: buildWorkspaceRef(params),
           ...(params.pluginName ? { pluginName: params.pluginName } : {}),
@@ -6062,7 +6062,7 @@ export function createSparkAgentService(
     async describePlugin(params: SparkAgentDescribePluginParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsDescribe,
+        forgeProtocolMethods.pluginsDescribe,
         {
           workspace: buildWorkspaceRef(params),
           marketplace: params.marketplace,
@@ -6076,7 +6076,7 @@ export function createSparkAgentService(
     async setPluginEnabled(params: SparkAgentSetPluginEnabledParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsSetEnabled,
+        forgeProtocolMethods.pluginsSetEnabled,
         {
           workspace: buildWorkspaceRef(params),
           pluginId: params.pluginId,
@@ -6092,7 +6092,7 @@ export function createSparkAgentService(
     async setWorkspacePluginTrust(params: SparkAgentSetWorkspacePluginTrustParams) {
       const client = await getPluginManagementClient();
       return client.request(
-        zcodeProtocolMethods.pluginsWorkspaceTrust,
+        forgeProtocolMethods.pluginsWorkspaceTrust,
         {
           workspace: buildWorkspaceRef(params),
           pluginRoot: params.pluginRoot,
@@ -6223,7 +6223,7 @@ export function createSparkAgentService(
         if (!operationId) return;
         void client
           .request(
-            zcodeProtocolMethods.workspaceCancelGenerateText,
+            forgeProtocolMethods.workspaceCancelGenerateText,
             { operationId },
             sparkWorkspaceCancelGenerateTextResultSchema,
             { timeoutMs: 5_000 },
@@ -6241,7 +6241,7 @@ export function createSparkAgentService(
       params.signal?.addEventListener("abort", cancel, { once: true });
       try {
         return await client.request(
-          zcodeProtocolMethods.workspaceGenerateText,
+          forgeProtocolMethods.workspaceGenerateText,
           {
             workspace: buildWorkspaceRef(params),
             selection: params.selection,
@@ -6275,7 +6275,7 @@ export function createSparkAgentService(
         refreshRegistry: true,
       });
       return client.request(
-        zcodeProtocolMethods.providerTestModelConnectivity,
+        forgeProtocolMethods.providerTestModelConnectivity,
         {
           workspace: buildWorkspaceRef(params),
           selection: params.selection,
@@ -6322,7 +6322,7 @@ export function createSparkAgentService(
       });
       try {
         const result = await client.request(
-          zcodeProtocolMethods.sessionSend,
+          forgeProtocolMethods.sessionSend,
           buildSessionSendParams(protocolParams),
           sparkSessionSendResultSchema,
         );
@@ -6355,7 +6355,7 @@ export function createSparkAgentService(
             workspacePath: params.workspacePath,
           });
           const result = await client.request(
-            zcodeProtocolMethods.sessionSend,
+            forgeProtocolMethods.sessionSend,
             buildSessionSendParams(protocolParams, new Set(compatFields)),
             sparkSessionSendResultSchema,
           );
@@ -6379,7 +6379,7 @@ export function createSparkAgentService(
       const startedAt = Date.now();
       const client = await getClient(params);
       const sessionTraceId = getSessionTraceId(params);
-      logger.info(sessionTraceId ?? params.inputId, "ZCode Protocol session/compact started", {
+      logger.info(sessionTraceId ?? params.inputId, "Forge Protocol session/compact started", {
         inputId: params.inputId,
         sessionId: params.sessionId,
         workspaceKey: resolveWorkspaceKey(params),
@@ -6387,7 +6387,7 @@ export function createSparkAgentService(
       });
       try {
         const result = await client.request(
-          zcodeProtocolMethods.sessionCompact,
+          forgeProtocolMethods.sessionCompact,
           buildSessionCompactParams(params),
           sparkSessionCompactResultSchema,
           {
@@ -6396,7 +6396,7 @@ export function createSparkAgentService(
             timeoutMs: SESSION_COMPACT_REQUEST_TIMEOUT_MS,
           },
         );
-        logger.info(sessionTraceId ?? params.inputId, "ZCode Protocol session/compact ACK", {
+        logger.info(sessionTraceId ?? params.inputId, "Forge Protocol session/compact ACK", {
           durationMs: Date.now() - startedAt,
           inputId: params.inputId,
           sessionId: params.sessionId,
@@ -6405,7 +6405,7 @@ export function createSparkAgentService(
         });
         return result;
       } catch (error) {
-        logger.warn(sessionTraceId ?? params.inputId, "ZCode Protocol session/compact failed", {
+        logger.warn(sessionTraceId ?? params.inputId, "Forge Protocol session/compact failed", {
           durationMs: Date.now() - startedAt,
           error: error instanceof Error ? error.message : String(error),
           inputId: params.inputId,
@@ -6420,7 +6420,7 @@ export function createSparkAgentService(
     async goalSession(params: SparkAgentGoalParams) {
       const startedAt = Date.now();
       const client = await getClient(params);
-      logger.info(params.inputId, "Started requesting ZCode Protocol session/goal", {
+      logger.info(params.inputId, "Started requesting Forge Protocol session/goal", {
         action: params.action,
         hasObjective: Boolean(params.objective?.trim()),
         sessionId: params.sessionId,
@@ -6429,7 +6429,7 @@ export function createSparkAgentService(
       });
       try {
         const result = await client.request(
-          zcodeProtocolMethods.sessionGoal,
+          forgeProtocolMethods.sessionGoal,
           {
             sessionId: params.sessionId,
             inputId: params.inputId,
@@ -6439,7 +6439,7 @@ export function createSparkAgentService(
           },
           sparkSessionGoalResultSchema,
         );
-        logger.info(params.inputId, "ZCode Protocol session/goal finished", {
+        logger.info(params.inputId, "Forge Protocol session/goal finished", {
           action: params.action,
           durationMs: Date.now() - startedAt,
           messageCount: result.snapshot.messages.length,
@@ -6452,7 +6452,7 @@ export function createSparkAgentService(
         });
         return result;
       } catch (error) {
-        logger.warn(params.inputId, "ZCode Protocol session/goal failed", {
+        logger.warn(params.inputId, "Forge Protocol session/goal failed", {
           action: params.action,
           durationMs: Date.now() - startedAt,
           message: error instanceof Error ? error.message : String(error),
@@ -6471,7 +6471,7 @@ export function createSparkAgentService(
     ): Promise<boolean> {
       const client = await getClient(params);
       const result = await client.request(
-        zcodeProtocolMethods.sessionClose,
+        forgeProtocolMethods.sessionClose,
         {
           sessionId: params.sessionId,
           ...(params.expectedPersistence
@@ -6489,7 +6489,7 @@ export function createSparkAgentService(
       const client = processManager.getExistingClient(params);
       if (!client || client.isDisposed) return { released: [], busy: [] };
       return await client.request(
-        zcodeProtocolMethods.sessionReleaseUnderDirectory,
+        forgeProtocolMethods.sessionReleaseUnderDirectory,
         { directory: params.directory },
         sparkSessionReleaseUnderDirectoryResultSchema,
       );
@@ -6509,7 +6509,7 @@ export function createSparkAgentService(
     async setModel(params: SparkAgentSetModelParams) {
       const startedAt = Date.now();
       const client = await getClient(params);
-      logger.info(undefined, "Started requesting ZCode Protocol session/setModel", {
+      logger.info(undefined, "Started requesting Forge Protocol session/setModel", {
         expectedRevision: params.expectedRevision ?? null,
         persistAsWorkspaceLastUsed: params.persistAsWorkspaceLastUsed ?? null,
         requestedModel: formatModelSelectionForLog(params.model),
@@ -6519,7 +6519,7 @@ export function createSparkAgentService(
       });
       try {
         const snapshot = await client.request(
-          zcodeProtocolMethods.sessionSetModel,
+          forgeProtocolMethods.sessionSetModel,
           {
             sessionId: params.sessionId,
             model: params.model,
@@ -6528,7 +6528,7 @@ export function createSparkAgentService(
           },
           sparkSessionStateSnapshotSchema,
         );
-        logger.info(undefined, "ZCode Protocol session/setModel finished", {
+        logger.info(undefined, "Forge Protocol session/setModel finished", {
           durationMs: Date.now() - startedAt,
           requestedModel: formatModelSelectionForLog(params.model),
           sessionId: params.sessionId,
@@ -6538,7 +6538,7 @@ export function createSparkAgentService(
         });
         return snapshot;
       } catch (error) {
-        logger.warn(undefined, "ZCode Protocol session/setModel failed", {
+        logger.warn(undefined, "Forge Protocol session/setModel failed", {
           durationMs: Date.now() - startedAt,
           message: error instanceof Error ? error.message : String(error),
           requestedModel: formatModelSelectionForLog(params.model),
@@ -6553,7 +6553,7 @@ export function createSparkAgentService(
     async setThoughtLevel(params: SparkAgentSetThoughtLevelParams) {
       const client = await getClient(params);
       const snapshot = await client.request(
-        zcodeProtocolMethods.sessionSetThoughtLevel,
+        forgeProtocolMethods.sessionSetThoughtLevel,
         {
           sessionId: params.sessionId,
           thoughtLevel: params.thoughtLevel,
@@ -6568,7 +6568,7 @@ export function createSparkAgentService(
     async setMode(params: SparkAgentSetModeParams) {
       const client = await getClient(params);
       return client.request(
-        zcodeProtocolMethods.sessionSetMode,
+        forgeProtocolMethods.sessionSetMode,
         {
           sessionId: params.sessionId,
           mode: params.mode,
@@ -6581,7 +6581,7 @@ export function createSparkAgentService(
     // v128: AI comment review. Listing feeds the review card; resolve carries Chasin's explicit decision.
     async listStagedAiComments(params: SparkAgentListStagedAiCommentsParams) {
       const client = await getClient(params);
-      return client.request<SparkAgentStagedAiComment[]>(zcodeProtocolMethods.aiCommentWatchListStaged, {
+      return client.request<SparkAgentStagedAiComment[]>(forgeProtocolMethods.aiCommentWatchListStaged, {
         root: params.root,
       });
     },
@@ -6589,7 +6589,7 @@ export function createSparkAgentService(
     async resolveStagedAiComment(params: SparkAgentResolveStagedAiCommentParams) {
       const client = await getClient(params);
       return client.request<SparkAgentResolveStagedAiCommentResult>(
-        zcodeProtocolMethods.aiCommentWatchResolve,
+        forgeProtocolMethods.aiCommentWatchResolve,
         {
           root: params.root,
           id: params.id,
@@ -6604,15 +6604,15 @@ export function createSparkAgentService(
       const pending = takePendingSessionRuntimePreferences(params.requestId);
       if (!pending) {
         logger.warn(undefined, "The runtime preference response found no pending request", {
-          event: "zcode_agent.runtime_preferences.response_without_pending",
-          module: "services.zcode_agent",
+          event: "forge_agent.runtime_preferences.response_without_pending",
+          module: "services.forge_agent",
           requestId: params.requestId,
         });
         throw new Error(`Spark session runtime preferences request not found: ${params.requestId}`);
       }
       const responseContext = {
-        event: "zcode_agent.runtime_preferences.host_response_received",
-        module: "services.zcode_agent",
+        event: "forge_agent.runtime_preferences.host_response_received",
+        module: "services.forge_agent",
         requestId: params.requestId,
         scope: pending.request.scope,
         sessionId: pending.request.sessionId,
@@ -6896,7 +6896,7 @@ export function createSparkAgentService(
               return;
             }
             const result = await client.request(
-              zcodeProtocolMethods.sessionSubscribe,
+              forgeProtocolMethods.sessionSubscribe,
               {
                 sessionId: params.sessionId,
                 deliveryKind: params.deliveryKind,
@@ -7956,8 +7956,8 @@ export function createSparkAgentService(
     onDynamicPluginStartupDegraded(params: SparkAgentWorkspaceTarget) {
       return (listener) => {
         const key = resolveWorkspaceKey(params);
-        let seen: ZCodeProtocolClient | undefined;
-        const accept = (client: ZCodeProtocolClient) => {
+        let seen: ForgeProtocolClient | undefined;
+        const accept = (client: ForgeProtocolClient) => {
           if (client.isDisposed || !client.pluginStartupDegraded || seen === client) return;
           seen = client;
           listener();
@@ -7996,7 +7996,7 @@ export function createSparkAgentService(
           for (const [sessionId, key] of clientSessions.get(client) ?? []) {
             if (key !== resolveWorkspaceKey(params)) continue;
             await client.request(
-              zcodeProtocolMethods.sessionClose,
+              forgeProtocolMethods.sessionClose,
               { sessionId, expectedPersistence: "deferred" },
               sparkSessionCloseResultSchema,
               { invalidateConnectionOnTimeout: false },

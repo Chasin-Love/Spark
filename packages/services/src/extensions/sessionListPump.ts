@@ -5,7 +5,7 @@ import {
   type SessionListEvent,
   type SessionListRow,
 } from "@spark/shared/extension-host";
-import type { WindowHostControllerTaskRow } from "@spark/shared/zcode-protocol-v4";
+import type { WindowHostControllerTaskRow } from "@spark/shared/forge-protocol-v4";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { CapabilitySubscription } from "#src/extensions/capabilityTypes.js";
 

@@ -1,11 +1,11 @@
 /* eslint-disable max-lines -- the raw RPC schema, exact metering, encoding and the single-assembly state machine share the same set of physical invariants. */
 import { z } from "zod";
-import { PROTOCOL_V4_LIMITS } from "./zcode-protocol-v4/core.js";
+import { PROTOCOL_V4_LIMITS } from "./forge-protocol-v4/core.js";
 import {
   crc32WireBytes,
   decodeWireBase64,
   encodeWireBytesBase64,
-} from "./zcode-protocol-v4/wire-binary.js";
+} from "./forge-protocol-v4/wire-binary.js";
 
 export const WEB_REMOTE_CONTROL_RPC_TRANSPORT_LIMITS = {
   maxPhysicalFrameBytes: PROTOCOL_V4_LIMITS.maxFrameBytes,
@@ -59,7 +59,7 @@ function isCanonicalBase64(value: string): boolean {
 
 export const webRemoteControlRpcTransportFrameSchema = z
   .object({
-    zcode_type: z.literal("rpc-frame"),
+    forge_type: z.literal("rpc-frame"),
     bridgeSessionId: webRemoteControlRpcTransportIdSchema,
     bridgeGeneration: nonnegativeSafeIntegerSchema.optional(),
     recoveryId: webRemoteControlRpcTransportIdSchema.optional(),
@@ -111,7 +111,7 @@ export type WebRemoteControlRpcTransportFramePayload = z.infer<
 
 export const webRemoteControlRpcTransportAckSchema = z
   .object({
-    zcode_type: z.literal("rpc-frame-ack"),
+    forge_type: z.literal("rpc-frame-ack"),
     bridgeSessionId: webRemoteControlRpcTransportIdSchema,
     bridgeGeneration: nonnegativeSafeIntegerSchema.optional(),
     recoveryId: webRemoteControlRpcTransportIdSchema.optional(),
@@ -301,7 +301,7 @@ function frameShell(params: {
   dataBase64: string;
 }): WebRemoteControlRpcTransportFramePayload {
   return {
-    zcode_type: "rpc-frame",
+    forge_type: "rpc-frame",
     ...params.identity,
     seq: params.seq,
     messageSeq: params.messageSeq,

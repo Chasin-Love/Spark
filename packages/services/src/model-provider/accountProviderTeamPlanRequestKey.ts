@@ -48,10 +48,10 @@ export async function resolveAccountTeamPlanRuntimeMaterial(
     });
     return null;
   }
-  const zcodeJwtToken = account.zcodeJwtToken;
-  if (family === "bigmodel" && zcodeJwtToken && token === zcodeJwtToken) {
+  const forgeJwtToken = account.forgeJwtToken;
+  if (family === "bigmodel" && forgeJwtToken && token === forgeJwtToken) {
     // BigModel /api/biz accepts only the login access token and must not use a Spark JWT wrongly stored by an old version.
-    log.warn(undefined, "Team Plan runtime key projection skipped: stale zcode JWT token", {
+    log.warn(undefined, "Team Plan runtime key projection skipped: stale forge JWT token", {
       family,
       projectId,
     });

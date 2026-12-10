@@ -69,7 +69,7 @@ import { fetchBigModelSubscriptionSummary } from "./bigmodelSubscriptionProvider
 import {
   fetchMcpQuotaSnapshot,
   type OfficialMcpCredentialSource,
-} from "./zcodeMcpQuotaProvider.js";
+} from "./forgeMcpQuotaProvider.js";
 import type { BigModelUsageQuotaEnvelope } from "./bigmodelUsageQuotaMapper.js";
 import { normalizeLimits, pickPrimaryLimit } from "./bigmodelUsageQuotaMapper.js";
 
@@ -161,7 +161,7 @@ interface TeamPlanContext {
 }
 
 interface CodingPlanResetAuthorization {
-  zcodeAuthorization: string;
+  forgeAuthorization: string;
   codingPlanAuthorization: string;
   teamContext: TeamPlanContext | null;
 }
@@ -678,7 +678,7 @@ export class BigModelUsageQuotaProvider {
       throw new Error("coding_plan_reset_account_access_required");
     }
     const account = await this.loadOAuthAccountMaterial(accountAccess.family);
-    if (!account?.zcodeJwtToken) throw new Error("coding_plan_reset_zcode_jwt_required");
+    if (!account?.forgeJwtToken) throw new Error("coding_plan_reset_forge_jwt_required");
     if (!account.accessToken.trim()) throw new Error("coding_plan_reset_maas_jwt_required");
     await this.assertUnchangedRequestAccess(request.accountAccess, accountAccess);
     // The linked plan does not necessarily share the name of the main login channel. The two JWTs must come from the same session snapshot, to prevent splicing when switching accounts.
@@ -689,9 +689,9 @@ export class BigModelUsageQuotaProvider {
       )
     )
       throw new Error("coding_plan_reset_account_changed");
-    const zcodeJwt = account.zcodeJwtToken;
+    const forgeJwt = account.forgeJwtToken;
     return {
-      zcodeAuthorization: /^Bearer\s/i.test(zcodeJwt) ? zcodeJwt : `Bearer ${zcodeJwt}`,
+      forgeAuthorization: /^Bearer\s/i.test(forgeJwt) ? forgeJwt : `Bearer ${forgeJwt}`,
       codingPlanAuthorization: account.accessToken.trim(),
       teamContext: resolveTeamPlanContext(accountAccess),
     };
@@ -1000,7 +1000,7 @@ function createCodingPlanResetHeaders(
   includeTargetScope: boolean,
 ): Record<string, string> {
   const headers: Record<string, string> = {
-    Authorization: authorization.zcodeAuthorization,
+    Authorization: authorization.forgeAuthorization,
     "X-Bigmodel-Authorization": authorization.codingPlanAuthorization,
   };
   if (!includeTargetScope) {

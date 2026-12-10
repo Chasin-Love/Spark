@@ -54,8 +54,8 @@ function decodeLegacySelection(row: LegacySelectionRow): ModelSelection | undefi
       if (!reasoningLevel) return undefined;
       model = model.slice(0, levelSeparator);
     }
-  } else if (["glm", "zcode"].includes(provider)) {
-    // Legacy provider=glm/zcode is the execution backend, not a vendor identity.
+  } else if (["glm", "forge"].includes(provider)) {
+    // Legacy provider=glm/forge is the execution backend, not a vendor identity.
     return undefined;
   }
   provider = provider.trim();

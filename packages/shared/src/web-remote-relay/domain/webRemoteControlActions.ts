@@ -13,7 +13,7 @@ export const WEB_REMOTE_CONTROL_RENDERER_ACTION_TIMEOUT_MS = 30_000;
 export const WEB_REMOTE_CONTROL_LOCAL_PROJECT_ROOT_DIR = "SparkProject";
 
 export interface WebRemoteControlWorkspaceCreateRequestPayload {
-  zcode_type: "workspace-create-request";
+  forge_type: "workspace-create-request";
   requestId: string;
   /** The project directory name: non-empty after trimming leading and trailing whitespace, and containing no `/` or `\`. A directory with the same name is reused directly. */
   name: string;
@@ -21,7 +21,7 @@ export interface WebRemoteControlWorkspaceCreateRequestPayload {
 
 export type WebRemoteControlWorkspaceCreateResponsePayload =
   | {
-      zcode_type: "workspace-create-response";
+      forge_type: "workspace-create-response";
       requestId: string;
       success: true;
       workspacePath: string;
@@ -31,14 +31,14 @@ export type WebRemoteControlWorkspaceCreateResponsePayload =
       hostId?: string;
     }
   | {
-      zcode_type: "workspace-create-response";
+      forge_type: "workspace-create-response";
       requestId: string;
       success: false;
       error: string;
     };
 
 export interface WebRemoteControlTaskPinRequestPayload {
-  zcode_type: "task-pin-request";
+  forge_type: "task-pin-request";
   requestId: string;
   taskId: string;
   workspacePath: string;
@@ -48,14 +48,14 @@ export interface WebRemoteControlTaskPinRequestPayload {
 
 export type WebRemoteControlTaskPinResponsePayload =
   | {
-      zcode_type: "task-pin-response";
+      forge_type: "task-pin-response";
       requestId: string;
       taskId: string;
       success: true;
       pinned: boolean;
     }
   | {
-      zcode_type: "task-pin-response";
+      forge_type: "task-pin-response";
       requestId: string;
       taskId: string;
       success: false;
@@ -63,7 +63,7 @@ export type WebRemoteControlTaskPinResponsePayload =
     };
 
 export interface WebRemoteControlTaskArchiveRequestPayload {
-  zcode_type: "task-archive-request";
+  forge_type: "task-archive-request";
   requestId: string;
   taskId: string;
   workspacePath: string;
@@ -74,7 +74,7 @@ export interface WebRemoteControlTaskArchiveRequestPayload {
 
 export type WebRemoteControlTaskArchiveResponsePayload =
   | {
-      zcode_type: "task-archive-response";
+      forge_type: "task-archive-response";
       requestId: string;
       taskId: string;
       success: true;
@@ -82,7 +82,7 @@ export type WebRemoteControlTaskArchiveResponsePayload =
       archived: boolean;
     }
   | {
-      zcode_type: "task-archive-response";
+      forge_type: "task-archive-response";
       requestId: string;
       taskId: string;
       success: false;
@@ -147,17 +147,17 @@ export function normalizeWebRemoteControlWorkspaceName(name: string): string {
 
 /**
  * An unrecognized request-type payload needs an app-error reply, so old and new versions can degrade to each other.
- * Only "a string zcode_type + a non-empty requestId + ending with -request" is recognized; responses/pushes/garbage data are still silently dropped,
+ * Only "a string forge_type + a non-empty requestId + ending with -request" is recognized; responses/pushes/garbage data are still silently dropped,
  * to avoid both ends answering each other's unknown replies with errors and forming a loop.
  */
 export function resolveUnrecognizedWebRemoteControlRequest(
   value: unknown,
-): { requestId: string; zcodeType: string } | null {
+): { requestId: string; forgeType: string } | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
-  const zcodeType = record.zcode_type;
+  const forgeType = record.forge_type;
   const requestId = record.requestId;
-  if (typeof zcodeType !== "string" || !zcodeType.endsWith("-request")) return null;
+  if (typeof forgeType !== "string" || !forgeType.endsWith("-request")) return null;
   if (typeof requestId !== "string" || !requestId.trim()) return null;
-  return { requestId, zcodeType };
+  return { requestId, forgeType };
 }

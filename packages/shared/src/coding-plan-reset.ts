@@ -39,4 +39,4 @@ export interface CodingPlanResetUseRequest extends CodingPlanResetScopeRequest {
 export interface CodingPlanResetUseResult {
   used: true;
 }
-import type { SparkAccountAccess, SparkProviderAccountAccess } from "./zcode-protocol/index.js";
+import type { SparkAccountAccess, SparkProviderAccountAccess } from "./forge-protocol/index.js";

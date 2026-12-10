@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { SparkPromptAttachment } from "@spark/shared";
-import { PROTOCOL_V4_LIMITS, type AttachmentRef } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS, type AttachmentRef } from "@spark/shared/forge-protocol-v4";
 import type { ISparkAgentService, SparkAgentSessionTarget } from "#src/spark-agent/sparkAgent.js";
 
 const CHUNK_BYTES = 384 * 1024;

@@ -4,7 +4,7 @@ import {
   SPARK_AGENT_PROVIDER,
   type SparkTaskMeta,
 } from "@spark/shared";
-import type { SessionsIndexReconcileResult } from "@spark/shared/zcode-protocol-v4";
+import type { SessionsIndexReconcileResult } from "@spark/shared/forge-protocol-v4";
 import type {
   TaskFactChange,
   TaskFactSource,

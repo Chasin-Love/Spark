@@ -325,7 +325,7 @@ export function createGitCheckpointRepo(options?: {
             "commit-tree",
             treeResult.stdout.trim(),
             "-m",
-            `zcode checkpoint ${params.checkpointId}`,
+            `forge checkpoint ${params.checkpointId}`,
           ],
           env,
         });

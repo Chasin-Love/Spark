@@ -5,298 +5,298 @@
 // removed. Never add keys whose old name must remain readable by other code.
 export const LEGACY_LOCAL_STORAGE_KEY_MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
   [
-    "zcode-theme",
+    "forge-theme",
     "spark-theme"
   ],
   [
-    "zcode-locale",
+    "forge-locale",
     "spark-locale"
   ],
   [
-    "zcode-locale-preference",
+    "forge-locale-preference",
     "spark-locale-preference"
   ],
   [
-    "zcode-interface-mode",
+    "forge-interface-mode",
     "spark-interface-mode"
   ],
   [
-    "zcode-mcp-config",
+    "forge-mcp-config",
     "spark-mcp-config"
   ],
   [
-    "zcode-mcp-enabled-states",
+    "forge-mcp-enabled-states",
     "spark-mcp-enabled-states"
   ],
   [
-    "zcode-mcp-deleted-preload",
+    "forge-mcp-deleted-preload",
     "spark-mcp-deleted-preload"
   ],
   [
-    "zcode-file-manager-navigation-preferences",
+    "forge-file-manager-navigation-preferences",
     "spark-file-manager-navigation-preferences"
   ],
   [
-    "zcode-performance-mode",
+    "forge-performance-mode",
     "spark-performance-mode"
   ],
   [
-    "zcode-macos-font-smoothing",
+    "forge-macos-font-smoothing",
     "spark-macos-font-smoothing"
   ],
   [
-    "zcode-hide-project-device-names",
+    "forge-hide-project-device-names",
     "spark-hide-project-device-names"
   ],
   [
-    "zcode-code-preview-settings",
+    "forge-code-preview-settings",
     "spark-code-preview-settings"
   ],
   [
-    "zcode-automations-page-tab",
+    "forge-automations-page-tab",
     "spark-automations-page-tab"
   ],
   [
-    "zcode-ui-font-size-px",
+    "forge-ui-font-size-px",
     "spark-ui-font-size-px"
   ],
   [
-    "zcode-last-editor-id",
+    "forge-last-editor-id",
     "spark-last-editor-id"
   ],
   [
-    "zcode-workspace-expansion",
+    "forge-workspace-expansion",
     "spark-workspace-expansion"
   ],
   [
-    "zcode-v4-session-workbench-groups:v1",
+    "forge-v4-session-workbench-groups:v1",
     "spark-v4-session-workbench-groups:v1"
   ],
   [
-    "zcode-v4-pane-layout:v2",
+    "forge-v4-pane-layout:v2",
     "spark-v4-pane-layout:v2"
   ],
   [
-    "zcode-v4-pane-layout:v1",
+    "forge-v4-pane-layout:v1",
     "spark-v4-pane-layout:v1"
   ],
   [
-    "zcode-draft-model-migration-notice:v1",
+    "forge-draft-model-migration-notice:v1",
     "spark-draft-model-migration-notice:v1"
   ],
   [
-    "zcode-workflow-run-acknowledged",
+    "forge-workflow-run-acknowledged",
     "spark-workflow-run-acknowledged"
   ],
   [
-    "zcode-source-update-notifications-v1",
+    "forge-source-update-notifications-v1",
     "spark-source-update-notifications-v1"
   ],
   [
-    "zcode:sidebar-usage-coding-plan-provider",
+    "forge:sidebar-usage-coding-plan-provider",
     "spark:sidebar-usage-coding-plan-provider"
   ],
   [
-    "zcode-sidebar-purpose-section-preferences",
+    "forge-sidebar-purpose-section-preferences",
     "spark-sidebar-purpose-section-preferences"
   ],
   [
-    "zcode-settings-last-section",
+    "forge-settings-last-section",
     "spark-settings-last-section"
   ],
   [
-    "zcode-project-sidebar-preferences",
+    "forge-project-sidebar-preferences",
     "spark-project-sidebar-preferences"
   ],
   [
-    "zcode-sidebar-task-preferences",
+    "forge-sidebar-task-preferences",
     "spark-sidebar-task-preferences"
   ],
   [
-    "zcode-grouped-task-collapsed-groups",
+    "forge-grouped-task-collapsed-groups",
     "spark-grouped-task-collapsed-groups"
   ],
   [
-    "zcode:side-pane-full-view:floating-anchor",
+    "forge:side-pane-full-view:floating-anchor",
     "spark:side-pane-full-view:floating-anchor"
   ],
   [
-    "zcode-notification-enabled",
+    "forge-notification-enabled",
     "spark-notification-enabled"
   ],
   [
-    "zcode-notification-sound-enabled",
+    "forge-notification-sound-enabled",
     "spark-notification-sound-enabled"
   ],
   [
-    "zcode-task-snapshot-cache:v1",
+    "forge-task-snapshot-cache:v1",
     "spark-task-snapshot-cache:v1"
   ],
   [
-    "zcode:workspace-shell:sidebar-auto-hide",
+    "forge:workspace-shell:sidebar-auto-hide",
     "spark:workspace-shell:sidebar-auto-hide"
   ],
   [
-    "zcode:global-notice:v1",
+    "forge:global-notice:v1",
     "spark:global-notice:v1"
   ],
   [
-    "zcode:workspace-shell:sidebar-width-px",
+    "forge:workspace-shell:sidebar-width-px",
     "spark:workspace-shell:sidebar-width-px"
   ],
   [
-    "zcode-cua-permission-status",
+    "forge-cua-permission-status",
     "spark-cua-permission-status"
   ],
   [
-    "zcode:developer-tools:enabled",
+    "forge:developer-tools:enabled",
     "spark:developer-tools:enabled"
   ],
   [
-    "zcode:token-debug:enabled",
+    "forge:token-debug:enabled",
     "spark:token-debug:enabled"
   ],
   [
-    "zcode:auth:jwt-invalid-restart",
+    "forge:auth:jwt-invalid-restart",
     "spark:auth:jwt-invalid-restart"
   ],
   [
-    "zcode-last-agent-provider",
+    "forge-last-agent-provider",
     "spark-last-agent-provider"
   ],
   [
-    "zcode-conversation-selections",
+    "forge-conversation-selections",
     "spark-conversation-selections"
   ],
   [
-    "zcode-v4-client-id:v1",
+    "forge-v4-client-id:v1",
     "spark-v4-client-id:v1"
   ],
   [
-    "zcode-v4-editor-id:v1",
+    "forge-v4-editor-id:v1",
     "spark-v4-editor-id:v1"
   ],
   [
-    "zcode-settings-section-intent",
+    "forge-settings-section-intent",
     "spark-settings-section-intent"
   ],
   [
-    "zcode-settings-usage-tab-intent",
+    "forge-settings-usage-tab-intent",
     "spark-settings-usage-tab-intent"
   ],
   [
-    "zcode-settings-plugin-tab-intent",
+    "forge-settings-plugin-tab-intent",
     "spark-settings-plugin-tab-intent"
   ],
   [
-    "zcode-settings-plugin-origin-intent",
+    "forge-settings-plugin-origin-intent",
     "spark-settings-plugin-origin-intent"
   ],
   [
-    "zcode-settings-plugin-scope-key-intent",
+    "forge-settings-plugin-scope-key-intent",
     "spark-settings-plugin-scope-key-intent"
   ],
   [
-    "zcode-settings-source-server-id-intent",
+    "forge-settings-source-server-id-intent",
     "spark-settings-source-server-id-intent"
   ],
   [
-    "zcode-settings-source-server-details-intent",
+    "forge-settings-source-server-details-intent",
     "spark-settings-source-server-details-intent"
   ],
   [
-    "zcode-settings-model-provider-id-intent",
+    "forge-settings-model-provider-id-intent",
     "spark-settings-model-provider-id-intent"
   ],
   [
-    "zcode-settings-hook-workspace-path-intent",
+    "forge-settings-hook-workspace-path-intent",
     "spark-settings-hook-workspace-path-intent"
   ],
   [
-    "zcode-v4-pending-commands:v1",
+    "forge-v4-pending-commands:v1",
     "spark-v4-pending-commands:v1"
   ],
   [
-    "zcode-web-remote-last-device-sid",
+    "forge-web-remote-last-device-sid",
     "spark-web-remote-last-device-sid"
   ],
   [
-    "zcode-web-remote-last-device-mid",
+    "forge-web-remote-last-device-mid",
     "spark-web-remote-last-device-mid"
   ],
   [
-    "zcode-web-remote-device-names",
+    "forge-web-remote-device-names",
     "spark-web-remote-device-names"
   ],
   [
-    "zcodejwttoken",
+    "forgejwttoken",
     "sparkjwttoken"
   ]
 ];
 
 export const LEGACY_LOCAL_STORAGE_PREFIX_MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
   [
-    "zcode:usage-entitlement:subscription-v2:",
+    "forge:usage-entitlement:subscription-v2:",
     "spark:usage-entitlement:subscription-v2:"
   ],
   [
-    "zcode-v4-composer-project-drafts:v1:",
+    "forge-v4-composer-project-drafts:v1:",
     "spark-v4-composer-project-drafts:v1:"
   ],
   [
-    "zcode-command-center-search-history:",
+    "forge-command-center-search-history:",
     "spark-command-center-search-history:"
   ],
   [
-    "zcode-composer-workspace-scope:v1:",
+    "forge-composer-workspace-scope:v1:",
     "spark-composer-workspace-scope:v1:"
   ],
   [
-    "zcode-model-selection-recent-v1:",
+    "forge-model-selection-recent-v1:",
     "spark-model-selection-recent-v1:"
   ],
   [
-    "zcode-draft-model-migration:v1:",
+    "forge-draft-model-migration:v1:",
     "spark-draft-model-migration:v1:"
   ],
   [
-    "zcode-chat-composer-drafts:v1:",
+    "forge-chat-composer-drafts:v1:",
     "spark-chat-composer-drafts:v1:"
   ],
   [
-    "zcode:start-plan-reminder:v1:",
+    "forge:start-plan-reminder:v1:",
     "spark:start-plan-reminder:v1:"
   ],
   [
-    "zcode-v4-composer-drafts:v1:",
+    "forge-v4-composer-drafts:v1:",
     "spark-v4-composer-drafts:v1:"
   ],
   [
-    "zcode-pending-task-draft:v1:",
+    "forge-pending-task-draft:v1:",
     "spark-pending-task-draft:v1:"
   ],
   [
-    "zcode-browser-recent-visits:",
+    "forge-browser-recent-visits:",
     "spark-browser-recent-visits:"
   ],
   [
-    "zcode-chat-prompt-history:",
+    "forge-chat-prompt-history:",
     "spark-chat-prompt-history:"
   ],
   [
-    "zcode-v4-last-session:v1:",
+    "forge-v4-last-session:v1:",
     "spark-v4-last-session:v1:"
   ],
   [
-    "zcode-composer-recent:v2:",
+    "forge-composer-recent:v2:",
     "spark-composer-recent:v2:"
   ],
   [
-    "zcode-task-order:",
+    "forge-task-order:",
     "spark-task-order:"
   ],
   [
-    "zcode-web-remote-client-id:",
+    "forge-web-remote-client-id:",
     "spark-web-remote-client-id:"
   ]
 ];

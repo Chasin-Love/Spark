@@ -8,6 +8,6 @@ export function resolveTaskModel(model: string | undefined): string | undefined 
   return model && model !== "default" ? model : undefined;
 }
 
-export function getNativeModelProviderId(zcodeProvider: SparkProvider): string {
-  return `${BOT_NATIVE_MODEL_PROVIDER_PREFIX}${zcodeProvider}`;
+export function getNativeModelProviderId(forgeProvider: SparkProvider): string {
+  return `${BOT_NATIVE_MODEL_PROVIDER_PREFIX}${forgeProvider}`;
 }
