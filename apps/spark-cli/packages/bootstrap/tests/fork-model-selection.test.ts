@@ -7,7 +7,7 @@ import {
   cloneModelSelection,
   derivedSessionModelSelection,
   modelSelectionWithOptionFallback,
-} from "../src/zcode-protocol/fork-model-selection.js";
+} from "../src/forge-protocol/fork-model-selection.js";
 
 const sessionSelection = {
   providerId: "builtin:zai-coding-plan",

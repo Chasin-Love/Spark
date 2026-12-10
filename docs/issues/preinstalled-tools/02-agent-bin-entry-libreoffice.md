@@ -17,12 +17,12 @@ This ticket keeps the existing single-tool preinstall contract (one target, one 
   - Remove the computation and injection of `SPARK_PREINSTALLED_TOOLS_RECORD`. The Host no longer receives preinstall targets and no longer waits for Main to finish reading preinstall config before starting.
   - Agent process management only adopts Host-provided values at the spawn boundary; when the Host injects nothing, clear the inherited same-named values. Remote, Web server, and standalone CLI inject nothing.
 - **Preinstall process**:
-  - Write the entry `zcode-soffice` when the install record is valid. On init, rebuild the entry directory from the install record.
+  - Write the entry `forge-soffice` when the install record is valid. On init, rebuild the entry directory from the install record.
   - Entry format per spec: an sh script on POSIX; on Windows a one-line `.cmd` with `%` in values written as `%%`. Both are written via "temp file + rename".
   - The macOS entry passes `-env:BRAND_BASE_DIR=<file URL of the resource view>` and defaults `SAL_USE_VCLPLUGIN=osx` when the caller has not set it.
   - On uninstall, remove the entry first, then check for process occupancy; if occupied, restore the entry and the card shows the occupancy hint.
 - **Plugin unified entry** (the four document plugins in sync):
-  - Look for `zcode-soffice` on PATH first, then the system LibreOffice.
+  - Look for `forge-soffice` on PATH first, then the system LibreOffice.
   - Remove the code that reads the install record, verifies record addresses, tracks invocation marks, checks the deletion gate, and re-reads installationId. The preinstalled version's backend and resource view are provided by the entry.
   - If the entry disappears mid-invocation, treat it as "launch failed" and rerun once with the system version.
   - When neither tool is available, pick the guidance copy by whether `SPARK_PREINSTALLED_TOOLS_AVAILABLE` exists.
@@ -31,7 +31,7 @@ This ticket keeps the existing single-tool preinstall contract (one target, one 
 ## Acceptance criteria
 
 - [x] In a local session, after the Bash snapshot is established, `<bin>` still ranks first on PATH and `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is readable. A remote Agent process has neither.
-- [x] Once LibreOffice is ready, the same session's next unified-entry call uses `zcode-soffice`; after uninstall it uses the system version or shows guidance.
+- [x] Once LibreOffice is ready, the same session's next unified-entry call uses `forge-soffice`; after uninstall it uses the system version or shows guidance.
 - [x] Unified-entry regression tests cover: entry present and absent, system fallback, one rerun after preinstall failure, no rerun on cancel, entry disappearing mid-way, and both guidance copies.
 - [x] New engineering gate: the unified entry and profile template are byte-identical across the four plugins.
 - [x] Uninstalling an idle LibreOffice removes the entry first, then the record and directory; with an active call the entry is restored and the occupancy hint shows.

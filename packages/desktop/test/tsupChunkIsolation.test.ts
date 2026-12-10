@@ -82,7 +82,7 @@ describe("desktop tsup chunk isolation", () => {
     expect(getExternal("host")).toContain("yaml");
   });
 
-  it("main/host/scheduler 应内联 CUA producer，安装包不能依赖被排除的 @zcode node_modules", () => {
+  it("main/host/scheduler 应内联 CUA producer，安装包不能依赖被排除的 @forge node_modules", () => {
     for (const configName of ["main", "host", "scheduler"]) {
       expect(getNoExternal(configName)).toContain("@spark/cua");
     }
@@ -127,19 +127,19 @@ describe("desktop tsup chunk isolation", () => {
   it("remote runtime CDN 根应可由 CI 的 CDN_DOMAIN/OSS_PATH_PREFIX 多值注入", () => {
     expect(
       resolveBuildRemoteCdnReleaseRoots({
-        CDN_DOMAIN: "cdn-zcode.z.ai,cdn.zcode-ai.com",
-        OSS_PATH_PREFIX: "zcode/electron/releases",
+        CDN_DOMAIN: "cdn-forge.z.ai,cdn.forge-ai.com",
+        OSS_PATH_PREFIX: "forge/electron/releases",
       }),
     ).toEqual([
-      "https://cdn-zcode.z.ai/zcode/electron/releases",
-      "https://cdn.zcode-ai.com/zcode/electron/releases",
+      "https://cdn-forge.z.ai/forge/electron/releases",
+      "https://cdn.forge-ai.com/forge/electron/releases",
     ]);
   });
 
   it("remote runtime CDN 根的路径前缀数量不匹配时应失败", () => {
     expect(() =>
       resolveBuildRemoteCdnReleaseRoots({
-        CDN_DOMAIN: "cdn-zcode.z.ai,cdn.zcode-ai.com",
+        CDN_DOMAIN: "cdn-forge.z.ai,cdn.forge-ai.com",
         OSS_PATH_PREFIX: "new-prefix,old-prefix,extra-prefix",
       }),
     ).toThrow("OSS_PATH_PREFIX must contain one value or match CDN_DOMAIN count");
@@ -151,12 +151,12 @@ describe("desktop tsup chunk isolation", () => {
         SPARK_ENV: "production",
         SPARK_PACKAGED_AGENT_OTEL_ENDPOINT: "https://arms.example.com/otlp",
         SPARK_PACKAGED_AGENT_OTEL_HEADERS: "x-arms-license-key=write-only",
-        SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME: "zcode-cli-agent",
+        SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME: "forge-cli-agent",
       }),
     ).toEqual({
       OTEL_EXPORTER_OTLP_ENDPOINT: "https://arms.example.com/otlp",
       OTEL_EXPORTER_OTLP_HEADERS: "x-arms-license-key=write-only",
-      OTEL_SERVICE_NAME: "zcode-cli-agent",
+      OTEL_SERVICE_NAME: "forge-cli-agent",
       SPARK_TELEMETRY_RUNTIME_DISTRIBUTION: "packaged",
     });
   });

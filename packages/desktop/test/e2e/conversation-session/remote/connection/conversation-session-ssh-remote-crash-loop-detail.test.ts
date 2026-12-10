@@ -48,7 +48,7 @@ describe(`${MARKER}: crash-loop-stopped 时连接错误带出现有 Supervisor �
           `HOME=${DEV.home}`,
           "sh",
           "-c",
-          '"$HOME/.spark/server/bin/zcode" stop --wait --server-root "$HOME/.spark/server" --json',
+          '"$HOME/.spark/server/bin/forge" stop --wait --server-root "$HOME/.spark/server" --json',
         ],
         { user: DEV.user },
       ).catch(() => undefined);
@@ -100,13 +100,13 @@ describe(`${MARKER}: crash-loop-stopped 时连接错误带出现有 Supervisor �
       "running supervisor: state=crash-loop-stopped, last exit: core exited",
     );
     // The new Supervisor is kept outside the lock by the crash-loop-stopped instance, and the lock-failure summary is carried out together.
-    expect(rawError).toContain("supervisor: Another ZCode Server instance is already running");
+    expect(rawError).toContain("supervisor: Another Forge Server instance is already running");
     if (serviceMode) {
       expect(rawError).toMatch(/^Timed out waiting for Server ready \(/);
       expect(failure?.code).toBe("remote-connection-timeout");
     } else {
       expect(rawError).toMatch(
-        /^ZCode Server daemon exited before ready \(code=1 signal=none\) \(/,
+        /^Forge Server daemon exited before ready \(code=1 signal=none\) \(/,
       );
       expect(failure?.code).toBe("remote-connection-unknown");
     }

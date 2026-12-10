@@ -5,7 +5,7 @@ import {
   type CreateTempTextAttachmentResult,
   type SparkPromptAttachment,
 } from "@spark/shared";
-import { PROTOCOL_V4_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@spark/shared/forge-protocol-v4";
 import {
   MissingInlineImageContentError,
   MissingInlinePdfContentError,

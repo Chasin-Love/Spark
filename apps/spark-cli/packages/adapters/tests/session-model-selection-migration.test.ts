@@ -21,7 +21,7 @@ describe("旧 Session 当前选择的单次迁移", () => {
   let db: DatabaseSync;
   let opened = false;
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-selection-migration-"));
+    root = await mkdtemp(join(tmpdir(), "forge-selection-migration-"));
     const dbPath = join(root, "session.sqlite");
     store = await createSqliteSessionStore({ dbPath });
     opened = true;

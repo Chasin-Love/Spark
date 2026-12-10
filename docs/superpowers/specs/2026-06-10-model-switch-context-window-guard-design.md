@@ -53,7 +53,7 @@ The current V4 does not implement the behavior above, which makes it a `bug-cand
 
 - V4 model entry: `packages/ui/src/v4/composer/V4ComposerToolbar.tsx` currently hands the selection straight to `onSelectModel`.
 - V4 model write: `packages/ui/src/v4/SessionPane.tsx` currently writes the session config through `switchModelConfigWithRecovery` and revision CAS.
-- Authoritative usage field: `usage.contextWindow.usedTokens/maxTokens/autoCompactThresholdTokens` in `packages/shared/src/zcode-protocol-v4/snapshot.ts`.
+- Authoritative usage field: `usage.contextWindow.usedTokens/maxTokens/autoCompactThresholdTokens` in `packages/shared/src/forge-protocol-v4/snapshot.ts`.
 - Target model metadata: `ModelProviderModelConfig.contextWindow/maxOutputTokens`; `resolveModelProviderContextWindow()` handles the fallback and `[1m]`.
 - Normal compact: `commandPayloadSchemas.compact` currently has an empty payload; CLI `goal-compact.ts` appends it to the FIFO when busy/held.
 - stop: CLI `session-flow.ts` first pauses the active goal, then aborts the current controller; the existing B02-B04 semantics require the queue to be kept and auto-drain to be turned off.
@@ -121,7 +121,7 @@ desktop-continuous / web-remote-replayable renderer
 
 The renderer cannot send `stop` and a normal `compact` back to back: between the two commands there is a race with queue auto-drain and cross-client command insertion, and a normal compact would also land at the queue tail under the current protocol.
 
-Plan to add a separate guard preempt command (suggested implementation name `preemptCompact`) to the strict command schema exported from `packages/shared/src/zcode-protocol-v4/index.ts`:
+Plan to add a separate guard preempt command (suggested implementation name `preemptCompact`) to the strict command schema exported from `packages/shared/src/forge-protocol-v4/index.ts`:
 
 - It must carry `baseRevision`, and reject a stale confirmation before the CLI starts the destructive stop.
 - commandId is the idempotency boundary; if the same session already has a manual/guard compact running or queued, return `compactOperationLock`.

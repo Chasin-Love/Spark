@@ -13,7 +13,7 @@ import { getGitNullDevicePath } from "../../packages/services/src/git/config.ts"
 // The script only appends one channel-name line to the marker file; textconv additionally outputs distinguishable text, used to assert the patch comes from the original.
 
 const execFileAsync = promisify(execFile);
-const GIT_IDENTITY = ["-c", "user.name=zcode-test", "-c", "user.email=zcode-test@example.com"];
+const GIT_IDENTITY = ["-c", "user.name=forge-test", "-c", "user.email=forge-test@example.com"];
 
 let root: string;
 let repo: string;
@@ -37,7 +37,7 @@ async function clearMarkers(): Promise<void> {
 
 describe("产品 Git 子进程不执行仓库配置的外部命令", () => {
   before(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-git-invocation-"));
+    root = await mkdtemp(join(tmpdir(), "forge-git-invocation-"));
     repo = join(root, "repo");
     markerPath = join(root, "markers.log");
     const payloadPath = join(root, "payload", "channel.mjs");

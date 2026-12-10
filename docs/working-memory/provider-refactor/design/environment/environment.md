@@ -75,10 +75,10 @@ The Provider domain does not perceive whether config comes from JSON, a database
 
 ## In-process reuse
 
-`zcode-cli` is the physical package and executable, containing three Entry/run roles and the shared Core:
+`forge-cli` is the physical package and executable, containing three Entry/run roles and the shared Core:
 
 ```text
-zcode-cli package / executable
+forge-cli package / executable
 │
 ├─ Shared Core
 │  └─ Agent, Submission, Registry, Model, Adapter
@@ -151,7 +151,7 @@ High-frequency capabilities like files and commands can be deployed in different
 
 ## Spark Built-in config release and Environment sync
 
-The server atomically publishes the Spark Built-in Provider Config through the existing `/api/v1/client/configs.data.configs.zcodeBuiltin`
+The server atomically publishes the Spark Built-in Provider Config through the existing `/api/v1/client/configs.data.configs.forgeBuiltin`
 and the Spark Built-in Model Config Rules:
 
 ```text

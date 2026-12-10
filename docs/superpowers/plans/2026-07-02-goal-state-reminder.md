@@ -6,7 +6,7 @@
 
 **Architecture:** 把 goal continuation 和 goal state change 都作为 append-only provider-visible history 事实。`target_continuation` 不再靠过滤隐藏；后续 goal pause/clear/resume 通过新的 persisted system reminder source 覆盖旧 continuation 语义。`/goal set|replace` 依靠真实 user objective 表达新目标；只有从 paused 状态重新变为 active 时才追加 active-again reminder。支持 MCS 的 provider 投成 mid-conversation `system`，否则 fallback 为 `<system-reminder>` user message。若 pause 发生在 active regular turn，target DB 与 `target_changed` 仍在发起该操作的 command mutation 内完成，并且早于 abort；只有 reminder 延迟到 cancelled tool results 全部持久化并进入 live history 后、turn terminal event 前物化。idle 状态变化仍立即物化。
 
-**Tech Stack:** TypeScript, Vitest, zcode-cli runtime message history, session store hydration, provider request projection.
+**Tech Stack:** TypeScript, Vitest, forge-cli runtime message history, session store hydration, provider request projection.
 
 ## Global Constraints
 
@@ -58,14 +58,14 @@
 
 **Files:**
 - Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/src/app/session-facade.ts`
-- Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts` 如需要补 protocol 边界行为
+- Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts` 如需要补 protocol 边界行为
 - Add: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/src/runtime/methods/goal-state-reminder.ts`
 - Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/src/runtime/methods/turn.ts`
 - Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/src/runtime/types.ts`
 - Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/src/runtime/internal-methods.ts` 如需要新增 runtime helper
 - Modify: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/src/runtime/agent-runtime.ts` 如需要声明 helper
 - Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/tests/session-persistence.test.ts`
-- Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Reminder 文案建议:**
 - pause:
@@ -124,7 +124,7 @@
 
 **Files:**
 - Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/tests/runtime-tool-loop.test.ts`
-- Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Checklist:**
 - [x] verifier 返回期间用户 replace goal：旧 targetID 不继续，新 targetID 继续
@@ -174,10 +174,10 @@
 **目标:** 确认新 synthetic reminder 对 UI、visible content、compact、session context 没有副作用。
 
 **Files:**
-- Modify if needed: `/Users/dev/Desktop/Z/z-code/packages/shared/src/zcode-session-visible-content.ts`
-- Modify if needed: `/Users/dev/Desktop/Z/z-code/packages/ui/src/lib/zcodeChatMessages.ts`
-- Test: `/Users/dev/Desktop/Z/z-code/packages/shared/test/zcodeSessionVisibleContent.test.ts`
-- Test: `/Users/dev/Desktop/Z/z-code/packages/ui/test/zcodeSessionProjection.test.ts`
+- Modify if needed: `/Users/dev/Desktop/Z/z-code/packages/shared/src/forge-session-visible-content.ts`
+- Modify if needed: `/Users/dev/Desktop/Z/z-code/packages/ui/src/lib/forgeChatMessages.ts`
+- Test: `/Users/dev/Desktop/Z/z-code/packages/shared/test/forgeSessionVisibleContent.test.ts`
+- Test: `/Users/dev/Desktop/Z/z-code/packages/ui/test/forgeSessionProjection.test.ts`
 - Test: `/Users/dev/Desktop/Z/z-code/apps/spark-cli/packages/core/tests/session-history-hydrator.test.ts`
 
 **Checklist:**
@@ -205,11 +205,11 @@
   - 2026-07-12 focused 2 条通过。
 - [ ] `pnpm --dir apps/spark-cli exec vitest packages/bootstrap/tests/session-persistence.test.ts --run`
   - 2026-07-12 全量仍有 12 个既有 system-prompt/shell/tool fixture 预期失败；本改动相关的 goal lifecycle focused 用例通过。
-- [x] `pnpm --dir apps/spark-cli exec vitest packages/bootstrap/tests/zcode-protocol.test.ts --run`
-- [x] `pnpm --dir apps/spark-cli exec vitest packages/bootstrap/tests/zcode-protocol.test.ts --run -t 'allows session goal pause to stop a running prompt|pauses an active goal when session stop cancels goal continuation'`
+- [x] `pnpm --dir apps/spark-cli exec vitest packages/bootstrap/tests/forge-protocol.test.ts --run`
+- [x] `pnpm --dir apps/spark-cli exec vitest packages/bootstrap/tests/forge-protocol.test.ts --run -t 'allows session goal pause to stop a running prompt|pauses an active goal when session stop cancels goal continuation'`
   - 2026-07-12 focused 2 条通过，覆盖 `/goal pause` 与 Generic Stop 两个上游入口。
-- [x] `pnpm exec vitest packages/shared/test/zcodeSessionVisibleContent.test.ts --run`
-- [x] `pnpm exec vitest packages/ui/test/zcodeSessionProjection.test.ts --run`
+- [x] `pnpm exec vitest packages/shared/test/forgeSessionVisibleContent.test.ts --run`
+- [x] `pnpm exec vitest packages/ui/test/forgeSessionProjection.test.ts --run`
   - 2026-07-12 两个文件合计 108 条通过，model-only reminder 未变成可见 user bubble。
 - [x] `pnpm --filter @spark/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/execution/conversation-session-stop-empty.test.ts'`
   - 2026-07-12 B12 等 2 条通过；tool call 运行中 Stop 且 queue=0 后，下一条普通消息立即发起并完成。

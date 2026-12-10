@@ -11,7 +11,7 @@ import {
   type SessionsIndexTopicFrame,
   type SessionsIndexTopicWireCandidate,
   type SessionSummary,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 const notificationLogger = createServiceLogger("mobile-push");
 

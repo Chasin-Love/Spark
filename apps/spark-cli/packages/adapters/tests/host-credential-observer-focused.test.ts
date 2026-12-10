@@ -3,7 +3,7 @@ const state=vi.hoisted(()=>({file:''}));vi.mock('../../../../../packages/service
 import {createCredentialService} from '../../../../../packages/services/src/credential/credentialService.ts';
 let dir='';afterEach(async()=>{if(dir)await rm(dir,{recursive:true,force:true});vi.restoreAllMocks()});
 const cipher={encrypt:async(v:string)=>'synthetic:'+v,decrypt:async(v:string)=>v.slice(10),needsMigration:()=>false};
-async function setup(){dir=await mkdtemp(join(tmpdir(),'zcode-service-commit-'));state.file=join(dir,'credentials.json');return createCredentialService({cipherProvider:cipher,onDidMutate:()=>{throw Error('SYNTHETIC_OBSERVER_SECRET')}})}
+async function setup(){dir=await mkdtemp(join(tmpdir(),'forge-service-commit-'));state.file=join(dir,'credentials.json');return createCredentialService({cipherProvider:cipher,onDidMutate:()=>{throw Error('SYNTHETIC_OBSERVER_SECRET')}})}
 async function attempt(fn:()=>Promise<any>){let result:any,error:any;try{result=await fn()}catch(e){error=e}return {result,error}}
 it('reports committed save as success when optional notification throws',async()=>{const s=await setup();const r=await attempt(()=>s.save('synthetic','value'));expect(await s.load('synthetic')).toBe('value');expect(r.error).toBeUndefined()});
 it('reports committed updateMany as success when optional notification throws',async()=>{const s=await setup();const r=await attempt(()=>s.updateMany({synthetic:'value'}));expect(await s.load('synthetic')).toBe('value');expect(r.error).toBeUndefined();expect(r.result).toBe(true)});

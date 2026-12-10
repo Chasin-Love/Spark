@@ -696,7 +696,7 @@ export async function runModelTextRequest(
     !outputTokenLimit &&
     isSuspiciousEmptyModelResult(finishReason, text.length, toolCalls.length, usage)
   ) {
-    // zcode-plan often returns an HTTP 200 empty SSE, and the finish/providerMetadata summary must be printed before throwing, so one does not see only the generic UI text.
+    // forge-plan often returns an HTTP 200 empty SSE, and the finish/providerMetadata summary must be printed before throwing, so one does not see only the generic UI text.
     this.logger?.warn("Model stream ended with suspicious empty completion", {
       ...traceContextToLogContext(options.traceContext),
       event: "model.runtime.stream.suspicious_empty",

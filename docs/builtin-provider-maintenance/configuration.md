@@ -33,8 +33,8 @@ flowchart TD
 
 | 文件                                                                          | 职责                                              |
 | ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| [正式 JSON](../../config/provider/zcode-builtin.json)                         | 唯一手工编辑源，包含模板、固定 Provider、模型规则 |
-| [测试 JSON](../../config/provider/zcode-builtin.test.json)                    | 从正式配置生成的完整 Release，不独立编辑模型      |
+| [正式 JSON](../../config/provider/forge-builtin.json)                         | 唯一手工编辑源，包含模板、固定 Provider、模型规则 |
+| [测试 JSON](../../config/provider/forge-builtin.test.json)                    | 从正式配置生成的完整 Release，不独立编辑模型      |
 | [生成脚本](../../scripts/sync-test-builtin-provider-config.mjs)               | 测试端点映射和相应 Site 规则派生                  |
 | [规则 Schema](../../packages/provider/src/config/rule-data-schema.ts)         | 每层字段、匹配格式和来源写权限                    |
 | [Provider Schema](../../packages/provider/src/config/provider-data-schema.ts) | API、Access、模板元数据                           |
@@ -211,9 +211,9 @@ pnpm provider:config:check-test
 | ------------------------------------------------ | -------------------------------------------------------- |
 | `https://api.z.ai/api/anthropic`                 | `https://api.z.ai/api/anthropic`                 |
 | `https://open.bigmodel.cn/api/anthropic`         | `https://open.bigmodel.cn/api/anthropic`                  |
-| `https://zcode.z.ai/api/v1/zcode-plan/anthropic` | `https://zcode.z.ai/api/v1/zcode-plan/anthropic` |
-| `https://zcode.z.ai/api/v1/off-peak/anthropic`   | `https://zcode.z.ai/api/v1/off-peak/anthropic`   |
-| `https://zcode.z.ai/api/v1/highspeed/anthropic`  | `https://zcode.z.ai/api/v1/highspeed/anthropic`  |
+| `https://forge.z.ai/api/v1/forge-plan/anthropic` | `https://forge.z.ai/api/v1/forge-plan/anthropic` |
+| `https://forge.z.ai/api/v1/off-peak/anthropic`   | `https://forge.z.ai/api/v1/off-peak/anthropic`   |
+| `https://forge.z.ai/api/v1/highspeed/anthropic`  | `https://forge.z.ai/api/v1/highspeed/anthropic`  |
 
 此表只驱动固定账号 Provider 地址转换及对应 Site 规则派生，不改同 URL 的普通模板。新增测试地址还需核对现有 Adapter 的官方版本请求安全校验准入；产品环境开关本身不授予新域名访问行为。
 
@@ -221,7 +221,7 @@ pnpm provider:config:check-test
 
 共同[构建入口](../../scripts/builtin-provider-config.mjs)拥有环境选源职责：显式非空 `SPARK_ENV` 优先；否则先读取 `.env`，再按 `NODE_ENV=production` 读取 `.env.production`，其他情况依次读取 `.env.development`、`.env.development.local`。后读文件中的值覆盖前值，缺失文件跳过。最终值去空白、转小写，空值默认 `test`，非法非空值报错。
 
-`production` 选 `config/provider/zcode-builtin.json`，`test` 选 `config/provider/zcode-builtin.test.json`。`NODE_ENV` 只决定上述环境文件组，不直接决定产品环境；分支名也不参与选择。
+`production` 选 `config/provider/forge-builtin.json`，`test` 选 `config/provider/forge-builtin.test.json`。`NODE_ENV` 只决定上述环境文件组，不直接决定产品环境；分支名也不参与选择。
 
 ```text
 SPARK_ENV与环境文件 → 选择完整JSON → 复用Release Decoder校验
@@ -231,9 +231,9 @@ SPARK_ENV与环境文件 → 选择完整JSON → 复用Release Decoder校验
 
 | 消费形态                   | 配置落点与核验要求                                       |
 | -------------------------- | -------------------------------------------------------- |
-| Desktop 安装包             | `resources/config/provider/zcode-builtin.json`           |
-| 普通 CLI                   | `dist/provider/zcode-builtin.json`，构建刷新相邻资源     |
-| SEA 单可执行文件           | 资源 key 为 `zcode-provider/zcode-builtin.json`          |
+| Desktop 安装包             | `resources/config/provider/forge-builtin.json`           |
+| 普通 CLI                   | `dist/provider/forge-builtin.json`，构建刷新相邻资源     |
+| SEA 单可执行文件           | 资源 key 为 `forge-provider/forge-builtin.json`          |
 | HTTP / Remote / Server CLI | 完整 JSON 编译为常量，检查最终 JS/打包产物               |
 | Desktop 开发态             | 按同一编译环境定位仓库源文件；显式配置路径注入优先级不变 |
 

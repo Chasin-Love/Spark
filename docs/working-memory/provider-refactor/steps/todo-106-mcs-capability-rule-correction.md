@@ -11,8 +11,8 @@ Follow [Design V2's Match config maintenance principles](../design-v2/design.md)
 1. Remove the broad declaration enabling MCS for all `claude-*` on the Anthropic official site. Declare MCS per the officially supported models and API Schemas; Sonnet 5 must not be wrongly enabled, and the existing native web search must not be collaterally turned off.
 2. Restore `claude-opus-4-8`'s model-level MCS default support under Anthropic Messages, covering the defined prefix/suffix forms, never requiring proxy sites to allow it separately. When a proxy does not support it, the user can turn it off in Personal; fix the current test that says "Opus 4.8 on an unknown site must be false".
 3. Write one site rule for each of the following two items, with API `anthropic-messages` and any model, both declaring `supportsMidConversationSystem: true` and `supportsNativeWebSearch: true`:
-   - `https://zcode.z.ai/api/v1/zcode-plan/anthropic`
-   - `https://zcode.z.ai/api/v1/off-peak/anthropic`
+   - `https://forge.z.ai/api/v1/forge-plan/anthropic`
+   - `https://forge.z.ai/api/v1/off-peak/anthropic`
 4. Split the merged-URL site rules involved this round per URL (including the plain Z.ai / BigModel endpoints); keep each URL's existing independent capabilities, never giving one site another site's capability by splitting rules. No unrelated rule or Runtime rework.
 
 ## Check basis and boundaries

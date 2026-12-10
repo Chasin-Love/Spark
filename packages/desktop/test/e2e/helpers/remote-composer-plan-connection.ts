@@ -146,7 +146,7 @@ export async function seedSignedInIndividualPlan(caseMarker: string) {
       id: "bigmodel-e2e-user",
       username: "bigmodel-e2e-user",
     }),
-    zcodejwttoken: "",
+    forgejwttoken: "",
   });
   await writeJsonPatch(SETTINGS_FILE, {
     providerFamilyConnectionSelections: { bigmodel: { kind: "individual-coding-plan" } },

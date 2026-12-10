@@ -7,9 +7,9 @@ export interface PresentationPrintHost {
   dispose(): void;
 }
 
-const HOST_ATTRIBUTE = "data-zcode-pptx-print-host";
-const PAGE_ATTRIBUTE = "data-zcode-pptx-print-page";
-const STYLE_ATTRIBUTE = "data-zcode-pptx-print-style";
+const HOST_ATTRIBUTE = "data-forge-pptx-print-host";
+const PAGE_ATTRIBUTE = "data-forge-pptx-print-page";
+const STYLE_ATTRIBUTE = "data-forge-pptx-print-style";
 
 /** A single image decode failure does not block export (the preview would fail the same way); the overall decode wait has an upper limit */
 const IMAGE_DECODE_TIMEOUT_MS = 10_000;

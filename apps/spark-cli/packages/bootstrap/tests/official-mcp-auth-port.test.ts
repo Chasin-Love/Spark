@@ -5,15 +5,15 @@
  * Remote workspaces on the same path with different identities: if identity were dropped here, the audit context could not tell them apart.
  */
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods } from "@spark/shared";
+import { forgeProtocolMethods } from "@spark/shared";
 import {
   createOfficialMcpAuthHeadersPort,
   type OfficialMcpAuthRequestContext,
-} from "../src/zcode-protocol/official-mcp-auth-port.js";
+} from "../src/forge-protocol/official-mcp-auth-port.js";
 
 const OK = { headers: { Authorization: "Bearer jwt" }, ok: true as const };
 
-/** The same construction caliber as zcode-protocol-entrypoint.ts: workspaceKey = session key || identity?.trim() || path. */
+/** The same construction caliber as forge-protocol-entrypoint.ts: workspaceKey = session key || identity?.trim() || path. */
 function entrypointResolveWorkspace(fallbackCwd: string) {
   return ({
     workspaceIdentity,
@@ -51,8 +51,8 @@ function createHarness(
 
 const BASE_REQUEST = {
   mcpKey: "image-search",
-  pluginId: "zcode-tools@zcode-plugins-official",
-  targetOrigin: "https://mcp.zcode.example",
+  pluginId: "forge-tools@spark-plugins-official",
+  targetOrigin: "https://mcp.forge.example",
 };
 
 describe("official mcp auth headers port", () => {
@@ -98,11 +98,11 @@ describe("official mcp auth headers port", () => {
     const { port, requestClient } = createHarness();
     await port.resolveHeaders({ ...BASE_REQUEST, workspacePath: "/repo" });
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.interactionRequestOfficialMcpAuthHeaders,
+      forgeProtocolMethods.interactionRequestOfficialMcpAuthHeaders,
       expect.objectContaining({
         mcpKey: "image-search",
-        pluginId: "zcode-tools@zcode-plugins-official",
-        targetOrigin: "https://mcp.zcode.example",
+        pluginId: "forge-tools@spark-plugins-official",
+        targetOrigin: "https://mcp.forge.example",
       }),
       expect.anything(),
       expect.anything(),

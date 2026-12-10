@@ -60,7 +60,7 @@ export type McpOAuthConfig = McpAuthorizationCodeOAuthConfig | McpClientCredenti
  * - stdio: the plugin process issues the request itself, and the identity header travels on the `_meta` of each outbound protocol message.
  */
 export interface SparkOfficialMcpAuthConfig {
-  type: "zcode_official";
+  type: "forge_official";
   provider: "jwt_token";
 }
 
@@ -157,21 +157,21 @@ export interface McpToolAnnotations {
   openWorldHint?: boolean;
 }
 
-export const SPARK_MCP_ERROR_PRESENTATION_META_KEY = "zcode/errorPresentation";
+export const SPARK_MCP_ERROR_PRESENTATION_META_KEY = "forge/errorPresentation";
 export const SPARK_MCP_ERROR_PRESENTATION_MESSAGE_ONLY = "message-only";
 /** The image block index within MCP content that came from an explicit model tab.screenshot(). */
 export const SPARK_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY =
-  "zcode/browserScreenshotContentIndices";
+  "forge/browserScreenshotContentIndices";
 /**
  * The target app identity of this node_repl cell operation, for the tool card to show the App icon.
  *
  * **Writable by node-repl-host only**: the host CUA bridge reads the producer
- * `zcode.cua/app-associations-v1` from the broker response and projects it into the minimal shape here. That producer key itself can also
+ * `forge.cua/app-associations-v1` from the broker response and projects it into the minimal shape here. That producer key itself can also
  * reach `_meta` via `nodeRepl.setResponseMeta` / `nodeRepl.emitStructuredResult`, and those two
  * APIs hang on model-visible sandbox globals, so they are untrusted and must be dropped host-side (same
  * handling as `SPARK_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY`).
  */
-export const SPARK_MCP_NODE_REPL_CUA_APP_META_KEY = "zcode/nodeReplCuaApp";
+export const SPARK_MCP_NODE_REPL_CUA_APP_META_KEY = "forge/nodeReplCuaApp";
 /**
  * This node_repl cell called the browser runtime (list/execute requests reached the main-thread browser broker,
  * win or fail), value `true`. The session capability label `browser_use` derives from it (docs/design/v2/model/session-features-header.md).
@@ -179,26 +179,26 @@ export const SPARK_MCP_NODE_REPL_CUA_APP_META_KEY = "zcode/nodeReplCuaApp";
  * **Writable by node-repl-host only**: only the main-thread broker records it into the call ledger; `toMcpRunResult` first deletes the same-named key
  * a cell wrote through the sandbox API, then writes back from ledger facts only; Worker result messages are not trusted (MR !3207 review CR-01).
  * Known gap: a cell can affect the main thread via `node:inspector` (docs/design/v2/tool/20-node-repl-call-ledger.md
- * "Trust boundary"). `zcode/browserUse` is not reused: that key is written even when the command fails, and it belongs to the Browser Use meta contract,
+ * "Trust boundary"). `forge/browserUse` is not reused: that key is written even when the command fails, and it belongs to the Browser Use meta contract,
  * whose meaning does not vary with the accounting rule.
  */
-export const SPARK_MCP_NODE_REPL_BROWSER_USE_META_KEY = "zcode/nodeReplBrowserUse";
+export const SPARK_MCP_NODE_REPL_BROWSER_USE_META_KEY = "forge/nodeReplBrowserUse";
 /**
  * This node_repl cell called the Computer Use runtime (a request of any CUA method reached the main-thread CUA broker, including failures and
  * broker-side rejections), value `true`. The session capability label `computer_use` derives from it; the write rules are the same as
  * `SPARK_MCP_NODE_REPL_BROWSER_USE_META_KEY`。
  */
-export const SPARK_MCP_NODE_REPL_COMPUTER_USE_META_KEY = "zcode/nodeReplComputerUse";
+export const SPARK_MCP_NODE_REPL_COMPUTER_USE_META_KEY = "forge/nodeReplComputerUse";
 /**
  * The `x-request-id` from the official Server MCP response headers, attached to failed tool results (a string).
  *
- * The short prefix `zcode/` rather than `com.zcode/`: this is not a cross-language protocol - the server gives it in a header and the client
- * moves it into `_meta` itself after reading; both production and consumption are client-side (`com.zcode/` is reserved for keys the Go side produces directly,
- * e.g. `com.zcode/mcp-unavailable`).
+ * The short prefix `forge/` rather than `com.forge/`: this is not a cross-language protocol - the server gives it in a header and the client
+ * moves it into `_meta` itself after reading; both production and consumption are client-side (`com.forge/` is reserved for keys the Go side produces directly,
+ * e.g. `com.forge/mcp-unavailable`).
  *
  * Attached only on `isError`: this is a troubleshooting clue for humans (take it to the server logs); on the success path it is pure noise.
  */
-export const SPARK_MCP_SERVER_REQUEST_ID_META_KEY = "zcode/officialMcpServerRequestId";
+export const SPARK_MCP_SERVER_REQUEST_ID_META_KEY = "forge/officialMcpServerRequestId";
 
 export interface McpToolDescriptor {
   /** live discovery; display caches must explicitly use the catalogOnly:true projection. */
@@ -215,7 +215,7 @@ export interface McpToolDescriptor {
   annotations?: McpToolAnnotations;
   /**
    * This tool result is **trusted enough to change the interface on**: it comes from an MCP server of `type: "http"` declaring
-   * `auth.type = zcode_official`.
+   * `auth.type = forge_official`.
    *
    * Its sole use is trusting the structured markers in the result (quota-exhausted / no-plan `error_code`). The criterion is "who produced the result"
    * rather than "who the plugin is":
@@ -224,7 +224,7 @@ export interface McpToolDescriptor {
    * - stdio: the plugin process produces the result itself and can forge it at will, so the flag is **not set**.
    *
    * Deliberately **not** judged by "is the plugin from the official marketplace": that would break official plugins from non-official install sources (local self-test and
-   * zcode-plugins-test included), and it was never a real barrier - see `@spark/shared` for details.
+   * forge-plugins-test included), and it was never a real barrier - see `@spark/shared` for details.
    * `isOfficialMcpOriginTrusted`。
    */
   official?: boolean;

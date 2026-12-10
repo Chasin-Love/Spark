@@ -75,7 +75,7 @@ Controller / Source 待应用迁移 → 同库事务锁 → 结构升级 + 成�
                              workspace 数据迁移（仍有独立备份、进度、恢复记录）
 ```
 
-CLI `db.sqlite` 的 `zcode_database_identity` 由共享的
+CLI `db.sqlite` 的 `forge_database_identity` 由共享的
 `0024_session_database_identity` 定义纳入 `schema_migration`。Agent 初始化与
 Source 合并前接管复用同一 SQL、checksum 和应用原语；Source 只应用该独立附加表迁移，
 不代跑 Agent 的其他迁移。建表不生成或覆盖 identity；其值仍由冻结合并计划管理。
@@ -132,7 +132,7 @@ Off-Peak 缺失 Provider 的旧选择不查询当前账号补猜，不改变 Tic
 
 - Keep task list queries fast without starting every workspace agent.
 - Persist product shell state such as title, pinned, archived, deleted, unread, and title override.
-- Store a compact `ZCodeTaskMeta` snapshot in `meta_json` for list rendering.
+- Store a compact `ForgeTaskMeta` snapshot in `meta_json` for list rendering.
 - Store bounded searchable text for global task search.
 - Keep remote workspace identity isolation consistent through `workspaceKey = workspaceIdentity?.trim() || workspacePath`.
 
@@ -179,7 +179,7 @@ Indexes cover active workspace list queries, pinned list queries, archived list 
 - Every task-index connection uses a bounded SQLite busy timeout. Additive schema migrations are
   idempotent under concurrent Host startup: after lock contention, a duplicate-column result is
   accepted only when the column is present.
-- `meta_json` is parsed with `zcodeTaskMetaSchema`; invalid rows fall back to scalar columns and log a warning.
+- `meta_json` is parsed with `forgeTaskMetaSchema`; invalid rows fall back to scalar columns and log a warning.
 - SQLite row columns are authoritative for entity coordinates: reads must overwrite `meta_json` values with
   `task_id` and `workspace_path`. Because `(workspace_key, task_id)` is the actual query/primary-key boundary,
   a valid remote `workspace_key` is authoritative over a missing or stale `workspace_identity` projection;
@@ -264,7 +264,7 @@ All snapshot-to-task-status callers must use the shared projection helper from `
 ## Implementation
 
 - `packages/services/src/session/taskIndexRepo.ts`
-- `packages/services/src/session/zcodeTaskService.ts`
-- `packages/services/src/spark-agent/zcodeTaskIndexSyncer.ts`
-- `packages/shared/src/zcode-task-types.ts`
+- `packages/services/src/session/forgeTaskService.ts`
+- `packages/services/src/spark-agent/forgeTaskIndexSyncer.ts`
+- `packages/shared/src/forge-task-types.ts`
 - `docs/ui/pinned-task-storage.md`

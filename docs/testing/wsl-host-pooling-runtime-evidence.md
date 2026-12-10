@@ -8,7 +8,7 @@
 - Platform: Windows + WSL2 `Ubuntu`, Linux user `dev`
 - App version: `3.4.0`
 - Electron：`41.0.3`
-- remote resource: intranet CDN `http://intranet.example.invalid:12345/zcode/@electron/release/v3.4.0/`
+- remote resource: intranet CDN `http://intranet.example.invalid:12345/forge/@electron/release/v3.4.0/`
 - Startup variables: `SPARK_DEV_REMOTE_ASSET_USE_CDN=1`, with
   `SPARK_REMOTE_ASSET_CDN_BASE_URL` pointing at the intranet root above.
 
@@ -37,7 +37,7 @@ WSL backend and stdio lifecycle.
 The desktop app started from the current branch, calling the preload bridge through CDP on the dev fixed port `9229`:
 
 ```js
-window.zcode.connectRemote(
+window.forge.connectRemote(
   { kind: "wsl", distro: "Ubuntu" },
   requestId,
   { workspacePath, workspaceIdentity },
@@ -61,12 +61,12 @@ The first connection succeeded; the logical session is
 | Layer | PID | RSS | Start time | Note |
 | --- | ---: | ---: | --- | --- |
 | Windows remote UtilityProcess Host | 24868 | not sampled separately | 17:26:13 | first WSL workspace created |
-| WSL `zcode-server` | 1083 | 192188 KiB | 17:26:24 | the only server |
+| WSL `forge-server` | 1083 | 192188 KiB | 17:26:24 | the only server |
 
 ### Two Workspaces
 
 The second logical session is `ba41c70a-8a04-46dc-a193-aeaa9062d8f0`. After connecting, the Windows remote
-Host is still PID `24868`, the WSL `zcode-server` is still PID `1083`, and the server count is `1`.
+Host is still PID `24868`, the WSL `forge-server` is still PID `1083`, and the server count is `1`.
 
 ### Five Concurrent Workspaces
 
@@ -87,13 +87,13 @@ remoteSessionId:
 | --- | ---: | ---: | ---: | ---: |
 | Windows remote UtilityProcess Host | 24708 | 3596 | not sampled separately | 1 |
 | Windows `wsl.exe` launcher | 26684 | 24708 | not sampled separately | 1 launcher chain |
-| WSL `zcode-server` | 1106 | 1105 | 198232 KiB | 1 |
+| WSL `forge-server` | 1106 | 1105 | 198232 KiB | 1 |
 
 After releasing the 4th and 5th logical sessions and keeping three workspaces, the Host PID is still `24708`, the server PID
 is still `1106`, and the server count is still `1`; RSS was `167216 KiB` at the time.
 
 Conclusion: 1, 3 or 5 logical workspaces in the same window, same distro and same user all reuse one Windows Host and
-one WSL `zcode-server`. Later attaches created no more servers.
+one WSL `forge-server`. Later attaches created no more servers.
 
 ## Reclaim Timing
 
@@ -108,7 +108,7 @@ After closing the last logical session:
 
 ```text
 T+2s: Host PID 24868 present; server PID 1083 present
-约 60s 边界后: Host PID 24868 absent; zcode-server-count=0
+约 60s 边界后: Host PID 24868 absent; forge-server-count=0
 ```
 
 Command sampling and WSL startup itself have several seconds of scheduling overhead, so runtime only records the "about 60 seconds boundary"; the exact
@@ -121,7 +121,7 @@ After reconnecting one workspace:
 | Resource | PID before exit | About 4.0s after normal close |
 | --- | ---: | --- |
 | Windows remote Host | 25468 | absent |
-| WSL `zcode-server` | 1122 | count 0 |
+| WSL `forge-server` | 1122 | count 0 |
 
 After the main window called `CloseMainWindow()`, the main process exited in `741ms`; from initiating close to the final PID check was
 `4024ms`. In the second round, closing again with three workspace owners remaining, main exited in `396ms`, and at the `3641ms`

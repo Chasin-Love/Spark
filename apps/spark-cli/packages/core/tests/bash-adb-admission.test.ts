@@ -260,7 +260,7 @@ const shells: ExecutionShellSelection[] = windows
 it.each(shells)(
   "real $dialect: rejects workspace adb, allows SDK adb, builds and scripts",
   async (shell) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-adb-boundary-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-adb-boundary-"));
     const workspace = join(root, "project with spaces");
     const sdk = join(root, "Android SDK");
     await mkdir(workspace);
@@ -399,7 +399,7 @@ it.each(shells)(
 );
 
 it("resolves bare adb from absolute PATH without searching cwd or relative entries", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-adb-path-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-adb-path-"));
   const workspace = join(root, "project");
   const external = join(root, "project-tools");
   const name = windows ? "adb.exe" : "adb";

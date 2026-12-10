@@ -4,7 +4,7 @@ import { Worker } from "node:worker_threads";
 import { createInterface } from "node:readline";
 import {
   type DatabaseMigrationFacts,
-  zcodeStoragePreparationFrameSchema,
+  forgeStoragePreparationFrameSchema,
   type DatabaseStartupState,
 } from "@spark/shared";
 import { resolveDefaultSparkAgentCommand } from "@spark/services/storage-startup";
@@ -134,7 +134,7 @@ export async function prepareSessionStorage(options: {
     lines.on("line", (line) => {
       try {
         if (line.length > 65536) throw statusError("transport_closed");
-        const frame = zcodeStoragePreparationFrameSchema.parse(JSON.parse(line));
+        const frame = forgeStoragePreparationFrameSchema.parse(JSON.parse(line));
         clearTimeout(firstStateTimer);
         if (frame.method === "startup/storagePath") {
           if (pathReceived) throw statusError("transport_closed");

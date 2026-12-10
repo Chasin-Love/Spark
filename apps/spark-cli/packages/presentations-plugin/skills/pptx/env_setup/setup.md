@@ -2,7 +2,7 @@
 
 ## Python interpreter selection
 
-Run Python scripts and package installation with `"$(command -v spark-python || command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
+Run Python scripts and package installation with `"$(command -v spark-python || command -v forge-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
 
 If neither the preinstalled entry nor a system Python is available and `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is set, stop before running a Python script or any setup installer. Explain: "The preinstalled version is not ready or is disabled; check **Help → Preinstalled tools**". Let the user choose waiting, enabling Python, or installing system Python. Without that variable, keep the existing installation guidance.
 

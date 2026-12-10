@@ -20,7 +20,7 @@ import type {
   TurnId,
 } from "@spark/contracts";
 import { SessionEventType } from "@spark/contracts";
-import { ProductProjection, computeInputRouting } from "../src/zcode-protocol-v4/index.js";
+import { ProductProjection, computeInputRouting } from "../src/forge-protocol-v4/index.js";
 
 // ---- Event-sequence builders (a slimmed version isomorphic with product-projection.test.ts) ----
 

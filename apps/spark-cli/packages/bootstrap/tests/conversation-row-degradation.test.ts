@@ -9,8 +9,8 @@ import {
   conversationTopicFrameSchema,
   WIRE_FAULT_INVALID_PAYLOAD,
   isDeterministicContentFault,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 /**
  * Closed rule 13 (docs/v4-refactor/04-sync-and-recovery.md): the last rung of the recovery ladder must be unrefusable.

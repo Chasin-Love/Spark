@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { IPlatformService, WebRemoteControlStatus } from "@spark/shared";
 import type { IServiceAccessor, IBroadcastService } from "@spark/services";
-import type { ConversationSnapshot } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationSnapshot } from "@spark/shared/forge-protocol-v4";
 import { ConversationComposer } from "@/v4/ConversationComposer.js";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { useWebRemoteControlStatus } from "@/hooks/useWebRemoteControlStatus.js";

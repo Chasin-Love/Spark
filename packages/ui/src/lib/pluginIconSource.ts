@@ -18,14 +18,14 @@ const OFFICIAL_PLUGIN_ICON_BY_ID: Readonly<Record<string, string>> = {
   "spreadsheets@spark-plugins-official": spreadsheetsIconUrl,
   "visualize@spark-plugins-official": visualizeIconUrl,
   // LEGACY COMPAT: records written before the marketplace rename still resolve their icons.
-  "design@zcode-plugins-official": designIconUrl,
-  "documents@zcode-plugins-official": documentsIconUrl,
-  "image-search@zcode-plugins-official": imageSearchIconUrl,
-  "pdf@zcode-plugins-official": pdfIconUrl,
-  "plugin-creator@zcode-plugins-official": pluginCreatorIconUrl,
-  "presentations@zcode-plugins-official": presentationsIconUrl,
-  "spreadsheets@zcode-plugins-official": spreadsheetsIconUrl,
-  "visualize@zcode-plugins-official": visualizeIconUrl,
+  "design@spark-plugins-official": designIconUrl,
+  "documents@spark-plugins-official": documentsIconUrl,
+  "image-search@spark-plugins-official": imageSearchIconUrl,
+  "pdf@spark-plugins-official": pdfIconUrl,
+  "plugin-creator@spark-plugins-official": pluginCreatorIconUrl,
+  "presentations@spark-plugins-official": presentationsIconUrl,
+  "spreadsheets@spark-plugins-official": spreadsheetsIconUrl,
+  "visualize@spark-plugins-official": visualizeIconUrl,
 };
 
 const TRUSTED_BUNDLED_PLUGIN_ICONS = new Set(Object.values(OFFICIAL_PLUGIN_ICON_BY_ID));

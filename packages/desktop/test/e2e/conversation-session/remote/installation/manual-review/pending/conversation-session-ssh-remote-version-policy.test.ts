@@ -128,14 +128,14 @@ describe(`${MARKER}: 版本兼容策略`, () => {
       version,
       minimum,
     });
-    const fixtureRoot = `${config.workspacePaths[0]}/.zcode-e2e/version-policy`;
+    const fixtureRoot = `${config.workspacePaths[0]}/.forge-e2e/version-policy`;
     const remoteArchive = `${fixtureRoot}/version.tar.gz`;
     expect((await runSSHCommand(config, `mkdir -p '${fixtureRoot}'`)).code).toBe(0);
     await uploadSSHFixtureFile(config, archive, remoteArchive);
     // Constructing an old remote is a downgrade, and the CLI requires explicit authorization; after authorization a downgrade marker is written.
     const installed = await runSSHCommand(
       config,
-      `"$HOME/.spark/server/bin/zcode" update --from-archive '${remoteArchive}' --force${requiredOld ? " --allow-downgrade" : ""} --json`,
+      `"$HOME/.spark/server/bin/forge" update --from-archive '${remoteArchive}' --force${requiredOld ? " --allow-downgrade" : ""} --json`,
       { timeoutMs: 120_000 },
     );
     facts.syntheticInstallResult = {

@@ -10,17 +10,17 @@
 // - forkAssistant goes through the stable resolver, then a conversation-only fork, result carrying forkedSessionId.
 import { describe, expect, it, vi } from "vitest";
 import { RewindStrategy, SessionEventType } from "@spark/contracts";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
 import {
   V4EditTargetNotLatestError,
   V4RetryTargetNotLatestError,
   V4RowTranslationError,
-} from "../src/zcode-protocol-v4/commands/handlers/fork-edit-retry.js";
+} from "../src/forge-protocol-v4/commands/handlers/fork-edit-retry.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   const runtimeOverrides =

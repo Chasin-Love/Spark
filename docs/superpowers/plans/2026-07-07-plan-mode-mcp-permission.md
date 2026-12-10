@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - 先更新 docs spec，再改测试和代码。
-- 不修改 `packages/shared/src/zcode-protocol/index.ts`，因为本次不新增协议字段。
+- 不修改 `packages/shared/src/forge-protocol/index.ts`，因为本次不新增协议字段。
 - 不修改 MCP registry / metadata / model-visible tool contract。
 - 不修改 UI，不涉及 `packages/ui` 和 `DESIGN.md`。
 - 不靠 `toolName.startsWith("mcp__")` 作为主判断；MCP 身份以 `permission.permission === "mcp"` 为准。
@@ -43,7 +43,7 @@
   - MCP 仍按 descriptor annotation 映射 `readOnly` / `destructive`。
 - `apps/spark-cli/packages/core/src/tool/executor/permission-flow.ts`
   - 已经会把 `entry.permission.permission` 合并为 `PermissionToolCapability.permission.permission`。
-- `packages/shared/src/zcode-protocol/index.ts`
+- `packages/shared/src/forge-protocol/index.ts`
   - 没有协议变更。
 - `packages/ui/**`
   - 没有 UI 交互变更。
@@ -935,7 +935,7 @@ Expected:
 建议 commit message:
 
 ```text
-fix(zcode-cli): allow non-destructive mcp tools in plan mode
+fix(forge-cli): allow non-destructive mcp tools in plan mode
 ```
 
 提交前必须重新运行：
@@ -959,7 +959,7 @@ git add \
   apps/spark-cli/packages/core/tests/mcp-tool-bridge.test.ts \
   apps/spark-cli/packages/core/tests/mcp-runtime.test.ts \
   docs/superpowers/plans/2026-07-07-plan-mode-mcp-permission.md
-git commit -m "fix(zcode-cli): allow non-destructive mcp tools in plan mode"
+git commit -m "fix(forge-cli): allow non-destructive mcp tools in plan mode"
 ```
 
 ---

@@ -1,7 +1,7 @@
 import { EMBEDDED_BROWSER_DESIGN_BRIDGE, EmbeddedBrowserWebviewChannels } from "@spark/shared";
 
 // Design runtime page -> host forwarding (docs/browser-use/2026-11-03-browser-design-mode-spec.md, section 2).
-// The runtime calls `window.postMessage({ __zcodeDesign: 1, events })` in the page main world; here the preload's isolated world receives it,
+// The runtime calls `window.postMessage({ __forgeDesign: 1, events })` in the page main world; here the preload's isolated world receives it,
 // accepting only messages from its own window to itself, namespaced and within the size cap, then sendToHost to the host.
 // Page scripts can still forge such messages: host-side parsing validates field by field and truncates, and the result can only become context the user sees and can delete.
 

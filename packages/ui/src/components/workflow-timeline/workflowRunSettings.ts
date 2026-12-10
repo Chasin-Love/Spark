@@ -10,7 +10,7 @@ import {
   type AmendWorkflowRunSettingsPayload,
   type CommandAck,
   type WorkflowRunState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { formatModelPickerValue, parseModelPickerValue } from "@/lib/sparkSessionProjection.js";
 
 /**

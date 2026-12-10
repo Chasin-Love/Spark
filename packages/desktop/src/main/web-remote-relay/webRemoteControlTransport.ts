@@ -219,8 +219,8 @@ export class WebRemoteControlDeviceTransport {
       if (
         value &&
         typeof value === "object" &&
-        "zcode_type" in value &&
-        (value.zcode_type === "rpc-frame" || value.zcode_type === "rpc-frame-ack") &&
+        "forge_type" in value &&
+        (value.forge_type === "rpc-frame" || value.forge_type === "rpc-frame-ack") &&
         this.options.onRawTransportPayload?.(value)
       )
         return;

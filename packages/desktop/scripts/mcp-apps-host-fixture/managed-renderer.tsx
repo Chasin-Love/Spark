@@ -43,7 +43,7 @@ const subscribe = (name: string, handler: (value: any) => void) => {
 window.addEventListener("message", (event) => {
   if (event.data?.type === "fixture-notification")
     emit(event.data.payload.kind, event.data.payload.value);
-  if (event.data?.type === "zcode:plugin-sandbox-ports")
+  if (event.data?.type === "forge:plugin-sandbox-ports")
     emit("ports", { ...event.data, port: event.ports[0] });
 });
 const proxy = (send: (method: string, p: unknown) => Promise<unknown>) =>

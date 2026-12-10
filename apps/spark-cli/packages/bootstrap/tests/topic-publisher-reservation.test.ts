@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import type { ConversationSnapshot, WorkspaceConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationSnapshot, WorkspaceConfigState } from "@spark/shared/forge-protocol-v4";
 import {
   ConversationTopicPublisher,
   SessionsIndexPublisher,
   WorkspaceConfigPublisher,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/index.js";
 
 function event(sequenceNumber: number, type: SessionEventType, payload: unknown): SessionEvent {
   return {

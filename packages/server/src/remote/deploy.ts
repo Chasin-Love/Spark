@@ -274,7 +274,7 @@ export async function deployServer(
     // Check if deploy is needed
     if (!serverDeployDecision.shouldDeploy) {
       log("skipped — remote version matches");
-      // a matching main server version only proves node/zcode-server.cjs can start, not that bundled tools still exist.
+      // a matching main server version only proves node/forge-server.cjs can start, not that bundled tools still exist.
       // glm content refreshes with the app/server version; but when the wrapper/bundle was cleaned or the dev-mode bundle changed, entities must still be checked and repaired individually.
       if (shouldDeployResourcePackage("node-pty")) {
         await deployNodePtyPrebuilds(
@@ -335,8 +335,8 @@ export async function deployServer(
     });
     await installer.installFile({
       componentId: SERVER_BUNDLE_COMPONENT_ID,
-      sourceRelativePath: "server/zcode-server.cjs",
-      remotePath: `${REMOTE_BASE}/zcode-server.cjs`,
+      sourceRelativePath: "server/forge-server.cjs",
+      remotePath: `${REMOTE_BASE}/forge-server.cjs`,
       // an App version change is a new release boundary; server-bundle reuse cannot be judged by a historical cache's `.ready`
       // alone; as with GLM, re-download and verify the current manifest's artifacts.
       forceRefresh: shouldForceRefreshContentAddressedAssets,
@@ -497,7 +497,7 @@ async function checkServerDeployDecision(
       };
     }
 
-    const serverPath = `${REMOTE_BASE}/zcode-server.cjs`;
+    const serverPath = `${REMOTE_BASE}/forge-server.cjs`;
     const serverExists = await backend.exists(serverPath);
     log("remote server exists:", serverExists);
     if (!serverExists) {
@@ -717,7 +717,7 @@ function resolveRequiredMockReleasePaths(
   for (const componentId of ids) {
     switch (componentId) {
       case SERVER_BUNDLE_COMPONENT_ID:
-        requiredPaths.add("server/zcode-server.cjs");
+        requiredPaths.add("server/forge-server.cjs");
         break;
       case "node-runtime":
         requiredPaths.add(`node/${platformArch}/node`);

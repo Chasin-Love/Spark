@@ -67,7 +67,7 @@ describe("内置 Office 预览安全边界", () => {
   it("OPS01：PPTX 气泡 tooltip 把 HTML 系列名显示为文本", async () => {
     await clickFile(join(ROOT, "tooltip.pptx"));
     const chart = $(
-      '[data-zcode-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_]',
+      '[data-forge-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_]',
     );
     await chart.waitForDisplayed({ timeout: 30000 });
     // The fixture has a single blue bubble; locate it from real Canvas pixels, avoiding fixed coordinates missing the bubble after fit scaling.
@@ -76,7 +76,7 @@ describe("内置 Office 预览安全边界", () => {
       async () => {
         bubble = await browser.execute(() => {
           const canvas = document.querySelector<HTMLCanvasElement>(
-            '[data-zcode-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_] canvas',
+            '[data-forge-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_] canvas',
           );
           if (!canvas) return null;
           const pixels = canvas
@@ -226,7 +226,7 @@ describe("内置 Office 预览安全边界", () => {
       "javascript:window.__officePreviewXss=1",
       "data:text/html,blocked",
       "file:///office-preview-blocked",
-      "zcode://office-preview-blocked",
+      "forge://office-preview-blocked",
     ]) {
       await browser.execute((target) => {
         window.open(target, "_blank");

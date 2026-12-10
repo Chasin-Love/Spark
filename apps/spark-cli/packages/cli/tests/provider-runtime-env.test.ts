@@ -26,21 +26,21 @@ test("preserves explicitly injected provider runtime paths", async () => {
   const prepared = await prepareCliProviderRuntimeEnv({
     argv: ["--prompt", "hello"],
     env: {
-      [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: "/injected/zcode-builtin.json",
+      [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: "/injected/forge-builtin.json",
       [SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: "/injected/personal.json",
     },
   });
 
   assert.deepEqual(prepared, {
-    [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: "/injected/zcode-builtin.json",
+    [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: "/injected/forge-builtin.json",
     [SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: "/injected/personal.json",
   });
 });
 
-test("resolves the development ZCode Built-in Config and shared Personal Config", async () => {
+test("resolves the development Forge Built-in Config and shared Personal Config", async () => {
   const root = await temporaryDirectory();
   const entrypoint = join(root, "apps/spark-cli/packages/cli/src/main.ts");
-  const sparkBuiltinFilePath = join(root, "config/provider/zcode-builtin.json");
+  const sparkBuiltinFilePath = join(root, "config/provider/forge-builtin.json");
   await mkdir(dirname(entrypoint), { recursive: true });
   await mkdir(dirname(sparkBuiltinFilePath), { recursive: true });
   // Bundled config is located by the real entry path (after symlink resolution); the entry file must really exist.
@@ -96,7 +96,7 @@ test("resolves the development ZCode Built-in Config and shared Personal Config"
     prepared.SPARK_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE,
     await realpath(sparkBuiltinFilePath),
   );
-  await assert.rejects(access(join(dirname(activeFilePath!), "zcode-builtin-refresh.json")));
+  await assert.rejects(access(join(dirname(activeFilePath!), "forge-builtin-refresh.json")));
 });
 
 test("materializes the SEA config in the fixed environment resource path, separate from downloads", async () => {
@@ -149,14 +149,14 @@ test("materializes the SEA config in the fixed environment resource path, separa
     "runtime",
     "provider",
     "bundled",
-    "zcode-builtin.json",
+    "forge-builtin.json",
   );
   // #75: the default active config is the bundled baseline; cached vendor downloads must not overstep.
   assert.equal(resource, sparkBuiltinFilePath);
   assert.notEqual(resource, optInPrepared[SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]);
   assert.deepEqual(JSON.parse(await readFile(resource, "utf8")), JSON.parse(sparkBuiltinContent));
   assert.equal(prepared.SPARK_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE, resource);
-  await assert.rejects(access(join(dirname(sparkBuiltinFilePath), "zcode-builtin-refresh.json")));
+  await assert.rejects(access(join(dirname(sparkBuiltinFilePath), "forge-builtin-refresh.json")));
 });
 
 test("does not resolve provider assets for commands that do not run Core", async () => {
@@ -179,7 +179,7 @@ test("does not resolve provider assets for commands that do not run Core", async
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-cli-provider-runtime-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-cli-provider-runtime-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -192,7 +192,7 @@ function assertActiveConfigPath(filePath: string | undefined, dataBaseDir: strin
     join(dataBaseDir, ".spark", "v2", "runtime", "provider", "test-platform", "test-version"),
   );
   assert.match(basename(dirname(filePath)), /^endpoint-[a-f0-9]{32}$/u);
-  assert.equal(basename(filePath), "zcode-builtin.json");
+  assert.equal(basename(filePath), "forge-builtin.json");
 }
 
 const EMPTY_RELEASE =

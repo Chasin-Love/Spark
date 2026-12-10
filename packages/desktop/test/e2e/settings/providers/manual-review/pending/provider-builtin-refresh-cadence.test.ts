@@ -50,7 +50,7 @@ describe("Built-in 按服务端间隔自动刷新", () => {
     let proxy: Awaited<ReturnType<typeof startE2ENetworkCaptureProxy>> | undefined;
     try {
       await prepareV4ConversationE2E({ skipProvider: true });
-      const root = join(paths.workspace, ".zcode-e2e", "builtin-cadence");
+      const root = join(paths.workspace, ".forge-e2e", "builtin-cadence");
       await mkdir(root, { recursive: true });
       const artifacts = join(
         process.env.SPARK_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
@@ -59,7 +59,7 @@ describe("Built-in 按服务端间隔自动刷新", () => {
       await mkdir(artifacts, { recursive: true });
       const networkArtifact = join(artifacts, "network.json");
       const release = JSON.parse(
-        await readFile(join(process.cwd(), "../../config/provider/zcode-builtin.json"), "utf8"),
+        await readFile(join(process.cwd(), "../../config/provider/forge-builtin.json"), "utf8"),
       );
       const clientConfig = JSON.parse(
         await readFile(
@@ -143,7 +143,7 @@ describe("Built-in 按服务端间隔自动刷新", () => {
         const providerRoot = join(paths.appDataDir, "runtime", "provider");
         const endpointKey = createSparkBuiltinEndpointKey(`https://${CONTROL_HOST}`);
         const files = (await readdir(providerRoot, { recursive: true })).filter(
-          (file) => file.includes(endpointKey) && file.endsWith("zcode-builtin-refresh.json"),
+          (file) => file.includes(endpointKey) && file.endsWith("forge-builtin-refresh.json"),
         );
         if (files.length !== 1) return null;
         return JSON.parse(await readFile(join(providerRoot, files[0]!), "utf8")) as {

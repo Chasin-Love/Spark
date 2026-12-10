@@ -69,6 +69,6 @@ A `compact` queue item shows only the `/compact` command text, with no maintenan
 
 ## Current entries
 
-- Schema：`packages/shared/src/zcode-protocol-v4/command.ts`、`snapshot.ts`
-- CLI handlers：`apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/queue.ts`
+- Schema：`packages/shared/src/forge-protocol-v4/command.ts`、`snapshot.ts`
+- CLI handlers：`apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/queue.ts`
 - UI：`packages/ui/src/v4/SessionPane.tsx`

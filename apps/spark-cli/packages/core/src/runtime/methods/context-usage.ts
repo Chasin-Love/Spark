@@ -11,7 +11,7 @@ import type { ContextUsageContributor } from "../helpers/context-usage-breakdown
 import {
   contextCompositionUsageSource,
   type ContextCompositionCategoryId,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   classifyContextComposition,
   projectContextCompositionToUsageSources,
@@ -206,7 +206,7 @@ export function buildContextUsageSnapshot(
   return {
     tokenMethod: "estimated",
     confidence: "low",
-    tokenizer: "zcode.estimateTokens.v1",
+    tokenizer: "forge.estimateTokens.v1",
     totalChars,
     totalTokens,
     model: `${options.model.providerId}/${options.model.modelId}`,
@@ -395,7 +395,7 @@ export function estimatedMetricFromKnown(
     tokens,
     tokenMethod: "estimated",
     confidence,
-    tokenizer: "zcode.estimateTokens.v1",
+    tokenizer: "forge.estimateTokens.v1",
   };
 }
 
@@ -409,6 +409,6 @@ export function sumMetrics(
     tokens: values.reduce((sum, value) => sum + value.tokens, 0),
     tokenMethod: "estimated",
     confidence,
-    tokenizer: "zcode.estimateTokens.v1",
+    tokenizer: "forge.estimateTokens.v1",
   };
 }

@@ -204,11 +204,11 @@ async function seedRemoteFixture(
   const command = [
     "set -eu",
     `rm -rf -- ${quoteShell(workspacePath)}`,
-    `mkdir -p -- ${quoteShell(posix.join(pluginRoot, ".zcode-plugin"))}`,
+    `mkdir -p -- ${quoteShell(posix.join(pluginRoot, ".forge-plugin"))}`,
     `mkdir -p -- ${quoteShell(posix.join(pluginRoot, "skills", "identity"))}`,
     `mkdir -p -- ${quoteShell(posix.join(workspacePath, ".spark"))}`,
     writeBase64Command(
-      posix.join(pluginRoot, ".zcode-plugin", "plugin.json"),
+      posix.join(pluginRoot, ".forge-plugin", "plugin.json"),
       `${JSON.stringify(manifest, null, 2)}\n`,
     ),
     writeBase64Command(posix.join(pluginRoot, "skills", "identity", "SKILL.md"), skill),

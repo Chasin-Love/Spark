@@ -218,7 +218,7 @@ import {
   type SparkConfigOption,
   type SparkProvider,
 } from "@spark/shared";
-import { decodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
+import { decodeCustomModelValue } from "@/lib/forgeCustomModelValue.js";
 
 export interface TargetModelContextWindow {
   contextWindow: number;
@@ -944,23 +944,23 @@ At the top of `useToolbarModelChange.ts`, add:
 ```ts
 import { toast } from "@/components/ui/toast.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { isTaskRuntimeBusy } from "@/lib/zcodeTaskRuntimeMonitorTypes.js";
-import { getTaskRuntimeState, useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useForgeIntl } from "@/i18n/IntlProvider.js";
+import { isTaskRuntimeBusy } from "@/lib/forgeTaskRuntimeMonitorTypes.js";
+import { getTaskRuntimeState, useForgeSessionStore } from "@/store/forgeSessionStore.js";
 import {
   resolveTargetModelContextWindow,
   runModelSwitchContextWindowGuard,
 } from "./modelSwitchContextWindowGuard.js";
 ```
 
-Remove the existing duplicate `useZCodeSessionStore` import line if needed so the file imports it only once.
+Remove the existing duplicate `useForgeSessionStore` import line if needed so the file imports it only once.
 
 - [ ] **Step 4: Initialize dialog and formatter hooks**
 
 Inside `useToolbarModelChange`, before the returned `useCallback`, add:
 
 ```ts
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useForgeIntl();
   const confirmDialog = useConfirmDialog();
   const numberFormatter = new Intl.NumberFormat(locale);
 ```
@@ -978,7 +978,7 @@ Inside the returned callback, after `modelChangeNotice` and `runExistingModelSel
       });
 
       if (params.taskId && targetContext) {
-        const workspaceState = useZCodeSessionStore
+        const workspaceState = useForgeSessionStore
           .getState()
           .getWorkspaceState(params.workspacePath, params.workspaceIdentity);
         const taskRuntime = getTaskRuntimeState(workspaceState, params.taskId);
@@ -1027,7 +1027,7 @@ Inside the returned callback, after `modelChangeNotice` and `runExistingModelSel
                 );
               },
               readContextUsedAfterCompression: () => {
-                const latestWorkspaceState = useZCodeSessionStore
+                const latestWorkspaceState = useForgeSessionStore
                   .getState()
                   .getWorkspaceState(params.workspacePath, params.workspaceIdentity);
                 const latestUsage = getTaskRuntimeState(

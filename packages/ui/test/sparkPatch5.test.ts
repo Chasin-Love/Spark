@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { INERT_ENDPOINT_ORIGIN, isInertEndpointOrigin } from "../../shared/src/zcodeEndpoint.js";
+import { INERT_ENDPOINT_ORIGIN, isInertEndpointOrigin } from "../../shared/src/forgeEndpoint.js";
 import {
   SELECTABLE_LOCALES,
   isLocale,
@@ -56,7 +56,7 @@ describe("patch 5: logo v12", () => {
     expect(read("desktop/src/renderer/index.html")).toContain("<title>Spark</title>");
     const nsh = read("desktop/build/installer.nsh");
     expect(nsh).toContain("Spark-installer.log");
-    expect(nsh).not.toContain("ZCode-installer.log");
+    expect(nsh).not.toContain("Forge-installer.log");
     expect(JSON.parse(read("desktop/package.json")).productName).toBe("Spark");
   });
 });
@@ -68,7 +68,7 @@ describe("patch 5: login screen", () => {
     expect(w).not.toContain("TID_LOGIN_REGION_SWITCH");
     expect(w).not.toContain("TID_OAUTH_LOGIN_BUTTON");
     expect(w).not.toContain("setLocalePreference");
-    expect(w).not.toContain("zcode.z.ai");
+    expect(w).not.toContain("forge.z.ai");
     expect(w).not.toContain("login.agreement");
   });
   it("keeps the API key route and adds Continue without a model that only closes the card", () => {

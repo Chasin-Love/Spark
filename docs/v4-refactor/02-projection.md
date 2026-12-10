@@ -8,7 +8,7 @@ Activity 增量发布回归约束：完整成功计数与有界预览分别比�
 
 `ConversationProductProjection` 是 CLI 面向 App/Web 的会话读模型。产品语义以
 [conversation-product-protocol.md](../conversation-product-protocol.md) 为准，wire schema 以
-`packages/shared/src/zcode-protocol-v4/` 为准；本文说明当前代码如何从 runtime 事实生成并恢复该投影。
+`packages/shared/src/forge-protocol-v4/` 为准；本文说明当前代码如何从 runtime 事实生成并恢复该投影。
 
 ## 回退后的完整 child 身份
 
@@ -32,10 +32,10 @@ runtime SessionEvent / persisted transcript
 
 当前实现入口：
 
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/event-normalizer.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/conversation-topic-publisher.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/event-normalizer.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/conversation-topic-publisher.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`
 - `packages/ui/src/v4/conversationProjectionStore.ts`
 - `packages/ui/src/v4/sessionDataLayer.ts`
 

@@ -1710,7 +1710,7 @@ const enUS: Record<string, string> = {
   "bots.setup.guide.webhook.bind.2":
     'The payload should at least include this botId, a stable userId, `chatType: "private"`, and set text to {command}.',
   "bots.setup.guide.webhook.bind.3":
-    "If the bot uses a secret, also send `x-zcode-bot-secret`; then return here after the bind succeeds.",
+    "If the bot uses a secret, also send `x-forge-bot-secret`; then return here after the bind succeeds.",
   "bots.setup.footer.choose": "Choose a supported bot to continue.",
   "bots.setup.footer.create": "Connectivity must pass before binding.",
   "bots.setup.testSuccess": "Connectivity test passed",
@@ -3831,7 +3831,7 @@ const enUS: Record<string, string> = {
   "chat.previewCards.video": "Video",
   "chat.previewCards.audio": "Audio",
   "chat.previewCards.openExternal": "Open in browser",
-  "chat.message.link.openInZCode": "Open in Spark",
+  "chat.message.link.openInForge": "Open in Spark",
   "chat.previewCards.previewInSidePane": "Preview",
   "chat.previewCards.openDefaultApp": "Open with default app",
   "chat.previewCards.openWith": "Open with",
@@ -6425,7 +6425,7 @@ const enUS: Record<string, string> = {
   "settingsSync.action.importSelected": "Import selected",
   "settingsSync.action.importing": "Importing...",
   "settingsSync.action.finish": "Start using Spark",
-  "settingsSync.agent.zcode": "Spark Agent",
+  "settingsSync.agent.forge": "Spark Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -8211,50 +8211,50 @@ const enUS: Record<string, string> = {
   "chat.permission.switchMode.placeholder": "Implementation plan",
 
   // Spark Agent
-  "zcode.unavailable": "AI agent not available",
-  "zcode.initFailed": "Failed to start AI agent",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST": "This task is already running in another connected view.",
-  "zcode.error.STALE_TASK_OWNER_COMMAND": "This action belongs to an older run and was ignored.",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "No active task owner is available for this action.",
-  "zcode.error.OWNER_COMMAND_FAILED": "The task owner could not complete this action.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "forge.unavailable": "AI agent not available",
+  "forge.initFailed": "Failed to start AI agent",
+  "forge.error.TASK_OWNED_BY_OTHER_HOST": "This task is already running in another connected view.",
+  "forge.error.STALE_TASK_OWNER_COMMAND": "This action belongs to an older run and was ignored.",
+  "forge.error.NO_ACTIVE_TASK_OWNER": "No active task owner is available for this action.",
+  "forge.error.OWNER_COMMAND_FAILED": "The task owner could not complete this action.",
+  "forge.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "Current attachments are too large for one request. Remove or compress attachments and try again.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "forge.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "Current image attachments are too large. Remove or compress images and try again.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "forge.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "Current video attachments are too large. Remove or compress videos and try again.",
-  "zcode.error.SPARK_RUNTIME_MODEL_UNAVAILABLE":
+  "forge.error.SPARK_RUNTIME_MODEL_UNAVAILABLE":
     "The current model is no longer available. Select an available model from the current model list to continue.",
-  "zcode.error.SPARK_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "forge.error.SPARK_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "The current model is unavailable. Check whether the current account has been added to the project member list.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "forge.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code does not recognize {command}. Check the command name, or switch to an Agent/skill that supports it and try again.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "forge.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code does not recognize {command} (args: {args}). Check the command name, or switch to an Agent/skill that supports it and try again.",
-  "zcode.error.providerBusiness.1006": "Your login session has expired. Please sign in again.",
-  "zcode.error.providerBusiness.1005":
+  "forge.error.providerBusiness.1006": "Your login session has expired. Please sign in again.",
+  "forge.error.providerBusiness.1005":
     "Today's free plan quota has been used up. Switch to a Coding Plan subscription or another model, or wait for the quota to reset.",
-  "zcode.error.providerBusiness.3006":
+  "forge.error.providerBusiness.3006":
     "The current model is not included in this plan. Switch to an allowed model and try again.",
-  "zcode.error.providerBusiness.3002":
+  "forge.error.providerBusiness.3002":
     "You're sending requests too quickly. Please try again later.",
-  "zcode.error.providerBusiness.3001":
+  "forge.error.providerBusiness.3001":
     "The request parameters are invalid. Check the input and try again.",
-  "zcode.error.providerBusiness.3008":
+  "forge.error.providerBusiness.3008":
     "The system is busy. Please switch models, switch to a Coding Plan subscription, or try again later.",
-  "zcode.error.providerBusiness.3009":
+  "forge.error.providerBusiness.3009":
     "The system is busy. Please switch models, switch to a Coding Plan subscription, or try again later.",
-  "zcode.error.providerBusiness.3010":
+  "forge.error.providerBusiness.3010":
     "The system is busy. Please switch models, switch to a Coding Plan subscription, or try again later.",
-  "zcode.error.providerBusiness.3102":
+  "forge.error.providerBusiness.3102":
     "Your device was offline when this task reached the front of the queue. The quota has been returned. Keep your device online and create a new idle-time task.",
-  "zcode.error.providerBusiness.3106":
+  "forge.error.providerBusiness.3106":
     "This run exceeded the maximum single-run time. Create a new idle-time task to continue.",
-  "zcode.error.offPeakTicketExpired":
+  "forge.error.offPeakTicketExpired":
     "This idle-time task can no longer continue. Create a new idle-time task.",
-  "zcode.error.providerBusiness.2007":
+  "forge.error.providerBusiness.2007":
     "The upstream service is temporarily unavailable. Please try again later.",
-  "zcode.error.providerBusiness.429":
+  "forge.error.providerBusiness.429":
     "You're sending requests too quickly. Please try again later.",
 
   // Debug info bar

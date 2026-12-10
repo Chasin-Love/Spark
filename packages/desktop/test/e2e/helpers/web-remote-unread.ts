@@ -14,7 +14,7 @@ export async function replayStaleBootstrapAfterReconnect(context: BrowserContext
     route.onMessage((message) => {
       const frame = JSON.parse(String(message)) as { type?: string; payload?: unknown };
       const payload = parseWebRemoteControlAppPayload(frame.payload);
-      if (payload?.zcode_type === "mobile-task-view-update" && payload.epoch === oldEpoch)
+      if (payload?.forge_type === "mobile-task-view-update" && payload.epoch === oldEpoch)
         evidence.staleReports += 1;
       server.send(message);
     });
@@ -22,11 +22,11 @@ export async function replayStaleBootstrapAfterReconnect(context: BrowserContext
       const frame = parseWebRemoteControlRelayV2IncomingMessage(JSON.parse(String(message)));
       const payload =
         frame?.type === "data" ? parseWebRemoteControlAppPayload(frame.payload) : null;
-      if (payload?.zcode_type === "mobile-task-view-request") {
+      if (payload?.forge_type === "mobile-task-view-request") {
         evidence.droppedRequests += 1;
         return;
       }
-      if (payload?.zcode_type === "bootstrap-response") {
+      if (payload?.forge_type === "bootstrap-response") {
         if (!held) {
           held = message;
           oldEpoch = payload.result.mobileTaskViewEpoch;
@@ -66,9 +66,9 @@ export async function readMobileTaskView() {
   return browser.execute(async () => {
     const bridge = (
       window as Window & {
-        zcode?: { getWebRemoteControlStatus(): Promise<WebRemoteControlStatus> };
+        forge?: { getWebRemoteControlStatus(): Promise<WebRemoteControlStatus> };
       }
-    ).zcode;
+    ).forge;
     if (!bridge) throw new Error("MRO03 desktop platform missing");
     const status = await bridge.getWebRemoteControlStatus();
     return {

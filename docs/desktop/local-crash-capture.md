@@ -19,7 +19,7 @@ are always ignored.
 The event's `meta.process` is only the app name and cannot fall back as the process role; when the role is missing or unparseable it must stay
 `native_dump_unattributed`。
 Trusted executable names take both the product app name and `basename(process.execPath)`: production builds usually have both the same;
-local development runs actually use `Electron`, and Linux Preview uses `zcode-preview`, so comparing only
+local development runs actually use `Electron`, and Linux Preview uses `forge-preview`, so comparing only
 `app.getName()` against dump module names is not enough.
 The local `archive` still keeps the raw files; filtering production metrics does not change the local diagnostic chain.
 

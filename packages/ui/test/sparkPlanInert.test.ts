@@ -8,11 +8,11 @@ import {
   resolveRuntimeSparkEndpointOrigin,
   resolveZaiBusinessBaseUrl,
   resolveZaiOAuthOrigin,
-} from "../../shared/src/zcodeEndpoint.js";
+} from "../../shared/src/forgeEndpoint.js";
 
 // Coding Plan / Start Plan screens and usage monitors build every vendor URL from these helpers.
 // With the vendor switch off they must all point at the inert loopback address.
-const OFF: Record<string, string | undefined>[] = [{}, { ZCODE_ENV: "test" }, { SPARK_ALLOW_VENDOR_ENDPOINTS: "0" }];
+const OFF: Record<string, string | undefined>[] = [{}, { FORGE_ENV: "test" }, { SPARK_ALLOW_VENDOR_ENDPOINTS: "0" }];
 describe("plan screens stay inert without the vendor switch", () => {
   for (const env of OFF) {
     it(`inert for ${JSON.stringify(env)}`, () => {

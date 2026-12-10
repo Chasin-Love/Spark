@@ -15,7 +15,7 @@ export interface SkillRootResolutionOptions {
   additionalDirectories?: readonly string[];
   extraRoots?: string[];
   extraResolvedRoots?: SkillRoot[];
-  includeZcodeSkills?: boolean;
+  includeForgeSkills?: boolean;
 }
 
 export async function resolveDefaultSkillRoots(
@@ -24,7 +24,7 @@ export async function resolveDefaultSkillRoots(
 ): Promise<SkillRoot[]> {
   const resolvedWorkingDirectory = resolve(workingDirectory);
   const roots: SkillRoot[] = [];
-  const includeZcode = options.includeZcodeSkills ?? true;
+  const includeForge = options.includeForgeSkills ?? true;
   const home = options.homeDirectory ?? homedir();
   let priority = 0;
   const nextPriority = () => {
@@ -37,19 +37,19 @@ export async function resolveDefaultSkillRoots(
       root(
         resolveConfiguredRoot(extraRoot, resolvedWorkingDirectory),
         "project",
-        "zcode",
+        "forge",
         nextPriority(),
       ),
     );
   }
 
-  if (includeZcode) {
+  if (includeForge) {
     roots.push(...skillRootsForBase(home, "user", nextPriority));
   }
 
   const projectDirectories = await resolveProjectSkillDirectories(resolvedWorkingDirectory);
   for (const directory of projectDirectories) {
-    if (includeZcode) {
+    if (includeForge) {
       roots.push(...skillRootsForBase(directory, "project", nextPriority));
     }
   }
@@ -113,7 +113,7 @@ function skillRootsForBase(
   // Merge instead of fallback: the user may have both native \`.spark\` skills and compatible \`.agents\` skills installed.
   // At the same level \`.spark\` still wins; later same-name entries resolve by root order.
   return [
-    root(join(baseDirectory, SPARK_DIR, SKILLS_DIR), scope, "zcode", nextPriority()),
+    root(join(baseDirectory, SPARK_DIR, SKILLS_DIR), scope, "forge", nextPriority()),
     root(join(baseDirectory, AGENTS_DIR, SKILLS_DIR), scope, "agents", nextPriority()),
   ];
 }

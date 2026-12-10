@@ -11,14 +11,14 @@ import { updateJsonObjectFile } from "#src/fs/atomicFileUtils.js";
 import {
   cloneMcpConfig,
   collectEffectiveUserMcpRecords,
-  getUserZcodeMcpConfigPath,
+  getUserForgeMcpConfigPath,
   normalizeMcpNameKey,
   readServerEnabled,
-  readZcodeServerMap,
+  readForgeServerMap,
   resolveUserHomeDir,
   rewriteFilesystemMcpConfig,
   setServerEnabled,
-  writeZcodeServerMap,
+  writeForgeServerMap,
   type McpPathRewrite,
   type UserMcpRecord,
 } from "#src/mcp-sync/mcpSyncService.js";
@@ -138,7 +138,7 @@ export function createMcpDataSyncMethods(): IDataSyncCategoryService<McpDataSync
     },
 
     async checkSyncWriteAccess() {
-      return await checkRemoteSyncDirectoryWriteAccess(dirname(getUserZcodeMcpConfigPath()));
+      return await checkRemoteSyncDirectoryWriteAccess(dirname(getUserForgeMcpConfigPath()));
     },
 
     async exportSyncItems(params) {
@@ -181,15 +181,15 @@ export function createMcpDataSyncMethods(): IDataSyncCategoryService<McpDataSync
         };
         let results: DataSyncImportResultItem[] = [];
         // Re-read before write -> change only the selected server -> atomic replace (0600); when the file is corrupted, throw and do not write.
-        await updateJsonObjectFile(getUserZcodeMcpConfigPath(), (config) => {
-          const servers = { ...readZcodeServerMap(config) };
+        await updateJsonObjectFile(getUserForgeMcpConfigPath(), (config) => {
+          const servers = { ...readForgeServerMap(config) };
           results = params.items.map((item) =>
             applyImportItem(servers, item, payloadByKey.get(item.key), paths),
           );
           const changed = results.some(
             (result) => result.status === "created" || result.status === "updated",
           );
-          return changed ? writeZcodeServerMap(config, servers) : config;
+          return changed ? writeForgeServerMap(config, servers) : config;
         });
         return { results };
       } catch (error) {

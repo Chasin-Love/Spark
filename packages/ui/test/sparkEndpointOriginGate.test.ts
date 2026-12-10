@@ -4,7 +4,7 @@ import {
   INERT_ENDPOINT_ORIGIN,
   isInertEndpointOrigin,
   resolveSparkEndpointOrigin,
-} from "../../shared/src/zcodeEndpoint.js";
+} from "../../shared/src/forgeEndpoint.js";
 
 // The desktop app asks resolveSparkEndpointOrigin where "the Spark server" is (client configs, help config,
 // remote control, updates). Without the vendor switch that answer must be the inert loopback address.
@@ -18,7 +18,7 @@ describe("vendor default endpoint origin is gated", () => {
     expect(isInertEndpointOrigin(resolveSparkEndpointOrigin({ env: "test", gateEnv: {} }))).toBe(true);
     expect(
       isInertEndpointOrigin(
-        resolveSparkEndpointOrigin({ env: "test", overrideOrigin: "https://zcode.z.ai", gateEnv: {} }),
+        resolveSparkEndpointOrigin({ env: "test", overrideOrigin: "https://forge.z.ai", gateEnv: {} }),
       ),
     ).toBe(true);
   });
@@ -34,7 +34,7 @@ describe("vendor default endpoint origin is gated", () => {
   });
 });
 
-import { resolveRuntimeSparkEndpointOrigin } from "../../shared/src/zcodeEndpoint.js";
+import { resolveRuntimeSparkEndpointOrigin } from "../../shared/src/forgeEndpoint.js";
 describe("runtime resolver honours the env it is given", () => {
   it("switch passed in env turns the vendor default on; without it, inert", () => {
     expect(resolveRuntimeSparkEndpointOrigin({ SPARK_ENV: "production", SPARK_ALLOW_VENDOR_ENDPOINTS: "1" })).toBe(

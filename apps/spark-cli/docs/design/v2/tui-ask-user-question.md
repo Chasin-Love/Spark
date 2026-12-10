@@ -14,7 +14,7 @@ It is still not a complete recoverable user interaction subsystem:
   user interaction pending state and session event projection.
 - The pending prompt is mainly in-memory state, and session restore, SDK list/reply/reject and the plugin API
   do not yet have a unified interface.
-- The Spark app-server already carries `AskUserQuestion` through the `zcode.dev/elicitation/create` extension, but the official
+- The Spark app-server already carries `AskUserQuestion` through the `forge.dev/elicitation/create` extension, but the official
   Spark app-server elicitation and the generic `UserInteractionPort` are still not consolidated.
 - HTML preview already has fragment schema validation, and the TUI shows only plain text, without a sandbox
   or rich rendering.
@@ -38,7 +38,7 @@ Capabilities already landed:
   it still resolves `modify` through the permission broker.
 - `packages/tui/src/app-question-panel.tsx` renders the question panel, the review tab, the completed-state tab, plain text preview
   and multi-select state.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts` uses the `zcode.dev/elicitation/create` extension for the Spark protocol client,
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-entrypoint.ts` uses the `forge.dev/elicitation/create` extension for the Spark protocol client,
   and converts the elicitation answer and annotation back into `modifiedInput`.
 
 Tests already covering:
@@ -48,7 +48,7 @@ Tests already covering:
   and rejection of unsafe HTML.
 - `packages/tui/tests/tui.unit.test.ts` covers single-question Other, composer draft retention, preview
   annotation, multi-question review, multi-select Space, Other input and `Ctrl+U` clearing the Other buffer.
-- `packages/bootstrap/tests/zcode-protocol.test.ts` covers the Spark app-server `AskUserQuestion` going through the Spark elicitation
+- `packages/bootstrap/tests/forge-protocol.test.ts` covers the Spark app-server `AskUserQuestion` going through the Spark elicitation
   extension and backfilling multi-question answers.
 
 ## Design points

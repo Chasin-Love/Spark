@@ -21,7 +21,7 @@ export async function withApp(
     sessionStore: Awaited<ReturnType<typeof createSqliteSessionStore>>;
   }) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-session-features-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-session-features-"));
   const sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
   const seen: Array<readonly ModelRequestSessionFeature[] | undefined> = [];
   try {

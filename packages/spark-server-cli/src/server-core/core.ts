@@ -61,7 +61,7 @@ export async function runServerCore(generation: number): Promise<void> {
   // the Built-in Config materializes into the owning Environment's config root (~/.spark/v2), not the release's own runtime directory:
   // the release directory is immutable, and on a same-releaseId reinstall assertExistingReleaseMatches recomputes the whole tree's
   // content hash - extra materialized files would fail the check.
-  const zcodeBuiltinProviderConfigFilePath = explicitSparkBuiltinProviderConfigFilePath
+  const forgeBuiltinProviderConfigFilePath = explicitSparkBuiltinProviderConfigFilePath
     ? explicitSparkBuiltinProviderConfigFilePath
     : typeof __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
       ? await materializeSparkBuiltinProviderConfig({
@@ -69,12 +69,12 @@ export async function runServerCore(generation: number): Promise<void> {
           content: __SPARK_BUILTIN_PROVIDER_CONFIG_JSON__,
         })
       : undefined;
-  if (!zcodeBuiltinProviderConfigFilePath) {
+  if (!forgeBuiltinProviderConfigFilePath) {
     throw new Error(
       `This build has no embedded Built-in Provider Config, and ${SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV} is not set`,
     );
   }
-  const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "zcode-server";
+  const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "forge-server";
   // the old Supervisor rolls back on its own, so the candidate Core must keep the old format readable until the owner generation changes.
   const legacyUpdateOwner =
     process.env[SERVER_CREDENTIAL_FORMAT_ENV] !== String(SERVER_CREDENTIAL_FORMAT);
@@ -84,7 +84,7 @@ export async function runServerCore(generation: number): Promise<void> {
   const { services, workspaceIdentityMapper, migrationFailedPathCount } =
     await createServerHostServices({
       sourceServerId,
-      zcodeBuiltinProviderConfigFilePath,
+      forgeBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: true,
       credentialCipherProvider,
       topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),

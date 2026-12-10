@@ -48,9 +48,9 @@ function localPluginDir(): string {
 
 async function writeLocalPlugin(version: string): Promise<void> {
   const dir = localPluginDir();
-  await mkdir(join(dir, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(dir, ".forge-plugin"), { recursive: true });
   await writeFile(
-    join(dir, ".zcode-plugin", "plugin.json"),
+    join(dir, ".forge-plugin", "plugin.json"),
     `${JSON.stringify({ name: PLUGIN_NAME, version, description: "data sync e2e plugin" }, null, 2)}\n`,
   );
   await mkdir(join(dir, "skills", "dsync-hello"), { recursive: true });
@@ -174,7 +174,7 @@ describe(`${CASE_MARKER}: 数据同步页推送 inline 插件`, () => {
     await pushPluginsAndWait();
     await waitForRowStatus(PLUGIN_KEY, "synced", "推送后插件没有变为「已同步」");
     expect(
-      await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/.zcode-plugin/plugin.json`),
+      await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/.forge-plugin/plugin.json`),
     ).toContain('"version": "1.0.0"');
     expect(
       await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/skills/dsync-hello/SKILL.md`),
@@ -199,7 +199,7 @@ describe(`${CASE_MARKER}: 数据同步页推送 inline 插件`, () => {
     await pushPluginsAndWait();
     await waitForRowStatus(PLUGIN_KEY, "synced", "更新后插件没有变为「已同步」");
     expect(
-      await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/.zcode-plugin/plugin.json`),
+      await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/.forge-plugin/plugin.json`),
     ).toContain('"version": "1.1.0"');
     expect(
       await readRemoteContainerFile(container, `${REMOTE_PLUGIN_DIR}/skills/dsync-hello/SKILL.md`),
@@ -221,9 +221,9 @@ describe(`${CASE_MARKER}: 数据同步页推送 inline 插件`, () => {
     await clickTestIdByDom("remote-sync-close");
 
     const dir = join(getE2EAppDataPaths().homeDir, ".spark", "plugins", BIG_PLUGIN_NAME);
-    await mkdir(join(dir, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(dir, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(dir, ".zcode-plugin", "plugin.json"),
+      join(dir, ".forge-plugin", "plugin.json"),
       `${JSON.stringify({ name: BIG_PLUGIN_NAME, version: "1.0.0", description: "large data sync e2e plugin" }, null, 2)}\n`,
     );
     await writeFile(join(dir, "payload.bin"), randomBytes(BIG_PLUGIN_PAYLOAD_BYTES));

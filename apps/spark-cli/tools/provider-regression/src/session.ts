@@ -75,7 +75,7 @@ export async function executeSessionCase(input: {
 }): Promise<{ answer: string; expected?: string }> {
   const { row, test, signal } = input;
   const started = performance.now();
-  const directory = await mkdtemp(join(tmpdir(), "zcode-provider-case-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-provider-case-"));
   let app: Awaited<ReturnType<typeof createSparkApp>> | undefined;
   let previousHighSurrogate = false;
   // SYSTEM contains two rounds; share the listener, so characters and first body are not counted for only the second round.

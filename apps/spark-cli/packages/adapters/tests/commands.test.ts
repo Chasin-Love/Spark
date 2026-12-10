@@ -6,7 +6,7 @@ import { createNodeCustomCommandAdapter } from "../src/commands/index.js";
 
 describe("NodeCustomCommandAdapter", () => {
   it("discovers project custom commands with frontmatter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".spark", "commands", "frontend");
 
     try {
@@ -39,7 +39,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("filters out commands disabled via config (enable:false path)", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".spark", "commands");
     const disabledPath = join(commandDir, "disabled.md");
 
@@ -71,7 +71,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("loads custom command body without frontmatter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".spark", "commands");
 
     try {
@@ -85,7 +85,7 @@ describe("NodeCustomCommandAdapter", () => {
       const loaded = await adapter.loadCommand({ name: "test", workingDirectory: dir });
 
       expect(loaded.content).toBe("Run tests for $1.");
-      expect(loaded.metadata.source).toBe("zcode");
+      expect(loaded.metadata.source).toBe("forge");
       expect(loaded.truncated).toBe(false);
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -93,7 +93,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("discovers command names with underscores", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".spark", "commands");
 
     try {
@@ -111,7 +111,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("keeps the higher-priority duplicate command", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const projectDir = join(dir, ".spark", "commands");
     const userDir = join(dir, "home", ".spark", "commands");
 
@@ -135,7 +135,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("discovers commands under .agents/commands", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".agents", "commands");
 
     try {
@@ -153,14 +153,14 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("merges .spark/commands and .agents/commands with .spark winning duplicates", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
-    const zcodeDir = join(dir, ".spark", "commands");
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
+    const forgeDir = join(dir, ".spark", "commands");
     const agentsDir = join(dir, ".agents", "commands");
 
     try {
-      await mkdir(zcodeDir, { recursive: true });
+      await mkdir(forgeDir, { recursive: true });
       await mkdir(agentsDir, { recursive: true });
-      await writeCommand(zcodeDir, "dup", "From .spark");
+      await writeCommand(forgeDir, "dup", "From .spark");
       await writeCommand(agentsDir, "dup", "From .agents");
       await writeCommand(agentsDir, "agents-only", "Agents only");
 
@@ -182,7 +182,7 @@ describe("NodeCustomCommandAdapter", () => {
   it("discovers commands imported as file symlinks", async () => {
     // Regression test: an external agent import defaults to importMode="symlink", and the command file is a soft link to the source file.
     // The old logic checking only entry.isFile() would miss symlinks (readdir reports them as isSymbolicLink()).
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const sourceDir = join(dir, "source");
     const commandDir = join(dir, ".spark", "commands");
 
@@ -210,7 +210,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("discovers commands inside a symlinked directory", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const sourceDir = join(dir, "source-commands");
     const commandRoot = join(dir, ".spark", "commands");
 
@@ -231,7 +231,7 @@ describe("NodeCustomCommandAdapter", () => {
   });
 
   it("skips dangling command symlinks without failing the scan", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-commands-"));
     const commandDir = join(dir, ".spark", "commands");
 
     try {
@@ -257,7 +257,7 @@ async function writeCommand(dir: string, name: string, description: string): Pro
 }
 
 it("附加目录命令使用目录限定名并保留原 cwd 命令", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-additional-commands-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-additional-commands-"));
   try {
     const main = join(root, "frontend"),
       extra = join(root, "backend");

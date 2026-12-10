@@ -1,5 +1,5 @@
 /* OMCP-S01~S06: for stdio official MCP, the identity header is delivered with the _meta of all outbound requests and notifications
-   （phase-2 spec §6：docs/coding-plan/zcode-official-server-mcp-stdio-meta-phase-2-spec.md）。
+   （phase-2 spec §6：docs/coding-plan/forge-official-server-mcp-stdio-meta-phase-2-spec.md）。
 
    Here we verify the injector behavior: the shape of _meta in the five forms: hit / failure / untrusted / no port / non-official server.
    Credential resolution itself is tested on the services side; config parsing in plugin-official-mcp-auth.test.ts. */
@@ -81,8 +81,8 @@ vi.mock("@modelcontextprotocol/client/stdio", () => ({
 
 import { createMcpAdapter } from "../src/mcp/index.js";
 
-const SPARK_ORIGIN = "https://zcode.example";
-const PLUGIN_ID = "video-agent-kit@zcode-plugins-official";
+const SPARK_ORIGIN = "https://forge.example";
+const PLUGIN_ID = "video-agent-kit@spark-plugins-official";
 const MCP_KEY = "video-edit";
 
 const IDENTITY_HEADERS = {
@@ -95,7 +95,7 @@ const IDENTITY_HEADERS = {
 
 function officialStdioConfig(): McpServerConfig {
   return {
-    auth: { provider: "jwt_token", type: "zcode_official" },
+    auth: { provider: "jwt_token", type: "forge_official" },
     command: "python3",
     official: { mcpKey: MCP_KEY, pluginId: PLUGIN_ID, source: "plugin" },
     type: "stdio",
@@ -188,7 +188,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
 
     const meta = lastWireMeta();
     expect(meta?.[OFFICIAL_MCP_AUTH_META_KEY]).toMatchObject({ ok: true });
-    expect(meta?.["com.zcode/request-context"]).toEqual({
+    expect(meta?.["com.forge/request-context"]).toEqual({
       session_id: "session-1",
       trace_id: "trace-1",
     });
@@ -230,7 +230,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveSparkApiOrigin: () => "http://zcode.example",
+        resolveSparkApiOrigin: () => "http://forge.example",
         trustedOrigins: {
           isTrusted: vi.fn(async () => ({ detail: "origin must be https", trusted: false })),
         },
@@ -345,7 +345,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     });
     // Only an auth field with no host-generated provenance: not output of the Plugin loader; never inject
     await adapter.connectServer("forged", {
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "forge_official" },
       command: "python3",
       type: "stdio",
     });

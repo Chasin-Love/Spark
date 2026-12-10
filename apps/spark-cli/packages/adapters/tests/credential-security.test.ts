@@ -17,7 +17,7 @@ afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-secure-credentials-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-secure-credentials-"));
   dirs.push(dir);
   const file = join(dir, "credentials.json");
   let saved: string | null = null;
@@ -158,7 +158,7 @@ describe("system credential security", () => {
   it("prepares one private remote key concurrently and migrates fallback v1 without losing identity", async () => {
     const fixture = await setup();
     const legacy = createLegacyCredentialCipher({});
-    const original = { zcodejwttoken: "old-token", "oauth:session_revision": "old-revision" };
+    const original = { forgejwttoken: "old-token", "oauth:session_revision": "old-revision" };
     await writeFile(
       fixture.file,
       JSON.stringify(
@@ -194,7 +194,7 @@ describe("system credential security", () => {
       filePath: fixture.file,
       cipher: await createServerCredentialCipher({ ...options, keyStore }),
     });
-    expect(await reopened.load("zcodejwttoken")).toBe(original.zcodejwttoken);
+    expect(await reopened.load("forgejwttoken")).toBe(original.forgejwttoken);
     expect(await readdir(join(fixture.file, ".."))).toEqual(
       expect.arrayContaining(["credentials.json", "credential-secret"]),
     );
@@ -395,7 +395,7 @@ describe("system credential security", () => {
       },
     };
     const cipher = createSystemCredentialCipher({ filePath: fixture.file, env: {}, keyStore });
-    const raw = { zcodejwttoken: "legacy-token" };
+    const raw = { forgejwttoken: "legacy-token" };
     await writeFile(fixture.file, JSON.stringify(raw));
     await expect(migrateCredentialRecord(raw, cipher)).rejects.toHaveProperty(
       "code",
@@ -442,21 +442,21 @@ describe("system credential security", () => {
     await writeFile(
       fixture.file,
       JSON.stringify({
-        zcodejwttoken: legacy.encrypt("old-token"),
+        forgejwttoken: legacy.encrypt("old-token"),
         "oauth:active_provider": "zai",
         unused: "enc:v1:broken",
       }),
     );
     const store = createSharedSparkCredentialStore({ filePath: fixture.file, cipher });
-    const snapshot = await store.loadMany(["zcodejwttoken", "oauth:active_provider"]);
-    expect(snapshot.zcodejwttoken).toBe("old-token");
+    const snapshot = await store.loadMany(["forgejwttoken", "oauth:active_provider"]);
+    expect(snapshot.forgejwttoken).toBe("old-token");
     const disk = JSON.parse(await readFile(fixture.file, "utf8"));
-    expect(disk.zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(disk.forgejwttoken).toMatch(/^enc:v2:env:/);
     expect(disk.unused).toBe("enc:v1:broken");
     if (process.platform !== "win32") expect((await stat(fixture.file)).mode & 0o777).toBe(0o600);
-    await store.save("zcodejwttoken", "new-token");
-    expect(await store.updateMany({ zcodejwttoken: null }, { expected: snapshot })).toBe(false);
-    expect(await store.load("zcodejwttoken")).toBe("new-token");
+    await store.save("forgejwttoken", "new-token");
+    expect(await store.updateMany({ forgejwttoken: null }, { expected: snapshot })).toBe(false);
+    expect(await store.load("forgejwttoken")).toBe("new-token");
   });
   it("refuses new writes after the system key was lost", async () => {
     const fixture = await setup();
@@ -466,7 +466,7 @@ describe("system credential security", () => {
       keyStore: fixture.keyStore,
     });
     const token = await first.encrypt("old");
-    await writeFile(fixture.file, JSON.stringify({ zcodejwttoken: token }));
+    await writeFile(fixture.file, JSON.stringify({ forgejwttoken: token }));
     fixture.forget();
     const next = createSystemCredentialCipher({
       filePath: fixture.file,
@@ -478,7 +478,7 @@ describe("system credential security", () => {
       "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
     );
     expect(fixture.writes()).toBe(1);
-    expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toBe(token);
+    expect(JSON.parse(await readFile(fixture.file, "utf8")).forgejwttoken).toBe(token);
   });
   it("rejects authentication-tag tampering and reads an empty legacy value", async () => {
     const fixture = await setup();

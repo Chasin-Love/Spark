@@ -17,7 +17,7 @@ This plugin helps the Agent design: it turns a request into an HTML design draft
 - "Check 原型/pricing.html against design-system/harbor.md."
 - "Make a launch poster for this coffee shop." (needs the image-generation plugin)
 
-Once a draft is written to the workspace (the `原型/` folder by default), the reply shows an HTML preview card. In a local Desktop workspace, click it to open the built-in Browser side pane, where you can switch sizes, zoom, and add elements to the conversation. Drafts open straight from `file://` and carry a `data-zcode-design` marker; where the host has no design mode, open the file in any browser and describe changes in the conversation.
+Once a draft is written to the workspace (the `原型/` folder by default), the reply shows an HTML preview card. In a local Desktop workspace, click it to open the built-in Browser side pane, where you can switch sizes, zoom, and add elements to the conversation. Drafts open straight from `file://` and carry a `data-forge-design` marker; where the host has no design mode, open the file in any browser and describe changes in the conversation.
 
 ## Design systems
 

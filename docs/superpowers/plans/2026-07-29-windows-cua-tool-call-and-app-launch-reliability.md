@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Update specs before implementation.
-- Work only in `C:\Users\dev\z-code` and `C:\Users\dev\zcode-cua`.
+- Work only in `C:\Users\dev\z-code` and `C:\Users\dev\forge-cua`.
 - Do not modify SSH, WSL, Docker, remote workspace, mobile `/remote`, or replayable paths.
 - Do not rename the canonical official server or change the 30-tool manifest.
 - Never globally normalize hyphens and underscores.
@@ -40,11 +40,11 @@
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\src\native\ax_win.cc`
-- Modify: `C:\Users\dev\zcode-cua\src\native\types.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nativeAxSource.ts`
-- Modify: `C:\Users\dev\zcode-cua\binding.gyp`
-- Add or modify focused native ABI tests under `C:\Users\dev\zcode-cua\test\native\`
+- Modify: `C:\Users\dev\forge-cua\src\native\ax_win.cc`
+- Modify: `C:\Users\dev\forge-cua\src\native\types.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nativeAxSource.ts`
+- Modify: `C:\Users\dev\forge-cua\binding.gyp`
+- Add or modify focused native ABI tests under `C:\Users\dev\forge-cua\test\native\`
 
 - [ ] Add RED source/ABI tests for `activateApplicationByAumid` and `applicationInfoByAumid`.
 - [ ] Implement exact `PKEY_AppUserModel_ID` lookup with visible HWND enumeration and PID deduplication.
@@ -56,13 +56,13 @@
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\windowsSystemSurface.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nodeSystemSurface.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\helperMain.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\axReadOnly.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\electronAppHelpers.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\electronNativeBackend.ts`
-- Modify focused tests under `C:\Users\dev\zcode-cua\test\`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\windowsSystemSurface.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nodeSystemSurface.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\helperMain.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\axReadOnly.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\electronAppHelpers.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\electronNativeBackend.ts`
+- Modify focused tests under `C:\Users\dev\forge-cua\test\`
 
 - [ ] Add RED system-surface tests for native AUMID activation and invalid combinations.
 - [ ] Add RED resolver/backend tests for existing unique app, post-activation polling, zero candidates, and multiple candidates.
@@ -74,9 +74,9 @@
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\plugin\skills\computer-use\SKILL.md`
+- Modify: `C:\Users\dev\forge-cua\plugin\skills\computer-use\SKILL.md`
 - Modify: `apps/spark-cli/packages/spark-cua-plugin/skills/computer-use/SKILL.md`
-- Modify: `C:\Users\dev\zcode-cua\docs\platforms.md`
+- Modify: `C:\Users\dev\forge-cua\docs\platforms.md`
 - Modify: `docs/cua/windows-source-development.md`
 
 - [ ] State that Windows packaged apps accept AUMID input and subsequent actions should use the returned PID.
@@ -88,9 +88,9 @@
 
 - [ ] Run both repositories' focused tests.
 - [ ] Run `pnpm typecheck` and `pnpm lint` in both repositories.
-- [ ] Run `pnpm test` in `zcode-cua`; record any pre-existing unrelated failures precisely.
+- [ ] Run `pnpm test` in `forge-cua`; record any pre-existing unrelated failures precisely.
 - [ ] Run the Windows native build.
 - [ ] Start or refresh the source desktop dev runtime without SSH/WSL/Docker.
 - [ ] Run an exact Calculator AUMID broker smoke and inspect runtime logs.
-- [ ] Commit `zcode-cua` and `z-code` with Conventional Commits.
+- [ ] Commit `forge-cua` and `z-code` with Conventional Commits.
 - [ ] Leave the dev runtime running for user testing.

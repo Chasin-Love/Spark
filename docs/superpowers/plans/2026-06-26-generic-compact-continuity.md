@@ -239,13 +239,13 @@
 ## Task 9: Preserve UI Divider Invariant
 
 **Files:**
-- Modify only if tests expose breakage: `packages/shared/src/zcode-session-visible-content.ts`
-- Modify only if tests expose breakage: `packages/ui/src/lib/zcodeSessionProjection.ts`
-- Modify only if tests expose breakage: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
+- Modify only if tests expose breakage: `packages/shared/src/forge-session-visible-content.ts`
+- Modify only if tests expose breakage: `packages/ui/src/lib/forgeSessionProjection.ts`
+- Modify only if tests expose breakage: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
 - Test: existing UI/projection tests or add focused unit coverage near projection tests.
 
 **Interfaces:**
-- `isZCodeCompactSummaryMessage` must continue filtering model-only compact summary messages.
+- `isForgeCompactSummaryMessage` must continue filtering model-only compact summary messages.
 - `synthesizeCompactionTimeline` must continue rendering only lifecycle compaction parts as `context_compaction` divider.
 
 - [ ] Add regression test with summary message + preserved recent messages + compact lifecycle part.
@@ -284,7 +284,7 @@
 ## Acceptance Criteria
 
 - Compact summary prompt and continuation message match the local compact semantics frozen in this plan, excluding explicit skip list.
-- Every non-skip behavior change has a direct evidence pointer (fixture or contract test) in test names, test comments, or plan notes; no ZCode-only fallback/heuristic/config/abstraction is introduced as a “nice to have”.
+- Every non-skip behavior change has a direct evidence pointer (fixture or contract test) in test names, test comments, or plan notes; no Forge-only fallback/heuristic/config/abstraction is introduced as a “nice to have”.
 - Touched compact code does not accumulate patch-on-patch branch chains; any necessary refactor is minimal, local to existing compact boundaries, and reduces branching while preserving the target behavior.
 - Compact request no longer uses `tools: []`; it exposes normal tools but rejects any compact-time tool call before execution.
 - Auto/reactive compact no longer only preserves trailing user entries; recent assistant/tool/user groups needed for continuity survive verbatim.

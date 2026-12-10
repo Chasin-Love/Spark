@@ -13,8 +13,8 @@ import {
   grantWorkspaceHookTrust,
   inspectWorkspaceHookTrust,
 } from "../src/workspace-hook-trust-cli.js";
-import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
-import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
+import { grantWorkspaceHookTrustForProtocol } from "../src/forge-protocol/workspace-hook-trust.js";
+import { notifyWorkspaceHookTrustGrantSessions } from "../src/forge-protocol/server.js";
 
 const execFileAsync = promisify(execFile);
 const roots: string[] = [];
@@ -29,14 +29,14 @@ afterEach(async () => {
 async function git(cwd: string, ...args: string[]): Promise<void> {
   await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Forge Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
 }
 
 async function fixture() {
   // The resolver judges by realpath; the macOS temp directory is a symlink, so the fixture uniformly uses realpath.
-  const root = await realpath(await mkdtemp(join(tmpdir(), "zcode-hook-trust-worktree-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "forge-hook-trust-worktree-")));
   roots.push(root);
   const source = join(root, "projects", REPO);
   const dataBaseDir = join(root, "data");

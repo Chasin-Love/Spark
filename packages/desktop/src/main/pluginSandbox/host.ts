@@ -50,7 +50,7 @@ export function getPluginSandboxHost(): PluginSandboxHost | null {
 
 /**
  * Installed once after app ready: create the registry and register the two renderer-callable IPC channels (dispose / gesture consumption, validated by sender ownership).
- * The scheme's privileged registration must happen before app ready, in the same call as zcode-media - not here.
+ * The scheme's privileged registration must happen before app ready, in the same call as forge-media - not here.
  */
 export function installPluginSandboxHost(input: {
   preloadPath: string;

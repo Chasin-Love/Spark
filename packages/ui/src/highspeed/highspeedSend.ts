@@ -4,7 +4,7 @@ import type {
   HighspeedPrepareTurnResult,
   ModelSelection,
 } from "@spark/shared";
-import type { CommandPayloadMap } from "@spark/shared/zcode-protocol-v4";
+import type { CommandPayloadMap } from "@spark/shared/forge-protocol-v4";
 
 /** Same source as the protocol payload, so the Renderer does not maintain another copy of the execution material shape. */
 type HighspeedModelExecution = NonNullable<CommandPayloadMap["sendText"]["modelExecution"]>;

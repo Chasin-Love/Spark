@@ -4,8 +4,8 @@
 // fake style per tests/v4-native-commands.test.ts (fake host/app, no old protocol code).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import type { CommandEnvelope, QueueItem } from "@spark/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope, QueueItem } from "@spark/shared/forge-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
 import {
   V4QueueEditLockLostError,
   V4QueueItemEditLockedError,
@@ -13,14 +13,14 @@ import {
   V4QueueItemReservedError,
   V4QueueItemNotEditableError,
   V4SessionIdleTimeoutError,
-} from "../src/zcode-protocol-v4/commands/handlers/queue.js";
-import { V4CommandNoopError } from "../src/zcode-protocol-v4/index.js";
-import { shouldAutoDrainV4QueueHead } from "../src/zcode-protocol-v4/queue-auto-drain.js";
-import { computeInputRouting } from "../src/zcode-protocol-v4/projection-state.js";
+} from "../src/forge-protocol-v4/commands/handlers/queue.js";
+import { V4CommandNoopError } from "../src/forge-protocol-v4/index.js";
+import { shouldAutoDrainV4QueueHead } from "../src/forge-protocol-v4/queue-auto-drain.js";
+import { computeInputRouting } from "../src/forge-protocol-v4/projection-state.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   const runtimeOverrides = (overrides.runtime ?? {}) as Record<string, unknown>;

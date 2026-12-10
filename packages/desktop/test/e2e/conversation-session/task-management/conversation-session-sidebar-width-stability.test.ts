@@ -13,7 +13,7 @@ async function seedTaskRows() {
   const home = process.env.SPARK_E2E_HOME_DIR;
   // Reason: the batch runner isolates HOME by runId, so the fixed directory name from old manual runs cannot be required.
   // Fix reason: a single WDIO job on Windows CI uses the default `.e2e-home` (no runId suffix), which is also an isolated HOME.
-  if (!home || !/^(?:zcode-sidebar-width-|\.e2e-home(?:-|$))/u.test(basename(home)))
+  if (!home || !/^(?:forge-sidebar-width-|\.e2e-home(?:-|$))/u.test(basename(home)))
     throw new Error("隔离 HOME required");
   const root = join(home, "E2E_SIDEBAR_WIDTH_ROOT");
   await mkdir(root, { recursive: true });

@@ -6,7 +6,7 @@ When a Bot handles a workspace switch or reads workspace config, it goes through
 `workspace/readState` to read model and mode state. After the call has acquired a workspace client, if that
 workspace happens to restart due to a config update, model switch or process lifecycle change, the old client's stdio
 transport closes before the request is sent, ultimately returning to the user
-`ZCode agent stdio transport is closed`。
+`Forge agent stdio transport is closed`。
 
 ## Semantics
 

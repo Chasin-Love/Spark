@@ -20,8 +20,8 @@ interface NodeApiClientOptions {
     input: string | URL,
     headers: Headers,
   ) => Promise<(() => Promise<void>) | null>;
-  onZcodeJwtInvalid?: (input: string | URL, headers: Headers) => void;
-  isZcodeJwtRequest?: (input: string | URL, headers: Headers) => boolean | Promise<boolean>;
+  onForgeJwtInvalid?: (input: string | URL, headers: Headers) => void;
+  isForgeJwtRequest?: (input: string | URL, headers: Headers) => boolean | Promise<boolean>;
   isBusinessUnauthorizedRequest?: (
     input: string | URL,
     headers: Headers,
@@ -185,8 +185,8 @@ export class NodeApiClient implements ApiClient {
   private readonly resolveAssociatedCredentialRefresh?: NodeApiClientOptions["resolveAssociatedCredentialRefresh"];
   private readonly resolveSparkEndpointOrigin?: () => Promise<string> | string;
   private readonly resolveClientLanguage?: NodeApiClientOptions["resolveClientLanguage"];
-  private readonly onZcodeJwtInvalid?: (input: string | URL, headers: Headers) => void;
-  private readonly isZcodeJwtRequest?: NodeApiClientOptions["isZcodeJwtRequest"];
+  private readonly onForgeJwtInvalid?: (input: string | URL, headers: Headers) => void;
+  private readonly isForgeJwtRequest?: NodeApiClientOptions["isForgeJwtRequest"];
   private readonly isBusinessUnauthorizedRequest?: NodeApiClientOptions["isBusinessUnauthorizedRequest"];
   private readonly businessUnauthorizedObservationTimeoutMs: number;
   private readonly resolveBusinessCredentialValidationRequest?: NodeApiClientOptions["resolveBusinessCredentialValidationRequest"];
@@ -202,8 +202,8 @@ export class NodeApiClient implements ApiClient {
   constructor(options: NodeApiClientOptions = {}) {
     this.fetchImpl = options.fetchImpl;
     this.resolveAssociatedCredentialRefresh = options.resolveAssociatedCredentialRefresh;
-    this.onZcodeJwtInvalid = options.onZcodeJwtInvalid;
-    this.isZcodeJwtRequest = options.isZcodeJwtRequest;
+    this.onForgeJwtInvalid = options.onForgeJwtInvalid;
+    this.isForgeJwtRequest = options.isForgeJwtRequest;
     this.isBusinessUnauthorizedRequest = options.isBusinessUnauthorizedRequest;
     this.resolveBusinessCredentialValidationRequest =
       options.resolveBusinessCredentialValidationRequest;
@@ -384,13 +384,13 @@ export class NodeApiClient implements ApiClient {
       if (
         authFailurePolicy !== "caller-handled" &&
         [200, 401, 403].includes(response.status) &&
-        this.onZcodeJwtInvalid
+        this.onForgeJwtInvalid
       ) {
         try {
           await waitWithAbort(
             (async () => {
               const requestHeadersForObservation = new Headers(requestHeaders);
-              const isCurrentSparkJwtRequest = await this.isZcodeJwtRequest?.(
+              const isCurrentSparkJwtRequest = await this.isForgeJwtRequest?.(
                 requestInput,
                 requestHeadersForObservation,
               );
@@ -422,7 +422,7 @@ export class NodeApiClient implements ApiClient {
                     );
                 }
                 if (invalid && !signal?.aborted)
-                  this.onZcodeJwtInvalid?.(requestInput, requestHeadersForObservation);
+                  this.onForgeJwtInvalid?.(requestInput, requestHeadersForObservation);
               }
             })(),
             signal,

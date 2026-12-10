@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createNodePluginAdapter } from "../src/plugins/index.js";
 
 const PLUGIN_NAME = "always-load-plugin";
-const OFFICIAL_AUTH = { type: "zcode_official", provider: "jwt_token" };
+const OFFICIAL_AUTH = { type: "forge_official", provider: "jwt_token" };
 const TRANSPORTS = {
   stdio: { type: "stdio", command: "node" },
   http: { type: "http", url: "https://mcp.example.test/mcp" },
@@ -22,7 +22,7 @@ describe.each(["file", "manifest"] as const)("plugin MCP alwaysLoad from %s", (s
     { label: "string", input: "true", expected: undefined },
     { label: "number", input: 1, expected: undefined },
   ])("preserves boolean semantics ($label) for every transport", async ({ input, expected }) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-always-load-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-always-load-"));
     const pluginRoot = join(root, PLUGIN_NAME);
     const servers = Object.fromEntries(
       Object.entries(TRANSPORTS).map(([name, transport]) => [
@@ -31,9 +31,9 @@ describe.each(["file", "manifest"] as const)("plugin MCP alwaysLoad from %s", (s
       ]),
     );
     try {
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
       await writeFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({
           name: PLUGIN_NAME,
           ...(source === "manifest" ? { mcpServers: servers } : {}),

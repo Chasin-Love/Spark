@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { sparkWorkspaceUpdateModelIoPreferencesResultSchema } from "@spark/shared";
-import { updateModelIoPreferences } from "../src/zcode-protocol/model-io-preferences.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { updateModelIoPreferences } from "../src/forge-protocol/model-io-preferences.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 const workspace = {
   workspacePath: "/workspace/app",
@@ -26,7 +26,7 @@ describe("ModelIO runtime preferences", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as ForgeProtocolAgentServerContext;
 
     const result = sparkWorkspaceUpdateModelIoPreferencesResultSchema.parse(
       await updateModelIoPreferences(context, {

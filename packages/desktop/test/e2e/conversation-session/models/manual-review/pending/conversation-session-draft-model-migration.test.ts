@@ -115,11 +115,11 @@ async function readProjectScopeKey(): Promise<string> {
   const projectId = await browser.execute((workspacePath) => {
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__forgeSessionStoreE2E?.getState().workspaces[workspacePath];
     return state?.draftProjectId ?? null;
   }, DEFAULT_WORKSPACE);
   if (!projectId) throw new Error("默认项目草稿没有项目归属，无法计算 Recent 作用域");
@@ -136,12 +136,12 @@ async function startTaskDraft() {
       (await getV4PaneSnapshot()).sessionId === "draft" &&
       (await browser.execute((pendingKey) => {
         const w = window as unknown as {
-          __zcodeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
+          __forgeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
         };
         const pending = JSON.parse(localStorage.getItem(pendingKey) ?? "null");
         return Boolean(
           pending?.workspacePath &&
-          pending.workspacePath === w.__zcodeTabStoreE2E.getState().activeWorkspacePath,
+          pending.workspacePath === w.__forgeTabStoreE2E.getState().activeWorkspacePath,
         );
       }, `spark-pending-task-draft:v1:${TASK_SCOPE_KEY}`)),
     { timeout: 30_000, timeoutMsg: "任务分区草稿没有就绪" },
@@ -277,10 +277,10 @@ async function capture(step: string) {
     Object.fromEntries(
       Object.entries(window.localStorage).filter(
         ([key]) =>
-          key.startsWith("zcode-composer-recent:") ||
-          key.startsWith("zcode-draft-model") ||
-          key.startsWith("zcode-v4-composer-") ||
-          key.startsWith("zcode-pending-task-draft:"),
+          key.startsWith("forge-composer-recent:") ||
+          key.startsWith("forge-draft-model") ||
+          key.startsWith("forge-v4-composer-") ||
+          key.startsWith("forge-pending-task-draft:"),
       ),
     ),
   );

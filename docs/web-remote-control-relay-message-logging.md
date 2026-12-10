@@ -24,7 +24,7 @@ The historical summary fields include:
 - `pair_status` (if present)
 - `role` (if present)
 - `code` (if present)
-- `payload` summary: `zcode_type` / `requestId` / `bridgeSessionId`
+- `payload` summary: `forge_type` / `requestId` / `bridgeSessionId`
 - desktop `recv` additionally carries `bytes`
 
 ## Content not logged

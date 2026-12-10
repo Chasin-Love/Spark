@@ -126,14 +126,14 @@ await build({
     {
       name: "workspace-and-header-mutation",
       setup(api) {
-        api.onResolve({ filter: /^@zcode\/model-option-map$/ }, () => ({
+        api.onResolve({ filter: /^@forge\/model-option-map$/ }, () => ({
           path: resolve(desktopDir, "../model-option-map/src/index.ts"),
         }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
+        api.onResolve({ filter: /^@forge\/shared$/ }, () => ({
           path: resolve(desktopDir, "../shared/src/index.ts"),
         }));
         // shared re-exports the session control contract; it is workspace source, and cannot be left to the standalone probe.mjs to resolve externally.
-        api.onResolve({ filter: /^@zcode\/session-control\/contracts$/ }, () => ({
+        api.onResolve({ filter: /^@forge\/session-control\/contracts$/ }, () => ({
           path: resolve(desktopDir, "../session-control/src/contract.ts"),
         }));
         if (omitHeader)

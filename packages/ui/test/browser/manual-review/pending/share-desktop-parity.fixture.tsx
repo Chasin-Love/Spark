@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";

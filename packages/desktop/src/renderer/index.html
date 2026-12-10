@@ -14,7 +14,7 @@
       }
 
       /* v176: #root is no longer hidden until the app is ready (that was the empty "black" moment). The app draws itself as soon as it can;
-         until then the React startup gate draws the plain themed background. The "zcode-startup-ready" class is kept (the welcome checks it). */
+         until then the React startup gate draws the plain themed background. The "forge-startup-ready" class is kept (the welcome checks it). */
       #root {
         opacity: 1;
       }
@@ -29,7 +29,7 @@
         transition: opacity 0.16s ease;
       }
 
-      body.zcode-startup-ready #loading {
+      body.forge-startup-ready #loading {
         pointer-events: none;
         opacity: 0;
       }
@@ -91,7 +91,7 @@
       const tryFinishStartupAnimation = () => {
         if (finished || !animationDone || !reactReady) return;
         finished = true;
-        document.body.classList.add("zcode-startup-ready");
+        document.body.classList.add("forge-startup-ready");
         window.setTimeout(() => startupLoading?.remove(), 500);
       };
 
@@ -109,10 +109,10 @@
         // Bugfix: the update status window is itself a lightweight popup, so the startup shell should not be shown again when the main entry HTML is reused.
         // Otherwise the startup logo in the transparent standalone window would briefly or continuously cover the update button, which looks like a popup UI bug.
         finished = true;
-        document.body.classList.add("zcode-startup-ready");
+        document.body.classList.add("forge-startup-ready");
         startupLoading?.remove();
       } else {
-        window.addEventListener("zcode-react-startup-ready", markReactReady, { once: true });
+        window.addEventListener("forge-react-startup-ready", markReactReady, { once: true });
       }
 
       if (isUpdateStatusWindow || reduceMotion || !startupLogoShell) {

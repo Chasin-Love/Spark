@@ -52,9 +52,9 @@ async function captureNavigationHistory(phase: string) {
   const history = await browser.execute(() => {
     const bridge = (
       window as Window & {
-        __zcodeSessionStoreE2E?: { getState(): { taskNavHistory: NavigationHistorySnapshot } };
+        __forgeSessionStoreE2E?: { getState(): { taskNavHistory: NavigationHistorySnapshot } };
       }
-    ).__zcodeSessionStoreE2E;
+    ).__forgeSessionStoreE2E;
     if (!bridge) throw new Error("SCT03 session store E2E bridge is unavailable");
     return bridge.getState().taskNavHistory;
   });

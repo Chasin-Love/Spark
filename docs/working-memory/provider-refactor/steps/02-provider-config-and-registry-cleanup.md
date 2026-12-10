@@ -34,7 +34,7 @@ Model
 
 ### Repo Wiki
 
-Repo Wiki 直接消费 `ModelSelectionView` 并通过统一 `Model` 发起请求。中间的 `ZCodeProviderRegistrySnapshot` 投影、反向解析器、旧 readiness resolver 及其测试已经删除。
+Repo Wiki 直接消费 `ModelSelectionView` 并通过统一 `Model` 发起请求。中间的 `ForgeProviderRegistrySnapshot` 投影、反向解析器、旧 readiness resolver 及其测试已经删除。
 
 ### 设置连通性与安全校验
 
@@ -96,7 +96,7 @@ Renderer 中遗留的 `workspaceModelMirror` 队列也已删除。它曾把模�
 `setWorkspacePreferredModel` 入口，但所有消费者已经迁移到 Session-aware 的 Selection 控制链路；
 继续保留无调用者的队列会暗示 Workspace 仍有另一份待追平的模型事实。
 
-最终收口同时删除了 `workspace/readState.modelCatalog`、`ZCodeWorkspaceModelCatalogState`、
+最终收口同时删除了 `workspace/readState.modelCatalog`、`ForgeWorkspaceModelCatalogState`、
 Worker 侧 Provider 投影和已经没有生产调用者的 App Config→Protocol Provider 转换。模型列表与
 当前选择统一从 `settings.model` 返回；Workspace `state.updated` 也发送同一 Settings 形状，旧的
 `{ modelCatalog }` Patch 不再存在。闲时首次派发直接继承 `settings.model.current`，并用同一份
@@ -224,10 +224,10 @@ M2 的完成边界由跨包结构测试机械保护。生产源码中，旧 `Mod
 `workspace/updateProviderRegistry`、通用 Runtime Overlay 和旧设置投影名称在生产源码中必须保持为零。
 新增兼容点需要先更新本篇并说明明确退场条件，不能通过换文件名绕过边界。
 
-裸 `createZCodeApp()` 的测试与内部工具旧模型装配路径已经退出。正式 Prompt CLI、TUI 和
+裸 `createForgeApp()` 的测试与内部工具旧模型装配路径已经退出。正式 Prompt CLI、TUI 和
 Protocol Entry 使用相同的必填 Registry 依赖。Bootstrap Session Persistence、MCP、Hook 与 Workflow 测试
 通过 Registry-backed Harness 构造实际可执行 Model；Compact/Memory E2E 和 Prompt Trajectory
-工具也显式创建各自的测试 Registry。`ZCodeAppOptions.providerRegistry` 已改为必填，缺失时立即
+工具也显式创建各自的测试 Registry。`ForgeAppOptions.providerRegistry` 已改为必填，缺失时立即
 暴露装配错误。旧 `bootstrapModelConfig`、`includeLegacyProviderModels` 与无 Registry App Factory
 分叉已经删除。
 

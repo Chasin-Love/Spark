@@ -25,7 +25,7 @@ const { services, workspaceIdentityMapper, migrationFailedPathCount } =
   await createServerHostServices({
     sourceServerId: serverId,
     providerProvisioningTargetEnabled: true,
-    zcodeBuiltinProviderConfigFilePath: resolve("../../config/provider/zcode-builtin.json"),
+    forgeBuiltinProviderConfigFilePath: resolve("../../config/provider/forge-builtin.json"),
   });
 // Only observes the real service's inputs and calls through to the original implementation, avoiding mistaking a model reply success for a project bind success.
 const provisioning = services.get(IProviderProvisioningTargetService);

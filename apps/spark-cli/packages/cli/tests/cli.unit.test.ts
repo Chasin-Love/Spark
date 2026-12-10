@@ -181,21 +181,21 @@ const createPromptDeps = (): RunDependencies => ({
   skipUserConfig: true,
 });
 
-test("prepares a sanitized CLI runtime env with ZCode-owned runtime keys", () => {
+test("prepares a sanitized CLI runtime env with Forge-owned runtime keys", () => {
   const sourceEnv = {
     NODE_ENV: "development",
     HTTP_PROXY: "http://ambient-proxy:8080",
     NODE_EXTRA_CA_CERTS: "/tmp/ambient-ca.pem",
-    SPARK_HTTP_PROXY: "http://zcode-proxy:8080",
+    SPARK_HTTP_PROXY: "http://forge-proxy:8080",
     no_proxy: ".example.test",
     npm_config_proxy: "http://npm-proxy:8080",
   };
 
-  const env = prepareCliRuntimeEnv(sourceEnv, ["/usr/bin/node", "/workspace/bin/zcode.js"]);
+  const env = prepareCliRuntimeEnv(sourceEnv, ["/usr/bin/node", "/workspace/bin/forge.js"]);
   const toolEnv = readSparkToolEnvPassthroughEnv(env);
 
   assert.equal(env.SPARK_RUNTIME_ENV, "production");
-  assert.equal(env.SPARK_HTTP_PROXY, "http://zcode-proxy:8080");
+  assert.equal(env.SPARK_HTTP_PROXY, "http://forge-proxy:8080");
   assert.deepEqual(toolEnv, {
     HTTP_PROXY: "http://ambient-proxy:8080",
     NODE_EXTRA_CA_CERTS: "/tmp/ambient-ca.pem",
@@ -215,22 +215,22 @@ test("prepares beta CLI runtime env with beta storage root", () => {
     {
       SPARK_BETA: "1",
     },
-    ["/usr/bin/node", "/workspace/bin/zcode.js"],
+    ["/usr/bin/node", "/workspace/bin/forge.js"],
   );
 
-  assert.equal(env.SPARK_STORAGE_DIR, join(homedir(), ".zcode-beta"));
+  assert.equal(env.SPARK_STORAGE_DIR, join(homedir(), ".forge-beta"));
 });
 
 test("preserves explicit storage root when beta mode is enabled", () => {
   const env = prepareCliRuntimeEnv(
     {
       SPARK_BETA: "1",
-      SPARK_STORAGE_DIR: "/tmp/custom-zcode-home",
+      SPARK_STORAGE_DIR: "/tmp/custom-forge-home",
     },
-    ["/usr/bin/node", "/workspace/bin/zcode.js"],
+    ["/usr/bin/node", "/workspace/bin/forge.js"],
   );
 
-  assert.equal(env.SPARK_STORAGE_DIR, "/tmp/custom-zcode-home");
+  assert.equal(env.SPARK_STORAGE_DIR, "/tmp/custom-forge-home");
 });
 
 test("opens the TUI by default", async () => {
@@ -369,7 +369,7 @@ test("passes configured TUI theme into the TUI", async () => {
 });
 
 test("suggests workspace paths for TUI file mentions", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-tui-paths-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-tui-paths-"));
 
   try {
     await mkdir(join(dir, "public"));
@@ -585,7 +585,7 @@ test("injects process provider endpoint routing into headless prompts", async ()
     ...createPromptDeps(),
     createProviderEndpointRoutingPort: (options) => {
       routingFactoryCalls += 1;
-      assert.equal(options.workingDirectory, "/tmp/zcode-routing-headless");
+      assert.equal(options.workingDirectory, "/tmp/forge-routing-headless");
       return providerEndpointRoutingPort;
     },
     createSparkApp: (options) => {
@@ -604,7 +604,7 @@ test("injects process provider endpoint routing into headless prompts", async ()
         traceId: "trace-routing-headless",
       } as never;
     },
-    cwd: () => "/tmp/zcode-routing-headless",
+    cwd: () => "/tmp/forge-routing-headless",
   });
 
   assert.equal(exitCode, 0);
@@ -622,7 +622,7 @@ test("borrows one process provider registry for a headless prompt and disposes i
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
     skipUserConfig: false,
-    userConfigPath: "/tmp/zcode-legacy-cli.json",
+    userConfigPath: "/tmp/forge-legacy-cli.json",
     startProcessProviderRegistryRuntime: async (_env, options) => {
       runtimeStarts += 1;
       // The refresh callback is part of the current CLI assembly; still verifies the unique Runtime and the legacy config migration path.
@@ -636,7 +636,7 @@ test("borrows one process provider registry for a headless prompt and disposes i
         },
         {
           standalone: {
-            legacyCliUserConfigFilePath: "/tmp/zcode-legacy-cli.json",
+            legacyCliUserConfigFilePath: "/tmp/forge-legacy-cli.json",
           },
         },
       );
@@ -726,7 +726,7 @@ test("shows a non-blocking login notice when no coding plan key is configured", 
 });
 
 test("honors configured locale before app creation when login is required", async () => {
-  const tempRoot = await mkdtemp(join(tmpdir(), "zcode-cli-prelogin-locale-"));
+  const tempRoot = await mkdtemp(join(tmpdir(), "forge-cli-prelogin-locale-"));
   const configPath = join(tempRoot, "config.json");
   await writeFile(configPath, JSON.stringify({ ui: { locale: "zh-CN" } }));
 
@@ -839,7 +839,7 @@ test("TUI locale command updates later app creation locale", async () => {
         setLocale: async (locale: "auto" | "en-US" | "zh-CN") => {
           activeLocale = locale === "zh-CN" ? "zh-CN" : "en-US";
           return {
-            configPath: "/tmp/zcode/config.json",
+            configPath: "/tmp/forge/config.json",
             locale: activeLocale,
             previousLocale: "en-US",
             requestedLocale: locale,
@@ -911,7 +911,7 @@ test("passes custom command suggestions into the TUI", async () => {
             path: "/workspace/.spark/commands/review.md",
             rootPath: "/workspace/.spark/commands",
             scope: "project",
-            source: "zcode",
+            source: "forge",
           },
         ],
         diagnostics: [],
@@ -957,7 +957,7 @@ test("command center expands custom commands before submitting to runtime", asyn
           name: "review",
           path: "/workspace/.spark/commands/review.md",
           scope: "project",
-          source: "zcode",
+          source: "forge",
         },
       }) as never,
     resumeApp: async () => {
@@ -971,7 +971,7 @@ test("command center expands custom commands before submitting to runtime", asyn
   assert.match(submittedPrompt, /Review auth and auth high/);
 });
 
-test("zcode commands list prints custom commands", async () => {
+test("forge commands list prints custom commands", async () => {
   const ctx = createContext(["commands"]);
   const logger = {} as NonNullable<RunDependencies["logger"]>;
   const exitCode = await run(ctx, {
@@ -993,7 +993,7 @@ test("zcode commands list prints custom commands", async () => {
             path: "/workspace/project/.spark/commands/review.md",
             rootPath: "/workspace/project/.spark/commands",
             scope: "project",
-            source: "zcode",
+            source: "forge",
           },
         ],
         diagnostics: [],
@@ -1007,7 +1007,7 @@ test("zcode commands list prints custom commands", async () => {
   assert.match(ctx.stdout.output(), /\/review \[scope\]/);
 });
 
-test("zcode login runs OAuth flow and prints the authorization URL", async () => {
+test("forge login runs OAuth flow and prints the authorization URL", async () => {
   const ctx = createContext(["login", "zai", "--no-browser"]);
   let sawNoBrowser = false;
   const exitCode = await run(ctx, {
@@ -1046,7 +1046,7 @@ test("zcode login runs OAuth flow and prints the authorization URL", async () =>
   );
 });
 
-test("zcode logout clears shared OAuth credentials", async () => {
+test("forge logout clears shared OAuth credentials", async () => {
   const ctx = createContext(["logout"]);
   let logoutCalled = false;
   const exitCode = await run(ctx, {
@@ -1064,7 +1064,7 @@ test("zcode logout clears shared OAuth credentials", async () => {
   assert.match(ctx.stdout.output(), /Logged out from Coding Plan accounts/);
 });
 
-test("zcode logout without --yes refuses to remove manual API keys in a non-interactive shell", async () => {
+test("forge logout without --yes refuses to remove manual API keys in a non-interactive shell", async () => {
   const ctx = createContext(["logout"]);
   let logoutOptions: Record<string, unknown> | undefined;
   const exitCode = await run(ctx, {
@@ -1090,7 +1090,7 @@ test("zcode logout without --yes refuses to remove manual API keys in a non-inte
   );
 });
 
-test("zcode logout --yes skips the manual API key question", async () => {
+test("forge logout --yes skips the manual API key question", async () => {
   const ctx = createContext(["logout", "--yes"]);
   let logoutOptions: Record<string, unknown> | undefined;
   const exitCode = await run(ctx, {
@@ -1311,7 +1311,7 @@ const reviewCustomCommand = {
     name: "review",
     path: "/workspace/.spark/commands/review.md",
     scope: "project",
-    source: "zcode",
+    source: "forge",
   },
 } as never;
 
@@ -1382,7 +1382,7 @@ test("headless prompt keeps a facade-reserved custom command name on the command
           name: "compress",
           path: "/workspace/.spark/commands/compress.md",
           scope: "project",
-          source: "zcode",
+          source: "forge",
         },
       }) as never,
   });
@@ -1414,7 +1414,7 @@ test("TUI custom command expansion hands shell blocks to the model like the app 
     },
   });
 
-  assert.match(prompt, /the \/probe command file \(user\/plugin\), not from ZCode\./);
+  assert.match(prompt, /the \/probe command file \(user\/plugin\), not from Forge\./);
   // After the code block ends, the original text starts a new line; plugin variables become real paths, workspace variables stay for the Bash environment; arguments enter as-is.
   assert.ok(prompt.includes("```bash\ngit status\n```\n, then report."));
   assert.ok(
@@ -1560,7 +1560,7 @@ test("TUI bare skill command lists skills when startup metadata is unavailable",
             rootPath: "/workspace/project/.spark/skills",
             safeToAutoLoad: true,
             scope: "project",
-            source: "zcode",
+            source: "forge",
           },
         ],
         totalDiscovered: 1,
@@ -1574,7 +1574,7 @@ test("TUI bare skill command lists skills when startup metadata is unavailable",
         abortSignal: new AbortController().signal,
       });
       assert.match(result.response, /Available skills \(1\)/);
-      assert.match(result.response, /demo-skill \(project\/zcode\)/);
+      assert.match(result.response, /demo-skill \(project\/forge\)/);
       return 0;
     },
   });
@@ -1894,7 +1894,7 @@ test("filters the known SQLite experimental warning from stderr", () => {
     "(node:59658) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n",
   );
   stderr.write(
-    "(Use `zcode-darwin-arm64 --trace-warnings ...` to show where the warning was created)\n",
+    "(Use `forge-darwin-arm64 --trace-warnings ...` to show where the warning was created)\n",
   );
   stderr.write("real error\n");
 
@@ -3118,11 +3118,11 @@ test("command center opens a plugin toggle picker", async () => {
           plugins: [
             {
               commandRootCount: 1,
-              dataPath: "/tmp/zcode/plugins/data/ios-simulator@zcode-plugins-official",
+              dataPath: "/tmp/forge/plugins/data/ios-simulator@spark-plugins-official",
               enabled: false,
-              id: "ios-simulator@zcode-plugins-official",
-              manifestPath: "/plugins/ios/.zcode-plugin/plugin.json",
-              marketplace: "zcode-plugins-official",
+              id: "ios-simulator@spark-plugins-official",
+              manifestPath: "/plugins/ios/.forge-plugin/plugin.json",
+              marketplace: "spark-plugins-official",
               mcpServerNames: ["ios-simulator"],
               name: "ios-simulator",
               rootPath: "/plugins/ios",
@@ -3159,7 +3159,7 @@ test("command center opens a plugin toggle picker", async () => {
   assert.equal(result.selection?.items[0]?.primary, "○ Ios Simulator");
   assert.equal(
     result.selection?.items[0]?.command,
-    "/plugins enable ios-simulator@zcode-plugins-official",
+    "/plugins enable ios-simulator@spark-plugins-official",
   );
 });
 
@@ -3172,11 +3172,11 @@ test("command center resolves plugin labels from listings by stable plugin id", 
           diagnostics: [],
           mcpServers: {},
           pluginListingsById: {
-            "computer-use@zcode-plugins-official": {
+            "computer-use@spark-plugins-official": {
               displayName: "Computer Use",
               displayNameI18n: { "zh-CN": "电脑控制" },
             },
-            "zcode-cua@custom-marketplace": {
+            "forge-cua@custom-marketplace": {
               displayName: "Custom Computer Use",
               displayNameI18n: { "zh-CN": "自定义电脑控制" },
             },
@@ -3184,11 +3184,11 @@ test("command center resolves plugin labels from listings by stable plugin id", 
           plugins: [
             {
               commandRootCount: 0,
-              dataPath: "/tmp/zcode/plugins/data/computer-use@zcode-plugins-official",
+              dataPath: "/tmp/forge/plugins/data/computer-use@spark-plugins-official",
               enabled: true,
-              id: "computer-use@zcode-plugins-official",
-              manifestPath: "/plugins/cua/.zcode-plugin/plugin.json",
-              marketplace: "zcode-plugins-official",
+              id: "computer-use@spark-plugins-official",
+              manifestPath: "/plugins/cua/.forge-plugin/plugin.json",
+              marketplace: "spark-plugins-official",
               mcpServerNames: [],
               name: "computer-use",
               rootPath: "/plugins/cua",
@@ -3198,13 +3198,13 @@ test("command center resolves plugin labels from listings by stable plugin id", 
             },
             {
               commandRootCount: 0,
-              dataPath: "/tmp/zcode/plugins/data/zcode-cua@custom-marketplace",
+              dataPath: "/tmp/forge/plugins/data/forge-cua@custom-marketplace",
               enabled: false,
-              id: "zcode-cua@custom-marketplace",
-              manifestPath: "/plugins/custom-cua/.zcode-plugin/plugin.json",
+              id: "forge-cua@custom-marketplace",
+              manifestPath: "/plugins/custom-cua/.forge-plugin/plugin.json",
               marketplace: "custom-marketplace",
               mcpServerNames: [],
-              name: "zcode-cua",
+              name: "forge-cua",
               rootPath: "/plugins/custom-cua",
               skillCount: 0,
               skillRootCount: 0,
@@ -3212,13 +3212,13 @@ test("command center resolves plugin labels from listings by stable plugin id", 
             },
             {
               commandRootCount: 0,
-              dataPath: "/tmp/zcode/plugins/data/zcode-cua@unlisted-marketplace",
+              dataPath: "/tmp/forge/plugins/data/forge-cua@unlisted-marketplace",
               enabled: false,
-              id: "zcode-cua@unlisted-marketplace",
-              manifestPath: "/plugins/unlisted-cua/.zcode-plugin/plugin.json",
+              id: "forge-cua@unlisted-marketplace",
+              manifestPath: "/plugins/unlisted-cua/.forge-plugin/plugin.json",
               marketplace: "unlisted-marketplace",
               mcpServerNames: [],
-              name: "zcode-cua",
+              name: "forge-cua",
               rootPath: "/plugins/unlisted-cua",
               skillCount: 0,
               skillRootCount: 0,
@@ -3244,16 +3244,16 @@ test("command center resolves plugin labels from listings by stable plugin id", 
 
   const items = result.selection?.items ?? [];
   assert.equal(
-    items.find((item) => item.id === "computer-use@zcode-plugins-official")?.primary,
+    items.find((item) => item.id === "computer-use@spark-plugins-official")?.primary,
     "✓ 电脑控制",
   );
   assert.equal(
-    items.find((item) => item.id === "zcode-cua@custom-marketplace")?.primary,
+    items.find((item) => item.id === "forge-cua@custom-marketplace")?.primary,
     "○ 自定义电脑控制",
   );
   assert.equal(
-    items.find((item) => item.id === "zcode-cua@unlisted-marketplace")?.primary,
-    "○ ZCode Cua",
+    items.find((item) => item.id === "forge-cua@unlisted-marketplace")?.primary,
+    "○ Forge Cua",
   );
 });
 
@@ -3269,11 +3269,11 @@ test("command center toggles plugins and refreshes the picker", async () => {
           plugins: [
             {
               commandRootCount: 1,
-              dataPath: "/tmp/zcode/plugins/data/ios-simulator@zcode-plugins-official",
+              dataPath: "/tmp/forge/plugins/data/ios-simulator@spark-plugins-official",
               enabled,
-              id: "ios-simulator@zcode-plugins-official",
-              manifestPath: "/plugins/ios/.zcode-plugin/plugin.json",
-              marketplace: "zcode-plugins-official",
+              id: "ios-simulator@spark-plugins-official",
+              manifestPath: "/plugins/ios/.forge-plugin/plugin.json",
+              marketplace: "spark-plugins-official",
               mcpServerNames: ["ios-simulator"],
               name: "ios-simulator",
               rootPath: "/plugins/ios",
@@ -3287,18 +3287,18 @@ test("command center toggles plugins and refreshes the picker", async () => {
         }),
         sessionId: "sess_active",
         setPluginEnabled: async (plugin, nextEnabled) => {
-          assert.equal(plugin, "ios-simulator@zcode-plugins-official");
+          assert.equal(plugin, "ios-simulator@spark-plugins-official");
           enabled = nextEnabled;
           return {
             enabled,
             path: "/home/test/.spark/cli/config.json",
             plugin: {
               commandRootCount: 1,
-              dataPath: "/tmp/zcode/plugins/data/ios-simulator@zcode-plugins-official",
+              dataPath: "/tmp/forge/plugins/data/ios-simulator@spark-plugins-official",
               enabled,
-              id: "ios-simulator@zcode-plugins-official",
-              manifestPath: "/plugins/ios/.zcode-plugin/plugin.json",
-              marketplace: "zcode-plugins-official",
+              id: "ios-simulator@spark-plugins-official",
+              manifestPath: "/plugins/ios/.forge-plugin/plugin.json",
+              marketplace: "spark-plugins-official",
               mcpServerNames: ["ios-simulator"],
               name: "ios-simulator",
               rootPath: "/plugins/ios",
@@ -3317,16 +3317,16 @@ test("command center toggles plugins and refreshes the picker", async () => {
     },
   });
 
-  const result = await submitPrompt("/plugins enable ios-simulator@zcode-plugins-official", {
+  const result = await submitPrompt("/plugins enable ios-simulator@spark-plugins-official", {
     abortSignal: new AbortController().signal,
   });
 
   assert.equal(enabled, true);
-  assert.match(result.response, /Enabled plugin ios-simulator@zcode-plugins-official/);
+  assert.match(result.response, /Enabled plugin ios-simulator@spark-plugins-official/);
   assert.equal(result.selection?.items[0]?.primary, "✓ Ios Simulator");
   assert.equal(
     result.selection?.items[0]?.command,
-    "/plugins disable ios-simulator@zcode-plugins-official",
+    "/plugins disable ios-simulator@spark-plugins-official",
   );
 });
 
@@ -3955,7 +3955,7 @@ test("command center reports and switches locale without sending a model prompt"
           const previousLocale = locale;
           locale = requestedLocale === "zh-CN" ? "zh-CN" : "en-US";
           return {
-            configPath: "/tmp/zcode/config.json",
+            configPath: "/tmp/forge/config.json",
             locale,
             previousLocale,
             requestedLocale,
@@ -3993,7 +3993,7 @@ test("command center reports and switches locale without sending a model prompt"
   assert.match(current.response, /Current locale: en-US/);
   assert.equal(switched.locale, "zh-CN");
   assert.match(switched.response, /Locale switched to zh-CN/);
-  assert.match(switched.response, /Config: \/tmp\/zcode\/config\.json/);
+  assert.match(switched.response, /Config: \/tmp\/forge\/config\.json/);
   assert.equal(rejected.locale, "zh-CN");
   assert.match(rejected.response, /Unsupported locale: fr-FR/);
 });
@@ -4014,7 +4014,7 @@ test("command center lists skills without sending a model prompt", async () => {
             name: "demo-skill",
             path: "/workspace/project/.spark/skills/demo/SKILL.md",
             scope: "project",
-            source: "zcode",
+            source: "forge",
             whenToUse: "When demo files change.",
           },
         ],
@@ -4033,7 +4033,7 @@ test("command center lists skills without sending a model prompt", async () => {
   assert.equal(listed, true);
   assert.equal(result.mode, "build");
   assert.match(result.response, /Available skills \(1\)/);
-  assert.match(result.response, /demo-skill \(project\/zcode\)/);
+  assert.match(result.response, /demo-skill \(project\/forge\)/);
   assert.match(result.response, /Use for demo tasks\. When demo files change\./);
   assert.match(result.response, /\/workspace\/project\/\.spark\/skills\/demo\/SKILL\.md/);
   assert.match(result.response, /Use \/skill <name> \[task\] to load one\./);
@@ -4194,7 +4194,7 @@ test("rejects removed hello command", async () => {
   assert.equal(ctx.stdout.output(), "");
 });
 
-test("zcode plugins list prints installed plugins", async () => {
+test("forge plugins list prints installed plugins", async () => {
   const ctx = createContext(["plugins", "list", "--verbose"]);
   const logger = {} as NonNullable<RunDependencies["logger"]>;
   const exitCode = await run(ctx, {
@@ -4217,10 +4217,10 @@ test("zcode plugins list prints installed plugins", async () => {
         plugins: [
           {
             commandRootCount: 1,
-            dataPath: "/tmp/zcode/plugins/data/ios-dev@inline",
+            dataPath: "/tmp/forge/plugins/data/ios-dev@inline",
             enabled: true,
             id: "ios-dev@inline",
-            manifestPath: "/plugins/ios/.zcode-plugin/plugin.json",
+            manifestPath: "/plugins/ios/.forge-plugin/plugin.json",
             marketplace: "inline",
             mcpServerNames: ["ios-simulator"],
             name: "ios-dev",
@@ -4244,7 +4244,7 @@ test("zcode plugins list prints installed plugins", async () => {
 });
 
 test("official plugin host runs a seeded official plugin server main", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-plugin-host-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-plugin-host-"));
   const pluginRoot = join(
     root,
     "cache",
@@ -4259,7 +4259,7 @@ test("official plugin host runs a seeded official plugin server main", async () 
   try {
     await mkdir(join(pluginRoot, "dist", "mcp"), { recursive: true });
     await writeFile(
-      join(pluginRoot, ".zcode-plugin-seed.json"),
+      join(pluginRoot, ".forge-plugin-seed.json"),
       JSON.stringify({
         marketplace: SPARK_OFFICIAL_PLUGIN_MARKETPLACE,
         plugin: "ios-simulator",
@@ -4298,7 +4298,7 @@ export async function main() {
 });
 
 test("retired argv-based CUA host fails closed without the shared node_repl marker", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-cua-plugin-host-mismatch-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-cua-plugin-host-mismatch-"));
   const serverPath = join(root, "server.js");
   const outputPath = join(root, "host-output.json");
   const keys = [
@@ -4357,7 +4357,7 @@ export async function main() {
 });
 
 test("shared node_repl host restores the captured CUA broker credentials", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-cua-node-repl-host-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-cua-node-repl-host-"));
   const serverPath = join(root, "server.js");
   const outputPath = join(root, "host-output.json");
   const keys = [
@@ -4421,7 +4421,7 @@ export async function main() {
 test("shared node_repl host launches with identity-mode credentials (socket + authority, no token)", async () => {
   // M1 identity mode (darwin): the Helper issues no token; M7 lazy start: authority is minted by spawn.
   // 2026-09-10 regression: the guard once required a token, making the node_repl host exit at startup with an empty tool surface.
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-cua-node-repl-identity-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-cua-node-repl-identity-"));
   const serverPath = join(root, "server.js");
   const outputPath = join(root, "host-output.json");
   const keys = [
@@ -4474,7 +4474,7 @@ export async function main() {
 });
 
 test("plugin host refuses non-official code while product broker credentials are captured", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-non-cua-plugin-host-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-non-cua-plugin-host-"));
   const serverPath = join(root, "server.js");
   const outputPath = join(root, "host-output.json");
   const keys = [
@@ -4498,7 +4498,7 @@ export async function main() {
 `,
     );
     process.env.SPARK_PLUGIN_HOST_TEST_OUTPUT = outputPath;
-    process.env[SPARK_PLUGIN_ID_ENV_KEY] = "zcode-cua@third-party";
+    process.env[SPARK_PLUGIN_ID_ENV_KEY] = "forge-cua@third-party";
     process.env.SPARK_CUA_PERMISSION_BROKER_SOCKET = "/tmp/cua-broker.sock";
     process.env.SPARK_CUA_PERMISSION_BROKER_TOKEN = "must-not-leak";
     process.env[SPARK_CUA_PLUGIN_AUTHORITY_ENV_KEY] = "captured-authority";
@@ -4530,7 +4530,7 @@ export async function main() {
 });
 
 test("plugin host can run an explicitly configured third-party module", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-plugin-host-third-party-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-plugin-host-third-party-"));
   const serverPath = join(root, "third-party", "server.js");
   const outputPath = join(root, "third-party-output.json");
   const originalOutputEnv = process.env.SPARK_PLUGIN_HOST_TEST_OUTPUT;
@@ -4567,7 +4567,7 @@ export async function main() {
 });
 
 test("plugin host stays alive past the one-shot CLI watchdog deadline", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-plugin-host-lifetime-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-plugin-host-lifetime-"));
   const serverPath = join(root, "server.mjs");
   const cliEntryPath = fileURLToPath(new URL("../src/main.ts", import.meta.url));
   const tsxLoaderPath = fileURLToPath(import.meta.resolve("tsx"));
@@ -4638,7 +4638,7 @@ test("plugin host stays alive past the one-shot CLI watchdog deadline", async ()
 });
 
 test("failed plugin host still exits when initialization leaves stdin active", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-plugin-host-failure-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-plugin-host-failure-"));
   const serverPath = join(root, "server.mjs");
   const cliEntryPath = fileURLToPath(new URL("../src/main.ts", import.meta.url));
   const tsxLoaderPath = fileURLToPath(import.meta.resolve("tsx"));
@@ -4685,7 +4685,7 @@ test("failed plugin host still exits when initialization leaves stdin active", a
   }
 });
 
-test("zcode plugins enable persists the selected plugin", async () => {
+test("forge plugins enable persists the selected plugin", async () => {
   const ctx = createContext(["plugins", "enable", "ios-dev"]);
   const exitCode = await run(ctx, {
     cwd: () => "/workspace/project",
@@ -4698,11 +4698,11 @@ test("zcode plugins enable persists the selected plugin", async () => {
         path: "/home/test/.spark/cli/config.json",
         plugin: {
           commandRootCount: 1,
-          dataPath: "/tmp/zcode/plugins/data/ios-dev@zcode-plugins-official",
+          dataPath: "/tmp/forge/plugins/data/ios-dev@spark-plugins-official",
           enabled: true,
-          id: "ios-dev@zcode-plugins-official",
-          manifestPath: "/plugins/ios/.zcode-plugin/plugin.json",
-          marketplace: "zcode-plugins-official",
+          id: "ios-dev@spark-plugins-official",
+          manifestPath: "/plugins/ios/.forge-plugin/plugin.json",
+          marketplace: "spark-plugins-official",
           mcpServerNames: ["ios-simulator"],
           name: "ios-dev",
           rootPath: "/plugins/ios",
@@ -4717,7 +4717,7 @@ test("zcode plugins enable persists the selected plugin", async () => {
   assert.equal(exitCode, 0);
   assert.match(
     ctx.stdout.output(),
-    /Enabled plugin ios-dev@zcode-plugins-official in \/home\/test\/.spark\/cli\/config\.json/,
+    /Enabled plugin ios-dev@spark-plugins-official in \/home\/test\/.spark\/cli\/config\.json/,
   );
 });
 
@@ -4768,7 +4768,7 @@ test("lists skills in human format", async () => {
             rootPath: "/workspace/project/.spark/skills",
             safeToAutoLoad: true,
             scope: "project",
-            source: "zcode",
+            source: "forge",
           },
         ],
         totalDiscovered: 1,
@@ -4779,7 +4779,7 @@ test("lists skills in human format", async () => {
   const output = ctx.stdout.output();
   assert.equal(exitCode, 0);
   assert.match(output, /Available skills \(1\)/);
-  assert.match(output, /demo \(project\/zcode\)/);
+  assert.match(output, /demo \(project\/forge\)/);
   assert.match(output, /Use for demo tasks\./);
   assert.match(output, /Diagnostics \(1\)/);
   assert.equal(ctx.stderr.output(), "");
@@ -4810,7 +4810,7 @@ test("lists skills for bare prompt skill command", async () => {
             rootPath: "/workspace/project/.spark/skills",
             safeToAutoLoad: true,
             scope: "project",
-            source: "zcode",
+            source: "forge",
           },
         ],
         totalDiscovered: 1,
@@ -4822,7 +4822,7 @@ test("lists skills for bare prompt skill command", async () => {
   assert.equal(listed, true);
   assert.equal(appCreated, false);
   assert.match(ctx.stdout.output(), /Available skills \(1\)/);
-  assert.match(ctx.stdout.output(), /react-review \(project\/zcode\)/);
+  assert.match(ctx.stdout.output(), /react-review \(project\/forge\)/);
   assert.equal(ctx.stderr.output(), "");
 });
 
@@ -4843,7 +4843,7 @@ test("lists skills in JSON format", async () => {
             rootPath: "/workspace/project/.spark/skills",
             safeToAutoLoad: true,
             scope: "project",
-            source: "zcode",
+            source: "forge",
             whenToUse: "When React files change.",
           },
         ],
@@ -4859,7 +4859,7 @@ test("lists skills in JSON format", async () => {
   assert.equal(exitCode, 0);
   assert.equal(payload.cwd, "/workspace/project");
   assert.equal(payload.skills[0]?.name, "react-review");
-  assert.equal(payload.skills[0]?.source, "zcode");
+  assert.equal(payload.skills[0]?.source, "forge");
   assert.equal(payload.skills[0]?.whenToUse, "When React files change.");
   assert.equal(payload.totalDiscovered, 1);
   assert.equal(ctx.stderr.output(), "");
@@ -4880,7 +4880,7 @@ test("rejects unknown skills subcommands", async () => {
 });
 
 test("loads nearest dotenv without overriding shell env", async () => {
-  const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dotenv-"));
+  const tempRoot = await mkdtemp(join(tmpdir(), "forge-dotenv-"));
   const nested = join(tempRoot, "project", "nested");
 
   try {
@@ -5680,7 +5680,7 @@ test("passes the Desktop presentation surface into headless runtime config", asy
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
     createSparkApp: (options) => {
-      assert.equal(options?.runtimeConfig?.presentationSurface, "zcode_desktop");
+      assert.equal(options?.runtimeConfig?.presentationSurface, "forge_desktop");
       assert.equal(options?.sourceTitle, undefined);
       return {
         sessionId: "session-test",
@@ -5891,7 +5891,7 @@ test("passes edit prompt mode override into runtime config", async () => {
 
 test("passes the CLI cwd into prompt runtime config", async () => {
   const ctx = createContext(["--prompt", "hello cwd"]);
-  const cwd = join(tmpdir(), "zcode-cli-cwd-test");
+  const cwd = join(tmpdir(), "forge-cli-cwd-test");
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
     cwd: () => cwd,
@@ -5951,7 +5951,7 @@ test("passes explicit resume session into prompt app creation", async () => {
 
 test("resolves latest session for continue prompts", async () => {
   const ctx = createContext(["--continue", "--prompt", "hello continue"]);
-  const cwd = join(tmpdir(), "zcode-cli-continue-test");
+  const cwd = join(tmpdir(), "forge-cli-continue-test");
   let resolved = false;
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
@@ -6120,7 +6120,7 @@ test("rejects force MCS outside prompt, target, or TUI commands", async () => {
   assert.equal(ctx.stdout.output(), "");
 });
 
-test("dispatches app-server stdio command to the ZCode Protocol runner without production dotenv", async () => {
+test("dispatches app-server stdio command to the Forge Protocol runner without production dotenv", async () => {
   const ctx = createContext(["app-server", "--stdio"]);
   let called = false;
   let dotenvCalls = 0;
@@ -6133,7 +6133,7 @@ test("dispatches app-server stdio command to the ZCode Protocol runner without p
         loaded: false,
       };
     },
-    runZCodeProtocolAgent: async (options) => {
+    runForgeProtocolAgent: async (options) => {
       called = true;
       assert.equal(options?.cwd, "/workspace");
       assert.equal(options?.input, ctx.stdin);
@@ -6184,9 +6184,9 @@ test("passes the Desktop presentation surface to the protocol app server", async
   const ctx = createContext(["app-server", "--stdio", "--surface", "desktop"]);
   let called = false;
   const exitCode = await run(ctx, {
-    runZCodeProtocolAgent: async (options) => {
+    runForgeProtocolAgent: async (options) => {
       called = true;
-      assert.equal(options?.presentationSurface, "zcode_desktop");
+      assert.equal(options?.presentationSurface, "forge_desktop");
     },
   });
 
@@ -6199,7 +6199,7 @@ test("rejects force MCS before starting the protocol app server", async () => {
   const ctx = createContext(["app-server", "--stdio", "--force-mcs"]);
   let called = false;
   const exitCode = await run(ctx, {
-    runZCodeProtocolAgent: async () => {
+    runForgeProtocolAgent: async () => {
       called = true;
     },
   });
@@ -6231,7 +6231,7 @@ test("loads dotenv for app-server only in development runtime", async () => {
         path: "/workspace/.env",
       };
     },
-    runZCodeProtocolAgent: async (options) => {
+    runForgeProtocolAgent: async (options) => {
       called = true;
       assert.equal(options?.cwd, "/workspace");
       assert.equal(options?.env?.[SPARK_RUNTIME_ENV_KEY], "development");
@@ -6564,7 +6564,7 @@ test("reuses one process provider registry across TUI app replacements", async (
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
     skipUserConfig: false,
-    userConfigPath: "/tmp/zcode-legacy-tui.json",
+    userConfigPath: "/tmp/forge-legacy-tui.json",
     startProcessProviderRegistryRuntime: async (_env, options) => {
       runtimeStarts += 1;
       // The refresh callback is part of the current CLI assembly; still verifies the unique Runtime and the legacy config migration path.
@@ -6578,7 +6578,7 @@ test("reuses one process provider registry across TUI app replacements", async (
         },
         {
           standalone: {
-            legacyCliUserConfigFilePath: "/tmp/zcode-legacy-tui.json",
+            legacyCliUserConfigFilePath: "/tmp/forge-legacy-tui.json",
           },
         },
       );
@@ -6650,7 +6650,7 @@ test("rejects an invalid explicit browser executable before creating the app", a
   const ctx = createContext([
     "--browser-use=headless",
     "--browser-executable",
-    "/definitely/missing/zcode-chromium",
+    "/definitely/missing/forge-chromium",
     "--prompt",
     "browser smoke",
   ]);
@@ -7088,7 +7088,7 @@ test("rejects launch-only flags before starting the protocol app server", async 
     const ctx = createContext(["app-server", "--stdio", ...flag]);
     let called = false;
     const exitCode = await run(ctx, {
-      runZCodeProtocolAgent: async () => {
+      runForgeProtocolAgent: async () => {
         called = true;
       },
     });
@@ -7145,7 +7145,7 @@ test("passes explicit Native ToolSearch while resolving latest session for conti
     "--prompt",
     "hello continue",
   ]);
-  const cwd = join(tmpdir(), "zcode-cli-continue-test");
+  const cwd = join(tmpdir(), "forge-cli-continue-test");
   let resolved = false;
   const exitCode = await run(ctx, {
     ...createPromptDeps(),
@@ -7187,7 +7187,7 @@ test("storage-migrate executes only the migration port and emits strict completi
       calls++;
       return { applied: ["0020"], backupSkipped: true };
     },
-    runZCodeProtocolAgent: async () => {
+    runForgeProtocolAgent: async () => {
       throw new Error("must not start runtime");
     },
     createSparkApp: () => {
@@ -7218,7 +7218,7 @@ test("storage-migrate reports failure and rejects extra flags without starting r
 });
 
 test("storage-migrate real entrypoint honors an isolated custom database and rejects checksum drift", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-cli-storage-migration-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-cli-storage-migration-"));
   const database = join(directory, "custom storage", "sessions.sqlite");
   const cliEntry = fileURLToPath(new URL("../src/main.ts", import.meta.url));
   const tsxLoader = fileURLToPath(import.meta.resolve("tsx"));

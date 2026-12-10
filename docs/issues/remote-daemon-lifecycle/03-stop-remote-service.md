@@ -14,7 +14,7 @@ and the local machine does not auto-relaunch it afterwards. When the user clicks
 [R3 main spec](../../architecture/r3-source-server-remote-architecture.md) section 8.4.5,
 [Connection UX RDLC-01](../../architecture/remote-device-connection-ux-spec.md#停止与重启远端服务rdlc-01).
 
-- **Remote CLI**: `zcode stop --wait` uses #02's stop-and-wait function, returning the final ServerStatus only after the lock is released and status is stopped.
+- **Remote CLI**: `forge stop --wait` uses #02's stop-and-wait function, returning the final ServerStatus only after the lock is released and status is stopped.
   It succeeds immediately when the daemon is not running. When the Supervisor enters `stop-failed` it returns `source-server-stop-failed`; a control timeout returns
   `source-server-control-unresponsive`. Both error codes join the public error-code table and have UI copy.
 - **Host**: the connection manager gains the ability to stop by device. It first fully runs the explicit-disconnect wrap-up (deleting the recovery intent), then executes

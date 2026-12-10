@@ -94,7 +94,7 @@ const NODE: NodeRecord = {
 
 describe("SQLite dwf journal store", () => {
   it("survives closing and reopening the database file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-journal-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-journal-"));
     const dbPath = join(tempRoot, "session.sqlite");
 
     try {
@@ -146,7 +146,7 @@ describe("SQLite dwf journal store", () => {
   // "Two bounds on a run"). The contract suite already pins read/write semantics; here two things the in-memory implementation cannot express are pinned:
   // that UPDATE really lists only this column (every other column verbatim), and that the new value survives a cross-process reopen: resume reuses exactly it.
   it("retunes caps_max_concurrency in place, touching no other column", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-journal-caps-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-journal-caps-"));
     const dbPath = join(tempRoot, "session.sqlite");
     try {
       const first = await createSqliteSessionStore({ dbPath });
@@ -199,7 +199,7 @@ describe("SQLite dwf journal store", () => {
   });
 
   it("run 产物跨重开数据库文件存活", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-result-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-result-"));
     const dbPath = join(tempRoot, "session.sqlite");
 
     try {

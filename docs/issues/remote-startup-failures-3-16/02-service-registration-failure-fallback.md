@@ -6,7 +6,7 @@ Belongs to: [01 分诊记录](01-source-server-startup-failure-triage.md) (01 tr
 
 ## Symptoms
 
-The SSH connection reports `Failed to register service com.zhipu.zcode.server.<hash> (...)` after `Starting Source Server`, and every retry fails.
+The SSH connection reports `Failed to register service com.zhipu.forge.server.<hash> (...)` after `Starting Source Server`, and every retry fails.
 5 tickets from 4 users:
 
 | Subclass                                                  | Ticket                                                                       | Root cause |
@@ -57,7 +57,7 @@ Only Linux systemd changes; the explicit registration skips of macOS launchd, Wi
 
 ## Evidence to collect (empty-stderr subclass)
 
-Ask the user to run on the remote and send back: `id`, `type systemctl`, `systemctl --user status`, `journalctl --user -u 'com.zhipu.zcode.server.*' -n 50`.
+Ask the user to run on the remote and send back: `id`, `type systemctl`, `systemctl --user status`, `journalctl --user -u 'com.zhipu.forge.server.*' -n 50`.
 
 ## Comments
 

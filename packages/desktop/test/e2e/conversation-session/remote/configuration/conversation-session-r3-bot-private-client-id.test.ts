@@ -107,14 +107,14 @@ describe(`${CASE_MARKER}: Telegram 私聊输入投到远端 workspace 不被 cli
     const switched = await browser.execute(() => {
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState?: () => {
               tabs?: Array<{ id: string; workspaceIdentity?: string }>;
               activateTab?: (tabId: string) => void;
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__forgeTabStoreE2E;
       const state = store?.getState?.();
       const local = state?.tabs?.find((tab) => !tab.workspaceIdentity);
       if (!local || !state?.activateTab) return false;

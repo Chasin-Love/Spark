@@ -10,7 +10,7 @@ import { READ_FILE_UNCHANGED_STUB } from "../src/tool/handlers/read-text.js";
 import { createReadFileStatePathKey } from "../src/tool/read-file-state.js";
 import type { ReadFileStateEntry, ReadFileStateMap } from "../src/tool/types.js";
 
-const root = "/tmp/zcode-post-compact-file-restore";
+const root = "/tmp/forge-post-compact-file-restore";
 
 describe("post-compact file restore", () => {
   it("re-reads Read, Write and Edit records and skips other writers and excluded paths", async () => {

@@ -29,7 +29,7 @@ describe("patch 6: no vendor upsell and no vendor mark", () => {
     expect(s).toContain("localSuggestedIconUrl(url, sparkFallbackIconUrl)");
   });
   it("share texts carry no vendor download link", () => {
-    expect(read("ui/src/i18n/locales/en-US.ts")).not.toContain("https://zcode.z.ai");
+    expect(read("ui/src/i18n/locales/en-US.ts")).not.toContain("https://forge.z.ai");
   });
   it("a forced update can never block startup", () => {
     expect(read("desktop/src/main/index.ts")).toMatch(/\n\s+false && SPARK_PRODUCT_FLAVOR === "production"/);
@@ -62,8 +62,8 @@ describe("patch 6: page titles, icons and packaging use the Spark name", () => {
   });
   it("packaging metadata", () => {
     const s = read("desktop/electron-builder.config.js");
-    expect(s).not.toContain("dev@zcode.z.ai");
-    expect(s).not.toContain('homepage: "https://zcode.z.ai"');
+    expect(s).not.toContain("dev@forge.z.ai");
+    expect(s).not.toContain('homepage: "https://forge.z.ai"');
     expect(s).toContain('name: "Chasin Love"');
   });
   it("a forced update can never block startup", () => {
@@ -121,7 +121,7 @@ describe("patch 6c: no vendor account or plan rows, templates stay", () => {
     );
   });
   it("vendor templates remain key-only in the builtin list", () => {
-    const j = JSON.parse(read("../config/provider/zcode-builtin.json")) as {
+    const j = JSON.parse(read("../config/provider/forge-builtin.json")) as {
       config: { providerConfigRules: { templateRules: Array<{ templateId: string; config: { access?: { type?: string } } }> } };
     };
     const t = j.config.providerConfigRules.templateRules;

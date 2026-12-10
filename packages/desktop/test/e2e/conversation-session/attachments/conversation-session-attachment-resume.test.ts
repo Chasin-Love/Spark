@@ -33,7 +33,7 @@ import {
   waitForV4TimelineContaining,
 } from "#e2e/helpers/v4-conversation";
 
-const ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-session-attachment-resume");
+const ROOT = join(DEFAULT_WORKSPACE, ".forge-e2e", "conversation-session-attachment-resume");
 const FIRST = "E2E_ATTACHMENT_RESUME_FIRST";
 const HOT = "E2E_ATTACHMENT_RESUME_HOT";
 const COLD = "E2E_ATTACHMENT_RESUME_COLD";

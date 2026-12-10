@@ -30,7 +30,7 @@ Publisher manually reviews and modifies Built-in Config
 ```
 
 It is a publisher maintenance tool, not the client Runtime, Registry, Config Source or a fourth Config Overlay layer. The tool only reports by default,
-and must not auto-rewrite `zcode-builtin.json`.
+and must not auto-rewrite `forge-builtin.json`.
 
 ## 1. Placement and Boundaries
 

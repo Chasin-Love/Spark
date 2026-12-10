@@ -4,10 +4,10 @@ import type {
   CommandAck,
   CommandEnvelope,
   ConversationInputIntent,
-} from "@spark/shared/zcode-protocol-v4";
-import { PROTOCOL_V4_LIMITS } from "@spark/shared/zcode-protocol-v4";
-import type { CommandInboxHost } from "../src/zcode-protocol-v4/command-inbox.js";
-import { CommandInbox } from "../src/zcode-protocol-v4/command-inbox.js";
+} from "@spark/shared/forge-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@spark/shared/forge-protocol-v4";
+import type { CommandInboxHost } from "../src/forge-protocol-v4/command-inbox.js";
+import { CommandInbox } from "../src/forge-protocol-v4/command-inbox.js";
 
 function makeHost(overrides: Partial<CommandInboxHost> = {}): CommandInboxHost {
   return {
@@ -337,7 +337,7 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       // A plugin retrying with the same requestId gets only one message (extension-host section 17.10 P3c); pluginId is the source identity.
       // Extension writes dispatch through the app-control facade, the commandId carrying the app-control- prefix, entering request-identity comparison.
       const inbox = new CommandInbox(makeHost());
-      const source = { kind: "extension", pluginId: "gitlab@zcode-plugins-example" };
+      const source = { kind: "extension", pluginId: "gitlab@forge-plugins-example" };
       const withSource = (value: unknown) =>
         type === "sendText"
           ? { text: "hello", requestedDelivery: "queue", ...(value ? { source: value } : {}) }
@@ -358,7 +358,7 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       first.settle({ status: "accepted" });
       expect((await inbox.handle(request)).ack.status).toBe("duplicate");
       for (const changed of [
-        withSource({ ...source, pluginId: "jira@zcode-plugins-example" }),
+        withSource({ ...source, pluginId: "jira@forge-plugins-example" }),
         withSource(undefined),
       ]) {
         expect((await inbox.handle({ ...request, payload: changed })).ack.reasonCode).toBe(

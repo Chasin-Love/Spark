@@ -3,7 +3,7 @@
   "name": "@spark/cua-plugin",
   "version": "0.6.6",
   "private": true,
-  "description": "ZCode CUA SDK and skill package; execution is provided by the shared node_repl host.",
+  "description": "Forge CUA SDK and skill package; execution is provided by the shared node_repl host.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./scripts/computer-use-client.mjs",

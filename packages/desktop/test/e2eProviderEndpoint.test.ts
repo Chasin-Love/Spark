@@ -26,7 +26,7 @@ describe("E2E provider endpoint ownership", () => {
       SPARK_ALLOW_VENDOR_ENDPOINTS: "1",
       ...getE2EProviderEndpointEnv([spec], "deepseek", "replay"),
     };
-    expect(resolveRuntimeSparkEndpointOrigin(env)).toBe("https://zcode.z.ai");
+    expect(resolveRuntimeSparkEndpointOrigin(env)).toBe("https://forge.z.ai");
     expect(resolveBigModelApiOrigin(env)).toBe("https://bigmodel.cn");
     // SSH passes through only the environment tier, not BIGMODEL_API_BASE_URL; the remote must still resolve to the production domain.
     expect(env.SPARK_ENV).toBe("production");

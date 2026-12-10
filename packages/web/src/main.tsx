@@ -903,7 +903,7 @@ async function bootstrapExternalRelayWebRemoteControl(
     | WebRemoteControlWorkspaceBridgeServiceRegistration
     | undefined;
   let sendMobileDiagnosticPayload:
-    | ((payload: WebRemoteControlAppPayload & { zcode_type: "mobile-diagnostic" }) => void)
+    | ((payload: WebRemoteControlAppPayload & { forge_type: "mobile-diagnostic" }) => void)
     | undefined;
   const workspaceListUpdateListeners = new Set<WebRemoteControlWorkspaceListUpdateListener>();
 
@@ -934,7 +934,7 @@ async function bootstrapExternalRelayWebRemoteControl(
       return;
     }
     sendMobileDiagnosticPayload?.({
-      zcode_type: "mobile-diagnostic",
+      forge_type: "mobile-diagnostic",
       event: diagnostic.type,
       timestamp: diagnostic.timestamp,
       state: diagnostic.state,
@@ -952,7 +952,7 @@ async function bootstrapExternalRelayWebRemoteControl(
 
   const sendMobileFailureDiagnostic = (failure: WebRemoteControlFailure) => {
     sendMobileDiagnosticPayload?.({
-      zcode_type: "mobile-diagnostic",
+      forge_type: "mobile-diagnostic",
       event: "failure",
       timestamp: Date.now(),
       state: terminalTransportState,
@@ -1157,11 +1157,11 @@ async function bootstrapExternalRelayWebRemoteControl(
       if (terminated) {
         return;
       }
-      if (payload.zcode_type === "mobile-task-view-request") {
+      if (payload.forge_type === "mobile-task-view-request") {
         taskViewPublisher.request(payload.epoch);
         return;
       }
-      if (payload.zcode_type === "rpc-frame" || payload.zcode_type === "rpc-frame-ack") {
+      if (payload.forge_type === "rpc-frame" || payload.forge_type === "rpc-frame-ack") {
         if (!pendingRelayProtocol?.acceptPayload(payload))
           activeRelayProtocol?.acceptPayload(payload);
         return;
@@ -1169,11 +1169,11 @@ async function bootstrapExternalRelayWebRemoteControl(
       if (requester.acceptPayload(payload)) {
         return;
       }
-      if (payload.zcode_type === "workspace-list-updated") {
+      if (payload.forge_type === "workspace-list-updated") {
         applyWorkspaceListUpdated(payload.result);
         return;
       }
-      if (payload.zcode_type === "bridge-degraded") {
+      if (payload.forge_type === "bridge-degraded") {
         acceptWebRemoteControlBridgeInvalidation(
           pendingRelayProtocol,
           payload.bridgeSessionId,
@@ -1187,7 +1187,7 @@ async function bootstrapExternalRelayWebRemoteControl(
         );
         return;
       }
-      if (payload.zcode_type === "workspace-bridge-error") {
+      if (payload.forge_type === "workspace-bridge-error") {
         if (
           pendingRelayProtocol &&
           payload.bridgeSessionId === pendingRelayProtocol.getBridgeSessionId()
@@ -1206,7 +1206,7 @@ async function bootstrapExternalRelayWebRemoteControl(
         }
         return;
       }
-      if (payload.zcode_type === "app-error") {
+      if (payload.forge_type === "app-error") {
         renderBootstrapFailure(toWebRemoteControlFailure(payload.reason, payload.error));
       }
     },
@@ -1288,11 +1288,11 @@ async function bootstrapExternalRelayWebRemoteControl(
   const requestBootstrap = async (): Promise<WebRemoteControlWindowBootstrapResult> => {
     const requestId = createWebRemoteControlRequestId("bootstrap");
     const response = await requestAppPayload(
-      { zcode_type: "bootstrap-request", requestId, terminalClientSessionId },
+      { forge_type: "bootstrap-request", requestId, terminalClientSessionId },
       (
         payload,
-      ): payload is Extract<WebRemoteControlAppPayload, { zcode_type: "bootstrap-response" }> =>
-        payload.zcode_type === "bootstrap-response" && payload.requestId === requestId,
+      ): payload is Extract<WebRemoteControlAppPayload, { forge_type: "bootstrap-response" }> =>
+        payload.forge_type === "bootstrap-response" && payload.requestId === requestId,
     );
     return response.result;
   };
@@ -1329,7 +1329,7 @@ async function bootstrapExternalRelayWebRemoteControl(
     const response = await requestWithRelayRecovery(() => {
       const requestId = createWebRemoteControlRequestId("platform");
       const request = {
-        zcode_type: "platform-request",
+        forge_type: "platform-request",
         requestId,
         method,
         args,
@@ -1340,9 +1340,9 @@ async function bootstrapExternalRelayWebRemoteControl(
           payload,
         ): payload is Extract<
           WebRemoteControlPlatformResponsePayload,
-          { zcode_type: "platform-response" }
+          { forge_type: "platform-response" }
         > =>
-          payload.zcode_type === "platform-response" &&
+          payload.forge_type === "platform-response" &&
           payload.requestId === requestId &&
           payload.method === method,
       );
@@ -1357,13 +1357,13 @@ async function bootstrapExternalRelayWebRemoteControl(
     const requestWorkspaceList = async () => {
       const requestId = createWebRemoteControlRequestId("workspace-list");
       return requestAppPayload(
-        { zcode_type: "workspace-list-request", requestId },
+        { forge_type: "workspace-list-request", requestId },
         (
           payload,
         ): payload is Extract<
           WebRemoteControlAppPayload,
-          { zcode_type: "workspace-list-response" }
-        > => payload.zcode_type === "workspace-list-response" && payload.requestId === requestId,
+          { forge_type: "workspace-list-response" }
+        > => payload.forge_type === "workspace-list-response" && payload.requestId === requestId,
       );
     };
     const response = await requestWithRelayRecovery(() => requestWorkspaceList(), {
@@ -1378,7 +1378,7 @@ async function bootstrapExternalRelayWebRemoteControl(
     currentWorkspaceKey = workspaceKey;
     currentTaskId = taskId;
     transport.sendPayload({
-      zcode_type: "mobile-view-state-update",
+      forge_type: "mobile-view-state-update",
       viewState: {
         activeWorkspaceKey: workspaceKey,
         ...(taskId ? { activeTaskId: taskId } : {}),
@@ -1395,7 +1395,7 @@ async function bootstrapExternalRelayWebRemoteControl(
       const requestId = createWebRemoteControlRequestId("workspace-reconnect");
       return requestAppPayload(
         {
-          zcode_type: "workspace-reconnect-request",
+          forge_type: "workspace-reconnect-request",
           requestId,
           workspaceKey,
         },
@@ -1403,9 +1403,9 @@ async function bootstrapExternalRelayWebRemoteControl(
           payload,
         ): payload is Extract<
           WebRemoteControlAppPayload,
-          { zcode_type: "workspace-reconnect-response" }
+          { forge_type: "workspace-reconnect-response" }
         > =>
-          payload.zcode_type === "workspace-reconnect-response" &&
+          payload.forge_type === "workspace-reconnect-response" &&
           payload.requestId === requestId &&
           payload.workspaceKey === workspaceKey,
         {
@@ -1430,7 +1430,7 @@ async function bootstrapExternalRelayWebRemoteControl(
     options?: WebRemoteControlWorkspaceSwitchOptions & {
       project?: Extract<
         WebRemoteControlAppPayload,
-        { zcode_type: "workspace-bridge-open" }
+        { forge_type: "workspace-bridge-open" }
       >["project"];
     },
   ): Promise<{
@@ -1448,7 +1448,7 @@ async function bootstrapExternalRelayWebRemoteControl(
     const response = await requestWithRelayRecovery(() =>
       requestAppPayload(
         {
-          zcode_type: "workspace-bridge-open",
+          forge_type: "workspace-bridge-open",
           terminalClientSessionId,
           requestId: createWebRemoteControlRequestId("workspace-bridge"),
           bridgeSessionId,
@@ -1464,9 +1464,9 @@ async function bootstrapExternalRelayWebRemoteControl(
           payload,
         ): payload is Extract<
           WebRemoteControlAppPayload,
-          { zcode_type: "workspace-bridge-ready" }
+          { forge_type: "workspace-bridge-ready" }
         > =>
-          payload.zcode_type === "workspace-bridge-ready" &&
+          payload.forge_type === "workspace-bridge-ready" &&
           payload.bridgeSessionId === bridgeSessionId,
       ),
     );
@@ -1566,7 +1566,7 @@ async function bootstrapExternalRelayWebRemoteControl(
                     .or(mobilePluginDiscoveryTelemetrySchema)
                     .safeParse(event);
                   if (parsed.success)
-                    transport.sendPayload({ zcode_type: "telemetry-report", event: parsed.data });
+                    transport.sendPayload({ forge_type: "telemetry-report", event: parsed.data });
                 },
               },
             })}
@@ -1699,7 +1699,7 @@ async function bootstrapExternalRelayWebRemoteControl(
                     .or(mobilePluginDiscoveryTelemetrySchema)
                     .safeParse(event);
                   if (parsed.success)
-                    transport.sendPayload({ zcode_type: "telemetry-report", event: parsed.data });
+                    transport.sendPayload({ forge_type: "telemetry-report", event: parsed.data });
                 },
               },
             })}

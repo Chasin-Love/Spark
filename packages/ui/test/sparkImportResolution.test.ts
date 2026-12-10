@@ -50,7 +50,7 @@ describe("import resolution gate (7az43)", () => {
   it("no old-scope (pre-rebrand) import specifier survives anywhere in the tree", () => {
     const offenders: string[] = [];
     // eslint-disable-next-line no-useless-escape -- literal below is the matcher key, not prose
-    const re = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)["']@zcode\//;
+    const re = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)["']@forge\//;
     for (const file of walk(REPO_ROOT)) {
       const text = readFileSync(file, "utf8");
       if (re.test(text)) offenders.push(relative(REPO_ROOT, file));

@@ -31,7 +31,7 @@
 1. Task 列表持久行来自各 endpoint 的 `tasks-index.sqlite`，Session runtime 和正文仍由 CLI
    Session Store 权威持有。当前 UI 会把每个 endpoint 的 active / pinned / archived 全量拉回，
    再在 renderer 合并、排序和裁剪。
-2. `ZCodeTaskListQuery` 只有 `limit`，没有 cursor；当前“显示更多”仍会重新读取完整前缀。
+2. `ForgeTaskListQuery` 只有 `limit`，没有 cursor；当前“显示更多”仍会重新读取完整前缀。
 3. 自定义分组当前存于单个 `tasks-index.sqlite` 的
    `task_groups / task_group_members / task_group_view_node_orders`，排序是用户显式顺序，
    不是时间排序；当前 Grouped 视图明确不聚合 remote endpoint。
@@ -53,11 +53,11 @@ remote:ssh:<host>:<port>:<username>:<workspacePath>
 同一目标机经不同 hostname、端口、用户名或 SSH alias 连接，会形成不同 key。
 
 8. 当前 SSH / WSL / Docker 虽已复用
-   `IRemoteBackend -> deployServer -> connectRemote -> zcode-server`，进程复用和回收仍不一致：
+   `IRemoteBackend -> deployServer -> connectRemote -> forge-server`，进程复用和回收仍不一致：
    - SSH：同窗口、同 SSH 身份共享 Host，通常留到窗口关闭；
    - WSL：同窗口、同 distro / user 共享 Host，使用 workspace generation 和 60 秒 idle TTL；
    - Docker：每个 remote session 独立 Host，session 关闭即回收整套 runtime。
-9. 当前 SSH / WSL / Docker 启动的是前台 stdio `zcode-server`。它由 Desktop Host 持有生命周期，
+9. 当前 SSH / WSL / Docker 启动的是前台 stdio `forge-server`。它由 Desktop Host 持有生命周期，
    不监听长期端口；连接 EOF 或 Host 退出会触发 Server 和 Agent 清理。
 10. 当前 Spark Lite 使用 `entry-http.js` 创建另一种长期 HTTP / WebSocket Server；它与 stdio Server
     都调用 `createLocalServices()`，但入口、认证、连接复用和生命周期仍是两套。
@@ -193,7 +193,7 @@ Desktop 必须复用它，不能再启动第二个 SQLite / Agent owner。
 ### Spark Lite / Browser Web 进程模型
 
 ```text
-zcode-lite serve
+forge-lite serve
 ┌──────────────────────────────────────────────────────────────┐
 │ Lite Supervisor                                              │
 │ ├─ Node Core / Node Process                                  │
@@ -266,7 +266,7 @@ spark lite serve       # 监督 local Node + Hub + Web 静态入口
 spark tui              # 本机 UI，直接连接 local Node
 ```
 
-`zcode node connect` 不调用 `createLocalServices()`，也不启动 Agent；它只是 SSH / WSL / Docker
+`forge node connect` 不调用 `createLocalServices()`，也不启动 Agent；它只是 SSH / WSL / Docker
 无法直接转发本地 socket 时的 transport shim。
 
 ### Authority 与 Transport 正交
@@ -435,7 +435,7 @@ ssh2
   5. tunnel 上运行与 direct WSS 相同的 Node frame
 ```
 
-若目标环境无法使用 direct-tcpip，则执行 `zcode node connect`，把 SSH stdio 纯转发到 Node local
+若目标环境无法使用 direct-tcpip，则执行 `forge node connect`，把 SSH stdio 纯转发到 Node local
 socket。旧 `entry-stdio.ts -> createLocalServices()` 只保留一个迁移周期，不作为长期架构。
 
 ### WSL
@@ -463,7 +463,7 @@ tunnel，不要求用户重建容器增加 `-p`。Node 生命周期跟随容器�
 
 ### 手动安装的 Lite / Headless Node
 
-用户通过 `zcode lite serve` 或 `zcode node serve` 启动后：
+用户通过 `forge lite serve` 或 `forge node serve` 启动后：
 
 - Browser Web 连接本机 Hub endpoint；
 - Desktop 使用 direct URL 连接同端口的 Node endpoint；
@@ -599,7 +599,7 @@ Conversation lifetime        = Agent session store，不等于任何进程连接
 
 ### 目标拆分
 
-历史 `ZCodeProviderRegistrySnapshot` 曾同时包含 metadata 和 raw secret；该快照链已经删除。多 Node
+历史 `ForgeProviderRegistrySnapshot` 曾同时包含 metadata 和 raw secret；该快照链已经删除。多 Node
 目标设计仍需把期望配置、Credential Binding 和执行时 Lease 保持为三条独立链：
 
 ```text
@@ -1004,7 +1004,7 @@ prepared
 
 - SSH / WSL / Docker 只负责安装、启动、升级、发现和连接 Node daemon。
 - Direct URL、Browser Web、Desktop 和 TUI 使用同一 Node API。
-- SSH 使用 direct-tcpip，WSL / Docker 使用 `zcode node connect` 到 local socket。
+- SSH 使用 direct-tcpip，WSL / Docker 使用 `forge node connect` 到 local socket。
 - 引入统一 `WorkspaceLeaseManager`，消除三种不同 Host / Agent 回收语义。
 - 长文本、图片和外部文件统一进入 Node Resource Store。
 - 旧 stdio business server 保留一个兼容周期；compat shim 只做 transport。
@@ -1093,7 +1093,7 @@ prepared
 
 - `packages/shared/src/remote-workspace-identity.ts`
 - `packages/shared/src/remoteTarget.ts`
-- `packages/shared/src/zcode-protocol/index.ts`
+- `packages/shared/src/forge-protocol/index.ts`
 - `packages/services/src/session/taskIndexRepo.ts`
 - `packages/services/src/session/automationRepo.ts`
 - `apps/spark-cli/packages/adapters/src/storage/session-store/`
@@ -1116,8 +1116,8 @@ prepared
 - `packages/server/src/remote/wsl-backend.ts`
 - `packages/server/src/remote/docker-backend.ts`
 - `packages/services/src/node.ts`
-- `packages/services/src/spark-agent/zcodeAgentProcessManager.ts`
-- `scripts/build-zcode-lite.mjs`
+- `packages/services/src/spark-agent/forgeAgentProcessManager.ts`
+- `scripts/build-forge-lite.mjs`
 
 ### should-inspect
 

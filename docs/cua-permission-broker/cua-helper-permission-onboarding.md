@@ -2,7 +2,7 @@
 
 ## Goal
 
-Spark CUA's macOS product permission principal must be the external `ZCode Computer Use.app`. The settings page keeps a user-initiated
+Spark CUA's macOS product permission principal must be the external `Forge Computer Use.app`. The settings page keeps a user-initiated
 permission entry; a local desktop continuous official `request_access` live result may, after trusted-Host confirmation, reuse
 the same onboarding. Chat errors, tool card text, and the PermissionDialog carry no CUA permission side effects. After plugin
 enablement succeeds, only the status refreshes; no permission UI opens automatically.
@@ -23,10 +23,10 @@ enablement succeeds, only the status refreshes; no permission UI opens automatic
 
 ## Boundaries
 
-- The authorization target is fixed at `${SPARK_HOME:-$HOME/.spark}/computer-use/ZCode Computer Use.app`.
-- Python, Terminal, `uvx`, a local checkout, or a legacy `ZCode.app` broker must never be shown as the product
+- The authorization target is fixed at `${SPARK_HOME:-$HOME/.spark}/computer-use/Forge Computer Use.app`.
+- Python, Terminal, `uvx`, a local checkout, or a legacy `Forge.app` broker must never be shown as the product
   onboarding。
-- `zcode-cua` provides the minimal permission snapshot via the namespaced `_meta["zcode.cua/request-access-status-v1"]`,
+- `forge-cua` provides the minimal permission snapshot via the namespaced `_meta["forge.cua/request-access-status-v1"]`,
   adding no MCP tool and putting no broker token, socket token, argv, or config args into UI metadata.
   Consumers only accept authority-verified official `request_access`; plain text parsing cannot trigger onboarding.
 - Web/non-macOS ends implement no authorization onboarding, keeping only plain diagnostics or not showing the action at all.

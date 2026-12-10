@@ -4,17 +4,17 @@
 
 Spark already supports official plugins, inline plugins, skills, commands, MCP servers and plugin-level hooks. Existing plugins, represented by `superpowers`, usually write startup context injection in `hooks/hooks.json`, using shell command hooks, plugin root directory variables and the `additionalContext` output of `SessionStart`.
 
-This spec defines the compatibility boundary of Spark for plugin hooks. The goal is to make `.zcode-plugin/plugin.json` plugins first-class while staying compatible with the discovery order of Claude / Codex plugin manifests.
+This spec defines the compatibility boundary of Spark for plugin hooks. The goal is to make `.forge-plugin/plugin.json` plugins first-class while staying compatible with the discovery order of Claude / Codex plugin manifests.
 
 ## Manifest discovery order
 
 The plugin root directory looks up the manifest in the following order:
 
-1. `.zcode-plugin/plugin.json`
+1. `.forge-plugin/plugin.json`
 2. `.claude-plugin/plugin.json`
 3. `.codex-plugin/plugin.json`
 
-`.zcode-plugin` always takes priority; when an external plugin contains both Claude and Codex manifests, the Claude manifest takes priority over the Codex manifest. This order is used to read plugin metadata, skills / commands / MCP / hooks declarations and the plugin id.
+`.forge-plugin` always takes priority; when an external plugin contains both Claude and Codex manifests, the Claude manifest takes priority over the Codex manifest. This order is used to read plugin metadata, skills / commands / MCP / hooks declarations and the plugin id.
 
 ## Hooks discovery
 
@@ -132,7 +132,7 @@ For the full boundary of Subagent compatibility see `docs/subagent-compatibility
 
 `superpowers` is released as an official built-in plugin:
 
-- Uses `.zcode-plugin/plugin.json` as the main manifest.
+- Uses `.forge-plugin/plugin.json` as the main manifest.
 - Off by default; skills/hooks are injected into the runtime only after the user explicitly enables it.
 - Provides `skills/` and `hooks/hooks.json`.
 - The `SessionStart` hook injects the `using-superpowers` context on `startup|clear|compact`. It runs after every compaction; the previous copy has been replaced by the summary, so usually another is written, and it is skipped only when an identical one is already in the kept history.
@@ -147,7 +147,7 @@ When official plugins are seeded into the user cache the executable bit must be 
 
 After implementation it must cover:
 
-- Priority of the `.zcode-plugin`, `.claude-plugin`, `.codex-plugin` manifests.
+- Priority of the `.forge-plugin`, `.claude-plugin`, `.codex-plugin` manifests.
 - Automatic loading of `hooks/hooks.json`.
 - Merging of the manifest `hooks` file and inline hooks.
 - `command` hooks execute through the shell and receive the Spark / Claude compatible environment variables.

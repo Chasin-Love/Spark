@@ -110,7 +110,7 @@ describe(`${CASE_MARKER}: 无 user service manager 目标的 daemon 生命周期
 
     // Bug reason: systemd offline skips the probe and returns 0; the old code misjudged it as available, and enable --now reported a user bus error.
     // Inject a real offline environment in the non-interactive shell of the independent SSH target, without replacing systemctl or faking the probe result.
-    const fixtureRoot = `'${`${workspaceA}/.zcode-e2e/${CASE_MARKER}`.replaceAll("'", "'\\''")}'`;
+    const fixtureRoot = `'${`${workspaceA}/.forge-e2e/${CASE_MARKER}`.replaceAll("'", "'\\''")}'`;
     const backup = `${fixtureRoot}/bashrc.original`;
     const setup = await runSSHCommand(
       prepared.config,

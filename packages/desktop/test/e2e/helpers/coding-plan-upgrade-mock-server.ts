@@ -416,7 +416,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/preview" &&
+    url.pathname === "/api/v1/forge-plan/billing/preview" &&
     state.scenario === "manual-claim-experience"
   ) {
     sendJson(response, {
@@ -429,7 +429,7 @@ async function handleRequest(
           : [
               {
                 plan_id: "weekend-plan-e2e",
-                name: "ZCode Weekend Build",
+                name: "Forge Weekend Build",
                 description: "Deterministic manual claim fixture",
                 priority: 100,
                 entitlements: [
@@ -453,7 +453,7 @@ async function handleRequest(
 
   if (
     request.method === "POST" &&
-    url.pathname === "/api/v1/zcode-plan/billing/claim" &&
+    url.pathname === "/api/v1/forge-plan/billing/claim" &&
     state.scenario === "manual-claim-experience"
   ) {
     if (state.manualClaimShouldFail) {
@@ -536,7 +536,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/balance" &&
+    url.pathname === "/api/v1/forge-plan/billing/balance" &&
     state.scenario === "personal-sold-out"
   ) {
     // A plan-free account's Start must also be a confirmable "plan-free"; unhandled, Start stays at unknown,
@@ -551,7 +551,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/balance" &&
+    url.pathname === "/api/v1/forge-plan/billing/balance" &&
     (state.scenario === "manual-claim-experience" || state.scenario === "webview-refresh-provider")
   ) {
     // Bug cause: the claim fixture only mocked the old quota API; current Start availability is based on
@@ -620,7 +620,7 @@ async function handleRequest(
           plans: [
             {
               plan_id: "weekend-plan-e2e",
-              name: "ZCode Weekend Build",
+              name: "Forge Weekend Build",
               status: "active",
               starts_at: nowSeconds,
               ends_at: nowSeconds + 86_400,
@@ -730,11 +730,11 @@ async function handleRequest(
       code: 200,
       data: !state.purchaseCompleted
         ? request.method === "GET"
-          ? [{ name: "zcode", apiKey: "bigmodel-personal-api-key" }]
-          : { name: "zcode", apiKey: "bigmodel-personal-api-key" }
+          ? [{ name: "forge", apiKey: "bigmodel-personal-api-key" }]
+          : { name: "forge", apiKey: "bigmodel-personal-api-key" }
         : request.method === "GET"
-          ? [{ name: "zcode", apiKey: "bigmodel-webview-refreshed-key" }]
-          : { name: "zcode", apiKey: "bigmodel-webview-refreshed-key" },
+          ? [{ name: "forge", apiKey: "bigmodel-webview-refreshed-key" }]
+          : { name: "forge", apiKey: "bigmodel-webview-refreshed-key" },
     });
     return;
   }
@@ -746,7 +746,7 @@ async function handleRequest(
     )
   ) {
     const body = await readJsonBody<{ clientType?: string }>(request);
-    if (body.clientType !== "zcode" || !request.headers.authorization?.startsWith("Bearer ")) {
+    if (body.clientType !== "forge" || !request.headers.authorization?.startsWith("Bearer ")) {
       sendJson(response, { code: 400, msg: "invalid_token_request" });
       return;
     }
@@ -921,7 +921,7 @@ function createCodingPlanUpgradeMockState(
 
 function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: boolean) {
   const nowSeconds = Math.floor(Date.now() / 1_000);
-  const oldPlanId = "zcode-v3-start-plan";
+  const oldPlanId = "forge-v3-start-plan";
   const newPlanId = "weekend-plan-e2e";
   const oldPlan = {
     ends_at: nowSeconds + 4 * 86_400,
@@ -932,7 +932,7 @@ function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: bool
         show_name: "GLM-5-Turbo",
       },
     ],
-    name: "ZCode V3 Start Plan",
+    name: "Forge V3 Start Plan",
     plan_id: oldPlanId,
     starts_at: nowSeconds - 86_400,
     status: "active",
@@ -958,7 +958,7 @@ function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: bool
         show_name: "GLM-5.3-Flash",
       },
     ],
-    name: "ZCode Weekend Build",
+    name: "Forge Weekend Build",
     plan_id: newPlanId,
     starts_at: nowSeconds - 60,
     status: "active",
@@ -1128,7 +1128,7 @@ function buildCodingPlanWebviewFixtureHtml(scenario: CodingPlanUpgradeMockScenar
           method: "POST",
           keepalive: true
         });
-        window.zcodeBridge.notifyPurchaseComplete({
+        window.forgeBridge.notifyPurchaseComplete({
           provider: "bigmodel",
           timestamp: Date.now()
         });

@@ -26,7 +26,7 @@ import {
 
 // In stdio mode, all logging goes to stderr
 const log = (...args: unknown[]) =>
-  console.error(formatLogPrefix("zcode-server:stdio", process.pid), ...args);
+  console.error(formatLogPrefix("forge-server:stdio", process.pid), ...args);
 const stderrConsoleLog = (...args: unknown[]) => console.error(...args);
 
 // in stdio mode stdout may carry only RPC frames.
@@ -47,7 +47,7 @@ if (process.argv.includes("--version")) {
 async function main() {
   // Phase 1: Send hello message
   const hello: HelloMessage = {
-    type: "zcode-hello",
+    type: "forge-hello",
     version: SPARK_VERSION,
     platform: process.platform,
     arch: process.arch,
@@ -69,14 +69,14 @@ async function main() {
 
   // Phase 3: Initialize services and start stdio RPC server
   let topicResourceChannel: IChannel | undefined;
-  const zcodeBuiltinProviderConfigFilePath = await materializeBundledSparkBuiltinProviderConfig({
+  const forgeBuiltinProviderConfigFilePath = await materializeBundledSparkBuiltinProviderConfig({
     environmentConfigRoot: getAppConfigDir(),
     content: readBundledSparkBuiltinProviderConfig(),
   });
   await migrateApplicationStorage(await createSettingService().get());
   const { authorityModeParseResult, services } = await createStdioServices({
     env: process.env,
-    zcodeBuiltinProviderConfigFilePath,
+    forgeBuiltinProviderConfigFilePath,
     topicResourceRelayChannel: () => {
       if (!topicResourceChannel) throw new Error("Desktop topic resource channel is unavailable");
       return topicResourceChannel;

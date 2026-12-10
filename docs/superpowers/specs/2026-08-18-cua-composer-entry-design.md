@@ -9,7 +9,7 @@
 
 ## 背景
 
-CUA 目前只有一个用户主动入口：`设置 → 电脑控制 (Computer Use)` 的 `zcode-cua` 插件总开关
+CUA 目前只有一个用户主动入口：`设置 → 电脑控制 (Computer Use)` 的 `forge-cua` 插件总开关
 （`packages/ui/src/settings/ComputerUseSection.tsx`）。用户感知弱、发现成本高，这是 PRD §2.1
 认定的核心问题。
 
@@ -112,7 +112,7 @@ mac 权限行与授权按钮、错误详情、以及「在输入框显示电脑�
 | 内部态                | 判定条件                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `starting`            | `togglingPluginId === SPARK_CUA_OFFICIAL_PLUGIN_ID`（优先级最高，压过下面所有态）                                                                                                                                                                                                                                                                           |
-| `error`               | ①`pluginManagementStore.error` 非空且本次操作目标是 zcode-cua（归属由 store 的 `lastFailedPluginId` 记录：带 pluginId 的操作失败写该 id，marketplace/validate/load 等无插件目标的失败写 null——CR-01，防止共享 error 把无关失败误映射为按钮错误态）；或 ②mac 下插件已启用但 Helper 状态 `!isCuaPermissionStatusAvailable(status)`（Helper 启动失败／不健康） |
+| `error`               | ①`pluginManagementStore.error` 非空且本次操作目标是 forge-cua（归属由 store 的 `lastFailedPluginId` 记录：带 pluginId 的操作失败写该 id，marketplace/validate/load 等无插件目标的失败写 null——CR-01，防止共享 error 把无关失败误映射为按钮错误态）；或 ②mac 下插件已启用但 Helper 状态 `!isCuaPermissionStatusAvailable(status)`（Helper 启动失败／不健康） |
 | ~~`plugin-disabled`~~ | ~~`cuaPlugin?.enabled !== true`~~ ——2026-09-11 删除：未启用不再是 UI 态，而是被插件门挡在渲染之外                                                                                                                                                                                                                                                           |
 | `permission-required` | mac + 插件已启用 + Helper 状态可用 + `!isCuaPermissionTccGranted(status)`                                                                                                                                                                                                                                                                                   |
 | `ready`               | 插件已启用，且（Windows）或（mac 且 `isCuaPermissionTccGranted(status)`）                                                                                                                                                                                                                                                                                   |

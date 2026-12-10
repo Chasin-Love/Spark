@@ -16,7 +16,7 @@ After opening a single feedback item under "Feedback / My Feedback", the user ne
 - The display copy is `Issue #<id>`; the `<id>` uses a monospace font so long IDs stay readable.
 - The copy button sits on the same line as the ID, using `Button`'s `ghost` + `icon-sm` size and `CopyIcon`, matching `DESIGN.md`'s requirements for compact tool buttons.
 - The copied content contains only `<id>`, without the `Issue #` prefix.
-- After a successful copy, the button's accessible label briefly switches to "copied"; on copy failure a warn is logged through `packages/ui/src/logger.ts`, without calling `console` or `window.zcode` directly.
+- After a successful copy, the button's accessible label briefly switches to "copied"; on copy failure a warn is logged through `packages/ui/src/logger.ts`, without calling `console` or `window.forge` directly.
 
 ## Compatibility
 

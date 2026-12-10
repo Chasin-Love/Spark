@@ -22,8 +22,8 @@ flowchart LR
   Accessor --> RPC["ProxyChannel / RPC"]
 
   RPC -->|"Desktop Local"| Local["本地 Host Process"]
-  RPC -->|"Desktop Remote"| Remote["远端 zcode-server"]
-  RPC -->|"Web"| Web["WebSocket -> zcode-server"]
+  RPC -->|"Desktop Remote"| Remote["远端 forge-server"]
+  RPC -->|"Web"| Web["WebSocket -> forge-server"]
 
   Local --> GitService["GitService"]
   Remote --> GitService

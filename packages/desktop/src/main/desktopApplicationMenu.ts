@@ -23,8 +23,8 @@ import {
   HELP_TOGGLE_DEV_TOOLS_MENU_ID,
 } from "./desktopCommandHandlers.js";
 
-export const HELP_SPARK_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
-export const HELP_SPARK_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
+export const HELP_SPARK_ENDPOINT_PRODUCTION_MENU_ID = "help.forge-endpoint.production";
+export const HELP_SPARK_ENDPOINT_TEST_MENU_ID = "help.forge-endpoint.test";
 
 export function getDesktopMenuLabel(
   locale: Locale,
@@ -86,7 +86,7 @@ function resolveMenuAccelerator(
 
 function buildApplicationMenuTemplate(options: {
   currentApplicationLocale: Locale;
-  zcodeEndpointSelection?: "production" | "test" | "custom";
+  forgeEndpointSelection?: "production" | "test" | "custom";
   executeDesktopCommand: (
     command: DesktopCommandId,
     senderWindow?: BrowserWindow | null,
@@ -304,7 +304,7 @@ function buildApplicationMenuTemplate(options: {
                     id: HELP_SPARK_ENDPOINT_PRODUCTION_MENU_ID,
                     label: getLabel(desktopMenuMessageIds.helpSparkEndpointProduction),
                     type: "radio" as const,
-                    checked: (options.zcodeEndpointSelection ?? "production") === "production",
+                    checked: (options.forgeEndpointSelection ?? "production") === "production",
                     click: () =>
                       void options.executeDesktopCommand(
                         DesktopCommandIds.SetSparkEndpointProduction,
@@ -314,7 +314,7 @@ function buildApplicationMenuTemplate(options: {
                     id: HELP_SPARK_ENDPOINT_TEST_MENU_ID,
                     label: getLabel(desktopMenuMessageIds.helpSparkEndpointTest),
                     type: "radio" as const,
-                    checked: options.zcodeEndpointSelection === "test",
+                    checked: options.forgeEndpointSelection === "test",
                     click: () =>
                       void options.executeDesktopCommand(DesktopCommandIds.SetSparkEndpointTest),
                   },
@@ -366,7 +366,7 @@ function buildApplicationMenuTemplate(options: {
 
 export function rebuildApplicationMenu(options: {
   currentApplicationLocale: Locale;
-  zcodeEndpointSelection?: "production" | "test" | "custom";
+  forgeEndpointSelection?: "production" | "test" | "custom";
   executeDesktopCommand: (
     command: DesktopCommandId,
     senderWindow?: BrowserWindow | null,
@@ -380,7 +380,7 @@ export function rebuildApplicationMenu(options: {
     Menu.buildFromTemplate(
       buildApplicationMenuTemplate({
         currentApplicationLocale: options.currentApplicationLocale,
-        zcodeEndpointSelection: options.zcodeEndpointSelection,
+        forgeEndpointSelection: options.forgeEndpointSelection,
         executeDesktopCommand: options.executeDesktopCommand,
         currentZoomLevel: options.currentZoomLevel,
         shortcutBindings: options.shortcutBindings,

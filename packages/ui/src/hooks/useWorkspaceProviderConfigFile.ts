@@ -102,7 +102,7 @@ export function useWorkspaceProviderConfigFile(
     baseSparkService,
     remoteSessionId,
   });
-  const zcodeServiceScope =
+  const forgeServiceScope =
     configuredServiceScope === "base"
       ? "base"
       : remoteSessionId && workspaceSparkService !== baseSparkService
@@ -161,7 +161,7 @@ export function useWorkspaceProviderConfigFile(
     });
 
     logger.info(
-      `[useWorkspaceProviderConfigFile] Started reading the provider config path workspace=${workspacePath} provider=${provider} scope=${zcodeServiceScope} session=${remoteSessionId ?? "none"}`,
+      `[useWorkspaceProviderConfigFile] Started reading the provider config path workspace=${workspacePath} provider=${provider} scope=${forgeServiceScope} session=${remoteSessionId ?? "none"}`,
     );
 
     void sparkTaskService
@@ -176,7 +176,7 @@ export function useWorkspaceProviderConfigFile(
         }
 
         logger.info(
-          `[useWorkspaceProviderConfigFile] Read the provider config path workspace=${workspacePath} provider=${provider} scope=${zcodeServiceScope} session=${remoteSessionId ?? "none"} exists=${result.exists} path=${result.path}`,
+          `[useWorkspaceProviderConfigFile] Read the provider config path workspace=${workspacePath} provider=${provider} scope=${forgeServiceScope} session=${remoteSessionId ?? "none"} exists=${result.exists} path=${result.path}`,
         );
 
         setState({
@@ -195,7 +195,7 @@ export function useWorkspaceProviderConfigFile(
         logger.warn("[useWorkspaceProviderConfigFile] Failed to read the provider config path", {
           workspacePath,
           provider,
-          scope: zcodeServiceScope,
+          scope: forgeServiceScope,
           remoteSessionId,
           error: message,
         });
@@ -212,7 +212,7 @@ export function useWorkspaceProviderConfigFile(
     };
   }, [
     sparkTaskService,
-    zcodeServiceScope,
+    forgeServiceScope,
     enabled,
     provider,
     refreshVersion,

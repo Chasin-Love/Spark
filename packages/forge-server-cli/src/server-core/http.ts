@@ -20,9 +20,9 @@ import {
   type CancellationToken,
 } from "@spark/rpc";
 import {
-  createZCodeAgentConnectionScope,
+  createForgeAgentConnectionScope,
   IProviderProvisioningTargetService,
-  IZCodeAgentService,
+  IForgeAgentService,
   IConversationShareService,
   ServiceCollection,
 } from "@spark/services";
@@ -117,7 +117,7 @@ function exposeWebSocket(
   const server = workspaceIdentityMapper
     ? new SourceServerWorkspaceIdentityChannelServer(loggedServer, workspaceIdentityMapper)
     : loggedServer;
-  const agentService = services.getOptional(IZCodeAgentService);
+  const agentService = services.getOptional(IForgeAgentService);
   const reverseClient =
     clientMode === "desktop-continuous" && resourcePeers ? new ChannelClient(protocol) : undefined;
   const rawResourceChannel = reverseClient?.getChannel(TOPIC_RESOURCE_RELAY_CHANNEL);
@@ -152,14 +152,14 @@ function exposeWebSocket(
         : ("terminal-client" as const),
   };
   const scope = agentService
-    ? createZCodeAgentConnectionScope(
+    ? createForgeAgentConnectionScope(
         peer ? peer.wrapAgent(agentService) : agentService,
         connectionContext,
       )
     : undefined;
   const overrides = new Map<string, unknown>();
   if (scope) {
-    overrides.set(IZCodeAgentService.channelName, scope.service);
+    overrides.set(IForgeAgentService.channelName, scope.service);
   }
   const shareService = services.getOptional(IConversationShareService);
   if (shareService) {
@@ -219,7 +219,7 @@ export async function createCoreHttpServer(
   }
   const ingressToken = options.ingressToken?.trim();
   const info: ServerRemoteInfo = serverRemoteInfoOutputSchema.parse({
-    serverId: options.serverId ?? hostname() ?? "zcode-server",
+    serverId: options.serverId ?? hostname() ?? "forge-server",
     version: SPARK_VERSION,
     protocolVersion: SERVER_REMOTE_PROTOCOL_VERSION,
     authRequired: Boolean(ingressToken),

@@ -211,7 +211,7 @@ export interface ArtifactVersionRecord {
   contentType?: string;
   /** The byte count of a content member. */
   bytes?: number;
-  /** The `zcode-artifact://…` the store returns (a content member). */
+  /** The `forge-artifact://…` the store returns (a content member). */
   uri?: string;
   /** The workspace-relative original path (`file` only, for provenance and "show in workspace"). */
   sourcePath?: string;

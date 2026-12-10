@@ -112,7 +112,7 @@ export function isPluginUpdatePending(
 export function isExtensionIncompatible(
   listing: Pick<SparkPluginStoreListing, "extensionSummary"> | undefined,
 ): boolean {
-  const range = listing?.extensionSummary?.engines.zcode;
+  const range = listing?.extensionSummary?.engines.forge;
   return range !== undefined && !isExtensionEngineCompatible(range);
 }
 

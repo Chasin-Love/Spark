@@ -4,7 +4,7 @@
 //
 // File shape:
 //
-//     /* zcode-workflow
+//     /* forge-workflow
 //     description: ...
 //     args:
 //       pr: { type: string, required: true }
@@ -22,7 +22,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { SavedWorkflowMetaSchema, type SavedWorkflowMeta } from "@spark/contracts";
 
 /** frontmatter's opening marker. Must be the file's first non-whitespace content. */
-export const SAVED_WORKFLOW_SENTINEL = "/* zcode-workflow";
+export const SAVED_WORKFLOW_SENTINEL = "/* forge-workflow";
 
 /** frontmatter's closing marker: a line holding only the block comment's terminator. */
 const SAVED_WORKFLOW_TERMINATOR = "*/";

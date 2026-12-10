@@ -114,7 +114,7 @@ export function createWebRemoteControlAppPayloadRequester({
 
     acceptPayload(payload: WebRemoteControlAppPayload): boolean {
       if (
-        (payload.zcode_type === "app-error" || payload.zcode_type === "workspace-bridge-error") &&
+        (payload.forge_type === "app-error" || payload.forge_type === "workspace-bridge-error") &&
         payload.requestId
       ) {
         // Bugfix: an async bridge error like a remote session close carries a synthetic requestId,

@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { createNodeSkillAdapter } from "../src/skills/index.js";
 
 describe("NodeSkillAdapter", () => {
-  it.each(["plugin", "zcode"] as const)(
+  it.each(["plugin", "forge"] as const)(
     "limits nested Skill discovery only for plugin roots (%s)",
     async (source) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-skill-root-boundary-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-skill-root-boundary-"));
       try {
         await writeSkill(root, "parent", "Parent skill");
         await mkdir(join(root, "child"));
@@ -27,7 +27,7 @@ describe("NodeSkillAdapter", () => {
   );
 
   it("discovers project skills from SKILL.md metadata", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const skillDir = join(dir, ".spark", "skills", "demo-skill");
 
     try {
@@ -56,7 +56,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("filters out skills disabled via config (enable:false path)", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const keptDir = join(dir, ".spark", "skills", "kept-skill");
     const disabledDir = join(dir, ".spark", "skills", "disabled-skill");
 
@@ -83,7 +83,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("loads skill body without frontmatter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const skillDir = join(dir, ".spark", "skills", "agent-skill");
 
     try {
@@ -115,7 +115,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("discovers user skills imported as directory symlinks", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const sourceSkill = join(dir, "external-skills", "linked-skill");
     const userSkillRoot = join(dir, "home", ".spark", "skills");
     const linkedSkill = join(userSkillRoot, "linked-skill");
@@ -142,7 +142,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("filters disabled skills when the scanned skill is a symlink to the configured path", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const sourceSkill = join(dir, "cloud-skills", "linked-disabled-skill");
     const userSkillRoot = join(dir, "home", ".spark", "skills");
     const linkedSkill = join(userSkillRoot, "linked-disabled-skill");
@@ -169,7 +169,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("loads skills without frontmatter by folder name", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const skillDir = join(dir, ".spark", "skills", "plain-skill");
 
     try {
@@ -191,7 +191,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("keeps same-name skills from different paths", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const projectSkill = join(dir, ".spark", "skills", "same-skill");
     const userSkill = join(dir, "home", ".spark", "skills", "same-skill");
 
@@ -219,7 +219,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("discovers project skills from ancestors up to the worktree root", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const nestedDirectory = join(dir, "packages", "core");
     const rootSkill = join(dir, ".spark", "skills", "root-skill");
 
@@ -240,7 +240,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("keeps same-name skills from nearest and ancestor roots", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const nestedDirectory = join(dir, "packages", "core");
     const ancestorSkill = join(dir, ".spark", "skills", "same-skill");
     const nearestSkill = join(nestedDirectory, ".spark", "skills", "same-skill");
@@ -269,7 +269,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("discovers skills under .agents/skills", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const skillDir = join(dir, ".agents", "skills", "agents-dir-skill");
 
     try {
@@ -287,7 +287,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("loads plugin skills by fully qualified plugin alias", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-skills-"));
     const pluginRoot = join(dir, "superpowers");
     const manifestDir = join(pluginRoot, ".claude-plugin");
     const skillRoot = join(pluginRoot, "skills");
@@ -348,7 +348,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("parses multiline descriptions from .agents/skills frontmatter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const foldedSkillDir = join(dir, ".agents", "skills", "folded-skill");
     const literalSkillDir = join(dir, ".agents", "skills", "literal-skill");
 
@@ -399,16 +399,16 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("merges .spark/skills and .agents/skills with .spark winning same-name loads", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
-    const zcodeSkill = join(dir, ".spark", "skills", "dup");
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
+    const forgeSkill = join(dir, ".spark", "skills", "dup");
     const agentsSkill = join(dir, ".agents", "skills", "dup");
     const agentsOnlySkill = join(dir, ".agents", "skills", "agents-only");
 
     try {
-      await mkdir(zcodeSkill, { recursive: true });
+      await mkdir(forgeSkill, { recursive: true });
       await mkdir(agentsSkill, { recursive: true });
       await mkdir(agentsOnlySkill, { recursive: true });
-      await writeSkill(zcodeSkill, "dup", "From .spark");
+      await writeSkill(forgeSkill, "dup", "From .spark");
       await writeSkill(agentsSkill, "dup", "From .agents");
       await writeSkill(agentsOnlySkill, "agents-only", "Agents only");
 
@@ -435,7 +435,7 @@ describe("NodeSkillAdapter", () => {
   // Bugfix regression (off by one directory level): when the skill root itself contains SKILL.md, the root itself is a skill (the plugin manifest
   // skills array item semantics); previously only one level of subdirectories was scanned, so such roots always scanned empty.
   it("discovers a skill whose SKILL.md sits directly in the skill root", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-root-own-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-root-own-"));
     const rootOwnSkill = join(dir, "bundle", "engineering", "tdd");
     const nestedSkill = join(dir, "bundle", "nested-skill");
 
@@ -462,7 +462,7 @@ describe("NodeSkillAdapter", () => {
   });
 
   it("returns no skills and no diagnostics for an empty skill root", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-empty-root-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-empty-root-"));
     const emptyRoot = join(dir, "empty");
 
     try {
@@ -486,7 +486,7 @@ describe("NodeSkillAdapter", () => {
   it.skipIf(process.platform === "win32")(
     "reports a scan diagnostic when the skill root is unreadable",
     async () => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-skills-eacces-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-skills-eacces-"));
       const lockedRoot = join(dir, "locked");
       const skillDir = join(lockedRoot, "hidden-skill");
 
@@ -516,7 +516,7 @@ describe("NodeSkillAdapter", () => {
   );
 
   it("ignores node_modules and dot directories directly under a skill root", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-skills-"));
     const skillsRoot = join(dir, ".spark", "skills");
     const realDir = join(skillsRoot, "real-skill");
     // Bugfix (ZCT-2070384010482601984): agent side and desktop side share the exclusion policy,
@@ -551,7 +551,7 @@ async function writeSkill(dir: string, name: string, description: string): Promi
 
 describe("附加目录技能", () => {
   it("保留同名能力，以目录限定名加载，并且不读取附加目录祖先", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-additional-skills-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-additional-skills-"));
     try {
       const main = join(root, "frontend"),
         extra = join(root, "backend");

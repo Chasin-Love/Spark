@@ -17,7 +17,7 @@ import type {
   ConversationTopicFrame,
   WorkflowRunUpdatedDelta,
   WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   WORKFLOW_RUNS_LEGACY_LIMITS,
@@ -27,8 +27,8 @@ import {
   conversationTopicFrameSchema,
   utf8JsonByteLength,
   workflowRunUpdateWithinWireBounds,
-} from "@spark/shared/zcode-protocol-v4";
-import { ConversationTopicPublisher } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ConversationTopicPublisher } from "../src/forge-protocol-v4/index.js";
 
 const RUN_ID = "dwfrun-1";
 /** After filling, this many more live newcomers: each one needs the reducer to evict a completed group to fit. */

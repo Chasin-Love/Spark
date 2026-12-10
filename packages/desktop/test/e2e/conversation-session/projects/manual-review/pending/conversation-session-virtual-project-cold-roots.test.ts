@@ -33,7 +33,7 @@ describe("虚拟项目多目录冷恢复", () => {
       !home ||
       // Fix reason: the Windows CI single WDIO job uses the default `.e2e-home` (no runId suffix), and the old prefix
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-virtual-project-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-virtual-project-e2e-"))
     )
       throw new Error("隔离 HOME required");
     const roots = ["A", "B", "C"].map((name) => join(home, `E2E_VP16_${name}`));
@@ -69,11 +69,11 @@ describe("虚拟项目多目录冷恢复", () => {
       browser.execute((cwd) => {
         const store = (
           window as Window & {
-            __zcodeSessionStoreE2E?: {
+            __forgeSessionStoreE2E?: {
               getState(): { getWorkspaceState(path: string): { activeTaskId: string | null } };
             };
           }
-        ).__zcodeSessionStoreE2E;
+        ).__forgeSessionStoreE2E;
         return store?.getState().getWorkspaceState(cwd).activeTaskId ?? null;
       }, roots[0]!);
     const inspect = async (phase: string, expectedExtra: "B" | "C") => {

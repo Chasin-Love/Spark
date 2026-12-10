@@ -98,8 +98,8 @@ describe(`${CASE_MARKER}: Desktop Docker transport 首装、首发与关闭重�
 
   it("R3A-TRN-01-UID 数字 UID 无 passwd 条目仍可首装并打开 Docker 项目", async function () {
     this.timeout(15 * 60_000);
-    const container = `zcode-e2e-numeric-uid-${process.pid}`;
-    const fixtureHome = "/tmp/zcode-uid-home";
+    const container = `forge-e2e-numeric-uid-${process.pid}`;
+    const fixtureHome = "/tmp/forge-uid-home";
     const workspacePath = `${fixtureHome}/project`;
     try {
       await run("docker", [

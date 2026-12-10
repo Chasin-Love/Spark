@@ -107,7 +107,7 @@ for file in /proc/[0-9]*/cmdline; do
   [ -r "$file" ] || continue
   command=$(tr '\\000' ' ' < "$file" 2>/dev/null) || continue
   case "$command" in
-    "zcode-cli "*|*" app-server --stdio"*)
+    "forge-cli "*|*" app-server --stdio"*)
       if grep -zq '^SPARK_PREINSTALLED_TOOLS_AVAILABLE=' "/proc/$pid/environ"; then
         available=present
       else

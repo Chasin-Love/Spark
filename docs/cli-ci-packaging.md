@@ -11,7 +11,7 @@ It does not modify the desktop jobs, desktop resource preparation, installer col
 
 Standalone entry: `node scripts/ci-cli-sea.mjs --target <target> --shared-root <path>`.
 target uses the existing SEA naming: darwin-arm64, darwin-x64, linux-arm64, linux-x64, win-arm64, win-x64.
-The darwin and win targets first recompile `ax_native.node` of `packages/spark-cua` for the target architecture with `node-gyp rebuild --arch=<arch>` (needed by the SEA built-in computer-use; see `apps/spark-cli/docs/design/v2/cua-standalone-in-process-broker.md`); then compile the root shared packages that provide no build script, build the CLI packages and their full dependency closure from the root pnpm workspace by the dependency graph, and finally generate the plain zcode.cjs and call the existing single-platform entry of build-sea.
+The darwin and win targets first recompile `ax_native.node` of `packages/spark-cua` for the target architecture with `node-gyp rebuild --arch=<arch>` (needed by the SEA built-in computer-use; see `apps/spark-cli/docs/design/v2/cua-standalone-in-process-broker.md`); then compile the root shared packages that provide no build script, build the CLI packages and their full dependency closure from the root pnpm workspace by the dependency graph, and finally generate the plain forge.cjs and call the existing single-platform entry of build-sea.
 The Turbo graph of the CLI sub-workspace alone is not enough, or TUI runtime dependencies like the root model-option-map are missed.
 Inside the SEA staging resources, map the src paths of workspace package exports/main/module to the compiled dist files; do not change the source package.json and do not stuff TS source files into the release package.
 SEA dependencies cannot be deduped by package name alone: same-name versions from different sources go into the nested node_modules of their consumers per Node resolution rules, and only the same visible version is reused. The regression covers the placement rules with synthesized same-name different versions; after contracts moved to Zod 4, the TUI runtime closure has only one Zod version.
@@ -23,7 +23,7 @@ After generating the JS, run build-sea.test.mjs first, including TUI loading aft
 
 Reuse the desktop CI runner, registry, dependency-install functions and shared-directory file copy method; do not call the desktop installer-filtering script.
 The shared root uses SPARK_CI_SHARED_ROOT (macOS), SPARK_CI_LINUX_CONTAINER_OUT (Linux) and SPARK_CI_WINDOWS_SHARED_ROOT (Windows).
-They all denote the shared spark directory, and the target stays `<shared-root>/deps/zcode-cli-<CLI version>/<existing SEA filename>`.
+They all denote the shared spark directory, and the target stays `<shared-root>/deps/forge-cli-<CLI version>/<existing SEA filename>`.
 The new job-internal variable CLI_SEA_TARGET only selects the build target and passes no product runtime configuration.
 The shared root must already exist, so a lost mount does not silently create a local substitute directory.
 

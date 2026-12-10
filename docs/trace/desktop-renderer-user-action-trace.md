@@ -85,7 +85,7 @@ Fixed outcomes: `completed` / `failed` / `rejected` / `cancelled` / `noop` / `ab
 Fixed result sources: `local_commit` / `shared_settings` / `setting_service` /
 `platform_result` / `authority_ack` / `optimistic_projection`。
 
-The Span Name is fixed as `ui_action` and service.name is fixed as `zcode-desktop-renderer`. Allowed fields are only
+The Span Name is fixed as `ui_action` and service.name is fixed as `forge-desktop-renderer`. Allowed fields are only
 the Catalog identifier, surface/trigger, result, controlled state, workspace/remote type, and action_id. Forbidden: prompt,
 replies, file content, paths, workspaceIdentity, remoteSessionId, proxy addresses, certificate paths, font names,
 Cookies, browsing history, Model I/O, full errors, and stacks.

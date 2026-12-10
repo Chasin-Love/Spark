@@ -5,8 +5,8 @@ import { join } from "node:path";
 import test from "node:test";
 import { createNodeClipboardImageReader } from "../src/clipboard-image.js";
 
-test("image clipboard reader uses the ZCode storage root for native temp files", async () => {
-  const storageRoot = await mkdtemp(join(tmpdir(), "zcode-clipboard-storage-root-"));
+test("image clipboard reader uses the Forge storage root for native temp files", async () => {
+  const storageRoot = await mkdtemp(join(tmpdir(), "forge-clipboard-storage-root-"));
   const imagePaths: string[] = [];
   const readClipboardImage = createNodeClipboardImageReader({
     platform: "darwin",
@@ -32,7 +32,7 @@ test("image clipboard reader uses the ZCode storage root for native temp files",
     assert.equal(image?.mediaType, "image/png");
     assert.match(
       imagePaths[0] ?? "",
-      new RegExp(`^${escapeRegExp(join(storageRoot, "clipboard", "zcode-clipboard-"))}`),
+      new RegExp(`^${escapeRegExp(join(storageRoot, "clipboard", "forge-clipboard-"))}`),
     );
     assert.deepEqual(await readdir(join(storageRoot, "clipboard")), []);
   } finally {

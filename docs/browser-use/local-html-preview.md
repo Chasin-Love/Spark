@@ -3,8 +3,8 @@
 ## Boundaries
 
 When the built-in browser opens a local `file://` `.html` / `.htm`, main converts it to a
-`zcode-html://` address. Cards, the file tree and the address bar still use the existing open entries.
-Only `persist:zcode-embedded-browser` installs the protocol handler; defaultSession keeps the existing loading logic,
+`forge-html://` address. Cards, the file tree and the address bar still use the existing open entries.
+Only `persist:forge-embedded-browser` installs the protocol handler; defaultSession keeps the existing loading logic,
 and Web and mobile do not get the local preview capability injected. HTTP/HTTPS navigation semantics are unchanged.
 
 Why the fix: Electron gives file pages extra cross-file read privileges by default; sandbox and

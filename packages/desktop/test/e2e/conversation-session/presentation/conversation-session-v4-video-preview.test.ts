@@ -8,7 +8,7 @@ import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TID_V4_ATTACHMENT, TID_V4_ROW_ATTACHMENTS } from "@spark/shared/test-ids";
-import { PROTOCOL_V4_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@spark/shared/forge-protocol-v4";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart";
 import { removeV4ComposerAttachmentAt } from "#e2e/helpers/v4-composer-edit";
@@ -24,7 +24,7 @@ import {
   waitForV4TimelineContaining,
 } from "#e2e/helpers/v4-conversation";
 
-const CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-session-v4-video-preview");
+const CASE_ROOT = join(DEFAULT_WORKSPACE, ".forge-e2e", "conversation-session-v4-video-preview");
 const PLAYABLE_VIDEO_FILENAME = "e2e-composer-preview.mp4";
 const GALLERY_IMAGE_FILENAME = "e2e-gallery-image.png";
 const UNSUPPORTED_VIDEO_FILENAME = "e2e-unsupported.mov";
@@ -107,8 +107,8 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
         );
         if (!file || !target) throw new Error("缺少本地视频 File 或会话 drop surface");
         const bridge = (
-          window as Window & { zcode?: { getPathForFile(file: File): string | null } }
-        ).zcode;
+          window as Window & { forge?: { getPathForFile(file: File): string | null } }
+        ).forge;
         const data = new DataTransfer();
         data.items.add(file);
         const result = [bridge?.getPathForFile(file), bridge?.getPathForFile(data.files[0]!)];
@@ -184,11 +184,11 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
     expect(sentCards.map(({ width }) => width)).toEqual([80, 80, 80, 80, 80]);
     expect(sentCards.map(({ height }) => height)).toEqual([80, 80, 80, 80, 80]);
     expect(sentCards.every(({ role }) => role === "button")).toBe(true);
-    expect(sentCards[0]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[0]?.src.startsWith("forge-media:")).toBe(true);
     expect(sentCards[1]?.src.startsWith("blob:")).toBe(true);
-    expect(sentCards[2]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[2]?.src.startsWith("forge-media:")).toBe(true);
     expect(sentCards[3]?.src.startsWith("blob:")).toBe(true);
-    expect(sentCards[4]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(sentCards[4]?.src.startsWith("forge-media:")).toBe(true);
     expect(localMediaPath(sentCards[0]?.src).split(/[\\/]/)).toContain("video-cache");
     // Reason for the fix: Windows paths are case-insensitive, and the directory case after the actual path's drive letter (Code/code) may differ from what the test assembled;
     // ignore case on Windows when comparing, to avoid treating a case difference as a path mismatch.
@@ -243,7 +243,7 @@ describe("v4 VI06/VI07：image/video 媒体 gallery 与 edit", () => {
     await clickV4Send();
     await waitForV4TimelineContaining("V4_VIDEO_PREVIEW_EDIT_OK", 45_000);
     const editedSentCards = await waitForSentMediaCards(["image", "video", "video", "video"]);
-    expect(editedSentCards[3]?.src.startsWith("zcode-media:")).toBe(true);
+    expect(editedSentCards[3]?.src.startsWith("forge-media:")).toBe(true);
     await openSentMedia(3);
     await waitForPlayableVideo(LARGE_VIDEO_FILENAME, editedSentCards[3]?.src);
     await closeMediaPreview();
@@ -499,14 +499,14 @@ async function waitForUnsupportedVideo(filename: string) {
 async function installVideoBlobProbe() {
   await browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: {
+      __forgeVideoBlobProbe?: {
         calls: Array<{ size: number; type: string }>;
         original: typeof URL.createObjectURL;
       };
     };
     const original = URL.createObjectURL.bind(URL);
     const calls: Array<{ size: number; type: string }> = [];
-    probeWindow.__zcodeVideoBlobProbe = { calls, original };
+    probeWindow.__forgeVideoBlobProbe = { calls, original };
     URL.createObjectURL = (object: Blob | MediaSource) => {
       if (object instanceof Blob) calls.push({ size: object.size, type: object.type });
       return original(object);
@@ -519,10 +519,10 @@ async function waitForVideoBlob(mediaType: string) {
     () =>
       browser.execute((expectedMediaType) => {
         const probeWindow = window as Window & {
-          __zcodeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
+          __forgeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
         };
         return (
-          probeWindow.__zcodeVideoBlobProbe?.calls.some(
+          probeWindow.__forgeVideoBlobProbe?.calls.some(
             (call) => call.type === expectedMediaType && call.size > 0,
           ) === true
         );
@@ -534,20 +534,20 @@ async function waitForVideoBlob(mediaType: string) {
 async function readVideoBlobCalls(): Promise<Array<{ size: number; type: string }>> {
   return browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
+      __forgeVideoBlobProbe?: { calls: Array<{ size: number; type: string }> };
     };
-    return probeWindow.__zcodeVideoBlobProbe?.calls ?? [];
+    return probeWindow.__forgeVideoBlobProbe?.calls ?? [];
   });
 }
 
 async function restoreVideoBlobProbe() {
   await browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeVideoBlobProbe?: { original: typeof URL.createObjectURL };
+      __forgeVideoBlobProbe?: { original: typeof URL.createObjectURL };
     };
-    const probe = probeWindow.__zcodeVideoBlobProbe;
+    const probe = probeWindow.__forgeVideoBlobProbe;
     if (probe) URL.createObjectURL = probe.original;
-    delete probeWindow.__zcodeVideoBlobProbe;
+    delete probeWindow.__forgeVideoBlobProbe;
   });
 }
 
@@ -578,7 +578,7 @@ async function closeMediaPreview() {
 function localMediaPath(src: string | undefined): string {
   if (!src) throw new Error("本地媒体 URL 不存在");
   const url = new URL(src);
-  expect(url.protocol).toBe("zcode-media:");
+  expect(url.protocol).toBe("forge-media:");
   const path = url.searchParams.get("path");
   if (!path) throw new Error(`本地媒体 URL 缺少 path: ${src}`);
   return path;
@@ -586,7 +586,7 @@ function localMediaPath(src: string | undefined): string {
 
 async function expectUnauthorizedLocalMediaPathRejected(path: string) {
   const result = await browser.executeAsync((candidatePath, done) => {
-    const url = new URL("zcode-media://local/preview");
+    const url = new URL("forge-media://local/preview");
     url.searchParams.set("path", candidatePath);
     // The old protocol could be bypassed by this renderer's self-reported MIME; the new protocol recognizes only Main's exact path authorization set.
     url.searchParams.set("mediaType", "video/mp4");

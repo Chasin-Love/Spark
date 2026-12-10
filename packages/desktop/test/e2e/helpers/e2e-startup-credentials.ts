@@ -39,7 +39,7 @@ export function createE2EStartupCredentialSeed(
   // Empty credentials by default; only explicit account mocks or JWT dedicated cases use synthetic identities, no longer excluding ordinary cases one by one.
   if (!options.accountMock && !requiresSparkJwt) return {};
   const restoredOAuthCredentials = { ...options.restoredOAuthCredentials };
-  if (!requiresSparkJwt) delete restoredOAuthCredentials.zcodejwttoken;
+  if (!requiresSparkJwt) delete restoredOAuthCredentials.forgejwttoken;
   return {
     auth_token: options.legacyAuthToken,
     ...restoredOAuthCredentials,

@@ -5,7 +5,7 @@
 //
 // Why this is done:
 // - the agent has no native NAPI plugins (ripgrep is WASM, the rest is pure JS), and can run directly on Electron's Node;
-// - Electron 41 bundles Node 24.x, consistent with the target runtime of zcode-cli;
+// - Electron 41 bundles Node 24.x, consistent with the target runtime of forge-cli;
 // - the size per platform drops from ~180MB to ~16MB, and the same JS works across platforms;
 // - the app-server command path does not load @spark/tui, so the TUI is naturally not bundled here.
 //
@@ -250,13 +250,13 @@ const officialPluginPackages = [
     stagedPath: "packages/plugin-creator-plugin",
   },
   {
-    // Reason for the fix: zcode-guide is already registered as an official default-enabled content-type plugin (see official-plugin-definitions.ts).
+    // Reason for the fix: forge-guide is already registered as an official default-enabled content-type plugin (see official-plugin-definitions.ts).
     // The Electron production package is not a SEA path, and the official plugin seed depends on resources/glm/packages/*-plugin staged here;
     // missing it would mean the production desktop package cannot seed that plugin on first start, and the user would not get the default-enabled guide skill.
-    packageName: "@spark/zcode-guide-plugin",
-    relativePath: "apps/spark-cli/packages/zcode-guide-plugin",
+    packageName: "@spark/forge-guide-plugin",
+    relativePath: "apps/spark-cli/packages/forge-guide-plugin",
     requiresRuntime: false,
-    stagedPath: "packages/zcode-guide-plugin",
+    stagedPath: "packages/forge-guide-plugin",
   },
   {
     // node_repl host: the MCP runtime shared by Browser Use and Computer Use, extracted into a standalone package this round.
@@ -313,7 +313,7 @@ const officialPluginPackages = [
 ];
 // The skill package bundled with the CLI (not a plugin): resolveBundledSkillRoots in bootstrap uses the same candidate directories as official plugins
 // to find packages/bundled-skills next to spark.cjs and read it in place. If it is not staged, /workflow in the desktop package would expand into
-// "load the dynamic-workflows skill first" while the skill does not exist - exactly the incident shape that moving it out of the uninstallable zcode-guide plugin was meant to fix.
+// "load the dynamic-workflows skill first" while the skill does not exist - exactly the incident shape that moving it out of the uninstallable forge-guide plugin was meant to fix.
 const bundledSkillPack = {
   relativePath: "apps/spark-cli/packages/bundled-skills",
   requiredPaths: [
@@ -328,7 +328,7 @@ const includedOfficialPluginTopLevelPaths = new Set([
   ".mcp.json",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
-  ".zcode-plugin",
+  ".forge-plugin",
   "README.md",
   // Electron production resource copying has its own separate whitelist, and omitting agents would leave the first-start filesystem seed permanently without sub-agents.
   "agents",
@@ -356,7 +356,7 @@ function shouldCopyOfficialPluginAsset(sourcePath) {
 const isBootstrapWithRemote = process.env.SPARK_BOOTSTRAP_WITH_REMOTE === "1";
 
 function buildCliBundle() {
-  console.log("[prepare:agent-bundle] building zcode-cli app-server bundle ...");
+  console.log("[prepare:agent-bundle] building forge-cli app-server bundle ...");
   // Reuse the repo root script (turbo build:desktop-agent --filter=@spark/cli), which is nearly instant on a cache hit.
   runCommand(process.execPath, [resolve(repoRoot, "scripts/build-desktop-agent-cli.mjs")], {
     cwd: repoRoot,
@@ -433,13 +433,13 @@ function stageOfficialPlugins() {
   for (const plugin of officialPluginPackages) {
     const sourceRoot = resolve(repoRoot, plugin.relativePath);
     // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
-    const manifestPath = [".spark-plugin", ".zcode-plugin"]
+    const manifestPath = [".spark-plugin", ".forge-plugin"]
       .map((marker) => resolve(sourceRoot, marker, "plugin.json"))
       .find((candidate) => existsSync(candidate));
     if (!manifestPath) {
       // Name the plugin and both probe paths: a renamed-but-not-shipped plugin tree used to print "undefined" here.
       throw new Error(
-        `[prepare:agent-bundle] missing official plugin manifest for ${plugin.packageName}: no .spark-plugin/plugin.json or .zcode-plugin/plugin.json under ${sourceRoot}`,
+        `[prepare:agent-bundle] missing official plugin manifest for ${plugin.packageName}: no .spark-plugin/plugin.json or .forge-plugin/plugin.json under ${sourceRoot}`,
       );
     }
 
@@ -492,7 +492,7 @@ function stageBundledSkillPack() {
 // The tarball is cached by sha512 in node_modules/.cache, so repeated packaging no longer downloads.
 async function stageBundledNpmRuntime() {
   const stagedRoot = await stageBundledNpm({
-    cacheDir: resolve(repoRoot, "node_modules", ".cache", "zcode-bundled-npm"),
+    cacheDir: resolve(repoRoot, "node_modules", ".cache", "forge-bundled-npm"),
     glmDir,
   });
   console.log(`[prepare:agent-bundle] staged npm@${BUNDLED_NPM_VERSION} into ${stagedRoot}`);
@@ -517,7 +517,7 @@ function stageSharpForNodeReplPlugin() {
     [CUA_PLUGIN_PACKAGE_NAME, resolve(glmDir, "packages", "spark-cua-plugin")],
   ];
   for (const [packageName, pluginStagedDir] of pluginStagedDirs) {
-    if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(resolve(pluginStagedDir, marker, "plugin.json")))) {
+    if (![".spark-plugin", ".forge-plugin"].some((marker) => existsSync(resolve(pluginStagedDir, marker, "plugin.json")))) {
       console.log(`[prepare:agent-bundle] ${packageName} not staged, skip sharp staging`);
       continue;
     }
@@ -534,7 +534,7 @@ function stageSharpForNodeReplPlugin() {
 
 function stageKoffiForCuaPlugin() {
   const cuaPluginStagedDir = resolve(glmDir, "packages", "spark-cua-plugin");
-  if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(resolve(cuaPluginStagedDir, marker, "plugin.json")))) {
+  if (![".spark-plugin", ".forge-plugin"].some((marker) => existsSync(resolve(cuaPluginStagedDir, marker, "plugin.json")))) {
     console.log("[prepare:agent-bundle] spark-cua-plugin not staged, skip koffi staging");
     return;
   }

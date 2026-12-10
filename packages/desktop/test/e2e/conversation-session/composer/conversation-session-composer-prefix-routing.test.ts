@@ -114,7 +114,7 @@ describe("会话区 Composer 前缀提示路由 E2E", () => {
     assertPanelExcludesSections(atPluginPanel, ["commands", "subagents", "skills"]);
     await browser.keys("Enter");
     await waitForComposerMarkdownContaining(
-      "plugin://skill-creator@zcode-plugins-official",
+      "plugin://skill-creator@spark-plugins-official",
       "@ plugin 候选 Enter 后没有写入 canonical plugin mention markdown",
     );
 
@@ -250,13 +250,13 @@ async function setComposerText(text: string) {
         (inputTestId, nextText) => {
           const input = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`) as
             | (HTMLElement & {
-                __zcodeLexicalInputE2E?: {
+                __forgeLexicalInputE2E?: {
                   focus: () => void;
                   setText: (value: string) => void;
                 };
               })
             | null;
-          const bridge = input?.__zcodeLexicalInputE2E;
+          const bridge = input?.__forgeLexicalInputE2E;
           if (!bridge) {
             return false;
           }
@@ -396,9 +396,9 @@ function getComposerMarkdown(): Promise<string> {
   return browser.execute((inputTestId) => {
     const input = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`) as
       | (HTMLElement & {
-          __zcodeLexicalInputE2E?: { getText: () => string };
+          __forgeLexicalInputE2E?: { getText: () => string };
         })
       | null;
-    return input?.__zcodeLexicalInputE2E?.getText() ?? "";
+    return input?.__forgeLexicalInputE2E?.getText() ?? "";
   }, TID_V4_COMPOSER_INPUT);
 }

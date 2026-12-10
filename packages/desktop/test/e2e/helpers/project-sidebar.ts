@@ -258,11 +258,11 @@ export async function startDraftFromProject(
   const previousDraftVersion = await browser.execute((key) => {
     const bridge = (
       window as unknown as {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftFocusVersion?: number }> };
         };
       }
-    ).__zcodeSessionStoreE2E;
+    ).__forgeSessionStoreE2E;
     return bridge?.getState().workspaces[key]?.draftFocusVersion ?? 0;
   }, draftKey);
   if (workspaceIdentity) {
@@ -299,21 +299,21 @@ export async function startDraftFromProject(
           const activeIdentity = identity
             ? (
                 window as Window & {
-                  __zcodeTabStoreE2E?: {
+                  __forgeTabStoreE2E?: {
                     getState(): { activeWorkspaceIdentity?: string | null };
                   };
                 }
-              ).__zcodeTabStoreE2E?.getState().activeWorkspaceIdentity
+              ).__forgeTabStoreE2E?.getState().activeWorkspaceIdentity
             : undefined;
           return (
             // Directory preparation is async; when the same project already shows a draft, the old DOM cannot prove this new-task creation was submitted.
             ((
               window as unknown as {
-                __zcodeSessionStoreE2E?: {
+                __forgeSessionStoreE2E?: {
                   getState(): { workspaces: Record<string, { draftFocusVersion?: number }> };
                 };
               }
-            ).__zcodeSessionStoreE2E?.getState().workspaces[key]?.draftFocusVersion ?? 0) >
+            ).__forgeSessionStoreE2E?.getState().workspaces[key]?.draftFocusVersion ?? 0) >
               previousVersion &&
             (!identity || activeIdentity === identity) &&
             inputs.length === 1 &&

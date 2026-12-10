@@ -20,8 +20,8 @@ This phase fills in **the most critical and highest-value interaction subset**, 
 
 ### 2.1 ref Snapshot Mechanism (reusing the existing executeJavaScript channel)
 - Phase 3 already gave the manager `executeJavaScript(win,key,script)` + `wc.executeJavaScript`. This phase adds `executeJavaScript(script): Promise<unknown>` to **the executor's `ControlledView.webContents` interface**, and manager.toControlledView wires it to `wc.executeJavaScript`. The executor can thereby inject scripts into the page.
-- `snapshot` command: inject `SNAPSHOT_SCRIPT` to traverse the visible DOM, assigning a ref (`e1`/`e2`/...) to every **interactive/semantic** element (a/button/input/textarea/select/[role]/[onclick]/clickable text nodes), mount `window.__zcodeRefs = Map<ref, Element>` on the page, and return a **compact text tree** (each line `ref role "name" [href/value]`) + each ref's `bbox` (getBoundingClientRect, viewport CSS px).
-- ref lifecycle: after page navigation `window.__zcodeRefs` becomes invalid. Convention: "re-snapshot before every interaction". Refs are reassigned at the next snapshot.
+- `snapshot` command: inject `SNAPSHOT_SCRIPT` to traverse the visible DOM, assigning a ref (`e1`/`e2`/...) to every **interactive/semantic** element (a/button/input/textarea/select/[role]/[onclick]/clickable text nodes), mount `window.__forgeRefs = Map<ref, Element>` on the page, and return a **compact text tree** (each line `ref role "name" [href/value]`) + each ref's `bbox` (getBoundingClientRect, viewport CSS px).
+- ref lifecycle: after page navigation `window.__forgeRefs` becomes invalid. Convention: "re-snapshot before every interaction". Refs are reassigned at the next snapshot.
 
 ### 2.2 click/type/press/scroll — CDP Real Input (not synthetic events)
 - **click({ref})**: inject JS `resolveRef(ref)` → `el.scrollIntoView({block:"center"})` + return the center point of `bbox` (viewport CSS px); the executor then sends CDP `Input.dispatchMouseEvent` (mousePressed + mouseReleased, button:"left", clickCount:1) at that coordinate. Real kernel events, recognized by sites as trusted.
@@ -39,7 +39,7 @@ This phase fills in **the most critical and highest-value interaction subset**, 
 - `result.ts` already has `snapshot?: browserSnapshotSchema`. **The snapshot result structure is authoritative and fixed** (`packages/shared/src/browser-use/snapshot.ts`):
   `{ url, title, truncated, elements: Array<{ ref, tag, role?, name?, text?, value?, disabled?, checked?, selector, xpath, rect:{x,y,width,height}, inViewport }> }`。
   SNAPSHOT_SCRIPT **must strictly produce this structure** (including selector/xpath/rect/inViewport); the executor stuffs it directly into `result.snapshot`. No schema change needed.
-- When click locates by ref, the resolveRef script takes the element from `window.__zcodeRefs.get(ref)` → scrollIntoView + returns the `rect` center; it could also directly use that ref's `rect` in the snapshot (but it may have been invalidated by scrolling, so re-resolving at click time is more stable).
+- When click locates by ref, the resolveRef script takes the element from `window.__forgeRefs.get(ref)` → scrollIntoView + returns the `rect` center; it could also directly use that ref's `rect` in the snapshot (but it may have been invalidated by scrolling, so re-resolving at click time is more stable).
 - facade `Tab`: remove the throws of `snapshot/click/type`, instead construct the corresponding BrowserCommand → execute; add `press/scroll`; external signatures are `click(ref)`/`type(text,opts)`/`press(key,opts)`/`scroll(opts)`. The `playwright/cua/dom_cua` getters still throw for now (not done this phase).
 
 ### 2.4 Safety (continuing browser-safety)
@@ -51,7 +51,7 @@ This phase fills in **the most critical and highest-value interaction subset**, 
 - **T-A: ControlledView gains executeJavaScript + snapshot command**
   - ControlledViewWebContents adds `executeJavaScript(script): Promise<unknown>`; manager.toControlledView wires it.
   - executor `case "snapshot"`: inject SNAPSHOT_SCRIPT, return `{ok:true, snapshot:{tree, elements}}`.
-  - SNAPSHOT_SCRIPT is a constant string (self-executing in the page, assigns refs + mounts __zcodeRefs + returns the structure).
+  - SNAPSHOT_SCRIPT is a constant string (self-executing in the page, assigns refs + mounts __forgeRefs + returns the structure).
   - Unit test: stub `executeJavaScript` returns a fake snapshot JSON → assert the result.snapshot structure; check browserSnapshotSchema.
 - **T-B: click / scroll (CDP mouse)**
   - executor `case "click"`: executeJavaScript resolveRef→bbox center → cdp Input.dispatchMouseEvent×2.

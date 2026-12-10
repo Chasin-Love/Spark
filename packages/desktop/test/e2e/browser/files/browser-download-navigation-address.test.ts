@@ -27,7 +27,7 @@ let downloadDir: string;
 
 describe("CR-01：下载不提交页面时恢复地址栏", () => {
   before(async () => {
-    downloadDir = await mkdtemp(join(tmpdir(), "zcode-browser-download-"));
+    downloadDir = await mkdtemp(join(tmpdir(), "forge-browser-download-"));
     server = createServer((request, response) => {
       if (request.url?.startsWith("/attachment")) {
         response.writeHead(200, {
@@ -163,7 +163,7 @@ async function installDownloadProbe(directory: string) {
       const report = handlers.get(channels.BrowserViewReportResidency);
       if (typeof report !== "function") throw new Error("缺少 residency handler");
       const send = host.send;
-      const session = electron.session.fromPartition("persist:zcode-embedded-browser");
+      const session = electron.session.fromPartition("persist:forge-embedded-browser");
       const held: Array<() => void> = [];
       let downloadIndex = 0;
       const probe: NonNullable<typeof globalThis.__browserDownloadAddressProbe> = {

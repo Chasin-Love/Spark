@@ -42,17 +42,17 @@ if (parsed.values.verify !== undefined) {
 
 const workspacePath = parsed.values.target
   ? resolve(parsed.values.target)
-  : await mkdtemp(join(tmpdir(), "zcode-workspace-hook-trust-uat-"));
+  : await mkdtemp(join(tmpdir(), "forge-workspace-hook-trust-uat-"));
 
 if (parsed.values.target) {
   await mkdir(workspacePath);
 }
 
-const zcodeDirectory = join(workspacePath, ".spark");
-const recorderPath = join(zcodeDirectory, "workspace-hook-trust-uat-recorder.mjs");
-const configPath = join(zcodeDirectory, "config.json");
+const forgeDirectory = join(workspacePath, ".spark");
+const recorderPath = join(forgeDirectory, "workspace-hook-trust-uat-recorder.mjs");
+const configPath = join(forgeDirectory, "config.json");
 const evidencePath = join(workspacePath, ".workspace-hook-trust-uat", "executions.jsonl");
-await mkdir(zcodeDirectory, { recursive: true });
+await mkdir(forgeDirectory, { recursive: true });
 
 const recorder = `import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";

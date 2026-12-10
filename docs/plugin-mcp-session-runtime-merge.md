@@ -2,7 +2,7 @@
 
 ## Background
 
-The Spark Dev settings page shows the merged result of plugin MCPs and user MCPs through `zcode/mcp/list`, but when the desktop creates or restores a session, the `mcpServers` the UI passes to the protocol come only from user config with `source === "zcodeagentmcp"`.
+The Spark Dev settings page shows the merged result of plugin MCPs and user MCPs through `forge/mcp/list`, but when the desktop creates or restores a session, the `mcpServers` the UI passes to the protocol come only from user config with `source === "forgeagentmcp"`.
 
 ## Problem
 

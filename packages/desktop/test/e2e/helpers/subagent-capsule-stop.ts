@@ -78,8 +78,8 @@ export async function clickRunningSubagentStop(control: RunningSubagentControl):
   expect(await button.getAttribute("data-subagent-execution-id")).toBe(control.executionId);
   // The old waiter looked up history ACKs only by type, so it could count the previous item's stop success as this one's.
   const start = await browser.execute(() => {
-    const host = window as Window & { __zcodeV4CommandAcksE2E?: unknown[] };
-    return host.__zcodeV4CommandAcksE2E?.length ?? 0;
+    const host = window as Window & { __forgeV4CommandAcksE2E?: unknown[] };
+    return host.__forgeV4CommandAcksE2E?.length ?? 0;
   });
   await button.click();
   let ack: { type: string; status: string; reasonCode?: string } | null = null;
@@ -89,13 +89,13 @@ export async function clickRunningSubagentStop(control: RunningSubagentControl):
         const entries =
           (
             window as Window & {
-              __zcodeV4CommandAcksE2E?: Array<{
+              __forgeV4CommandAcksE2E?: Array<{
                 type: string;
                 status: string;
                 reasonCode?: string;
               }>;
             }
-          ).__zcodeV4CommandAcksE2E ?? [];
+          ).__forgeV4CommandAcksE2E ?? [];
         return entries.slice(after).find((entry) => entry.type === "stopSubagent") ?? null;
       }, start);
       return ack !== null;

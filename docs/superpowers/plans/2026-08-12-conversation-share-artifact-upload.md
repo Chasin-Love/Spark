@@ -22,12 +22,12 @@ Record source authority, state pruning, upload ordering, integrity, failure beha
 ### Task 2: Add the formal artifact row
 
 **Files:**
-- Modify: `packages/shared/src/zcode-protocol-v4/rows.ts`
+- Modify: `packages/shared/src/forge-protocol-v4/rows.ts`
 - Modify: `packages/shared/src/conversation-share.ts`
 - Test: `packages/shared/test/conversationShareContract.test.ts`
 - Modify: `apps/spark-cli/packages/contracts/src/events/session.events.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`
 - Test: `apps/spark-cli/packages/bootstrap/tests/product-projection.test.ts`
 - Test: `apps/spark-cli/packages/bootstrap/tests/transcript-hydration.test.ts`
 

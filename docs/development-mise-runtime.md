@@ -19,18 +19,18 @@ Both the repo root and `apps/spark-cli` depend on Node / pnpm version consistenc
 - pnpm is pinned to `10.33.2`, matching `apps/spark-cli/package.json`'s `packageManager`.
 - The Electron install stage downloads through `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`, so a first-time dependency install never times out reaching GitHub releases directly.
 - Task entries still call the existing scripts in the root `package.json`, avoiding a startup semantics fork across desktop / web / agent.
-- The `dev` task calls `pnpm dev:desktop:test` and injects `SPARK_DATA_BASE_DIR=$HOME/.zcode-dev-home`; the actual app data lands in `$HOME/.zcode-dev-home/.spark/`.
+- The `dev` task calls `pnpm dev:desktop:test` and injects `SPARK_DATA_BASE_DIR=$HOME/.forge-dev-home`; the actual app data lands in `$HOME/.forge-dev-home/.spark/`.
 - The Dev data directory never auto-copies credentials, settings, task history or plugin state from the official environment; the first start needs a fresh login and configuration.
 - `pnpm dev:desktop:test` itself keeps its original data directory semantics; the isolation belongs only to the `mise run dev` entry.
 - Production desktop startup uses `dev-desktop-prod` and does not inherit the `dev` task's data directory variable.
 - If a custom `dataBaseDir` was configured in `$HOME/.spark/v2/setting.json`, it overrides this variable through `applyEarlyDataBaseDirBootstrap()` (`setDataBaseDir()` outranks env); clear that field first when isolation is needed.
-- Data directory isolation does not change the OAuth callback protocol. The official package and Dev both use `zcode://`, so quit other Spark instances before logging into Dev, or the callback may be received by the wrong process.
+- Data directory isolation does not change the OAuth callback protocol. The official package and Dev both use `forge://`, so quit other Spark instances before logging into Dev, or the callback may be received by the wrong process.
 
 ## Relationship to the 3996dcbdb3 revert
 
 `3996dcbdb3` (revert of the storage-profile series) removed the source Desktop's `app.isPackaged=false`-based
-automatic `$HOME/.zcode-dev/` selection, and incidentally removed this entry's isolation too. With storage profile no longer
-involved, the mise entry injecting `SPARK_DATA_BASE_DIR` is the only isolation mechanism; `$HOME/.zcode-dev/` is a
+automatic `$HOME/.forge-dev/` selection, and incidentally removed this entry's isolation too. With storage profile no longer
+involved, the mise entry injecting `SPARK_DATA_BASE_DIR` is the only isolation mechanism; `$HOME/.forge-dev/` is a
 deprecated directory, no longer used by any startup path.
 
 ## Verification

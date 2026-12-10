@@ -10,7 +10,7 @@ import {
 } from "./agent-trace-support.js";
 
 /**
- * External semantic conventions are projected only here. `zcode.*` is always the authoritative field for internal queries;
+ * External semantic conventions are projected only here. `forge.*` is always the authoritative field for internal queries;
  * GenAI and standard HTTP/Server fields exist only for compatibility with external analysis tools, keeping standard drift out of the Writer API.
  */
 export function toolCompatibilityAttributes(input: {

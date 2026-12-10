@@ -3,7 +3,7 @@ import type {
   ConversationRow,
   TurnHeaderRow,
   UserInputRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 // Bugfix: the pure function module must be referenced directly, not through the `@/plugin-ui/index.js` barrel file. This file is inside the share read-only
 // timeline closure, and the barrel file would drag all plugin-ui components -> V4ConversationContext -> @spark/services ->
 // @spark/provider into the web-share build, so that subpaths such as `@spark/shared/mcp-apps` cannot be resolved and the build fails.

@@ -9,7 +9,7 @@ import { shouldExposeE2EStoreBridge } from "@/lib/e2eStoreBridge.js";
 import type { SessionOpenKind } from "@/lib/sessionOpenArmsTelemetry.js";
 import { conversationTopic, type ConversationTransport } from "@/v4/transport.js";
 import { logger } from "@/logger.js";
-import type { CommandsQueryParams, CommandsQueryResult } from "@spark/shared/zcode-protocol-v4";
+import type { CommandsQueryParams, CommandsQueryResult } from "@spark/shared/forge-protocol-v4";
 
 /** The lease held by a pane; release is idempotent. */
 export interface SessionLease {

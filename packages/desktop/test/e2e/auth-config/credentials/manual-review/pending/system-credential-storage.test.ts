@@ -57,7 +57,7 @@ describe("System credential storage", () => {
     // Only temporary entries named by this case's hashed directory name are created/cleaned, and the system default keychain settings are not modified.
     // The link is prepared by beforeSession before Main starts, and cannot be added after the first access fails.
     const entry = new AsyncEntry(
-      "ZCode Credential Encryption",
+      "Forge Credential Encryption",
       createHash("sha256").update(file).digest("hex"),
       { linux: { store: "secret-service" } },
     );
@@ -85,7 +85,7 @@ describe("System credential storage", () => {
         await promisify(execFile)("/usr/bin/security", [
           "delete-generic-password",
           "-s",
-          "ZCode Credential Encryption",
+          "Forge Credential Encryption",
           "-a",
           createHash("sha256").update(file).digest("hex"),
         ]).catch((error: { code?: number }) => {

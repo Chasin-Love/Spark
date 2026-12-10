@@ -276,7 +276,7 @@ manual verifier Stop/abort
 
 **Files:**
 
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts`
 - Reuse: target completion verification/fail-open contracts
 
 - [ ] 将普通 auto-promotion guard 收敛成一个可单测 helper：head queued + autoDrain + no active controller + session ready + (`target=null` 或 `target.status=complete`)。

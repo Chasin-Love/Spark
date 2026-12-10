@@ -20,7 +20,7 @@ const processTimeoutMs = 10_000;
 
 for (const minify of [false, true]) {
   test(`plugin host avoids Agent initialization in ${minify ? "desktop" : "Node"} bundles`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-entry-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-entry-"));
     const outfile = join(directory, "spark.cjs");
     const serverPath = join(directory, "server.mjs");
     const blockedModules = new Set([
@@ -80,7 +80,7 @@ export async function main() {
 
       const { stdout, stderr } = await execFileAsync(
         process.execPath,
-        [outfile, "__zcode-plugin-host", serverPath, "--prompt", "plugin argument"],
+        [outfile, "__forge-plugin-host", serverPath, "--prompt", "plugin argument"],
         {
           env: { ...process.env, NODE_ENV: "untrusted", SPARK_PLUGIN_ID: "" },
           timeout: processTimeoutMs,
@@ -98,13 +98,13 @@ export async function main() {
       });
 
       for (const [pluginId, expectedTitle] of [
-        ["documents@zcode-plugins-official", "spark-mcp-documents"],
-        [" ZCode-Site@example-marketplace ", "spark-mcp-zcode-site"],
+        ["documents@spark-plugins-official", "spark-mcp-documents"],
+        [" Forge-Site@example-marketplace ", "spark-mcp-forge-site"],
         ["invalid/name@example-marketplace", "spark-mcp"],
       ]) {
         const named = await execFileAsync(
           process.execPath,
-          [outfile, "__zcode-plugin-host", serverPath],
+          [outfile, "__forge-plugin-host", serverPath],
           {
             env: { ...process.env, SPARK_PLUGIN_ID: pluginId },
             timeout: processTimeoutMs,
@@ -120,7 +120,7 @@ export async function main() {
       const authorizedEnv = {
         ...process.env,
         NODE_ENV: "untrusted",
-        SPARK_PLUGIN_ID: "computer-use@zcode-plugins-official",
+        SPARK_PLUGIN_ID: "computer-use@spark-plugins-official",
         SPARK_CUA_PERMISSION_BROKER_SOCKET: brokerSocket,
         SPARK_CUA_PERMISSION_BROKER_TOKEN: "test-scoped-token",
         SPARK_CUA_PLUGIN_AUTHORITY: "test-official-authority",
@@ -130,7 +130,7 @@ export async function main() {
       };
       const authorized = await execFileAsync(
         process.execPath,
-        [outfile, "__zcode-plugin-host", serverPath, "--permission-broker-socket", brokerSocket],
+        [outfile, "__forge-plugin-host", serverPath, "--permission-broker-socket", brokerSocket],
         { env: authorizedEnv, timeout: processTimeoutMs },
       );
       assert.equal(authorized.stderr, "");
@@ -154,7 +154,7 @@ export async function main() {
       await assert.rejects(
         execFileAsync(
           process.execPath,
-          [outfile, "__zcode-plugin-host", serverPath, "--permission-broker-socket", brokerSocket],
+          [outfile, "__forge-plugin-host", serverPath, "--permission-broker-socket", brokerSocket],
           { env: unauthorizedEnv, timeout: processTimeoutMs },
         ),
         (error) =>

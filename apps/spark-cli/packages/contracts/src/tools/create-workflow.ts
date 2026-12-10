@@ -40,7 +40,7 @@ export const CREATE_WORKFLOW_SOURCE_MISSING_ERROR = `No workflow source arrived.
 
 /** The violation note that `args` belongs only to the `path` source (`saved` has its own `saved.args`; an inline script has no declaration). */
 export const CREATE_WORKFLOW_ARGS_WITHOUT_PATH_ERROR =
-  "`args` belongs to the `path` source: it carries values for the arguments a script file declares in its `/* zcode-workflow` block. For a saved workflow pass `saved.args`; an inline `script` declares no arguments, so it takes none.";
+  "`args` belongs to the `path` source: it carries values for the arguments a script file declares in its `/* forge-workflow` block. For a saved workflow pass `saved.args`; an inline `script` declares no arguments, so it takes none.";
 
 /**
  * The `saved` source. The model fills `name`, with optional `args` and `scope` (for disambiguation); `path` is a fact **backfilled** by `resolveInput`,
@@ -120,7 +120,7 @@ const CreateWorkflowModelInputSchema = z
     /**
      * The third source:
      * a script file on disk. It is the **return trip** of an inline submission - the tool writes the draft, the result names that file, and next time the model
-     * edits one line and hands the same path back. A file carrying a `/* zcode-workflow` block is parsed as a saved definition (the block stripped,
+     * edits one line and hands the same path back. A file carrying a `/* forge-workflow` block is parsed as a saved definition (the block stripped,
      * the body taken as the script, `args` validated against the block declarations).
      */
     path: z

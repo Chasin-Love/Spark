@@ -11,7 +11,7 @@
     "types": [],
     "paths": {
       "@spark/shared/extension-host": ["../shared/src/extension-host/index.ts"],
-      "@spark/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"]
+      "@spark/shared/forge-protocol-v4": ["../shared/src/forge-protocol-v4/index.ts"]
     }
   },
   "include": ["src"],

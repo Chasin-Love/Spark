@@ -19,7 +19,7 @@ function skill(name: string): SkillMetadata {
     directory: `/workspace/.spark/skills/${name}`,
     rootPath: "/workspace/.spark/skills",
     scope: "project",
-    source: "zcode",
+    source: "forge",
     safeToAutoLoad: true,
     frontmatterKeys: ["name", "description"],
   };

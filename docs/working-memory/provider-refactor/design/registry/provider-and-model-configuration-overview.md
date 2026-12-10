@@ -294,7 +294,7 @@ type ModelConfigRule =
     };
 ```
 
-Effective 组合固定为 `ZCode Built-in Rules + Personal provider-model Rules`。
+Effective 组合固定为 `Forge Built-in Rules + Personal provider-model Rules`。
 Personal 只允许精确 `providerId + modelId` 覆盖；设置页不得通过改写 JSON 物理排列制造全局匹配规则。
 
 Built-in 与 Personal 两个 Rule Source 都可以使用 `type="provider-model"`：它表达事实只属于一个精确
@@ -311,7 +311,7 @@ Built-in Rules 的稳定组织顺序是发布文件的作者规范，不是运�
 Model Match、Model + API Match、Model + API + Endpoint Match、对全部成员成立的 Provider-scoped Match 和
 少量 Provider-Model Exact Rule；同一模型家族连续排列。`modelMatch` 对完整 Model ID 做 ASCII 大小写不敏感的
 正则匹配；其他 matcher 按各自契约匹配。Rule 仍只按物理数组顺序应用，后命中覆盖前命中。完整维护规范见
-[`zcode-builtin-provider-config.md`](./zcode-builtin-provider-config.md)。
+[`forge-builtin-provider-config.md`](./forge-builtin-provider-config.md)。
 
 ## 8. 模型输入输出格式
 

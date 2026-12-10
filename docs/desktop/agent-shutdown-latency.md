@@ -8,7 +8,7 @@ The shared CLI and workspace attribution rules are in [shared-task-cli](../share
 
 ## Windows: attribution established at creation
 
-Windows 10 / Server 2016 and above use the native `zcode-runtime-host.exe`: create an independent, uniquely named Job with `KILL_ON_JOB_CLOSE` enabled; group the CLI at creation through `PROC_THREAD_ATTRIBUTE_JOB_LIST`, with the main thread kept suspended. After the Host finishes protocol and lifecycle listening it issues start, and the native host resumes the main thread and confirms started. If grouping fails, startup is refused, with no fallback to PID/PPID/CIM inference.
+Windows 10 / Server 2016 and above use the native `forge-runtime-host.exe`: create an independent, uniquely named Job with `KILL_ON_JOB_CLOSE` enabled; group the CLI at creation through `PROC_THREAD_ATTRIBUTE_JOB_LIST`, with the main thread kept suspended. After the Host finishes protocol and lifecycle listening it issues start, and the native host resumes the main thread and confirms started. If grouping fails, startup is refused, with no fallback to PID/PPID/CIM inference.
 
 ```mermaid
 sequenceDiagram
@@ -85,9 +85,9 @@ The repeatable acceptance entry for native Windows (run at the repo root):
 
 ```powershell
 cmake -S scripts/windows-runtime-host -B .tmp/runtime-host -A x64
-cmake --build .tmp/runtime-host --config Release --target zcode-runtime-host zcode-runtime-host-acceptance
+cmake --build .tmp/runtime-host --config Release --target forge-runtime-host forge-runtime-host-acceptance
 pnpm exec esbuild packages/services/src/windows-runtime-host/index.ts --bundle --platform=node --format=cjs --outfile=.tmp/runtime-host/Release/adapter.cjs
-.tmp/runtime-host/Release/zcode-runtime-host-acceptance.exe .tmp/runtime-host/Release/zcode-runtime-host.exe
+.tmp/runtime-host/Release/forge-runtime-host-acceptance.exe .tmp/runtime-host/Release/forge-runtime-host.exe
 node scripts/windows-runtime-host/host-acceptance.cjs .tmp/runtime-host/Release
 ```
 

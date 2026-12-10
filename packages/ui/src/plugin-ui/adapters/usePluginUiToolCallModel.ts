@@ -192,7 +192,7 @@ export function usePluginUiToolCallModel(
     toolResult,
     toolCallId: toolCall.toolId,
     toolCancelled: isPluginUiToolCancelled(toolCall),
-    hostVersion: "zcode",
+    hostVersion: "forge",
     // The host entries are declared here; after the handshake the controller intersects them with the page capabilities.
     availableDisplayModes: onOpenSidePane ? INLINE_AND_FULLSCREEN : INLINE_ONLY,
     onDisplayModeRequest: handleDisplayModeRequest,

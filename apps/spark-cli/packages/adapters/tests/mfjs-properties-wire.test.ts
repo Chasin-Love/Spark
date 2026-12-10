@@ -68,10 +68,10 @@ describe("MFJS 使用固定执行模型的 properties", () => {
         expect(bodies).toHaveLength(1);
         const schema = bodies[0]!.tools[0]!.input_schema;
         expect(schema.properties.alias.$ref).toBe(
-          enabled ? "#/$defs/zcode_ref_0" : "#/properties/source",
+          enabled ? "#/$defs/forge_ref_0" : "#/properties/source",
         );
         if (enabled)
-          expect(schema.$defs?.zcode_ref_0).toEqual({
+          expect(schema.$defs?.forge_ref_0).toEqual({
             type: "object",
             properties: { path: { type: "string" } },
           });

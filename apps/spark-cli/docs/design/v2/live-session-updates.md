@@ -204,7 +204,7 @@ steady-state full-screen erase.
 
 This keeps the runtime reusable:
 
-- `zcode --prompt` does not pass `onEvent`.
+- `forge --prompt` does not pass `onEvent`.
 - TUI passes `onEvent` and updates the screen.
 - Spark app-server passes `onEvent` and maps events to JSON-RPC notifications.
 

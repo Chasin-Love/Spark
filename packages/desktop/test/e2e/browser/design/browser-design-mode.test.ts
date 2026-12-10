@@ -54,14 +54,14 @@ import { clickV4Send, prepareV4ConversationE2E } from "#e2e/helpers/v4-conversat
 // Clicks in the page use main-side sendInputEvent to send real mouse events, the same path as a user clicking in the guest.
 
 const MOD = process.platform === "darwin" ? Key.Command : Key.Control;
-/** Local HTML loaded through the zcode-html:// preview protocol */
-const LOCAL_GUEST_PREFIX = "zcode-html://";
+/** Local HTML loaded through the forge-html:// preview protocol */
+const LOCAL_GUEST_PREFIX = "forge-html://";
 
 const PLAIN_HTML = `<!doctype html><html><head><title>E2E plain page</title></head>
 <body><p id="plain">E2E_PLAIN</p></body></html>`;
 
 const FIXTURE_HTML = `<!doctype html>
-<html data-zcode-design><head><title>E2E design mode</title>
+<html data-forge-design><head><title>E2E design mode</title>
 <style>
   :root { --brand: #ff6b35; --title-size: 40px; --veil: rgba(34, 85, 238, 0.5); }
   body { margin: 0; font-family: sans-serif; }
@@ -125,7 +125,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
       },
     ));
     fixtureUrl = `${fixtureOrigin}/design`;
-    localDir = await mkdtemp(join(tmpdir(), "zcode-e2e-design-"));
+    localDir = await mkdtemp(join(tmpdir(), "forge-e2e-design-"));
     localFile = join(localDir, "design.html");
   });
 
@@ -156,7 +156,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
       throw new Error("普通页面不应出现设计工具行");
     }
 
-    // Local HTML has no data-zcode-design, only :root variables: opened via the zcode-html:// preview it also counts as a local page, and the design tools appear automatically (!3450 CR-01)
+    // Local HTML has no data-forge-design, only :root variables: opened via the forge-html:// preview it also counts as a local page, and the design tools appear automatically (!3450 CR-01)
     const variablesFile = join(localDir, "variables.html");
     await writeFile(
       variablesFile,
@@ -238,7 +238,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
           "E2E_DESIGN_SEND",
           "# Web page elements:",
           "E2E_DESIGN_CTA",
-          "](zcode-element://",
+          "](forge-element://",
           "[Attached image/png: element-1.png]",
         ],
       },
@@ -671,7 +671,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     const gbkFile = join(localDir, "gbk.html");
     const gbkBytes = Buffer.concat([
       Buffer.from(
-        '<!doctype html><html data-zcode-design><head><meta charset="gbk"><title>E2E gbk</title></head><body><h1 id="gbk">',
+        '<!doctype html><html data-forge-design><head><meta charset="gbk"><title>E2E gbk</title></head><body><h1 id="gbk">',
       ),
       Buffer.from([0xd6, 0xd0, 0xce, 0xc4]), // 「中文」的 GBK 编码
       Buffer.from("</h1></body></html>"),
@@ -689,7 +689,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     const richFile = join(localDir, "rich.html");
     await writeFile(
       richFile,
-      '<!doctype html><html data-zcode-design><head><title>E2E rich</title></head><body><p id="rich">E2E <strong>RICH</strong></p><p id="plaintext">E2E_PLAIN_TEXT</p></body></html>',
+      '<!doctype html><html data-forge-design><head><title>E2E rich</title></head><body><p id="rich">E2E <strong>RICH</strong></p><p id="plaintext">E2E_PLAIN_TEXT</p></body></html>',
       "utf-8",
     );
     await navigateBrowser(pathToFileURL(richFile).href, "E2E rich", LOCAL_GUEST_PREFIX);
@@ -712,7 +712,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     const beforeForge = await readFile(richFile, "utf-8");
     await guestEval(
       LOCAL_GUEST_PREFIX,
-      `(() => { for (const events of [[{ type: "edit-commit", property: "text", value: "E2E_FORGED" }], [{ type: "history", redo: false }]]) window.postMessage({ __zcodeDesign: 1, events }, "*"); return true; })()`,
+      `(() => { for (const events of [[{ type: "edit-commit", property: "text", value: "E2E_FORGED" }], [{ type: "history", redo: false }]]) window.postMessage({ __forgeDesign: 1, events }, "*"); return true; })()`,
     );
     await browser.pause(2_000);
     if ((await readFile(richFile, "utf-8")) !== beforeForge) {
@@ -749,7 +749,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     await writeFile(cssFile, "#box { color: rgb(0, 0, 255); }", "utf-8");
     await writeFile(
       styledFile,
-      '<!doctype html><html data-zcode-design><head><title>E2E styled</title><link rel="stylesheet" href="styled.css"></head><body><h1 id="box">E2E_BOX</h1><button id="cta" style="text-transform: uppercase">Submit order</button></body></html>',
+      '<!doctype html><html data-forge-design><head><title>E2E styled</title><link rel="stylesheet" href="styled.css"></head><body><h1 id="box">E2E_BOX</h1><button id="cta" style="text-transform: uppercase">Submit order</button></body></html>',
       "utf-8",
     );
     await navigateBrowser(pathToFileURL(styledFile).href, "E2E styled", LOCAL_GUEST_PREFIX);
@@ -786,7 +786,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     const noticeFile = join(localDir, "notice.html");
     await writeFile(
       noticeFile,
-      '<!doctype html><html data-zcode-design><head><title>E2E notice</title></head><body><h1 id="a" style="font-size: 30px">E2E_A</h1><h2 id="b">E2E_B</h2></body></html>',
+      '<!doctype html><html data-forge-design><head><title>E2E notice</title></head><body><h1 id="a" style="font-size: 30px">E2E_A</h1><h2 id="b">E2E_B</h2></body></html>',
       "utf-8",
     );
     await navigateBrowser(pathToFileURL(noticeFile).href, "E2E notice", LOCAL_GUEST_PREFIX);

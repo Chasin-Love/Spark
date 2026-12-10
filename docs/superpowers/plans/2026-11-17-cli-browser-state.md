@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `zcode --browser-use=headless` 在每个 session 创建 BrowserContext 时注入只读的 Playwright storage state 文件；来源是 `--browser-state <path>`，或自动加载的默认文件，可用 `--no-browser-state` 关闭。
+**Goal:** `forge --browser-use=headless` 在每个 session 创建 BrowserContext 时注入只读的 Playwright storage state 文件；来源是 `--browser-state <path>`，或自动加载的默认文件，可用 `--no-browser-state` 关闭。
 
 **Architecture:** adapters 新增 `storage-state.ts`，负责读取、zod 校验、统计和告警，CLI 启动校验和 adapter 每个 session 的读取共用它。CLI 入口解析来源，在创建 app/session 之前失败；adapter 在 `ensureSession` 里把解析后的对象传给 `newContext`。进程模型、session 隔离和生命周期都不变。
 
@@ -228,14 +228,14 @@ git commit -m "feat(adapters): inject browser storage state into session context
 参照 `tests/workflow-mode-option.test.ts` 的 `createContext` 和假 deps。用 `deps.env = { HOME: <临时目录> }` 控制默认路径，用 `deps.cwd = () => <临时目录>` 控制启动目录；`createManagedCdpBrowserRuntime` 替身记录收到的 `storageStatePath`。用例：
 
 - `does not touch any state file without --browser-use=headless`：HOME 下放一个无效默认文件，跑普通 `--prompt` → 退出码 0。
-- `rejects state flags without headless`：`--browser-state x.json --prompt p` 和 `--no-browser-state --prompt p` → 退出码 1，stderr 等于 `BROWSER_STATE_REQUIRES_HEADLESS_ERROR + "\n"`，没有调用 `createZCodeApp`。
+- `rejects state flags without headless`：`--browser-state x.json --prompt p` 和 `--no-browser-state --prompt p` → 退出码 1，stderr 等于 `BROWSER_STATE_REQUIRES_HEADLESS_ERROR + "\n"`，没有调用 `createForgeApp`。
 - `rejects both state flags together` → 退出码 1，stderr 含 `BROWSER_STATE_CONFLICT_ERROR`。
 - `keeps app-server rejecting headless browser flags`：`["app-server", "--browser-use=headless", "--browser-state", <无效文件>]` → 退出码 1，stderr 是现有的 `--browser-use=headless can only be used with --prompt, --target, or tui.`，不是文件错误（说明没有读取文件）。
 - `passes no state path when the default file is absent` → `storageStatePath` 为 `undefined`，stderr 为空。
 - `loads the default file and prints a notice` → `storageStatePath` 等于 `<HOME>/.spark/cli/browser-state.json`；stderr 含 `"Loaded default browser state"` 和 `"--no-browser-state"`。
 - `skips the default file with --no-browser-state`：默认文件内容无效 → 退出码 0，`storageStatePath` 为 `undefined`。
 - `resolves an explicit relative path against the launch directory`：`--cwd` 指向另一个目录，`--browser-state ./state.json` 相对启动目录 → `storageStatePath` 等于 `<launchCwd>/state.json`。
-- `reports the resolved path when an explicit file is missing`：`--browser-state=~/missing.json` → 退出码 1，stderr 含 `join(launchCwd, "~", "missing.json")`，没有调用 `createManagedCdpBrowserRuntime` 和 `createZCodeApp`。
+- `reports the resolved path when an explicit file is missing`：`--browser-state=~/missing.json` → 退出码 1，stderr 含 `join(launchCwd, "~", "missing.json")`，没有调用 `createManagedCdpBrowserRuntime` 和 `createForgeApp`。
 - `fails closed when the default file is invalid`：默认文件为 `"{"` → 退出码 1，stderr 含默认文件路径和 `"--no-browser-state"`。
 - `fails closed when the default path is a directory` → 同上。
 - `prints schema issues without values`：cookie value 为 `"secret-cookie-value"`、`sameSite: "lax"` → 退出码 1，stderr 含 `cookies[0].sameSite`，不含 `"secret-cookie-value"`。
@@ -315,4 +315,4 @@ git commit -m "test(browser-use): cover storage state injection end to end"
 
 - [ ] **Step 6: 人工验收 BST-012（需要用户参与）**
 
-用户用 `node node_modules/playwright-core/cli.js open --channel chrome --save-storage <0700 目录>/state.json <需要登录的站点>` 登录后关闭窗口。然后运行构建后的 CLI：`zcode --browser-use=headless --browser-state <file> --prompt "打开 <目标页面> 并告诉我页面标题"`。期望：回答里是目标页面的标题，不是登录页。把结果记入 spec §12（不写内部域名），之后删除 state 文件。
+用户用 `node node_modules/playwright-core/cli.js open --channel chrome --save-storage <0700 目录>/state.json <需要登录的站点>` 登录后关闭窗口。然后运行构建后的 CLI：`forge --browser-use=headless --browser-state <file> --prompt "打开 <目标页面> 并告诉我页面标题"`。期望：回答里是目标页面的标题，不是登录页。把结果记入 spec §12（不写内部域名），之后删除 state 文件。

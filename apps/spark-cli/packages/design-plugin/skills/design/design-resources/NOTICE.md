@@ -31,7 +31,7 @@ The upstream commit was not recorded at import; the compared version above is a 
 
 ### Modified files
 
-The following files differ from upstream, and each file contains one line `Modified by ZCode:` saying what was changed (Apache-2.0 section 4(b)):
+The following files differ from upstream, and each file contains one line `Modified by Forge:` saying what was changed (Apache-2.0 section 4(b)):
 
 - `craft/anti-ai-slop.md`
 - `design-skeletons/html-ppt-hermes-cyber-terminal/{SKILL.md,example.html}`

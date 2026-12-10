@@ -134,7 +134,7 @@ describe("虚拟项目", () => {
   });
   it("VP20：项目图标、hover 三入口和右键操作保持一致", async function () {
     this.timeout(90_000);
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-row-actions");
+    const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "project-row-actions");
     const paths = [join(root, "one"), join(root, "two")] as const;
     await Promise.all(
       paths.map(async (path, index) => {
@@ -305,7 +305,7 @@ describe("虚拟项目", () => {
   it("VP20：本地项目共用详情，单多目录完整展示且不重复名称", async function () {
     this.timeout(180_000);
     const paths = ["one", "two-with-a-long-directory-name-for-hover-layout"].map((name) =>
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-hover-details", name),
+      join(DEFAULT_WORKSPACE, ".forge-e2e", "project-hover-details", name),
     );
     await Promise.all(paths.map((path) => mkdir(path, { recursive: true })));
     const cases = [
@@ -491,12 +491,12 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
     const paths = ["test-aaa", "test-bbb"].map((name) =>
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-editor", name),
+      join(DEFAULT_WORKSPACE, ".forge-e2e", "project-editor", name),
     );
     await Promise.all(
       paths.map(async (path) => {
@@ -604,7 +604,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
@@ -630,9 +630,9 @@ describe("虚拟项目", () => {
       browser.execute(() => {
         const store = (
           window as Window & {
-            __zcodeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
+            __forgeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
           }
-        ).__zcodeTabStoreE2E;
+        ).__forgeTabStoreE2E;
         return store?.getState().tabs.map((tab) => tab.workspacePath) ?? [];
       });
     const tabsBeforeBotAccess = await readBotTabs();
@@ -711,7 +711,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("isolated temporary E2E HOME required");
@@ -739,7 +739,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("isolated temporary E2E HOME required");
@@ -852,7 +852,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("isolated E2E HOME required");
@@ -948,13 +948,13 @@ describe("虚拟项目", () => {
         browser.execute(() => {
           const state = (
             window as Window & {
-              __zcodeTabStoreE2E?: {
+              __forgeTabStoreE2E?: {
                 getState(): {
                   tabs: { workspacePath?: string; workspaceIdentity?: string; kind?: string }[];
                 };
               };
             }
-          ).__zcodeTabStoreE2E?.getState();
+          ).__forgeTabStoreE2E?.getState();
           return state?.tabs.map((tab) => tab.workspaceIdentity || tab.workspacePath || tab.kind);
         });
       const tabs = await readTabs();
@@ -1066,13 +1066,13 @@ describe("虚拟项目", () => {
       await $(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).waitForDisplayed();
       const draftOwner = await browser.execute(() => {
         const testWindow = window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity?: string | null;
             };
           };
-          __zcodeSessionStoreE2E?: {
+          __forgeSessionStoreE2E?: {
             getState(): {
               getWorkspaceState(
                 path: string,
@@ -1081,9 +1081,9 @@ describe("虚拟项目", () => {
             };
           };
         };
-        const tabs = testWindow.__zcodeTabStoreE2E?.getState();
+        const tabs = testWindow.__forgeTabStoreE2E?.getState();
         const draft = tabs?.activeWorkspacePath
-          ? testWindow.__zcodeSessionStoreE2E
+          ? testWindow.__forgeSessionStoreE2E
               ?.getState()
               .getWorkspaceState(
                 tabs.activeWorkspacePath,
@@ -1318,13 +1318,13 @@ describe("虚拟项目", () => {
     const readDraft = () =>
       browser.execute(() => {
         const bridge = window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity?: string | null;
             };
           };
-          __zcodeSessionStoreE2E?: {
+          __forgeSessionStoreE2E?: {
             getState(): {
               getWorkspaceState(
                 path: string,
@@ -1333,10 +1333,10 @@ describe("虚拟项目", () => {
             };
           };
         };
-        const tabs = bridge.__zcodeTabStoreE2E?.getState();
+        const tabs = bridge.__forgeTabStoreE2E?.getState();
         const path = tabs?.activeWorkspacePath;
         const state = path
-          ? bridge.__zcodeSessionStoreE2E
+          ? bridge.__forgeSessionStoreE2E
               ?.getState()
               .getWorkspaceState(path, tabs?.activeWorkspaceIdentity ?? undefined)
           : undefined;
@@ -1430,7 +1430,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
@@ -1454,9 +1454,9 @@ describe("虚拟项目", () => {
       browser.execute(() => {
         const store = (
           window as Window & {
-            __zcodeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
+            __forgeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
           }
-        ).__zcodeTabStoreE2E;
+        ).__forgeTabStoreE2E;
         return (
           store
             ?.getState()

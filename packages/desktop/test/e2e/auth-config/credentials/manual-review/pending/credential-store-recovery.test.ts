@@ -169,7 +169,7 @@ describe("凭据容器确认恢复", () => {
     await clickTestIdByDom("oauth-login-button");
     // The main JWT is independent of the channel; a successful write proves the recovered empty store can complete OAuth login again.
     await browser.waitUntil(
-      async () => Boolean(JSON.parse(await readFile(file, "utf8"))["zcodejwttoken"]),
+      async () => Boolean(JSON.parse(await readFile(file, "utf8"))["forgejwttoken"]),
       { timeout: 15000, timeoutMsg: "空库恢复后未能重新 OAuth 登录并保存凭据" },
     );
     await writeFile(

@@ -57,19 +57,19 @@ CLI main thread collectInputAttachments (takes out guide at turn start / after a
 | Web + Server | `{ language: null }` | Web has no input |
 | Legacy desktop-attached stdio remote | `{ language: null }` | Same as above |
 
-Dependency injection: only the Desktop Host injects `resolveReplyLanguage` into `createLocalServices`, and `zcodeAgentService` uses it to answer.
+Dependency injection: only the Desktop Host injects `resolveReplyLanguage` into `createLocalServices`, and `forgeAgentService` uses it to answer.
 A Host without the injection always answers `null` and does not read `setting.json`.
 
 ## Protocol
 
-`session/readReplyLanguage`（`packages/shared/src/zcode-protocol/index.ts`）：
+`session/readReplyLanguage`（`packages/shared/src/forge-protocol/index.ts`）：
 
 - Params: `{ sessionId }`, `.strict()`. `sessionId` is used only for trace and logs.
 - Result: `{ language: string | null }`, `.strict()`. A string is non-empty after trimming leading and trailing spaces, at most 256 characters. `null` means not set.
 - Timeout: `SPARK_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS = 2_000`.
 - The Host handles it before the workspace routing guard: the value is Host-level and not routed by workspace; placed after the guard, a CLI serving multiple workspaces would be wrongly rejected.
 
-The method lives in the legacy protocol file: CLI→Host reverse requests (such as `subagents/readRuntimeConfig`, `session/requestRuntimePreferences`) exist only at this layer; it reads Host settings and is not a chat capability, so it is not bound by the [Spark Protocol](../zcode-protocol.md) rule "the legacy protocol does not carry new chat capabilities".
+The method lives in the legacy protocol file: CLI→Host reverse requests (such as `subagents/readRuntimeConfig`, `session/requestRuntimePreferences`) exist only at this layer; it reads Host settings and is not a chat capability, so it is not bound by the [Spark Protocol](../forge-protocol.md) rule "the legacy protocol does not carry new chat capabilities".
 
 ## CLI Announcement
 

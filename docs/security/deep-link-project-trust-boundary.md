@@ -6,27 +6,27 @@
 
 ## Background
 
-Spark Desktop supports `zcode://workspace/open?path=...` to open a local workspace, and within the project discovery scope it also reads
-the Hook declarations in `zcode.json` and `.spark/config.json`, and the subagent profiles in `.spark/agents/*.md`.
+Spark Desktop supports `forge://workspace/open?path=...` to open a local workspace, and within the project discovery scope it also reads
+the Hook declarations in `forge.json` and `.spark/config.json`, and the subagent profiles in `.spark/agents/*.md`.
 External deep links, repository files and remote workspaces are not user-level trusted config: confirming "open this directory" does not equal confirming
 "run the code in the directory".
 
 ## Security boundary
 
-- The Windows `zcode://` protocol command must place the external URL after `--`: in production
-  `"<ZCode.exe>" "--" "%1"`, in development `"<electron.exe>" "<entry>" "--" "%1"`.
+- The Windows `forge://` protocol command must place the external URL after `--`: in production
+  `"<Forge.exe>" "--" "%1"`, in development `"<electron.exe>" "<entry>" "--" "%1"`.
   `registerDeepLinkProtocol` is the registration owner; every normal startup overwrites the old registration, to avoid keeping an unsafe template.
 - Windows packaged artifacts turn off `enableNodeCliInspectArguments` before signing, so that even when an old registration has not yet been updated
   `--inspect` / `--inspect-brk` cannot start the main process debugger. This setting does not modify the unpackaged development Electron,
   nor does it turn off the `runAsNode` needed for Agent startup.
 - Argument isolation must happen before Electron's native startup parsing. URL validation in the application JavaScript and the single-instance lock
   cannot replace this boundary; OAuth, payment, workspace and share callbacks keep their original routing and validation.
-- `zcode://workspace/open` is external input and cannot be treated as equivalent to the user choosing a directory inside the app.
+- `forge://workspace/open` is external input and cannot be treated as equivalent to the user choosing a directory inside the app.
 - The workspace path passed in by a deep link must reject UNC / network paths before any filesystem probe.
 - Opening a local directory from a deep link requires user confirmation first; when the user cancels, the workspace path must not be cached or delivered.
 - Deep-link confirmation authorizes only opening the path and does not establish Workspace Hook Trust.
 - Project config accepts only extension declarations and enable/disable: `mcp`, `hooks`, `plugins.enabledPlugins`, `plugins.dirs` (only as candidates awaiting trust),
-  `skill`, `command`, and the `skills[absolute path]` switch compatible with the settings page. The auto-discovered `zcode.json`,
+  `skill`, `command`, and the `skills[absolute path]` switch compatible with the settings page. The auto-discovered `forge.json`,
   `.spark/config.json` and the explicit `projectConfigPath` use the same allowlist.
 - In project config, `network` (including proxy, CA, No Proxy, timeouts), `storage` (including the root directory and session DB),
   `permission`、`features`、`memory`、`modelStream`、`logging`、`ui`、`toolConcurrency`、
@@ -39,10 +39,10 @@ External deep links, repository files and remote workspaces are not user-level t
   Values in old project files are not migrated automatically and not read back as a fallback; the user must save them again in the settings page. After clearing a project value it falls back to the trusted outer layer or the user value.
 - User config, environment variables injected by the settings page and trusted startup arguments continue to control runtime parameters; custom certificates still allow the user to specify any path.
   The user storage and plugin inventory root directories must not be redirected by project files, including the standalone workspace storage query entry.
-- Project-level `zcode.json` and `.spark/config.json` Hook declarations are treated as untrusted code and by default cannot enter the executable path.
+- Project-level `forge.json` and `.spark/config.json` Hook declarations are treated as untrusted code and by default cannot enter the executable path.
 - Discovery only produces an immutable `WorkspaceHookBundleSnapshot`; Runtime admission must complete before the Hook lifecycle and process startup.
 - Persistent Trust is hit only by `workspaceIdentity + hookDeclarationDigest`; the bundle digest ensures that the review and execution snapshots are consistent.
-- Trust can be established only by a trusted Host's review in `设置 → 钩子 → 工作区` (Settings, Hooks, Workspace), or by the explicit `zcode hooks trust` command; the repository, environment variables and ordinary permission answers cannot authorize it.
+- Trust can be established only by a trusted Host's review in `设置 → 钩子 → 工作区` (Settings, Hooks, Workspace), or by the explicit `forge hooks trust` command; the repository, environment variables and ordinary permission answers cannot authorize it.
 - Managed `deny` outranks persistent Trust and takes effect at the next dispatch gate.
 - User-level Hooks and enabled plugin Hooks keep running under their own existing trusted-source rules. Hooks of enabled plugins (including third-party marketplaces) currently execute as usual,
   and the plugin itself is not isolated; the `permissionMode` rules below cannot defend against a malicious plugin.
@@ -86,7 +86,7 @@ trusted embedder / Host
        -> pending review or admitted dispatch
 ```
 
-`ZCodeAppOptions.workspaceHookTrustEnabled` is a trusted bootstrap input and is not parsed from workspace/project config or environment variables.
+`ForgeAppOptions.workspaceHookTrustEnabled` is a trusted bootstrap input and is not parsed from workspace/project config or environment variables.
 The generic App factory defaults to off; the Desktop/Web/Mobile workspace Hosts of the Spark Protocol turn it on explicitly at the trusted boundary. When a security problem appears,
 the Host can turn this field off to restore the hard block, without deleting user records. The flag only decides whether to enter Trust admission, and never means automatic trust.
 

@@ -22,7 +22,7 @@ This spec constrains four user problems of Windows NSIS overwrite installs:
 
 ## Version Boundary and Forward Convergence
 
-- `.zcode-install-manifest` is the capability marker between old and new uninstallers, not requiring numeric version comparison. Before an update calls the old uninstaller, the installer first checks whether this file exists in the old install directory: present means manifest cleanup, not triggering the `.spark` protection scan; missing means treating it as a legacy full-cleanup risk, running the `.spark` protection scan first.
+- `.forge-install-manifest` is the capability marker between old and new uninstallers, not requiring numeric version comparison. Before an update calls the old uninstaller, the installer first checks whether this file exists in the old install directory: present means manifest cleanup, not triggering the `.spark` protection scan; missing means treating it as a legacy full-cleanup risk, running the `.spark` protection scan first.
 - On the first upgrade from a historical version without a manifest, continuing to use electron-builder's old uninstaller flow is a known limitation: the old uninstaller may fully clean the install directory, use native retry copy, or fail to return a classifiable error reason. This round adds no backup, restore, rollback or custom uninstaller compatibility layer for this path.
 - When a user's historical-version upgrade fails, they can finish the upgrade by uninstall-reinstall or manually migrating files; this does not change the reliability goal of updates between new versions.
 - Each follow-up version only converges failures the current version can still observe, not aiming to be compatible with all historical install states at once. New guarantees must be covered by real installer/uninstaller smoke before being written into this spec.
@@ -57,7 +57,7 @@ launch NSIS
 extract new files -> repair existing shortcuts -> write AUMID/notify Shell
       |
       v
-installer-completed (log queryable, completion page directly launches `$INSTDIR\\ZCode.exe`)
+installer-completed (log queryable, completion page directly launches `$INSTDIR\\Forge.exe`)
 ```
 
 ## File Ownership and Migration
@@ -80,8 +80,8 @@ When the old version has no manifest, the target plan is to move entries not pro
 ## Diagnostics and Step Display
 
 - This version's interactive installer always shows the Details area (overriding electron-builder's default `nevershow`), and changes the install section's `SetDetailsPrint none` to `listonly`. Install details show in order install start, cleanup stage, extract stage, per-item NSIS `File` entries, shortcut stage and completion finishing; process startup and initialization events happen in `.onInit`, with the file log authoritative.
-- The previous version's uninstaller is a separate process; the outer details first show cleanup start/finish, and replay this uninstaller's log after the process returns; the current version's uninstaller writes each relative path actually attempted for deletion in the manifest to `%TEMP%\\ZCode-uninstaller.log`.
-- A silent update shows no UI but writes `%TEMP%\\ZCode-installer.log`; the UAC-elevated inner layer directly tries writing `%WINDIR%\\Logs\\ZCode-installer.log`. There is currently no "outer temp log copied to Windir by permission" implementation; an unwritable log must not block installation.
+- The previous version's uninstaller is a separate process; the outer details first show cleanup start/finish, and replay this uninstaller's log after the process returns; the current version's uninstaller writes each relative path actually attempted for deletion in the manifest to `%TEMP%\\Forge-uninstaller.log`.
+- A silent update shows no UI but writes `%TEMP%\\Forge-installer.log`; the UAC-elevated inner layer directly tries writing `%WINDIR%\\Logs\\Forge-installer.log`. There is currently no "outer temp log copied to Windir by permission" implementation; an unwritable log must not block installation.
 - Log markers use numeric PIDs and stage enums, not writing `$CMDLINE`. The install stages are `install-started`, `cleanup-started/completed`, `extract-started/completed`, `shortcuts-started/completed`, `install-finalization-started` and `install-completed`; managed cleanup's file deletion failures record the relative path and the immediate Win32 error code, no longer fixed as `permission-or-disk-space`. Old install process consolidation records path matching, end/wait/recheck stages and PID; the old uninstaller's non-zero exit keeps the original exit code. Fine-grained diagnostics of `reparse-point` and `extract` are follow-up convergence items.
 - Interactive managed updates keep at most 5 old-uninstaller retries; after exhaustion they use this project's cleanup-failure and exit-code prompt, differentiated by whether a complete backup exists: with a backup, promise cancel restores deleted files; without, clearly state cancel only exits the installation and cannot auto-recover. The real app-process check still uses the original "The application cannot be closed" prompt; the silent path is governed by exit codes and logs.
 - The cleanup-failure error box carries `/SD IDOK`; interactive mode shows the prompt, silent mode auto-confirms and returns exit code `2`, and must not block unattended updates.
@@ -91,7 +91,7 @@ When the old version has no manifest, the target plan is to move entries not pro
 - Start Menu/desktop `.lnk` with correct targets are kept as-is (including arguments).
 - When the target is wrong but the `.lnk` exists, repair in place, then set the stable AUMID and send `SHChangeNotify(SHCNE_UPDATEITEM)`.
 - User-deleted `.lnk` files are not rebuilt; the completion page directly launches the exe of the new install directory.
-- `app.setAppUserModelId()` uses the production/Preview-corresponding `appId` in packaged state, and `cn.aminer.zcode` in dev state.
+- `app.setAppUserModelId()` uses the production/Preview-corresponding `appId` in packaged state, and `cn.aminer.forge` in dev state.
 
 ## Acceptance Cases
 
@@ -105,7 +105,7 @@ When the old version has no manifest, the target plan is to move entries not pro
 | WIN-INSTALL-RECOVERY-003  | A same-named directory appears where the main program was deleted | Cannot declare recovery success, keep the backup and report the path |
 | WIN-INSTALL-RECOVERY-004  | Old uninstall succeeds after a complete backup, but backup deletion fails | Log keeps the backup path, no dialog, new payload still written, exit code zero |
 | WIN-INSTALL-RECOVERY-005  | Old uninstall also fails after backup failure | Half backup not used for restore, old uninstall failure exit code kept, old version not claimed intact |
-| WIN-INSTALL-PROCESS-001   | A ZCode.exe process in the old install directory is alive | Path verified via handle and exit confirmed after termination; same-named processes outside the old install directory keep running | <!-- spark-brand-keep: old install dirs really contain ZCode.exe; migration spec -->
+| WIN-INSTALL-PROCESS-001   | A Forge.exe process in the old install directory is alive | Path verified via handle and exit confirmed after termination; same-named processes outside the old install directory keep running | <!-- spark-brand-keep: old install dirs really contain Forge.exe; migration spec -->
 | WIN-INSTALL-PROCESS-002   | Candidate processes in the old install directory cannot be queried or ended | Backup and uninstall not started; log has stage and PID, old-version files untouched |
 | WIN-INSTALL-DIAG-003      | Old version has no manifest or the extract stage fails | Not this round's fine-grained diagnostics guarantee; native installer results kept, converged step by step per real problems |
 | WIN-INSTALL-DIAG-002      | Silent `/S` update                         | No UI but stage logs, log PID is numeric and no raw command line                       |

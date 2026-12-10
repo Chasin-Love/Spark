@@ -6,7 +6,7 @@ import { inspectSparkSkill, listSparkSkills } from "../src/skills.js";
 
 describe("inspectSparkSkill", () => {
   it("loads one discovered skill through the configured skill adapter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-bootstrap-skill-"));
     const skillDir = join(dir, ".spark", "skills", "demo");
 
     try {
@@ -43,7 +43,7 @@ describe("inspectSparkSkill", () => {
   });
 
   it("returns a stable missing-skill error", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-missing-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-bootstrap-skill-missing-"));
 
     try {
       await expect(
@@ -60,9 +60,9 @@ describe("inspectSparkSkill", () => {
   });
 
   it("discovers the built-in dynamic-workflows skill as a bundled system skill, outside any plugin", async () => {
-    // The 2026-09-19 incident: the skill lived inside the uninstallable zcode-guide plugin, and disabling the plugin took the skill with it. Now it comes from
+    // The 2026-09-19 incident: the skill lived inside the uninstallable forge-guide plugin, and disabling the plugin took the skill with it. Now it comes from
     // packages/bundled-skills (bootstrap/src/app/bundled-skills.ts), independent of plugin enable/disable.
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-bundled-skill-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-bootstrap-bundled-skill-"));
 
     try {
       const outcome = await listSparkSkills({
@@ -84,7 +84,7 @@ describe("inspectSparkSkill", () => {
   });
 
   it("discovers bundled content skills through default-enabled official plugins", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-document-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-bootstrap-document-skills-"));
 
     try {
       const env = { SPARK_STORAGE_DIR: join(dir, "storage") };

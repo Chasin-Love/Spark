@@ -5,7 +5,7 @@ import { parseSparkBuiltinModelConfigRules, parseSparkBuiltinProviderConfigRules
 
 // Free-tier presets (checked against the vendors' own docs on 2026-11-30).
 // Each one uses OpenAI chat completions, no vendor logo, and a name that says the limits apply.
-const FILES = ["zcode-builtin.json", "zcode-builtin.test.json"];
+const FILES = ["forge-builtin.json", "forge-builtin.test.json"];
 const EXPECT: Record<string, { baseUrl: string; models: string[] }> = {
   "google-ai-studio": {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",

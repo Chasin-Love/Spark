@@ -1,6 +1,6 @@
 import { buildFileMentionMarkdown } from "@/mentions/mentionMarkdown.js";
 
-export const WORKSPACE_FILE_DRAG_MIME = "application/x-zcode-workspace-file";
+export const WORKSPACE_FILE_DRAG_MIME = "application/x-forge-workspace-file";
 export const WORKSPACE_FILE_ADD_TO_CHAT_EVENT = "spark:add-workspace-file-to-chat";
 export const WORKSPACE_FILE_DRAG_STATE_EVENT = "spark:workspace-file-drag-state";
 

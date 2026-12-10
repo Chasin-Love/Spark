@@ -11,8 +11,8 @@ import {
   DELIVERY_PROFILES,
   filterConversationDeltasForProfile,
   statePatchSchema,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 it("MCP 待审核状态经桌面 continuous 和手机 replayable 快照一致投影，恢复清理旧状态", () => {
   const source = new ProductProjection("session-1", "epoch-1");

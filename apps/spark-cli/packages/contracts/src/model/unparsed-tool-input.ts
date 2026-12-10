@@ -12,7 +12,7 @@
 /** The prefix length of the raw string shown in the error body (UTF-16 code units). */
 export const UNPARSED_TOOL_INPUT_PREVIEW_LENGTH = 200;
 
-const UNPARSED_TOOL_INPUT = Symbol.for("zcode.unparsedToolInput");
+const UNPARSED_TOOL_INPUT = Symbol.for("forge.unparsedToolInput");
 
 export interface UnparsedToolInput {
   /** The first 200 code units of the raw string; a trailing high surrogate is dropped. */

@@ -1,5 +1,5 @@
 /** The generic tag for programmatic updates (setText, setEditorStateJson, etc.). */
-export const PROGRAMMATIC_UPDATE_TAG = "zcode-programmatic";
+export const PROGRAMMATIC_UPDATE_TAG = "forge-programmatic";
 
 /**
  * The dedicated tag for history-navigation backfill.
@@ -9,4 +9,4 @@ export const PROGRAMMATIC_UPDATE_TAG = "zcode-programmatic";
  * at COMMAND_PRIORITY_CRITICAL, swallowing every later ArrowUp/ArrowDown and freezing history browsing.
  * With a dedicated tag, SlashCommandPlugin skips history-backfill updates precisely, leaving the normal panel behavior of hand-typed / untouched.
  */
-export const HISTORY_NAVIGATION_UPDATE_TAG = "zcode-history-navigation";
+export const HISTORY_NAVIGATION_UPDATE_TAG = "forge-history-navigation";

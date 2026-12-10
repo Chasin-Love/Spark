@@ -1,25 +1,25 @@
 # Spark Sites panel
 
-The Sites panel is the UI plugin (MCP Apps) bundled with the official plugin `zcode-site`, used to view sites, deployment records, stage logs, access statistics and usage, and to rename and delete sites (changing the domain prefix goes only through the CLI `prefix`, executed by the Agent; the panel provides no entry for it). Deployment itself is still done by the Agent through Skill + CLI (for CLI auth see [Official plugin command auth](../coding-plan/zcode-official-plugin-command-auth-spec.md)); the panel does not start deployments.
+The Sites panel is the UI plugin (MCP Apps) bundled with the official plugin `forge-site`, used to view sites, deployment records, stage logs, access statistics and usage, and to rename and delete sites (changing the domain prefix goes only through the CLI `prefix`, executed by the Agent; the panel provides no entry for it). Deployment itself is still done by the Agent through Skill + CLI (for CLI auth see [Official plugin command auth](../coding-plan/forge-official-plugin-command-auth-spec.md)); the panel does not start deployments.
 
 The host adds no Sites-specific code for the panel and does not change the shared protocol: the panel uses only existing MCP Apps capabilities, and changes are limited to the plugin directory, the official plugin's packaging registration and server-side configuration.
 
 ## Structure
 
 ```text
-面板页面 ──readServerResource / callServerTool──▶ 插件 MCP server ──HTTPS + 官方身份头──▶ zcode-server /api/v1/sites/*
+面板页面 ──readServerResource / callServerTool──▶ 插件 MCP server ──HTTPS + 官方身份头──▶ forge-server /api/v1/sites/*
 ```
 
 | Part | Location | Notes |
 | ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| MCP server | `apps/spark-cli/packages/zcode-site-plugin/src/server` → `dist/server.mjs` | stdio, configured with `auth: {type: "zcode_official", provider: "jwt_token"}` |
-| Panel page | `src/ui` → `dist/ui/panel.html` | resource `ui://zcode-site/panel.html`, official `@modelcontextprotocol/ext-apps` + React, lucide-react, with the script inlined into the page; visuals follow the Sites panel prototype |
-| Manifest | `.zcode-plugin/plugin.json` | `mcpServers.sites`; `ui.surfaces: [{id: "sites", server: "sites", resourceUri: "ui://zcode-site/panel.html", availability: "session"}]` |
+| MCP server | `apps/spark-cli/packages/forge-site-plugin/src/server` → `dist/server.mjs` | stdio, configured with `auth: {type: "forge_official", provider: "jwt_token"}` |
+| Panel page | `src/ui` → `dist/ui/panel.html` | resource `ui://forge-site/panel.html`, official `@modelcontextprotocol/ext-apps` + React, lucide-react, with the script inlined into the page; visuals follow the Sites panel prototype |
+| Manifest | `.forge-plugin/plugin.json` | `mcpServers.sites`; `ui.surfaces: [{id: "sites", server: "sites", resourceUri: "ui://forge-site/panel.html", availability: "session"}]` |
 | Build | `scripts/build.mjs` (esbuild) | does not reuse office-runtime's build script, only reuses its `licenses.mjs` that collects third-party licenses |
 | Registration | `official-plugin-definitions.ts` and three packaging manifests | `componentTypes: ["ui"]`, `requiredSeedPaths` carries the two dist artifacts; registered in the runtime builds of the desktop package, SEA and dev, done the same way as documents |
 
 - **Not visible to the model**: all tools declare `_meta.ui.visibility: ["app"]` and do not enter the model's tool list; the model has no tool to read MCP resources; the server returns no `instructions`.
-- **Identity**: the host attaches `{ok: true, headers}` or `{ok: false, reason}` in `_meta["com.zcode/official-mcp-auth"]` of every message sent to the server, on both `resources/read` and `tools/call`. The server uses it to request zcode-server, without caching, persisting or logging it; with no identity header it sends no request. The request origin uses `resolveRuntimeZCodeEndpointOrigin(process.env)`, the same convention the host uses to validate official MCP targets; `X-ZCode-App-Version` takes the `SPARK_APP_VERSION` injected by the desktop; the network egress reads the proxy variables given by the host through `http.setGlobalProxyFromEnv()`.
+- **Identity**: the host attaches `{ok: true, headers}` or `{ok: false, reason}` in `_meta["com.forge/official-mcp-auth"]` of every message sent to the server, on both `resources/read` and `tools/call`. The server uses it to request forge-server, without caching, persisting or logging it; with no identity header it sends no request. The request origin uses `resolveRuntimeForgeEndpointOrigin(process.env)`, the same convention the host uses to validate official MCP targets; `X-Forge-App-Version` takes the `SPARK_APP_VERSION` injected by the desktop; the network egress reads the proxy variables given by the host through `http.setGlobalProxyFromEnv()`.
 - **Plan**: the MCP path does not support "plan optional". A user with no Coding Plan connection gets an identity header containing only the Spark JWT and can use it normally; when the selected Coding Plan connection has expired or has the wrong type, it gets `official_auth_plan_required` and the panel shows the matching status page. The CLI uses the plan-optional mode of the command endpoint and is unaffected.
 
 ## Resources and tools
@@ -28,19 +28,19 @@ Reads are resources. When the host handles the page's resource reads it only che
 
 | Resource URI | REST |
 | --------------------------------------------------------------------- | -------------------------------------------------------- |
-| `zcode-site://usage`                                                  | `GET /api/v1/sites/usage`                                |
-| `zcode-site://plans`                                                  | `GET /api/v1/sites/plans`                                |
-| `zcode-site://sites?cursor=`                                          | `GET /api/v1/sites`                                      |
-| `zcode-site://sites/{siteId}`                                         | `GET /api/v1/sites/{siteId}`                             |
-| `zcode-site://sites/{siteId}/cover`                                   | `GET /api/v1/sites/{siteId}/cover`                       |
-| `zcode-site://sites/{siteId}/analytics?range=`                        | `GET /api/v1/sites/{siteId}/analytics`                   |
-| `zcode-site://sites/analytics/pv24h?siteIds=`                         | `GET /api/v1/sites/analytics/pv24h`                      |
-| `zcode-site://sites/{siteId}/deployments?cursor=`                     | `GET /api/v1/sites/{siteId}/deployments`                 |
-| `zcode-site://sites/{siteId}/deployments/{deploymentId}`              | `GET …/deployments/{deploymentId}`                       |
-| `zcode-site://sites/{siteId}/deployments/{deploymentId}/logs?offset=` | `GET …/deployments/{deploymentId}/logs`                  |
-| `zcode-site://commands` | Read the frontmatter and usage of the plugin's `commands/*.md` to generate menu items |
+| `forge-site://usage`                                                  | `GET /api/v1/sites/usage`                                |
+| `forge-site://plans`                                                  | `GET /api/v1/sites/plans`                                |
+| `forge-site://sites?cursor=`                                          | `GET /api/v1/sites`                                      |
+| `forge-site://sites/{siteId}`                                         | `GET /api/v1/sites/{siteId}`                             |
+| `forge-site://sites/{siteId}/cover`                                   | `GET /api/v1/sites/{siteId}/cover`                       |
+| `forge-site://sites/{siteId}/analytics?range=`                        | `GET /api/v1/sites/{siteId}/analytics`                   |
+| `forge-site://sites/analytics/pv24h?siteIds=`                         | `GET /api/v1/sites/analytics/pv24h`                      |
+| `forge-site://sites/{siteId}/deployments?cursor=`                     | `GET /api/v1/sites/{siteId}/deployments`                 |
+| `forge-site://sites/{siteId}/deployments/{deploymentId}`              | `GET …/deployments/{deploymentId}`                       |
+| `forge-site://sites/{siteId}/deployments/{deploymentId}/logs?offset=` | `GET …/deployments/{deploymentId}/logs`                  |
+| `forge-site://commands` | Read the frontmatter and usage of the plugin's `commands/*.md` to generate menu items |
 
-Resource content is `application/json`, and `data` is taken verbatim from the `data` of the zcode-server response; on failure it returns `{error: {code, reason, logid}}`, where `code` is zcode-server's error code and `reason` is why no business response was obtained: the host's identity failure reason is passed through as is, plus `unauthenticated` (HTTP 401, no retry), `network` and `bad_response`. The resource URI lets through only the paths and query parameters in the table above (`cursor`, `limit`, `offset`) and rejects everything else (`range` can only be `24h` / `7d` / `30d`, and `siteIds` takes at most 20 site IDs). When a delete succeeds the server omits `data`, and the server uniformly returns `data: null`.
+Resource content is `application/json`, and `data` is taken verbatim from the `data` of the forge-server response; on failure it returns `{error: {code, reason, logid}}`, where `code` is forge-server's error code and `reason` is why no business response was obtained: the host's identity failure reason is passed through as is, plus `unauthenticated` (HTTP 401, no retry), `network` and `bad_response`. The resource URI lets through only the paths and query parameters in the table above (`cursor`, `limit`, `offset`) and rejects everything else (`range` can only be `24h` / `7d` / `30d`, and `siteIds` takes at most 20 site IDs). When a delete succeeds the server omits `data`, and the server uniformly returns `data: null`.
 
 Writes are tools, all triggered by a user click:
 
@@ -54,7 +54,7 @@ Tool calls from the page go through the host's existing approval chain: an appro
 
 ## Opening and lifecycle
 
-- The panel can only be opened manually, and the details do not open automatically after a deploy. There are two entries: the built-in entry "Deploy" (部署) under the sidebar "Open tab" (打开标签页) (the host hard-codes the plugin `zcode-site@zcode-plugins-official`, placed before "Assistant chat" (辅助对话), see `animatedSidePanePanelModel.ts`; no `uiPluginRecommendations` config is needed, and configuring it would make it appear twice under "App plugins" (应用插件)); and "Open UI" (打开 UI) in the plugin marketplace. Draft sessions and remote workspaces have no entry. The Chinese UI name is "部署" and the English one is "Sites".
+- The panel can only be opened manually, and the details do not open automatically after a deploy. There are two entries: the built-in entry "Deploy" (部署) under the sidebar "Open tab" (打开标签页) (the host hard-codes the plugin `forge-site@spark-plugins-official`, placed before "Assistant chat" (辅助对话), see `animatedSidePanePanelModel.ts`; no `uiPluginRecommendations` config is needed, and configuring it would make it appear twice under "App plugins" (应用插件)); and "Open UI" (打开 UI) in the plugin marketplace. Draft sessions and remote workspaces have no entry. The Chinese UI name is "部署" and the English one is "Sites".
 - Available only in local workspaces of Spark Desktop. When opened from remote workspaces (SSH / WSL / Docker), Web and phone, the host says it is not supported; these scenarios use only CLI deployment.
 - Panel instances are isolated per workspace / session. The current page and the selected site are saved through `ui/set-widget-state`, restored after switching sessions, and return to the list after an app restart.
 - Theme and language read `hostContext.theme` and `hostContext.locale`; on change only a redraw happens, with no data re-request.
@@ -84,7 +84,7 @@ Not done: live page preview, local build logs, rollback.
 
 ## Menu
 
-Menu items come from `zcode-site://commands`, and prompts are not stored separately in the page. A click copies to the clipboard and shows "已复制，粘贴到输入框发送" (copied, paste into the input box to send); it does not fill the input box and does not send automatically. The panel resource declares `clipboardWrite: {}` in `_meta.ui.permissions`.
+Menu items come from `forge-site://commands`, and prompts are not stored separately in the page. A click copies to the clipboard and shows "已复制，粘贴到输入框发送" (copied, paste into the input box to send); it does not fill the input box and does not send automatically. The panel resource declares `clipboardWrite: {}` in `_meta.ui.permissions`.
 
 | Location | Menu items |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,7 +103,7 @@ Status relies only on the server; CLI output is not parsed, and no timeout is us
 
 - List and overview: read every 3 seconds when a deployment is in `preparing` / `uploading` / `publishing` / `verifying`, otherwise every 30 seconds; the error bar and status pages have "Retry" (重试).
 - Single deployment: while unfinished, read logs every 2 seconds by `nextOffset`, and stop after `done`.
-- Usage: read once on entering the page, no polling. The plan quota and benefits table reads `zcode-site://plans` at the same time; tiers and values are all sent by the server and shown in the returned order, not hard-coded in the panel; a read failure prompts only at the table position with a retry and does not affect the usage above.
+- Usage: read once on entering the page, no polling. The plan quota and benefits table reads `forge-site://plans` at the same time; tiers and values are all sent by the server and shown in the returned order, not hard-coded in the panel; a read failure prompts only at the table position with a retry and does not affect the usage above.
 - Cover: when the site's `hasCover` is true, read once by the current live deployment ID, convert to a data URL and cache it in the page (the host CSP lets through only `img-src data:`); re-read only when the deployment ID changes. With no cover (screenshot not ready yet, screenshot failed, review rejected) a placeholder icon is shown.
 - Last 24 hours PV: for every page the list loads, the sites not yet read are read once in batches of at most 20; the overview reads the current site. A failure is recorded as "—", with no error and no retry; a manual refresh re-reads (the server caches for 10 minutes).
 - Access statistics: read once on entering Statistics or switching the range, and a range that already has a result is not re-read; when `computing` is returned, read again every 3 seconds, at most 20 times (about 1 minute), after which, like 3613, an in-place "稍后重试" (retry later) prompt appears in the statistics area, with no global error bar. The overview reads only the last 7 days.

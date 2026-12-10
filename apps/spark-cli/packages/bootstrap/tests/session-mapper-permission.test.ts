@@ -15,7 +15,7 @@ import {
   mapSessionEvent,
   mapSessionProjection,
   shouldExposeSessionEventToProtocol,
-} from "../src/zcode-protocol/session-mapper.js";
+} from "../src/forge-protocol/session-mapper.js";
 
 function permissionRequestedEvent(payload: Record<string, unknown>): SessionEvent {
   return {
@@ -43,7 +43,7 @@ describe("legacy permission.requested 映射", () => {
    * The viability of reusable-workflow normalized arguments on legacy v3 (the spec "version-skew boundary").
    *
    * What this pins is the whole "argument channel" decision: the saved run script travels `input`, and on the legacy side
-   * `input` is `z.unknown()` (zcode-protocol/index.ts) - so an old client receiving the complete script
+   * `input` is `z.unknown()` (forge-protocol/index.ts) - so an old client receiving the complete script
    * is **not a compatibility treatment, it holds by construction**. By contrast, putting the script into display would be erased wholesale
    * by the legacy mapper stripping logic, and the saved run would be approved on a window showing no code at all.
    */

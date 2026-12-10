@@ -41,15 +41,15 @@ The current visible step order is:
 ## Session Scan Source
 
 - Desktop onboarding / settings migration scan reads native Claude Code history from `{HOME}/.claude/projects/**/*.jsonl` (also tries `os.homedir()` and `SPARK_DATA_BASE_DIR` as HOME candidates).
-- Implementation: `packages/services/src/session/claude-native/claudeNativeSessionImportRepo.ts`, wired through `IZCodeTaskService.scanImportableClaudeSessions`.
+- Implementation: `packages/services/src/session/claude-native/claudeNativeSessionImportRepo.ts`, wired through `IForgeTaskService.scanImportableClaudeSessions`.
 - Imported tasks are indexed with `provider: "claude"` and `migrationSource: "claudeCode"`. Spark Agent task lists filter to `glm` by default but also include rows with `migration_source = claudeCode`, so migrated history appears in the sidebar without mixing in stale non-migrated Claude index rows.
 
 ## Claude → Spark Session Import
 
 Claude Code native `.jsonl` and the Spark protocol snapshot are **not the same format**; importing normalizes at the services layer:
 
-1. `claudeNativeSessionImportParser.ts` reads the jsonl, filters sidechain / synthetic assistant messages, and aggregates multi-part assistant messages into `ZCodePersistedMessage[]` of "one user turn + one assistant turn".
-2. `session/create` supports `importedHistory`; the import service creates a real Spark Protocol session and writes the normalized history messages into the zcode-cli session store. The imported `taskId` is the real `sessionId`, so later `sendPrompt`, `setModel` and `setMode` all keep hitting the same runtime.
+1. `claudeNativeSessionImportParser.ts` reads the jsonl, filters sidechain / synthetic assistant messages, and aggregates multi-part assistant messages into `ForgePersistedMessage[]` of "one user turn + one assistant turn".
+2. `session/create` supports `importedHistory`; the import service creates a real Spark Protocol session and writes the normalized history messages into the forge-cli session store. The imported `taskId` is the real `sessionId`, so later `sendPrompt`, `setModel` and `setMode` all keep hitting the same runtime.
 3. `buildImportedClaudeTaskFile.ts` still generates the migration backup snapshot; before generating, it cleans source-side runtime fields by property path, filtering `meta.mode`, `meta.model`, `meta.provider` and `messages[].model` by default, so Claude Code's model/mode/provider cannot pollute the current Spark workspace's runtime selection.
 4. `persistImportedClaudeTask.ts` writes `~/.spark/v2/sessions/{workspaceHash}/{taskId}.json` (legacy snapshot backup) and syncs the sqlite task index plus the `workspace_task_list_changed` broadcast. The new import path's list metadata comes from the real Spark session while keeping `migrationSource: "claudeCode"`.
 5. The native jsonl copy is copied to `~/.spark/v2/agent-config/claude/{workspaceHash}/projects/...` for the later Claude continue-chat path.

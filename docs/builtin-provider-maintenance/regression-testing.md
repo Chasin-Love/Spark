@@ -237,7 +237,7 @@ medium 正常结束，没有超时。发现单项耗时明显增加后主动暂�
 ```mermaid
 flowchart LR
  A[Provider 配置与测试清单] --> B[三级并行调度]
- B --> C[createZCodeApp / submitPrompt]
+ B --> C[createForgeApp / submitPrompt]
  C --> D[真实附件、上下文、工具执行]
  B --> E[真实 WebSearch handler]
  B --> F[思考档位、JSON、输出预算专项 Adapter 调用]

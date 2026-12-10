@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { BUILTIN_MODEL_PROVIDER_IDS, resolveWorkspaceKey } from "@spark/shared";
-import type { CommandAck, CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import { projectStorage } from "../../../../services/src/project-storage/index.js";
 import { createWorkerSelectionIntegration } from "#e2e/helpers/worker-selection-integration";
 

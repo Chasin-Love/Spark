@@ -122,7 +122,7 @@ after: login page → init → localStorage pending += {flow, poll credentials, 
 - It depends only on page navigation and same-origin localStorage, not on a popup or the original page staying alive. A callback landing in another same-origin tab completes the same way.
 - Only `redirect_uri` is rewritten; the authorization site, `client_id` and `state` are unchanged. The authorization code is redeemed by the backend.
 - The login page stays waiting after the navigation. It can be canceled before the navigation; cancel or failure clears this attempt and the pending.
-- Session submission, Web Locks, sign-out and cross-tab invalidation rules are unchanged. For the full design and production verification evidence, see [same-page authorization](../zcode-login-rework.md#同页授权2026-11-16).
+- Session submission, Web Locks, sign-out and cross-tab invalidation rules are unchanged. For the full design and production verification evidence, see [same-page authorization](../forge-login-rework.md#同页授权2026-11-16).
 - Production share pages are served by the separate entry `packages/web-share` (`/cn/share/*`, `/share/*`) and follow the same rules as the full Web entry:
   - The login entry passes the cancel signal to `WebAuthService.startLogin` and returns its promise, so a cancel before navigation takes effect and a failure can be shown.
   - Before rendering, the callback page uses `WebAuthService.resolveCallbackReturnTo` to decide the "log in again" address. Regional login state comes from the server and carries no return address, so it can only be read from pending.

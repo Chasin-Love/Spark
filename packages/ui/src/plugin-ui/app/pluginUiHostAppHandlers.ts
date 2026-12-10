@@ -62,7 +62,7 @@ export function installPluginUiHostAppHandlers(
         callId,
       });
       // A long poll is renewed only when actual work is delivered; activity must be marked first and then busy released, so reclamation does not collide with task delivery.
-      if (result._meta?.["zcode/activity"] === true) deps.onActivity?.();
+      if (result._meta?.["forge/activity"] === true) deps.onActivity?.();
       return result as CallToolResult;
     } finally {
       signal?.removeEventListener("abort", onAbort);

@@ -106,7 +106,7 @@ spark:cua-permission-panel-state { permission, locale, iconDataUrl }
 - Test: `packages/shared/test/channels.test.ts`
 
 **Interfaces:**
-- Produces: `PlatformChannels.PrepareCuaHelperPermissionDrag = "zcode:prepare-cua-helper-permission-drag"`、`PlatformChannels.StartCuaHelperPermissionDrag = "zcode:start-cua-helper-permission-drag"`；类型 `PrepareCuaHelperPermissionDragResult { success: boolean; error?: string; helperAppPath?: string; helperDisplayName?: string; helperBundleId?: string }`（**注意**：`helperBundleFingerprint` 故意不进 shared —— 它只允许 main 进程内存消费，不得跨 IPC 暴露给 renderer）；platform 方法 `prepareCuaHelperPermissionDrag?(): Promise<PrepareCuaHelperPermissionDragResult>`、`startCuaHelperPermissionDrag?(): void`
+- Produces: `PlatformChannels.PrepareCuaHelperPermissionDrag = "forge:prepare-cua-helper-permission-drag"`、`PlatformChannels.StartCuaHelperPermissionDrag = "forge:start-cua-helper-permission-drag"`；类型 `PrepareCuaHelperPermissionDragResult { success: boolean; error?: string; helperAppPath?: string; helperDisplayName?: string; helperBundleId?: string }`（**注意**：`helperBundleFingerprint` 故意不进 shared —— 它只允许 main 进程内存消费，不得跨 IPC 暴露给 renderer）；platform 方法 `prepareCuaHelperPermissionDrag?(): Promise<PrepareCuaHelperPermissionDragResult>`、`startCuaHelperPermissionDrag?(): void`
 
 - [ ] **Step 1: 写失败测试**
 
@@ -229,7 +229,7 @@ it("绝不触发 native 权限请求（不弹系统弹窗）", async () => {
       appPath,
       executablePath: `${appPath}/Contents/MacOS/Spark Computer Use`,
       displayName: "Spark Computer Use",
-      bundleId: "dev.zcode.cua-helper",
+      bundleId: "dev.forge.cua-helper",
     }),
     // 这两个注入点在改造后不应存在；若实现回退到调用它们，本测试立刻失败
     requestHelperAccessibilityPermission: async () => {
@@ -335,7 +335,7 @@ it("验签期间 bundle 被改则拒绝预热", async () => {
       appPath,
       executablePath: `${appPath}/Contents/MacOS/x`,
       displayName: "Spark Computer Use",
-      bundleId: "dev.zcode.cua-helper",
+      bundleId: "dev.forge.cua-helper",
     }),
   });
   expect(result.success).toBe(false);
@@ -351,7 +351,7 @@ it("预热成功返回路径与身份，但不泄漏指纹给 renderer 形状", 
       appPath,
       executablePath: `${appPath}/Contents/MacOS/x`,
       displayName: "Spark Computer Use",
-      bundleId: "dev.zcode.cua-helper",
+      bundleId: "dev.forge.cua-helper",
     }),
   });
   expect(result.success).toBe(true);
@@ -622,13 +622,13 @@ const CUA_HELPER_DRAG_ICON_DATA_URL =
 `renderer/src/desktopPlatform.ts` 追加：
 
 ```ts
-    prepareCuaHelperPermissionDrag: window.zcode.prepareCuaHelperPermissionDrag
+    prepareCuaHelperPermissionDrag: window.forge.prepareCuaHelperPermissionDrag
       ? () =>
-          window.zcode.prepareCuaHelperPermissionDrag?.() ??
+          window.forge.prepareCuaHelperPermissionDrag?.() ??
           Promise.resolve({ success: false, error: "not_supported" })
       : undefined,
-    startCuaHelperPermissionDrag: window.zcode.startCuaHelperPermissionDrag
-      ? () => window.zcode.startCuaHelperPermissionDrag?.()
+    startCuaHelperPermissionDrag: window.forge.startCuaHelperPermissionDrag
+      ? () => window.forge.startCuaHelperPermissionDrag?.()
       : undefined,
 ```
 
@@ -741,7 +741,7 @@ while true {
 }
 ```
 
-`scripts/build-macos-window-bounds.mjs`：非 darwin 直接跳过；`swiftc -O native/macos-window-bounds/main.swift -o resources/macos-window-bounds/zcode-window-bounds`；产物目录加进 `.gitignore`（`ci-repo-hygiene.mjs` 拒绝构建产物入库）。
+`scripts/build-macos-window-bounds.mjs`：非 darwin 直接跳过；`swiftc -O native/macos-window-bounds/main.swift -o resources/macos-window-bounds/forge-window-bounds`；产物目录加进 `.gitignore`（`ci-repo-hygiene.mjs` 拒绝构建产物入库）。
 
 `src/main/cuaSystemSettingsWindowWatcher.ts`：`spawn` 一次 CLI（**不是每帧起进程**），按行解析 stdout，取第一个 `layer === 0` 的窗口；`exit`/`error`/解析失败一律把 `latest()` 归零并**不抛错**；`stop()` 必须 kill 子进程。所有 timer 用 `unref()`，但注意验证时 vitest 自身会保活事件循环，需要 tsx 子进程探针才能证明真的不阻止退出。
 
@@ -752,7 +752,7 @@ while true {
 Run: `pnpm --filter @spark/desktop exec vitest run test/cuaSystemSettingsWindowWatcher.test.ts`
 Expected: PASS
 
-Run: `node packages/desktop/scripts/build-macos-window-bounds.mjs && ./packages/desktop/resources/macos-window-bounds/zcode-window-bounds 150 | head -2`
+Run: `node packages/desktop/scripts/build-macos-window-bounds.mjs && ./packages/desktop/resources/macos-window-bounds/forge-window-bounds 150 | head -2`
 Expected: 打开系统设置后能看到形如 `[{"x":134,"y":157,"w":723,"h":752,"layer":0}]` 的行
 
 - [ ] **Step 5: 提交**
@@ -962,10 +962,10 @@ git commit -m "feat(cua): add permission checklist modal and wire drag panel"
 - [ ] **Step 1: 造干净的 TCC 状态**
 
 ```bash
-tccutil reset Accessibility dev.zcode.cua-helper.dev
-tccutil reset ScreenCapture dev.zcode.cua-helper.dev
+tccutil reset Accessibility dev.forge.cua-helper.dev
+tccutil reset ScreenCapture dev.forge.cua-helper.dev
 sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
-  "select service,auth_value from access where client='dev.zcode.cua-helper.dev';"
+  "select service,auth_value from access where client='dev.forge.cua-helper.dev';"
 ```
 Expected: 无输出（零条目 = 模拟全新用户）
 
@@ -973,9 +973,9 @@ Expected: 无输出（零条目 = 模拟全新用户）
 
 ```bash
 nohup env SPARK_CUA_DEV_MODE=1 ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/" \
-  pnpm run dev:desktop > /tmp/zcode-desktop-dev.log 2>&1 < /dev/null & disown
+  pnpm run dev:desktop > /tmp/forge-desktop-dev.log 2>&1 < /dev/null & disown
 ```
-就绪判据：`grep -a "cua helper ready at" /tmp/zcode-desktop-dev.log`。**不要**用 harness 的 background 启动 dev（任务被清理会把整条 dev 链带走）；失败只认 `ELIFECYCLE` / `exited with code [1-9]`。
+就绪判据：`grep -a "cua helper ready at" /tmp/forge-desktop-dev.log`。**不要**用 harness 的 background 启动 dev（任务被清理会把整条 dev 链带走）；失败只认 `ELIFECYCLE` / `exited with code [1-9]`。
 
 - [ ] **Step 3: 走一遍授权流程，逐条核对**
 
@@ -985,13 +985,13 @@ nohup env SPARK_CUA_DEV_MODE=1 ELECTRON_MIRROR="https://npmmirror.com/mirrors/el
 - [ ] 点/拖浮窗时系统设置**没有**被踢到后台
 - [ ] 拖动 tile 能把 Helper 拖进列表，`auth_value` 直接为 2
 - [ ] 拖完浮窗即时反馈已授权并推进到下一项
-- [ ] 会话终态后浮窗销毁，且 `zcode-window-bounds` 子进程随之退出（`pgrep -f zcode-window-bounds` 为空）
+- [ ] 会话终态后浮窗销毁，且 `forge-window-bounds` 子进程随之退出（`pgrep -f forge-window-bounds` 为空）
 
 - [ ] **Step 4: 核对 TCC 结果**
 
 ```bash
 sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
-  "select service,auth_value from access where client='dev.zcode.cua-helper.dev';"
+  "select service,auth_value from access where client='dev.forge.cua-helper.dev';"
 ```
 Expected: 两条记录 `auth_value=2`
 

@@ -21,7 +21,7 @@ import { logoutSparkCli } from "../src/auth-login.js";
 const TEST_ENV = {
   SPARK_CREDENTIAL_SECRET: "bootstrap-test-secret",
   SPARK_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-    new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+    new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
   ),
 };
 

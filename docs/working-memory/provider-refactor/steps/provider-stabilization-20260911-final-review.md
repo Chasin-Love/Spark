@@ -46,7 +46,7 @@ Code result `7c62534821` has been pushed and checked against remote `origin/prov
 | Agent SDK / signature / Model, 6 files | **173/173**, including the new round-2 real-SDK wire 58 items; `/tmp/provider113-sdk-final.log`                                      |
 | Migration / Bootstrap / Core, 7 files | **241/241**, `/tmp/provider-final-cli-tests.log`                                                                                        |
 | Independent entry contract     | **4/4**, `/tmp/provider-final-entry-tests.log`                                                                                                 |
-| Real React browser interaction | **20/20**, desktop-width English dark, phone-width Chinese light; `/tmp/provider-final-browser2.log`, screenshots `/tmp/zcode-provider-settings-batch` |
+| Real React browser interaction | **20/20**, desktop-width English dark, phone-width Chinese light; `/tmp/provider-final-browser2.log`, screenshots `/tmp/forge-provider-settings-batch` |
 | Typecheck                      | Root, Adapter, Bootstrap all passed; `/tmp/provider-final-{types,adapter-types,bootstrap-types}.log`                                           |
 | Root lint / architecture       | lint **0 errors / 42 warnings**; architecture **0 violations**; `/tmp/provider-final-lint3.log`, `/tmp/provider-final-architecture2.log`       |
 | CLI Adapter full lint          | **Failed**, 26 max-lines items; error files and rule set match the start-of-work log, no expansion fixing of the pre-existing oversized files. `/tmp/provider-final-cli-lint.log` |

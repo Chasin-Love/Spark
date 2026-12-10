@@ -1,4 +1,4 @@
-import type { UserInputRow } from "@spark/shared/zcode-protocol-v4";
+import type { UserInputRow } from "@spark/shared/forge-protocol-v4";
 
 /** Batching is an execution boundary and must not display messages from several people as the body of one person. */
 export function expandTopicInputMessages(row: UserInputRow): UserInputRow[] {

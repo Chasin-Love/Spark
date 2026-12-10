@@ -136,7 +136,7 @@ export class ContextBuilder {
     // guidance - the contract already moved Report outcomes faithfully over), and also skips the Finishing work and
     // memory notes segments; it keeps memory, Context management and the token budget line.
     if (!hasCustomSystemPrompt) {
-      if (!isWorkflowActor && this.config.presentationSurface === "zcode_desktop") {
+      if (!isWorkflowActor && this.config.presentationSurface === "forge_desktop") {
         sections.push(buildDesktopContextSection(Boolean(this.config.genUiOutputDirectory)));
       }
 

@@ -267,8 +267,8 @@ describe("background subagent stall reminders", () => {
       sessionId,
       trace: { traceId: "trace_rearm_parent", spanId: "span_rearm_parent", sessionId, turnId },
       turnId,
-      workingDirectory: "/tmp/zcode-stall-watchdog-rearm",
-      workspaceRoot: "/tmp/zcode-stall-watchdog-rearm",
+      workingDirectory: "/tmp/forge-stall-watchdog-rearm",
+      workspaceRoot: "/tmp/forge-stall-watchdog-rearm",
     });
     expect(output).toMatchObject({ status: "async_launched", agentId: "agent_rearm" });
 
@@ -288,7 +288,7 @@ describe("background subagent stall reminders", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-stall-idle-parent",
+        workingDirectory: "/tmp/forge-stall-idle-parent",
         subagents: { backgroundStallNotifyMs: 30 },
       },
       {
@@ -401,7 +401,7 @@ describe("background subagent stall reminders", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: `/tmp/zcode-${name}`,
+        workingDirectory: `/tmp/forge-${name}`,
         // Test only the delivery after enqueue, and do not let the stall clock send another reminder itself.
         subagents: { backgroundStallNotifyMs: 60 * MINUTE },
       },
@@ -775,8 +775,8 @@ describe("background subagent stall reminders", () => {
         sessionId,
         trace: { traceId: "trace_exec_parent", spanId: "span_exec_parent", sessionId, turnId },
         turnId,
-        workingDirectory: "/tmp/zcode-stall-execution-id",
-        workspaceRoot: "/tmp/zcode-stall-execution-id",
+        workingDirectory: "/tmp/forge-stall-execution-id",
+        workspaceRoot: "/tmp/forge-stall-execution-id",
       });
       expect(childExecutionId).toBeDefined();
       expect(registry.get("agent_exec")?.executionId).toBe(childExecutionId);
@@ -830,7 +830,7 @@ describe("background subagent stall reminders", () => {
     });
 
     it("leaves no admitted ledger entry after a stale report is dropped end to end", async () => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-stall-ledger-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-stall-ledger-"));
       const store = await createSqliteSessionStore({ dbPath: join(dir, "sessions.db") });
       try {
         const sessionId = createSessionId("stall-ledger");
@@ -838,14 +838,14 @@ describe("background subagent stall reminders", () => {
           id: sessionId,
           projectID: "project",
           slug: "stall-ledger",
-          directory: "/tmp/zcode-stall-ledger",
+          directory: "/tmp/forge-stall-ledger",
           title: "parent",
           version: "test",
         } as never);
         const runtime = createTestAgentRuntime(
           sessionId,
           {
-            workingDirectory: "/tmp/zcode-stall-ledger",
+            workingDirectory: "/tmp/forge-stall-ledger",
             subagents: { backgroundStallNotifyMs: 60 * MINUTE },
           },
           {

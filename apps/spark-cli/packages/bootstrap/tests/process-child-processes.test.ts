@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listChildProcesses } from "../src/zcode-protocol/process-child-processes.js";
+import { listChildProcesses } from "../src/forge-protocol/process-child-processes.js";
 
 describe("process/childProcesses", () => {
   it("给官方 host MCP 反查插件名，其余原样透传", () => {

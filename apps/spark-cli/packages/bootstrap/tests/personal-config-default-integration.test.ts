@@ -27,7 +27,7 @@ describe("Todo104 CLI 同文件默认选择", () => {
       SPARK_CREDENTIAL_SECRET: "todo104-fixture-only",
       SPARK_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
       SPARK_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       ),
     };
     const repository = new NodePersonalProviderConfigRepository({
@@ -93,7 +93,7 @@ describe("Todo104 CLI 同文件默认选择", () => {
     await writeFile(legacyPath, oldInput);
     const env = {
       SPARK_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       ),
       SPARK_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
     };

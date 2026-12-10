@@ -11,7 +11,7 @@ import {
   type TurnStartedPayloadBase,
 } from "@spark/contracts";
 import { sparkSessionEventSchema } from "@spark/shared";
-import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
+import { mapSessionEvent } from "../src/forge-protocol/session-mapper.js";
 
 function turnEvent(type: SessionEventType, payload: Record<string, unknown>): SessionEvent {
   return {

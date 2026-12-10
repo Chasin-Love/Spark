@@ -113,7 +113,7 @@ const exists = (path: string) =>
   );
 
 async function writeManifestGrants(grants: string[]): Promise<void> {
-  const path = join(fixturesDir(), PLUGIN, ".zcode-plugin", "plugin.json");
+  const path = join(fixturesDir(), PLUGIN, ".forge-plugin", "plugin.json");
   const manifest = JSON.parse(await readFile(path, "utf8")) as {
     extension: { grants: string[] };
   };

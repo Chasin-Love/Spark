@@ -22,7 +22,7 @@ beforeAll(async () => {
   process.env.SPARK_SEND_ATTRIBUTION_HEADERS = "1";
   const release = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       "utf8",
     ),
   );
@@ -68,7 +68,7 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
     const execution = new AiSdkModelExecution(
       {
         env: {},
-        defaultHeaders: { "User-Agent": "ZCode/3.12.1", "X-ZCode-App-Version": "3.12.1" },
+        defaultHeaders: { "User-Agent": "Forge/3.12.1", "X-Forge-App-Version": "3.12.1" },
       },
       {
         transport: async (input, init) => {
@@ -120,8 +120,8 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
         `${baseUrl}/${apiType === "anthropic-messages" ? "messages" : apiType === "openai-responses" ? "responses" : "chat/completions"}`,
       );
       expect(request.headers.get("authorization")).toBe("Bearer E2E_GO_FAKE_KEY");
-      expect(request.headers.get("user-agent")).toContain("ZCode/3.12.1");
-      expect(request.headers.get("x-zcode-app-version")).toBe("3.12.1");
+      expect(request.headers.get("user-agent")).toContain("Forge/3.12.1");
+      expect(request.headers.get("x-forge-app-version")).toBe("3.12.1");
       expect(request.headers.get("x-session-id")).toBe("go-wire-session");
       expect(request.headers.get("x-opencode-session")).toBe("go-wire-session");
       expect(body.model).toBe(modelId);

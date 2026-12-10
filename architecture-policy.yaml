@@ -91,12 +91,12 @@ modules:
     layers: {app: .}
     owner: conversation
   - id: cli-conversation-materialization
-    roots: [apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization]
+    roots: [apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/materialization]
     managed: true
     requires: [shared, spark-cli]
     publicEntrypoints:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/index.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/materialization/index.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/materialization/contract.ts
     layers: {adapters: .}
     owner: conversation
   - id: app-control-navigation
@@ -151,7 +151,7 @@ modules:
   - id: server
     roots: [packages/server/src]
     managed: false
-  - id: zcode-server-cli
+  - id: forge-server-cli
     roots: [packages/spark-server-cli/src]
     managed: false
   - id: ui
@@ -439,11 +439,11 @@ modules:
     owner: plugin
   - id: mcp-ui
     roots:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/mcp-ui
       - apps/spark-cli/packages/core/src/runtime/methods/sample-model.ts
     managed: true
     requires: [spark-cli, shared, mcp-apps-protocol]
-    publicEntrypoints: [apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/index.ts, apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/contract.ts, apps/spark-cli/packages/core/src/runtime/methods/sample-model.ts]
+    publicEntrypoints: [apps/spark-cli/packages/bootstrap/src/forge-protocol/mcp-ui/index.ts, apps/spark-cli/packages/bootstrap/src/forge-protocol/mcp-ui/contract.ts, apps/spark-cli/packages/core/src/runtime/methods/sample-model.ts]
     layers:
       app: "."
     owner: plugin
@@ -558,7 +558,7 @@ modules:
   - id: cli-session-execution
     roots:
       - apps/spark-cli/packages/bootstrap/src/session-execution
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-response-race.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-response-race.ts
       - apps/spark-cli/packages/bootstrap/tests/session-execution
       - apps/spark-cli/packages/core/src/runtime/permission-full-access.ts
       - apps/spark-cli/packages/adapters/src/storage/session-store/repositories/permission-full-access.ts
@@ -834,16 +834,16 @@ modules:
   # Spec: docs/web-remote-control/mobile-input-prediction.md.
   - id: remote-input-prediction
     roots:
-      - packages/shared/src/zcode-protocol-v4/input-prediction
+      - packages/shared/src/forge-protocol-v4/input-prediction
       - packages/services/src/spark-agent/inputPredictionSwitch.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/input-prediction-handler.ts
       - apps/spark-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
     managed: true
     requires: [shared, spark-cli]
     publicEntrypoints:
-      - packages/shared/src/zcode-protocol-v4/input-prediction/contract.ts
+      - packages/shared/src/forge-protocol-v4/input-prediction/contract.ts
       - packages/services/src/spark-agent/inputPredictionSwitch.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/input-prediction-handler.ts
       - apps/spark-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
     layers: {app: .}
     owner: remote
@@ -851,24 +851,24 @@ modules:
   # Spec: apps/spark-cli/docs/design/v2/model/context-composition.md.
   - id: context-composition
     roots:
-      - packages/shared/src/zcode-protocol-v4/context-composition
+      - packages/shared/src/forge-protocol-v4/context-composition
       - apps/spark-cli/packages/core/src/runtime/context-composition
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/context-composition
       - packages/services/src/spark-agent/contextCompositionClient.ts
       - apps/spark-cli/packages/core/tests/context-composition
       - apps/spark-cli/packages/bootstrap/tests/context-composition
     managed: true
     requires: [rpc, services, shared, tool-discovery, spark-cli]
     publicEntrypoints:
-      - packages/shared/src/zcode-protocol-v4/context-composition/contract.ts
+      - packages/shared/src/forge-protocol-v4/context-composition/contract.ts
       - apps/spark-cli/packages/core/src/runtime/context-composition/index.ts
       # Change points inside runtime reference state.ts directly: going through index would form a context-refresh -> query -> preview -> context-refresh cycle.
       - apps/spark-cli/packages/core/src/runtime/context-composition/state.ts
       - apps/spark-cli/packages/core/src/runtime/context-composition/query.ts
       - apps/spark-cli/packages/core/src/runtime/context-composition/classifier.ts
       - apps/spark-cli/packages/core/src/runtime/context-composition/items.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition/index.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/context-composition/tracker.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/context-composition/index.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/context-composition/tracker.ts
       - packages/services/src/spark-agent/contextCompositionClient.ts
     layers: {app: .}
     owner: agent
@@ -877,20 +877,20 @@ modules:
   # 「Sensitive Option Storage」「Composer Mention Items」。
   - id: plugin-host-queries
     roots:
-      - packages/shared/src/zcode-protocol/plugin-host-queries
+      - packages/shared/src/forge-protocol/plugin-host-queries
       - apps/spark-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
       - apps/spark-cli/packages/bootstrap/src/plugin-secrets.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-user-options.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-mention-items.ts
       - packages/services/src/spark-agent/pluginHostQueriesClient.ts
     managed: true
     requires: [services, shared, spark-cli]
     publicEntrypoints:
-      - packages/shared/src/zcode-protocol/plugin-host-queries/contract.ts
+      - packages/shared/src/forge-protocol/plugin-host-queries/contract.ts
       - apps/spark-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
       - apps/spark-cli/packages/bootstrap/src/plugin-secrets.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-user-options.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-mention-items.ts
       - packages/services/src/spark-agent/pluginHostQueriesClient.ts
     layers: {app: .}
     owner: plugin
@@ -909,8 +909,8 @@ modules:
   - id: agent-plugin-discovery
     roots:
       - apps/spark-cli/packages/bootstrap/src/plugin-discovery
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-install-interaction.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-discovery-port.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-install-interaction.ts
       - apps/spark-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
       - apps/spark-cli/packages/contracts/src/tools/plugin-discovery.ts
       - apps/spark-cli/packages/core/src/tool/handlers/plugin-discovery.ts
@@ -919,7 +919,7 @@ modules:
     publicEntrypoints:
       - apps/spark-cli/packages/bootstrap/src/plugin-discovery/contract.ts
       - apps/spark-cli/packages/bootstrap/src/plugin-discovery/subscription.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-discovery-port.ts
       - apps/spark-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
       - apps/spark-cli/packages/contracts/src/tools/plugin-discovery.ts
       - apps/spark-cli/packages/core/src/tool/handlers/plugin-discovery.ts
@@ -930,7 +930,7 @@ modules:
     roots:
       - packages/shared/src/plugin-discovery
       - packages/shared/src/plugin-store-visibility.ts
-      - packages/shared/src/zcode-protocol-v4/pluginInstall.ts
+      - packages/shared/src/forge-protocol-v4/pluginInstall.ts
       - packages/ui/src/v4/PluginInstallCard.tsx
       - packages/ui/src/settings/PluginAutoRecommendationSetting.tsx
     managed: true
@@ -938,7 +938,7 @@ modules:
     publicEntrypoints:
       - packages/shared/src/plugin-discovery/contract.ts
       - packages/shared/src/plugin-store-visibility.ts
-      - packages/shared/src/zcode-protocol-v4/pluginInstall.ts
+      - packages/shared/src/forge-protocol-v4/pluginInstall.ts
       - packages/ui/src/v4/PluginInstallCard.tsx
       - packages/ui/src/settings/PluginAutoRecommendationSetting.tsx
     layers: {app: .}
@@ -1388,13 +1388,13 @@ modules:
   # local-ttft-cli: registered by architecture:adopt
   - id: local-ttft-cli
     roots:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/local-ttft
     managed: true
     requires:
       - shared
       - spark-cli
     publicEntrypoints:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/local-ttft/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/local-ttft/contract.ts
     layers:
       adapters: .
   # cli-official-command-endpoint: registered by architecture:adopt
@@ -1412,16 +1412,16 @@ modules:
     layers:
       adapters: .
     owner: identity
-  # zcode-site-panel: the Sites panel shipped with the zcode-site plugin (MCP server + page), registered by architecture:adopt
-  - id: zcode-site-panel
+  # forge-site-panel: the Sites panel shipped with the forge-site plugin (MCP server + page), registered by architecture:adopt
+  - id: forge-site-panel
     roots:
-      - apps/spark-cli/packages/zcode-site-plugin/src
+      - apps/spark-cli/packages/forge-site-plugin/src
     managed: true
     requires:
       - shared
     publicEntrypoints:
-      - apps/spark-cli/packages/zcode-site-plugin/src/index.ts
-      - apps/spark-cli/packages/zcode-site-plugin/src/contract.ts
+      - apps/spark-cli/packages/forge-site-plugin/src/index.ts
+      - apps/spark-cli/packages/forge-site-plugin/src/contract.ts
     layers:
       app: .
     owner: plugin
@@ -1506,12 +1506,12 @@ modules:
   # protocol-session-data: registered by architecture:adopt
   - id: protocol-session-data
     roots:
-      - packages/shared/src/zcode-protocol-v4/session-data
+      - packages/shared/src/forge-protocol-v4/session-data
     managed: true
     requires: []
     publicEntrypoints:
-      - packages/shared/src/zcode-protocol-v4/session-data/index.ts
-      - packages/shared/src/zcode-protocol-v4/session-data/contract.ts
+      - packages/shared/src/forge-protocol-v4/session-data/index.ts
+      - packages/shared/src/forge-protocol-v4/session-data/contract.ts
     layers:
       domain: .
   # cli-session-data-files: registered by architecture:adopt
@@ -1528,14 +1528,14 @@ modules:
   # cli-session-data: registered by architecture:adopt
   - id: cli-session-data
     roots:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/session-data
     managed: true
     requires:
       - shared
       - spark-cli
     publicEntrypoints:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data/index.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-data/contract.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/session-data/index.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/session-data/contract.ts
     layers:
       app: .
 
@@ -1943,7 +1943,7 @@ modules:
     roots:
       - apps/spark-cli/packages/adapters/src/memory-diagnostics
       - apps/spark-cli/packages/adapters/tests/memory-diagnostics
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/resource-sampler.ts
       - packages/services/src/feedback/feedbackLogArchive.ts
       - packages/desktop/scripts/cli-diagnostic-evidence-smoke.mjs
       - packages/services/src/spark-agent/agentStderrCollector.ts
@@ -1952,7 +1952,7 @@ modules:
     publicEntrypoints:
       - apps/spark-cli/packages/adapters/src/memory-diagnostics/index.ts
       - apps/spark-cli/packages/adapters/src/memory-diagnostics/contract.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/resource-sampler.ts
       - packages/services/src/feedback/feedbackLogArchive.ts
       - packages/services/src/spark-agent/agentStderrCollector.ts
     layers:
@@ -2055,7 +2055,7 @@ exceptions:
   - id: session-features-attribution-header-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/adapters/src/model/runner-attribution.ts]
-    reason: The admitted attribution header builder only appends x-zcode-session-features (docs/design/v2/model/session-features-header.md); it is still the only writer of all attribution headers, signature and module boundaries unchanged; adopting the whole adapters package is out of scope.
+    reason: The admitted attribution header builder only appends x-forge-session-features (docs/design/v2/model/session-features-header.md); it is still the only writer of all attribution headers, signature and module boundaries unchanged; adopting the whole adapters package is out of scope.
   - id: session-features-workflow-command-pattern-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/methods/dynamic-workflow-activation.ts]
@@ -2071,7 +2071,7 @@ exceptions:
   - id: node-repl-call-ledger-result-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/node-repl-host/src/result.ts]
-    reason: The admitted node_repl result assembly now takes trusted keys only from ledger facts, ignoring same-named fields in Worker result messages (20-node-repl-call-ledger.md "result assembly"); MR !3207 adds zcode/nodeReplBrowserUse and zcode/nodeReplComputerUse keys under the same handling (docs/design/v2/model/session-features-header.md); result content and other meta handling unchanged.
+    reason: The admitted node_repl result assembly now takes trusted keys only from ledger facts, ignoring same-named fields in Worker result messages (20-node-repl-call-ledger.md "result assembly"); MR !3207 adds forge/nodeReplBrowserUse and forge/nodeReplComputerUse keys under the same handling (docs/design/v2/model/session-features-header.md); result content and other meta handling unchanged.
   - id: offpeak-expiration-codes-existing-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/off-peak/model-binding.ts]
@@ -2080,7 +2080,7 @@ exceptions:
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/node-repl-host/src/cua-broker.ts
-    reason: The admitted node_repl CUA broker only adds passthrough of the optional actionTitle field (node_repl cell title -> badge text, docs/cua/producer/multi-session-cursor-overlay-spec.md §4.8) - cua-broker injects the requestContext built from ledger meta and parseContext whitelist gains the field; signature, broker shape and module boundaries unchanged; the zcode-cli directory is not adopted.
+    reason: The admitted node_repl CUA broker only adds passthrough of the optional actionTitle field (node_repl cell title -> badge text, docs/cua/producer/multi-session-cursor-overlay-spec.md §4.8) - cua-broker injects the requestContext built from ledger meta and parseContext whitelist gains the field; signature, broker shape and module boundaries unchanged; the forge-cli directory is not adopted.
   - id: conversation-share-manage-scope-passthrough-edit
     rule: unmanaged-new-file
     paths: [packages/services/src/conversation-share/conversationShareConnectionScope.ts]
@@ -2102,9 +2102,9 @@ exceptions:
     paths:
       - packages/ui/src/store/browserRecentVisitsStore.ts
     reason: Session recency is renderer in-memory display data only, reusing the existing UI store and browser owner; UI module boundaries and cross-layer contracts unchanged.
-  - id: zcode-site-deploy-runtime-template
+  - id: forge-site-deploy-runtime-template
     rule: unmanaged-new-file
-    paths: [apps/spark-cli/packages/zcode-site-plugin/skills/site-deploy/templates/static-server.mjs]
+    paths: [apps/spark-cli/packages/forge-site-plugin/skills/site-deploy/templates/static-server.mjs]
     reason: The static-site server template the site-deploy skill copies into user deployment packages runs only inside the Sites runner container via start.sh; repo code does not import it and it belongs to no runtime module. The start.sh template in the same directory is shell, not covered by this rule.
   - id: opensource-cua-broker-placeholder
     rule: unmanaged-new-file
@@ -2150,7 +2150,7 @@ exceptions:
   - id: gen-ui-existing-capability-check
     rule: unmanaged-new-file
     paths: [packages/services/src/spark-agent/independentPlanSupport.ts]
-    reason: Add a GenUI context capability check to the existing CLI capability query entry, preventing old CLIs from silently dropping state; existing services/agent boundaries kept; this fix is not expanded into adopting the whole zcode-agent module.
+    reason: Add a GenUI context capability check to the existing CLI capability query entry, preventing old CLIs from silently dropping state; existing services/agent boundaries kept; this fix is not expanded into adopting the whole forge-agent module.
   - id: connection-log-secret-token-unmanaged-edit
     rule: unmanaged-new-file
     paths: [packages/shared/src/source-server/connectionLog.ts]
@@ -2185,7 +2185,7 @@ exceptions:
     rule: unmanaged-new-file
     paths:
       - packages/services/src/client-config/clientConfigService.ts
-      - packages/provider-node/src/zcode-builtin-download.ts
+      - packages/provider-node/src/forge-builtin-download.ts
     reason: The existing config reader gains an optional host-injected JWT, isolating the identity cache and CDN request headers; no new source files and no owner change for the service or downloader; whole-package architecture adoption is not part of this request-header fix.
   - id: highspeed-fallback-snapshot-unmanaged-edit
     rule: unmanaged-new-file
@@ -2200,13 +2200,13 @@ exceptions:
   - id: workflow-quota-auto-resume-unmanaged-file
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/bootstrap/src/app/dynamic-workflow-quota-resume.ts]
-    reason: Quota-stopped runs auto-resuming at their time is a host module next to the run service (read-only journal rows, settlement subscription, resume through the injected resume); it belongs with the run service files to the unmanaged zcode-cli bootstrap, and adopting that directory needs its own module boundary cleanup.
+    reason: Quota-stopped runs auto-resuming at their time is a host module next to the run service (read-only journal rows, settlement subscription, resume through the injected resume); it belongs with the run service files to the unmanaged forge-cli bootstrap, and adopting that directory needs its own module boundary cleanup.
   - id: mcp-node-fallback-unmanaged-file
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/adapters/src/mcp/node-fallback.ts
       - apps/spark-cli/packages/bootstrap/src/app/mcp-node-fallback.ts
-    reason: node/npm/npx fallback for stdio MCP under desktop Electron Node (apps/spark-cli/docs/design/v2/mcp-node-fallback.md). The adapters file only handles the shim directory and subprocess env merging, injected via CreateMcpAdapterOptions.nodeFallback; the bootstrap file only detects Electron and provides the bundled npm candidate directory. Both belong to unmanaged zcode-cli; adopting adapters/mcp or bootstrap/app needs its own module boundary cleanup.
+    reason: node/npm/npx fallback for stdio MCP under desktop Electron Node (apps/spark-cli/docs/design/v2/mcp-node-fallback.md). The adapters file only handles the shim directory and subprocess env merging, injected via CreateMcpAdapterOptions.nodeFallback; the bootstrap file only detects Electron and provides the bundled npm candidate directory. Both belong to unmanaged forge-cli; adopting adapters/mcp or bootstrap/app needs its own module boundary cleanup.
   - id: workflow-unrecognized-code-cap-unmanaged-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/adapters/src/model/workflow-model-failure-policy.ts]
@@ -2214,8 +2214,8 @@ exceptions:
   - id: plugin-async-discovery-existing-callers
     rule: unmanaged-new-file
     paths:
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/plugin-ui-surfaces.ts
-      - apps/spark-cli/packages/bootstrap/src/zcode-protocol/runtime-cleanup.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/plugin-ui-surfaces.ts
+      - apps/spark-cli/packages/bootstrap/src/forge-protocol/runtime-cleanup.ts
       - apps/spark-cli/packages/cli/src/plugins-command-shared.ts
       - apps/spark-cli/packages/cli/src/plugins-marketplace-command.ts
       - apps/spark-cli/packages/cli/src/tui-prompt-handler-queries.ts
@@ -2223,7 +2223,7 @@ exceptions:
   - id: automation-self-pause-turn-visibility-existing-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/methods/turn-tool-visibility.ts]
-    reason: The existing turn tool visibility owner only adds the reverse visibility rule for the current automation self-pause; no new cross-module dependency or owner; adopting the whole zcode-cli runtime exceeds this defect fix.
+    reason: The existing turn tool visibility owner only adds the reverse visibility rule for the current automation self-pause; no new cross-module dependency or owner; adopting the whole forge-cli runtime exceeds this defect fix.
   - id: compact-bundle-reminder-builder-unmanaged-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/methods/runtime-reminder-persistence.ts]
@@ -2238,27 +2238,27 @@ exceptions:
       - apps/spark-cli/packages/adapters/src/model/tool-search.ts
       - apps/spark-cli/packages/core/src/tool/search/exposure.ts
       - apps/spark-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
-    reason: The checked-in ToolSearch capability parsing, announcement rendering and offline trajectory recognition are segmented by deletion reason, and the adapter declares the Anthropic protocol reminder-folding capability; incremental facts, persistence and module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: The checked-in ToolSearch capability parsing, announcement rendering and offline trajectory recognition are segmented by deletion reason, and the adapter declares the Anthropic protocol reminder-folding capability; incremental facts, persistence and module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: interrupt-marker-unmanaged-new-file
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/methods/interrupt-marker.ts]
-    reason: The interrupt marker given to the model after stopping turns lives in its own small file under runtime/methods, avoiding growing the already over-limit turn.ts further; it reuses the hidden reminder persistence function (persistRuntimeReminderMessage) and history commits; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: The interrupt marker given to the model after stopping turns lives in its own small file under runtime/methods, avoiding growing the already over-limit turn.ts further; it reuses the hidden reminder persistence function (persistRuntimeReminderMessage) and history commits; Core module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: instruction-files-delta-unmanaged-new-file
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/context/sections/instruction-files.ts]
-    reason: Per-file rendering, hashing and incremental text for instruction files and the MEMORY.md index live in their own small file under context/sections, shared by the full announcement and the incremental announcement (apps/spark-cli/docs/design/v2/loop/meta-user-context.md); referenced only by request-user-context and context-refresh in the same package; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: Per-file rendering, hashing and incremental text for instruction files and the MEMORY.md index live in their own small file under context/sections, shared by the full announcement and the incremental announcement (apps/spark-cli/docs/design/v2/loop/meta-user-context.md); referenced only by request-user-context and context-refresh in the same package; Core module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: prompt-snapshot-unmanaged-new-file
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/helpers/prompt-snapshot.ts]
-    reason: Snapshot read/write of the main session's sent system lives in its own small file under runtime/helpers (apps/spark-cli/docs/design/v2/loop/prompt-snapshot.md); data is stored in the existing session_entry (type runtime/prompt_snapshot) with no table change, referenced only by turn-loop, resume, compact-active, session-fork and rebuildContextPrefix in the same package; Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: Snapshot read/write of the main session's sent system lives in its own small file under runtime/helpers (apps/spark-cli/docs/design/v2/loop/prompt-snapshot.md); data is stored in the existing session_entry (type runtime/prompt_snapshot) with no table change, referenced only by turn-loop, resume, compact-active, session-fork and rebuildContextPrefix in the same package; Core module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: gen-ui-output-fork-session-unmanaged-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/helpers/gen-ui-output.ts]
-    reason: The checked-in Gen UI output directory resolution gains an optional session id parameter; on fork the child session's own directory is written into the environment update (docs/specs/gen-ui-output-directory.md); the default is still the current session, callers and Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: The checked-in Gen UI output directory resolution gains an optional session id parameter; on fork the child session's own directory is written into the environment update (docs/specs/gen-ui-output-directory.md); the default is still the current session, callers and Core module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: off-peak-takeover-context-prefix-unmanaged-edit
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/off-peak/turn.ts]
-    reason: After the checked-in idle-time takeover function switches to the user's model, it rebuilds the Context Prefix for the new model, sharing rebuildContextPrefix with guide's model switch; takeover timing, ownership and Core module boundaries unchanged; adopting the whole zcode-cli directory is out of scope.
+    reason: After the checked-in idle-time takeover function switches to the user's model, it rebuilds the Context Prefix for the new model, sharing rebuildContextPrefix with guide's model switch; takeover timing, ownership and Core module boundaries unchanged; adopting the whole forge-cli directory is out of scope.
   - id: turn-work-segment-comment-unmanaged-edit
     rule: unmanaged-new-file
     paths: [packages/ui/src/v4/conversationTurnRenderUnitTypes.ts]
@@ -2301,7 +2301,7 @@ exceptions:
     paths:
       - apps/spark-cli/packages/contracts/src/tools/amend-workflow.ts
       - apps/spark-cli/packages/core/src/tool/handlers/amend-workflow-resolve.ts
-    reason: Admitted upstream files edited only to make an own-run AmendWorkflow that brings in a new provider ask the user; adopting the zcode-cli contracts and core handlers needs a separate module boundary refactor.
+    reason: Admitted upstream files edited only to make an own-run AmendWorkflow that brings in a new provider ask the user; adopting the forge-cli contracts and core handlers needs a separate module boundary refactor.
   - id: remote-device-list-unmanaged-new-files
     rule: unmanaged-new-file
     paths:
@@ -2345,7 +2345,7 @@ exceptions:
       - apps/spark-cli/packages/core/src/runtime/methods/dynamic-workflow-run-hole-notification.ts
       - apps/spark-cli/packages/core/src/tool/handlers/model-reference.ts
       - packages/shared/src/test-ids-workflow.ts
-    reason: Workflow reminder, notification and model reference files reached staging without the MR architecture gate running; adopting the zcode-cli core and shared test ids needs a separate module boundary refactor.
+    reason: Workflow reminder, notification and model reference files reached staging without the MR architecture gate running; adopting the forge-cli core and shared test ids needs a separate module boundary refactor.
   - id: composer-toolbar-unmanaged-files
     rule: unmanaged-new-file
     paths:
@@ -2464,11 +2464,11 @@ exceptions:
     paths:
       - apps/spark-cli/packages/node-repl-host/src/tool-contract.ts
     reason: Admitted upstream node_repl host keeps bumping its serverInfo version in tool-contract.ts (the no-progress hint file itself was removed in 0.7.1); adopting the whole node-repl-host package needs a separate module boundary refactor.
-  - id: zcode-cua-unmanaged-new-files
+  - id: forge-cua-unmanaged-new-files
     rule: unmanaged-new-file
     paths:
       - packages/spark-cua/src/**
-    reason: The whole zcode-cua producer package (broker, native adapters, tools) entered the repo after the gate timestamp as pre-existing code moved from a separate repository; adopting its internal layers needs a dedicated CONTRACT pass (it has known internal cycles by design), not a mechanical split in this branch.
+    reason: The whole forge-cua producer package (broker, native adapters, tools) entered the repo after the gate timestamp as pre-existing code moved from a separate repository; adopting its internal layers needs a dedicated CONTRACT pass (it has known internal cycles by design), not a mechanical split in this branch.
   - id: ui-more-locales-new-files
     rule: unmanaged-new-file
     paths:
@@ -2528,7 +2528,7 @@ exceptions:
   - id: tool-executor-live-entry-resolution-unmanaged-file
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/tool/executor/live-entry-resolution.ts]
-    reason: The pure function that swaps a cached advertisement entry for the live entry before execution is split out of the same-directory call-runner, only consolidating the unavailable and cancelled error shapes; it belongs with the same-directory files to unmanaged zcode-cli core, and adopting the whole tool/executor directory needs its own module boundary cleanup.
+    reason: The pure function that swaps a cached advertisement entry for the live entry before execution is split out of the same-directory call-runner, only consolidating the unavailable and cancelled error shapes; it belongs with the same-directory files to unmanaged forge-cli core, and adopting the whole tool/executor directory needs its own module boundary cleanup.
   - id: design-plugin-third-party-resources
     rule: unmanaged-new-file
     paths:
@@ -2555,7 +2555,7 @@ exceptions:
       - apps/spark-cli/packages/core/src/context/total-tokens.ts
       - apps/spark-cli/packages/core/src/runtime/helpers/total-tokens-budget.ts
       - apps/spark-cli/packages/core/src/runtime/helpers/provider-entry-origins.ts
-    reason: The token budget reminder (apps/spark-cli/docs/design/v2/loop/meta-user-context.md "Total-tokens reminder") adds two small files, the budget row text and counter pure functions; the admitted provider-entry-origins only appends detection of real user prompts, reusing the existing origin predicate. Reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+    reason: The token budget reminder (apps/spark-cli/docs/design/v2/loop/meta-user-context.md "Total-tokens reminder") adds two small files, the budget row text and counter pure functions; the admitted provider-entry-origins only appends detection of real user prompts, reusing the existing origin predicate. Reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole forge-cli is out of scope.
   - id: startup-failure-export-logs
     rule: unmanaged-new-file
     paths:
@@ -2574,33 +2574,33 @@ exceptions:
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/adapters/src/fs/symlink-guard.ts
-    reason: The symlink write check split out of fs/index.ts (ZP-20261110-04), containing only assertNoSymlinkBetween and its error type, used to verify the parent directory before draft writes. The split limits index.ts growth and adds no module boundary; adopting the whole zcode-cli is out of scope.
+    reason: The symlink write check split out of fs/index.ts (ZP-20261110-04), containing only assertNoSymlinkBetween and its error type, used to verify the parent directory before draft writes. The split limits index.ts growth and adds no module boundary; adopting the whole forge-cli is out of scope.
   - id: compact-task-status-restore
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/helpers/compact-task-status.ts]
-    reason: Backfilling background task state after compaction (apps/spark-cli/docs/design/v2/rewind-compact.md "background task state") adds one small pure-function file that only converts the RuntimeTaskRegistry snapshot into task_status reminder text; called only by compact-active in the same package. Task facts still belong to RuntimeTaskRegistry, reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+    reason: Backfilling background task state after compaction (apps/spark-cli/docs/design/v2/rewind-compact.md "background task state") adds one small pure-function file that only converts the RuntimeTaskRegistry snapshot into task_status reminder text; called only by compact-active in the same package. Task facts still belong to RuntimeTaskRegistry, reminders use the existing system-reminder source and projection, adding no owner, protocol or module boundary; adopting the whole forge-cli is out of scope.
   - id: output-token-continuation-persisted
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/core/src/runtime/helpers/compact-preservation.ts]
-    reason: After output-limit Continue became a persisted hidden row (docs/model-request-output-tokens.md "Output-limit Continue recovery"), the admitted compact-preservation only drops the queryScope exclusion so Continue counts as ordinary history. No new file, owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+    reason: After output-limit Continue became a persisted hidden row (docs/model-request-output-tokens.md "Output-limit Continue recovery"), the admitted compact-preservation only drops the queryScope exclusion so Continue counts as ordinary history. No new file, owner, protocol or module boundary; adopting the whole forge-cli is out of scope.
   - id: contracts-zod4-tool-json-schema
     rule: unmanaged-new-file
     paths: [apps/spark-cli/packages/contracts/src/tools/deferred-tool-call.ts]
-    reason: After the tool contract moved to zod 4 (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool JSON Schema generation"), the admitted deferred-tool-call only swaps zod-to-json-schema for the unified toToolJsonSchema, and record is written with two parameters. No new file, owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.
+    reason: After the tool contract moved to zod 4 (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool JSON Schema generation"), the admitted deferred-tool-call only swaps zod-to-json-schema for the unified toToolJsonSchema, and record is written with two parameters. No new file, owner, protocol or module boundary; adopting the whole forge-cli is out of scope.
   - id: tool-error-wrapping-texts
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/contracts/src/model/unparsed-tool-input.ts
       - apps/spark-cli/packages/core/src/tool/levenshtein.ts
       - apps/spark-cli/packages/core/src/tool/deferred-call.ts
-    reason: 'The wrapping and wording of tool errors (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool error wrapping and wording") adds two small pure-function files: a symbol marker for input JSON parse failure (written by the adapter, read by the executor), and an edit-distance function merged from the Read/Edit local copies (also used for Skill similar-name suggestions); the admitted deferred-call only turns the rejection result into a coded tool failure. No new owner, protocol or module boundary; adopting the whole zcode-cli is out of scope.'
+    reason: 'The wrapping and wording of tool errors (apps/spark-cli/docs/design/v2/tool/00-tool-change-chain.md "tool error wrapping and wording") adds two small pure-function files: a symbol marker for input JSON parse failure (written by the adapter, read by the executor), and an edit-distance function merged from the Read/Edit local copies (also used for Skill similar-name suggestions); the admitted deferred-call only turns the rejection result into a coded tool failure. No new owner, protocol or module boundary; adopting the whole forge-cli is out of scope.'
   - id: cli-browser-state-loader-new-file
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/adapters/src/browser/storage-state.ts
-    reason: File reading and schema validation for CLI headless Browser Use login-state injection (docs/browser-use/2026-11-17-cli-browser-state-spec.md), called only by the existing unmanaged managed CDP adapter in the same directory (browser/index.ts) and exported through its public entry. No new module boundary or state owner; adopting the whole zcode-cli is out of scope.
+    reason: File reading and schema validation for CLI headless Browser Use login-state injection (docs/browser-use/2026-11-17-cli-browser-state-spec.md), called only by the existing unmanaged managed CDP adapter in the same directory (browser/index.ts) and exported through its public entry. No new module boundary or state owner; adopting the whole forge-cli is out of scope.
   - id: cli-browser-state-option-new-file
     rule: unmanaged-new-file
     paths:
       - apps/spark-cli/packages/cli/src/browser-state-option.ts
-    reason: Argument validation and source resolution for --browser-state and --no-browser-state (docs/browser-use/2026-11-17-cli-browser-state-spec.md §4), called only by the existing unmanaged CLI entry run.ts. No new module boundary or state owner; adopting the whole zcode-cli is out of scope.
+    reason: Argument validation and source resolution for --browser-state and --no-browser-state (docs/browser-use/2026-11-17-cli-browser-state-spec.md §4), called only by the existing unmanaged CLI entry run.ts. No new module boundary or state owner; adopting the whole forge-cli is out of scope.

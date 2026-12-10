@@ -1,6 +1,6 @@
 # @spark/prompt-trajectory
 
-Test-only OpenAI protocol trajectory recorder for zcode-cli prompt assembly checks.
+Test-only OpenAI protocol trajectory recorder for forge-cli prompt assembly checks.
 
 This tool lives under `tools/` so it is available in the pnpm workspace but stays out of
 the production CLI and SEA packaging path.
@@ -37,7 +37,7 @@ pnpm --filter @spark/bootstrap build
 
 pnpm --filter @spark/prompt-trajectory record -- \
   --fixture fixtures/prompt/basic-live.json \
-  --out /tmp/zcode-prompt-trajectory/basic-live
+  --out /tmp/forge-prompt-trajectory/basic-live
 
 pnpm --filter @spark/prompt-trajectory record:prompt -- \
   --prompt "Say hello in one short sentence."
@@ -46,11 +46,11 @@ pnpm --filter @spark/prompt-trajectory run:testcases -- \
   --cases testcases
 
 pnpm --filter @spark/prompt-trajectory derive -- \
-  --out /tmp/zcode-prompt-trajectory/basic-live
+  --out /tmp/forge-prompt-trajectory/basic-live
 
 pnpm --filter @spark/prompt-trajectory model-io -- \
   --input ~/.spark/cli/rollout/model-io-<session>.jsonl \
-  --out /tmp/zcode-prompt-trajectory/model-io-session
+  --out /tmp/forge-prompt-trajectory/model-io-session
 ```
 
 `record` writes `/out/trajectory.jsonl` while proxying provider requests, then

@@ -12,8 +12,8 @@ When a task ends, summarize the file changes involved in the task under the task
 
 2. The task summary is aggregated dynamically when the task list is read
    - aggregation implementation: `packages/services/src/session/taskChangeSummary.ts`
-   - injection point: `packages/services/src/session/zcodeTaskService.ts`
-   - the summary field hangs on `ZCodeTaskMeta.changeSummary`
+   - injection point: `packages/services/src/session/forgeTaskService.ts`
+   - the summary field hangs on `ForgeTaskMeta.changeSummary`
 
 3. The UI only consumes the summary and does not scan full snapshots directly
    - formatting implementation: `packages/ui/src/lib/taskChangeSummary.ts`

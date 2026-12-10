@@ -139,7 +139,7 @@ PY-12：归档中没有 `tests` 目录，也没有 `.opt-1.pyc`、`.opt-2.pyc`�
 - `provenance.bytecode.optimizationLevels` 为 `[0]`。3242 个源文件全部编译，失败 0 个。
 - `provenance.removedTests` 列出 19 个目录，共 1,747 个文件、24,369,350 字节：pandas 1 个（1,143 个文件）、numpy 13 个、matplotlib 1 个、mpl_toolkits 3 个、pip 内置的 certifi 1 个。
 - 运行检查：E2E 四个批次中 Python 都通过运行检查，到达“安装发布完成”。
-- PY-01：attempt-04 中通过。四个插件都通过 `bin/zcode-python` 运行，pptx 检查的解释器是 `-r2` 附加区的 `overlay/bin/python`，公式为 `C1=5`、`D1=#DIV/0!`，pdf2image 使用预装的 `pdftoppm`（`15/attempt-04/real-document-results/main.json`）。attempt-03 的主流程断言也通过，但该批次后续步骤失败。
+- PY-01：attempt-04 中通过。四个插件都通过 `bin/forge-python` 运行，pptx 检查的解释器是 `-r2` 附加区的 `overlay/bin/python`，公式为 `C1=5`、`D1=#DIV/0!`，pdf2image 使用预装的 `pdftoppm`（`15/attempt-04/real-document-results/main.json`）。attempt-03 的主流程断言也通过，但该批次后续步骤失败。
 - 安装后的预装区 `python/` 共 10,017 个条目（9,086 个文件、6 个链接、925 个目录），没有 `.opt-1.pyc`、`.opt-2.pyc`，site-packages 中没有 `tests/`（`python-base-before.json`）。默认缓存设置下导入 16 个包、并在附加区用 pip 安装探针包之后，预装区的文件集合和摘要都没有变化（`finish.json` 的 `pythonBaseUnchanged: true`）。所以只编译 0 级字节码没有遗漏默认运行要用的缓存。
 - PY-12 在 macOS arm64 上满足。
 

@@ -9,7 +9,7 @@ import {
 import type {
   V4ConversationFileRewindCheckpoint,
   V4ConversationFileRewindPreviewResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,

@@ -7,7 +7,7 @@ While Spark's current turn is still running, continued user input has two produc
 - Queue: treat later input as pending messages, sent automatically after the previous turn ends.
 - Guide: hand it to Spark CLI's turn steering, injecting it into the current turn at the next legal model-step boundary.
 
-`AppSettings.zcodeInteractionBehavior` controls this preference; the default is `queue`. The Composer
+`AppSettings.forgeInteractionBehavior` controls this preference; the default is `queue`. The Composer
 no longer exposes a session-level "append mode" switch; the `config.followupMode` in the session projection is only the CLI/runtime's
 current sync result of this app preference. After the user switches it on the settings page, already-open v4 sessions sync to the CLI via the
 `setFollowupMode` command; newly created or prewarmed sessions via `createSession.config.followupMode`

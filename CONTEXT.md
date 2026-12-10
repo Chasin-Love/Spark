@@ -7,7 +7,7 @@ Domain vocabulary for the plugin settings page and its marketplace browse/instal
 ### Marketplace and sources
 
 **Official Marketplace**:
-The single distribution channel operated by Spark. Its marketplace id is `zcode-plugins-official`, and its content is builtin plugins plus CDN plugins. It is a "distribution channel", not an "author attribution": it may include plugins by community authors.
+The single distribution channel operated by Spark. Its marketplace id is `spark-plugins-official`, and its content is builtin plugins plus CDN plugins. It is a "distribution channel", not an "author attribution": it may include plugins by community authors.
 _Avoid_: calling claude-plugins-official the "official marketplace"; using "official" for every trusted marketplace
 
 **Builtin Plugin**:

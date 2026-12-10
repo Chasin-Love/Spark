@@ -23,7 +23,7 @@ import {
   computeAvailability,
   computeInputRouting,
   type SessionAvailabilityContext,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/index.js";
 
 // ---- ProductContext (the formal-proof vocabulary) -> AvailabilityContext (the v4 guard input face) ----
 

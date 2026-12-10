@@ -83,7 +83,7 @@ const DATA_DIRECTORY_COUNT = 16;
 const PE_SIGNATURE = 0x00004550;
 const DOS_MAGIC = 0x5a4d;
 
-test("includes the production ZCode Built-in Provider Config as a SEA asset", async () => {
+test("includes the production Forge Built-in Provider Config as a SEA asset", async () => {
   const root = fileURLToPath(new URL("../../../../..", import.meta.url));
   const assets = await collectSeaProviderConfigAssets({ root, env: { SPARK_ENV: "production" } });
   const sparkBuiltinFilePath = assets[SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY];
@@ -93,7 +93,7 @@ test("includes the production ZCode Built-in Provider Config as a SEA asset", as
     JSON.parse(await readFile(sparkBuiltinFilePath, "utf8")),
     JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
         "utf8",
       ),
     ),
@@ -260,10 +260,10 @@ test("rejects empty SEA target selectors", () => {
 });
 
 test("maps SEA targets to output binary names", () => {
-  assert.equal(outputBinaryName("darwin-arm64"), "zcode-darwin-arm64");
-  assert.equal(outputBinaryName("linux-x64"), "zcode-linux-x64");
-  assert.equal(outputBinaryName("win-arm64"), "zcode-windows-arm64.exe");
-  assert.equal(outputBinaryName("win-x64"), "zcode-windows-x64.exe");
+  assert.equal(outputBinaryName("darwin-arm64"), "forge-darwin-arm64");
+  assert.equal(outputBinaryName("linux-x64"), "forge-linux-x64");
+  assert.equal(outputBinaryName("win-arm64"), "forge-windows-arm64.exe");
+  assert.equal(outputBinaryName("win-x64"), "forge-windows-x64.exe");
 });
 
 test("prepares every SEA target in the desktop bundled-tools layout", () => {
@@ -284,7 +284,7 @@ test("prepares every SEA target in the desktop bundled-tools layout", () => {
 });
 
 test("downloads the complete SEA runtime tool set before asset collection", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-runtime-prepare-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-runtime-prepare-"));
   const archives = new Map();
   let requestCount = 0;
   const server = createServer((request, response) => {
@@ -424,7 +424,7 @@ for (const fixture of [
   },
 ]) {
   test(`includes target runtime tools for ${fixture.target}`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-sea-runtime-tools-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-sea-runtime-tools-"));
     const root = join(directory, "root");
     const stagingDirectory = join(directory, "staging");
 
@@ -459,13 +459,13 @@ for (const fixture of [
         const expectedBytes = Buffer.from(`${fixture.target}:${tool.id}`);
         assert.equal(tool.size, expectedBytes.byteLength);
         assert.equal(tool.sha256, createHash("sha256").update(expectedBytes).digest("hex"));
-        const assetKey = `zcode-runtime-tools/${tool.id}/${tool.sha256}/${tool.binaryName}`;
+        const assetKey = `forge-runtime-tools/${tool.id}/${tool.sha256}/${tool.binaryName}`;
         assert.equal(assets[assetKey].endsWith(tool.binaryName), true);
       }
-      const notices = await readFile(assets["zcode-runtime-tools/THIRD-PARTY-NOTICES.txt"], "utf8");
+      const notices = await readFile(assets["forge-runtime-tools/THIRD-PARTY-NOTICES.txt"], "utf8");
       assert.ok(notices.startsWith("NATIVE SEARCH THIRD-PARTY NOTICES"));
       assert.deepEqual(
-        await readFile(assets["zcode-runtime-tools/SOURCES.json"]),
+        await readFile(assets["forge-runtime-tools/SOURCES.json"]),
         await readFile(join(root, "third-party/native-search/sources.json")),
       );
     } finally {
@@ -478,7 +478,7 @@ for (const fixture of [
 }
 
 test("fails SEA packaging when a target runtime tool is missing", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-runtime-tools-missing-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-runtime-tools-missing-"));
 
   try {
     await assert.rejects(
@@ -512,7 +512,7 @@ test("places conflicting versions of one runtime package under their consumer", 
 });
 
 test("includes TUI workspace runtime package assets", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-tui-assets-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-tui-assets-"));
   const root = join(import.meta.dirname, "../../..");
 
   try {
@@ -574,7 +574,7 @@ test("includes TUI workspace runtime package assets", async () => {
 });
 
 test("loads TUI from an extracted SEA runtime dependency closure", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-tui-runtime-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-tui-runtime-"));
   const root = join(import.meta.dirname, "../../..");
   const stagingDirectory = join(directory, "staging");
   const runtimeDirectory = join(directory, "runtime");
@@ -619,7 +619,7 @@ test("loads TUI from an extracted SEA runtime dependency closure", async () => {
 });
 
 test("includes the pinned Playwright runtime required by headless Browser Use", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-playwright-assets-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-playwright-assets-"));
   const root = join(import.meta.dirname, "../../..");
 
   try {
@@ -658,7 +658,7 @@ test("keeps the Browser Use SEA release at 0.5.2 with complete runtime assets", 
     await readFile(join(root, browserUsePlugin.rootPath, "package.json"), "utf8"),
   );
   const pluginManifest = JSON.parse(
-    await readFile(join(root, browserUsePlugin.rootPath, ".zcode-plugin", "plugin.json"), "utf8"),
+    await readFile(join(root, browserUsePlugin.rootPath, ".forge-plugin", "plugin.json"), "utf8"),
   );
   assert.deepEqual(
     {
@@ -686,7 +686,7 @@ test("keeps SEA official plugin versions aligned with package and plugin manifes
       await readFile(join(root, plugin.rootPath, "package.json"), "utf8"),
     );
     const pluginManifest = JSON.parse(
-      await readFile(join(root, plugin.rootPath, ".zcode-plugin", "plugin.json"), "utf8"),
+      await readFile(join(root, plugin.rootPath, ".forge-plugin", "plugin.json"), "utf8"),
     );
 
     assert.deepEqual(
@@ -706,7 +706,7 @@ test("keeps SEA official plugin versions aligned with package and plugin manifes
 });
 
 test("includes the bundled skill pack as content-hashed SEA assets", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-bundled-skill-assets-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-bundled-skill-assets-"));
   const root = join(import.meta.dirname, "../../..");
 
   try {
@@ -737,7 +737,7 @@ test("includes the bundled skill pack as content-hashed SEA assets", async () =>
 });
 
 test("rejects a bundled skill pack that lost a required file", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-bundled-skill-incomplete-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-bundled-skill-incomplete-"));
   const root = join(directory, "root");
 
   try {
@@ -753,17 +753,17 @@ test("rejects a bundled skill pack that lost a required file", async () => {
 });
 
 test("allows skill-only official plugins when SEA runtime assets are required", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-plugin-runtime-assets-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-plugin-runtime-assets-"));
   const root = join(directory, "root");
   const stagingDirectory = join(directory, "staging");
 
   try {
     await writeVisualizePluginFixture(root);
-    await writeTestFile(root, "packages/android-emulator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/android-emulator-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/android-emulator-plugin/dist/mcp/server.js", "");
-    await writeTestFile(root, "packages/node-repl-host/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/node-repl-host/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/node-repl-host/dist/mcp/server.js", "");
-    await writeTestFile(root, "packages/browser-use-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/browser-use-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/browser-use-plugin/skills/control-browser/SKILL.md", "");
     await writeTestFile(root, "packages/browser-use-plugin/skills/web-gui-tester/SKILL.md", "");
     await writeTestFile(root, "packages/browser-use-plugin/docs/api.json", "{}");
@@ -773,11 +773,11 @@ test("allows skill-only official plugins when SEA runtime assets are required", 
     await writeTestFile(root, "packages/browser-use-plugin/docs/workflow.md", "");
     await writeTestFile(root, "packages/browser-use-plugin/scripts/browser-client.mjs", "");
     await writeDocumentPluginFixtures(root);
-    await writeTestFile(root, "packages/ios-simulator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/ios-simulator-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/ios-simulator-plugin/dist/mcp/server.js", "");
     await writeTestFile(
       root,
-      "packages/restore-legacy-sessions-plugin/.zcode-plugin/plugin.json",
+      "packages/restore-legacy-sessions-plugin/.forge-plugin/plugin.json",
       "{}",
     );
     await writeTestFile(
@@ -785,44 +785,44 @@ test("allows skill-only official plugins when SEA runtime assets are required", 
       "packages/restore-legacy-sessions-plugin/skills/restore-legacy-sessions/SKILL.md",
       "",
     );
-    await writeTestFile(root, "packages/skill-creator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/skill-creator-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/skill-creator-plugin/skills/skill-creator/SKILL.md", "");
     // After adding a new official content plugin, a fixture must also be provided, otherwise collection reports the manifest missing first and the runtime-free assets cannot be verified.
-    await writeTestFile(root, "packages/plugin-creator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/plugin-creator-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/plugin-creator-plugin/skills/plugin-creator/SKILL.md", "");
     // skill-creator serves as the carrier of a skill-only official plugin with an executable hook (previously covered by superpowers).
     // The collector registers by officialSeaPlugins and collects from forged directories; whether the real skill-creator carries a hook is irrelevant.
     await writeTestFile(root, "packages/skill-creator-plugin/hooks/hooks.json", "{}");
     await writeTestFile(root, "packages/skill-creator-plugin/hooks/run-hook.cmd", "");
-    await writeTestFile(root, "packages/zcode-guide-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/forge-guide-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(
       root,
-      "packages/zcode-guide-plugin/skills/zcode-configuration-guide/SKILL.md",
+      "packages/forge-guide-plugin/skills/forge-configuration-guide/SKILL.md",
       "",
     );
-    await writeTestFile(root, "packages/zcode-site-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/forge-site-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(
       root,
-      "packages/zcode-site-plugin/skills/site-deploy/scripts/zcode-site.mjs",
+      "packages/forge-site-plugin/skills/site-deploy/scripts/forge-site.mjs",
       "",
     );
-    await writeTestFile(root, "packages/zcode-site-plugin/skills/site-deploy/SKILL.md", "");
+    await writeTestFile(root, "packages/forge-site-plugin/skills/site-deploy/SKILL.md", "");
     await writeTestFile(
       root,
-      "packages/zcode-site-plugin/skills/site-deploy/scripts/stage.mjs",
+      "packages/forge-site-plugin/skills/site-deploy/scripts/stage.mjs",
       "",
     );
     await writeTestFile(
       root,
-      "packages/zcode-site-plugin/skills/site-deploy/scripts/errors.mjs",
+      "packages/forge-site-plugin/skills/site-deploy/scripts/errors.mjs",
       "",
     );
     // Since 0.4.0 it carries the Sites panel: the plugin-built server and panel pages are required runtime artifacts.
-    await writeTestFile(root, "packages/zcode-site-plugin/dist/server.mjs", "");
-    await writeTestFile(root, "packages/zcode-site-plugin/dist/ui/panel.html", "");
+    await writeTestFile(root, "packages/forge-site-plugin/dist/server.mjs", "");
+    await writeTestFile(root, "packages/forge-site-plugin/dist/ui/panel.html", "");
     // design is a pure content plugin with a hook: requiresRuntime:false, only the required seed files are needed.
     const designPlugin = officialSeaPlugins.find((plugin) => plugin.name === "design");
-    await writeTestFile(root, "packages/design-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/design-plugin/.forge-plugin/plugin.json", "{}");
     for (const seedPath of designPlugin?.requiredSeedPaths ?? [])
       await writeTestFile(root, join("packages/design-plugin", seedPath), "");
 
@@ -907,27 +907,27 @@ test("allows skill-only official plugins when SEA runtime assets are required", 
 });
 
 test("requires SEA runtime assets for runtime-backed official plugins", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-plugin-missing-runtime-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-plugin-missing-runtime-"));
   const root = join(directory, "root");
   const stagingDirectory = join(directory, "staging");
 
   try {
     await writeVisualizePluginFixture(root);
-    await writeTestFile(root, "packages/android-emulator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/android-emulator-plugin/.forge-plugin/plugin.json", "{}");
     // The host must be complete first; this test isolates the single case of android-emulator missing its runtime.
-    await writeTestFile(root, "packages/node-repl-host/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/node-repl-host/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/node-repl-host/dist/mcp/server.js", "");
-    await writeTestFile(root, "packages/browser-use-plugin/.zcode-plugin/plugin.json", "{}");
-    await writeTestFile(root, "packages/documents-plugin/.zcode-plugin/plugin.json", "{}");
-    await writeTestFile(root, "packages/ios-simulator-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/browser-use-plugin/.forge-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/documents-plugin/.forge-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/ios-simulator-plugin/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/ios-simulator-plugin/dist/mcp/server.js", "");
     await writeTestFile(
       root,
-      "packages/restore-legacy-sessions-plugin/.zcode-plugin/plugin.json",
+      "packages/restore-legacy-sessions-plugin/.forge-plugin/plugin.json",
       "{}",
     );
-    await writeTestFile(root, "packages/skill-creator-plugin/.zcode-plugin/plugin.json", "{}");
-    await writeTestFile(root, "packages/zcode-guide-plugin/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/skill-creator-plugin/.forge-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/forge-guide-plugin/.forge-plugin/plugin.json", "{}");
 
     await assert.rejects(
       collectSeaOfficialPluginAssets({
@@ -946,7 +946,7 @@ test("requires SEA runtime assets for runtime-backed official plugins", async ()
 });
 
 test("requires the Browser Use client alongside the SEA MCP runtime", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-browser-client-missing-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-browser-client-missing-"));
   const root = join(directory, "root");
   const stagingDirectory = join(directory, "staging");
 
@@ -959,12 +959,12 @@ test("requires the Browser Use client alongside the SEA MCP runtime", async () =
       "ios-simulator-plugin",
       "restore-legacy-sessions-plugin",
       "skill-creator-plugin",
-      "zcode-guide-plugin",
+      "forge-guide-plugin",
     ]) {
-      await writeTestFile(root, `packages/${pluginName}/.zcode-plugin/plugin.json`, "{}");
+      await writeTestFile(root, `packages/${pluginName}/.forge-plugin/plugin.json`, "{}");
     }
     await writeTestFile(root, "packages/android-emulator-plugin/dist/mcp/server.js", "");
-    await writeTestFile(root, "packages/node-repl-host/.zcode-plugin/plugin.json", "{}");
+    await writeTestFile(root, "packages/node-repl-host/.forge-plugin/plugin.json", "{}");
     await writeTestFile(root, "packages/node-repl-host/dist/mcp/server.js", "");
     await writeDocumentPluginFixtures(root);
     await writeTestFile(root, "packages/ios-simulator-plugin/dist/mcp/server.js", "");
@@ -1011,15 +1011,15 @@ async function writeTestFile(root, relativePath, contents) {
 test("adds the Mach-O segment argument only for macOS targets", () => {
   assert.deepEqual(
     postjectArgsForTarget({
-      binaryPath: "/tmp/zcode-darwin-arm64",
-      seaBlob: "/tmp/zcode.sea.blob",
+      binaryPath: "/tmp/forge-darwin-arm64",
+      seaBlob: "/tmp/forge.sea.blob",
       sentinelFuse: "NODE_SEA_FUSE_test",
       target: "darwin-arm64",
     }),
     [
-      "/tmp/zcode-darwin-arm64",
+      "/tmp/forge-darwin-arm64",
       "NODE_SEA_BLOB",
-      "/tmp/zcode.sea.blob",
+      "/tmp/forge.sea.blob",
       "--sentinel-fuse",
       "NODE_SEA_FUSE_test",
       "--macho-segment-name",
@@ -1029,15 +1029,15 @@ test("adds the Mach-O segment argument only for macOS targets", () => {
 
   assert.deepEqual(
     postjectArgsForTarget({
-      binaryPath: "/tmp/zcode-linux-x64",
-      seaBlob: "/tmp/zcode.sea.blob",
+      binaryPath: "/tmp/forge-linux-x64",
+      seaBlob: "/tmp/forge.sea.blob",
       sentinelFuse: "NODE_SEA_FUSE_test",
       target: "linux-x64",
     }),
     [
-      "/tmp/zcode-linux-x64",
+      "/tmp/forge-linux-x64",
       "NODE_SEA_BLOB",
-      "/tmp/zcode.sea.blob",
+      "/tmp/forge.sea.blob",
       "--sentinel-fuse",
       "NODE_SEA_FUSE_test",
     ],
@@ -1045,11 +1045,11 @@ test("adds the Mach-O segment argument only for macOS targets", () => {
 });
 
 test("ad-hoc signs only macOS targets built on macOS hosts", () => {
-  assert.deepEqual(adHocCodesignArgs("/tmp/zcode-darwin-arm64"), [
+  assert.deepEqual(adHocCodesignArgs("/tmp/forge-darwin-arm64"), [
     "--force",
     "--sign",
     "-",
-    "/tmp/zcode-darwin-arm64",
+    "/tmp/forge-darwin-arm64",
   ]);
 
   assert.equal(shouldAdHocSignMacTarget("darwin-arm64", { platform: "darwin" }), true);
@@ -1060,7 +1060,7 @@ test("ad-hoc signs only macOS targets built on macOS hosts", () => {
 });
 
 test("resolves postject from a hoisted ancestor node_modules", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-postject-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-postject-"));
   const cliDirectory = join(directory, "apps", "spark-cli", "packages", "cli");
   const binDirectory = join(directory, "node_modules", ".bin");
   const postjectPath = join(binDirectory, "postject");
@@ -1141,8 +1141,8 @@ test("rejects Windows Authenticode directories outside the file range", () => {
 });
 
 test("removes Windows Authenticode signatures from files", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-sea-authenticode-"));
-  const binaryPath = join(directory, "zcode-windows-x64.exe");
+  const directory = await mkdtemp(join(tmpdir(), "forge-sea-authenticode-"));
+  const binaryPath = join(directory, "forge-windows-x64.exe");
   const { contents, securityDirectoryEntryOffset } = createPeFixture();
 
   try {
@@ -1225,7 +1225,7 @@ test("can be dynamically imported when argv[1] is missing", () => {
   );
 
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), "zcode-windows-x64.exe");
+  assert.equal(result.stdout.trim(), "forge-windows-x64.exe");
 });
 
 async function writeDocumentPluginFixtures(root) {
@@ -1235,7 +1235,7 @@ async function writeDocumentPluginFixtures(root) {
     ["presentations", "pptx"],
     ["spreadsheets", "xlsx"],
   ]) {
-    await writeTestFile(root, `packages/${name}-plugin/.zcode-plugin/plugin.json`, "{}");
+    await writeTestFile(root, `packages/${name}-plugin/.forge-plugin/plugin.json`, "{}");
     await writeTestFile(root, `packages/${name}-plugin/skills/${skill}/SKILL.md`, "");
     for (const path of [
       "scripts/spark_libreoffice.py",
@@ -1254,7 +1254,7 @@ async function writeDocumentPluginFixtures(root) {
       await writeTestFile(root, `packages/${name}-plugin/${runtimePath}`, "");
     }
   }
-  await writeTestFile(root, "packages/image-search-plugin/.zcode-plugin/plugin.json", "{}");
+  await writeTestFile(root, "packages/image-search-plugin/.forge-plugin/plugin.json", "{}");
   await writeTestFile(root, "packages/image-search-plugin/.mcp.json", "{}");
   await writeTestFile(root, "packages/image-search-plugin/dist/server.mjs", "export function main() {}\n");
 }
@@ -1263,7 +1263,7 @@ async function writeVisualizePluginFixture(root) {
   // After the official manifest adds a static plugin, runtime-missing cases must also prepare its content first, avoiding early failure.
   const plugin = officialSeaPlugins.find((item) => item.name === "visualize");
   assert.ok(plugin);
-  await writeTestFile(root, "packages/visualize-plugin/.zcode-plugin/plugin.json", "{}");
+  await writeTestFile(root, "packages/visualize-plugin/.forge-plugin/plugin.json", "{}");
   for (const path of plugin.requiredSeedPaths) {
     await writeTestFile(root, `packages/visualize-plugin/${path}`, "");
   }

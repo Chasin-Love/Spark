@@ -284,7 +284,7 @@ async function recordComposerSelection(stage: string): Promise<void> {
     config: document.querySelector('[data-testid="v4-model-config"]')?.outerHTML,
     pane: document.querySelector('[data-testid="v4-session-pane"]')?.outerHTML.slice(0, 700),
     drafts: Object.fromEntries(
-      Object.entries(localStorage).filter(([key]) => key.startsWith("zcode-v4-composer")),
+      Object.entries(localStorage).filter(([key]) => key.startsWith("forge-v4-composer")),
     ),
   }));
   await writeFile(

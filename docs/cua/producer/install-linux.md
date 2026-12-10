@@ -1,10 +1,10 @@
-# Installing zcode-cua on Linux
+# Installing forge-cua on Linux
 
 > DEPRECATED. The Python MCP server that lived in this repo is **removed**. The
 > canonical CUA MCP tool is now the TypeScript package **@spark/cua**
 > (npm). This document described the old
-> `uvx --from zcode-cua[linux]@<wheel> zcode-cua` install path plus the
-> `scripts/zcode-cua-linux` distro-`pyatspi`
+> `uvx --from forge-cua[linux]@<wheel> forge-cua` install path plus the
+> `scripts/forge-cua-linux` distro-`pyatspi`
 > launcher — all of which targeted the removed Python server and no longer apply.
 
 Install the canonical tool from npm:
@@ -25,4 +25,4 @@ skill, screenshot-pipeline parity fixtures) is described in the top-level
 git history of this repo (see the commit prior to `refactor/deprecate-python`).
 
 Current producer integration is documented in the
-[monorepo migration guide](../zcode-cua-monorepo-migration.md).
+[monorepo migration guide](../forge-cua-monorepo-migration.md).

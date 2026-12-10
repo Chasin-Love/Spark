@@ -117,7 +117,7 @@ it.each([
       const token = await fetch(new URL("/api/v1/remote/token", origin), {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${credentials.zcodejwttoken}`,
+          Authorization: `Bearer ${credentials.forgejwttoken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ role: "terminal" }),
@@ -128,7 +128,7 @@ it.each([
         const highspeedToken = await fetch(new URL("/api/v1/remote/token", origin), {
           method: "POST",
           headers: {
-            Authorization: "Bearer e2e-highspeed-zcode-jwt",
+            Authorization: "Bearer e2e-highspeed-forge-jwt",
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ role: "terminal" }),

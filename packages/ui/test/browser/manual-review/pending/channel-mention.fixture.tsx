@@ -3,7 +3,7 @@ import { channelContentText, type ChannelContentPart } from "@spark/shared";
 import { ConversationUserInputBubble } from "@/v4/ConversationUserInputBubble.js";
 import { BotTopicPreparationList } from "@/v4/BotTopicPreparation.js";
 import { ConversationQueuePanel } from "@/v4/ConversationQueuePanel.js";
-import type { QueueState } from "@spark/shared/zcode-protocol-v4";
+import type { QueueState } from "@spark/shared/forge-protocol-v4";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import "@/styles.css";

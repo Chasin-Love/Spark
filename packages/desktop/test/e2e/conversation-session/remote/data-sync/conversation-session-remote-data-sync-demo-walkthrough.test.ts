@@ -194,7 +194,7 @@ async function offCamera<T>(fn: () => Promise<T>): Promise<T> {
 
 async function caption(text: string | null): Promise<void> {
   await browser.execute((value) => {
-    const id = "zcode-demo-caption";
+    const id = "forge-demo-caption";
     let node = document.getElementById(id);
     if (!value) {
       node?.remove();
@@ -229,9 +229,9 @@ async function caption(text: string | null): Promise<void> {
 async function titleCard(title: string, bullets: readonly string[], ms = 4_200): Promise<void> {
   await browser.execute(
     (heading, items) => {
-      document.getElementById("zcode-demo-title")?.remove();
+      document.getElementById("forge-demo-title")?.remove();
       const node = document.createElement("div");
-      node.id = "zcode-demo-title";
+      node.id = "forge-demo-title";
       Object.assign(node.style, {
         position: "fixed",
         inset: "0",
@@ -273,7 +273,7 @@ async function titleCard(title: string, bullets: readonly string[], ms = 4_200):
     [...bullets],
   );
   await browser.pause(ms);
-  await browser.execute(() => document.getElementById("zcode-demo-title")?.remove());
+  await browser.execute(() => document.getElementById("forge-demo-title")?.remove());
 }
 
 type LocateAction = "ring" | "ring-enabled" | "click";
@@ -286,7 +286,7 @@ type LocateAction = "ring" | "ring-enabled" | "click";
 async function locate(selector: string, match: string | undefined, action: LocateAction) {
   return await browser.execute(
     (query, text, mode) => {
-      const overlays = ["zcode-demo-caption", "zcode-demo-title", "zcode-demo-spotlight"]
+      const overlays = ["forge-demo-caption", "forge-demo-title", "forge-demo-spotlight"]
         .map((id) => document.getElementById(id))
         .filter((node): node is HTMLElement => Boolean(node));
       const area = (element: Element) => {
@@ -317,7 +317,7 @@ async function locate(selector: string, match: string | undefined, action: Locat
         );
         if (row && area(row) < (window.innerWidth * window.innerHeight) / 6) target = row;
       }
-      document.getElementById("zcode-demo-spotlight")?.remove();
+      document.getElementById("forge-demo-spotlight")?.remove();
       if (mode === "click") {
         target.click();
         return true;
@@ -325,7 +325,7 @@ async function locate(selector: string, match: string | undefined, action: Locat
       target.scrollIntoView({ block: "nearest", inline: "nearest" });
       const rect = target.getBoundingClientRect();
       const ring = document.createElement("div");
-      ring.id = "zcode-demo-spotlight";
+      ring.id = "forge-demo-spotlight";
       Object.assign(ring.style, {
         position: "fixed",
         left: `${rect.left - 5}px`,
@@ -352,7 +352,7 @@ async function spotlight(selector: string, match?: string): Promise<boolean> {
 }
 
 async function clearSpotlight(): Promise<void> {
-  await browser.execute(() => document.getElementById("zcode-demo-spotlight")?.remove());
+  await browser.execute(() => document.getElementById("forge-demo-spotlight")?.remove());
 }
 
 async function beat(ms = BEAT_MS): Promise<void> {
@@ -768,8 +768,8 @@ async function readJson(path: string): Promise<Record<string, unknown>> {
 
 /** Six categories of local content: every category has a "Push" item, plus the contrast items needed for "Update / Diff / Synced / Cannot sync". */
 async function writeLocalContent(home: string): Promise<void> {
-  const zcode = join(home, ".spark");
-  const skills = join(zcode, "skills");
+  const forge = join(home, ".spark");
+  const skills = join(forge, "skills");
   await writeText(
     join(skills, SKILL.push, "SKILL.md"),
     skillMarkdown(
@@ -805,20 +805,20 @@ async function writeLocalContent(home: string): Promise<void> {
   await symlink("SKILL.md", join(blocked, "linked.md"));
 
   await writeText(
-    join(zcode, "agents", `${AGENT.push}.md`),
+    join(forge, "agents", `${AGENT.push}.md`),
     agentMarkdown(
       AGENT.push,
       ["tools: [Read, Grep, Glob]", `skills: [${SKILL.push}]`, `mcpServers: [${MCP.push}]`],
       "Review the change against the team checklist.",
     ),
   );
-  await writeText(join(zcode, "agents", `${AGENT.synced}.md`), PLANNER);
+  await writeText(join(forge, "agents", `${AGENT.synced}.md`), PLANNER);
 
   await writeText(
-    join(zcode, "commands", "demo", "commit.md"),
+    join(forge, "commands", "demo", "commit.md"),
     "---\ndescription: Write a commit message\n---\nWrite a commit message for the staged diff.\n",
   );
-  await writeText(join(zcode, "commands", "demo-standup.md"), STANDUP);
+  await writeText(join(forge, "commands", "demo-standup.md"), STANDUP);
   await writeText(
     join(home, ".agents", "commands", "demo-review.md"),
     "---\ndescription: Review the diff (compat directory)\n---\nReview the diff.\n",
@@ -829,13 +829,13 @@ async function writeLocalContent(home: string): Promise<void> {
     [PLUGIN.update, "1.1.0"],
     [PLUGIN.older, "1.0.0"],
   ] as const) {
-    const dir = join(zcode, "plugins", name);
-    await writeText(join(dir, ".zcode-plugin", "plugin.json"), pluginManifest(name, version));
+    const dir = join(forge, "plugins", name);
+    await writeText(join(dir, ".forge-plugin", "plugin.json"), pluginManifest(name, version));
     await writeText(join(dir, "README.md"), `${name} ${version}\n`);
     pluginDirs.push(dir);
   }
 
-  const configPath = join(zcode, "cli", "config.json");
+  const configPath = join(forge, "cli", "config.json");
   const config = await readJson(configPath);
   const plugins = (config.plugins ?? {}) as Record<string, unknown>;
   const mcp = (config.mcp ?? {}) as Record<string, unknown>;
@@ -910,7 +910,7 @@ async function seedRemote(container: string): Promise<void> {
     [PLUGIN.update, "1.0.0"],
     [PLUGIN.older, "2.0.0"],
   ] as const) {
-    await write(`.spark/plugins/${name}/.zcode-plugin/plugin.json`, pluginManifest(name, version));
+    await write(`.spark/plugins/${name}/.forge-plugin/plugin.json`, pluginManifest(name, version));
     await write(`.spark/plugins/${name}/README.md`, `${name} ${version}\n`);
     await write(`.spark/plugins/${name}/data/state.json`, '{ "remote": true }\n');
     remotePluginDirs.push(`${REMOTE_HOME}/.spark/plugins/${name}`);
@@ -1078,7 +1078,7 @@ describe(`${MARKER}: 数据同步功能演示走查`, () => {
 
     await chapter({
       key: "intro",
-      title: "ZCode 数据同步 · 功能演示",
+      title: "Forge 数据同步 · 功能演示",
       bullets: [
         "把本机的用户级配置推送到远端设备（SSH / WSL / Docker）",
         "六类内容：子智能体、插件、MCP 服务器、技能、命令、钩子；模型提供商只读",

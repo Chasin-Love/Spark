@@ -6,12 +6,12 @@ import type {
   V4SessionDeletionPreviewBatchItem,
   WindowHostControllerTaskRow,
   WindowHostTaskAddress,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   CONTROLLER_TASKS_INDEX_TOPIC,
   matchesTaskListMembershipKind,
   windowHostTaskAddressSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   IWindowControllerService,
   ProjectDisplayOrderKey,
@@ -85,7 +85,7 @@ function mutationParams(address: WindowHostTaskAddress) {
 }
 
 function sessionOverlay(
-  summary: import("@spark/shared/zcode-protocol-v4").SessionSummary,
+  summary: import("@spark/shared/forge-protocol-v4").SessionSummary,
 ): WindowHostControllerSessionOverlay {
   const liveStatus: WindowHostControllerSessionOverlay["liveStatus"] =
     summary.pendingInteraction ||

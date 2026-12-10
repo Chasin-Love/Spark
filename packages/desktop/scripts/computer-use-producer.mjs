@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
  * Determine whether the currently installed `@spark/cua` is the closed-source real producer or the open-source placeholder package.
  *
  * Closed-source builds use the real producer in `packages/spark-cua` inside the workspace; the open-source export replaces that directory wholesale with a placeholder package,
- * which declares `sparkCuaPlaceholder: true` in package.json (pre-rename manifests: `zcodeCuaPlaceholder`), and all capabilities fail closed.
+ * which declares `sparkCuaPlaceholder: true` in package.json (pre-rename manifests: `forgeCuaPlaceholder`), and all capabilities fail closed.
  * In development, build and packaging, the steps that serve only the real Computer Use (building the Helper, staging plugin native dependencies,
  * Windows Helper resources, verifying the packaged Helper) are all gated by this check, and skip when no real producer is detected,
  * so a missing private artifact cannot make the entry points of the open-source tree fail. For the spec see docs/desktop/computer-use-producer-detection.md.
@@ -19,14 +19,14 @@ export function readComputerUseProducer({ desktopPackageRoot }) {
     // hoist under its pre-rename name. Probe the current name first, then the legacy one.
     const manifestPath = [
       resolve(dir, "node_modules", "@spark", "cua", "package.json"),
-      resolve(dir, "node_modules", "@zcode", "zcode-cua", "package.json"),
+      resolve(dir, "node_modules", "@forge", "forge-cua", "package.json"),
     ].find((candidate) => existsSync(candidate));
     if (manifestPath) {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
       return {
         installed: true,
-        // LEGACY COMPAT: pre-rename placeholder manifests carry `zcodeCuaPlaceholder`.
-        placeholder: (manifest.sparkCuaPlaceholder ?? manifest.zcodeCuaPlaceholder) === true,
+        // LEGACY COMPAT: pre-rename placeholder manifests carry `forgeCuaPlaceholder`.
+        placeholder: (manifest.sparkCuaPlaceholder ?? manifest.forgeCuaPlaceholder) === true,
         manifest,
         packageRoot: dirname(manifestPath),
       };

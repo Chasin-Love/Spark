@@ -18,7 +18,7 @@ const MANIFESTS = [
   "skill-creator-plugin/.spark-plugin/plugin.json",
   "spreadsheets-plugin/.spark-plugin/plugin.json",
   "spark-cua-plugin/.spark-plugin/plugin.json",
-  "zcode-site-plugin/.spark-plugin/plugin.json",
+  "forge-site-plugin/.spark-plugin/plugin.json",
 ];
 const NO_VENDOR_TEXT = [
   "documents-plugin/skills/docx/SKILL.md",
@@ -62,6 +62,6 @@ describe("official plugin definitions use a Spark author with no vendor link", (
   });
   it("the only z.ai text left is the gated vendor CDN", () => {
     const hits = src.split("\n").filter((l) => /z\.ai/i.test(l));
-    expect(hits.every((l) => l.includes("cdn-zcode.z.ai"))).toBe(true);
+    expect(hits.every((l) => l.includes("cdn-forge.z.ai"))).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
 
 - Investigation date: 2026-09-15.
 - Main incident: 2026-09-13, Windows desktop 3.12.1, release build `dfc10615`.
-- Material: feedback attachment `284720`, `zcode-logs-full-20260915-173012.zip`. Six Desktop / CLI run logs from September 13-15 were reviewed, 58,443 lines in total.
+- Material: feedback attachment `284720`, `forge-logs-full-20260915-173012.zip`. Six Desktop / CLI run logs from September 13-15 were reviewed, 58,443 lines in total.
 - Scope: the September 13 config file lock failures, personal Provider disappearance and recovery behavior. The September 15 config validation failure was confirmed by the feedback follow-up to be the user manually corrupting the config, and is handled as a separate issue.
 - Status: investigation report, no fix implemented. The config degradation and recovery defects are confirmed; the concrete trigger of the repeated on-site lock timeouts is not settled.
 
@@ -217,6 +217,6 @@ The key locating points inside the original attachment are below; line numbers a
 | `logs/2026-09-13.log`                   | 14186, 14189               | The 16.626-second settings save phase        |
 | `logs/2026-09-13.log`                   | 14652, 16404, 23497, 23872 | Later startups reloading the normal config   |
 | `logs/2026-09-13.log`                   | 22729, 22733, 22734, 22735 | Minimize, the 12.314-second save and the same-period Provider lock warnings |
-| `.spark/cli/log/zcode-2026-09-13.jsonl` | 5216, 5221, 5226           | Three later messages failing with `provider_not_found` |
+| `.spark/cli/log/forge-2026-09-13.jsonl` | 5216, 5221, 5226           | Three later messages failing with `provider_not_found` |
 
 A few bare redaction placeholders in the CLI exported logs can fail JSON parsing; during the investigation the placeholders were normalized in memory only before reading, the originals were not modified, and this was not taken as evidence of file corruption. The complete user logs are not committed to the repository with this report; later access should go through the feedback ticket attachments.

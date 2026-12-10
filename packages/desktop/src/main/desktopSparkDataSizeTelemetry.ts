@@ -1,15 +1,15 @@
 import armsRum from "./armsRumNoop.js";
 import type { ArmsRumEnv, FinalArmsCustomEventPayload } from "@spark/shared";
 
-import type { SparkDataSizeScanResult } from "./zcodeDataSizeScanner.js";
+import type { SparkDataSizeScanResult } from "./forgeDataSizeScanner.js";
 import {
   readSparkDataSizeTelemetryState,
   writeSparkDataSizeTelemetryState,
   type SparkDataSizeTelemetryState,
-} from "./zcodeDataSizeTelemetryState.js";
-import { scanSparkDataDirectoryInWorker } from "./zcodeDataSizeWorkerClient.js";
+} from "./forgeDataSizeTelemetryState.js";
+import { scanSparkDataDirectoryInWorker } from "./forgeDataSizeWorkerClient.js";
 
-export type { SparkDataSizeTelemetryState } from "./zcodeDataSizeTelemetryState.js";
+export type { SparkDataSizeTelemetryState } from "./forgeDataSizeTelemetryState.js";
 
 export const SPARK_DATA_SIZE_SCAN_MAX_DURATION_MS = 30_000;
 export const SPARK_DATA_SIZE_SCAN_MAX_FILES = 200_000;
@@ -99,7 +99,7 @@ export function buildSparkDataSizeArmsPayload(params: {
   };
   result: SparkDataSizeScanResult;
 }): FinalArmsCustomEventPayload {
-  const eventName = "perf_resource_zcode_data_size";
+  const eventName = "perf_resource_forge_data_size";
   return {
     group: "resource",
     name: eventName,
@@ -111,7 +111,7 @@ export function buildSparkDataSizeArmsPayload(params: {
       directories_scanned: params.result.directoriesScanned,
       event_name: eventName,
       files_scanned: params.result.filesScanned,
-      metric_kind: "zcode_data_bytes",
+      metric_kind: "forge_data_bytes",
       metric_value: params.result.bytes,
       partial_reason: params.result.partialReason,
       platform: normalizeOsCategory(params.context.platform),
@@ -119,7 +119,7 @@ export function buildSparkDataSizeArmsPayload(params: {
       scan_error_count: params.result.scanErrorCount,
       scan_status: params.result.status,
       schema_version: 1,
-      zcode_data_bytes: params.result.bytes,
+      forge_data_bytes: params.result.bytes,
     }),
     type: "custom",
     value: params.result.bytes,
@@ -214,7 +214,7 @@ export function createSparkDataSizeTelemetryScheduler(
       await dependencies.writeState(nextState);
       persistedState = nextState;
     } catch (error) {
-      dependencies.logger.warn("[zcode-data-size] failed to persist report state", error);
+      dependencies.logger.warn("[forge-data-size] failed to persist report state", error);
     }
   }
 
@@ -236,7 +236,7 @@ export function createSparkDataSizeTelemetryScheduler(
       await dependencies.writeState(restoredState);
       persistedState = previousState;
     } catch (error) {
-      dependencies.logger.warn("[zcode-data-size] failed to roll back report reservation", error);
+      dependencies.logger.warn("[forge-data-size] failed to roll back report reservation", error);
     }
   }
 
@@ -287,7 +287,7 @@ export function createSparkDataSizeTelemetryScheduler(
       await persistSuccess(reportedAt);
       idleWaitingSince = null;
       dependencies.logger.info(
-        `[zcode-data-size] reported status=${result.status} bytes=${result.bytes}`,
+        `[forge-data-size] reported status=${result.status} bytes=${result.bytes}`,
       );
       schedule(
         timing.dailyIntervalMs +
@@ -303,7 +303,7 @@ export function createSparkDataSizeTelemetryScheduler(
       }
       const aborted = abortController.signal.aborted || isAbortError(error);
       dependencies.logger.warn(
-        `[zcode-data-size] ${aborted ? "scan aborted" : "scan/report failed"}`,
+        `[forge-data-size] ${aborted ? "scan aborted" : "scan/report failed"}`,
         error,
       );
       schedule(aborted ? timing.abortedRetryMs : timing.failureRetryMs);
@@ -340,7 +340,7 @@ export function createSparkDataSizeTelemetryScheduler(
     } catch (error) {
       // Bug root cause: a failed state read does not mean there is no historical state; continuing collection as a first launch would bypass the persisted rate limit.
       // When the quota cannot be confirmed, stay fail-closed and retry only the state read, never entering collection scheduling.
-      dependencies.logger.warn("[zcode-data-size] failed to read report state", error);
+      dependencies.logger.warn("[forge-data-size] failed to read report state", error);
       schedule(timing.failureRetryMs, initializeFromPersistedState);
       return;
     }
@@ -431,7 +431,7 @@ export function registerDesktopSparkDataSizeTelemetry(options: {
     writeState: (state) => writeSparkDataSizeTelemetryState(options.stateFile, state),
   });
   void desktopScheduler.start().catch((error) => {
-    options.logger.warn("[zcode-data-size] scheduler start failed", error);
+    options.logger.warn("[forge-data-size] scheduler start failed", error);
   });
 }
 

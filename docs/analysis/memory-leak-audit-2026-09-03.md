@@ -28,14 +28,14 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 ### CLI-H1 ✔ Production sessions use the in-memory event store; per-token events stay forever; append copies the whole array
 
 - `apps/spark-cli/packages/adapters/src/storage/index.ts:26-60`: `eventsBySession: Map<SessionId, SessionEvent[]>`, `append` does `set(id, [...events, storedEvent])`, an O(n) copy; only `deleteSession` can delete, and core/bootstrap have no caller.
-- `bootstrap/src/zcode-protocol/server-operations.ts:3493`, `bootstrap/src/app/create-app.ts:558`: every protocol session record gets a `createInMemorySessionEventStore()`.
+- `bootstrap/src/forge-protocol/server-operations.ts:3493`, `bootstrap/src/app/create-app.ts:558`: every protocol session record gets a `createInMemorySessionEventStore()`.
 - `core/src/runtime/methods/model-streaming-event.ts:11-12` → `events.ts:101`: every `ModelStreaming` delta and `ToolCallProgress` goes into the store; compact (`core/src/compact`, `core/src/context`) does not reference eventStore and does not trim it.
 - Growth: one entry per token / per tool progress, only growing for the session's resident lifetime; `[...events, x]` creates O(n²) short-lived garbage and worsens GC; `rebuildProjection()` (`message-persistence.ts:509`) fully reduces the array in several places within a turn.
 - Note: the comment at `events.ts:79-82` says the live sink relies on the store-assigned `sequenceNumber` as the only ordering fact, so "transient events do not enter the store" also needs to guarantee seq allocation, which is a design change.
 
 ### CLI-H2 Subagent child sessions' V4 publisher is never released
 
-- `bootstrap/src/zcode-protocol/server-operations.ts:3225` routes child sessionId events to `v4Gateway.ingestDetachedLiveSession` (`v4-gateway.ts:810-816`), creating for the child id a `ConversationTopicPublisher` (full projection + 2000 log entries), `rawSequenceStates`, `detachedLiveSessions` and a telemetry normalizer.
+- `bootstrap/src/forge-protocol/server-operations.ts:3225` routes child sessionId events to `v4Gateway.ingestDetachedLiveSession` (`v4-gateway.ts:810-816`), creating for the child id a `ConversationTopicPublisher` (full projection + 2000 log entries), `rawSequenceStates`, `detachedLiveSessions` and a telemetry normalizer.
 - All callers of the only release path `cleanupSessionRuntime(sessionId)` (`v4-gateway.ts:1988-2041`) pass the parent id; there is no parent→child mapping.
 - Growth: each subagent run leaks a whole publisher set, resident until process exit even after the parent session closes/deactivates. Violates invariant 5 of `docs/session-idle-deactivation.md`.
 
@@ -47,7 +47,7 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 
 ### UI-H2 ✔ task snapshot in-memory cache unbounded
 
-- `packages/ui/src/hooks/useZCodeTaskService.ts:15-18`: `snapshotCacheByService: WeakMap<service, Map<key, {etag, snapshot}>>`; the outer key is an app-level singleton, effectively permanent; the inner value is a full `ZCodeTaskSnapshot` (including messages). Deletion only happens at `:276` when the snapshot is empty. The persistence layer in the same file has triple limits of 20 entries / 2MB / 256KB; the memory layer has none.
+- `packages/ui/src/hooks/useForgeTaskService.ts:15-18`: `snapshotCacheByService: WeakMap<service, Map<key, {etag, snapshot}>>`; the outer key is an app-level singleton, effectively permanent; the inner value is a full `ForgeTaskSnapshot` (including messages). Deletion only happens at `:276` when the snapshot is empty. The persistence layer in the same file has triple limits of 20 entries / 2MB / 256KB; the memory layer has none.
 - Growth: +1 per opened task, and +1 more when the same task changes messageLimit/model/thoughtLevel.
 
 ### MAIN-H1 ✔ `will-download` listener attached to the process-level defaultSession, guaranteed leak on window close
@@ -83,13 +83,13 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 
 ### Structural root cause B: the services layer lacks "session terminal / close boundary" cleanup
 
-`zcodeAgentService` / `zcodeTaskServiceAdapter` keep several groups of per-session/per-task mirrored state that are only cleared on workspace client replacement or whole dispose; `closeSession`/`closeTask`/`deleteTask`/`session.removed` touch none of them:
+`forgeAgentService` / `forgeTaskServiceAdapter` keep several groups of per-session/per-task mirrored state that are only cleared on workspace client replacement or whole dispose; `closeSession`/`closeTask`/`deleteTask`/`session.removed` touch none of them:
 
-- `zcode-agent/zcodeAgentService.ts:1385, 2119-2137` `sessionEventSequenceStates` (a single entry holds up to 10k ids, about 1-2MB per busy session).
+- `forge-agent/forgeAgentService.ts:1385, 2119-2137` `sessionEventSequenceStates` (a single entry holds up to 10k ids, about 1-2MB per busy session).
 - `:1388-1389` `pendingPermissions`/`pendingUserInputs` written but never read (dead-code leak, one entry per permission request).
 - `:1333, 1879-1888, 2107-2117` `sessionEmitters` only grows, and `emitWorkspaceEvent` linearly scans the whole table; the same file's `pluginOperationProgressEmitters` already self-reclaims with `onDidRemoveLastListener` and can be copied.
 - `:1398-1399` `runtimeModelConfigBySessionKey`, `:1444` `sessionTraceIdBySessionKey` (`listSessions` pours in the entire workspace history each time).
-- `zcode-agent/zcodeTaskServiceAdapter.ts:263, 512-530, 553-575` failed host commands stay in `runtimeCommands` forever (including content + base64 attachments) and keep the task "active" forever.
+- `forge-agent/forgeTaskServiceAdapter.ts:263, 512-530, 553-575` failed host commands stay in `runtimeCommands` forever (including content + base64 attachments) and keep the task "active" forever.
 - `:269, 994-1010, 4344-4353` `toolProjectionMemoryByTaskKey` holds complete tool inputs (whole files for Write/Edit) and only forgets when the tool result arrives; `clearToolProjectionMemory` (`:1008`) is dead code.
 - `:259-272` `taskEmitters`/`globalTaskEmitters`/`overlays`/`taskTargets`/`apiRetryByTaskKey`/`backgroundTaskControlsByTaskKey`/`legacySnapshotTaskKeys` are only cleared by disposeAll.
 - `:267-268, 595-598` the adapter does not subscribe to the runtime lifecycle; after a CLI crash `activePromptInputIds` remains, `drainRuntimeCommands` always exits early, and later enqueued commands keep accumulating.
@@ -110,8 +110,8 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 | `main/appTelemetryRuntime.ts:34,85` | `rendererContexts` only grows by webContents.id, never deleted |
 | `main/desktopHostProcess.ts:695-731` | On reload-respawn, the old host's exit callback unregisters by the shared key and wrongly removes the new host (correctness defect) |
 | `bots/botRemoteWorkspaceBridge.ts:56, 208-244, 268-276` | `runtimeServicesByWorkspaceKey` never invalidates on disconnect/reconnect, pending never settles, and dispose just clears without resolving |
-| `ui/v4/conversationProjectionStore.ts:696-704` + `shared/zcode-protocol-v4/apply.ts:78-83` | During live, `rows.window` only grows, each delta copies the whole array + O(N) findIndex; `loadAllOlder` (`:1018-1150`) merges the full history into window on wide screens |
-| `ui/store/zcodeSessionStore.ts` + `tabStore.ts:346` | The `workspaces[workspaceKey]` bucket has no delete path in the whole repo; `remoteTimelineTaskStore`/`remotePinnedTaskStore` have `clearWorkspace` but no caller |
+| `ui/v4/conversationProjectionStore.ts:696-704` + `shared/forge-protocol-v4/apply.ts:78-83` | During live, `rows.window` only grows, each delta copies the whole array + O(N) findIndex; `loadAllOlder` (`:1018-1150`) merges the full history into window on wide screens |
+| `ui/store/forgeSessionStore.ts` + `tabStore.ts:346` | The `workspaces[workspaceKey]` bucket has no delete path in the whole repo; `remoteTimelineTaskStore`/`remotePinnedTaskStore` have `clearWorkspace` but no caller |
 | `ui/store/taskQueryCacheStore.ts:472`, `hooks/useWorkspaceTaskLists.ts:320-322` | The queryKey includes `limit::version`; every bump/load-more adds a new key without deleting the old |
 | `ui/v4/windowControllerTaskListRegistry.ts:78, 218-228` | `queryCache` caches the whole result under a key containing the search term; every keystroke in the search box adds one |
 | `ui/feedback/feedbackSubmissionJob.ts:115, 410` | Failed jobs are never deleted and hold screenshot base64 ×2 |
@@ -122,19 +122,19 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 | `rpc/src/ipc.ts:119-145` | `IPCServer.disposables` only grows per connection (no production caller today, latent) |
 | `web/src/main.tsx:1865-1881, 2200-2232` + `client/src/websocket.ts:102-105` | On Web bridge switches the ChannelClient has no handle dispose, so in-flight RPCs never settle; the desktop's same-class problem is fixed (see the `messageport.ts:19-24` comment), web was not synced |
 | `rpc/src/remote.ts:294-321` + `persistent-protocol.ts:151-162, 274-285` | Reconnect does not close the old socket, multiple reconnect chains can run concurrently, and after failure two intervals keep running (no production caller today) |
-| `shared/zcode-protocol-v4/wire-assembler.ts:146, 465-491` | `settledByRoute` tombstones unbounded; callers never `discard()` |
+| `shared/forge-protocol-v4/wire-assembler.ts:146, 465-491` | `settledByRoute` tombstones unbounded; callers never `discard()` |
 | `cli adapters/src/exec/node-execution-adapter-base.ts:32` | `backgroundTasks` never deleted, each holding full stdout (30K-150K characters) + an AbortController |
 | `cli core/src/runtime-task/registry.ts:97-137` | Terminal subagent/Workflow entries keep the full `output` + `prompt`; `removeRuntimeBackgroundTask` returns undefined for `Agent`, so `local_agent` is never removed |
 | `cli core/src/tool/executor/background-tasks.ts:311, 250-301` | One 1s `setInterval` per background task, retrying emit failures forever; `ToolExecutorImpl` has no dispose and can pin the whole runtime when the session closes |
 | `cli core/src/tool/executor/impl.ts:57` + `handlers/read.ts:366` etc. | `readFileState` stores the full text, keyed by path+offset+limit, cleared only on compact |
-| `cli bootstrap/src/zcode-protocol-v4/persistent-command-index.ts:41,97` | `sessions` is not cleaned on close/deactivation; the LRU mentioned in the comment does not exist |
+| `cli bootstrap/src/forge-protocol-v4/persistent-command-index.ts:41,97` | `sessions` is not cleaned on close/deactivation; the LRU mentioned in the comment does not exist |
 | `cli v4-gateway.ts:1955-1960` | `disposeSession` passes `clearCommandInbox: false`; every closed session leaves a 512-entry ack bucket |
-| `cli server-operations.ts:1861` + `session-residency.ts:79` | Once `legacyStreamSubscribed` is set it is never cleared (no unsubscribe RPC), and the desktop still uses this path (`services/.../zcodeTaskServiceAdapter.ts:3306`); once hit, the whole record never deactivates, compounding CLI-H1 into continuous growth |
+| `cli server-operations.ts:1861` + `session-residency.ts:79` | Once `legacyStreamSubscribed` is set it is never cleared (no unsubscribe RPC), and the desktop still uses this path (`services/.../forgeTaskServiceAdapter.ts:3306`); once hit, the whole record never deactivates, compounding CLI-H1 into continuous growth |
 
 ## 3. Low risk (summary)
 
 - main: `closedTabIds` tombstones unbounded; `closeWindow()` bypasses `closeTab()` and leaves downloads/scope tables; `sessionRoutes` not deleted on session close; `desktopRemoteSessions` `PendingConnect` has no timeout; `webRemoteControlManager.stopWindowRuntime` does not delete `availableTasksByWindowId`; `promptAttachmentTransferService` unsubscribed emitters stay forever; host→main pending requests have no timeout; `hostLogRelay.rawLogs` unbounded before the first structured log; `fetchRemoteAppConfig` has no timeout and no size limit; `applicationIcons` caches null forever.
-- services: `ZCodeAgentProcessManager.ownedProcesses` kept forever when cleanup fails; `attachmentFlowRoutes` commit/abort does not delete; syncer per-workspace state has no release entry; `workspaceProviderRegistryByKey` only grows; feedback `uploadOssForm` misses an error listener so the Promise never settles; feishu `typingReactionIds` module-level only deleted after a successful DELETE, `userDisplayNameCache` never evicted; `bindCodes`/`recentRemoteReconnectAtByKey` not pruned; `cuaOperationTurnTracker.lastSeqBySession` not cleared on session-closed; `featureGates` accumulate by apiKey.
+- services: `ForgeAgentProcessManager.ownedProcesses` kept forever when cleanup fails; `attachmentFlowRoutes` commit/abort does not delete; syncer per-workspace state has no release entry; `workspaceProviderRegistryByKey` only grows; feedback `uploadOssForm` misses an error listener so the Promise never settles; feishu `typingReactionIds` module-level only deleted after a successful DELETE, `userDisplayNameCache` never evicted; `bindCodes`/`recentRemoteReconnectAtByKey` not pruned; `cuaOperationTurnTracker.lastSeqBySession` not cleared on session-closed; `featureGates` accumulate by apiKey.
 - ui: `useComposerAttachments` three Map refs with no unmount cleanup (in-flight uploads not aborted); `conversationProjectionStore.close()` does not clear listeners/snapshot; `optimisticCommands` non-sendText has no TTL; `useRemoteConnectionLogs` unbounded; `workspaceHomePathCache`/`statusCache` keys include the reconnect id; `ToolLayout.toolLayoutOpenState` unbounded; `ConversationRowView` PDF preview blob/Abort has no unmount cleanup.
 - cli: `sleep()` on normal wake does not remove the abort listener; protocol record `seqBySourceEventKey`/`streamedToolCallIdsWithInput` unbounded; `RawSequenceState.seenEventIds/appliedEventIds` unbounded; `waitForBackgroundTask` leaves a residual continuation after abort; `requestClient` replay leaves about 360 pending keys per hour; MCP telemetry sampling failure records not released; `node-repl` closures pin the first context.
 - rpc/shared: `getChannel` leaves the listener hanging when no filter matches; `EventMultiplexer.disposables` not removed on disconnect; `CancellationTokenSource` only cancels, never disposes.
@@ -142,7 +142,7 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 ## 4. Confirmed-clean areas (coverage note)
 
 - main: window-level Maps are uniformly deleted on `browser-window-created → closed`; per-host listeners die with the UtilityProcess; BroadcastHub claims have TTL+limit; TaskRealtimeBus's other tables have timeouts/limits; telemetry family samples are limited; autoUpdater/OAuth/CUA/webRemoteControl transport timers are paired; all 36 preload `on*` return cancel functions; no `setMaxListeners` and no `fs.watch` anywhere.
-- services: `zcodeStdioTransport`/`zcodeProtocolClient` pending deleted on all paths; `zcodeAgentProcessManager`'s main table cleanup complete; `zcodeAgentConnectionScope` has dual 1024-frame/32MiB limits; the coalescer is bounded; git/process/repo-snapshot/repo-wiki/telemetryCore/settings-sync/plugin-sync/model-provider all clean up in finally; `node.ts` disposeAll covers everything.
+- services: `forgeStdioTransport`/`forgeProtocolClient` pending deleted on all paths; `forgeAgentProcessManager`'s main table cleanup complete; `forgeAgentConnectionScope` has dual 1024-frame/32MiB limits; the coalescer is bounded; git/process/repo-snapshot/repo-wiki/telemetryCore/settings-sync/plugin-sync/model-provider all clean up in finally; `node.ts` disposeAll covers everything.
 - ui: `logger.ts` does not buffer; streaming text is string concatenation with no chunk array kept; `removeTaskState` fully deletes 7 sub-tables; timeline virtualization + a 4000-entry LRU row-height cache; all Observers disconnect; createObjectURL is paired with revoke except the PDF preview; streamdown cache 100 entries; `v4` registries dispose after keep-warm; `pendingCommandRegistry` has a 24h TTL.
 - cli: `SessionResidentPool` has four complete delete paths (but the eligible condition is pinned by legacy subscribe, see the medium-risk table); provider streaming keeps no SSE chunks, abort listener/linked controller cleaned in finally; http `maxResponseBytes` + `reader.cancel`; telemetry `maxActiveCalls=1000`, OTLP queue 2000, trace writers 5000; MCP per-session lease closes 30s after reaching zero; foreground Bash output bounded, `activeExecutions` cleaned in finally; subagent runner abort/watchdog disposed on all paths.
 - rpc/server/shared: `ChannelClient`/`ChannelServer` main tables deleted on four paths; Logging/NetworkTelemetry middleware stateless; `PersistentProtocol` replay has dual 8MiB/45s limits; server `hostCapability` has TTL; `remote/connect.ts` dispose complete; web remote control has 6 paired timers and `pairedWaiters` deleted on all paths; renderer bootstrap all return cleanup.
@@ -165,7 +165,7 @@ The audit conclusions only locate risks and contain no code changes. Before fixi
 
 ## 7. Verification suggestions
 
-- Capture runtime evidence before fixing: for the renderer, use DevTools heap snapshots to compare `TokenizedCode`/`ZCodeTaskSnapshot` instance counts; for host/CLI, use timed `process.memoryUsage()` samples + `--heapsnapshot-signal`, comparing `SessionEvent`, `PendingStreamBatch` and `streamSubscriptions` sizes.
+- Capture runtime evidence before fixing: for the renderer, use DevTools heap snapshots to compare `TokenizedCode`/`ForgeTaskSnapshot` instance counts; for host/CLI, use timed `process.memoryUsage()` samples + `--heapsnapshot-signal`, comparing `SessionEvent`, `PendingStreamBatch` and `streamSubscriptions` sizes.
 - Reproduction scripts: open and close the window 20 times and watch the main process `defaultSession.listenerCount("will-download")`; run 30 rounds of streaming output in one session and watch the CLI RSS curve; in a bot scenario, disconnect the remote workspace and observe whether the typing requests stop.
 
 ## 8. 2026-09-04 real-machine log observations (after the diagnostic logging shipped)

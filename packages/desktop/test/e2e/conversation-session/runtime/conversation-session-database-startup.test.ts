@@ -251,7 +251,7 @@ describe("global database migration startup gate", () => {
     await prepareV4ConversationE2E();
     await quitElectronAppGracefully();
     const paths = getE2EAppDataPaths();
-    const caseRoot = join(paths.workspace, ".zcode-e2e", "database-startup-invalid-project");
+    const caseRoot = join(paths.workspace, ".forge-e2e", "database-startup-invalid-project");
     const parent = join(caseRoot, "former-parent");
     const project = join(parent, "old-project");
     const settingsPath = join(paths.appDataDir, "setting.json");

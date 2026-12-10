@@ -61,7 +61,7 @@ description 必须在开头明确：
 descriptions，并由 `tools/list` 自动化锁定。
 
 当前模型路由与 Browser Use guidance 合同以 Browser Use plugin `0.3.0` 发布。插件包 `package.json`、
-`.zcode-plugin/plugin.json`、`OFFICIAL_PLUGIN_DEFINITIONS`、SEA `officialSeaPlugins` 与
+`.forge-plugin/plugin.json`、`OFFICIAL_PLUGIN_DEFINITIONS`、SEA `officialSeaPlugins` 与
 `NODE_REPL_SERVER_VERSION` 的版本必须完全一致；bootstrap 自动化负责校验前三处，SEA build
 自动化负责校验 package/manifest/SEA 清单，MCP server 自动化负责校验 serverInfo 与 package，
 通过重叠事实源把五处版本机械闭环。禁止再次出现插件内容已升版、官方 seed、SEA asset path 或

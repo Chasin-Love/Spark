@@ -68,7 +68,7 @@ Model Config Rules 是数组拼接，Personal 在后：
 
 ```ts
 const effectiveModelRules = new ModelConfigRules([
-  ...zcodeBuiltinModelRules.rules(),
+  ...forgeBuiltinModelRules.rules(),
   ...personalModelRules.rules(),
 ]);
 ```
@@ -157,7 +157,7 @@ Hidden Provider 不再获得 `access` 或 `baseURL` 的校验豁免。
   },
   "api": {
     "type": "anthropic-messages",
-    "baseURL": "https://zcode.z.ai/api/v1/off-peak/anthropic"
+    "baseURL": "https://forge.z.ai/api/v1/off-peak/anthropic"
   },
   "models": ["GLM-5.2", "GLM-5-Turbo"]
 }
@@ -390,7 +390,7 @@ M4 完成时通过 `dep:refs`、`rg` 和 `knip` 审计以下闲时用途：
 
 - `ProviderConfig.executionOnly`；
 - `sendText.turnRuntimeModel`；
-- 闲时用途的完整 `ZCodeModelRuntimeConfig`；
+- 闲时用途的完整 `ForgeModelRuntimeConfig`；
 - `buildOffPeakTurnRuntimeModel`；
 - `TurnExecutionModel`；
 - `ExecutionScopedModelSource` / `createTurnExecutionModelSource`；
@@ -617,7 +617,7 @@ Execution-scoped Submission 不执行 Session 模型预检，不读取或修复 
 
 以下生产结构及其专用测试已经删除：
 
-- `turnRuntimeModel` 与 `ZCodeModelRuntimeConfig` 单轮快照；
+- `turnRuntimeModel` 与 `ForgeModelRuntimeConfig` 单轮快照；
 - `TurnExecutionModel`；
 - `ExecutionScopedModelSource`；
 - `runtime-model-factory.ts`；

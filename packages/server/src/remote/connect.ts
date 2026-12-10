@@ -214,7 +214,7 @@ async function connectRemoteUnchecked(
 
   // Forward stderr for debugging
   stream.stderr.on("data", (chunk: Buffer) => {
-    // the remote zcode-server's service logs go to stderr; writing them straight to host stderr can get them swallowed by the structured-log relay.
+    // the remote forge-server's service logs go to stderr; writing them straight to host stderr can get them swallowed by the structured-log relay.
     // convert them to host console logs here, so remote sqlite init/lock-conflict logs reliably appear in the connection log panel and startup terminal.
     console.log(`[remote] ${chunk.toString().trimEnd()}`);
   });
@@ -412,5 +412,5 @@ function buildRemoteServerCommand(
       );
     }
   }
-  return `${envParts.join(" ")} ~/.spark/server/node ~/.spark/server/zcode-server.cjs --prepare-credentials`;
+  return `${envParts.join(" ")} ~/.spark/server/node ~/.spark/server/forge-server.cjs --prepare-credentials`;
 }

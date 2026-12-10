@@ -19,11 +19,11 @@ import { candidateBaseDirs } from "./bundled-plugins.js";
  * It is not a plugin: not in the official market catalog, no enable/disable switch, cannot be uninstalled, and appears neither on the settings page nor in the `$` reference panel.
  * The tools of a product feature are registered by runtime, and the skills teaching the model to use these tools must be equally unremovable -
  * the root cause of the 2026-09-19 "/workflow disappeared" incident was exactly that the dynamic-workflows skill and the command both lived in
- * the user-uninstallable zcode-guide plugin (docs/dynamic-workflow/authoring.md "The `/workflow` command and the skill").
+ * the user-uninstallable forge-guide plugin (docs/dynamic-workflow/authoring.md "The `/workflow` command and the skill").
  *
  * The three runtime forms resolve to the same skills directory:
  * - Dev / Electron desktop: find `packages/bundled-skills` next to the entry along the official-plugin-style candidate directories, read in place, no copy.
- * - SEA binary: assets embedded under the `zcode-bundled-skills/` prefix, extracted on first launch by content hash into
+ * - SEA binary: assets embedded under the `forge-bundled-skills/` prefix, extracted on first launch by content hash into
  *   `<cli storage>/bundled-skills/<hash>/`; the directory name is the content identity, repeated starts are idempotent, and concurrency has only one winner.
  * - Remote host: prepare-prebuilds stages the directory next to the remote spark.cjs, same path as desktop.
  */
@@ -48,9 +48,9 @@ const BUNDLED_SKILL_PACK_ROOT_CANDIDATES = [
   `../../../${BUNDLED_SKILL_PACK_DIRECTORY_NAME}`,
 ] as const;
 
-export const SEA_BUNDLED_SKILL_ASSET_PREFIX = "zcode-bundled-skills/";
+export const SEA_BUNDLED_SKILL_ASSET_PREFIX = "forge-bundled-skills/";
 const SEA_BUNDLED_SKILL_MANIFEST_ASSET_KEY = `${SEA_BUNDLED_SKILL_ASSET_PREFIX}manifest.json`;
-const SEED_MARKER_FILE = ".zcode-bundled-skills-seed.json";
+const SEED_MARKER_FILE = ".forge-bundled-skills-seed.json";
 
 /**
  * Listed after all plugin roots (the adapters plugin roots start from FIRST_PLUGIN_PRIORITY): same-named skills take the first by discovery order,

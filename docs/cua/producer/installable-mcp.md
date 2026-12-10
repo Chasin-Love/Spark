@@ -3,7 +3,7 @@
 > DEPRECATED. The Python MCP server that lived in this repo is **removed**, so
 > there is no longer a Python distribution to install. The canonical CUA MCP
 > tool is now the TypeScript package **@spark/cua** (npm). This document
-> described the old `uvx --from zcode-cua[macos]@<wheel> zcode-cua` install
+> described the old `uvx --from forge-cua[macos]@<wheel> forge-cua` install
 > profiles, the private-PyPI / file-share distribution flows, and the
 > `scripts/package_mcp_distribution.py` release-bundle pipeline — all of which
 > targeted the removed Python wheel and no longer apply.
@@ -35,4 +35,4 @@ skill, screenshot-pipeline parity fixtures) is described in the top-level
 git history of this repo (see the commit prior to `refactor/deprecate-python`).
 
 Current producer integration is documented in the
-[monorepo migration guide](../zcode-cua-monorepo-migration.md).
+[monorepo migration guide](../forge-cua-monorepo-migration.md).

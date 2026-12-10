@@ -12,7 +12,7 @@
  * present; absent means not drawn, never substituting 0 for unknown.
  */
 
-import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/forge-protocol-v4";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import {
   formatWorkflowAge,

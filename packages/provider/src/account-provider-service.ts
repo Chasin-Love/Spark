@@ -155,7 +155,7 @@ export class AccountProviderService implements ProviderSource<AccountProviderCon
       let config: ProviderConfigSnapshot | undefined;
       try {
         config = await this.#configSource.read();
-        const configuredProviders = config.zcodeBuiltinProviders;
+        const configuredProviders = config.forgeBuiltinProviders;
         const { providers, states } = await this.#resolve({
           configRevision: config.sparkBuiltinRevision,
           configuredProviders,

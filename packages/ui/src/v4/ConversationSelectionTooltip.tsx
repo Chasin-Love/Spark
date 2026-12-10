@@ -20,7 +20,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import {
   createConversationSelectionReference,

@@ -6,7 +6,7 @@ Implement the minimal usable core of the Agent Loop: the Turn state machine + ev
 
 ## Minimal CLI entry
 
-Before the TUI and interactive input are done, the CLI first provides `zcode --prompt "<text>"` as the thinnest headless entry.
+Before the TUI and interactive input are done, the CLI first provides `forge --prompt "<text>"` as the thinnest headless entry.
 
 The call chain is fixed as:
 

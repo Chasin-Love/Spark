@@ -161,7 +161,7 @@ const PLUGIN_MATERIAL_BYTE_LIMIT = 4 * 1024 * 1024;
 const PLUGIN_SOURCE_CHANGED_CODE = "SPARK_PLUGIN_SOURCES_CHANGED";
 const PLUGIN_STANDARD_ENTRY_NAMES = new Set([
   ".spark-plugin",
-  ".zcode-plugin",
+  ".forge-plugin",
   ".claude-plugin",
   ".codex-plugin",
   ".mcp.json",

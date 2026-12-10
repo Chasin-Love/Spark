@@ -17,7 +17,7 @@ export async function prepareWorkspaceWithSparkSessionService(params: {
   sparkSessionService: Pick<ISparkSessionService, "readWorkspacePresentation">;
 }): Promise<SparkWorkspacePrepareResult> {
   const startedAt = Date.now();
-  logger.info("[zcode-workspace-presentation] workspace prepare start", {
+  logger.info("[forge-workspace-presentation] workspace prepare start", {
     workspacePath: params.workspacePath,
     workspaceIdentity: params.workspaceIdentity ?? null,
     provider: params.provider,
@@ -30,7 +30,7 @@ export async function prepareWorkspaceWithSparkSessionService(params: {
       workspaceIdentity: params.workspaceIdentity,
     });
   } catch (error) {
-    logger.warn("[zcode-workspace-presentation] readWorkspacePresentation failed", {
+    logger.warn("[forge-workspace-presentation] readWorkspacePresentation failed", {
       workspacePath: params.workspacePath,
       workspaceIdentity: params.workspaceIdentity ?? null,
       provider: params.provider,
@@ -43,7 +43,7 @@ export async function prepareWorkspaceWithSparkSessionService(params: {
   const readPresentationDurationMs = Date.now() - startedAt;
   const configOptions = sparkWorkspacePresentationToConfigOptions(presentation.mode);
   const totalDurationMs = Date.now() - startedAt;
-  logger.info("[zcode-workspace-presentation] readWorkspacePresentation done", {
+  logger.info("[forge-workspace-presentation] readWorkspacePresentation done", {
     workspacePath: params.workspacePath,
     workspaceIdentity: params.workspaceIdentity ?? null,
     provider: params.provider,
@@ -56,7 +56,7 @@ export async function prepareWorkspaceWithSparkSessionService(params: {
   return {
     workspacePath: params.workspacePath,
     preparedSessionId: "",
-    version: "ZCode Protocol/1",
+    version: "Forge Protocol/1",
     provider: params.provider,
     configOptions,
     slashCommands: presentation.slashCommands,

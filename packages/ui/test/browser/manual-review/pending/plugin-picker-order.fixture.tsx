@@ -82,7 +82,7 @@ function Fixture() {
             workspacePath="/fixture"
             workspaceIdentity="ssh:fixture"
             sessionId={sessionId}
-            provider="zcode"
+            provider="forge"
             container={container}
           />
         </LexicalComposer>

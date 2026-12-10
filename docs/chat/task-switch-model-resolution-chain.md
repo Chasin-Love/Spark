@@ -59,6 +59,6 @@ and the old projection must not keep being sent as authoritative.
 - `packages/ui/src/v4/conversationProjectionStore.ts`
 - `packages/ui/src/v4/agentConversationTransport.ts`
 - `packages/ui/src/v4/composer/V4ComposerToolbar.tsx`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/conversation-topic-publisher.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/conversation-topic-publisher.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`

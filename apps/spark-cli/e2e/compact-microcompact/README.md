@@ -37,7 +37,7 @@ Run only the output-token Continue E2E:
 
 ```bash
 pnpm -r --filter @spark/bootstrap... build
-pnpm --filter zcode-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=output-token-continuation
+pnpm --filter forge-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=output-token-continuation
 ```
 
 This case awaits App creation and resumes the original session after both success and exhaustion.
@@ -54,20 +54,20 @@ node e2e/compact-microcompact/run.mjs --case=background-bash
 Run only the Bash read-state E2E from this monorepo worktree:
 
 ```bash
-pnpm --filter zcode-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=bash-read-state
+pnpm --filter forge-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=bash-read-state
 ```
 
 Run only the read-state hash cold-resume E2E:
 
 ```bash
 pnpm -r --filter @spark/bootstrap... build
-pnpm --filter zcode-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=read-state-hash-resume
+pnpm --filter forge-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=read-state-hash-resume
 ```
 
 Run the fake OpenAI Responses compact compatibility E2E with no real API key:
 
 ```bash
-pnpm --filter zcode-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=openai-responses-compact
+pnpm --filter forge-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs --case=openai-responses-compact
 ```
 
 Run one case:
@@ -85,14 +85,14 @@ node e2e/compact-microcompact/run.mjs --dry-run
 ## Docker
 
 ```bash
-docker build -f e2e/compact-microcompact/Dockerfile -t zcode-compact-microcompact .
-docker run --rm -e SPARK_API_KEY zcode-compact-microcompact
+docker build -f e2e/compact-microcompact/Dockerfile -t forge-compact-microcompact .
+docker run --rm -e SPARK_API_KEY forge-compact-microcompact
 ```
 
 Run only the local scripted background Bash case in Docker, with no API key:
 
 ```bash
-docker run --rm zcode-compact-microcompact --case=background-bash
+docker run --rm forge-compact-microcompact --case=background-bash
 ```
 
 To export artifacts from a disposable Docker run:
@@ -102,7 +102,7 @@ mkdir -p .tmp/compact-e2e
 docker run --rm \
   --env-file .env \
   -v "$PWD/.tmp/compact-e2e:/artifacts" \
-  zcode-compact-microcompact \
+  forge-compact-microcompact \
   --artifacts-dir=/artifacts
 ```
 
@@ -122,7 +122,7 @@ docker build \
   --build-arg NODE_IMAGE=node:24-bookworm-slim \
   --build-arg NPM_CONFIG_REGISTRY=https://registry.npmmirror.com \
   -f e2e/compact-microcompact/Dockerfile \
-  -t zcode-compact-microcompact .
+  -t forge-compact-microcompact .
 ```
 
 `@mbears` packages default back to `https://registry.npmjs.org/` because some mirrors may not sync private or scoped packages. Override `MBEARS_NPM_CONFIG_REGISTRY` only when your mirror has those packages.
@@ -134,7 +134,7 @@ docker run --rm \
   --env-file .env \
   -e NODE_EXTRA_CA_CERTS=/certs/provider-ca.pem \
   -v /path/to/provider-ca.pem:/certs/provider-ca.pem:ro \
-  zcode-compact-microcompact
+  forge-compact-microcompact
 ```
 
 If your base image has working distro package repositories, you can also build with `--build-arg INSTALL_CA_CERTIFICATES=true`.

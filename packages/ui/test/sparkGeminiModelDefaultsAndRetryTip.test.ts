@@ -6,7 +6,7 @@ import { parseSparkBuiltinModelConfigRules } from "@spark/provider";
 const cfg = (f: string) => JSON.parse(readFileSync(resolve(__dirname, "../../../config/provider", f), "utf8"));
 
 describe("Gemini model defaults for manually added models", () => {
-  for (const file of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+  for (const file of ["forge-builtin.json", "forge-builtin.test.json"]) {
     describe(file, () => {
       const d = cfg(file);
       const rules = d.config.modelConfigRules.modelRules as any[];

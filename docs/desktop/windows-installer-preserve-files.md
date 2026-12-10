@@ -6,7 +6,7 @@ A managed over-the-top update only removes files the Spark release package decla
 
 ## Ownership Manifest
 
-- At packaging time, generate `.zcode-install-manifest` at the root of the Windows app output directory, one relative file path per line (backslash-separated, UTF-8, newline-terminated). The manifest contains only files the release package actually carries.
+- At packaging time, generate `.forge-install-manifest` at the root of the Windows app output directory, one relative file path per line (backslash-separated, UTF-8, newline-terminated). The manifest contains only files the release package actually carries.
 - The manifest file is installed with the app package for the old uninstaller to read on the next update; the manifest itself is also a Spark-owned file, but the cleanup traversal skips its self-referencing entry to avoid deleting currently open metadata; later installs still write a new manifest.
 - `customRemoveFiles` deletes only files listed in the manifest, never the install directory root or any unlisted file/directory. A delete failure immediately aborts the old uninstaller and keeps the unprocessed files, leaving the installer to report the failure.
 - When the manifest is missing or unreadable, use the migration-safe policy: the current uninstaller deletes no install-directory files, the install continues, and old-version leftovers are kept. Note: the first upgrade from an old version without a manifest still runs the old uninstaller first; the old uninstaller may recursively delete the whole directory, and this spec does not yet promise unrelated-file preservation on that path, which needs a separately implemented rollback-capable legacy migration.

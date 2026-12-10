@@ -3,7 +3,7 @@
 PDF Processing Toolkit — All-in-One CLI
 
 Usage:
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" pdf.py <command> [args...]
+    "$(command -v spark-python || command -v forge-python || command -v python3)" pdf.py <command> [args...]
 
 Commands:
     env.check [--json]          Check environment dependencies
@@ -446,7 +446,7 @@ def env_check(argv: list):
     show("tectonic", s_tec, optional=True)
 
     print("\n=== Install Commands (optional engines \u2014 install only when a route needs them, with the user's OK) ===")
-    print("  Core Python: \"$(command -v spark-python || command -v zcode-python || command -v python3)\" -m pip install reportlab pypdf PyMuPDF pikepdf pdfplumber")
+    print("  Core Python: \"$(command -v spark-python || command -v forge-python || command -v python3)\" -m pip install reportlab pypdf PyMuPDF pikepdf pdfplumber")
     print("  Node.js:     brew install node (macOS) / apt install nodejs (Ubuntu)")
     print("  Playwright:  npm install -g playwright && npx playwright install chromium   # large download, minutes")
     if os.environ.get('SPARK_PREINSTALLED_TOOLS_AVAILABLE'):
@@ -813,7 +813,7 @@ def pages_clean(argv: list):
     try:
         import pdfplumber
     except ImportError:
-        Output.error("DependencyMissing", "pdfplumber required: \"$(command -v spark-python || command -v zcode-python || command -v python3)\" -m pip install pdfplumber")
+        Output.error("DependencyMissing", "pdfplumber required: \"$(command -v spark-python || command -v forge-python || command -v python3)\" -m pip install pdfplumber")
 
     blank_indices = []  # 0-indexed
     total_pages = 0
@@ -844,7 +844,7 @@ def pages_clean(argv: list):
     try:
         import pikepdf
     except ImportError:
-        Output.error("DependencyMissing", "pikepdf required: \"$(command -v spark-python || command -v zcode-python || command -v python3)\" -m pip install pikepdf")
+        Output.error("DependencyMissing", "pikepdf required: \"$(command -v spark-python || command -v forge-python || command -v python3)\" -m pip install pikepdf")
 
     try:
         doc = pikepdf.open(str(src))

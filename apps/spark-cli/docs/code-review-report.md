@@ -1,4 +1,4 @@
-# zcode-cli End-to-End In-Depth Code Review Report
+# forge-cli End-to-End In-Depth Code Review Report
 
 > Review scope: all 15 subpackages under `/apps/spark-cli/packages`
 > Review date: 2026-06-04
@@ -281,9 +281,9 @@ export function evaluateRewindTarget()                     // → core/runtime/h
 - **Risk**: bootstrap's assembly responsibility is mixed with workflow runtime logic
 - **Suggestion**: split into an independent `@spark/workflow-runner` package
 
-##### P1-9: the zcode-protocol subsystem is embedded in bootstrap
+##### P1-9: the forge-protocol subsystem is embedded in bootstrap
 
-- **Evidence**: `zcode-protocol/` has 13 files (~4000 lines), containing a complete JSON-RPC server
+- **Evidence**: `forge-protocol/` has 13 files (~4000 lines), containing a complete JSON-RPC server
 - **Risk**: the protocol layer is coupled with bootstrap
 - **Suggestion**: split into an independent `@spark/protocol-server` package
 
@@ -492,10 +492,10 @@ webfetch.ts → webfetch-cache.ts, webfetch-constants.ts, webfetch-content.ts,
 
 #### P1-C: Split the subsystems out of bootstrap
 
-- **Scope of change**: `bootstrap/src/app/script-workflow-*.ts`, `bootstrap/src/zcode-protocol/`
+- **Scope of change**: `bootstrap/src/app/script-workflow-*.ts`, `bootstrap/src/forge-protocol/`
 - **Migration steps**:
   1. script-workflow → `@spark/workflow-runner` package
-  2. zcode-protocol → `@spark/protocol-server` package
+  2. forge-protocol → `@spark/protocol-server` package
   3. bootstrap references them through dependencies
 - **Risk**: medium — inter-package dependencies need adjusting
 - **Verification**: `pnpm run typecheck` + `pnpm run test:unit`

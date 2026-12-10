@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@spark/shared";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { forgeProtocolMethods, type ForgeProtocolMessage } from "@spark/shared";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 import type { SparkApp } from "../src/app/types.js";
 
-async function request(server: ZCodeProtocolAgentServer, method: string, params: unknown) {
-  const response = await server.handleMessage({ id: 1, method, params } as ZCodeProtocolMessage);
+async function request(server: ForgeProtocolAgentServer, method: string, params: unknown) {
+  const response = await server.handleMessage({ id: 1, method, params } as ForgeProtocolMessage);
   if (!response || !("result" in response)) throw new Error(JSON.stringify(response));
   return response.result;
 }
@@ -13,10 +13,10 @@ async function request(server: ZCodeProtocolAgentServer, method: string, params:
 describe("Session 原选择与输入协议", () => {
   it("完整配置命令保留档位，Session read 不用候选名单过滤原选择", async () => {
     let app!: ReturnType<typeof createFakeApp>;
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => (app = createFakeApp(options)),
     });
-    await request(server, zcodeProtocolMethods.sessionCreate, {
+    await request(server, forgeProtocolMethods.sessionCreate, {
       workspace: { workspacePath: "/fixture", workspaceKey: "/fixture" },
     });
     const setModel = vi.spyOn(app, "setModel");
@@ -25,7 +25,7 @@ describe("Session 原选择与输入协议", () => {
       modelId: "glm-4-air",
       options: { reasoningLevel: "deep" },
     };
-    const result = await request(server, zcodeProtocolMethods.sessionSetModel, {
+    const result = await request(server, forgeProtocolMethods.sessionSetModel, {
       sessionId: app.sessionId,
       model: selection,
     });
@@ -36,13 +36,13 @@ describe("Session 原选择与输入协议", () => {
       options: { reasoningLevel: "removed-level" },
     });
     expect(
-      await request(server, zcodeProtocolMethods.sessionRead, { sessionId: app.sessionId }),
+      await request(server, forgeProtocolMethods.sessionRead, { sessionId: app.sessionId }),
     ).toMatchObject({
       settings: {
         model: { current: { ...selection, options: { reasoningLevel: "removed-level" } } },
       },
     });
-    await request(server, zcodeProtocolMethods.sessionClose, { sessionId: app.sessionId });
+    await request(server, forgeProtocolMethods.sessionClose, { sessionId: app.sessionId });
   });
 
   it("旧协议 session/send 的 Selection 不在 Registry 时在接纳前拒绝，不进入 Core 建模", async () => {
@@ -51,22 +51,22 @@ describe("Session 原选择与输入协议", () => {
     // Now it shares model-admission with V4: -32031 + SPARK_RUNTIME_MODEL_UNAVAILABLE + modelUnavailable.
     let app!: ReturnType<typeof createFakeApp>;
     const sendInput = vi.fn();
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => (app = createFakeApp(options, { sendInput })),
     });
-    await request(server, zcodeProtocolMethods.sessionCreate, {
+    await request(server, forgeProtocolMethods.sessionCreate, {
       workspace: { workspacePath: "/fixture", workspaceKey: "/fixture" },
     });
     const explicit = await server.handleMessage({
       id: 2,
-      method: zcodeProtocolMethods.sessionSend,
+      method: forgeProtocolMethods.sessionSend,
       params: {
         sessionId: app.sessionId,
         inputId: "stale-explicit",
         content: "hi",
         modelSelection: { providerId: "account:bigmodel-start-plan", modelId: "glm-5" },
       },
-    } as ZCodeProtocolMessage);
+    } as ForgeProtocolMessage);
     expect(explicit).toMatchObject({
       error: {
         code: -32031,
@@ -77,14 +77,14 @@ describe("Session 原选择与输入协议", () => {
     vi.spyOn(app, "listModels").mockReturnValue([]);
     const resident = await server.handleMessage({
       id: 3,
-      method: zcodeProtocolMethods.sessionSend,
+      method: forgeProtocolMethods.sessionSend,
       params: { sessionId: app.sessionId, inputId: "stale-resident", content: "hi" },
-    } as ZCodeProtocolMessage);
+    } as ForgeProtocolMessage);
     expect(resident).toMatchObject({
       error: { code: -32031, data: { reasonCode: "modelUnavailable" } },
     });
     expect(sendInput).not.toHaveBeenCalled();
-    await request(server, zcodeProtocolMethods.sessionClose, { sessionId: app.sessionId });
+    await request(server, forgeProtocolMethods.sessionClose, { sessionId: app.sessionId });
   });
 
   it("旧协议 session/goal 的 set / replace / resume 在会话模型失效时先拒绝，不写目标、不续跑", async () => {
@@ -111,7 +111,7 @@ describe("Session 原选择与输入协议", () => {
       target = { ...target, status } as never;
       return target;
     });
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) =>
         (app = createFakeApp(options, {
           continueActiveTarget,
@@ -120,7 +120,7 @@ describe("Session 原选择与输入协议", () => {
           updateTargetStatus: updateTargetStatus as never,
         })),
     });
-    await request(server, zcodeProtocolMethods.sessionCreate, {
+    await request(server, forgeProtocolMethods.sessionCreate, {
       workspace: { workspacePath: "/fixture", workspaceKey: "/fixture" },
     });
     const listModels = vi.spyOn(app, "listModels").mockReturnValue([]);
@@ -130,9 +130,9 @@ describe("Session 原选择与输入协议", () => {
     expect(
       await server.handleMessage({
         id: 2,
-        method: zcodeProtocolMethods.sessionGoal,
+        method: forgeProtocolMethods.sessionGoal,
         params: { sessionId: app.sessionId, action: "set", objective: "ship it" },
-      } as ZCodeProtocolMessage),
+      } as ForgeProtocolMessage),
     ).toMatchObject(rejected);
     expect(setTarget).not.toHaveBeenCalled();
     expect(target).toBeNull();
@@ -151,9 +151,9 @@ describe("Session 原选择与输入协议", () => {
     expect(
       await server.handleMessage({
         id: 3,
-        method: zcodeProtocolMethods.sessionGoal,
+        method: forgeProtocolMethods.sessionGoal,
         params: { sessionId: app.sessionId, action: "resume" },
-      } as ZCodeProtocolMessage),
+      } as ForgeProtocolMessage),
     ).toMatchObject(rejected);
     expect(updateTargetStatus).not.toHaveBeenCalled();
     expect(target).toMatchObject({ status: "paused" });
@@ -162,9 +162,9 @@ describe("Session 原选择与输入协议", () => {
     expect(
       await server.handleMessage({
         id: 4,
-        method: zcodeProtocolMethods.sessionGoal,
+        method: forgeProtocolMethods.sessionGoal,
         params: { sessionId: app.sessionId, action: "replace", objective: "new goal" },
-      } as ZCodeProtocolMessage),
+      } as ForgeProtocolMessage),
     ).toMatchObject(rejected);
     expect(setTarget).not.toHaveBeenCalled();
     expect(target).toMatchObject({ objective: "paused goal", status: "paused" });
@@ -172,7 +172,7 @@ describe("Session 原选择与输入协议", () => {
 
     // After the model becomes available again the same command succeeds: resume makes it active and continues.
     listModels.mockRestore();
-    const resumed = await request(server, zcodeProtocolMethods.sessionGoal, {
+    const resumed = await request(server, forgeProtocolMethods.sessionGoal, {
       sessionId: app.sessionId,
       action: "resume",
       inputId: "goal_resume_ok",
@@ -184,7 +184,7 @@ describe("Session 原选择与输入协议", () => {
         expect.objectContaining({ inputId: "goal_resume_ok" }),
       ),
     );
-    await request(server, zcodeProtocolMethods.sessionClose, { sessionId: app.sessionId });
+    await request(server, forgeProtocolMethods.sessionClose, { sessionId: app.sessionId });
   });
 
   it("附件 Selection 进入同一个 input intent，执行凭据只进入非持久执行依赖", async () => {
@@ -198,10 +198,10 @@ describe("Session 原选择与输入协议", () => {
       turnId: "turn" as never,
       completion,
     }));
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => (app = createFakeApp(options, { sendInput })),
     });
-    await request(server, zcodeProtocolMethods.sessionCreate, {
+    await request(server, forgeProtocolMethods.sessionCreate, {
       workspace: { workspacePath: "/fixture", workspaceKey: "/fixture" },
     });
     const selection = {
@@ -214,7 +214,7 @@ describe("Session 原选择与输入协议", () => {
       ...app.listModels(),
       { ref: { providerId: selection.providerId, modelId: selection.modelId } } as never,
     ]);
-    await request(server, zcodeProtocolMethods.sessionSend, {
+    await request(server, forgeProtocolMethods.sessionSend, {
       sessionId: app.sessionId,
       inputId: "attachment-input",
       content: "hi",
@@ -249,7 +249,7 @@ describe("Session 原选择与输入协议", () => {
     try {
       const next = await server.handleMessage({
         id: 2,
-        method: zcodeProtocolMethods.sessionSend,
+        method: forgeProtocolMethods.sessionSend,
         params: { sessionId: app.sessionId, content: "next" },
       });
       expect(next).toMatchObject({ error: { code: -32010 } });
@@ -257,6 +257,6 @@ describe("Session 原选择与输入协议", () => {
     } finally {
       finish({} as never);
     }
-    await request(server, zcodeProtocolMethods.sessionClose, { sessionId: app.sessionId });
+    await request(server, forgeProtocolMethods.sessionClose, { sessionId: app.sessionId });
   });
 });

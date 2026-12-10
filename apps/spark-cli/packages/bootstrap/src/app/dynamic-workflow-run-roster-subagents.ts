@@ -18,7 +18,7 @@ import type {
   DynamicWorkflowRunSubagentView,
 } from "@spark/contracts";
 import type { ActorRecord, NodeRecord } from "@spark/dynamic-workflow";
-import type { WorkflowRunNode, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunNode, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import {
   instanceKey,
   laterOf,

@@ -14,7 +14,7 @@ Sending an event does not mean opened. Only a real navigation receipt matching t
 
 ## SCT07 read-only source resolution
 
-Per [App control spec 3.1](../../../../docs/architecture/zcode-app-control-design.md#31-跨项目只读发现修正2026-10-23), the Host entry injects a read-only resolver into `createLocalServices.resolveAppControlDiscoverySource`. Project entry filtering and body / write authorization are still the responsibility of the service layer; this module only resolves existing online sources and proves the connection generation of this read.
+Per [App control spec 3.1](../../../../docs/architecture/forge-app-control-design.md#31-跨项目只读发现修正2026-10-23), the Host entry injects a read-only resolver into `createLocalServices.resolveAppControlDiscoverySource`. Project entry filtering and body / write authorization are still the responsibility of the service layer; this module only resolves existing online sources and proves the connection generation of this read.
 
 - Prefer reading `windowRemoteConnectionRegistry.getOnlineSource`; when there is no online registered source, match the hostId by the existing manager state, then call `getOnlineConnection`. It does not initialize the manager, connect, start an Agent, call identity binding or `resolveWorkspace`.
 - Only allowed when the current Server explicitly declares `virtualProjects: true`. Even if a registered source has a compatible `IProjectService`, it cannot replace the capability declaration; when unsupported it throws an error with `code: source_unsupported`. Offline, no project proxy or a stale generation is treated as the source being unavailable.

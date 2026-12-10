@@ -7,14 +7,14 @@
 //   fresh-facts re-validation, the waitForDeactivation gate and failure isolation.
 // - execution-face unit (stub context): in-memory removal completes in one synchronous slice (unsubscribe -> gateway deactivation ->
 //   sessions.delete), app.close async afterwards; repeated calls idempotent.
-// - integration (real sqlite + ZCodeProtocolAgentServer + binder): subscribe -> unsubscribe ->
+// - integration (real sqlite + ForgeProtocolAgentServer + binder): subscribe -> unsubscribe ->
 //   capacity rebalance deactivation -> sessions-index subscribers receive no session.removed -> resubscription cold-recovers a complete
 //   snapshot; the reactivation gate holds concurrent subscribe until the app.close wrap-up completes.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createProtocolBrowserControlBroker } from "../src/zcode-protocol/browser-control-broker.js";
+import { createProtocolBrowserControlBroker } from "../src/forge-protocol/browser-control-broker.js";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
 import type {
   MessageId,
@@ -25,7 +25,7 @@ import type {
   SessionId,
   WorkspaceId,
 } from "@spark/contracts";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@spark/shared";
+import { forgeProtocolMethods, type ForgeProtocolMessage } from "@spark/shared";
 import {
   V4_METHODS,
   conversationTopic,
@@ -36,27 +36,27 @@ import {
   v4ConversationSubscribeResultSchema,
   v4SessionsIndexSubscribeResultSchema,
   V4_NOTIFICATIONS,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   SessionResidentPool,
   type SessionDeactivationDecision,
   type SessionResidencyFacts,
   type SessionResidentPoolOptions,
   type SessionResidentPoolHost,
-} from "../src/zcode-protocol/session-resident-pool.js";
+} from "../src/forge-protocol/session-resident-pool.js";
 import {
   acquireSessionResidencyFinalization,
   deactivateSessionRecord,
   getSessionLifecycle,
   runWithSessionResidencyFinalization,
-} from "../src/zcode-protocol/session-residency.js";
+} from "../src/forge-protocol/session-residency.js";
 import type {
-  ZCodeProtocolAgentDependencies,
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+  ForgeProtocolAgentDependencies,
+  ForgeProtocolAgentServerContext,
+  ForgeProtocolSessionRecord,
+} from "../src/forge-protocol/server-types.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 import type { SparkApp } from "../src/app/types.js";
 
 // ---- Resident-pool unit (fake host) ----
@@ -341,7 +341,7 @@ describe("SessionResidentPool", () => {
   });
 
   it("protocol finalization lease 支持嵌套且 release 幂等", () => {
-    const record: Pick<ZCodeProtocolSessionRecord, "residencyFinalizationCount"> = {};
+    const record: Pick<ForgeProtocolSessionRecord, "residencyFinalizationCount"> = {};
     const releaseFirst = acquireSessionResidencyFinalization(record);
     const releaseSecond = acquireSessionResidencyFinalization(record);
 
@@ -354,7 +354,7 @@ describe("SessionResidentPool", () => {
   });
 
   it("protocol finalization runner 在同步抛错与异步 reject 后都释放 lease", async () => {
-    const record: Pick<ZCodeProtocolSessionRecord, "residencyFinalizationCount"> = {};
+    const record: Pick<ForgeProtocolSessionRecord, "residencyFinalizationCount"> = {};
 
     await expect(
       runWithSessionResidencyFinalization(record, () => {
@@ -517,8 +517,8 @@ describe("SessionResidentPool", () => {
 // ---- Execution-face unit (stub context) ----
 
 interface ExecutorHarness {
-  context: ZCodeProtocolAgentServerContext;
-  record: ZCodeProtocolSessionRecord;
+  context: ForgeProtocolAgentServerContext;
+  record: ForgeProtocolSessionRecord;
   calls: string[];
   releaseClose(): void;
 }
@@ -548,7 +548,7 @@ function makeExecutorHarness(sessionId: string): ExecutorHarness {
       calls.push("unsubscribe");
     },
     updatedAt: 0,
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as ForgeProtocolSessionRecord;
   const context = {
     notify: () => {},
     sessions: new Map([[sessionId, record]]),
@@ -558,7 +558,7 @@ function makeExecutorHarness(sessionId: string): ExecutorHarness {
         calls.push(`gateway.deactivateSession:${id}`);
       },
     },
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
   return { context, record, calls, releaseClose: () => releaseClose() };
 }
 
@@ -593,7 +593,7 @@ describe("deactivateSessionRecord（执行面）", () => {
       if (ok) await deactivation;
       else await expect(deactivation).rejects.toThrow();
       expect(requestClient).toHaveBeenLastCalledWith(
-        zcodeProtocolMethods.interactionBrowserExecute,
+        forgeProtocolMethods.interactionBrowserExecute,
         expect.objectContaining({
           sessionId,
           workspaceKey: "/repo",
@@ -687,7 +687,7 @@ const WORKSPACE_PATH = "/workspace/idle-deactivation";
 const SESSION_ID = "sess_idle_deactivate" as SessionId;
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -767,10 +767,10 @@ async function seedPersistedSession(dbPath: string): Promise<void> {
 }
 
 interface IntegrationHarness {
-  server: ZCodeProtocolAgentServer;
+  server: ForgeProtocolAgentServer;
   store: TestSessionStore;
   createdApps: SparkApp[];
-  sessions: Map<string, ZCodeProtocolSessionRecord>;
+  sessions: Map<string, ForgeProtocolSessionRecord>;
 }
 
 async function bootServer(
@@ -783,7 +783,7 @@ async function bootServer(
 ): Promise<IntegrationHarness> {
   const store = await createSqliteSessionStore({ dbPath });
   const createdApps: SparkApp[] = [];
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     createSparkApp: (appOptions) => {
       const app = createFakeApp(appOptions, options.appOverrides ?? {});
       createdApps.push(app);
@@ -798,7 +798,7 @@ async function bootServer(
     },
     sessionStore: store,
   });
-  const sessions = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context
+  const sessions = (server as unknown as { context: ForgeProtocolAgentServerContext }).context
     .sessions;
   return { server, store, createdApps, sessions };
 }
@@ -806,7 +806,7 @@ async function bootServer(
 // The subscribe response is strictly ACK-only; the initial snapshot travels the request-scoped post-response
 // outbox (the owned notification after the response line), parsed out and returned together here.
 async function subscribeConversation(
-  server: ZCodeProtocolAgentServer,
+  server: ForgeProtocolAgentServer,
   requestId: string,
   connectionId: string,
 ) {
@@ -834,7 +834,7 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-idle-deactivation-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-session-idle-deactivation-"));
   });
 
   afterEach(async () => {
@@ -859,7 +859,7 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
       if (
         "id" in message &&
         "method" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
       ) {
         void server.handleMessage({
           id: message.id,
@@ -1006,19 +1006,19 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
 // ---- Server assembly-layer config fallback ----
 
 describe("SessionResidentPool 配置回退", () => {
-  function makeServer(deps: Partial<ZCodeProtocolAgentDependencies>) {
-    return new ZCodeProtocolAgentServer({
+  function makeServer(deps: Partial<ForgeProtocolAgentDependencies>) {
+    return new ForgeProtocolAgentServer({
       createSparkApp: (appOptions) => createFakeApp(appOptions, {}),
       cwd: WORKSPACE_PATH,
       ...deps,
     });
   }
 
-  function contextOf(server: ZCodeProtocolAgentServer) {
-    return (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+  function contextOf(server: ForgeProtocolAgentServer) {
+    return (server as unknown as { context: ForgeProtocolAgentServerContext }).context;
   }
 
-  function addIdleResident(context: ZCodeProtocolAgentServerContext, sessionId: string) {
+  function addIdleResident(context: ForgeProtocolAgentServerContext, sessionId: string) {
     context.sessions.set(sessionId, {
       app: {
         close: async () => {},
@@ -1027,7 +1027,7 @@ describe("SessionResidentPool 配置回退", () => {
       legacyStreamSubscribed: false,
       persistence: "immediate",
       updatedAt: 0,
-    } as unknown as ZCodeProtocolSessionRecord);
+    } as unknown as ForgeProtocolSessionRecord);
   }
 
   it("legacy sessionResidentTargetCount 只表达 low-water，不塌掉迟滞窗口", () => {
@@ -1077,7 +1077,7 @@ describe("session lifecycle protocol", () => {
       const requests: unknown[] = [];
       await requestResult(harness.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: forgeProtocolMethods.runtimeCapabilities,
         params: {
           hostCapabilities: { sessionDirectorySource: true, sessionWorkspaceRouting: true },
         },
@@ -1107,10 +1107,10 @@ describe("session lifecycle protocol", () => {
         },
       });
       for (const method of [
-        zcodeProtocolMethods.sessionLifecycleRestart,
-        zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        forgeProtocolMethods.sessionLifecycleRestart,
+        forgeProtocolMethods.sessionLifecycleEnsureReady,
       ]) {
-        if (method === zcodeProtocolMethods.sessionLifecycleEnsureReady)
+        if (method === forgeProtocolMethods.sessionLifecycleEnsureReady)
           await call(harness, "session/lifecycle/stop");
         await requestResult(harness.server, {
           id: method,
@@ -1124,7 +1124,7 @@ describe("session lifecycle protocol", () => {
       const count = harness.createdApps.length;
       const rejected = await harness.server.handleMessage({
         id: "wrong-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleRestart,
+        method: forgeProtocolMethods.sessionLifecycleRestart,
         params: {
           sessionId: SESSION_ID,
           workspace: { workspacePath: "/other", workspaceKey: "/other" },
@@ -1137,8 +1137,8 @@ describe("session lifecycle protocol", () => {
   );
 
   it.each([
-    zcodeProtocolMethods.sessionLifecycleEnsureReady,
-    zcodeProtocolMethods.sessionLifecycleRestart,
+    forgeProtocolMethods.sessionLifecycleEnsureReady,
+    forgeProtocolMethods.sessionLifecycleRestart,
   ])("rejects identity-only changes before touching a ready runtime (%s)", async (method) => {
     const sessionId = "sess_remote_identity_guard" as SessionId;
     const identity = `remote:ssh:host-a.example:22:dev:${WORKSPACE_PATH}`;
@@ -1161,13 +1161,13 @@ describe("session lifecycle protocol", () => {
     });
     await requestResult(harness.server, {
       id: "start-remote",
-      method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+      method: forgeProtocolMethods.sessionLifecycleEnsureReady,
       params: { sessionId, workspace },
     });
     const record = harness.sessions.get(sessionId)!;
     const close = vi.spyOn(record.app, "close");
     const state = await getSessionLifecycle(
-      (harness.server as unknown as { context: ZCodeProtocolAgentServerContext }).context,
+      (harness.server as unknown as { context: ForgeProtocolAgentServerContext }).context,
     ).getState(sessionId);
     const appsBefore = harness.createdApps.length;
     for (const workspaceIdentity of [
@@ -1186,7 +1186,7 @@ describe("session lifecycle protocol", () => {
       expect(
         await requestResult(harness.server, {
           id: "state",
-          method: zcodeProtocolMethods.sessionLifecycleGetState,
+          method: forgeProtocolMethods.sessionLifecycleGetState,
           params: { sessionId },
         }),
       ).toMatchObject({ state: "ready", generation: state.generation });
@@ -1197,13 +1197,13 @@ describe("session lifecycle protocol", () => {
       params: { sessionId, workspace },
     });
     expect(close).toHaveBeenCalledTimes(
-      method === zcodeProtocolMethods.sessionLifecycleRestart ? 1 : 0,
+      method === forgeProtocolMethods.sessionLifecycleRestart ? 1 : 0,
     );
   });
 
   it("settles the inbox after goal pause failure and preserves the failed stage", async () => {
     await call(harness, "session/lifecycle/ensureReady");
-    const context = (harness.server as unknown as { context: ZCodeProtocolAgentServerContext })
+    const context = (harness.server as unknown as { context: ForgeProtocolAgentServerContext })
       .context;
     const record = harness.sessions.get(SESSION_ID)!;
     record.app.readTarget = vi.fn().mockResolvedValue({ status: "active" });

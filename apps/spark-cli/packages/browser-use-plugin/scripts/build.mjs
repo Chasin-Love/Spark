@@ -16,8 +16,8 @@ const executableFileMode = 0o755;
 // Here a real createRequire is injected, landing the shim on a usable require (the artifact stays ESM).
 // Added to both bundles: browser-client currently has no CJS dependency, but it is also an ESM artifact; once one gets
 // dragged in later, it would blow up at load time the same way.
-const nodeRequireBanner = `import { createRequire as __zcodeCreateRequire } from "node:module";
-const require = __zcodeCreateRequire(import.meta.url);`;
+const nodeRequireBanner = `import { createRequire as __forgeCreateRequire } from "node:module";
+const require = __forgeCreateRequire(import.meta.url);`;
 
 const createBundleOptions = ({ entryPoint, outfile }) => ({
   banner: {

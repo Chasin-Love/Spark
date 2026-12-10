@@ -983,7 +983,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
       alter table session add column last_outcome text;
     `,
   },
-  { ...SESSION_DATABASE_IDENTITY_MIGRATION, touchedTables: ["zcode_database_identity"] },
+  { ...SESSION_DATABASE_IDENTITY_MIGRATION, touchedTables: ["forge_database_identity"] },
   {
     id: "0025_session_permanent_deletion",
     appVersion: "0.17.1",
@@ -1097,7 +1097,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
         when exists(select 1 from session_purge where state='deleting'
           and (instr(new.${column}, 'spark-artifact://' || session_id || '/')>0
             -- LEGACY COMPAT: rows written before the scheme rename use the old scheme.
-            or instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0))
+            or instr(new.${column}, 'forge-artifact://' || session_id || '/')>0))
         begin select raise(abort, 'session-data.deleting'); end;
       `,
           ),
@@ -1131,7 +1131,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
       "session",
       "input_history",
     ],
-    // Databases whose 0025 ran with the pre-rename text hold reference triggers that match only the old zcode-artifact:// scheme; this converges every database to the dual-scheme triggers. Historical SQL stays frozen: this is a new migration, and drop+create makes it idempotent for databases that already have the dual-scheme triggers.
+    // Databases whose 0025 ran with the pre-rename text hold reference triggers that match only the old forge-artifact:// scheme; this converges every database to the dual-scheme triggers. Historical SQL stays frozen: this is a new migration, and drop+create makes it idempotent for databases that already have the dual-scheme triggers.
     sql: `${[
       ["dwf_run", "args_json"],
       ["dwf_run", "result_json"],
@@ -1164,7 +1164,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
       when exists(select 1 from session_purge where state='deleting'
         and (instr(new.${column}, 'spark-artifact://' || session_id || '/')>0
           -- LEGACY COMPAT: rows written before the scheme rename use the old scheme.
-          or instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0))
+          or instr(new.${column}, 'forge-artifact://' || session_id || '/')>0))
       begin select raise(abort, 'session-data.deleting'); end;
     `,
         ),

@@ -15,7 +15,7 @@ Draft config is maintained by `useDraftConfigControl`:
 1. mode is read from the renderer's draft mode preference, not from the workspace catalog as a persistent fact.
 2. Model and thought prefer the global last-selected config tuple under that workspace identity.
 3. The workspace `configOptions` provides the selectable catalog and validates the selection; when the catalog is not yet loaded,
-   `prepareWorkspaceWithZCodeSessionService` is responsible for hydration.
+   `prepareWorkspaceWithForgeSessionService` is responsible for hydration.
 4. The user's explicit selection this time is written into the reactive draft intent, taking priority over the initial seed and async catalog replies.
 5. `followupMode` comes from app settings and is passed with the create config.
 
@@ -117,6 +117,6 @@ queue. The remote link must carry `workspaceIdentity` and `remoteSessionId` thro
 - `packages/ui/src/v4/composer/modelConfigPreferenceConfirmation.ts`
 - `packages/ui/src/hooks/workspacePrepareModelPreference.ts`
 - `packages/ui/src/v4/SessionPane.tsx`
-- `packages/ui/src/lib/zcodeModelPreference.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-mgmt.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`
+- `packages/ui/src/lib/forgeModelPreference.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/session-mgmt.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/model-config.ts`

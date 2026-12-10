@@ -650,7 +650,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     const animations = new Map<HTMLElement, Animation>();
     const setVisible = (element: HTMLElement, visible: boolean) => {
       if (element.hasAttribute("data-scrollbar-active") === visible) return;
-      const current = getComputedStyle(element).getPropertyValue("--zcode-scrollbar-thumb");
+      const current = getComputedStyle(element).getPropertyValue("--forge-scrollbar-thumb");
       animations.get(element)?.cancel();
       element.toggleAttribute("data-scrollbar-active", visible);
       const target = visible
@@ -658,7 +658,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
         : "transparent";
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const animation = element.animate(
-          [{ "--zcode-scrollbar-thumb": current }, { "--zcode-scrollbar-thumb": target }],
+          [{ "--forge-scrollbar-thumb": current }, { "--forge-scrollbar-thumb": target }],
           { duration: 200, easing: "ease" },
         );
         animations.set(element, animation);

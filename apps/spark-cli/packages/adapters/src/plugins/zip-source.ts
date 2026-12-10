@@ -19,7 +19,7 @@ const ZIP_MAX_ENTRIES = 20_000;
 const ZIP_MAX_SINGLE_FILE_BYTES = 50 * 1024 * 1024;
 const ZIP_MAX_REDIRECTS = 5;
 const ZIP_DOWNLOAD_TIMEOUT_MS = 180_000;
-const ZIP_TEMP_PREFIX = "zcode-plugin-zip-";
+const ZIP_TEMP_PREFIX = "forge-plugin-zip-";
 const ZIP_DENIED_HEADERS = new Set([
   "authorization",
   "cookie",
@@ -352,7 +352,7 @@ function resolveZipRoot(input: {
 function hasPluginManifest(rootPath: string): boolean {
   return (
     fileExists(join(rootPath, ".spark-plugin", "plugin.json")) ||
-    fileExists(join(rootPath, ".zcode-plugin", "plugin.json")) ||
+    fileExists(join(rootPath, ".forge-plugin", "plugin.json")) ||
     fileExists(join(rootPath, ".claude-plugin", "plugin.json")) ||
     fileExists(join(rootPath, ".codex-plugin", "plugin.json"))
   );

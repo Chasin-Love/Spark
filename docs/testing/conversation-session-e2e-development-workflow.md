@@ -62,7 +62,7 @@ SCT08 的独立 TUI 审批用例同样由 bootstrap Vitest 收集：
 pnpm --dir apps/spark-cli/packages/bootstrap exec vitest run tests/session-control/standalone-tui-approval.e2e.test.ts
 ```
 
-它在伪终端中启动生产 `zcode tui`，用终端模拟器还原画面后再断言，按键经伪终端写入。
+它在伪终端中启动生产 `forge tui`，用终端模拟器还原画面后再断言，按键经伪终端写入。
 TUI 走 `@spark/tui` 的 dist，改动 TUI 或 i18n 后先重建这两个包。失败时保留 screen.txt、pty.txt 和 Provider capture。
 
 ## 两条流水线
@@ -140,8 +140,8 @@ Start Plan 诊断已证明 `max-width` 仍在过渡时按钮会移动，点击�
 ### 正式回放契约维护（2026-10-15）
 
 正式回放修复遵循当前可观察合同：模型 Recent 夹具按当前项目的 Composer scope 读写
-`zcode-composer-recent:v2`，重启同时保留 scope 映射，不再播种旧 workspace 键。
-项目新建草稿的持久化检查使用 `zcode-v4-composer-project-drafts:v1`，核对 client/host/project
+`forge-composer-recent:v2`，重启同时保留 scope 映射，不再播种旧 workspace 键。
+项目新建草稿的持久化检查使用 `forge-v4-composer-project-drafts:v1`，核对 client/host/project
 及 `__draft__` 正文；不能继续只查正式 session 使用的 workspace 草稿 key。
 需要验证新草稿继承模型时，首轮和后续草稿必须显式从同一个项目创建；模型断言读取当前
 Composer，不读取 legacy 初始化诊断。非流式标题请求必须有对应 JSON fixture，不能以
@@ -241,7 +241,7 @@ worker 收到具体 spec → 按需使用 / 清理 mock 环境 → 执行用例
 
 `automations-create-manage` 的项目操作使用当前 `automation-project-select` 和
 `role=option`。按 [虚拟项目规格 B18](../superpowers/specs/2026-09-09-virtual-project-design.md)，
-候选来自本地虚拟项目，不再使用会话草稿菜单；隔离 fixture 只应列出 `ZCodeProject`。
+候选来自本地虚拟项目，不再使用会话草稿菜单；隔离 fixture 只应列出 `ForgeProject`。
 保留创建、编辑、暂停、恢复与删除断言，不把旧「不在项目中工作」入口作为当前表单前置条件。
 
 正式目录下的 spec 使用 `prepareV4ConversationE2E` 把测试带到“可发送的空草稿”；`manual-review/pending` 迁移期候选仍可使用 `prepareConversationE2E`。已转正 spec 不得导入 legacy `helpers/conversation-session.js`：V4 pane/composer/timeline 操作来自 `v4-conversation.ts`，tool block 断言来自 `conversation-session-tool.ts`，provider request 断言来自 `conversation-session-network.ts`。这条边界只收敛 formal 证据实现，不改变 catalog 的产品状态组合。
@@ -259,7 +259,7 @@ admission 规则让 legacy helper 或 ledger mismatch 进入 formal scenario sui
 composer 可见，provider 配置完成后直接复用该草稿；只有当前仍绑定已有 session、处于非 draft
 页面或 composer 不存在时，才点击新建任务。
 
-固定文件夹具的准备还必须确认导航 owner 的 cwd 为 `ZCodeProject` 主要目录，并先于 Provider
+固定文件夹具的准备还必须确认导航 owner 的 cwd 为 `ForgeProject` 主要目录，并先于 Provider
 初始化完成。该目录上的初始空草稿即使没有项目标签也可复用；不能为补标签重复新建，触发预热
 owner 换代。全局新建按虚拟项目规格 D3 创建独立目录，不能用它初始化固定目录夹具；已有会话、
 其他 cwd 或非空草稿应通过现有项目行的新建入口返回夹具目录。`skipShellReady` 保留调用方
@@ -368,21 +368,21 @@ packages/desktop/test/e2e/fixtures/cases/conversation-session/<case-name>.json
 
 ### 跨平台运行时路径合同
 
-`.e2e-home` 是 Desktop E2E 的隔离用户目录，不应把 case 文件散落到系统 `/tmp`。spec 在运行时创建、读取、修改或等待的文件统一放到 Agent 实际执行 workspace `ZCodeProject` 下的 `.zcode-e2e/<case>`：
+`.e2e-home` 是 Desktop E2E 的隔离用户目录，不应把 case 文件散落到系统 `/tmp`。spec 在运行时创建、读取、修改或等待的文件统一放到 Agent 实际执行 workspace `ForgeProject` 下的 `.forge-e2e/<case>`：
 
 ```text
-.e2e-home/ZCodeProject/               Agent workspace cwd
-└── .zcode-e2e/<case>/                case-owned runtime files
+.e2e-home/ForgeProject/               Agent workspace cwd
+└── .forge-e2e/<case>/                case-owned runtime files
 ```
 
 - Node 文件操作使用共享 helper 生成的原生绝对路径。
 - provider fixture 的 Read/Write/Edit/Glob/Grep 等绝对路径使用 `{{e2eRuntimeRoot}}/<case>/...`；replay server 在请求匹配前展开变量。
-- Bash command 使用 `.zcode-e2e/<case>/...` workspace-relative POSIX 路径，禁止依赖 `/tmp`、Windows drive 到 Git Bash mount 的隐式转换或用户 TEMP 目录。
+- Bash command 使用 `.forge-e2e/<case>/...` workspace-relative POSIX 路径，禁止依赖 `/tmp`、Windows drive 到 Git Bash mount 的隐式转换或用户 TEMP 目录。
 - case manifest 的 `fileFixtures[].path` 使用 workspace-relative 路径。
 
 ```text
 spec native path ─────────────┐
-fixture absolute tool path ───┼─> ZCodeProject/.zcode-e2e/<case>/file
+fixture absolute tool path ───┼─> ForgeProject/.forge-e2e/<case>/file
 Bash relative path ───────────┘
 ```
 
@@ -391,7 +391,7 @@ Bash relative path ───────────┘
 **已知问题（2026-11-05）：隔离 HOME 挡不住仓库根目录的项目配置。** `.e2e-home-<runId>` 在 `packages/desktop/` 下，CLI 读项目配置时从 workspace 一直向上读到仓库根目录，所以开发者本地未提交的 `<repo>/.spark/config.json` 会进入 E2E。
 
 ```text
-packages/desktop/.e2e-home-<runId>/ZCodeProject   E2E workspace
+packages/desktop/.e2e-home-<runId>/ForgeProject   E2E workspace
         ↑ 项目配置向上发现
 <repo>/.spark/config.json                         开发者本地修改也会生效
 ```

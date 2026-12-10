@@ -60,7 +60,7 @@ const CASE_MARKER = "E2E_R3_SUBAGENT";
 // Remote case precondition: set SPARK_DYNAMIC_WORKFLOW_MODE=alwaysOn when the Server starts; WDIO also turns it on for this file.
 // A resident Server does not inherit the client environment; this case verifies session ownership, and gradual rollout has its own dedicated case.
 const artifactDir = resolve(process.env.SPARK_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-subagent");
-const REMOTE_RELEASE_DIR = "/home/dev/r3-workspace-a/.zcode-e2e/r3-subagent";
+const REMOTE_RELEASE_DIR = "/home/dev/r3-workspace-a/.forge-e2e/r3-subagent";
 const REMOTE_RELEASE_FILE = `${REMOTE_RELEASE_DIR}/release-child`;
 
 async function selectFullAccessMode(): Promise<void> {

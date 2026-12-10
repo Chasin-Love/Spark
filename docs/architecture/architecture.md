@@ -2,7 +2,7 @@
 
 This doc records the layering background from when the project started as shared UI + Channel RPC + service interfaces. It no longer describes the current Host count,
 remote topology, Root props or conversation data flow; for current facts read
-[Z Code code architecture overview](./zcode-code-architecture-overview.md).
+[Z Code code architecture overview](./forge-code-architecture-overview.md).
 
 ## Design principles still in effect
 
@@ -29,7 +29,7 @@ New: a per-window Host/service graph + workspace-scoped CLI + remote attachment
 Other content equally invalidated:
 
 - `Root` assembling platform capabilities directly through `credentialStore` / `onConnectRemote` props;
-- The UI using `window.zcode` or service concrete singletons;
+- The UI using `window.forge` or service concrete singletons;
 - Credentials exposed to the renderer directly through the platform bridge;
 - The task list, conversation rows, queue and stop/fork availability uniformly owned by the renderer store;
 - Remote workspaces identified by `workspacePath` alone.
@@ -47,11 +47,11 @@ apps/spark-cli   <- Agent runtime + V4 authority
 ```
 
 Cross-domain code may depend only on the other side's public Types/contracts. New conversation protocol changes land first in
-`packages/shared/src/zcode-protocol-v4/`, then sync to the CLI, Host transport and multi-end consumers.
+`packages/shared/src/forge-protocol-v4/`, then sync to the CLI, Host transport and multi-end consumers.
 
 ## Current entries
 
-- [Code architecture overview](./zcode-code-architecture-overview.md)
+- [Code architecture overview](./forge-code-architecture-overview.md)
 - [Message Flow](./message-flow.md)
 - [RPC architecture](./rpc.md)
-- [Spark Protocol](../zcode-protocol.md)
+- [Spark Protocol](../forge-protocol.md)

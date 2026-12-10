@@ -8,7 +8,7 @@ import { withOfficialPluginSeedLock } from "../src/app/official-plugin-seed-lock
 
 describe("official plugin seed lock", () => {
   it("keeps the lock until asynchronous work settles without blocking the event loop", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-seed-async-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-seed-async-"));
     const target = join(root, "plugin");
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
@@ -29,8 +29,8 @@ describe("official plugin seed lock", () => {
   });
 
   it("waits for another process to release the same version lock", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-seed-lock-wait-"));
-    const targetRoot = join(root, "zcode-cua", "0.5.2");
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-seed-lock-wait-"));
+    const targetRoot = join(root, "forge-cua", "0.5.2");
     const lockRoot = `${targetRoot}.seed-lock`;
 
     try {
@@ -71,8 +71,8 @@ describe("official plugin seed lock", () => {
   });
 
   it("takes over a stale lock left by a crashed process", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-seed-lock-stale-"));
-    const targetRoot = join(root, "zcode-cua", "0.5.2");
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-seed-lock-stale-"));
+    const targetRoot = join(root, "forge-cua", "0.5.2");
     const lockRoot = `${targetRoot}.seed-lock`;
     const staleTime = new Date(Date.now() - 60_000);
 
@@ -94,8 +94,8 @@ describe("official plugin seed lock", () => {
   });
 
   it("does not take over an old lock while its owner process is alive", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-seed-lock-live-owner-"));
-    const targetRoot = join(root, "zcode-cua", "0.5.2");
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-seed-lock-live-owner-"));
+    const targetRoot = join(root, "forge-cua", "0.5.2");
     const lockRoot = `${targetRoot}.seed-lock`;
     const staleTime = new Date(Date.now() - 60_000);
     let actionCalled = false;

@@ -33,10 +33,10 @@ export function createDaemonServiceDescriptor(options: {
     platform: options.platform,
     command: join(
       options.layout.stableBinDir,
-      options.platform === "win32" ? "zcode.cmd" : "zcode",
+      options.platform === "win32" ? "forge.cmd" : "forge",
     ),
     args: ["serve", "--supervisor", "--service-entry", "--server-root", options.layout.serverRoot],
-    name: `com.zhipu.zcode.server.${stablePathId(options.layout.serverRoot)}`,
+    name: `com.zhipu.forge.server.${stablePathId(options.layout.serverRoot)}`,
   });
 }
 
@@ -52,7 +52,7 @@ export function createServiceDescriptor(options: {
   args?: string[];
   name?: string;
 }): ServiceDescriptor {
-  const name = options.name ?? "com.zhipu.zcode.server";
+  const name = options.name ?? "com.zhipu.forge.server";
   const args = options.args ?? ["serve", "--daemon"];
   if (options.platform === "darwin") {
     return {

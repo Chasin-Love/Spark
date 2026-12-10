@@ -308,7 +308,7 @@ topic fragment 当作 raw RPC 分片，也不能依靠 WebSocket compression 绕
 ```ts
 type RpcTransportPayload =
   | {
-      zcode_type: "rpc-frame";
+      forge_type: "rpc-frame";
       bridgeSessionId: string;
       bridgeGeneration?: number;
       recoveryId?: string;
@@ -321,7 +321,7 @@ type RpcTransportPayload =
       dataBase64: string;
     }
   | {
-      zcode_type: "rpc-frame-ack";
+      forge_type: "rpc-frame-ack";
       bridgeSessionId: string;
       bridgeGeneration?: number;
       recoveryId?: string;
@@ -1048,7 +1048,7 @@ interface ToolProgress {
 （规则见 04-sync-and-recovery 封闭规则 13）。回归见
 `apps/spark-cli/packages/bootstrap/tests/conversation-row-degradation.test.ts`——schema 由
 `@spark/shared` 提供、CLI 与 App 共用，所以跨版本偏斜的消费端契约放在 CLI 的保留测试套件里。
-（原先此处指向的 `packages/shared/test/zcodeProtocolV4DisplayTolerance.test.ts` 已随 App 单测退役删除。）
+（原先此处指向的 `packages/shared/test/forgeProtocolV4DisplayTolerance.test.ts` 已随 App 单测退役删除。）
 
 #### 4.4.6 subagent
 

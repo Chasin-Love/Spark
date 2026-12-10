@@ -4,7 +4,7 @@
 // keeps the discipline of depending only on @spark/shared (the same posture as the shared reducer never depending back on contracts);
 // and it also keeps the switch of app-events.ts within max-lines.
 import type { DynamicWorkflowRunProgressPayload } from "@spark/contracts";
-import type { WorkflowRunProgressEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunProgressEnvelope } from "@spark/shared/forge-protocol-v4";
 import { applyWorkflowProgressToMirror, type TuiWorkflowMirror } from "./app-workflow-mirror.js";
 
 export type WorkflowMirrorSetter = (

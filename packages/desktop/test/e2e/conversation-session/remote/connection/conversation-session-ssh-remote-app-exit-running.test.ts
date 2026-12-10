@@ -70,7 +70,7 @@ describe(`${MARKER}: 完整退出 Desktop 后远端回合继续`, () => {
         // Server control commands sit directly under the root command; wrongly adding server falls into the old CLI and cannot get the running task.
         const beforeRelease = await runSSHCommand(
           prepared.config,
-          '"$HOME/.spark/server/bin/zcode" running-tasks --json',
+          '"$HOME/.spark/server/bin/forge" running-tasks --json',
         );
         expect(beforeRelease.code).toBe(0);
         expect(beforeRelease.stdout).toContain(task.taskId);
@@ -85,7 +85,7 @@ describe(`${MARKER}: 完整退出 Desktop 后远端回合继续`, () => {
         do {
           result = await runSSHCommand(
             prepared.config,
-            '"$HOME/.spark/server/bin/zcode" running-tasks --json',
+            '"$HOME/.spark/server/bin/forge" running-tasks --json',
           );
           if (result.code === 0 && !result.stdout.includes(task.taskId)) break;
           await delay(200);

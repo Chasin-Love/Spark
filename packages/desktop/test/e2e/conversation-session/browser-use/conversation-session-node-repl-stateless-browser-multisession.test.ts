@@ -17,15 +17,15 @@ import { isV4TurnCompleted } from "#e2e/helpers/v4-turn-completion";
 
 const NODE_REPL_TOOL = "mcp__node_repl__js";
 const NODE_REPL_SERVER = "node_repl";
-const NODE_REPL_PROCESS_TITLE = "zcode-node-repl-mcp";
+const NODE_REPL_PROCESS_TITLE = "forge-node-repl-mcp";
 
 // Reason for the fix: Windows does not write process.title back to the WMI command line, and the Node REPL child process shows there only as
-// `__zcode-plugin-host` loading node-repl-host's dist/mcp/server.js; matching by title alone gives an empty list.
+// `__forge-plugin-host` loading node-repl-host's dist/mcp/server.js; matching by title alone gives an empty list.
 function isNodeReplProcessCommand(command: string): boolean {
   const normalized = command.trim().replaceAll("\\", "/");
   return (
     normalized === NODE_REPL_PROCESS_TITLE ||
-    (normalized.includes(" __zcode-plugin-host ") &&
+    (normalized.includes(" __forge-plugin-host ") &&
       normalized.includes("/node-repl-host/") &&
       normalized.includes("/dist/mcp/server.js"))
   );

@@ -11,7 +11,7 @@ With an empty search and scope `All`, show in this order:
 1. `Recent changes`
    - The data source is the loaded assistant messages of the current active task.
    - Keep the same source as each turn's `summary changes` in the chat area: parse the file change summary from the `raw` / `input` / `output` / `display` structure of assistant tool calls.
-   - Do not read the `summary_*` fields of sqlite, do not read `ZCodeTaskMeta.changeSummary`, and do not fall back to `perTurnFileChangesByTaskId` / `perTurnSummariesByTaskId`.
+   - Do not read the `summary_*` fields of sqlite, do not read `ForgeTaskMeta.changeSummary`, and do not fall back to `perTurnFileChangesByTaskId` / `perTurnSummariesByTaskId`.
    - Only show files recently modified by the current task, not the whole workspace's Git unstaged/staged changes.
    - Show at most 3 by default.
    - Each row shows the file icon, the workspace-relative path, and `+added -removed`.

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
-import type { WorkflowRunArtifactKind } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunArtifactKind } from "@spark/shared/forge-protocol-v4";
 import {
   ArtifactKindIcon,
   artifactDisplayTitle,

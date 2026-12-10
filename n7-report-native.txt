@@ -9,7 +9,7 @@ Disk free (system drive): 149.4 GB
 
 === 2. Source trees ===
 -- C:\spark-n7: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark N6 (clean-install package)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -17,7 +17,7 @@ Disk free (system drive): 149.4 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-n6: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark N6 (clean-install package)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
@@ -25,7 +25,7 @@ Disk free (system drive): 149.4 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-clean: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -33,7 +33,7 @@ Disk free (system drive): 149.4 GB
    backup of original exe present: false
    icon check: script not in this tree (older than N6)
 -- C:\ssrc: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\ssrc-state: none
@@ -62,44 +62,44 @@ C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: not found
 
 === 5. Last 80 lines of the newest log (secrets hidden) ===
 file: C:\Users\Chasin-Love\.spark\v2\logs\2026-12-01.log  modified Tue Dec 01 2026 23:17:07 GMT+0530 (India Standard Time)
-[2026-12-01 23:16:57.663] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.660] [pid:22756] [zcode-host] [rpc:listen] oauth.onDidChangeSession subscribed
-[2026-12-01 23:16:57.670] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.663] [pid:22756] [zcode-host] [rpc:listen] model-selection.onDidChange subscribed
-[2026-12-01 23:16:57.672] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.664] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onDynamicPluginStartupDegraded subscribed
-[2026-12-01 23:16:57.674] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.665] [pid:22756] [zcode-host] [rpc:listen] model-selection.onDidChange subscribed
-[2026-12-01 23:16:57.677] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.671] [pid:22756] [zcode-host] [rpc:call] model-selection.getView OK (7.4ms)
-[2026-12-01 23:16:57.687] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.674] [pid:22756] [zcode-host] [rpc:call] model-selection.getView OK (8.2ms)
-[2026-12-01 23:16:57.691] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.677] [pid:22756] [zcode-host] [rpc:call] highspeed-card.getCurrentOwnerKey OK (16.4ms)
+[2026-12-01 23:16:57.663] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.660] [pid:22756] [forge-host] [rpc:listen] oauth.onDidChangeSession subscribed
+[2026-12-01 23:16:57.670] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.663] [pid:22756] [forge-host] [rpc:listen] model-selection.onDidChange subscribed
+[2026-12-01 23:16:57.672] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.664] [pid:22756] [forge-host] [rpc:listen] spark-agent.onDynamicPluginStartupDegraded subscribed
+[2026-12-01 23:16:57.674] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.665] [pid:22756] [forge-host] [rpc:listen] model-selection.onDidChange subscribed
+[2026-12-01 23:16:57.677] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.671] [pid:22756] [forge-host] [rpc:call] model-selection.getView OK (7.4ms)
+[2026-12-01 23:16:57.687] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.674] [pid:22756] [forge-host] [rpc:call] model-selection.getView OK (8.2ms)
+[2026-12-01 23:16:57.691] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.677] [pid:22756] [forge-host] [rpc:call] highspeed-card.getCurrentOwnerKey OK (16.4ms)
 [2026-12-01 23:16:57.695] [info] [pid:23476] [renderer] [extension-slots] env report {"locale":"en-US"}
-[2026-12-01 23:16:57.702] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.680] [pid:22756] [zcode-host] [rpc:call] coding-plan-subscription.getBillingDiscount skipped (vendor off) (14.4ms)
-[2026-12-01 23:16:57.705] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.682] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onAgentRuntimeExited subscribed
-[2026-12-01 23:16:57.708] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.683] [pid:22756] [zcode-host] [rpc:listen] spark-agent.[hidden-long-string] subscribed
-[2026-12-01 23:16:57.710] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.687] [pid:22756] [zcode-host] [rpc:listen] managed-worktrees.onDidChangeCreations subscribed
-[2026-12-01 23:16:57.714] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.687] [pid:22756] [zcode-host] [rpc:call] managed-worktrees.listCreations OK (0.1ms)
-[2026-12-01 23:16:57.717] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [zcode-host] [rpc:listen] managed-worktrees.onDidSettleCreation subscribed
-[2026-12-01 23:16:57.720] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [zcode-host] [rpc:listen] extension-grants.onDynamicGrants subscribed
-[2026-12-01 23:16:57.722] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [zcode-host] [rpc:listen] extension-grants.onDynamicGrantRequests subscribed
+[2026-12-01 23:16:57.702] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.680] [pid:22756] [forge-host] [rpc:call] coding-plan-subscription.getBillingDiscount skipped (vendor off) (14.4ms)
+[2026-12-01 23:16:57.705] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.682] [pid:22756] [forge-host] [rpc:listen] spark-agent.onAgentRuntimeExited subscribed
+[2026-12-01 23:16:57.708] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.683] [pid:22756] [forge-host] [rpc:listen] spark-agent.[hidden-long-string] subscribed
+[2026-12-01 23:16:57.710] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.687] [pid:22756] [forge-host] [rpc:listen] managed-worktrees.onDidChangeCreations subscribed
+[2026-12-01 23:16:57.714] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.687] [pid:22756] [forge-host] [rpc:call] managed-worktrees.listCreations OK (0.1ms)
+[2026-12-01 23:16:57.717] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [forge-host] [rpc:listen] managed-worktrees.onDidSettleCreation subscribed
+[2026-12-01 23:16:57.720] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [forge-host] [rpc:listen] extension-grants.onDynamicGrants subscribed
+[2026-12-01 23:16:57.722] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.688] [pid:22756] [forge-host] [rpc:listen] extension-grants.onDynamicGrantRequests subscribed
 [2026-12-01 23:16:57.724] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.692] [pid:22756] [extensions] env report locale=en-US
-[2026-12-01 23:16:57.727] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.693] [pid:22756] [zcode-host] [rpc:call] extensions.reportEnv OK (0.7ms)
+[2026-12-01 23:16:57.727] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.693] [pid:22756] [forge-host] [rpc:call] extensions.reportEnv OK (0.7ms)
 [2026-12-01 23:16:57.735] [info] [pid:23476] [renderer] [useWorkspaceProviderConfigFile] Started reading the provider config path workspace=C:\Users\Chasin-Love\.spark\workspace\default provider=glm scope=base session=none
-[2026-12-01 23:16:57.738] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.694] [pid:22756] [zcode-host] [rpc:listen] extension-views.onDynamicViewOpenRequests subscribed
-[2026-12-01 23:16:57.741] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.695] [pid:22756] [zcode-host] [rpc:listen] extension-views.onDynamicDraftRequests subscribed
-[2026-12-01 23:16:57.743] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.695] [pid:22756] [zcode-host] [rpc:listen] extension-views.onDynamicNotificationRequests subscribed
-[2026-12-01 23:16:57.745] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.698] [pid:22756] [zcode-host] [rpc:listen] window-controller.onDynamicTasksRemovedSignal subscribed
-[2026-12-01 23:16:57.748] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.700] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onDynamicSessionsIndexFrame subscribed
-[2026-12-01 23:16:57.750] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.700] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onAgentRuntimeLifecycle subscribed
-[2026-12-01 23:16:57.753] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.701] [pid:22756] [zcode-host] [rpc:call] spark-agent.helloConversationV4 OK (0.4ms)
+[2026-12-01 23:16:57.738] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.694] [pid:22756] [forge-host] [rpc:listen] extension-views.onDynamicViewOpenRequests subscribed
+[2026-12-01 23:16:57.741] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.695] [pid:22756] [forge-host] [rpc:listen] extension-views.onDynamicDraftRequests subscribed
+[2026-12-01 23:16:57.743] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.695] [pid:22756] [forge-host] [rpc:listen] extension-views.onDynamicNotificationRequests subscribed
+[2026-12-01 23:16:57.745] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.698] [pid:22756] [forge-host] [rpc:listen] window-controller.onDynamicTasksRemovedSignal subscribed
+[2026-12-01 23:16:57.748] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.700] [pid:22756] [forge-host] [rpc:listen] spark-agent.onDynamicSessionsIndexFrame subscribed
+[2026-12-01 23:16:57.750] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.700] [pid:22756] [forge-host] [rpc:listen] spark-agent.onAgentRuntimeLifecycle subscribed
+[2026-12-01 23:16:57.753] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.701] [pid:22756] [forge-host] [rpc:call] spark-agent.helloConversationV4 OK (0.4ms)
 [2026-12-01 23:16:57.755] [info] [pid:23476] [renderer] [mcpStore] loadMcpFromUserDirectory workspace=C:\Users\Chasin-Love\.spark\workspace\default identity=<none>
 [2026-12-01 23:16:57.757] [info] [pid:23476] [renderer] [RootWorkspaceContent] settings layer visibility changed {"isSettingsTabActive":false,"workspaceShellPath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspaceHiddenByLayout":false}
-[2026-12-01 23:16:57.762] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.708] [pid:22756] [zcode-host] [rpc:call] off-peak-task.list OK (5.9ms)
-[2026-12-01 23:16:57.764] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.708] [pid:22756] [zcode-host] [rpc:call] zcode-task.getWorkspaceProviderConfigFile OK (0.1ms)
-[2026-12-01 23:16:57.778] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.749] [pid:22756] [zcode-host] [rpc:call] onboarding-record.claimAnonymousRecord OK (4.2ms)
-[2026-12-01 23:16:57.780] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.756] [pid:22756] [zcode-host] [rpc:call] onboarding-record.getLatestEntry OK (11.1ms)
-[2026-12-01 23:16:57.783] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.781] [pid:22756] [zcode-host] [rpc:call] subagents.list OK (150.9ms)
+[2026-12-01 23:16:57.762] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.708] [pid:22756] [forge-host] [rpc:call] off-peak-task.list OK (5.9ms)
+[2026-12-01 23:16:57.764] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.708] [pid:22756] [forge-host] [rpc:call] forge-task.getWorkspaceProviderConfigFile OK (0.1ms)
+[2026-12-01 23:16:57.778] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.749] [pid:22756] [forge-host] [rpc:call] onboarding-record.claimAnonymousRecord OK (4.2ms)
+[2026-12-01 23:16:57.780] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.756] [pid:22756] [forge-host] [rpc:call] onboarding-record.getLatestEntry OK (11.1ms)
+[2026-12-01 23:16:57.783] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.781] [pid:22756] [forge-host] [rpc:call] subagents.list OK (150.9ms)
 [2026-12-01 23:16:57.815] [warn] [pid:23476] [main] [community] failed to fetch remote config: {}
-[2026-12-01 23:16:57.907] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.906] [pid:22756] [zcode-host] [rpc:call] client-config.getSnapshot skipped (vendor off) (5.3ms)
+[2026-12-01 23:16:57.907] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.906] [pid:22756] [forge-host] [rpc:call] client-config.getSnapshot skipped (vendor off) (5.3ms)
 [2026-12-01 23:16:57.956] [info] [pid:23476] [renderer] [LexicalChatInput] Input editor first frame done {"durationMs":587,"activeTaskProvider":"glm","disabled":false,"hasPromptHistory":false,"submitDisabled":true,"taskId":null,"triggerPanelReady":true,"workspaceIdentity":null,"workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
-[2026-12-01 23:16:57.989] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.988] [pid:22756] [zcode-host] [rpc:call] remote-projects.readDirectory OK (3.1ms)
-[2026-12-01 23:16:58.032] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.031] [pid:22756] [zcode-host] [rpc:call] setting.get OK (1.8ms)
+[2026-12-01 23:16:57.989] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:57.988] [pid:22756] [forge-host] [rpc:call] remote-projects.readDirectory OK (3.1ms)
+[2026-12-01 23:16:58.032] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.031] [pid:22756] [forge-host] [rpc:call] setting.get OK (1.8ms)
 [2026-12-01 23:16:58.053] [info] [pid:23476] [renderer] [v4-suggested-prompts] Client scenes skipped (vendor off), the recommendation list stays empty {"error":"vendor endpoints are off; request not sent","workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
 [2026-12-01 23:16:58.056] [info] [pid:23476] [renderer] [extension-slots] static table {"rev":1,"plugins":9,"items":0}
 [2026-12-01 23:16:58.064] [info] [pid:23476] [renderer] [extension-slots] contributions {"gen":1,"rev":0,"extensions":0}
@@ -107,40 +107,40 @@ file: C:\Users\Chasin-Love\.spark\v2\logs\2026-12-01.log  modified Tue Dec 01 20
 [2026-12-01 23:16:58.074] [info] [pid:23476] [renderer] [CodingPlanBillingDiscount] Coding Plan campaign config skipped (vendor off) {"error":"vendor endpoints are off; request not sent"}
 [2026-12-01 23:16:58.076] [info] [pid:23476] [renderer] [extension-slots] grants {"rev":0,"plugins":0,"needsConsent":0}
 [2026-12-01 23:16:58.078] [info] [pid:23476] [renderer] [useWorkspaceProviderConfigFile] Read the provider config path workspace=C:\Users\Chasin-Love\.spark\workspace\default provider=glm scope=base session=none exists=false path=C:\Users\Chasin-Love\.spark\workspace\default
-[2026-12-01 23:16:58.081] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.078] [pid:22756] [zcode-host] [rpc:call] spark-agent.initializeConversationV4 OK (0.2ms)
-[2026-12-01 23:16:58.083] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.083] [pid:22756] [zcode-host] [rpc:call] onboarding-record.shouldOnboard OK (3.6ms)
-[2026-12-01 23:16:58.185] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.185] [pid:22756] [zcode-host] [rpc:listen] model-selection.onDidChange subscribed
-[2026-12-01 23:16:58.187] [info] [pid:23476] [renderer] [zcode-workspace-presentation] workspace prepare start {"workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspaceIdentity":null,"provider":"glm"}
-[2026-12-01 23:16:58.189] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.186] [pid:22756] [zcode-agent-service] Started requesting ZCode Protocol workspace/readPresentation {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
-[2026-12-01 23:16:58.192] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.188] [pid:22756] [zcode-host] [rpc:call] model-selection.getView OK (2.6ms)
-[2026-12-01 23:16:58.262] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.262] [pid:22756] [zcode-host] [rpc:call] spark-agent.subscribeSessionsIndexV4 OK (16.2ms)
-[2026-12-01 23:16:58.268] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.267] [pid:22756] [zcode-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (16.3ms)
+[2026-12-01 23:16:58.081] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.078] [pid:22756] [forge-host] [rpc:call] spark-agent.initializeConversationV4 OK (0.2ms)
+[2026-12-01 23:16:58.083] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.083] [pid:22756] [forge-host] [rpc:call] onboarding-record.shouldOnboard OK (3.6ms)
+[2026-12-01 23:16:58.185] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.185] [pid:22756] [forge-host] [rpc:listen] model-selection.onDidChange subscribed
+[2026-12-01 23:16:58.187] [info] [pid:23476] [renderer] [forge-workspace-presentation] workspace prepare start {"workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspaceIdentity":null,"provider":"glm"}
+[2026-12-01 23:16:58.189] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.186] [pid:22756] [forge-agent-service] Started requesting Forge Protocol workspace/readPresentation {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
+[2026-12-01 23:16:58.192] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.188] [pid:22756] [forge-host] [rpc:call] model-selection.getView OK (2.6ms)
+[2026-12-01 23:16:58.262] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.262] [pid:22756] [forge-host] [rpc:call] spark-agent.subscribeSessionsIndexV4 OK (16.2ms)
+[2026-12-01 23:16:58.268] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.267] [pid:22756] [forge-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (16.3ms)
 [2026-12-01 23:16:58.283] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.282] [pid:22756] [settingService] writing settings to: C:\Users\Chasin-Love\.spark\v2\setting.json keys: recentProjects,locale,localePreference,terminalInheritSystemProfile,[hidden-long-string],fileTreeHtmlClickOpensBrowser,vendorEngineEnabled,remoteSetupTimeLimitMinutes,cafeModeMinutes,cafeModeExp
 [2026-12-01 23:16:58.301] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.301] [pid:22756] [settingService] write done
-[2026-12-01 23:16:58.309] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.309] [pid:22756] [zcode-host] [rpc:call] setting.update OK (64.0ms)
+[2026-12-01 23:16:58.309] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.309] [pid:22756] [forge-host] [rpc:call] setting.update OK (64.0ms)
 [2026-12-01 23:16:58.365] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.364] [pid:22756] [lean-tools] Lean tools decision {"scope":"runtime-materialization","mode":"local","reason":"small-local-model","modelBaseUrlKnown":true,"modelBaseUrlHost":"127.0.0.1:11434"}
-[2026-12-01 23:16:58.493] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.492] [pid:22756] [zcode-agent-service] ZCode Protocol workspace/readPresentation finished {"durationMs":306,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
-[2026-12-01 23:16:58.498] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.493] [pid:22756] [zcode-host] [rpc:call] zcode-session.readWorkspacePresentation OK (307.4ms)
-[2026-12-01 23:16:58.503] [info] [pid:23476] [renderer] [zcode-workspace-presentation] readWorkspacePresentation done {"workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspaceIdentity":null,"provider":"glm","readPresentationDurationMs":318,"totalDurationMs":318,"configOptionsCount":1,"modeCurrent":"build"}
-[2026-12-01 23:16:58.740] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.740] [pid:22756] [zcode-host] [rpc:call] spark-agent.sendConversationCommandV4 OK (487.5ms)
+[2026-12-01 23:16:58.493] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.492] [pid:22756] [forge-agent-service] Forge Protocol workspace/readPresentation finished {"durationMs":306,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
+[2026-12-01 23:16:58.498] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.493] [pid:22756] [forge-host] [rpc:call] forge-session.readWorkspacePresentation OK (307.4ms)
+[2026-12-01 23:16:58.503] [info] [pid:23476] [renderer] [forge-workspace-presentation] readWorkspacePresentation done {"workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspaceIdentity":null,"provider":"glm","readPresentationDurationMs":318,"totalDurationMs":318,"configOptionsCount":1,"modeCurrent":"build"}
+[2026-12-01 23:16:58.740] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.740] [pid:22756] [forge-host] [rpc:call] spark-agent.sendConversationCommandV4 OK (487.5ms)
 [2026-12-01 23:16:58.741] [info] [pid:23476] [renderer] [v4-draft-prewarm] The draft session warm-up is ready {"sessionId":"[hidden-long-string]","workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default"}
-[2026-12-01 23:16:58.764] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.763] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onDynamicSessionLifecycle subscribed
+[2026-12-01 23:16:58.764] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.763] [pid:22756] [forge-host] [rpc:listen] spark-agent.onDynamicSessionLifecycle subscribed
 [2026-12-01 23:16:58.769] [info] [pid:23476] [renderer] v4 conversation store connect started {"event":"v4.conversation.store.connect.started","generation":1,"hasBase":false,"module":"ui.v4.conversation_projection_store","status":"started","topic":"[hidden-long-string]"}
 [2026-12-01 23:16:58.771] [info] [pid:23476] [renderer] v4 session data lease acquired {"event":"v4.session_data.acquire","keepWarm":false,"module":"ui.v4.session_data_layer","openKind":"cold","refCount":1,"sessionId":"[hidden-long-string]","status":"completed","topic":"[hidden-long-string]"}
-[2026-12-01 23:16:58.774] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.764] [pid:22756] [zcode-host] [rpc:listen] spark-agent.onAgentRuntimeRestarted subscribed
-[2026-12-01 23:16:58.779] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.779] [pid:22756] [zcode-host] [rpc:call] spark-agent.getSessionLifecycle OK (13.6ms)
+[2026-12-01 23:16:58.774] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.764] [pid:22756] [forge-host] [rpc:listen] spark-agent.onAgentRuntimeRestarted subscribed
+[2026-12-01 23:16:58.779] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.779] [pid:22756] [forge-host] [rpc:call] spark-agent.getSessionLifecycle OK (13.6ms)
 [2026-12-01 23:16:58.790] [info] [pid:23476] [renderer] [extension-slots] workbench report {"sessions":1,"drafts":1}
 [2026-12-01 23:16:58.793] [info] [pid:23476] [renderer] v4 conversation subscription started {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","event":"v4.conversation.subscribe.started","module":"ui.v4.conversation_transport","runtimeGeneration":0,"sessionId":"[hidden-long-string]","status":"started","topic":"
 [2026-12-01 23:16:58.795] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.794] [pid:22756] [extensions] workbench report sessions=1 drafts=1
-[2026-12-01 23:16:58.797] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.794] [pid:22756] [zcode-host] [rpc:call] extensions.reportWorkbench OK (4.0ms)
-[2026-12-01 23:16:58.822] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.821] [pid:22756] [zcode-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (9.7ms)
+[2026-12-01 23:16:58.797] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.794] [pid:22756] [forge-host] [rpc:call] extensions.reportWorkbench OK (4.0ms)
+[2026-12-01 23:16:58.822] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.821] [pid:22756] [forge-host] [rpc:call] spark-agent.queryConversationCommandsV4 OK (9.7ms)
 [2026-12-01 23:16:58.853] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.852] [pid:22756] [task-index-repo] The task index meta_json is older or incomplete, using the row columns instead taskId=[hidden-long-string] {"missingFields":["taskId","traceId","title","workspacePath","createdAt","updatedAt","mode"]}
-[2026-12-01 23:16:58.904] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.903] [pid:22756] [zcode-host] [rpc:call] spark-agent.subscribeConversationV4 OK (91.2ms)
+[2026-12-01 23:16:58.904] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:58.903] [pid:22756] [forge-host] [rpc:call] spark-agent.subscribeConversationV4 OK (91.2ms)
 [2026-12-01 23:16:58.906] [info] [pid:23476] [renderer] v4 conversation subscription acknowledged {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","durationMs":113,"event":"v4.conversation.subscribe.acknowledged","module":"ui.v4.conversation_transport","runtimeGeneration":0,"sessionId":"[hidden-long-string]","
 [2026-12-01 23:16:58.926] [info] [pid:23476] [renderer] v4 conversation subscription activated {"workspaceKey":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","workspacePath":"C:\\Users\\Chasin-Love\\.spark\\workspace\\default","event":"v4.conversation.subscribe.activated","module":"ui.v4.conversation_transport","runtimeGeneration":0,"status":"completed","subscriptionId":"sub-mx4zofyk-6l8zseg
 [2026-12-01 23:16:58.928] [info] [pid:23476] [renderer] v4 conversation store connect completed {"durationMs":162,"event":"v4.conversation.store.connect.completed","generation":1,"logEpoch":"mx4zofyk-6l8zsegn","mode":"snapshot","module":"ui.v4.conversation_projection_store","status":"completed","subscriptionId":"sub-mx4zofyk-6l8zsegn-1","topic":"[hidden-long-string]"}
-[2026-12-01 23:16:59.972] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:59.971] [pid:22756] [zcode-host] [rpc:call] git.refresh OK (2261.9ms)
-[2026-12-01 23:17:07.714] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:17:07.712] [pid:22756] [zcode-host] [rpc:call] client-config.getSnapshot skipped (vendor off) (17.4ms)
+[2026-12-01 23:16:59.972] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:16:59.971] [pid:22756] [forge-host] [rpc:call] git.refresh OK (2261.9ms)
+[2026-12-01 23:17:07.714] [info] [pid:23476] [main] [host-log] (local-1) [host] [2026-12-01 23:17:07.712] [pid:22756] [forge-host] [rpc:call] client-config.getSnapshot skipped (vendor off) (17.4ms)
 [2026-12-01 23:17:07.832] [warn] [pid:23476] [renderer] [HelpMenu] Failed to read the bug report config
 
 Lines about paths and taskbar icon in that file (last 4):
@@ -157,24 +157,24 @@ C:\spark-n7\node_modules\electron\dist\electron.exe
 Native data folder C:\spark-native-data: NOT FOUND (the native app has not been started yet)
 
 End of report. Nothing was changed on this PC.  1>Checking Build System
-C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(548,5): warning MSB8029: The Intermediate directory or Output directory cannot reside under the Temporary directory as it could lead to issues with incremental build. [C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\zcode-installer-process-helper.vcxproj]
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(548,5): warning MSB8029: The Intermediate directory or Output directory cannot reside under the Temporary directory as it could lead to issues with incremental build. [C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\forge-installer-process-helper.vcxproj]
   Building Custom Rule C:/spark-n7/scripts/windows-runtime-host/CMakeLists.txt
   installer-process-helper.cpp
-C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1402,5): warning MSB8012: TargetPath(C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\Release\zcode-installer-process-helper.exe) does not match the Linker's OutputFile property value (C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\Release\zcode-installer-process-helper.exe). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile). [C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\zcode-installer-process-helper.vcxproj]
-  zcode-installer-process-helper.vcxproj -> C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\Release\zcode-installer-process-helper.exe
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1402,5): warning MSB8012: TargetPath(C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\Release\forge-installer-process-helper.exe) does not match the Linker's OutputFile property value (C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\Release\forge-installer-process-helper.exe). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile). [C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\forge-installer-process-helper.vcxproj]
+  forge-installer-process-helper.vcxproj -> C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\Release\forge-installer-process-helper.exe
 node:internal/fs/promises:1327
   return await PromisePrototypeThen(
          ^
 
-Error: EBUSY: resource busy or locked, copyfile 'C:\Users\CHASIN~1\AppData\Local\Temp\zcode-runtime-host-lu87Ra\Release\zcode-runtime-host.exe' -> 'C:\spark-n7\packages\desktop\bundled-tools\win32-x64\runtime-host\zcode-runtime-host.exe'
+Error: EBUSY: resource busy or locked, copyfile 'C:\Users\CHASIN~1\AppData\Local\Temp\forge-runtime-host-lu87Ra\Release\forge-runtime-host.exe' -> 'C:\spark-n7\packages\desktop\bundled-tools\win32-x64\runtime-host\forge-runtime-host.exe'
     at async copyFile (node:internal/fs/promises:1327:10)
     at async buildRuntimeHost (file:///C:/spark-n7/scripts/build-windows-runtime-host.mjs:97:5)
     at async file:///C:/spark-n7/scripts/build-windows-runtime-host.mjs:129:7 {
   errno: -4082,
   code: 'EBUSY',
   syscall: 'copyfile',
-  path: 'C:\\Users\\CHASIN~1\\AppData\\Local\\Temp\\zcode-runtime-host-lu87Ra\\Release\\zcode-runtime-host.exe',
-  dest: 'C:\\spark-n7\\packages\\desktop\\bundled-tools\\win32-x64\\runtime-host\\zcode-runtime-host.exe'
+  path: 'C:\\Users\\CHASIN~1\\AppData\\Local\\Temp\\forge-runtime-host-lu87Ra\\Release\\forge-runtime-host.exe',
+  dest: 'C:\\spark-n7\\packages\\desktop\\bundled-tools\\win32-x64\\runtime-host\\forge-runtime-host.exe'
 }
 
 Node.js v24.22.1

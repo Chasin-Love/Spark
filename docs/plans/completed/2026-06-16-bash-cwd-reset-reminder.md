@@ -482,7 +482,7 @@ expect(content).not.toContain("Shell cwd was reset");
 
 ```ts
 it("resets main Bash cwd to workspace root and exposes reset stderr when final cwd leaves workspace", async () => {
-  const outsideCwd = resolve("/tmp/zcode-outside");
+  const outsideCwd = resolve("/tmp/forge-outside");
   let observedCwd: string | undefined;
   const executionPort: ExecutionPort = {
     async run() {
@@ -496,7 +496,7 @@ it("resets main Bash cwd to workspace root and exposes reset stderr when final c
   };
 
   const output = (await bashHandler(
-    { command: "cd /tmp/zcode-outside && echo done" } satisfies BashInput,
+    { command: "cd /tmp/forge-outside && echo done" } satisfies BashInput,
     contextWith(executionPort, {
       workingDirectory: projectRoot,
       workspaceRoot: projectRoot,
@@ -608,8 +608,8 @@ pnpm --filter @spark/core test -- bash-handler.test.ts
 ```ts
 it("resets Bash cwd to workspace root after a successful command leaves the workspace", async () => {
   const sessionId = createSessionId("runtime-bash-cwd-reset-reminder");
-  const workspaceRoot = await mkdtemp(join(tmpdir(), "zcode-bash-root-"));
-  const outsideCwd = await mkdtemp(join(tmpdir(), "zcode-bash-outside-"));
+  const workspaceRoot = await mkdtemp(join(tmpdir(), "forge-bash-root-"));
+  const outsideCwd = await mkdtemp(join(tmpdir(), "forge-bash-outside-"));
   const requests: ExecutionRequest[] = [];
 
   const executionPort: ExecutionPort = {
@@ -787,7 +787,7 @@ pnpm lint
 请串行执行以下 Bash tool call，不要做验证总结：
 
 1. `pwd`
-2. `mkdir -p /tmp/zcode-cwd-reset-check && cd /tmp/zcode-cwd-reset-check && pwd`
+2. `mkdir -p /tmp/forge-cwd-reset-check && cd /tmp/forge-cwd-reset-check && pwd`
 3. `pwd`
 4. `cd "$PWD" && pwd`
 ```

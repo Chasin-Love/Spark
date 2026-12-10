@@ -573,7 +573,7 @@ function readRemoteTabSnapshot(
       };
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState?: () => {
               activeTabId?: string | null;
               activeWorkspaceIdentity?: string | null;
@@ -582,7 +582,7 @@ function readRemoteTabSnapshot(
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__forgeTabStoreE2E;
       const state = store?.getState?.();
       const matchingRemoteTab = state?.tabs?.find((tab) =>
         identity ? tab.workspaceIdentity === identity : tab.workspacePath === workspacePath,

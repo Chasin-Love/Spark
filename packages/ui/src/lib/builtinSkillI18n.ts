@@ -24,15 +24,15 @@ const OFFICIAL_BUILTIN_PLUGIN_NAMES = new Set([
   "skill-creator",
   "plugin-creator",
   "superpowers",
-  "zcode-guide",
+  "forge-guide",
 ]);
 
 const OFFICIAL_PLUGIN_PATH_MARKERS = [
   "/spark-plugins-official/",
   "\\spark-plugins-official\\",
   // LEGACY COMPAT: skill paths of installs written before the marketplace rename.
-  "/zcode-plugins-official/",
-  "\\zcode-plugins-official\\",
+  "/spark-plugins-official/",
+  "\\spark-plugins-official\\",
   "/android-emulator-plugin/",
   "/browser-use-plugin/",
   "/design-plugin/",
@@ -46,7 +46,7 @@ const OFFICIAL_PLUGIN_PATH_MARKERS = [
   "/skill-creator-plugin/",
   "/plugin-creator-plugin/",
   "/superpowers-plugin/",
-  "/zcode-guide-plugin/",
+  "/forge-guide-plugin/",
 ];
 
 // Builtin Skill descriptions exist only in Chinese and English; other UI languages use English.

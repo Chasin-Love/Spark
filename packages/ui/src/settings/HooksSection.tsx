@@ -49,15 +49,15 @@ interface HooksSectionProps {
 function isEditableHook(hook: Hook): boolean {
   // workspace-hook-trust: runtime discovery sends down an editable flag (a workspace Hook cannot directly change the config
   // on the runtime side), which is respected first; when the local Settings discovery path has no such flag it falls back to the old rule.
-  return hook.editable ?? (!hook.location || hook.location.source === "zcode");
+  return hook.editable ?? (!hook.location || hook.location.source === "forge");
 }
 
 // workspace-hook-trust: a row with editable=false and source=spark is a "read-only workspace Hook
-// in an upstream/ancestor zcode.json". They are not an external-format compatible import source, and stuffing them into Legacy would make the Import button
+// in an upstream/ancestor forge.json". They are not an external-format compatible import source, and stuffing them into Legacy would make the Import button
 // necessarily fail (importHook rejects source=spark), and also violates the convention "read-only but Trustable one by one".
 // Such rows should stay in the Installed group, with the Switch gated by the trust state, going through the inline Trust flow.
 export function isReadOnlySparkHook(hook: Hook): boolean {
-  return hook.editable === false && (hook.location?.source ?? "zcode") === "zcode";
+  return hook.editable === false && (hook.location?.source ?? "forge") === "forge";
 }
 
 function isInCompatibilitySection(hook: Hook): boolean {

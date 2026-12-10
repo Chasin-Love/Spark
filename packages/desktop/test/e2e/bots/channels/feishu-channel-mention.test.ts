@@ -146,7 +146,7 @@ describe("BOT-E2E-MN-01 native channel mentions", () => {
           await h.service.handleInboundMessage({ botId, actor, text: "/enable" });
           const commandReply = await h.service.handleProviderCallback(provider, {
             botId,
-            zcodeBotOpenId: "ou_bot",
+            forgeBotOpenId: "ou_bot",
             event: {
               sender: { sender_type: "user", sender_id: { open_id: actor.providerUserId } },
               message: {
@@ -192,7 +192,7 @@ describe("BOT-E2E-MN-01 native channel mentions", () => {
           expect(
             await h.service.handleProviderCallback(provider, {
               botId,
-              zcodeBotOpenId: "ou_bot",
+              forgeBotOpenId: "ou_bot",
               event: {
                 sender: { sender_type: "bot", sender_id: { open_id: "ou_other_bot" } },
                 message: {
@@ -229,7 +229,7 @@ describe("BOT-E2E-MN-01 native channel mentions", () => {
           expect(
             await h.service.handleProviderCallback(provider, {
               botId,
-              zcodeBotOpenId: "ou_bot",
+              forgeBotOpenId: "ou_bot",
               event: {
                 sender: { sender_type: "bot", sender_id: { open_id: "ou_other_bot" } },
                 message: {
@@ -258,7 +258,7 @@ describe("BOT-E2E-MN-01 native channel mentions", () => {
           expect(
             await h.service.handleProviderCallback(provider, {
               botId,
-              zcodeBotOpenId: "ou_bot",
+              forgeBotOpenId: "ou_bot",
               event: {
                 sender: { sender_type: "bot", sender_id: { open_id: "ou_other_bot" } },
                 message: {
@@ -457,8 +457,8 @@ describe("BOT-E2E-MN-01 native channel mentions", () => {
             // Use the bot type of a real receive event; the body of a bot command can also only be ordinary input.
             const payload = {
               botId,
-              zcodeProvider: provider,
-              zcodeBotOpenId: "ou_bot",
+              forgeProvider: provider,
+              forgeBotOpenId: "ou_bot",
               event: {
                 sender: { sender_type: "bot", sender_id: { open_id: "ou_other_bot" } },
                 message: {

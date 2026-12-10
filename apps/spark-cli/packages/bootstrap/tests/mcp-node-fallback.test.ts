@@ -41,7 +41,7 @@ describe("resolveMcpNodeFallbackProvider", () => {
   });
 
   it("uses the Electron executable and the staged npm next to the agent bundle", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-node-fallback-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-node-fallback-"));
     tempRoots.push(root);
     const glmDir = join(root, "resources", "glm");
     await writeNpmPackage(join(glmDir, "node-runtime", "npm"));

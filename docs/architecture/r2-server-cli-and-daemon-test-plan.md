@@ -63,8 +63,8 @@ node packages/spark-server-cli/scripts/verify-remote-ssh.mjs --target linux-arm6
 ```text
 Local                                     Container (ubuntu 22.04 + sshd)
 ────                                     ─────────────────────────
-stage artifact tar.gz ──scp──────────────>   unpack /root/zcode-server
-ssh "bin/zcode serve --daemon --json" >  Supervisor+Core ready(loopback only + dynamic port)
+stage artifact tar.gz ──scp──────────────>   unpack /root/forge-server
+ssh "bin/forge serve --daemon --json" >  Supervisor+Core ready(loopback only + dynamic port)
 ssh -L <local>:127.0.0.1:<port> ─────>   tunnel (Core listens on loopback only, the tunnel is the only path)
 fetch /api/server-info               ✓
 WS /ws replayable upgrade               ✓
@@ -93,7 +93,7 @@ this script exposes as design input.
 - When update reaches ready timeout it must first stop the still-alive new Core, then restore the old current pointer and start the old Core; if no exit/close is observed after SIGKILL it enters `stop-failed` and keeps the lock, and two Cores coexisting is forbidden.
 - Update candidate Core ready only completes the first stage of verification; success may be returned only after the old Supervisor exits, the target release daemon is ready and the control runtime identity all match. An identity mismatch must stop the candidate daemon, restore the previous pointer and restart the old release.
 - `serve --daemon` allows only one OS service owner; the service entry must not register twice or start a second Supervisor in parallel. A systemd load-stage (`daemon-reload`, `enable`) failure must switch to the detached fallback and carry `serviceFallbackReason`; a start-stage failure and a launchd / Task Scheduler registration failure must return an error; any fallback must report `serviceRegistered=false`. A live daemon is always reused, and only the migration of an old-identity service of the same root stops it.
-- The service descriptor must use the `<serverRoot>/bin/zcode` stable entry and explicitly carry `--server-root`; the service identity and descriptor file name are isolated by canonical root, and a real daemon test with a custom root must confirm the default root has no side effects.
+- The service descriptor must use the `<serverRoot>/bin/forge` stable entry and explicitly carry `--server-root`; the service identity and descriptor file name are isolated by canonical root, and a real daemon test with a custom root must confirm the default root has no side effects.
 - The POSIX stable launcher must compute the root with the physical path, consistent with the canonical root written to `current.json`; when invoked through a symlink alias it still executes the legitimate release under `releases/`, and an out-of-bounds release still fails closed.
 - The Core-local activity tracker must count desktop continuous and Web replayable from Agent turn lifecycle facts; tests must not merely forge the Task facade's `activePromptInputIds`.
 - A normal launchd stop must not be restarted automatically because of unconditional KeepAlive; an abnormal exit still keeps the service manager's restart ability.

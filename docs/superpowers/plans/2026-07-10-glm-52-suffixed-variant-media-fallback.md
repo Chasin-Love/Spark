@@ -199,8 +199,8 @@ Expected: all tests pass; explicit false still strips, while unknown remains unc
 ### Task 4: Clear stale active-session media capabilities on registry refresh
 
 **Files:**
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts:964-1056`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts:3964-4141`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts:964-1056`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts:3964-4141`
 
 **Interfaces:**
 - Consumes: `resolveRuntimeModelInputCapabilities(...)` and `AgentRuntime.updateConfig(...)` property-presence semantics.
@@ -228,7 +228,7 @@ expect(runtimeModelInputMediaCapabilities).toBeUndefined();
 Run:
 
 ```bash
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts -t "clears active session"
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts -t "clears active session"
 ```
 
 Expected: both parameterized cases FAIL because the current patch omits `modelInputMediaCapabilities`, leaving each captured runtime value at `{ [capabilityKey]: false }`.
@@ -260,7 +260,7 @@ If `resolveProviderModelLimits(...)` cannot find the model, return `{ modelInput
 Run:
 
 ```bash
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts -t "clears active session"
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts -t "clears active session"
 ```
 
 Expected: PASS; the patch includes the key and the captured runtime capability becomes `undefined`.
@@ -270,7 +270,7 @@ Expected: PASS; the patch includes the key and the captured runtime capability b
 Run:
 
 ```bash
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts -t "refreshes active session context window when provider registry changes the current model|clears active session"
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts -t "refreshes active session context window when provider registry changes the current model|clears active session"
 ```
 
 Expected: both active-session refresh tests pass, including context/max-token clearing and media-capability clearing.
@@ -322,7 +322,7 @@ Run:
 
 ```bash
 node scripts/audit-conversation-session-case-coverage.mjs --check --json
-git diff --check -- apps/spark-cli/packages/bootstrap/src/app/model-input-capabilities.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts apps/spark-cli/packages/bootstrap/tests/model-selection.test.ts apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts docs/conversation-session-case-catalog.md docs/testing/conversation-session-e2e-coverage-matrix.md docs/superpowers/specs/2026-07-10-glm-52-suffixed-variant-media-fallback-design.md docs/superpowers/plans/2026-07-10-glm-52-suffixed-variant-media-fallback.md
+git diff --check -- apps/spark-cli/packages/bootstrap/src/app/model-input-capabilities.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts apps/spark-cli/packages/bootstrap/tests/model-selection.test.ts apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts docs/conversation-session-case-catalog.md docs/testing/conversation-session-e2e-coverage-matrix.md docs/superpowers/specs/2026-07-10-glm-52-suffixed-variant-media-fallback-design.md docs/superpowers/plans/2026-07-10-glm-52-suffixed-variant-media-fallback.md
 ```
 
 Expected: audit and diff check exit `0`.

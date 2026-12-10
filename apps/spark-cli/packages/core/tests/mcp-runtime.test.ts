@@ -395,7 +395,7 @@ describe("AgentRuntime MCP integration", () => {
     // and live resolution at execution time must compare names by the same projection rule.
     const TEST_PLUGIN_AUTHORITY = "test-plugin-authority";
     sanitizeSparkRuntimeEnv({
-      SPARK_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
+      SPARK_CUA_PERMISSION_BROKER_SOCKET: "/tmp/forge-cua-test.sock",
       SPARK_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
       [SPARK_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
     });
@@ -403,7 +403,7 @@ describe("AgentRuntime MCP integration", () => {
     const cuaTool = {
       serverName: SPARK_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
       toolName: "open_application",
-      name: "mcp__plugin_zcode-cua_computer-use__open_application",
+      name: "mcp__plugin_forge-cua_computer-use__open_application",
       inputSchema: { type: "object", properties: {} } as const,
     };
     const snapshot: Record<string, McpServerToolSnapshot> = {
@@ -418,7 +418,7 @@ describe("AgentRuntime MCP integration", () => {
           servers: {
             [SPARK_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "forge-cua",
               env: {
                 [SPARK_PLUGIN_ID_ENV_KEY]: SPARK_CUA_OFFICIAL_PLUGIN_ID,
                 [SPARK_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
@@ -453,7 +453,7 @@ describe("AgentRuntime MCP integration", () => {
     const canonical = registry.get("mcp__computer-use__open_application");
     expect(canonical).toBeDefined();
     expect(registry.get("mcp__computer_use__open_application")).toBe(canonical);
-    expect(registry.get("mcp__plugin_zcode-cua_computer-use__open_application")).toBeUndefined();
+    expect(registry.get("mcp__plugin_forge-cua_computer-use__open_application")).toBeUndefined();
     expect((canonical as { permissionCapabilityGroup?: string }).permissionCapabilityGroup).toBe(
       "official_cua",
     );

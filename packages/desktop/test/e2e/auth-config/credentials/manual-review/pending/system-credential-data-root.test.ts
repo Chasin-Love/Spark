@@ -10,7 +10,7 @@ import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 
 // ZCT-2120723935487688704: since 3.18.0 system entries are distinguished by the credential file path, and when switching the data storage path only copies the file,
 // the new root cannot decrypt the original credentials after starting, and cannot log in again either. This case verifies on the real system store that Main registers the key on switching.
-const SERVICE = "ZCode Credential Encryption";
+const SERVICE = "Forge Credential Encryption";
 const KEY = "bot:e2e:data-root";
 const VALUE = "E2E_DATA_ROOT_SYNTHETIC_VALUE";
 const RELOGIN_KEY = "bot:e2e:data-root-relogin";

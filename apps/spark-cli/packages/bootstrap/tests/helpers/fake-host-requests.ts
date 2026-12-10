@@ -1,5 +1,5 @@
-import { zcodeProtocolMethods } from "@spark/shared";
-import type { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
+import { forgeProtocolMethods } from "@spark/shared";
+import type { ForgeProtocolAgentServer } from "../../src/forge-protocol/server.js";
 
 /**
  * The fake Host answers session/readReplyLanguage, same result as a Host with no reply language set (language: null, no language announcement).
@@ -7,10 +7,10 @@ import type { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.j
  * the CLI waits out the request timeout on every input-attachment collection, slowing or timing out the case.
  */
 export function answerReplyLanguageRequest(
-  server: Pick<ZCodeProtocolAgentServer, "handleMessage">,
+  server: Pick<ForgeProtocolAgentServer, "handleMessage">,
   message: { id?: unknown; method?: unknown },
 ): boolean {
-  if (message.method !== zcodeProtocolMethods.sessionReadReplyLanguage) return false;
+  if (message.method !== forgeProtocolMethods.sessionReadReplyLanguage) return false;
   if (typeof message.id !== "string" && typeof message.id !== "number") return false;
   void server.handleMessage({ id: message.id, result: { language: null } });
   return true;

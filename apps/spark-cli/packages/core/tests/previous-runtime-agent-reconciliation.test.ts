@@ -23,7 +23,7 @@ const OLD = { created: 1_000, launched: 1_500, childUpdated: 1_600 };
 // Each case gets a temporary Agent output root directory, with metadata.json placed under <root>/<parent session>/<agentId>/ in the runner's layout.
 let outputRoot = "";
 beforeEach(async () => {
-  outputRoot = await mkdtemp(join(tmpdir(), "zcode-previous-runtime-"));
+  outputRoot = await mkdtemp(join(tmpdir(), "forge-previous-runtime-"));
 });
 afterEach(async () => {
   await rm(outputRoot, { recursive: true, force: true });
@@ -86,7 +86,7 @@ function assistantInfo(id: string, sessionID: string, completed?: number) {
     modelID: "model",
     providerID: "provider",
     mode: "build",
-    agent: "zcode",
+    agent: "forge",
     path: { cwd: "/workspace", root: "/workspace" },
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -116,7 +116,7 @@ async function seedStore(agents: readonly AgentSeed[] = DEFAULT_AGENTS) {
     sessionID: PARENT_ID,
     role: "user",
     time: { created: OLD.created },
-    agent: "zcode",
+    agent: "forge",
   });
   await store.savePart({
     id: "user-1-text",
@@ -218,7 +218,7 @@ async function seedStore(agents: readonly AgentSeed[] = DEFAULT_AGENTS) {
     sessionID: PARENT_ID,
     role: "user",
     time: { created: OLD.childUpdated },
-    agent: "zcode",
+    agent: "forge",
   });
   await store.savePart({
     id: "user-2-text",
@@ -412,7 +412,7 @@ describe("previous runtime background agent reconciliation", () => {
       sessionID: PARENT_ID,
       role: "user",
       time: { created: OLD.childUpdated },
-      agent: "zcode",
+      agent: "forge",
     });
     await store.savePart({
       id: "user-stall-text",

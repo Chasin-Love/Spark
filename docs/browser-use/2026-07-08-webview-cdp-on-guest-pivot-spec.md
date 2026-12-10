@@ -18,7 +18,7 @@ Earlier the built-in browser was migrated from `<webview>` to main's `WebContent
 
 ```
 RENDERER (React UI)
-  UnifiedBrowserView: chrome (address bar/back-forward/refresh/DevTools/picker) + <webview partition="persist:zcode-embedded-browser">
+  UnifiedBrowserView: chrome (address bar/back-forward/refresh/DevTools/picker) + <webview partition="persist:forge-embedded-browser">
     - the webview is positioned by DOM layout (no more setBounds/setVisible overlay)
     - on dom-ready getWebContentsId() → IPC reports { key, webContentsId } to main
     - webview events (did-navigate/page-title-updated/did-fail-load) drive local chrome state
@@ -88,7 +88,7 @@ MAIN
 - **guestId timing**: getWebContentsId before dom-ready may be invalid; use the dom-ready event as the reference. After a webview crash/reload the guestId changes → re-attach is needed (listen to destroyed/did-attach).
 - **CDP attach conflict**: only one debugger is allowed per guest; opening DevTools occupies it → attach failure needs structured handling.
 - **`<webview>` is officially discouraged long term**: but Electron 41 still supports it, and it is the approach that lets page content take part in DOM compositing and be covered by menus; accepted.
-- **partition login state**: the webview explicitly uses `partition="persist:zcode-embedded-browser"`, same as before.
+- **partition login state**: the webview explicitly uses `partition="persist:forge-embedded-browser"`, same as before.
 
 ## 7. Popup / New Tab Creation-Time Contract (2026-07-20 addendum)
 

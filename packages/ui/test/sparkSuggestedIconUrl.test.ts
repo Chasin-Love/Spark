@@ -6,7 +6,7 @@ const LOCAL = "/local/spark-logo.png";
 
 describe("suggestion chip icons never leave the machine", () => {
   it("swaps every remote icon URL for the local fallback", () => {
-    expect(localSuggestedIconUrl("https://cdn-zcode.z.ai/zcode/official-plugin/assets/github/icon.png", LOCAL)).toBe(LOCAL);
+    expect(localSuggestedIconUrl("https://cdn-forge.z.ai/forge/official-plugin/assets/github/icon.png", LOCAL)).toBe(LOCAL);
     expect(localSuggestedIconUrl("http://example.com/a.png", LOCAL)).toBe(LOCAL);
     expect(localSuggestedIconUrl("HTTPS://example.com/a.png", LOCAL)).toBe(LOCAL);
   });
@@ -20,7 +20,7 @@ describe("suggestion chip icons never leave the machine", () => {
     expect(existsSync(new URL("../src/v4/officeSuggestedPrompts.ts", import.meta.url))).toBe(false);
     for (const f of ["featureSuggestedPrompts.ts"]) {
       const src = readFileSync(new URL(`../src/v4/${f}`, import.meta.url), "utf-8");
-      const urls = [...src.matchAll(/https:\/\/cdn-zcode\.z\.ai[^"'`$]*/g)].map((m) => m[0]);
+      const urls = [...src.matchAll(/https:\/\/cdn-forge\.z\.ai[^"'`$]*/g)].map((m) => m[0]);
       // Zero remaining vendor URLs is the goal (all icons are local now); the loop still
       // proves the swap covers any URL that comes back.
       for (const u of urls) expect(localSuggestedIconUrl(u, LOCAL)).toBe(LOCAL);

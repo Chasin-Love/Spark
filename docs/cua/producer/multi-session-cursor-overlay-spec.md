@@ -62,7 +62,7 @@ MCP 光标工具面。
   （Windows 编 4 个源文件），`src/native/binding.gyp` 是旧拷贝（缺 2 个源）——
   新增 Windows 源只改根目录那份。
 - Helper 传输 Windows 走 named pipe（`src/broker/socketPath.ts`，
-  `\\.\pipe\zcode-cua-helper-` 前缀），协议与 unix socket 同构。
+  `\\.\pipe\forge-cua-helper-` 前缀），协议与 unix socket 同构。
 - Helper peer 身份门在 Windows 有暂态（`helperMain.ts:1054-1070`，
   `WINDOWS_PEER_IDENTITY_GATE_TEMPORARILY_OPEN`）——overlay 是用户可见反馈面，
   其安全语义随这道门一起收口，本 spec 不单独引入新门。
@@ -90,7 +90,7 @@ turn 事件天然同源，不引入第二套身份。
 
 **关键调研结论（已核实，修正早期认知）**：SDK 主链路（生产链，node_repl）
 的产品 sessionId **现在就已 per-request 流到 Helper**，不存在「缺一整条
-路由」——`trace.sessionId → MCP request-context（com.zcode/request-context
+路由」——`trace.sessionId → MCP request-context（com.forge/request-context
 .session_id，cua-bridge 构造 context 时必填缺失抛错）→ runtime.execute
 ({context})`；`capture_app` 已带 `pip_session_context.session_id`（同为裸
 产品 sessionId）。真正缺的只有最后一公里：**ghost fire 点与 native API 不

@@ -2,7 +2,7 @@
 
 ## Goals
 
-New users no longer have to pick a project first, and `~/ZCodeProject` is no longer auto-created. The app internally uses a stable conversation backing workspace:
+New users no longer have to pick a project first, and `~/ForgeProject` is no longer auto-created. The app internally uses a stable conversation backing workspace:
 
 ```text
 workspacePath = <dataBaseDir>/.spark/workspace/default
@@ -58,7 +58,7 @@ Tasks            [drag]    [chevron] [MessageCirclePlus]
 - The "Tasks" right-side icon calls the same `startDraft` flow, but the target is pinned to the conversation backing workspace and cannot inherit the currently active project.
 - Tasks in "Tasks" use the ordinary single-line row; the internal backing workspace's `default` directory name is not shown, nor is the ordinary idle gray dot that carries no business meaning; unread, error and running states keep reusing the shared leading indicator.
 - The "Projects" right-side `+` menu only has "Open Folder" and "Remote Connection", reusing Root's existing actions; unavailable items are hidden by capability.
-- The two sections' expanded states and `sectionOrder` persist via renderer-local `zcode-sidebar-purpose-section-preferences`; first run, bad data or unavailable storage use defaults; right-side actions do not change expanded state. Local preferences do not enter Host/Agent, and other open windows are not required to sync in real time.
+- The two sections' expanded states and `sectionOrder` persist via renderer-local `forge-sidebar-purpose-section-preferences`; first run, bad data or unavailable storage use defaults; right-side actions do not change expanded state. Local preferences do not enter Host/Agent, and other open windows are not required to sync in real time.
 - The top `Expand all` / `Collapse all` in the by-project view control both the "Projects" section and all workspace rows, without affecting "Tasks"; collapsing a section does not clear workspace-row expanded state, task caches or DnD order.
 - The top global "New Task" and its shortcut still use the currently active workspace.
 - The conversation list only contains non-pinned, non-archived `purpose=conversation` tasks; the default collapsed count and "Show more" follow the single-workspace list.

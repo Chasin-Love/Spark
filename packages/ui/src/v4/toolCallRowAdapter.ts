@@ -2,7 +2,7 @@
 // Pure function: ToolCallBlock and its renderers (execute/read/edit/...) consume the shape of the old Spark Agent's
 // TaskChatToolCall; a v4 row is self-contained, so fields map one to one, with no need to look at other rows.
 import { buildSparkStreamingToolInputPreview } from "@spark/shared";
-import type { ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import type { TaskChatToolCallTreeNode } from "@/lib/toolCallTree.js";
 import { normalizeWrappedErrorText } from "@/lib/toolError.js";
 

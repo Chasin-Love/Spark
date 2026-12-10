@@ -33,7 +33,7 @@ Settings Switch
                               workspace/updateModelIoPreferences
                                             |
                                             v
-                              workspace-scoped zcode-cli process
+                              workspace-scoped forge-cli process
                                             |
                           +-----------------+-----------------+
                           |                                   |
@@ -105,7 +105,7 @@ The toggle value is snapshotted at the start of a model attempt; when a toggle h
 | Rank | From | Semantic edge | To | Condition | Why inspect it | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | must-inspect | Settings switch | persists-to | App settings | always | default value compatible with history | `validationAppSettings.ts`, `settingService.ts` |
-| must-inspect | App settings | syncs-to | active local/remote CLI | active workspace | toggles must take effect immediately | `useSettingService.ts`, `zcodeAgentService.ts`, `botRemoteWorkspaceBridge.ts` |
+| must-inspect | App settings | syncs-to | active local/remote CLI | active workspace | toggles must take effect immediately | `useSettingService.ts`, `forgeAgentService.ts`, `botRemoteWorkspaceBridge.ts` |
 | must-inspect | CLI preference | controls | ModelIO writer | every model attempt | defines the full and bounded branches | `runner.ts`, `runner-debug.ts` |
 | should-inspect | full retention | increases | retained diagnostic volume | enabled | redaction cannot be disabled | `runner-debug-redaction.ts`, i18n copy |
 | invariant-only | full retention | must-not-mutate | conversation delivery/recovery | all modes | only diagnostic persistence changes | architecture docs |

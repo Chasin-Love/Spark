@@ -9,13 +9,13 @@ const root = resolve(__dirname, "../../image-search-plugin");
 
 describe("Spark image search plugin is neutral and local", () => {
   it("declares a local stdio server, no vendor URL, no JWT login", () => {
-    for (const file of [".mcp.json", ".zcode-plugin/plugin.json"]) {
+    for (const file of [".mcp.json", ".forge-plugin/plugin.json"]) {
       const text = readFileSync(join(root, file), "utf8");
       const servers = JSON.parse(text).mcpServers;
       expect(servers.image_search.command).toBe("node");
       expect(servers.image_search.url).toBeUndefined();
       expect(servers.image_search.auth).toBeUndefined();
-      expect(text).not.toMatch(/zcode_official|jwt_token|api\/v1\/mcp/);
+      expect(text).not.toMatch(/forge_official|jwt_token|api\/v1\/mcp/);
     }
   });
 

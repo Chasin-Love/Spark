@@ -20,28 +20,28 @@ describe("Published MCS and search final Anthropic wire", () => {
   it.each([
     [
       "account:zai-start-plan",
-      "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+      "https://forge.z.ai/api/v1/forge-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
     ],
     [
       "account:bigmodel-start-plan",
-      "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+      "https://forge.z.ai/api/v1/forge-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
     ],
     [
       "account:zai-offpeak-idle-plan",
-      "https://zcode.z.ai/api/v1/off-peak/anthropic",
+      "https://forge.z.ai/api/v1/off-peak/anthropic",
       "GLM-5.3-Flash",
       true,
       false,
     ],
     [
       "account:bigmodel-offpeak-idle-plan",
-      "https://zcode.z.ai/api/v1/off-peak/anthropic",
+      "https://forge.z.ai/api/v1/off-peak/anthropic",
       "GLM-5.3-Flash",
       true,
       false,
@@ -52,7 +52,7 @@ describe("Published MCS and search final Anthropic wire", () => {
   ] as const)("%s / %s / %s", async (providerId, baseUrl, modelId, mcs, search) => {
     const release = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
         "utf8",
       ),
     );

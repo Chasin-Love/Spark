@@ -52,8 +52,8 @@ describe("browser turn screenshot", () => {
     recordBrowserTurnToolResult({
       output: {
         _meta: {
-          "zcode/nodeReplEmittedImage": true,
-          "zcode/browserTurnScreenshot": {
+          "forge/nodeReplEmittedImage": true,
+          "forge/browserTurnScreenshot": {
             browserGeneration: 2,
             browserId: "iab-1",
             tabId: "tab-1",
@@ -127,8 +127,8 @@ describe("browser turn screenshot", () => {
     recordBrowserTurnToolResult({
       output: {
         _meta: {
-          "zcode/nodeReplEmittedImage": true,
-          "zcode/browserTurnScreenshot": {
+          "forge/nodeReplEmittedImage": true,
+          "forge/browserTurnScreenshot": {
             browserGeneration: 2,
             browserId: "iab-1",
             tabId: "tab-1",

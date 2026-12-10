@@ -19,7 +19,7 @@ This is recorded because the trap will recur: `@spark/cua` is a git dependency, 
 The audit read `node_modules/@spark/cua` and took it as "the content the pin points to". The two were not consistent at the time:
 
 ```
-pnpm-workspace.yaml  catalog: ...zcode-cua.git#72a8487d   ← declared
+pnpm-workspace.yaml  catalog: ...forge-cua.git#72a8487d   ← declared
 pnpm-lock.yaml       resolution: {commit: 72a8487d}       ← locked (consistent)
 node_modules/...     ← actually installed: old commit from 8/10 (inconsistent)
 ```
@@ -28,7 +28,7 @@ So the same symbol gave opposite conclusions in two places:
 
 | Fact | node_modules (old) | producer main@72a8487d (true) |
 |---|---|---|
-| `package.json.zcodeCuaRuntime` | none | **present** |
+| `package.json.forgeCuaRuntime` | none | **present** |
 | `dist/windows-helper.js` | none | **present (checked in)** |
 | `WINDOWS_DEV_CONTROL_PROTOCOL` | not exported | **present** (`windowsDevHelperMain.ts:17`) |
 | controller port in `ports.ts` | none | **present** (`CuaController*` + take/stop) |
@@ -40,7 +40,7 @@ All 8 of those TS errors came from this, not from a producer regression. Changes
 
 ```sh
 # Whether install and pin agree: any one of the files field, version or a key artifact is enough to disprove
-node -e "console.log(JSON.stringify(require('./node_modules/@spark/cua/package.json').zcodeCuaRuntime))"
+node -e "console.log(JSON.stringify(require('./node_modules/@spark/cua/package.json').forgeCuaRuntime))"
 ls node_modules/@spark/cua/dist/windows-helper.js
 ```
 
@@ -76,11 +76,11 @@ start() called again ──▶ reuses the same promise ──▶ no duplicate lo
 ### 3.2 Build-Time Contract Errors Identify Themselves
 
 `readProducerRuntimeContract` used to pack eleven conditions into one `if`, throwing only the single line
-`invalid zcodeCuaRuntime Windows artifact path contract`. It is now split into per-condition checks, and the error contains
-**package name@version, source directory and the specific unmet item** (missing `zcodeCuaRuntime` / wrong `schema` / illegal path).
+`invalid forgeCuaRuntime Windows artifact path contract`. It is now split into per-condition checks, and the error contains
+**package name@version, source directory and the specific unmet item** (missing `forgeCuaRuntime` / wrong `schema` / illegal path).
 
 The value is confirmed by this very incident: had the error said clearly "`@spark/cua@0.5.2` at
-`<path>`: `zcodeCuaRuntime is missing`", the stale install would have been exposed on the spot and not misread as a producer regression.
+`<path>`: `forgeCuaRuntime is missing`", the stale install would have been exposed on the spot and not misread as a producer regression.
 
 ### 3.3 Standard dev Startup Adds the Windows-Side Runtime Root
 

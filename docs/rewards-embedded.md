@@ -30,7 +30,7 @@ The shared EmbeddedWebsiteHeader (invite friends and upgrade pages) has bottom p
 
 Layout constraint: the App WebView fills the usable window width, with the page scrollbar at the right of the window; the website handles content width limiting and centering internally. The top navigation stays fixed outside the scroll viewport, and no outer App scroll container is added. This fix does not change the Coding Plan or the Web/mobile external open paths.
 
-- Explicit local development integration: http://localhost:3000; test: https://zcode.z.ai; production: https://zcode.z.ai.
+- Explicit local development integration: http://localhost:3000; test: https://forge.z.ai; production: https://forge.z.ai.
 - `pnpm dev:desktop:test` uses the test domain by default; `pnpm dev:desktop` uses the production domain by default, and development mode does not switch to localhost automatically.
 - Local Website integration is started explicitly: `VITE_REWARDS_WEBVIEW_ORIGIN=http://localhost:3000 pnpm dev:desktop:test`. It overrides only the rewards web address; the App API still uses the test environment; language, theme and auth protocols are unchanged.
 - URL: /{cn|en}/rewards?embedded=app&theme={zai-light|zai-dark}; zh-CN maps to cn, en-US maps to en.
@@ -77,8 +77,8 @@ sequenceDiagram
 
 - Change layers: presentation / validation / commit-effect / persistence; existing state ownership is unchanged.
 - Page-level directories, components, functions, types, i18n, logs, test identifiers and build entries are all unified as Rewards/rewards; the local environment config is changed to VITE_REWARDS_WEBVIEW_ORIGIN, and the old variable is not read.
-- The new partition is persist:zcode-rewards and the new context event is zcode-rewards-context; window.zcodeBridge and the OAuth/JWT keys are unchanged.
-- The old persist:zcode-referrals partition is not migrated, not read and not cleaned up automatically; the old event is not subscribed, no old alias is exported, the old path is not supported, and no redirect or fallback to the old page on switch failure is added. The existing illegal-config validation, security rejection and the ordinary Web no-bridge behavior are not migration fallbacks and are kept.
+- The new partition is persist:forge-rewards and the new context event is forge-rewards-context; window.forgeBridge and the OAuth/JWT keys are unchanged.
+- The old persist:forge-referrals partition is not migrated, not read and not cleaned up automatically; the old event is not subscribed, no old alias is exported, the old path is not supported, and no redirect or fallback to the old page on switch failure is added. The existing illegal-config validation, security rejection and the ordinary Web no-bridge behavior are not migration fallbacks and are kept.
 - The Website's /invite, /invite/accept, /invite/unavailable and /referrals/unavailable are real invite business, not part of the removed Rewards home page, and keep their original semantics; only the old /{cn|en}/referrals root page returns 404.
 - Upgrade, claim, marketing report, task/session, mobile replayable and desktop continuous are all unchanged. User data/rewards still belong to the server, page display state belongs to the Website, and login continuation belongs to the window Provider.
 
@@ -91,7 +91,7 @@ sequenceDiagram
 
 The above cases are accepted per the user's decision; migration/old-version compatibility combinations are pruned, and no migration tests are added. The original login/bridge isolation case IDs REF-01…12 are reused; the initially added E2E stays pending, see the 2026-09-16 promotion decision below, and Docker is not used. The graph keeps stable capability IDs and adds the Rewards alias and the marketing entry relation; codegraph is unavailable, so a two-layer static call check was used, and no full index scan is claimed.
 
-window.zcodeBridge provides getTheme/onThemeChange, getLang/onLangChange, getAuthState/onAuthChange. Subscriptions return an unsubscribe function; reads return null when not yet ready. theme is zai-light/zai-dark and locale is zh-CN/en-US. AuthState is {status: ready|anonymous, provider: zai|bigmodel|null, revision: number}; ready only means injection is complete, not that server-side signature verification succeeded. Events carry no token. The purchase-completion capability is forbidden on the invite page.
+window.forgeBridge provides getTheme/onThemeChange, getLang/onLangChange, getAuthState/onAuthChange. Subscriptions return an unsubscribe function; reads return null when not yet ready. theme is zai-light/zai-dark and locale is zh-CN/en-US. AuthState is {status: ready|anonymous, provider: zai|bigmodel|null, revision: number}; ready only means injection is complete, not that server-side signature verification succeeded. Events carry no token. The purchase-completion capability is forbidden on the invite page.
 
 The credential keys are the same as the purchase page: the current channel's oauth:zai:access_token or oauth:bigmodel:access_token, and sparkjwttoken. Old values are cleared on account switch and close; before each injection and after each async read, the current URL, component lifecycle and account generation are checked, so an old result cannot be written into a new page. No active invite submission or automatic business retry on auth failure is added.
 

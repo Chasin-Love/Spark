@@ -19,7 +19,7 @@ describe("Host-owned Gen UI output", () => {
       const runtime = {
         config: {
           genUiOutputRoot: outputRoot,
-          presentationSurface: "zcode_desktop",
+          presentationSurface: "forge_desktop",
           workspacePath,
           workspaceIdentity,
         },
@@ -59,7 +59,7 @@ describe("Host-owned Gen UI output", () => {
     },
   );
   it("does not advertise a directory without a host root, and propagates creation failure", async () => {
-    const runtime = { config: { presentationSurface: "zcode_desktop" } } as AgentRuntimeInternal;
+    const runtime = { config: { presentationSurface: "forge_desktop" } } as AgentRuntimeInternal;
     expect(resolveGenUiOutputDirectory(runtime)).toBeUndefined();
     expect(buildDesktopContextSection().content).not.toContain("host supports Gen UI");
     runtime.config.genUiOutputRoot = join(tmpdir(), "gen-ui-output");

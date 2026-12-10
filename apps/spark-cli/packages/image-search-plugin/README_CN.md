@@ -10,7 +10,7 @@ This plugin registers the official Spark image-search MCP service, so the Agent 
 
 ## Prerequisites
 
-- The Spark session is logged in and can reach `${ZCODE_BASE_URL}`; the service uses Spark's official JWT authentication, and no Token or API Key needs to be configured by hand.
+- The Spark session is logged in and can reach `${FORGE_BASE_URL}`; the service uses Spark's official JWT authentication, and no Token or API Key needs to be configured by hand.
 - A network environment that can reach the Spark API.
 - A new Spark session is needed after installing or updating the plugin.
 

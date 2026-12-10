@@ -11,8 +11,8 @@ import { parseSavedWorkflow, serializeSavedWorkflow } from "@spark/core";
 import {
   findSavedWorkflowForRunOp,
   saveSavedWorkflowFromRunOp,
-} from "../src/zcode-protocol/saved-workflows-run.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+} from "../src/forge-protocol/saved-workflows-run.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 const SCRIPT = [
   'const reviewer = agent("检查员");',
@@ -42,7 +42,7 @@ function workspace() {
 }
 
 /** Implements only `getRun`: that row is all the two methods read from the journal. */
-function contextWithRuns(runs: readonly FakeRun[]): ZCodeProtocolAgentServerContext {
+function contextWithRuns(runs: readonly FakeRun[]): ForgeProtocolAgentServerContext {
   const journal = {
     getRun: (runId: string) => {
       const run = runs.find((candidate) => candidate.runId === runId);
@@ -54,7 +54,7 @@ function contextWithRuns(runs: readonly FakeRun[]): ZCodeProtocolAgentServerCont
   return {
     deps: { env: {}, sessionStore: { workflowJournalStore: () => journal } },
     sessions: new Map(),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 function projectDir() {
@@ -73,8 +73,8 @@ async function seed(dir: string, name: string, script: string, description = "�
 }
 
 beforeEach(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "zcode-saved-workflows-run-"));
-  home = await mkdtemp(join(tmpdir(), "zcode-saved-workflows-run-home-"));
+  cwd = await mkdtemp(join(tmpdir(), "forge-saved-workflows-run-"));
+  home = await mkdtemp(join(tmpdir(), "forge-saved-workflows-run-home-"));
   prevHome = process.env.HOME;
   prevUserProfile = process.env.USERPROFILE;
   process.env.HOME = home;

@@ -1,12 +1,12 @@
 // v4/conversation/contextComposition protocol-layer integration (spec section 4 classes 3 and 5 + protocol acceptance):
-// real sqlite sessionStore + ZCodeProtocolAgentServer + real app.
+// real sqlite sessionStore + ForgeProtocolAgentServer + real app.
 // Spec: apps/spark-cli/docs/design/v2/model/context-composition.md.
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@spark/shared";
+import { forgeProtocolMethods, type ForgeProtocolMessage } from "@spark/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -14,10 +14,10 @@ import {
   v4ConversationContextCompositionChangedSchema,
   v4ConversationContextCompositionResultSchema,
   type ContextCompositionChangedEvent,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { SessionId } from "@spark/contracts";
-import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
-import type { ZCodeProtocolAgentServerContext } from "../../src/zcode-protocol/server-types.js";
+import { ForgeProtocolAgentServer } from "../../src/forge-protocol/server.js";
+import type { ForgeProtocolAgentServerContext } from "../../src/forge-protocol/server-types.js";
 import type { SparkApp } from "../../src/app/types.js";
 import {
   createRegistryBackedTestApp,
@@ -33,7 +33,7 @@ async function bootServer(root: string) {
   const env = { SPARK_DATA_BASE_DIR: join(root, "data"), HOME: root };
   const providerRegistry = createTestProviderRegistry([MODEL]);
   const notifications: ContextCompositionChangedEvent[] = [];
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     cwd: root,
     env,
     sessionStore: store,
@@ -77,14 +77,14 @@ async function bootServer(root: string) {
       return;
     }
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
       });
     }
   });
-  const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+  const context = (server as unknown as { context: ForgeProtocolAgentServerContext }).context;
   return {
     server,
     store,
@@ -100,7 +100,7 @@ async function bootServer(root: string) {
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -165,7 +165,7 @@ describe("v4 contextComposition protocol", { timeout: 30_000 }, () => {
   let root: string;
 
   beforeEach(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-context-composition-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "forge-context-composition-")));
   });
 
   afterEach(async () => {

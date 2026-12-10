@@ -50,7 +50,7 @@ const SECRET_COOKIE_VALUE = "secret-cookie-value";
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "zcode-browser-state-"));
+  directory = await mkdtemp(join(tmpdir(), "forge-browser-state-"));
 });
 
 afterEach(async () => {

@@ -81,7 +81,7 @@ import type { AgentRuntime } from "@spark/core";
 import {
   WORKFLOW_RUN_EVENTS_PAGE_LIMITS,
   WORKFLOW_RUNS_LIMITS,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   ActorSubmitProfile,
   ActorRef,

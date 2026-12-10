@@ -19,7 +19,7 @@ function Fixture() {
           preferredDisplayMode="fullscreen"
           sidePaneActive={opened}
           inlineAllowed={false}
-          pluginId="pdf@zcode-plugins-official"
+          pluginId="pdf@spark-plugins-official"
           pluginName={
             params.get("long")
               ? "PDF — Research document with a very long descriptive title"

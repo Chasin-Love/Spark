@@ -10,7 +10,7 @@ export const AUTOMATIONS_HOME_CLIENT_SCENES_FIXTURE = {
   msg: "",
   data: [
     {
-      namespace: "zcode",
+      namespace: "forge",
       scene: "off-peak-task",
       options: {
         prompts: {
@@ -53,7 +53,7 @@ export const AUTOMATIONS_HOME_CLIENT_SCENES_FIXTURE = {
       },
     },
     {
-      namespace: "zcode",
+      namespace: "forge",
       scene: "scheduled-task",
       options: {
         prompts: {
@@ -192,7 +192,7 @@ export async function startClientScenesMockServer(): Promise<ClientScenesMockSer
       return;
     }
 
-    if (request.method === "GET" && url.pathname === "/api/v1/zcode-plan/billing/balance") {
+    if (request.method === "GET" && url.pathname === "/api/v1/forge-plan/billing/balance") {
       writeJson(response, { code: 0, data: { balances: [], plans: [] }, msg: "", success: true });
       return;
     }

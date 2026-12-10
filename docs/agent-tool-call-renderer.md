@@ -30,8 +30,8 @@ Current conventions:
 Match conditions:
 
 - `raw._meta.claudeCode.toolName === "Agent"`
-- `raw._meta.zcode.toolName === "Agent"`
-- `raw._meta.zcode.toolName === "spawn_agent"` / `raw.name === "spawn_agent"` / `kind === "spawn_agent"` (Codex)
+- `raw._meta.forge.toolName === "Agent"`
+- `raw._meta.forge.toolName === "spawn_agent"` / `raw.name === "spawn_agent"` / `kind === "spawn_agent"` (Codex)
 - `kind === "think"` and `title === "Agent"` (GLM/Spark Agent)
 - or `kind === "think"` and `input.subagent_type` exists
 

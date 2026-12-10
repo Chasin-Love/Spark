@@ -16,8 +16,8 @@ const readArg = (flag) => {
   return index >= 0 ? argv[index + 1] : undefined;
 };
 const target = resolveVerificationTarget(readArg("--target"));
-const archive = join(packageRoot, "dist-release", `zcode-server-${target}.tar.gz`);
-const containerName = `zcode-proxy-stdio-${process.pid}`;
+const archive = join(packageRoot, "dist-release", `forge-server-${target}.tar.gz`);
+const containerName = `forge-proxy-stdio-${process.pid}`;
 const image = process.env.SPARK_PROXY_STDIO_IMAGE ?? "node:24-bookworm-slim";
 
 function run(command, args, options = {}) {
@@ -54,23 +54,23 @@ let exitCode = 0;
 try {
   await run("docker", ["version"]);
   await run("docker", ["run", "--detach", "--name", containerName, image, "sleep", "infinity"]);
-  await run("docker", ["cp", archive, `${containerName}:/tmp/zcode-server.tar.gz`]);
+  await run("docker", ["cp", archive, `${containerName}:/tmp/forge-server.tar.gz`]);
   await run("docker", [
     "exec",
     containerName,
     "sh",
     "-lc",
     [
-      "mkdir -p /tmp/zcode-bootstrap",
-      "tar -xzf /tmp/zcode-server.tar.gz -C /tmp/zcode-bootstrap --strip-components=1",
-      "/tmp/zcode-bootstrap/bin/zcode update --from-archive /tmp/zcode-server.tar.gz --server-root /root/.spark/server --json",
-      "SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 /root/.spark/server/bin/zcode serve --daemon --server-root /root/.spark/server --json",
+      "mkdir -p /tmp/forge-bootstrap",
+      "tar -xzf /tmp/forge-server.tar.gz -C /tmp/forge-bootstrap --strip-components=1",
+      "/tmp/forge-bootstrap/bin/forge update --from-archive /tmp/forge-server.tar.gz --server-root /root/.spark/server --json",
+      "SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 /root/.spark/server/bin/forge serve --daemon --server-root /root/.spark/server --json",
     ].join(" && "),
   ]);
   const statusResult = await run("docker", [
     "exec",
     containerName,
-    "/root/.spark/server/bin/zcode",
+    "/root/.spark/server/bin/forge",
     "status",
     "--server-root",
     "/root/.spark/server",
@@ -109,7 +109,7 @@ try {
       "exec",
       "-i",
       containerName,
-      "/root/.spark/server/bin/zcode",
+      "/root/.spark/server/bin/forge",
       "server",
       "proxy-stdio",
       "--server-root",

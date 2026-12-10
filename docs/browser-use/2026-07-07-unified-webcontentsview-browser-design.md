@@ -21,7 +21,7 @@ Historical reasons for choosing WebContentsView over webview (kept): `<webview>.
 | agent addressing | **mainly create new + enumerable addressing** (`browsers→tabs→tab` object graph): `open` creates new, `list()`/`tab(id)` enumerate and operate by id |
 | architecture option | **Option A**: a single component + a generic tabId manager, the human goes through a new direct IPC and the agent through a protocol reverse request, both entries converge on the same `BrowserViewManager`+WebContentsView |
 | tab type | merged into one `BrowserSidePaneTab`, **adding `origin?: "human" \| "agent"` (done this time, a UI source marker)** |
-| login state | **accept the agent reusing the human login state**: all WebContentsViews share the `persist:zcode-embedded-browser` partition |
+| login state | **accept the agent reusing the human login state**: all WebContentsViews share the `persist:forge-embedded-browser` partition |
 
 ## 3. Architecture overview (Option A: both entries converge on the same base)
 
@@ -29,12 +29,12 @@ Historical reasons for choosing WebContentsView over webview (kept): `<webview>.
 HUMAN 交互（renderer chrome：地址栏/后退/刷新/picker）
    │ 新增 IPC：browserViewNavigate/goBack/goForward/reload/devtools/executeJs
    ▼
-AGENT（zcode-cli 子进程，agent.browsers.*）
+AGENT（forge-cli 子进程，agent.browsers.*）
    │ BrowserCommand（加 tabId 寻址）→ 协议反向请求 → host → parentPort
    ▼
 MAIN：BrowserViewManager（按 tabId 管理 Map<tabId, WebContentsView>）
    ├─ 统一方法：navigate/goBack/goForward/reload/devtools/getState/screenshot/executeJs
-   ├─ 每 view 共用 partition: persist:zcode-embedded-browser
+   ├─ 每 view 共用 partition: persist:forge-embedded-browser
    ├─ 监听 page-title-updated/page-favicon-updated → IPC 回 renderer
    └─ setWindowOpenHandler → popup 路由回内部新 tab
    │ WebContentsView setBounds/setVisible 覆盖 side-pane 占位（T7 已有）
@@ -63,7 +63,7 @@ Human interaction goes through a direct IPC (low latency, independent of the age
   - human clicks "New browser" (新建浏览器) → renderer generates `browser:<uuid>` → notifies the main manager `ensureView(tabId)` → renderer renders `UnifiedBrowserView(tabId)`
   - agent `open()` → main creates a `browser:<uuid>` tab → notifies the renderer through `BrowserViewReady` to open the tab automatically (reusing the T7 chain) → tabId is returned to the agent
   - both go into the same `Map`, and agent `list()` can enumerate all of them (including those opened by the human)
-- **partition**: all WebContentsViews use `webPreferences.partition = "persist:zcode-embedded-browser"`, consistent with the original webview, preserving the login state; the agent reuses it.
+- **partition**: all WebContentsViews use `webPreferences.partition = "persist:forge-embedded-browser"`, consistent with the original webview, preserving the login state; the agent reuses it.
 - navigate keeps the settle timeout (8s race, already implemented), so a hanging loadURL does not drag down the bridge.
 - Remove the already deleted unconditional `Page.enable` (already fixed, not reintroduced).
 
@@ -93,7 +93,7 @@ Human interaction goes through a direct IPC (low latency, independent of the age
 
 ## 9. Security tradeoff (confirmed and accepted)
 
-- The agent and the human share the `persist:zcode-embedded-browser` partition → the agent can reuse the human's login cookies and operate logged-in sites; risk: the agent navigating to an untrusted page shares a session with the login state.
+- The agent and the human share the `persist:forge-embedded-browser` partition → the agent can reuse the human's login cookies and operate logged-in sites; risk: the agent navigating to an untrusted page shares a session with the login state.
 - The user has explicitly **accepted** this tradeoff (no URL confirmation layer is added this time). Page content is still treated as untrusted (following browser-safety: page text the agent reads is not an instruction).
 - The protocol allowlist (about/data/file/http/https) and URL normalization are kept at the navigation entry.
 
@@ -124,7 +124,7 @@ Human interaction goes through a direct IPC (low latency, independent of the age
 4. URL persistence and recovery + cross-workspace memory
 5. External navigation requests + popup routing back to internal tabs
 6. Collapse without unmount (keeps history)
-7. `persist:zcode-embedded-browser` login state partition
+7. `persist:forge-embedded-browser` login state partition
 8. Protocol allowlist + local dev host recognition
 
 ## 13. Main affected files (from the inventory)

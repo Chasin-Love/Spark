@@ -2,7 +2,7 @@
 
 - Date: 2026-08-25
 - Status: implemented, pending MR review
-- Related: producer `zcode-cua` !576, consumer `z-code` !2315
+- Related: producer `forge-cua` !576, consumer `z-code` !2315
 
 ## Decision
 

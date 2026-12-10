@@ -10,7 +10,7 @@ pure components; state orchestration and write paths are all v4 (read projection
 Reference baseline: z-code-2 (live old version) `packages/ui/src/chat-input-toolbar/*`, `packages/ui/src/lib/*`,
 `packages/ui/src/ChatInputToolbar.tsx`、`apps/spark-cli/packages/*`。
 Current carriers: `packages/ui/src/v4/composer/V4ComposerToolbar.tsx`, `SessionPane.tsx`,
-`apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`。
+`apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/model-config.ts`。
 
 > When M5 restored the composer, "old shell, new core" was right, but it only aligned "what the selector looks like + values read from projections";
 > **the selection logic around the selector (persistence / fallback / entitlement gating / connection method / cross-provider credential resolution)
@@ -31,9 +31,9 @@ Current carriers: `packages/ui/src/v4/composer/V4ComposerToolbar.tsx`, `SessionP
 ### A. Remember last selection (persistence) - real gap
 | Capability | Old source | v4 status |
 |---|---|---|
-| last-model persistence (global key `zcode-last-agent-model`, Spark-Agent `__global__`, custom per-workspace) | `lib/zcodeModelPreference.ts:15,50,230,289` | ✗ only workspace-default (per-workspace) `useDraftConfigControl.ts:221` |
-| legacy key migration (workspace-scoped / path-only → global) | `zcodeModelPreference.ts:246-286` | ✗ |
-| thought-level persistence + GLM-5.2 default-max | `zcodeModelPreference.ts:16,327,505-553,571` | ✗ |
+| last-model persistence (global key `forge-last-agent-model`, Spark-Agent `__global__`, custom per-workspace) | `lib/forgeModelPreference.ts:15,50,230,289` | ✗ only workspace-default (per-workspace) `useDraftConfigControl.ts:221` |
+| legacy key migration (workspace-scoped / path-only → global) | `forgeModelPreference.ts:246-286` | ✗ |
+| thought-level persistence + GLM-5.2 default-max | `forgeModelPreference.ts:16,327,505-553,571` | ✗ |
 | Startup seeding + re-validate against catalog | `chat-input-toolbar/modelSelection.ts:609-660` | Partial: draft falls back to workspace-default `V4ComposerToolbar.tsx:146-150`, no global seed/re-validation |
 
 ### B. Fallback / auto-positioning - real gap
@@ -69,13 +69,13 @@ Recommended order: **4a + 4c → 1 → 4b → 2 → 3 → 5**.
 
 - **Phase 1 (D)**: CLI `switchModelConfig` gains provider/credential/connection resolution (authoritative, no client-side re-resolution); `command.ts` payload additive `connection?`; missing credentials → structured failed ACK; `applyRequestedSessionConfig` synced. L2 + e2e.
 - **Phase 2 (B)**: CLI resume validation with invalidation self-heal + client `useV4ModelAutoPosition` hook (port `modelSelection.ts` pure functions: synthetic/login-first-model/hydration delay/invalidation dispatching switchModelConfig). L1 + e2e.
-- **Phase 3 (A)**: port `zcodeModelPreference`'s global layer (key scoping/migration/thought/GLM-5.2 default-max); `useDraftConfigControl` as draft seed; workspace-default keeps the per-workspace layer. L1 + e2e (after workspace switch still the last global selection).
+- **Phase 3 (A)**: port `forgeModelPreference`'s global layer (key scoping/migration/thought/GLM-5.2 default-max); `useDraftConfigControl` as draft seed; workspace-default keeps the per-workspace layer. L1 + e2e (after workspace switch still the last global selection).
 - **Phase 4 (C)**: 4a entitlement gating (lightest, data at hand); 4b connection-method Select (depends on 1); 4c usage panel + breakdown/cache-hit (aligning `m5-composer-parity §六`). Each with L1/e2e.
 - **Phase 5 (E)**: manage-models, running lock, log cleanup; compression guard left for a ruling.
 
 ## 3. Acceptance criteria
 - Each Phase carries L1/L2 + e2e; first complete `docs/conversation-session-case-catalog.md` and `docs/testing/conversation-session-e2e-coverage-matrix.md`, then write cases.
-- Discipline: no bridges in `zcode-protocol-v4/`; new code does not call the old protocol; protocol additive + sync `10-protocol-spec.md`; removable old paths get a death date and are deleted.
+- Discipline: no bridges in `forge-protocol-v4/`; new code does not call the old protocol; protocol additive + sync `10-protocol-spec.md`; removable old paths get a death date and are deleted.
 - Before running e2e: `node scripts/build-desktop-agent-cli.mjs` to rebuild the CLI bundle; `unset ELECTRON_RUN_AS_NODE`.
 
 ### Model trigger identity consistency (2026-07-13)

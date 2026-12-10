@@ -128,7 +128,7 @@ import {
 import { createOAuthCallbackHandler } from "./oauthCallbackBridge.js";
 
 if (shouldEnableE2ETestBridge(process.env)) {
-  contextBridge.exposeInMainWorld("__zcodeFinalArmsCustomEventsE2E", {
+  contextBridge.exposeInMainWorld("__forgeFinalArmsCustomEventsE2E", {
     read: (): Promise<FinalArmsCustomEventE2EEntry[]> =>
       ipcRenderer.invoke(PlatformChannels.ReadFinalArmsCustomEventsE2E),
     clear: (): Promise<void> => ipcRenderer.invoke(PlatformChannels.ClearFinalArmsCustomEventsE2E),
@@ -273,7 +273,7 @@ function notifyUpdateStateCallbacks(payload: UpdateStatePayload): void {
 }
 
 // Process-inspection UX: the renderer usually shows in the system as a generic helper name,
-// so add the zcode-* title at preload time, making per-window-role filtering easy.
+// so add the forge-* title at preload time, making per-window-role filtering easy.
 updateRendererProcessTitle();
 window.addEventListener("DOMContentLoaded", updateRendererProcessTitle, {
   once: true,

@@ -142,8 +142,8 @@ function mergeBrowserResponseMeta(
   const finalized = result.ok && command.method === "finalizeTabs";
   const includeOpenTabs = result.ok && isBrowserSurfaceSideEffect(command);
   session.mergeResponseMeta({
-    "zcode/browserUse": true,
-    "zcode/toolSurface": {
+    "forge/browserUse": true,
+    "forge/toolSurface": {
       kind: "browserUse",
       backend: meta.backendType,
       browserId: meta.browserId,
@@ -153,7 +153,7 @@ function mergeBrowserResponseMeta(
     browser_use: meta.currentUrl ? { url: meta.currentUrl } : {},
     ...(result.ok && meta.tabId && isAutoScreenshotTriggerCommand(command)
       ? {
-          "zcode/browserTurnScreenshot": {
+          "forge/browserTurnScreenshot": {
             browserGeneration: meta.browserGeneration,
             browserId: meta.browserId,
             tabId: meta.tabId,

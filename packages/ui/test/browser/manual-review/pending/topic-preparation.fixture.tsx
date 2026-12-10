@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { BotTopicPreparation } from "@spark/shared";
-import type { UserInputRow } from "@spark/shared/zcode-protocol-v4";
+import type { UserInputRow } from "@spark/shared/forge-protocol-v4";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { BotTopicPreparationList } from "@/v4/BotTopicPreparation.js";

@@ -380,7 +380,7 @@ export function buildNativeSearchToolsUnix({
     // slip into the pinned release. The producer environment is locked before the source download, and the readelf gate re-checks at the artifact stage.
     verifyLinuxNativeSearchBuildEnvironment(config);
   }
-  const workDir = mkdtempSync(join(tmpdir(), "zcode-native-search-build-"));
+  const workDir = mkdtempSync(join(tmpdir(), "forge-native-search-build-"));
   const prefix = join(workDir, "prefix");
   const env = {
     ...processEnv,

@@ -19,7 +19,7 @@ import { AgentToolCallBlock } from "@/ToolCallBlocks/renderers/agent.js";
 import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { V4ConversationContext } from "@/v4/V4ConversationContext.js";
 import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSummaries.js";
-import { subagentProjectionStateSchema } from "@spark/shared/zcode-protocol-v4";
+import { subagentProjectionStateSchema } from "@spark/shared/forge-protocol-v4";
 import { createRoot } from "react-dom/client";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { ComposerStatusRow, StatusCapsule, ConversationStatusPanel } from "@/v4/ConversationStatusPanel.js";
@@ -129,9 +129,9 @@ before(async () => {
     resolve: {
       alias: {
         "@": join(root, "packages/ui/src"),
-        "@spark/shared/zcode-protocol-v4": join(
+        "@spark/shared/forge-protocol-v4": join(
           root,
-          "packages/shared/src/zcode-protocol-v4/index.ts",
+          "packages/shared/src/forge-protocol-v4/index.ts",
         ),
       },
     },

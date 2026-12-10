@@ -202,7 +202,7 @@ it("会从 bundled-tools 平台目录发现 bfs 和 ugrep binary 并注入 PATH"
   delete process.env.SPARK_BFS_BINARY;
   delete process.env.SPARK_UGREP_BINARY;
 
-  const sandboxRoot = mkdtempSync(join(tmpdir(), "zcode-search-tool-"));
+  const sandboxRoot = mkdtempSync(join(tmpdir(), "forge-search-tool-"));
   createdDirs.push(sandboxRoot);
 
   const appRepoDir = join(sandboxRoot, "z-code-2");
@@ -592,7 +592,7 @@ export async function downloadSearchRuntimeTool(argv = process.argv.slice(2), en
 
   mkdirSync(plan.outputDir, { recursive: true });
   mkdirSync(tmpdir(), { recursive: true });
-  const tempDir = mkdtempSync(join(tmpdir(), `zcode-${toolId}-`));
+  const tempDir = mkdtempSync(join(tmpdir(), `forge-${toolId}-`));
   const archivePath = join(tempDir, `${toolId}.${plan.archiveExt}`);
   const extractDir = join(tempDir, "extract");
   try {
@@ -860,7 +860,7 @@ export function runBundledSearchMulticall(
 ): Promise<number> {
   const binary = io.env?.[ENV_BY_NAME[name]]?.trim();
   if (!binary) {
-    io.stderr.write(`zcode ${name}: bundled binary env ${ENV_BY_NAME[name]} is not set\n`);
+    io.stderr.write(`forge ${name}: bundled binary env ${ENV_BY_NAME[name]} is not set\n`);
     return Promise.resolve(127);
   }
 
@@ -877,7 +877,7 @@ export function runBundledSearchMulticall(
     child.on("error", (error: NodeJS.ErrnoException) => {
       if (settled) return;
       settled = true;
-      io.stderr.write(`zcode ${name}: ${error.message}\n`);
+      io.stderr.write(`forge ${name}: ${error.message}\n`);
       resolve(error.code === "ENOENT" ? 127 : 1);
     });
     child.on("close", (code, signal) => {
@@ -939,7 +939,7 @@ Add tests in `apps/spark-cli/packages/bootstrap/tests/embedded-search-backend.te
 
 ```ts
 it("uses argv0-dispatch when bfs and ugrep binaries are executable", () => {
-  const tempDir = mkdtempSync(join(tmpdir(), "zcode-search-backend-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "forge-search-backend-"));
   const bfsPath = join(tempDir, process.platform === "win32" ? "bfs.exe" : "bfs");
   const ugrepPath = join(tempDir, process.platform === "win32" ? "ugrep.exe" : "ugrep");
   writeFileSync(bfsPath, "");
@@ -950,18 +950,18 @@ it("uses argv0-dispatch when bfs and ugrep binaries are executable", () => {
   }
 
   const backend = resolveDefaultEmbeddedSearchBackend({
-    argv: ["/usr/local/bin/zcode"],
+    argv: ["/usr/local/bin/forge"],
     env: {
       SPARK_BFS_BINARY: bfsPath,
       SPARK_UGREP_BINARY: ugrepPath,
     },
     execArgv: [],
-    execPath: "/usr/local/bin/zcode",
+    execPath: "/usr/local/bin/forge",
   });
 
   expect(backend).toEqual({
     kind: "argv0-dispatch",
-    command: "/usr/local/bin/zcode",
+    command: "/usr/local/bin/forge",
     env: {
       SPARK_BFS_BINARY: bfsPath,
       SPARK_UGREP_BINARY: ugrepPath,
@@ -971,13 +971,13 @@ it("uses argv0-dispatch when bfs and ugrep binaries are executable", () => {
 
 it("keeps internal-cli when bundled bfs/ugrep are absent or not executable", () => {
   const backend = resolveDefaultEmbeddedSearchBackend({
-    argv: ["/usr/local/bin/zcode"],
+    argv: ["/usr/local/bin/forge"],
     env: {
       SPARK_BFS_BINARY: "/missing/bfs",
       SPARK_UGREP_BINARY: "/missing/ugrep",
     },
     execArgv: [],
-    execPath: "/usr/local/bin/zcode",
+    execPath: "/usr/local/bin/forge",
   });
   expect(backend.kind).toBe("internal-cli");
 });
@@ -1154,7 +1154,7 @@ const result = await adapter.run({
   },
   bashPrelude: {
     kind: "embedded-search",
-    backend: { kind: "argv0-dispatch", command: fakeZcodePath },
+    backend: { kind: "argv0-dispatch", command: fakeForgePath },
   },
   cwd: tempDir,
   timeoutMs: 30_000,

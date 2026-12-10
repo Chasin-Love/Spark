@@ -11,7 +11,7 @@ import type { RequestEntry, TrajectoryJsonlEntry } from "../src/types.js";
 // The temp directory points at the test's own sandbox: the isolated home and workspace used for recording both live in the sandbox and are removed as a whole afterwards.
 
 const ENV_KEYS = ["HOME", "USERPROFILE", "SPARK_STORAGE_DIR", "TMPDIR", "TMP", "TEMP"] as const;
-const ISOLATED_HOME_PREFIX = "zcode-prompt-trajectory-home-";
+const ISOLATED_HOME_PREFIX = "forge-prompt-trajectory-home-";
 
 function fixture(overrides: Partial<PromptTrajectoryFixture> = {}): PromptTrajectoryFixture {
   return {
@@ -54,7 +54,7 @@ describe("prompt trajectory recording environment", () => {
   let runIndex = 0;
 
   before(async () => {
-    sandbox = await mkdtemp(join(tmpdir(), "zcode-prompt-trajectory-record-test-"));
+    sandbox = await mkdtemp(join(tmpdir(), "forge-prompt-trajectory-record-test-"));
     for (const key of ["TMPDIR", "TMP", "TEMP"] as const) process.env[key] = sandbox;
   });
 

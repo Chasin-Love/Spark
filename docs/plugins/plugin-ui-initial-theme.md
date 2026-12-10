@@ -21,7 +21,7 @@ Under the light theme the default matches the target, so no flash appears.
   (the app theme is already synced to `nativeTheme`; when following the system, that is the system appearance).
 - Only the attribute is preset: no `color-scheme`, no style injection. Plugins that do not style by `data-theme` behave as before.
 - Only the root `<html>` tag at the document start counts: before it only a BOM, whitespace, comments and a doctype are allowed.
-  `<html` text appearing inside comments or script strings does not count. Detection runs on the plugin's original document before the `window.zcode` alias script is injected, and documents without a `<head>`
+  `<html` text appearing inside comments or script strings does not count. Detection runs on the plugin's original document before the `window.forge` alias script is injected, and documents without a `<head>`
   are covered the same way.
 - The document comes from a third-party plugin and is processed synchronously in main, so recognizing the leading region and the root tag must take linear time; no regex with
   backtracking ambiguity is allowed.

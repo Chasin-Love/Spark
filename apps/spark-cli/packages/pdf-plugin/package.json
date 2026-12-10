@@ -3,7 +3,7 @@
   "name": "@spark/pdf-plugin",
   "version": "0.2.11",
   "private": true,
-  "description": "PDF production skills and a PDF viewer panel, published as an official ZCode plugin.",
+  "description": "PDF production skills and a PDF viewer panel, published as an official Forge plugin.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

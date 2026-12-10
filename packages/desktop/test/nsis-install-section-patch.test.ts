@@ -46,7 +46,7 @@ describe("NSIS installSection template patch", () => {
       ),
       "utf8",
     );
-    const root = await mkdtemp(join(tmpdir(), "zcode-nsis-template-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-nsis-template-"));
     const path = join(root, "installSection.nsh");
     try {
       // Only the isolated copy is modified, keeping dev dependencies unpolluted; real template anchor changes must not be masked by a handwritten fixture.

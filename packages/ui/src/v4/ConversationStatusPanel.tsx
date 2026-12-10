@@ -57,7 +57,7 @@ import type {
   GoalState,
   PlanState,
   WorkflowRunState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";

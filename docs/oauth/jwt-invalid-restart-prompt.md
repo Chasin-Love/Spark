@@ -7,7 +7,7 @@ When the Host detects through the unified `NodeApiClient` that a Spark JWT reque
         ↓
 Host logout clears credentials and derived providers
         ↓
-auth:zcode-jwt-invalid broadcast
+auth:forge-jwt-invalid broadcast
         ↓
 Renderer AlertDialog
         ↓ user confirms

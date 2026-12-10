@@ -8,7 +8,7 @@
 //   3. No second clock: query once on mount and once on app change; no polling, no setInterval.
 import React from "react";
 import type { TuiCopy } from "@spark/i18n";
-import type { WorkflowRunProgressEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunProgressEnvelope } from "@spark/shared/forge-protocol-v4";
 import type { Message } from "./app-model.js";
 import type { TuiListWorkflowRuns, TuiReplayWorkflowRuns, TuiWorkflowRunSummary } from "./types.js";
 import type { TuiWorkflowRunSeed } from "./app-workflow-mirror.js";

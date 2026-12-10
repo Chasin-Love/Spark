@@ -12,7 +12,7 @@ import {
   TID_V4_HOOK_DETAILS_TRIGGER,
   testId,
 } from "@spark/shared/test-ids";
-import type { HookExecutionProjection, HookInvocationRow } from "@spark/shared/zcode-protocol-v4";
+import type { HookExecutionProjection, HookInvocationRow } from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";

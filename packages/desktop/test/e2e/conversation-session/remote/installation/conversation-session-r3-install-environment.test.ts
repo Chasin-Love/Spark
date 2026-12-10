@@ -114,15 +114,15 @@ describe(`${CASE_MARKER}: 受限远端环境下的安装与连接（${SUBCASE}�
     await browser.execute(() => {
       const state = window as Window & {
         __installEnvironmentLogs?: Array<{ message: string; level: string }>;
-        zcode?: {
+        forge?: {
           onRemoteConnectionLog: (
             callback: (entry: { message: string; level: string }) => void,
           ) => () => void;
         };
       };
       state.__installEnvironmentLogs = [];
-      if (!state.zcode) throw new Error("Missing desktop platform");
-      state.zcode.onRemoteConnectionLog(({ message, level }) =>
+      if (!state.forge) throw new Error("Missing desktop platform");
+      state.forge.onRemoteConnectionLog(({ message, level }) =>
         state.__installEnvironmentLogs!.push({ message, level }),
       );
     });
@@ -155,7 +155,7 @@ describe(`${CASE_MARKER}: 受限远端环境下的安装与连接（${SUBCASE}�
         throw new Error(`${CASE_MARKER}: noexec-tmp 安装失败: ${outcome.errorText}`);
       expect(after.current).toMatch(/archiveSha256/u);
       expect(after.status).toContain('"state":"ready"');
-      expect(after.tmpEntries).not.toContain("zcode-server");
+      expect(after.tmpEntries).not.toContain("forge-server");
       return;
     }
     if (SUBCASE === "no-tar") {

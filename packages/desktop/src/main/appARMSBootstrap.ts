@@ -128,7 +128,7 @@ function hasProductExecutable(
   runtimeExecutableName?: string,
 ): boolean {
   // Why: the app name does not equal the real binary name of every run form; dev uses Electron,
-  // and Linux Preview uses zcode-preview. Both must match exactly and must not be relaxed to a prefix, or helper dumps would mix in.
+  // and Linux Preview uses forge-preview. Both must match exactly and must not be relaxed to a prefix, or helper dumps would mix in.
   const expectedNames = new Set(
     [applicationName, runtimeExecutableName].map(normalizeExecutableName).filter(Boolean),
   );

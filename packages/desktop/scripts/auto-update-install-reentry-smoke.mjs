@@ -86,7 +86,7 @@ await build({
       };
       if (linuxDeb) {
         autoUpdater.downloadedUpdateHelper = {
-          file: "/tmp/zcode smoke/update.deb", downloadedFileInfo: { isAdminRightsRequired: false },
+          file: "/tmp/forge smoke/update.deb", downloadedFileInfo: { isAdminRightsRequired: false },
         };
         autoUpdater.hasCommand = (command) => ["dpkg", "pkexec"].includes(command);
         autoUpdater.spawnSyncLog = (command, args) => {

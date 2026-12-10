@@ -206,7 +206,7 @@ async runBashWithAutoBackground() {
     assistantAutoBackgrounded: true,
     kind: "backgrounded" as const,
     task: {
-      outputPath: "/tmp/zcode-bash-output.log",
+      outputPath: "/tmp/forge-bash-output.log",
       startedAt: new Date(),
       status: "running" as const,
       taskId: "exec_auto_background",

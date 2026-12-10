@@ -124,7 +124,7 @@ const NOT_READ_ONLY_COMMANDS = [
 let workingDirectory: string;
 
 beforeEach(() => {
-  workingDirectory = mkdtempSync(join(tmpdir(), "zcode-cmd-readonly-"));
+  workingDirectory = mkdtempSync(join(tmpdir(), "forge-cmd-readonly-"));
   setCmdReadonlyHostForTest(windowsHost());
 });
 
@@ -213,7 +213,7 @@ describe("CMD read-only Bash policy", () => {
     let outside: string;
 
     beforeEach(() => {
-      outside = mkdtempSync(join(tmpdir(), "zcode-cmd-outside-"));
+      outside = mkdtempSync(join(tmpdir(), "forge-cmd-outside-"));
     });
 
     afterEach(() => {

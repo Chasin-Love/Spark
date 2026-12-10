@@ -2,7 +2,7 @@ import type {
   ConversationRow,
   ConversationRowsPartition,
   ToolCallRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { OfficialMcpToolErrorCode } from "@spark/shared";
 import { memoizeByRows } from "@/v4/conversationProjectionStore.js";
 

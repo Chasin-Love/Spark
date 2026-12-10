@@ -69,7 +69,7 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
       additionalRelayUsers: options.specs.some((spec) =>
         spec.endsWith("conversation-session-highspeed-card.test.ts"),
       )
-        ? { "e2e-highspeed-zcode-jwt": "zcode-e2e-user" }
+        ? { "e2e-highspeed-forge-jwt": "forge-e2e-user" }
         : undefined,
       // The new regression uses its own port; existing phone cases keep the fixed entry.
       webUrl:

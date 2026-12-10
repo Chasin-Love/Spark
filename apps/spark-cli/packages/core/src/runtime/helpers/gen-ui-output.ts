@@ -11,7 +11,7 @@ export function resolveGenUiOutputDirectory(
   sessionId: string = runtime.sessionId,
   workspacePath: string = runtime.config.workspacePath ?? runtime.workspaceRoot,
 ): string | undefined {
-  if (runtime.config.presentationSurface !== "zcode_desktop" || !runtime.config.genUiOutputRoot)
+  if (runtime.config.presentationSurface !== "forge_desktop" || !runtime.config.genUiOutputRoot)
     return undefined;
   return getGenUiOutputDirectory(runtime.config.genUiOutputRoot, {
     workspacePath,

@@ -80,7 +80,7 @@ function harness(argv: string[]) {
       });
       return 0;
     },
-    runZCodeProtocolAgent: async (options) => {
+    runForgeProtocolAgent: async (options) => {
       protocolCalls += 1;
       // stdio only accepts the original protocol entry arguments; workflow policy stays Host-decided.
       assert.equal("dynamicWorkflowEnabled" in options, false);

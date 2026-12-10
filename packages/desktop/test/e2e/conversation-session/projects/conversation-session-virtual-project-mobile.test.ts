@@ -39,14 +39,14 @@ const SAVED_REMOTE_HOST = "remote:server:e2e-mobile-saved-device";
 
 type VirtualProjectTestWindow = Window & {
   __testActions?: { getTheme(): string; setTheme(theme: string): void };
-  __zcodeTabStoreE2E?: {
+  __forgeTabStoreE2E?: {
     getState(): {
       tabs: unknown[];
       activeWorkspacePath: string | null;
       activeWorkspaceIdentity?: string | null;
     };
   };
-  __zcodeSessionStoreE2E?: {
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(
         path: string,
@@ -121,7 +121,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("forge-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
@@ -168,7 +168,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
     // Close the inspector after collecting evidence: a continuing 800ms child-process query would time out during CLI startup and reclaim the runtime.
     await closeResourceManagerWindow();
     const desktopTabs = await browser.execute(
-      () => (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState().tabs.length,
+      () => (window as VirtualProjectTestWindow).__forgeTabStoreE2E?.getState().tabs.length,
     );
     let receivePair!: (url: string) => void;
     const pairing = new Promise<string>((resolve) => {
@@ -614,10 +614,10 @@ describe("虚拟项目手机 shared-host 导航", () => {
       await mobileProject.getByTestId("virtual-project-create-task").click();
       const readDraft = () =>
         page.evaluate(() => {
-          const tabs = (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState();
+          const tabs = (window as VirtualProjectTestWindow).__forgeTabStoreE2E?.getState();
           const path = tabs?.activeWorkspacePath;
           const draft = path
-            ? (window as VirtualProjectTestWindow).__zcodeSessionStoreE2E
+            ? (window as VirtualProjectTestWindow).__forgeSessionStoreE2E
                 ?.getState()
                 .getWorkspaceState(path, tabs?.activeWorkspaceIdentity ?? undefined)
             : undefined;
@@ -838,7 +838,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       expect(await taskInput.textContent()).toBe("");
       expect(
         await browser.execute(
-          () => (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState().tabs.length,
+          () => (window as VirtualProjectTestWindow).__forgeTabStoreE2E?.getState().tabs.length,
         ),
       ).toBe(desktopTabs);
       await page.getByRole("button", { name: /返回任务首页|Back to task home/ }).click();

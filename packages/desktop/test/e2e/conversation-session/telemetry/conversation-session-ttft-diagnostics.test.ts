@@ -238,11 +238,11 @@ describe("TTFT02 真实发送诊断到最终 OTLP", () => {
           .flatMap((record) => record.data.resourceMetrics ?? [])
           .flatMap((resource) => resource.scopeMetrics)
           .flatMap((scope) => scope.metrics)
-          .filter((metric) => metric.name.startsWith("zcode.local_ttft."));
+          .filter((metric) => metric.name.startsWith("forge.local_ttft."));
       };
       const count = async () =>
         (await metrics())
-          .filter((metric) => metric.name === "zcode.local_ttft.duration")
+          .filter((metric) => metric.name === "forge.local_ttft.duration")
           .flatMap((metric) => metric.histogram?.dataPoints ?? [])
           .reduce((sum, point) => sum + Number(point.count ?? 0), 0);
       await browser.waitUntil(async () => (await count()) >= roots.length, {
@@ -444,7 +444,7 @@ describe("TTFT02 真实发送诊断到最终 OTLP", () => {
     await focus();
     const before = (await spans()).filter((span) => span.name === "local_ttft").length;
     await sendV4Prompt(
-      "E2E_TTFT_DIAG_GUIDE_PARENT: Read .zcode-e2e/ttft-diagnostics/input.txt then reply ttft-diag-guide-ok.",
+      "E2E_TTFT_DIAG_GUIDE_PARENT: Read .forge-e2e/ttft-diagnostics/input.txt then reply ttft-diag-guide-ok.",
     );
     await waitForV4ConversationState((state) => state.state === "streaming", "引导主轮未启动");
     await sendV4Prompt("E2E_TTFT_DIAG_GUIDE_INPUT: Keep the requested final answer.");

@@ -23,7 +23,7 @@ type LexicalInputE2EBridge = {
 };
 
 type LexicalInputE2EElement = HTMLElement & {
-  __zcodeLexicalInputE2E?: LexicalInputE2EBridge;
+  __forgeLexicalInputE2E?: LexicalInputE2EBridge;
 };
 
 const FILE_MENTION_LABEL = "option-right-repro.ts";
@@ -31,12 +31,12 @@ const FILE_MENTION_PATH = "src/option-right-repro.ts";
 const FILE_MENTION_MARKDOWN = `[${FILE_MENTION_LABEL}](${FILE_MENTION_PATH})`;
 const TYPED_AFTER_MENTION = "继续输入";
 const PLUGIN_NAME = "skill-creator";
-const PLUGIN_STABLE_ID = "skill-creator@zcode-plugins-official";
+const PLUGIN_STABLE_ID = "skill-creator@spark-plugins-official";
 const PLUGIN_OPTION_ID = `plugin:${PLUGIN_STABLE_ID}`;
 const SCROLL_ANCHOR_PREFIX = "e2e-scroll-anchor";
 const SCROLL_ANCHOR_DIR = join(DEFAULT_WORKSPACE, SCROLL_ANCHOR_PREFIX);
 const SCROLL_ANCHOR_FILE_COUNT = 40;
-const SPARKIGNORE_PATH = join(DEFAULT_WORKSPACE, ".zcodeignore");
+const SPARKIGNORE_PATH = join(DEFAULT_WORKSPACE, ".forgeignore");
 const OPTION_ROW_HEIGHT = 34;
 const LISTBOX_SELECTOR = `[data-testid="${TID_PROMPT_SUGGESTION_PANEL}"] [role="listbox"]`;
 
@@ -129,8 +129,8 @@ describe("chat input mention navigation", () => {
       });
       const beforeRefresh = await getListboxSnapshot();
 
-      // The refresh result must differ visibly from before, proving the new result really replaced it: use .zcodeignore to drop the last file
-      // (far from the viewport, not affecting the current scroll position). .zcodeignore's mtime and size are part of Host's file list cache signature,
+      // The refresh result must differ visibly from before, proving the new result really replaced it: use .forgeignore to drop the last file
+      // (far from the viewport, not affecting the current scroll position). .forgeignore's mtime and size are part of Host's file list cache signature,
       // so this re-query will not hit the stale cache.
       await writeFile(
         SPARKIGNORE_PATH,
@@ -259,7 +259,7 @@ async function getListboxSnapshot(): Promise<ListboxSnapshot | null> {
 /** Count the Host responses containing the long-list file name that the renderer received, confirming the candidate refresh really happened. */
 async function installFileSearchResponseProbe() {
   await browser.execute((marker) => {
-    const probeWindow = window as Window & { __zcodeMentionScrollProbe?: { responses: number } };
+    const probeWindow = window as Window & { __forgeMentionScrollProbe?: { responses: number } };
     const probe = { responses: 0 };
     const ports = new WeakSet<MessagePort>();
     const original = MessagePort.prototype.postMessage;
@@ -276,15 +276,15 @@ async function installFileSearchResponseProbe() {
       }
       Reflect.apply(original, this, options === undefined ? [message] : [message, options]);
     };
-    probeWindow.__zcodeMentionScrollProbe = probe;
+    probeWindow.__forgeMentionScrollProbe = probe;
   }, `${SCROLL_ANCHOR_PREFIX}-00`);
 }
 
 async function readFileSearchResponseCount(): Promise<number> {
   return browser.execute(
     () =>
-      (window as Window & { __zcodeMentionScrollProbe?: { responses: number } })
-        .__zcodeMentionScrollProbe?.responses ?? 0,
+      (window as Window & { __forgeMentionScrollProbe?: { responses: number } })
+        .__forgeMentionScrollProbe?.responses ?? 0,
   );
 }
 
@@ -330,7 +330,7 @@ async function startPluginOptionStabilityProbe() {
         panelDisconnected: boolean;
       };
       const probeWindow = window as Window & {
-        __zcodeMentionStabilityProbe?: StabilityProbe;
+        __forgeMentionStabilityProbe?: StabilityProbe;
       };
       const panel = document.querySelector(`[data-testid="${panelTestId}"]`);
       const option = document.querySelector(`[data-testid="${optionTestId}"]`);
@@ -349,7 +349,7 @@ async function startPluginOptionStabilityProbe() {
         panelDisconnected: false,
       };
       probe.observer.observe(document.body, { childList: true, subtree: true });
-      probeWindow.__zcodeMentionStabilityProbe = probe;
+      probeWindow.__forgeMentionStabilityProbe = probe;
       return true;
     },
     TID_PROMPT_SUGGESTION_PANEL,
@@ -361,15 +361,15 @@ async function startPluginOptionStabilityProbe() {
 async function finishPluginOptionStabilityProbe() {
   return browser.execute(() => {
     const probeWindow = window as Window & {
-      __zcodeMentionStabilityProbe?: {
+      __forgeMentionStabilityProbe?: {
         observer: MutationObserver;
         optionDisconnected: boolean;
         panelDisconnected: boolean;
       };
     };
-    const probe = probeWindow.__zcodeMentionStabilityProbe;
+    const probe = probeWindow.__forgeMentionStabilityProbe;
     probe?.observer.disconnect();
-    delete probeWindow.__zcodeMentionStabilityProbe;
+    delete probeWindow.__forgeMentionStabilityProbe;
     return {
       optionDisconnected: probe?.optionDisconnected ?? true,
       panelDisconnected: probe?.panelDisconnected ?? true,
@@ -380,7 +380,7 @@ async function finishPluginOptionStabilityProbe() {
 function getComposerText() {
   return browser.execute((inputTestId) => {
     const input = document.querySelector<LexicalInputE2EElement>(`[data-testid="${inputTestId}"]`);
-    return input?.__zcodeLexicalInputE2E?.getText() ?? "";
+    return input?.__forgeLexicalInputE2E?.getText() ?? "";
   }, TID_V4_COMPOSER_INPUT);
 }
 
@@ -391,7 +391,7 @@ async function setChatInputFileMentionState() {
         const input = document.querySelector<LexicalInputE2EElement>(
           `[data-testid="${inputTestId}"]`,
         );
-        return Boolean(input?.__zcodeLexicalInputE2E);
+        return Boolean(input?.__forgeLexicalInputE2E);
       }, TID_V4_COMPOSER_INPUT),
     {
       timeout: 15000,
@@ -456,7 +456,7 @@ async function setChatInputFileMentionState() {
       const input = document.querySelector<LexicalInputE2EElement>(
         `[data-testid="${inputTestId}"]`,
       );
-      const bridge = input?.__zcodeLexicalInputE2E;
+      const bridge = input?.__forgeLexicalInputE2E;
       if (!input || !bridge) {
         return { ok: false, reason: "bridge-missing" };
       }
@@ -531,7 +531,7 @@ function getMentionNavigationSnapshot() {
     const input = document.querySelector<LexicalInputE2EElement>(`[data-testid="${inputTestId}"]`);
     const selection = window.getSelection();
     return {
-      bridgeText: input?.__zcodeLexicalInputE2E?.getText() ?? "",
+      bridgeText: input?.__forgeLexicalInputE2E?.getText() ?? "",
       domText: input?.innerText ?? input?.textContent ?? "",
       mentionCount: input?.querySelectorAll("[data-mention-id]").length ?? 0,
       selection: {

@@ -53,7 +53,7 @@ export interface StagedRelease {
 }
 
 const POSIX_LAUNCHER = `#!/bin/sh
-# 由 zcode-server staging 生成：定位发行根后用随包 Node 启动 Server CLI。
+# 由 forge-server staging 生成：定位发行根后用随包 Node 启动 Server CLI。
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 exec "$DIR/runtime/node" "$DIR/runtime/server-cli.js" "$@"
 `;
@@ -82,7 +82,7 @@ async function copyDirectoryIfPresent(
     .sort();
   // Bug cause: recognizing official plugins by the "-plugin" suffix alone counted zombie directories left in the checkout. CI keeps
   // node_modules across jobs with GIT_CLEAN_FLAGS "-e node_modules/", so after switching back from a branch that installed a renamed plugin directory
-  // (e.g. one renaming zcode-cua-plugin to computer-use-plugin), only node_modules remains; the tracked files are
+  // (e.g. one renaming forge-cua-plugin to computer-use-plugin), only node_modules remains; the tracked files are
   // all gone, but the directory is still there. Official plugins' package.json files are all tracked, so its presence judges "this directory belongs to
   // the current checkout"; a plugin passing that judgment still goes through the fail-closed validation below, with no relaxation on broken plugins.
   const names: string[] = [];
@@ -114,7 +114,7 @@ const PLUGIN_ROOT_PLACEHOLDER_PREFIX = "${SPARK_PLUGIN_ROOT}/";
  */
 async function assertOfficialPluginRuntime(stagedDir: string, name: string): Promise<void> {
   // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older staged trees.
-  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+  const manifestPath = [".spark-plugin", ".forge-plugin"]
     .map((marker) => join(stagedDir, marker, "plugin.json"))
     .find((candidate) => existsSync(candidate)) ?? join(stagedDir, ".spark-plugin", "plugin.json");
   let manifest: {
@@ -194,12 +194,12 @@ async function copyNativeTools(
   return copied;
 }
 
-/** assembles the `zcode-server-<os>-<arch>/` release directory (spec §7.1); local assembly only, no upload, no publish. */
+/** assembles the `forge-server-<os>-<arch>/` release directory (spec §7.1); local assembly only, no upload, no publish. */
 export async function stageRelease(options: StageOptions): Promise<StagedRelease> {
   for (const [name, value] of Object.entries(options.notices)) {
     if (!value.trim()) throw new Error(`Missing distribution notice: ${name}`);
   }
-  const releaseName = `zcode-server-${options.target}`;
+  const releaseName = `forge-server-${options.target}`;
   const outputRoot = resolve(options.outputDir);
   const releaseDir = join(outputRoot, releaseName);
   const runtimeDir = join(releaseDir, "runtime");
@@ -235,7 +235,7 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
   }
   await writeFile(
     join(runtimeDir, "package.json"),
-    `${JSON.stringify({ name: releaseName, private: true, type: "module", zcodeCredentialFormat: SERVER_CREDENTIAL_FORMAT }, null, 2)}\n`,
+    `${JSON.stringify({ name: releaseName, private: true, type: "module", forgeCredentialFormat: SERVER_CREDENTIAL_FORMAT }, null, 2)}\n`,
     "utf8",
   );
   await cp(options.agentBundlePath, join(runtimeDir, "spark.cjs"), {
@@ -317,8 +317,8 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
     const targetDir = join(runtimeDir, "tools/runtime-host");
     await mkdir(targetDir, { recursive: true });
     await cp(
-      join(options.nativeToolsDir, "runtime-host/zcode-runtime-host.exe"),
-      join(targetDir, "zcode-runtime-host.exe"),
+      join(options.nativeToolsDir, "runtime-host/forge-runtime-host.exe"),
+      join(targetDir, "forge-runtime-host.exe"),
     );
   }
   const plugins = await copyDirectoryIfPresent(
@@ -329,7 +329,7 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
   const launcherPath = join(
     releaseDir,
     "bin",
-    options.target.startsWith("win32-") ? "zcode.cmd" : "zcode",
+    options.target.startsWith("win32-") ? "forge.cmd" : "forge",
   );
   await writeFile(launcherPath, POSIX_LAUNCHER, "utf8");
   if (options.target.startsWith("win32-")) {

@@ -9,7 +9,7 @@ Start with Excalidraw to see how UI Plugins let the Agent and the user edit and 
 - [Add a UI to your plugin](#adding-a-ui-to-your-plugin)
 - [Explore the other examples](#other-example-plugins)
 
-This guide focuses on testing plugins with the host in the main repository. Plugin development and builds take place in the separate `zcode-plugins` repository.
+This guide focuses on testing plugins with the host in the main repository. Plugin development and builds take place in the separate `forge-plugins` repository.
 
 ## What UI Plugins Can Do
 
@@ -153,10 +153,10 @@ Generated pages use the Gen UI interface injected by the host:
 
 | Interface                                                       | Purpose                                                                                                                                   |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `window.zcode.widgetState`                                      | Read saved page state; the initial value may be `null`                                                                                    |
-| `window.zcode.setWidgetState({ modelContent, privateContent })` | Replace the entire JSON state snapshot, up to 16 KiB combined; only `modelContent` enters the next model context                          |
-| `window.zcode.sendFollowUpMessage({ prompt, title })`           | Send a follow-up; `title` is optional. Confirmation is required without a valid user gesture, and stale or read-only sessions cannot send |
-| `zcode:set_globals`                                             | Listen for state or theme updates and read the new values from the event's `detail.globals`                                               |
+| `window.forge.widgetState`                                      | Read saved page state; the initial value may be `null`                                                                                    |
+| `window.forge.setWidgetState({ modelContent, privateContent })` | Replace the entire JSON state snapshot, up to 16 KiB combined; only `modelContent` enters the next model context                          |
+| `window.forge.sendFollowUpMessage({ prompt, title })`           | Send a follow-up; `title` is optional. Confirmation is required without a valid user gesture, and stale or read-only sessions cannot send |
+| `forge:set_globals`                                             | Listen for state or theme updates and read the new values from the event's `detail.globals`                                               |
 
 The desktop host supplies the Agent with a dedicated output directory for the current session. Generated HTML is saved there and loaded by the host, outside the project workspace; page state is isolated by workspace and session. The host injects the page bridge, so authors do not create another MCP Apps connection. Gen UI pages do not expose `callTool`, MCP resource reads, Node, or arbitrary file access. Use a UI Plugin when operations need a plugin server.
 
@@ -169,7 +169,7 @@ The desktop host supplies the Agent with a dedicated output directory for the cu
 | Page capabilities | Gen UI state, follow-up, and Tweak interfaces                                                  | MCP Apps APIs plus plugin MCP tools and resources, within host support              |
 | Data ownership    | The host manages generated files and session page state                                        | The plugin server manages application files or databases; the page manages its view |
 
-The Excalidraw screenshots above show a **UI Plugin**. Use **Gen UI** for a page with adjustable parameters generated around the current question. Develop a UI Plugin to distribute a reusable tool with server operations and document management. Both may expose `window.zcode`, but their methods and state structures differ and are not interchangeable. See [Development and Debugging](#development-and-debugging) and the [Page API Reference](#page-api-reference) for UI Plugin details.
+The Excalidraw screenshots above show a **UI Plugin**. Use **Gen UI** for a page with adjustable parameters generated around the current question. Develop a UI Plugin to distribute a reusable tool with server operations and document management. Both may expose `window.forge`, but their methods and state structures differ and are not interchangeable. See [Development and Debugging](#development-and-debugging) and the [Page API Reference](#page-api-reference) for UI Plugin details.
 
 Implementation and page examples: [Gen UI contract](packages/ui/src/gen-ui/CONTRACT.md), [page API examples](apps/spark-cli/packages/visualize-plugin/skills/visualize/references/api.md), and [Tweak guide](apps/spark-cli/packages/visualize-plugin/skills/visualize/tweak.md). The desktop integration entry is `node packages/desktop/scripts/gen-ui-e2e.mjs`.
 
@@ -189,8 +189,8 @@ Implementation and page examples: [Gen UI contract](packages/ui/src/gen-ui/CONTR
 
 | Repository                                                        | Branch           | What to change                                                                 | Where to run or find it                                                   |
 | ----------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [zai-org/ZCode](https://github.com/zai-org/ZCode)                 | `feat/ui-plugin` | Host protocol, side panels and inline views, sandbox, approvals, and lifecycle | `pnpm dev:desktop`                                                        |
-| [zai-org/zcode-plugins](https://github.com/zai-org/zcode-plugins) | `feat/ui-plugin` | Plugin manifests, MCP servers, pages, application data, and resource packaging | Sources in `ui-plugins/<name>`; installable artifacts in `plugins/<name>` |
+| [zai-org/Forge](https://github.com/zai-org/Forge)                 | `feat/ui-plugin` | Host protocol, side panels and inline views, sandbox, approvals, and lifecycle | `pnpm dev:desktop`                                                        |
+| [zai-org/forge-plugins](https://github.com/zai-org/forge-plugins) | `feat/ui-plugin` | Plugin manifests, MCP servers, pages, application data, and resource packaging | Sources in `ui-plugins/<name>`; installable artifacts in `plugins/<name>` |
 
 The development and debugging steps in this guide target the `feat/ui-plugin` branch in each repository. **This branch is not yet available in the public Spark repository.** Once it is ready, check it out from the repository above to test plugins with the host.
 
@@ -200,7 +200,7 @@ The shell examples below target macOS / Linux. Replace both paths with your own 
 
 ```sh
 SPARK_REPO=/path/to/z-code
-PLUGINS_REPO=/path/to/zcode-plugins
+PLUGINS_REPO=/path/to/forge-plugins
 
 # Optional isolated development profile; use the same value for the CLI and desktop.
 export SPARK_DATA_BASE_DIR="$HOME/.spark-ui-plugin-dev"
@@ -217,15 +217,15 @@ pnpm build
 # Use the freshly built CLI to install into the same development profile.
 cd "$SPARK_REPO"
 node apps/spark-cli/packages/cli/dist/spark.cjs plugins marketplace add "$PLUGINS_REPO/dist/local-marketplace" --scope user
-node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@zcode-plugins-local --scope user
-node apps/spark-cli/packages/cli/dist/spark.cjs plugins enable excalidraw@zcode-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@forge-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins enable excalidraw@forge-plugins-local --scope user
 node apps/spark-cli/packages/cli/dist/spark.cjs plugins list --json
 pnpm dev:desktop
 ```
 
-Alternatively, open **Plugin Marketplace → Add** in the same desktop instance, add the absolute path to `dist/local-marketplace`, and choose the plugins to install and enable. The default local source name is `zcode-plugins-local`. The official name in the root manifest is reserved, so do not add the repository root directly. `pnpm dev:desktop` starts the host; it does not register plugins automatically.
+Alternatively, open **Plugin Marketplace → Add** in the same desktop instance, add the absolute path to `dist/local-marketplace`, and choose the plugins to install and enable. The default local source name is `forge-plugins-local`. The official name in the root manifest is reserved, so do not add the repository root directly. `pnpm dev:desktop` starts the host; it does not register plugins automatically.
 
-If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. When using an installed `spark` CLI (or its `zcode` alias), ensure it uses the same data profile as the desktop app. A new isolated profile also needs its own login or model setup.
+If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. When using an installed `spark` CLI (or its `forge` alias), ensure it uses the same data profile as the desktop app. A new isolated profile also needs its own login or model setup.
 
 ### Update Loop After Changes
 
@@ -233,8 +233,8 @@ If you are using an existing desktop client, build the plugin repository and ins
 cd "$PLUGINS_REPO"
 pnpm build
 cd "$SPARK_REPO"
-node apps/spark-cli/packages/cli/dist/spark.cjs plugins marketplace update zcode-plugins-local
-node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@zcode-plugins-local --scope user
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins marketplace update forge-plugins-local
+node apps/spark-cli/packages/cli/dist/spark.cjs plugins install excalidraw@forge-plugins-local --scope user
 ```
 
 Restart the corresponding desktop instance and verify in a new session. Source watching does not automatically copy plugin repository changes into installed plugins. Refreshing a source updates the catalogue; reinstalling updates the installed code. During development, reinstalling the same version copies the files again. Changes to distributed content still require version bumps in the plugin manifest, marketplace entry, and source package.
@@ -271,7 +271,7 @@ The desktop fixture uses a temporary profile and a local model fixture, and prin
 | The source is registered but no panel appears           | Check installation and enabled status in `plugins list --json`, confirm this is a local desktop workspace, and verify that `ui.surfaces` references the correct `mcpServers` key and `ui://` URI |
 | Code changes still show the old page                    | Run root `pnpm build`, refresh the same source, reinstall the target plugin, and check for an old application instance or session                                                                |
 | The panel opens but resources fail                      | Check the installed `dist`, bundled fonts/scripts/WASM, run `test:artifacts` to detect workspace dependencies, and check CSP and resource size limits                                            |
-| The handshake runs twice or the initial canvas is empty | Check for two App instances or mixed use of the official App and `window.zcode`; install handlers before connecting and retain the initial result                                                |
+| The handshake runs twice or the initial canvas is empty | Check for two App instances or mixed use of the official App and `window.forge`; install handlers before connecting and retain the initial result                                                |
 | Referencing content does not immediately send a message | `updateModelContext` adds context for the next turn; use `sendMessage` to send a message. Check the plugin context in the composer                                                               |
 | Sampling is unavailable or parameters are rejected      | Check the host's `sampling` capability, whether the current task accepts the operation, and whether the parameters belong to the supported subset below                                          |
 | Renaming produces two installations                     | A changed plugin ID creates a separate installation. Handle the old installation as needed while preserving its data; do not directly delete its data directory                                  |
@@ -281,7 +281,7 @@ A stdio MCP server must write only protocol messages to stdout and send debug lo
 
 ### Declare the Plugin Type in Pull Requests
 
-**Before requesting review of a PR in `zcode-plugins`, you must declare the plugin type in the PR template and list the affected manifest `name` values.** Select exactly one option:
+**Before requesting review of a PR in `forge-plugins`, you must declare the plugin type in the PR template and list the affected manifest `name` values.** Select exactly one option:
 
 | Option              | Classification rule                                                                                                           |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -293,7 +293,7 @@ Select UI Plugin even when only changing that plugin's docs or skills, or when a
 
 ## Adding a UI to Your Plugin
 
-Use the ordinary plugin installation directory and marketplace entry. Source packages that need compilation declare their own `build` script; use an optional `stage` script for additional resources. Here is a minimal page example for the installable manifest, `.zcode-plugin/plugin.json`:
+Use the ordinary plugin installation directory and marketplace entry. Source packages that need compilation declare their own `build` script; use an optional `stage` script for additional resources. Here is a minimal page example for the installable manifest, `.forge-plugin/plugin.json`:
 
 ```json
 {
@@ -338,7 +338,7 @@ The current host implementation and pinned SDK types define the supported behavi
 
 | API / event                                                     | Purpose                                                              | Spark behavior and usage notes                                                                                                                        |
 | --------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new App(info, capabilities, options)`, `connect()`             | Create the page connection and complete the handshake                | Create one App per live page; do not also access `window.zcode`, which can trigger another connection                                                 |
+| `new App(info, capabilities, options)`, `connect()`             | Create the page connection and complete the handshake                | Create one App per live page; do not also access `window.forge`, which can trigger another connection                                                 |
 | `getHostVersion()`, `getHostCapabilities()`, `getHostContext()` | Read host information, capabilities, theme, locale, and display mode | Use after connecting; do not infer capabilities from the host version alone                                                                           |
 | `ontoolinput`, `ontoolresult`, `ontoolcancelled`                | Receive complete input, results, and cancellation                    | Retain the initial result for UIs that load later so they do not miss the notification                                                                |
 | `onhostcontextchanged`                                          | Respond to theme, locale, size, or mode changes                      | Update presentation without repeating application operations                                                                                          |
@@ -366,14 +366,14 @@ The `app.request()` calls below use the official App's low-level interface. Vali
 
 | Interface / field             | Request or declaration                                                                            | Scope                                                                                                                                                                                                                      |
 | ----------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session view state            | `ui/set-widget-state`, parameters `{ widgetState }`, result `EmptyResultSchema`                   | Check `experimental["zcode/widgetState"]` first; the initial value comes from the same key in hostContext. Stored in host memory only; can restore views within the session, with no guarantee across application restarts |
+| Session view state            | `ui/set-widget-state`, parameters `{ widgetState }`, result `EmptyResultSchema`                   | Check `experimental["forge/widgetState"]` first; the initial value comes from the same key in hostContext. Stored in host memory only; can restore views within the session, with no guarantee across application restarts |
 | Resource template list        | `resources/templates/list`, result `ListResourceTemplatesResultSchema`                            | Lists the current server's MCP templates; do not assume the App has a `listServerResourceTemplates()` helper                                                                                                               |
-| Resource subscriptions        | `resources/subscribe` / `resources/unsubscribe`, parameters `{ uri }`, result `EmptyResultSchema` | Check `experimental["zcode/resourceSubscribe"]` first; the server must also support subscriptions                                                                                                                          |
+| Resource subscriptions        | `resources/subscribe` / `resources/unsubscribe`, parameters `{ uri }`, result `EmptyResultSchema` | Check `experimental["forge/resourceSubscribe"]` first; the server must also support subscriptions                                                                                                                          |
 | Resource change notifications | `notifications/resources/updated` / `notifications/resources/list_changed`                        | Register handlers with `setNotificationHandler()` first; reread the resource when its URI is reported                                                                                                                      |
-| Current side panel            | `app.getHostCapabilities()?.experimental?.["zcode/surface"]` returns `{ id }`                     | Keep manifest `ui.surfaces[].id` aligned with tool `_meta.ui.surface`                                                                                                                                                      |
-| CSP relaxation                | `unsafeEval` and `wasmUnsafeEval` in resource `_meta["zcode/csp"]`                                | Check the support flags returned by `experimental["zcode/csp"]`; this does not grant file or network permissions                                                                                                           |
+| Current side panel            | `app.getHostCapabilities()?.experimental?.["forge/surface"]` returns `{ id }`                     | Keep manifest `ui.surfaces[].id` aligned with tool `_meta.ui.surface`                                                                                                                                                      |
+| CSP relaxation                | `unsafeEval` and `wasmUnsafeEval` in resource `_meta["forge/csp"]`                                | Check the support flags returned by `experimental["forge/csp"]`; this does not grant file or network permissions                                                                                                           |
 
-### Existing `window.zcode` Pages
+### Existing `window.forge` Pages
 
 Existing compatibility pages can continue using these aliases. Prefer the official App for new pages, and use only one of the two connection approaches.
 
@@ -415,7 +415,7 @@ await app.connect();
 applyTheme();
 
 async function saveViewState(state: unknown) {
-  if (!app.getHostCapabilities()?.experimental?.["zcode/widgetState"]) return;
+  if (!app.getHostCapabilities()?.experimental?.["forge/widgetState"]) return;
   await app.request(
     { method: "ui/set-widget-state", params: { widgetState: state } },
     EmptyResultSchema,
@@ -458,4 +458,4 @@ See the [MCP Apps API](https://apps.extensions.modelcontextprotocol.io/api/) and
 | API limits, sampling parameters, and alias types | [MCP Apps contract](packages/shared/src/mcp-apps/contract.ts), [sampling.ts](packages/shared/src/mcp-apps/sampling.ts), [aliasApi.ts](packages/desktop/src/renderer/src/plugin-sandbox/aliasApi.ts) |
 | Desktop integration tests                        | [mcp-apps-host-e2e.mjs](packages/desktop/scripts/mcp-apps-host-e2e.mjs)                                                                                                                             |
 
-The five plugins' application source lives in the separate `zcode-plugins` repository, which also provides a root `UI_PLUGIN.en.md`. This repository owns the host and does not copy plugin products into its tree. When host APIs change, update the capability and API tables in both repositories and both languages.
+The five plugins' application source lives in the separate `forge-plugins` repository, which also provides a root `UI_PLUGIN.en.md`. This repository owns the host and does not copy plugin products into its tree. When host APIs change, update the capability and API tables in both repositories and both languages.

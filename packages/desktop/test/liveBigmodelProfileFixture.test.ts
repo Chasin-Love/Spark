@@ -22,14 +22,14 @@ it("imports OAuth without reading an unrelated cached Team key, and re-encrypts 
   process.env.R3_LIVE_SOURCE_HOME = sourceHome;
   process.env.SPARK_CREDENTIAL_SECRET = "live-profile-target-test-secret";
   const sourceCipher = createLegacyCredentialCipher({
-    SPARK_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
+    SPARK_CREDENTIAL_SECRET: `forge-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
   });
   const credentials = {
     "oauth:bigmodel:access_token": "test-access",
     "oauth:bigmodel:refresh_token": "test-refresh",
     "oauth:bigmodel:user_info": JSON.stringify({ id: "fixture-user" }),
     "oauth:active_provider": "bigmodel",
-    zcodejwttoken: "test-jwt",
+    forgejwttoken: "test-jwt",
   };
   const staleKey = "account-provider:coding-plan:account:bigmodel-team-coding-plan:fixture:api-key";
   try {

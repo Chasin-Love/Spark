@@ -83,7 +83,7 @@ WORKDIR /workspace
 
 COPY . .
 
-RUN --mount=type=cache,id=zcode-desktop-e2e-pnpm-store,target=/pnpm/store \
+RUN --mount=type=cache,id=forge-desktop-e2e-pnpm-store,target=/pnpm/store \
     pnpm config set store-dir "${PNPM_STORE_DIR}" && \
     pnpm install --frozen-lockfile
 
@@ -93,4 +93,4 @@ RUN apt-get update -qq && \
 
 RUN mkdir -p "${WDIO_BROWSER_DRIVER_CACHE_DIR}"
 
-CMD ["bash", "-lc", "dbus-run-session -- pnpm --filter @zcode/desktop test:e2e ${EXTRA_WDIO_ARGS:-}"]
+CMD ["bash", "-lc", "dbus-run-session -- pnpm --filter @forge/desktop test:e2e ${EXTRA_WDIO_ARGS:-}"]

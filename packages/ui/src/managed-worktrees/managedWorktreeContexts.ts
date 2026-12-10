@@ -1,7 +1,7 @@
 // The worktree-related SessionPane → row component channel (docs/git/worktree.md §3.6).
 // Context is used instead of passing props down layer by layer: the fork destination exists only in the desktop main workspace, and mobile and the old shell default to unavailable.
 import { createContext, useContext } from "react";
-import type { ConversationRowTarget } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRowTarget } from "@spark/shared/forge-protocol-v4";
 
 /**
  * Fork destination. When forkToWorktree is null only the one-click behavior of "fork in the current directory" is kept;

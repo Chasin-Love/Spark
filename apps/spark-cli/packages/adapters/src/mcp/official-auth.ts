@@ -521,7 +521,7 @@ function describeJsonRpc(body: unknown): {
       typeof record.id === "number" || typeof record.id === "string" ? record.id : undefined;
     const params = isPlainRecord(record.params) ? record.params : undefined;
     const toolName = params && typeof params.name === "string" ? params.name : undefined;
-    // mcpRequestMeta writes the trace on params._meta (both a flat key and a com.zcode/ namespaced key).
+    // mcpRequestMeta writes the trace on params._meta (both a flat key and a com.forge/ namespaced key).
     const meta = params && isPlainRecord(params._meta) ? params._meta : undefined;
     const traceId = meta && typeof meta.trace_id === "string" ? meta.trace_id : undefined;
     // A span is the granularity of "one tool call": a traceId spans the whole top-level session, and multiple calls

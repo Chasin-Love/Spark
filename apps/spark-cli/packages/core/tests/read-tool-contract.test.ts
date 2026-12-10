@@ -42,7 +42,7 @@ const FILE_UNCHANGED_STUB =
 let tmpDir: string;
 
 beforeEach(async () => {
-  tmpDir = await mkdtemp(join(tmpdir(), "zcode-read-contract-"));
+  tmpDir = await mkdtemp(join(tmpdir(), "forge-read-contract-"));
 });
 
 afterEach(async () => {

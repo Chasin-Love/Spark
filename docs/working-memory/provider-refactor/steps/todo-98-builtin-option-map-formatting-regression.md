@@ -12,7 +12,7 @@ Goal: keep the current simplified logic and restore nested objects' structured f
 
 ## 2. Scope and change boundary
 
-- The main change only reformats the Maps needing tidying in `config/provider/zcode-builtin.json`, updating the revision per the existing release contract; necessary tests and verification records are added. The only extra product-code change is the approved keyboard drag isolation below.
+- The main change only reformats the Maps needing tidying in `config/provider/forge-builtin.json`, updating the revision per the existing release contract; necessary tests and verification records are added. The only extra product-code change is the approved keyboard drag isolation below.
 - No restoring redundant branches, no changing expression ASTs, request results for legal inputs, field omission/null, modes, budgets, or caps. This is this fix's change constraint, not a writing-style definition.
 - No changes to level names/values, Selection migration, rule matching, priorities, Overlay, or UI editor format/save behavior; Todo95C is committed independently and not mixed into this formatting diff.
 - No new Formatter, DSL, or runtime format conversion; Personal Maps are not re-laid-out, and unpublished old configs get no compatibility or migration.

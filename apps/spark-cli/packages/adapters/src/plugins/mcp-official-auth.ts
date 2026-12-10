@@ -1,5 +1,5 @@
 /*
- * Strict parsing of \`auth: { type: "zcode_official" }\` in a Plugin \`.mcp.json\` and generation of provenance.
+ * Strict parsing of \`auth: { type: "forge_official" }\` in a Plugin \`.mcp.json\` and generation of provenance.
  *
  * Kept in a separate file rather than left in mcp.ts: the parsing rules of official authentication cover both the http and stdio transports,
  * and are not coupled with template variable parsing or transport-layer field parsing; putting them together would only make mcp.ts keep bloating (it has reached the max-lines cap).
@@ -22,14 +22,14 @@ export function parseSparkOfficialAuth(
   if (!isRecord(value)) {
     throw new Error(`MCP server ${mcpKey}: auth must be an object`);
   }
-  // Exact value match, case-sensitive; aliases such as zcode-official and zcode_official_auth are all rejected.
-  if (value.type !== "zcode_official") {
+  // Exact value match, case-sensitive; aliases such as forge-official and forge_official_auth are all rejected.
+  if (value.type !== "forge_official") {
     throw new Error(`MCP server ${mcpKey}: unsupported auth type: ${String(value.type)}`);
   }
   if (value.provider !== "jwt_token") {
     throw new Error(`MCP server ${mcpKey}: unsupported auth provider: ${String(value.provider)}`);
   }
-  return { type: "zcode_official", provider: "jwt_token" };
+  return { type: "forge_official", provider: "jwt_token" };
 }
 
 /**

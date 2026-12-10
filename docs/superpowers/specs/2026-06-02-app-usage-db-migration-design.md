@@ -104,14 +104,14 @@ A fixed 8 cards. The mapping is as follows:
   — Add SQL aggregation queries (GROUP BY day / model / tool, with the 30-day + range filter).
 - `apps/spark-cli/packages/adapters/src/storage/session-store/sqlite-session-store.ts`
   — Proxy the new read methods.
-- `packages/shared/src/zcode-protocol/index.ts`
-  — New protocol method `usage/stats` + zod input/result schema, registered in `zcodeProtocolMethods`.
+- `packages/shared/src/forge-protocol/index.ts`
+  — New protocol method `usage/stats` + zod input/result schema, registered in `forgeProtocolMethods`.
 - The agent server-side handler (same place as `session/list`) — handles `usage/stats`.
 
 ### Host service side (switch the data source)
 
 - `packages/services/src/usage-stats/usageStatsService.ts`
-  — `getAppUsageSnapshot()` switches to `zcodeProtocolClient` / `zcodeAgentService`.
+  — `getAppUsageSnapshot()` switches to `forgeProtocolClient` / `forgeAgentService`.
 - **Delete**: `usageStatsAggregator.ts`, `repo/sessionUsageRepo.ts`, `usageStatsSeries.ts`, and
   the character estimation constants (`ESTIMATED_TOKEN_CHAR_DIVISOR`, `estimateTokensFromCharacterCount` etc.).
 - `packages/shared/src/usage-stats.ts`

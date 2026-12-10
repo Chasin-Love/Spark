@@ -11,7 +11,7 @@ const helper = fileURLToPath(new URL("../../documents-plugin/scripts", import.me
 const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 async function fixture(mode: string, systemVersion = "printf 'LibreOfficeDev 7.6.0.0\\n'") {
-  const root = await mkdtemp(join(tmpdir(), "zcode-office-entry-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-office-entry-"));
   const bin = join(root, "中文 空格");
   await mkdir(bin);
   const system = join(root, "system-office");
@@ -42,7 +42,7 @@ describe.skipIf(process.platform === "win32")("LibreOffice PATH entry boundary",
       expect(result.stderr).toContain(mode === "missing" ? "未就绪或已关闭" : "运行失败");
       expect(result.notice).toMatch(new RegExp(`^Using system LibreOffice 7\\.6\\.0\\.0\\. 受管版本未使用：${mode === "missing" ? "未就绪或已关闭" : "运行失败"}`));
       expect((await readFile(f.systemCalls, "utf8")).trim().split("\n")).toHaveLength(2);
-      expect((await readdir(f.root)).filter((name) => name.startsWith("zcode-libreoffice-"))).toEqual([]);
+      expect((await readdir(f.root)).filter((name) => name.startsWith("forge-libreoffice-"))).toEqual([]);
     } finally { await rm(f.root, { recursive: true, force: true }); }
   });
   it("selects guidance from availability without reading an installation record", async () => {
@@ -96,7 +96,7 @@ describe.skipIf(process.platform === "win32")("LibreOffice PATH entry boundary",
       const result = await exec("python3", ["-B", driver]);
       expect(result.stdout.trim()).toBe("cancelled");
       await expect(readFile(f.systemCalls)).rejects.toHaveProperty("code", "ENOENT");
-      expect((await readdir(f.root)).filter((name) => name.startsWith("zcode-libreoffice-"))).toEqual([]);
+      expect((await readdir(f.root)).filter((name) => name.startsWith("forge-libreoffice-"))).toEqual([]);
     } finally { await rm(f.root, { recursive: true, force: true }); }
   });
 });

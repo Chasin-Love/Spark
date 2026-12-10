@@ -146,7 +146,7 @@ async function mobileText(page: PwPage): Promise<string> {
   return (await page.evaluate(() => document.body?.innerText ?? "")) as string;
 }
 
-const REMOTE_PERMISSION_DIR = "/home/dev/r3-workspace-a/.zcode-e2e/r3-mobile-permission";
+const REMOTE_PERMISSION_DIR = "/home/dev/r3-workspace-a/.forge-e2e/r3-mobile-permission";
 const REMOTE_PERMISSION_FILE = `${REMOTE_PERMISSION_DIR}/permission-output.txt`;
 const PERMISSION_EXECUTION = { toolCallId: "toolu_r3_mobp_permission", toolName: "Write" };
 

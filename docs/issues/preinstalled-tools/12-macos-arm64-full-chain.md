@@ -14,7 +14,7 @@ On this machine, walk the complete user flow with five real macOS arm64 resource
 - Rewrite the real-loopback candidate to cover these scenarios:
   - The automatic preparation order is Python → qpdf → Pandoc → Poppler → LibreOffice.
   - Preparation completes only after the Bash snapshot is built, and the original session's next command uses the preinstalled version (PT-13).
-  - Each of the four plugins runs one main flow, all using `zcode-python` (PY-01).
+  - Each of the four plugins runs one main flow, all using `forge-python` (PY-01).
   - Convert and recalculate with a real Word file, PPT, Chinese samples, and a formula workbook (LO-02, LO-03, LO-05).
   - pdf2image uses the preinstalled `pdftoppm` (PP-03).
 - For every tool, turn the switch off and on again (PY-02, PP-05, PD-02, QP-02, LO-06).
@@ -36,7 +36,7 @@ On this machine, walk the complete user flow with five real macOS arm64 resource
 
 - [04 - Keeping old versions on upgrade and startup cleanup](04-upgrade-and-startup-cleanup.md)
 - [05 - The per-tool "Agent uses the preinstalled version" switch](05-agent-use-switch.md)
-- [08 - Document plugins switch to the preinstalled Python](08-plugins-use-zcode-python.md)
+- [08 - Document plugins switch to the preinstalled Python](08-plugins-use-forge-python.md)
 - [09 - Python resource](09-python-resource.md)
 - [11 - Poppler resource](11-poppler-resource.md)
 

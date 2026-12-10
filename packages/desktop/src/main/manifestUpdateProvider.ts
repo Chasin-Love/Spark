@@ -32,7 +32,7 @@ export interface ManifestUpdateProviderOptions extends CustomPublishOptions {
   releaseChannel?: ElectronReleaseChannel;
   resolveEndpointOrigin?: () => string | Promise<string>;
   resolveReleaseChannel?: () => ElectronReleaseChannel | Promise<ElectronReleaseChannel>;
-  resolveZcodeJwtToken?: () => Promise<string | null | undefined>;
+  resolveForgeJwtToken?: () => Promise<string | null | undefined>;
 }
 
 function normalizeReleaseChannel(channel: string | null | undefined): ElectronReleaseChannel {
@@ -222,7 +222,7 @@ export class ManifestUpdateProvider extends Provider<UpdateInfo> {
     // Add it only to this manifest request, never as an updater-global request header, so login credentials are not carried into CDN downloads.
     let authorization: string | null = null;
     try {
-      authorization = toBearerAuthorization(await this.options.resolveZcodeJwtToken?.());
+      authorization = toBearerAuthorization(await this.options.resolveForgeJwtToken?.());
     } catch {
       // Login credentials are optional; a read failure must neither block the update recovery channel nor write the exception's credentials into logs.
       this.logger?.warn(
@@ -251,7 +251,7 @@ export class ManifestUpdateProvider extends Provider<UpdateInfo> {
       // Bugfix: on a preview/stable switch, the old manifest request may return later than the new one.
       // electron-updater's update-available event carries no request channel by default, so the main process cannot recognize a stale result;
       // carry this request's channel back with the UpdateInfo here, avoiding the old channel overwriting the update dialog's content.
-      zcodeReleaseChannel: releaseChannel,
+      forgeReleaseChannel: releaseChannel,
     } as UpdateInfo;
   }
 

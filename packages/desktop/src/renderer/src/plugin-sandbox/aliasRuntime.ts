@@ -25,10 +25,10 @@ import type { OpenAiCompatApi, SparkAliasApi } from "./aliasApi.js";
 import { createOpenAiCompatApi, readOpenAiGlobals } from "./openaiAlias.js";
 
 /**
- * The runtime of the `window.zcode` / `window.openai` aliases inside the plugin iframe: a thin wrapper over the official ext-apps `App`, with protocol, handshake and
+ * The runtime of the `window.forge` / `window.openai` aliases inside the plugin iframe: a thin wrapper over the official ext-apps `App`, with protocol, handshake and
  * error codes all from the SDK, holding no JSON-RPC of its own. Pure logic (messages go through the injected App); alias.ts handles the DOM.
  *
- * Lazy connect: the alias script is injected into every plugin page, and pages building their own `App` with the official SDK (the official examples) never touch `window.zcode`;
+ * Lazy connect: the alias script is injected into every plugin page, and pages building their own `App` with the official SDK (the official examples) never touch `window.forge`;
  * the handshake fires only on first access of any member, avoiding the same page sending ui/initialize to the host twice.
  */
 export interface AliasAppLike {
@@ -70,10 +70,10 @@ export interface AliasAppLike {
   downloadFile(params: { contents: McpAppsDownloadFileItem[] }): Promise<{ isError?: boolean }>;
 }
 
-export const SPARK_GLOBALS_EVENT = "zcode:globals";
+export const SPARK_GLOBALS_EVENT = "forge:globals";
 
 export interface PluginSandboxAliasRuntime {
-  zcode: SparkAliasApi;
+  forge: SparkAliasApi;
   openai: OpenAiCompatApi;
   /** Whether the handshake has happened (or is in flight); for diagnostics. */
   readonly connecting: boolean;
@@ -137,7 +137,7 @@ export function createPluginSandboxAliasRuntime(options: {
     if (foreignApp && !connectPromise) {
       return Promise.reject(
         new Error(
-          "window.zcode is unavailable: this page already connected its own MCP Apps App; use it directly",
+          "window.forge is unavailable: this page already connected its own MCP Apps App; use it directly",
         ),
       );
     }
@@ -165,7 +165,7 @@ export function createPluginSandboxAliasRuntime(options: {
   const whenReady = <T>(run: () => Promise<T>): Promise<T> => ready().then(run);
 
   const hostContext = () => app.getHostContext() ?? null;
-  const zcodeTarget: SparkAliasApi = {
+  const forgeTarget: SparkAliasApi = {
     get toolInput() {
       return toolInput;
     },
@@ -294,11 +294,11 @@ export function createPluginSandboxAliasRuntime(options: {
         return Reflect.get(object, key, receiver);
       },
     });
-  const zcode = lazy(zcodeTarget);
-  const openai = lazy(createOpenAiCompatApi(zcodeTarget));
+  const forge = lazy(forgeTarget);
+  const openai = lazy(createOpenAiCompatApi(forgeTarget));
 
   return {
-    zcode,
+    forge,
     openai,
     get connecting() {
       return connectPromise !== null;

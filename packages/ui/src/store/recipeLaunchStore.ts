@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { ModelSelection } from "@spark/shared";
-import type { SubmissionMode } from "@spark/shared/zcode-protocol-v4";
+import type { SubmissionMode } from "@spark/shared/forge-protocol-v4";
 
 /**
  * One-shot handoff from Settings > Recipes "Start" to the chat draft's SessionPane.

@@ -12,7 +12,7 @@ The Git review panel's file rows can currently only expand a diff. While reviewi
 
 ## Module boundaries
 
-- `GitPaneChangeCard` only renders the file row and menu, never touching Electron, `window.zcode` or file tree state directly.
+- `GitPaneChangeCard` only renders the file row and menu, never touching Electron, `window.forge` or file tree state directly.
 - `GitPane` resolves a `GitPaneFileChange` into a file action target: absolute path, workspace-relative path and deleted state.
 - The generic file actions are wrapped in a UI hook that uniformly handles clipboard, the system file manager, logging and toasts.
 - `WorkspaceShellLayout` only receives the "show in file tree" intent, reusing the existing `fileTreeOpenRequest` to open the left file tree.

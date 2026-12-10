@@ -13,7 +13,7 @@ import {
 
 // The builtin plugin is installed by default; explicitly enabling it in the Workspace config yields enabledSource=workspace,
 // making the details page offer the 「恢复 User 默认」 ("Restore User default") action, without depending on an extra Marketplace fixture.
-const BUILTIN_ID = "skill-creator@zcode-plugins-official";
+const BUILTIN_ID = "skill-creator@spark-plugins-official";
 const MENU_LAYOUT_TIMEOUT_MS = 240000;
 const RESTORE_USER_DEFAULT_PATTERN = /恢复 User 默认|Restore User default/u;
 

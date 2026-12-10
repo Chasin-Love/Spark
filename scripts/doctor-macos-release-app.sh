@@ -6,7 +6,7 @@ APP_PATH="${1:-${SPARK_MACOS_RELEASE_APP_PATH:-/Applications/Spark.app}}"
 SPARK_HOME_DIR="${SPARK_HOME:-${HOME:+$HOME/.spark}}"
 CUA_HELPER_INSTALL_VARIANT="${SPARK_CUA_HELPER_INSTALL_VARIANT:-}"
 # Installer identity and backend environment are separate axes: SPARK_PREVIEW_IDENTITY=1 keeps a production-backend build still named Spark Preview.
-# Only "1" is accepted - the same exact-comparison semantics as the CI workflow / release gate (other spellings are rejected by resolve_zcode_env).
+# Only "1" is accepted - the same exact-comparison semantics as the CI workflow / release gate (other spellings are rejected by resolve_forge_env).
 is_preview_identity_requested() {
   [[ "${SPARK_PREVIEW_IDENTITY:-}" = "1" ]]
 }
@@ -19,13 +19,13 @@ if [ -n "$CUA_HELPER_INSTALL_VARIANT" ] && [[ ! "$CUA_HELPER_INSTALL_VARIANT" =~
 fi
 CUA_HELPER_INSTALL_SUBDIR="${CUA_HELPER_INSTALL_VARIANT:+$CUA_HELPER_INSTALL_VARIANT/}"
 # Shell cannot import producer TS constants. macosReleaseAppDoctor.test.ts locks these literals to
-# @zcode/zcode-cua/broker/helperConstants so a future producer rename fails loudly.
-SPARK_HOME_HELPER_APP_PATH="${SPARK_HOME_DIR:+$SPARK_HOME_DIR/computer-use/${CUA_HELPER_INSTALL_SUBDIR}ZCode Computer Use.app}"
+# @forge/forge-cua/broker/helperConstants so a future producer rename fails loudly.
+SPARK_HOME_HELPER_APP_PATH="${SPARK_HOME_DIR:+$SPARK_HOME_DIR/computer-use/${CUA_HELPER_INSTALL_SUBDIR}Forge Computer Use.app}"
 HELPER_APP_PATH="${SPARK_CUA_HELPER_APP_PATH:-$SPARK_HOME_HELPER_APP_PATH}"
 APP_BUNDLE_NAME="$(basename "$APP_PATH")"
 APP_DISPLAY_NAME="${APP_BUNDLE_NAME%.app}"
 APP_EXECUTABLE_NAME="${SPARK_APP_EXECUTABLE_NAME:-$APP_DISPLAY_NAME}"
-HELPER_EXECUTABLE_NAME="${SPARK_CUA_HELPER_EXECUTABLE_NAME:-ZCode Computer Use}"
+HELPER_EXECUTABLE_NAME="${SPARK_CUA_HELPER_EXECUTABLE_NAME:-Forge Computer Use}"
 REQUIRE_CUA_HELPER="${SPARK_CUA_REQUIRE_HELPER:-0}"
 REQUIRE_CUA_HELPER_STAPLE=0
 if [[ "$REQUIRE_CUA_HELPER" =~ ^(1|true|on)$ ]]; then
@@ -37,7 +37,7 @@ if [ "${APP_PATH:-}" = "--help" ] || [ "${APP_PATH:-}" = "-h" ]; then
 Usage:
   bash scripts/doctor-macos-release-app.sh /Applications/Spark.app
   SPARK_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/Spark.app
-  SPARK_CUA_HELPER_APP_PATH=/path/to/ZCode\ Computer\ Use.app SPARK_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/Spark.app
+  SPARK_CUA_HELPER_APP_PATH=/path/to/Forge\ Computer\ Use.app SPARK_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/Spark.app
   SPARK_MACOS_RELEASE_APP_PATH=/Applications/Spark.app pnpm run doctor:macos-release
 
 Always validates the installed macOS release app with:
@@ -50,10 +50,10 @@ same codesign/spctl checks and a local notarization staple check.
 
 Helper lookup order:
   1. SPARK_CUA_HELPER_APP_PATH (CI passes the Helper bundled inside Spark.app)
-  2. ${SPARK_HOME:-$HOME/.spark}/computer-use/<optional variant>/ZCode Computer Use.app
+  2. ${SPARK_HOME:-$HOME/.spark}/computer-use/<optional variant>/Forge Computer Use.app
 
 CI release acceptance validates the copy actually shipped at
-Spark.app/Contents/Resources/cua-helper/ZCode Computer Use.app. Post-install checks
+Spark.app/Contents/Resources/cua-helper/Forge Computer Use.app. Post-install checks
 may omit the override to validate the user-level installed copy. A missing selected
 Helper.app fails closed.
 USAGE
@@ -108,7 +108,7 @@ run_quiet_validation() {
   local label="$1"
   shift
   local output_file
-  output_file="$(mktemp "${TMPDIR:-/tmp}/zcode-macos-release-doctor.XXXXXX")"
+  output_file="$(mktemp "${TMPDIR:-/tmp}/forge-macos-release-doctor.XXXXXX")"
   if "$@" >"$output_file" 2>&1; then
     rm -f "$output_file"
     return 0

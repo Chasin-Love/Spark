@@ -19,7 +19,7 @@ export function createRendererSparkEndpointEnv(
 ): RuntimeSparkEndpointEnv {
   return {
     SPARK_ENV,
-    // The UI side's zcode-plan placeholder provider used to look only at SPARK_ENV
+    // The UI side's forge-plan placeholder provider used to look only at SPARK_ENV
     // and never consumed the Vite-injected base url, so with a custom test domain the renderer and host/service could disagree.
     SPARK_BASE_URL: env.VITE_SPARK_BASE_URL,
     SPARK_ENDPOINT_ORIGIN: env.VITE_SPARK_ENDPOINT_ORIGIN,

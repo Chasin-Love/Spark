@@ -36,7 +36,7 @@ The "master spec" in the table below always means [R3 Source Server architecture
 | Phone existing Host attachment and replayable recovery | [Remote control architecture](../web-remote-control/web-remote-control-architecture.md), [Task realtime sync](../web-remote-control/task-realtime-sync.md), [Phone workspace reconnect](../web-remote-control/mobile-remote-workspace-reconnect.md) |
 | WSL                                                      | [Realtime boundary](wsl-remote-realtime-boundary.md), [Provider headers](wsl-provider-runtime-headers.md), [WSL design](../wsl-remote-workspace-design.md)              |
 | Windows asset cache                                      | [Cache rename](windows-remote-asset-cache-rename-hardening.md)                                                                                                  |
-| Desktop descriptor/archive network policy                | [Remote asset network policy](zcode-agent-remote-deployment.md)                                                                                                 |
+| Desktop descriptor/archive network policy                | [Remote asset network policy](forge-agent-remote-deployment.md)                                                                                                 |
 | dev-only Server direct connection                        | [Server workspace](server-remote-workspace-connection.md); old process descriptions defer to the master spec                                                              |
 | Release artifacts and CI                                 | [CI/CD](../desktop-ci-cd.md), [Artifact layout](../desktop-ci-artifact-layout.md)                                                                                 |
 

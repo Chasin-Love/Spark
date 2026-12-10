@@ -17,7 +17,7 @@ import type {
   V4ConversationWorkflowRunEventsResult,
   V4ConversationWorkflowRunsParams,
   V4ConversationWorkflowRunsResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 export function createWorkflowRunTransportMethods(input: {
   agentService: Pick<

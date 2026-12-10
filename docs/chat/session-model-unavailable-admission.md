@@ -31,7 +31,7 @@ The Registry removes the session-resident Provider
         └─ Renderer: a "model unavailable" banner derived from the selectionIssue the Model Selection View resolves from the session's original selection
               · three reasons: provider-not-found / model-not-found / account-connection-unavailable
               · same source as draftConfig being cleared and the submit gate returning null (effectiveSelection is null)
-              · copy reuses zcode.error.SPARK_RUNTIME_MODEL_UNAVAILABLE; dismissible. The dismiss fingerprint = failure reason + the session's original selection
+              · copy reuses forge.error.SPARK_RUNTIME_MODEL_UNAVAILABLE; dismissible. The dismiss fingerprint = failure reason + the session's original selection
                 (composerDraft.modelSelection, i.e. the View's resolution input); unrelated changes like catalog revision do not re-pop it;
                 after switching to another model, if it also fails the banner must show again
               · "which banner shows" and "who owns the dismiss" for Composer banners are derived in one place, SessionPane's composerBanner,
@@ -46,9 +46,9 @@ There is only one source of judgment: the model catalog published by the current
 
 ## Implementation entries
 
-- CLI judgment and V4 entries: `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts`
+- CLI judgment and V4 entries: `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/prompt-turn.ts`
   （`resolveTurnModelAdmissionMessage` / `resolveModelUnavailableMessage`）、`commands/handlers/goal-compact.ts`（compact / goal）
-- Legacy-protocol entry: `assertLegacyTurnModelAvailable` in `zcode-protocol/server-operations.ts`
+- Legacy-protocol entry: `assertLegacyTurnModelAvailable` in `forge-protocol/server-operations.ts`
 - Renderer: `resolveSessionModelUnavailable` in `packages/ui/src/v4/composer/composerSubmissionConfig.ts`, `composerError` in `SessionPane.tsx`,
   `MODEL_NOT_IN_REGISTRY_CODES` in `ChatErrorBanner.tsx`
 - Deleted: the transitional `ensureSessionModelAvailable*` and `V4CommandCoreHost.ensureModelReady` hooks

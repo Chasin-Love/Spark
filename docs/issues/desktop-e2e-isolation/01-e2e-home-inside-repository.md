@@ -4,7 +4,7 @@ Status: needs-triage
 
 ## Symptom
 
-The default E2E home is `packages/desktop/.e2e-home-<runId>` (`homeRoot` in `packages/desktop/scripts/run-windows-e2e-shards.mjs`), inside the repository or a worktree. The workspace E2E opens (default `ZCodeProject`, draft directory `.spark/workspace/draft-*`) has no `.git` of its own, so the upward search finds this repository.结果有三个：
+The default E2E home is `packages/desktop/.e2e-home-<runId>` (`homeRoot` in `packages/desktop/scripts/run-windows-e2e-shards.mjs`), inside the repository or a worktree. The workspace E2E opens (default `ForgeProject`, draft directory `.spark/workspace/draft-*`) has no `.git` of its own, so the upward search finds this repository.结果有三个：
 
 1. The Host's Git auto-refresh recursively watches this worktree's git directory and the main repo's shared `.git` (`buildAutoRefreshWatchPaths` in `packages/services/src/git/repo/gitCliRepo.ts`).
 2. The model request's gitStatus section carries the developer's current branch name and changed-file list, and the environment section says `Is a git repository: true`.

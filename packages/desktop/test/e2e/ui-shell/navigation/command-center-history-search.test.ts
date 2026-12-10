@@ -98,9 +98,9 @@ describe("Command Center Host 历史搜索", () => {
     const tabs = await browser.execute(() => {
       const store = (
         window as typeof window & {
-          __zcodeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
+          __forgeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
         }
-      ).__zcodeTabStoreE2E;
+      ).__forgeTabStoreE2E;
       if (!store) throw new Error("缺少 tab store 测试入口");
       return store.getState().tabs.map((tab) => tab.workspacePath);
     });

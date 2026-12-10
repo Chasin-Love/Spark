@@ -69,7 +69,7 @@ Add this test after `announces legacy cold-resume Bash shell drift when no shell
   it("announces Windows Git Bash syntax migration for legacy cold-resume sessions", async () => {
     const sessionId = createSessionId("runtime-persistence-windows-git-bash-migration");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-windows-git-bash-migration";
+    const workingDirectory = "/tmp/forge-runtime-windows-git-bash-migration";
     const firstRuntime = new AgentRuntime(
       sessionId,
       {
@@ -159,7 +159,7 @@ Add this test after the migration test:
   it("does not duplicate the Windows Git Bash migration reminder after repeated resume", async () => {
     const sessionId = createSessionId("runtime-persistence-windows-git-bash-migration-once");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-windows-git-bash-migration-once";
+    const workingDirectory = "/tmp/forge-runtime-windows-git-bash-migration-once";
     const firstRuntime = new AgentRuntime(
       sessionId,
       {

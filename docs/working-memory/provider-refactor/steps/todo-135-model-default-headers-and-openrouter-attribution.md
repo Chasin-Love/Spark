@@ -4,7 +4,7 @@ Status: **2026-09-12 implementation, item-by-item re-review and local verificati
 
 ### Implementation Contract (2026-09-12)
 
-- Bootstrap reuses `buildCliZCodeSourceHeaders` to construct the execution environment's `defaultHeaders`, passed through the existing Execution Config → Model Adapter → Model Execution; it does not read the Provider Registry to infer the runtime environment.
+- Bootstrap reuses `buildCliForgeSourceHeaders` to construct the execution environment's `defaultHeaders`, passed through the existing Execution Config → Model Adapter → Model Execution; it does not read the Provider Registry to infer the runtime environment.
 - Model Execution, when binding a Model, merges the existing OpenRouter default attribution per this Provider Base URL, then merges user Headers; the default config, Provider config and bound Model are not modified in place by later merges.
 - Header merging reuses the same case-insensitive override function; request-time auth keeps overriding the Headers it owns last, without changing request safety check, tracing and runtime refresh responsibilities.
 - Currently Desktop locally injects the client version via `SPARK_APP_VERSION`; the remote launch command passes the same variable; the protocol entry explicitly passes `sourceTitle: electron`.
@@ -30,8 +30,8 @@ Reuse the existing source construction capability, wiring into the common model 
 
 | Category | Restored default content |
 | --- | --- |
-| Client version | `User-Agent: ZCode/<version>`, `X-ZCode-App-Version` for the effective version |
-| Product source | `HTTP-Referer`, `X-Title: Z Code@electron/cli`, `X-ZCode-Agent: glm` |
+| Client version | `User-Agent: Forge/<version>`, `X-Forge-App-Version` for the effective version |
+| Product source | `HTTP-Referer`, `X-Title: Z Code@electron/cli`, `X-Forge-Agent: glm` |
 | Environment | `X-Release-Channel`, `X-Client-Language`, `X-Client-Timezone` |
 | Platform | `X-Platform`, `X-Os-Category`, `X-Os-Version` |
 
@@ -42,7 +42,7 @@ Reuse the existing source construction capability, wiring into the common model 
 ### 2. OpenRouter Attribution
 
 - Reuse the existing URL matching and attribution tooling, passing the actually configured Provider Base URL; do not guess by display name or Provider ID.
-- On match, add `X-OpenRouter-Title: ZCode` and `X-OpenRouter-Categories: programming-app` by default; non-OpenRouter gets nothing.
+- On match, add `X-OpenRouter-Title: Forge` and `X-OpenRouter-Categories: programming-app` by default; non-OpenRouter gets nothing.
 - Keep the existing HTTPS, domain and subdomain boundaries; do not extend to similarly named sites.
 
 ### 3. Keep the Existing Composition Boundary
@@ -81,7 +81,7 @@ Runtime environment → general default headers + site default attribution
 - Call chain re-review: production `new AiSdkModelAdapter` exists only in Bootstrap `model-factory.ts`, assembled by `create-app.ts`; the main session and child Runtimes reuse this factory. The title sidecar uses `createRuntimeModel`; Wiki and connection test go through session facade → workspace runtime → the same factory. No production bypass needing separate business-side header patching found; an explicitly injected substitute ModelAdapter remains the caller's responsibility.
 - Title special: real `AgentRuntime.maybeStartSessionTitleGenerationFromExternalInput` → sidecar → Model → actual SDK → injected fetch capture, asserting the original title Prompt, title writeback, version, other type, Session/Trace Headers; not just replicating a snippet of title Prompt.
 - Version attribution: desktop `desktopRuntimeEnv.ts` injects the version, SSH `remote/connect.ts` passes the version, the protocol entry is explicitly electron, standalone CLI uses the original source detection. Tests confirm the client environment version wins over the Worker version; OS info still describes the actual execution machine, consistent with main.
-- Architecture: infrastructure config passed along the original Bootstrap → Adapter boundary. The module is legacy/unmanaged `zcode-cli`, with no new modules, state owners, caches, notifications or protocol; continuous/replayable event order and recovery semantics unaffected.
+- Architecture: infrastructure config passed along the original Bootstrap → Adapter boundary. The module is legacy/unmanaged `forge-cli`, with no new modules, state owners, caches, notifications or protocol; continuous/replayable event order and recovery semantics unaffected.
 - Untouched: real accounts, user config, database, model selection, request body, safety check and degradation strategy. No extra `X-Device-Mid` injected.
 
 ### Verification Evidence

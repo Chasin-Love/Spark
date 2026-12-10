@@ -65,8 +65,8 @@ const PLUGIN_ICON_SOURCES_FILE = "icon-sources.json";
 // Vendor master switch: vendor CDN only when SPARK_ALLOW_VENDOR_ENDPOINTS=1, else inert 127.0.0.1:9.
 const PLUGIN_ICON_ASSETS_BASE_URL =
   process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-    ? "https://cdn-zcode.z.ai/zcode/official-plugin/assets/"
-    : "http://127.0.0.1:9/zcode/official-plugin/assets/";
+    ? "https://cdn-forge.z.ai/forge/official-plugin/assets/"
+    : "http://127.0.0.1:9/forge/official-plugin/assets/";
 const PLUGIN_ICON_SOURCES_URL = `${PLUGIN_ICON_ASSETS_BASE_URL}${PLUGIN_ICON_SOURCES_FILE}`;
 const MARKETPLACE_JSON_MAX_BYTES = 10 * 1024 * 1024;
 const MARKETPLACE_JSON_MAX_REDIRECTS = 5;
@@ -74,7 +74,7 @@ const MARKETPLACE_JSON_TIMEOUT_MS = 180_000;
 const claudeIconMigrationAttempts = new Set<string>();
 const CLAUDE_MARKETPLACE_FILE = join(".claude-plugin", "marketplace.json");
 const SPARK_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const FORGE_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const DEFAULT_VERSION = "0.0.0";
@@ -1665,7 +1665,7 @@ async function clonePluginSource(
   sha?: string,
   signal?: AbortSignal,
 ): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-src-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-plugin-src-"));
   const args = ["clone"];
   if (!sha) args.push("--depth", "1");
   if (ref) args.push("--branch", ref);
@@ -1897,7 +1897,7 @@ async function cloneMarketplaceSource(
   sparsePaths: string[] | undefined,
   signal?: AbortSignal,
 ): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-marketplace-src-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-marketplace-src-"));
   const args = ["clone", "--depth", "1"];
   if (ref) args.push("--branch", ref);
   if (sparsePaths?.length) args.push("--filter=blob:none", "--sparse");
@@ -2148,7 +2148,7 @@ function defaultMarketplaceSourceFromString(source: string): MarketplaceSource {
 
 export function normalizeInstalledPluginsState(value: unknown): InstalledPluginsState {
   if (!isRecord(value)) return { version: 1, plugins: [] };
-  // Records of a retired plugin (such as zcode-site) may remain in the installed_plugins.json of an old install;
+  // Records of a retired plugin (such as forge-site) may remain in the installed_plugins.json of an old install;
   // they are filtered out at load time, so neither the management page nor the runtime sees it anymore. The on-disk record itself is kept and not deleted.
   const rawPlugins = value.plugins;
   if (isRecord(rawPlugins)) {
@@ -2374,12 +2374,12 @@ function readStoreRegions(value: unknown): PluginStoreRegion[] | undefined {
 
 /** The extension digest of a catalog entry (docs/plugins/plugin-publishing.md §4.2). The CLI only passes it through and does not judge compatibility.*/
 export interface PluginExtensionSummary {
-  engines: { zcode: string };
+  engines: { forge: string };
   grants: string[];
 }
 
 /**
- * Reads the extension digest from a catalog entry: accepts only entries whose engines.zcode is a non-empty string, keeps only strings in grants, and drops other keys.
+ * Reads the extension digest from a catalog entry: accepts only entries whose engines.forge is a non-empty string, keeps only strings in grants, and drops other keys.
  * The protocol fields are strict, and dropping unknown keys is what keeps the App from failing to parse. The range format is not checked and is left to the App.
  */
 export function parseEntryExtensionSummary(
@@ -2387,12 +2387,12 @@ export function parseEntryExtensionSummary(
 ): PluginExtensionSummary | undefined {
   const summary = entry.extensionSummary;
   if (!isRecord(summary) || !isRecord(summary.engines)) return undefined;
-  const range = summary.engines.zcode;
+  const range = summary.engines.forge;
   if (typeof range !== "string" || range.trim().length === 0) return undefined;
   const grants = Array.isArray(summary.grants)
     ? summary.grants.filter((grant): grant is string => typeof grant === "string")
     : [];
-  return { engines: { zcode: range }, grants };
+  return { engines: { forge: range }, grants };
 }
 
 /** The author field is compatible with string and {name,url} (plugin.json and catalog entries share this rule).*/
@@ -2436,7 +2436,7 @@ function findMarketplaceManifestPath(rootPath: string, explicitPath?: string): s
 function findPluginManifestPath(rootPath: string): string | null {
   for (const candidate of [
     SPARK_MANIFEST_PATH,
-    ZCODE_MANIFEST_PATH,
+    FORGE_MANIFEST_PATH,
     CLAUDE_MANIFEST_PATH,
     CODEX_MANIFEST_PATH,
   ]) {

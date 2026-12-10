@@ -7,7 +7,7 @@ Status: implemented; this round's build verification and re-review complete.
 
 ## Decided scope
 
-- The formal config keeps `config/provider/zcode-builtin.json` and adds `zcode-builtin.test.json`.
+- The formal config keeps `config/provider/forge-builtin.json` and adds `forge-builtin.test.json`.
   Initial content and revision are exactly identical; independent maintenance is allowed afterwards.
 - Selection happens via the build-time `SPARK_ENV`; product environment is not inferred from branch or `NODE_ENV=production`.
 - Desktop, CLI, SEA, HTTP Server, remote Server, and Server CLI share the build selection and validation entry.

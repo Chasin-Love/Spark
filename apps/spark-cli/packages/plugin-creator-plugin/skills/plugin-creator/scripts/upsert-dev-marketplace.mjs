@@ -41,7 +41,7 @@ export async function upsertDevMarketplace({
   const manifest = JSON.parse(
     await readFile(
       // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
-      [".spark-plugin", ".zcode-plugin"]
+      [".spark-plugin", ".forge-plugin"]
         .map((marker) => join(pluginRoot, marker, "plugin.json"))
         .find((candidate) => existsSync(candidate)) ?? join(pluginRoot, ".spark-plugin", "plugin.json"),
       "utf8",

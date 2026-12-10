@@ -376,7 +376,7 @@ function ConnectedBanner({ controller }: { controller: MarketingTouchController 
       banner?.delivery.resource_position === "banner" &&
       (banner.image || banner.bannerHero) &&
       banner.delivery.banner.buttons.find((button) => button.action.type !== "close")?.action
-        .type === "claim_zcode_plan",
+        .type === "claim_forge_plan",
     ),
   );
   // Shares one visibility predicate with the arbitration layer (SidebarBottomActivity), so the two checks cannot drift apart.

@@ -24,8 +24,8 @@ describe("OtelAgentTelemetryMetrics", () => {
       provider_kind: "anthropic",
       token_type: "forged",
       transport: "sse",
-      "zcode.execution.session_id": "session-private",
-      "zcode.model_attempt.request_id": "request-private",
+      "forge.execution.session_id": "session-private",
+      "forge.model_attempt.request_id": "request-private",
       prompt: "never-export",
     });
     metrics.recordSpanTerminal("model_attempt", "completed", 250, {
@@ -34,7 +34,7 @@ describe("OtelAgentTelemetryMetrics", () => {
       model_role: "primary",
       provider_kind: "anthropic",
       transport: "sse",
-      "zcode.execution.user_subject_id": "user-private",
+      "forge.execution.user_subject_id": "user-private",
     });
     await provider.forceFlush();
 
@@ -54,9 +54,9 @@ describe("OtelAgentTelemetryMetrics", () => {
     expect(allAttributes.map(([key]) => key)).not.toEqual(
       expect.arrayContaining([
         "prompt",
-        "zcode.execution.session_id",
-        "zcode.execution.user_subject_id",
-        "zcode.model_attempt.request_id",
+        "forge.execution.session_id",
+        "forge.execution.user_subject_id",
+        "forge.model_attempt.request_id",
       ]),
     );
   });

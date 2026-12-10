@@ -16,7 +16,7 @@ ZCT-2112590910155751424、ZCT-2112431540050116608、ZCT-2112389768754774016。
   - Core startup crash: cause unknown. After this fix, connection errors carry Core's fatal reason.
   - First startup migrating old data too slowly (Core runs `migrateApplicationStorage` before ready): no real 3.15 remote data set available, unverified.
 - Why they cannot be told apart: 3.16.2's error carries no Core state, and the remote has no logs.
-- Next step: ask the user to upgrade to a version with this fix and retry, or send back `cat ~/.spark/server/run/status.json` and `journalctl --user -u 'com.zhipu.zcode.server.*' -n 50`.
+- Next step: ask the user to upgrade to a version with this fix and retry, or send back `cat ~/.spark/server/run/status.json` and `journalctl --user -u 'com.zhipu.forge.server.*' -n 50`.
 
 ## Class G: ingress-token read failure
 

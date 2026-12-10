@@ -69,8 +69,8 @@ const ZAI_AUTHOR = { name: "Spark" } as const;
 // Vendor master switch: vendor CDN only when SPARK_ALLOW_VENDOR_ENDPOINTS=1, else inert 127.0.0.1:9.
 const OFFICIAL_PLUGIN_ASSETS_BASE_URL =
   process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-    ? "https://cdn-zcode.z.ai/zcode/official-plugin/assets"
-    : "http://127.0.0.1:9/zcode/official-plugin/assets";
+    ? "https://cdn-forge.z.ai/forge/official-plugin/assets"
+    : "http://127.0.0.1:9/forge/official-plugin/assets";
 
 export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
@@ -110,12 +110,12 @@ export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "skills/computer-use/SKILL.md",
 ] as const;
 
-// Reason for the fix (2026-08-24): zcode-guide originally had no requiredSeedPaths, so a seed missing files would silently install a
+// Reason for the fix (2026-08-24): forge-guide originally had no requiredSeedPaths, so a seed missing files would silently install a
 // partial plugin with no diagnostics. Since 0.3.0, `/workflow` and the dynamic-workflows skill no longer ship with this plugin
 // (the command is compiled into the CLI, the skill moved to packages/bundled-skills, see docs/dynamic-workflow/authoring.md);
 // what is pinned here is the config-guide skill body.
 export const OFFICIAL_SPARK_GUIDE_REQUIRED_SEED_PATHS = [
-  "skills/zcode-configuration-guide/SKILL.md",
+  "skills/forge-configuration-guide/SKILL.md",
 ] as const;
 
 // design is a pure content plugin (skill + design assets + a SessionStart hook, no MCP); the skill body reads references/
@@ -419,7 +419,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       category: "utilities",
       displayName: "Spark Guide",
       displayName_i18n: { "zh-CN": "Spark Guide" },
-      icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/zcode-guide/icon.png`,
+      icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/forge-guide/icon.png`,
       description_i18n: {
         "zh-CN": "Provides the Spark configuration guide plus diagnostics for plugins, skills, MCP, commands, and hooks.",
       },
@@ -431,13 +431,13 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
         "zh-CN": ["How do I configure MCP servers in Spark?", "Help me diagnose my current Spark configuration"],
       },
     },
-    name: "zcode-guide",
+    name: "forge-guide",
     requiredSeedPaths: OFFICIAL_SPARK_GUIDE_REQUIRED_SEED_PATHS,
     rootCandidates: [
-      "packages/zcode-guide-plugin",
-      "../zcode-guide-plugin",
-      "../../zcode-guide-plugin",
-      "../../../zcode-guide-plugin",
+      "packages/forge-guide-plugin",
+      "../forge-guide-plugin",
+      "../../forge-guide-plugin",
+      "../../../forge-guide-plugin",
     ],
     version: "0.3.0",
   },
@@ -479,7 +479,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // isSparkCuaInternalFeatureEnabled (default true at the packaging layer), and the linkage semantics of the input-box entry hidden default.
     name: "computer-use",
     hostMcpServerNames: ["node_repl"],
-    // The user-facing name is unified as "Computer Use". The package name and the producer workspace package stay zcode-cua,
+    // The user-facing name is unified as "Computer Use". The package name and the producer workspace package stay forge-cua,
     // for compatibility with the native Helper identity; the EN description baseline comes from the manifest
     // description, and only the zh-CN override lives here; resolveLocalizedText falls back to the manifest under en-US.
     listing: {
@@ -490,8 +490,8 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       description_i18n: {
         "zh-CN": "Automate desktop apps: an agent drives the mouse, keyboard, and UI elements to complete real tasks for you.",
       },
-      // After the plugin was renamed computer-use, the CDN icon is still published under the zcode-cua directory; keep the asset path to avoid a 404.
-      icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/zcode-cua/icon.png`,
+      // After the plugin was renamed computer-use, the CDN icon is still published under the forge-cua directory; keep the asset path to avoid a 404.
+      icon: `${OFFICIAL_PLUGIN_ASSETS_BASE_URL}/forge-cua/icon.png`,
     },
     rootCandidates: [
       "packages/spark-cua-plugin",
@@ -504,7 +504,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     // Dev/desktop stages the minimal Sharp closure here; the official cache must keep carrying node_modules,
     // otherwise the first screenshot after the seed atomic swap would report Cannot find module 'sharp'.
     runtimeTopLevelPaths: ["node_modules"],
-    // The version here tracks the upstream zcode-cua runtime version, keeping the plugin UI display, cache paths, and
+    // The version here tracks the upstream forge-cua runtime version, keeping the plugin UI display, cache paths, and
     // marketplace entries aligned; the concrete version is maintained by the atomic producer bump workflow.
     version: "0.6.6",
   },

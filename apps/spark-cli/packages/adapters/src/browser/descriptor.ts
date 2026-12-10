@@ -25,7 +25,7 @@ export function createManagedCdpDescriptor(
       "DomCUAAPI.downloadMedia": false,
     },
     metadata: {
-      provider: "zcode-cli",
+      provider: "forge-cli",
       launchMode: "managed",
       headless: "true",
     },

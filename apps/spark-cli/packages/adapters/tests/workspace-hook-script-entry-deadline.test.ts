@@ -96,7 +96,7 @@ async function fixture(): Promise<{ workspace: string; sources: WorkspaceHookSou
   const { writeFile, mkdir } = await vi.importActual<typeof import("node:fs/promises")>(
     "node:fs/promises",
   );
-  const workspace = mkdtempSync(join(tmpdir(), "zcode-hook-script-deadline-"));
+  const workspace = mkdtempSync(join(tmpdir(), "forge-hook-script-deadline-"));
   roots.push(workspace);
   await mkdir(join(workspace, ".spark"), { recursive: true });
   await writeFile(join(workspace, "x.sh"), "echo hi\n", "utf8");
@@ -172,7 +172,7 @@ describe("readWorkspaceHookScriptStates 并发上限", () => {
     const { writeFile, mkdir } = await vi.importActual<typeof import("node:fs/promises")>(
       "node:fs/promises",
     );
-    const workspace = mkdtempSync(join(tmpdir(), "zcode-hook-script-many-"));
+    const workspace = mkdtempSync(join(tmpdir(), "forge-hook-script-many-"));
     roots.push(workspace);
     await mkdir(join(workspace, "s"), { recursive: true });
     const hookList = [];

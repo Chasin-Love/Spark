@@ -50,7 +50,7 @@ Acceptance criteria:
 - Two independent graph nodes can run concurrently.
 - A node with unfinished dependencies remains blocked.
 - A failed node is retried or reset according to the configured error policy.
-- `zcode.dev/workflow/get` returns a graph where z-code-2 can show active, ready, and blocked nodes correctly.
+- `forge.dev/workflow/get` returns a graph where z-code-2 can show active, ready, and blocked nodes correctly.
 
 Tests:
 
@@ -62,7 +62,7 @@ Tests:
 
 ## P0.5: GSAP-like Node Executor
 
-Goal: make built-in expert task nodes execute closer to `zcode-cli-bak/src/gsap`: subplan the node, run actor/critic loops, and expose every sub-activity through Spark app-server.
+Goal: make built-in expert task nodes execute closer to `forge-cli-bak/src/gsap`: subplan the node, run actor/critic loops, and expose every sub-activity through Spark app-server.
 
 Status: planned. The generic DAG scheduler should remain the owner of ready/blocked/frontier state. The expert workflow should provide a GSAP-like node executor for task nodes, while phase nodes can keep the direct activity path for compatibility.
 
@@ -78,7 +78,7 @@ Tasks:
 - [ ] Keep Spark app-server aligned:
   - include nested activities in `snapshot.activities` and `snapshot.sessionLinks`.
   - emit `workflow_session_linked` with `nodeId`, `activityId`, `activityKind`, `loopId`, `sessionId`, and `model`.
-  - keep `zcode.dev/workflow/get.scheduler.activeActivities` derivable from the snapshot.
+  - keep `forge.dev/workflow/get.scheduler.activeActivities` derivable from the snapshot.
 - [ ] Leave worktree isolation and merge locking as the next slice after the activity/Spark app-server contract is stable.
 
 Acceptance criteria:
@@ -99,7 +99,7 @@ Tests:
 
 Goal: support GSAP-style graph expansion while `exec` is running.
 
-Status: generic collection/frontier state, graph expansion validation, planner activity recording, and scheduler planner hooks are in place at the workflow layer. The runtime now also accepts a generic `WorkflowGraphSeed` from planning artifacts and uses it to seed `exec` task nodes and collections after expert `arch_decompose`. The parser accepts the legacy GSAP architecture graph shape (`name`, `references`, `source`/`target`, `node_names`/`nodeNames`) from `~/workspace/zcode-cli-bak`, then persists the result through normal workflow graph records. `meta_prompt` can now return a generic `WorkflowNodePromptUpdateSet`, which updates existing target-phase nodes before scheduler dispatch.
+Status: generic collection/frontier state, graph expansion validation, planner activity recording, and scheduler planner hooks are in place at the workflow layer. The runtime now also accepts a generic `WorkflowGraphSeed` from planning artifacts and uses it to seed `exec` task nodes and collections after expert `arch_decompose`. The parser accepts the legacy GSAP architecture graph shape (`name`, `references`, `source`/`target`, `node_names`/`nodeNames`) from `~/workspace/forge-cli-bak`, then persists the result through normal workflow graph records. `meta_prompt` can now return a generic `WorkflowNodePromptUpdateSet`, which updates existing target-phase nodes before scheduler dispatch.
 
 Tasks:
 
@@ -222,7 +222,7 @@ Tasks:
   - collection/frontier state
   - [x] active child session ids
   - recent scheduler events
-- Add fine-grained workflow events to `zcode.dev/workflow/event`.
+- Add fine-grained workflow events to `forge.dev/workflow/event`.
 - Keep events small. Large artifacts should return paths/references, not full content.
 - Document method payloads and error shapes in `expert-workflow.md`.
 
@@ -238,7 +238,7 @@ Tests:
 - [x] Spark Protocol workflow get returns derived scheduler state.
 - [x] Spark Protocol workflow notification fires for node start/complete/fail and frontier changes.
 - [x] Malformed workflow request returns structured invalid request errors.
-- App follow-up: the current z-code app no longer has the Spark Protocol handler. `packages/shared/src/zcode-task-types.ts` already models `SparkWorkflowEventRecord.nodeId` and `payload`, but `packages/services/src/spark-agent/sparkTaskServiceAdapter.ts` still leaves workflow methods as empty/unsupported. Reconnect workflow transport through `ISparkTaskService` before productizing the debugger.
+- App follow-up: the current z-code app no longer has the Spark Protocol handler. `packages/shared/src/forge-task-types.ts` already models `SparkWorkflowEventRecord.nodeId` and `payload`, but `packages/services/src/spark-agent/sparkTaskServiceAdapter.ts` still leaves workflow methods as empty/unsupported. Reconnect workflow transport through `ISparkTaskService` before productizing the debugger.
   - Required app change: route workflow list/get/start/cancel/retry to the Spark agent server and publish `workspace_workflow_event` through dynamic workspace events.
   - Keep `SparkWorkflowKind` as a non-empty string so custom definition-backed workflows are observable.
 
@@ -276,7 +276,7 @@ Tests:
 
 Goal: make workflows configurable without hardcoding every step.
 
-Status: built-in expert runs from a runtime-validated definition object. This slice also defines durable definition provenance, adapter-level JSON loading from `~/.spark/cli/workflows/definitions`, and a generic bootstrap/Spark app-server control path. `/expert` remains pinned to the built-in definition, while `zcode.dev/workflow/*` may select a definition-backed workflow with `kind` and `definitionId`.
+Status: built-in expert runs from a runtime-validated definition object. This slice also defines durable definition provenance, adapter-level JSON loading from `~/.spark/cli/workflows/definitions`, and a generic bootstrap/Spark app-server control path. `/expert` remains pinned to the built-in definition, while `forge.dev/workflow/*` may select a definition-backed workflow with `kind` and `definitionId`.
 
 Tasks:
 
@@ -329,14 +329,14 @@ Current implementation:
 - `packages/core/src/workflow/lifecycle.ts`
 - `packages/contracts/src/workflow/index.ts`
 - `packages/adapters/src/workflow/index.ts`
-- `packages/bootstrap/src/zcode-protocol-entrypoint.ts`
+- `packages/bootstrap/src/forge-protocol-entrypoint.ts`
 
 GSAP reference:
 
-- `/Users/dev/workspace/zcode-cli-bak/src/gsap/pipeline/orchestrator.ts`
-- `/Users/dev/workspace/zcode-cli-bak/src/gsap/pipeline/executor.ts`
-- `/Users/dev/workspace/zcode-cli-bak/src/gsap/graph/engine.ts`
-- `/Users/dev/workspace/zcode-cli-bak/src/gsap/graph/ops.ts`
+- `/Users/dev/workspace/forge-cli-bak/src/gsap/pipeline/orchestrator.ts`
+- `/Users/dev/workspace/forge-cli-bak/src/gsap/pipeline/executor.ts`
+- `/Users/dev/workspace/forge-cli-bak/src/gsap/graph/engine.ts`
+- `/Users/dev/workspace/forge-cli-bak/src/gsap/graph/ops.ts`
 
 z-code-2 debugger:
 

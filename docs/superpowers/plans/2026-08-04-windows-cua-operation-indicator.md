@@ -4,7 +4,7 @@
 
 **Goal:** After a Windows local Computer Use turn first starts a real desktop tool, show a top "Spark 正在操作电脑" hint that never steals focus, lets the mouse pass through and never enters screenshots, hiding reliably at turn/Host/runtime final states.
 
-**Architecture:** `ZCodeAgentService` hands events to the pure state machine `CuaOperationTurnTracker` after protocol validation, seq normalization and live dedup; only a desktop-local Windows Host reports state transitions through strict Host→Main messages. Desktop Main aggregates active keys by `UtilityProcess source + workspaceKey + sessionId + turnId` and projects the UI with a standalone transparent `BrowserWindow`; the state never enters the Renderer, task snapshot, broadcast or mobile replayable chain.
+**Architecture:** `ForgeAgentService` hands events to the pure state machine `CuaOperationTurnTracker` after protocol validation, seq normalization and live dedup; only a desktop-local Windows Host reports state transitions through strict Host→Main messages. Desktop Main aggregates active keys by `UtilityProcess source + workspaceKey + sessionId + turnId` and projects the UI with a standalone transparent `BrowserWindow`; the state never enters the Renderer, task snapshot, broadcast or mobile replayable chain.
 
 **Tech Stack:** TypeScript 6, Zod, Vitest 4, Electron 41 `BrowserWindow`/`screen`, Services `createServiceLogger`, the existing Host `utilityProcess` postMessage.
 
@@ -12,12 +12,12 @@
 
 - Only Windows desktop-local creates the top hint; macOS, Linux, remote workspace, server and plain Web never do.
 - When phone `/remote` reuses the same desktop-local Host, the physical Windows screen hint may show, but no phone UI or replayable events are added.
-- Tool identity accepts only canonical `mcp__computer-use__*` and official namespaced `mcp__plugin_zcode-cua_computer-use__*`; no new `computer_use` chain.
+- Tool identity accepts only canonical `mcp__computer-use__*` and official namespaced `mcp__plugin_forge-cua_computer-use__*`; no new `computer_use` chain.
 - `workspaceKey = workspaceIdentity?.trim() || workspacePath`; path IO/display keeps using `workspacePath`.
 - `wait` and `request_access` never activate; `stop_computer_control` cleans up the current session immediately.
 - A single tool's result/error never hides it; only `turn.completed`, `turn.failed`, `session.closed`, runtime/workspace dispose, Host exit or app quit settles it.
 - The overlay must be `focusable: false`, `skipTaskbar: true`, `setIgnoreMouseEvents(true)`, `setContentProtection(true)`.
-- Never modify the `zcode-cua` broker/native wire protocol; no new dependencies.
+- Never modify the `forge-cua` broker/native wire protocol; no new dependencies.
 - For new/changed behavior, observe the failing test first, then write the minimal implementation; finally run `pnpm typecheck` and `pnpm lint`.
 
 ---
@@ -26,8 +26,8 @@
 
 - Create `packages/services/src/spark-agent/cuaOperationTurnTracker.ts`: the pure turn/session/workspace state machine and reporter types.
 - Create `packages/services/test/cuaOperationTurnTracker.test.ts`: tracker canonical tool, idempotency, final-state and isolation tests.
-- Modify `packages/services/src/spark-agent/zcodeAgentService.ts`: hook the tracker in after live dedup, cleaning up at the runtime/dispose boundary.
-- Modify `packages/services/test/zcodeAgentService.test.ts`: real notification→dedup→reporter integration tests.
+- Modify `packages/services/src/spark-agent/forgeAgentService.ts`: hook the tracker in after live dedup, cleaning up at the runtime/dispose boundary.
+- Modify `packages/services/test/forgeAgentService.test.ts`: real notification→dedup→reporter integration tests.
 - Modify `packages/services/src/node.ts`: expose the reporter injection point, allowing only `desktop-local` authority to hook in.
 - Modify `packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts`: authority gate tests.
 - Modify `packages/shared/src/channels.ts`: add the Host response type constant.
@@ -137,14 +137,14 @@ Expected: PASS.
 
 - Create: `packages/services/src/spark-agent/cuaOperationTurnTracker.ts`
 - Create: `packages/services/test/cuaOperationTurnTracker.test.ts`
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
-- Modify: `packages/services/test/zcodeAgentService.test.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
+- Modify: `packages/services/test/forgeAgentService.test.ts`
 - Modify: `packages/services/src/node.ts`
 - Modify: `packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts`
 
 **Interfaces:**
 
-- Consumes: `ZCodeSessionEvent`, `ZCodeAgentWorkspaceTarget`, `resolveWorkspaceKey`
+- Consumes: `ForgeSessionEvent`, `ForgeAgentWorkspaceTarget`, `resolveWorkspaceKey`
 - Produces: `CuaOperationState`, `CuaOperationStateReporter`, `CuaOperationTurnTracker`
 - Produces: `createCuaOperationTurnTracker({ reporter })`
 - Produces: `shouldEnableCuaOperationStateReporter({ serviceAuthorityMode, hasReporter })`
@@ -200,7 +200,7 @@ export interface CuaOperationTurnTracker {
 The tracker stores current turn per workspace/session, scheduled tool names per tool call, and active turn records. It reports only state transitions. Tool matching is exact-prefix based:
 
 ```ts
-const prefixes = ["mcp__computer-use__", "mcp__plugin_zcode-cua_computer-use__"] as const;
+const prefixes = ["mcp__computer-use__", "mcp__plugin_forge-cua_computer-use__"] as const;
 ```
 
 `wait` and `request_access` return without activation; `stop_computer_control` clears the session. Terminal and clear methods emit inactive before deleting records. Add Chinese comments explaining that tool results cannot end a turn and why underscore aliases are deliberately excluded.
@@ -236,17 +236,17 @@ expect(
 ).toBe(false);
 ```
 
-In `zcodeAgentService.test.ts`, inject a reporter into the service fixture, deliver protocol notifications, and assert the reporter receives active then inactive only after live dedup. If the fixture cost makes this test process-isolated, keep it in the existing `zcodeAgentService.test.ts` project rather than mocking the tracker.
+In `forgeAgentService.test.ts`, inject a reporter into the service fixture, deliver protocol notifications, and assert the reporter receives active then inactive only after live dedup. If the fixture cost makes this test process-isolated, keep it in the existing `forgeAgentService.test.ts` project rather than mocking the tracker.
 
 - [ ] **Step 6: Run integration RED**
 
-Run: `pnpm exec vitest run packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/zcodeAgentService.test.ts`
+Run: `pnpm exec vitest run packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/forgeAgentService.test.ts`
 
 Expected: FAIL because authority gate/options/wiring do not exist.
 
 - [ ] **Step 7: Wire tracker after validation and live dedup**
 
-Extend `CreateZCodeAgentServiceOptions` and `createLocalServices` options with `cuaOperationStateReporter?: CuaOperationStateReporter`. Create the tracker only when the node authority helper returns true, pass it into `createZCodeAgentService`, and call it immediately after `shouldDeliverLiveSessionEvent` succeeds:
+Extend `CreateForgeAgentServiceOptions` and `createLocalServices` options with `cuaOperationStateReporter?: CuaOperationStateReporter`. Create the tracker only when the node authority helper returns true, pass it into `createForgeAgentService`, and call it immediately after `shouldDeliverLiveSessionEvent` succeeds:
 
 ```ts
 cuaOperationTurnTracker?.accept(workspace, normalizedEvent);
@@ -260,7 +260,7 @@ Clear by `workspaceKey` from `processManager.onRuntimeRestarted` and `disposeWor
 
 - [ ] **Step 8: Run integration GREEN**
 
-Run: `pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/zcodeAgentService.test.ts`
+Run: `pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/forgeAgentService.test.ts`
 
 Expected: PASS.
 
@@ -459,7 +459,7 @@ validated live session event
 Run:
 
 ```powershell
-pnpm exec vitest run packages/shared/test/validation.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/zcodeAgentService.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
+pnpm exec vitest run packages/shared/test/validation.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/forgeAgentService.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
 ```
 
 Expected: PASS with zero failed tests and no unhandled errors.

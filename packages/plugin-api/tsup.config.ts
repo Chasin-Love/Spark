@@ -16,7 +16,7 @@ export default defineConfig({
   clean: true,
   dts: {
     only: true,
-    resolve: [/^@zcode\//, /^#/],
+    resolve: [/^@forge\//, /^#/],
     compilerOptions: {
       // tsup sets baseUrl internally, which TypeScript 6 reports as deprecated.
       ignoreDeprecations: "6.0",
@@ -29,7 +29,7 @@ export default defineConfig({
       types: ["node"],
       paths: {
         "@spark/shared/extension-host": ["../shared/src/extension-host/index.ts"],
-        "@spark/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"],
+        "@spark/shared/forge-protocol-v4": ["../shared/src/forge-protocol-v4/index.ts"],
         "@spark/session-control/contracts": ["../session-control/src/contract.ts"],
         "#src/*": ["../shared/src/*"],
         "#session-control/*": ["../session-control/src/*"],

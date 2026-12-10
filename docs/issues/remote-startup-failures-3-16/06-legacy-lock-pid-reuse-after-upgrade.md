@@ -13,7 +13,7 @@ the first post-upgrade connection still hits the lock: fallback reports `exited 
 ## Confirmed
 
 Probe (reproduced, real module boundary): with this branch's `DataRootLock`, write a 3.16.2-format lock `{pid, acquiredAt, ownerToken}` with `pid` pointing at an unrelated live process of the same user,
-and `acquire()` reports `Another ZCode Server instance is already running`.
+and `acquire()` reports `Another Forge Server instance is already running`.
 
 ## Why This Round Did Not Change It
 

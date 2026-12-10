@@ -3,7 +3,7 @@
 // ============================================================
 // Split out of create-workflow.ts: the stage vocabulary pushed the
 // handler file past the max-lines cap, and the trimming itself is a self-contained piece of pure logic - the analyzer's full graph in, the contract
-// shape out, no I/O, no memo, no ports. The same precedent as zcode-protocol-v4/create-workflow-display.ts split out of
+// shape out, no I/O, no memo, no ports. The same precedent as forge-protocol-v4/create-workflow-display.ts split out of
 // rows.ts.
 //
 // What lives here is a **display graph**, no longer a mirror of the causal graph. The second layer is subagent-oriented: the step layer keeps only the site table

@@ -12,7 +12,7 @@ const dependenciesRule = "eslint-plugin-react-hooks(exhaustive-deps)";
 const hooksRule = "eslint-plugin-react-hooks(rules-of-hooks)";
 
 async function lint(source, file = "packages/ui/src/Example.tsx", packageDirectory = ".") {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-hooks-lint-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-hooks-lint-"));
   try {
     await writeFile(join(cwd, ".oxlintrc.json"), await readFile(join(root, ".oxlintrc.json")));
     await mkdir(dirname(join(cwd, file)), { recursive: true });

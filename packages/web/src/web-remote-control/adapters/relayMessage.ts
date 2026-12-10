@@ -72,7 +72,7 @@ export function safePayloadMetadata(payload: unknown): Record<string, string | u
   }
   const record = payload as Record<string, unknown>;
   return {
-    zcode_type: typeof record.zcode_type === "string" ? record.zcode_type : undefined,
+    forge_type: typeof record.forge_type === "string" ? record.forge_type : undefined,
     requestId: typeof record.requestId === "string" ? record.requestId : undefined,
     bridgeSessionId:
       typeof record.bridgeSessionId === "string" ? record.bridgeSessionId : undefined,
@@ -81,7 +81,7 @@ export function safePayloadMetadata(payload: unknown): Record<string, string | u
 
 export function isRawTransportCandidate(payload: unknown): boolean {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
-  const type = (payload as { zcode_type?: unknown }).zcode_type;
+  const type = (payload as { forge_type?: unknown }).forge_type;
   return type === "rpc-frame" || type === "rpc-frame-ack";
 }
 

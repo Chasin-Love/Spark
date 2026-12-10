@@ -57,7 +57,7 @@ interface AccountProviderRequestAuthServiceOptions {
     forgeUserId?: string;
   } | null>;
   /** Start uses only the shared Spark JWT; it does not go through the paid plan's family token set. */
-  loadStartPlanZcodeJwt(family: ProviderFamilyDomain): Promise<string | null>;
+  loadStartPlanForgeJwt(family: ProviderFamilyDomain): Promise<string | null>;
   loadIndividualPlanMaterial(
     providerId: string,
     family: ProviderFamilyDomain,
@@ -88,7 +88,7 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
     if (access.planKind === "start-plan") {
       // Bug cause: the JWT used to be taken from the family token set, and domestic unlinked accounts have no family material, so Start calls could not get a credential.
       return {
-        apiKey: requireApiKey(await this.#options.loadStartPlanZcodeJwt(access.family), providerId),
+        apiKey: requireApiKey(await this.#options.loadStartPlanForgeJwt(access.family), providerId),
       };
     }
 

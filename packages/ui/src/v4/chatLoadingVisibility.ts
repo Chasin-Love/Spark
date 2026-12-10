@@ -2,7 +2,7 @@ import type {
   ActiveWorkSummary,
   ConversationRow,
   PendingInteraction,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 /**
  * While waiting for the user to act, the popup / Q&A card is already the only progress feedback, so loading must not show again.

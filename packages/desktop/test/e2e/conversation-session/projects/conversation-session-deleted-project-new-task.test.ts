@@ -20,10 +20,10 @@ import {
 async function navigation() {
   return browser.execute(() => {
     const target = window as Window & {
-      __zcodeTabStoreE2E?: {
+      __forgeTabStoreE2E?: {
         getState(): { activeWorkspacePath: string | null; activeWorkspaceIdentity?: string | null };
       };
-      __zcodeSessionStoreE2E?: {
+      __forgeSessionStoreE2E?: {
         getState(): {
           getWorkspaceState(
             path: string,
@@ -35,10 +35,10 @@ async function navigation() {
         };
       };
     };
-    const tab = target.__zcodeTabStoreE2E!.getState();
+    const tab = target.__forgeTabStoreE2E!.getState();
     const path = tab.activeWorkspacePath!;
     const state = target
-      .__zcodeSessionStoreE2E!.getState()
+      .__forgeSessionStoreE2E!.getState()
       .getWorkspaceState(path, tab.activeWorkspaceIdentity ?? undefined);
     return { path, taskId: state.activeTaskId, projectId: state.draftProjectId ?? null };
   });

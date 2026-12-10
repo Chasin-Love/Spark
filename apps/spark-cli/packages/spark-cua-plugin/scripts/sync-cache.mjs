@@ -31,7 +31,7 @@ const ENTRIES = [
   "scripts/computer-use-client.mjs",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
-  ".zcode-plugin",
+  ".forge-plugin",
   "package.json",
   // The sharp native closure for CUA screenshot/zoom belongs to the CUA plugin itself; when syncing the dev cache
   // it is not enough to copy only the skill/docs, otherwise the next cache seed would lose the native dependency again.
@@ -39,16 +39,16 @@ const ENTRIES = [
 ];
 
 /**
- * Resolve the CLI cache dir for zcode-cua. Prefer the cachePath declared in the
+ * Resolve the CLI cache dir for forge-cua. Prefer the cachePath declared in the
  * official marketplace's marketplace.json; fall back to the single version dir under
  * the cache root. Throws if neither yields an existing dir (plugin not installed).
  */
 async function resolveCacheDir() {
   if (process.argv[2]) return resolve(process.argv[2]);
-  // LEGACY COMPAT: installs from before the marketplace rename keep the zcode-plugins-official folders.
+  // LEGACY COMPAT: installs from before the marketplace rename keep the spark-plugins-official folders.
   const marketplaces = [
     join(homedir(), ".spark/cli/plugins/marketplaces/spark-plugins-official/marketplace.json"),
-    join(homedir(), ".spark/cli/plugins/marketplaces/zcode-plugins-official/marketplace.json"),
+    join(homedir(), ".spark/cli/plugins/marketplaces/spark-plugins-official/marketplace.json"),
   ];
   for (const marketplace of marketplaces) {
     try {
@@ -64,7 +64,7 @@ async function resolveCacheDir() {
   }
   const cacheRoot = [
     join(homedir(), ".spark/cli/plugins/cache/spark-plugins-official/computer-use"),
-    join(homedir(), ".spark/cli/plugins/cache/zcode-plugins-official/computer-use"),
+    join(homedir(), ".spark/cli/plugins/cache/spark-plugins-official/computer-use"),
   ].find((dir) => existsSync(dir));
   if (cacheRoot) {
     const dirs = await readdir(cacheRoot);
@@ -80,8 +80,8 @@ async function resolveCacheDir() {
     }
   }
   throw new Error(
-    `Could not resolve the zcode-cua CLI cache dir. The plugin does not appear to be ` +
-      `installed — run it once from the zcode UI/TUI to install, then re-run sync:cache. ` +
+    `Could not resolve the forge-cua CLI cache dir. The plugin does not appear to be ` +
+      `installed — run it once from the forge UI/TUI to install, then re-run sync:cache. ` +
       `(looked in marketplace.json and ${cacheRoot})`,
   );
 }

@@ -205,7 +205,7 @@ function makeActorRuntime(
       taskType: "workflow_child",
       subagents: { enabled: false },
       modelSelection: FAULT_MODEL_SELECTION,
-      // Production runtimes default to streaming (the `?? "on"` of zcode-protocol/workspace-model-runtime.ts); without it a turn walks
+      // Production runtimes default to streaming (the `?? "on"` of forge-protocol/workspace-model-runtime.ts); without it a turn walks
       // generateText, and the B7/B8 "cut mid-stream" degrades server-side into a connection reset, never reaching the decision-25 edge.
       modelStreaming: "on",
       ...workflowActorToolPolicy(input.persona as never),

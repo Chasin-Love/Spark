@@ -7,7 +7,7 @@
 // The view is a pure function of props (TUI tests call components functionally, without a terminal).
 import React from "react";
 import type { TuiCopy } from "@spark/i18n";
-import type { WorkflowRunActor } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunActor } from "@spark/shared/forge-protocol-v4";
 import { palette } from "./app-model.js";
 import { DEFAULT_TUI_COPY } from "./app-locale.js";
 import { truncateDisplay } from "./app-terminal-width.js";

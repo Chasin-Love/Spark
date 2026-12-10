@@ -6,7 +6,7 @@ For the general contract see [Preinstalled tools](README.md). This document cove
 
 Document plugins use LibreOffice for document-to-PDF, PPT conversion, converting legacy `.doc` to `.docx`, and spreadsheet formula recalculation.
 
-- In the preinstall chain LibreOffice is an ordinary tool: `toolId` is `libreoffice`, the dedicated entry is `zcode-soffice`, and it does not take over the name `soffice`.
+- In the preinstall chain LibreOffice is an ordinary tool: `toolId` is `libreoffice`, the dedicated entry is `forge-soffice`, and it does not take over the name `soffice`.
 - The preinstall chain no longer has LibreOffice-specific code, environment variables or install record formats.
 - The logic for calling LibreOffice correctly (separate profile, recalculation macro, font substitution, rerun on failure) belongs to the unified plugin entry. The user's own LibreOffice also needs this logic.
 
@@ -22,7 +22,7 @@ Document plugins use LibreOffice for document-to-PDF, PPT conversion, converting
 | linux-arm64  | —      | —        | Blocked: 26.8.1, 26.2.6 and 25.8.7 all need GLIBC 2.34                         |
 
 - The existing first-phase artifacts use r1. This phase's recipe uses r2, and is rebuilt through the general packaging checks (including a Mach-O minimum system version no higher than 13.0), `LICENSES/` and `SOURCES.json`, and the new manifest fields. The Windows recipe was then raised to r3, filling in the MSI empty directories (see "Source and conversion" below). For the actual output and verification records see [07](../issues/preinstalled-tools/07-packaging-common-and-libreoffice.md); the existence of a recipe does not mean it has been produced.
-- As of 2026-11-06 the resources deployed to `cdn-zcode.z.ai` and wired into the built-in manifest are darwin-arm64 r2, darwin-x64 r2 and win32-x64 r3; the catalog and digests follow the built-in resource manifest of the general spec. Production download targets of the other platforms are not inferred from whether a recipe exists.
+- As of 2026-11-06 the resources deployed to `cdn-forge.z.ai` and wired into the built-in manifest are darwin-arm64 r2, darwin-x64 r2 and win32-x64 r3; the catalog and digests follow the built-in resource manifest of the general spec. Production download targets of the other platforms are not inferred from whether a recipe exists.
 - The build entry is `scripts/preinstalled-tools/libreoffice/convert.mjs`; for the shared gates and the grouped address publishing entry see [Resource build tools](../../scripts/preinstalled-tools/README.md).
 - A LibreOffice already installed on the system has no version threshold, and old and development versions can both be used. The managed version is chosen by actual acceptance, and is not a threshold for system versions.
 
@@ -55,7 +55,7 @@ Document plugins use LibreOffice for document-to-PDF, PPT conversion, converting
 
 | Field                        | macOS                                                  | Windows                           | Linux                         |
 | --------------------------- | ------------------------------------------------------ | --------------------------------- | ----------------------------- |
-| Target of the `zcode-soffice` entry | `LibreOffice.app/Contents/MacOS/soffice`               | `LibreOffice/program/soffice.com` | `LibreOffice/program/soffice` |
+| Target of the `forge-soffice` entry | `LibreOffice.app/Contents/MacOS/soffice`               | `LibreOffice/program/soffice.com` | `LibreOffice/program/soffice` |
 | Entry arguments                    | `-env:BRAND_BASE_DIR=${INSTALL_DIR_URL}/resource-base` | none                                | none                            |
 | Entry environment                    | `SAL_USE_VCLPLUGIN` defaults to `osx`                       | none                                | none                            |
 | `rewrite`                   | none                                                     | none                                | none                            |
@@ -63,12 +63,12 @@ Document plugins use LibreOffice for document-to-PDF, PPT conversion, converting
 - The macOS entry arguments let the officially signed `.app` read the bundled fonts in the resource view, without modifying the app itself.
 - macOS entry environment: the default `svp` backend for headless calls cannot recognize the system PingFang in the real official 26.8.1, so the `osx` backend is used by default. When the caller sets a backend explicitly, the caller's setting is kept.
 - Windows uses the console entry `soffice.com`.
-- Run check: `zcode-soffice -env:UserInstallation=${CHECK_TEMP_URL} --version`, and the output must contain `LibreOffice <版本>` (LibreOffice <version>), with a 30 second timeout. A separate profile directory ensures the check does not read or write the user's default config.
+- Run check: `forge-soffice -env:UserInstallation=${CHECK_TEMP_URL} --version`, and the output must contain `LibreOffice <版本>` (LibreOffice <version>), with a 30 second timeout. A separate profile directory ensures the check does not read or write the user's default config.
 - Downloads do not resume. Users with slow networks who often quit the app may need to download again several times; the measured size for this phase is below.
 
 ## Unified plugin entry
 
-The four document plugins each carry an identical `scripts/zcode_libreoffice.py` and `scripts/libreoffice-profile/`. At runtime plugins do not look across plugin directories. The engineering gate checks that the four copies are byte-identical.
+The four document plugins each carry an identical `scripts/forge_libreoffice.py` and `scripts/libreoffice-profile/`. At runtime plugins do not look across plugin directories. The engineering gate checks that the four copies are byte-identical.
 
 Commands: `check`, `run -- <LibreOffice arguments>`, `recalc <file>`. The unified entry uses only the Python standard library, and runs on any Python 3.9 or above. Its own launch method is in the [Python spec](python.md#plugin-calling-rules).
 
@@ -76,7 +76,7 @@ Commands: `check`, `run -- <LibreOffice arguments>`, `recalc <file>`. The unifie
 
 ```text
 Look up on every call, no caching
-1. zcode-soffice on PATH (on Windows looked up by PATHEXT, i.e. zcode-soffice.exe) → preinstalled version
+1. forge-soffice on PATH (on Windows looked up by PATHEXT, i.e. forge-soffice.exe) → preinstalled version
 2. A LibreOffice already installed on the system (any version, including development builds) → system version
 3. Neither found → guidance
      SPARK_PREINSTALLED_TOOLS_AVAILABLE is set: the preinstalled version is not ready or has been turned off; point to "Help → Preinstalled tools",

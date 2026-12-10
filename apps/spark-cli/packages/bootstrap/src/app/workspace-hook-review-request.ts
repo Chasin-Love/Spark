@@ -4,7 +4,7 @@ import {
   type WorkspaceHookBundleSnapshot,
 } from "@spark/contracts";
 import type { WorkspaceHookReviewTarget, WorkspaceHookSnapshotEvaluation } from "@spark/core";
-import type { WorkspaceHookReviewRequestPayload } from "@spark/shared/zcode-protocol-v4";
+import type { WorkspaceHookReviewRequestPayload } from "@spark/shared/forge-protocol-v4";
 import type { WorkspaceHookReviewHostPort } from "./workspace-hook-review-types.js";
 
 export function buildWorkspaceHookReviewRequest(input: {

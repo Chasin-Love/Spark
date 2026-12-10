@@ -4,7 +4,7 @@ import { createProviderEndpointRoutingFetch } from "../src/model/provider-endpoi
 import { createProviderBusinessErrorFetch } from "../src/model/model-execution.js";
 
 const SOURCE_ZAI = "https://api.z.ai/api/anthropic/v1/messages";
-const TARGET = "https://zcode.z.ai/api/v1/proxy/anthropic/v1/messages";
+const TARGET = "https://forge.z.ai/api/v1/proxy/anthropic/v1/messages";
 
 describe("provider endpoint routing fetch", () => {
   it("preserves request semantics and the streaming response while recalculating Host", async () => {
@@ -33,7 +33,7 @@ describe("provider endpoint routing fetch", () => {
         Authorization: "Bearer secret",
         Host: "api.z.ai",
         "x-api-key": "provider-key",
-        "X-ZCode-Trace-Id": "trace-1",
+        "X-Forge-Trace-Id": "trace-1",
       },
       method: "POST",
       signal: controller.signal,
@@ -73,7 +73,7 @@ describe("provider endpoint routing fetch", () => {
     await fetch(SOURCE_ZAI, {
       headers: {
         Authorization: "Bearer provider-key",
-        "X-ZCode-Trace-Id": "trace-authorization-only",
+        "X-Forge-Trace-Id": "trace-authorization-only",
       },
     });
 
@@ -147,7 +147,7 @@ describe("provider endpoint routing fetch", () => {
       routingPort: {
         async resolve() {
           return {
-            headers: { "X-ZCode-Authorization": "Bearer current-jwt" },
+            headers: { "X-Forge-Authorization": "Bearer current-jwt" },
             routed: true,
             url: TARGET,
           };
@@ -157,6 +157,6 @@ describe("provider endpoint routing fetch", () => {
 
     await fetch(input());
 
-    expect(captured?.headers.get("x-zcode-authorization")).toBe("Bearer current-jwt");
+    expect(captured?.headers.get("x-forge-authorization")).toBe("Bearer current-jwt");
   });
 });

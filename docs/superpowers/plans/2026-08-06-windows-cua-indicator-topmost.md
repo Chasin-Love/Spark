@@ -8,7 +8,7 @@ Fix the Windows CUA top indicator bar losing system-level topmost after being hi
 
 - `packages/desktop/test/windowsCuaOperationIndicator.test.ts`
 - `packages/desktop/src/main/windowsCuaOperationIndicator.ts`
-- Do not modify the CUA lifecycle protocol, Host tracker, Renderer or `zcode-cua` helper.
+- Do not modify the CUA lifecycle protocol, Host tracker, Renderer or `forge-cua` helper.
 
 ## Implementation Steps
 
@@ -17,7 +17,7 @@ Fix the Windows CUA top indicator bar losing system-level topmost after being hi
 3. Extract a unified show function that re-declares the `screen-saver` level and calls `moveTop()` after every `showInactive()`; record in a comment the root cause that Windows hidden transparent windows lose their native topmost state.
 4. Re-run the target unit tests, confirming first show, reuse show and the existing show/hide/exception paths all pass.
 5. Run `pnpm typecheck`, `pnpm lint` and `git diff --check`, then commit the implementation.
-6. Set `SPARK_CUA_DEV_ROOT=C:\Users\dev\zcode-cua`, restart desktop dev, and hand it to the user for real foreground-window occlusion verification.
+6. Set `SPARK_CUA_DEV_ROOT=C:\Users\dev\forge-cua`, restart desktop dev, and hand it to the user for real foreground-window occlusion verification.
 
 ## Verification Focus
 

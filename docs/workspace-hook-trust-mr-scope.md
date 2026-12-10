@@ -16,7 +16,7 @@ availability:
   pending banner appears at the bottom of the chat, and the user clicks "trust" entry by entry in `设置 → 钩子` (the Hooks settings page); trust only affects future natural events, and already-skipped
   SessionStart is not re-run; declaration semantics change → digest changes → old Trust invalidated;
 - managed policy deny wins; no capable host, corrupt store and snapshot mismatch all fail closed;
-- headless/CLI operates through `zcode hooks trust status|grant|revoke`.
+- headless/CLI operates through `forge hooks trust status|grant|revoke`.
 
 Semantic authority spec: `docs/specs/workspace-hook-trust-persistent-only.md` (v2 keeps only "per-entry persistent Trust of a single precise
 declaration" as the one authorization form, deleting v1's allow_once/trust_all/keep_blocked polymorphic authorization).
@@ -52,18 +52,18 @@ declaration" as the one authorization form, deleting v1's allow_once/trust_all/k
 
 | Module | Size | Core content |
 | --- | --- | --- |
-| **bootstrap** | 46 files +6,879−337 | review flow's sole production entry `requestReview` (controller L607: flow reuse/supervisor/serial queue/deadline closeout); workspace-level Settings pretrust RPC (new in v2, no-session scenario, persisted after managed policy check); `zcode hooks trust` CLI domain logic (status reports `workspace_hooks_trust_store_corrupt` explicitly on corrupt); v4 protocol commands wiring |
+| **bootstrap** | 46 files +6,879−337 | review flow's sole production entry `requestReview` (controller L607: flow reuse/supervisor/serial queue/deadline closeout); workspace-level Settings pretrust RPC (new in v2, no-session scenario, persisted after managed policy check); `forge hooks trust` CLI domain logic (status reports `workspace_hooks_trust_store_corrupt` explicitly on corrupt); v4 protocol commands wiring |
 | **core** | 31 files +3,480−358 | the trust domain trio (types/domain/records); `evaluateWorkspaceHookEntry` (`effectiveRunnable = admitted && configuredEnabled && policy != deny`); per-workspace coordinator (security revision, policy subscription); runtime admission (pending report `{pendingCount,bundleDigest,workspaceIdentity}`); runner soft gate emits `HookRunBlocked` (reasonCode `workspace_hooks_pending_trust`, does not block the turn) |
-| **shared** | 30 files +2,625−55 | v4 protocol: `zcode-protocol-v4/workspace-hook-review` (decision/target/payload), snapshot/delta incremental field `workspaceHookAdmission` (additive, default null); discovery alignment; **store file schema single source** `workspace-hook-trust-store-file.ts` (where the CR-01 fix landed) |
+| **shared** | 30 files +2,625−55 | v4 protocol: `forge-protocol-v4/workspace-hook-review` (decision/target/payload), snapshot/delta incremental field `workspaceHookAdmission` (additive, default null); discovery alignment; **store file schema single source** `workspace-hook-trust-store-file.ts` (where the CR-01 fix landed) |
 | **ui** | 27 files +2,524−103 | `HooksSection`/`HooksList` inline trust interaction (untrusted rows: [Trust] button + locked-off Switch, no status badge/no batch actions); `useWorkspaceHookInlineTrust` (the RPC must route to the target workspace's host, preventing cross-boundary); `WorkspaceHookPendingBanner` ([Review]/[Ignore], ignore is a renderer-local dismiss); review store; reasonCode→i18n mapping |
 | **services** | 18 files +1,575−240 | `hooksService` reads workspace config + trust store (v2 final state: full strict schema, judged the same as runtime/adapters; async ENOENT distinguished); workspace hook settings model (discovery → UI rows); trust store corrupt reported as `trustStoreCorrupt` |
 | **adapters** | 11 files +1,432−83 | file trust store: atomic write (temp+fsync+rename, bounded retries on Windows EPERM/EBUSY), file lock + stale cleanup, corrupt rename recovery (`*.corrupt-<ts>`), revoke empty-array rejection, compact |
 | **contracts** | 6 files +724−2 | digest schema v1, review timeout, `WorkspaceHookTrustState`/admission class/reasonCode enums, effective state schema, bundle snapshot schema, review flow state, store file schema (now a shared re-export), policy schema |
-| **cli** | 9 files +610−20 | `zcode hooks trust status|review|grant|revoke` commands (--workspace/--hook-digest/--all-current/--bundle-digest/--json); human output includes grant guidance for pending and recovery guidance for corrupt |
+| **cli** | 9 files +610−20 | `forge hooks trust status|review|grant|revoke` commands (--workspace/--hook-digest/--all-current/--bundle-digest/--json); human output includes grant guidance for pending and recovery guidance for corrupt |
 | **desktop** | 5 files | HK05–HK07 formal e2e + fixture helper + wdio.conf cold-start wiring + case-local provider fixture/manifest |
 | **docs** | 13 files +5,005−27 | main spec `workspace-hook-trust.md`, semantic authority `workspace-hook-trust-persistent-only.md`, soft-gate design `workspace-hook-trust-soft-gate.md`, user guide (including corrupt recovery), manual acceptance handbook, conversation-session case catalog (HK05-07) + coverage matrix, change-scope doc (this file) |
 | **scripts** | 1 file +258 | `create-workspace-hook-trust-uat-fixture.mjs`: generates a harmless UAT workspace (3 declarations + executions.jsonl recorder), `--verify` on-site drift prevention |
-| **root/other** | 2 files +137 | `pnpm-lock.yaml` (contracts adds the `@spark/shared` workspace dependency); `.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml` (feature graph registration) |
+| **root/other** | 2 files +137 | `pnpm-lock.yaml` (contracts adds the `@spark/shared` workspace dependency); `.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml` (feature graph registration) |
 
 ## 3. Key design decisions
 
@@ -112,7 +112,7 @@ The MR contains one v4 change that is not in the hook trust domain but is logica
 ## 5. Compatibility notes
 
 - All protocol increments are additive (new v4 snapshot/delta fields default null), and old clients can ignore them.
-- Users with existing zcode.json/.spark/config.json will see project hooks change from "ignored by security policy" to
+- Users with existing forge.json/.spark/config.json will see project hooks change from "ignored by security policy" to
   "pending-trust soft gate" after upgrading, and will see the per-entry trust entry on the settings page the first time - the behavior change is expected and guided by the banner.
 - Desktop continuous and phone replayable paths: trust judgment happens in the shared runtime/services layer,
   and stream/snapshot/queue/owner semantics are unchanged; the phone side uses the same review RPC and the same trust store.

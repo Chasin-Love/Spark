@@ -6,7 +6,7 @@ const REQUIRED_SERVER_BUNDLE_MARKERS = [
   "mcp-sync",
   "plugin-sync",
   "user-config-sync",
-  "__zcode_rpc_nested_uint8array_v1",
+  "__forge_rpc_nested_uint8array_v1",
   "exportMarketplaceSourceArchive",
   "importMarketplaceSourceArchive",
 ];

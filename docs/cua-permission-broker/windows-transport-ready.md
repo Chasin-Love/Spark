@@ -2,7 +2,7 @@
 
 ## Goal
 
-Windows named pipes have no Unix socket `.pending -> final` atomic handoff semantics. So on Helper cold start, the Host needs a fully auth-bound transport tuple before feature initialization completes, letting the Agent start the `zcode-cua` MCP immediately; while the feature layer is still initializing, tool calls get a retryable `broker_unavailable` response from the broker to signal warming-up.
+Windows named pipes have no Unix socket `.pending -> final` atomic handoff semantics. So on Helper cold start, the Host needs a fully auth-bound transport tuple before feature initialization completes, letting the Agent start the `forge-cua` MCP immediately; while the feature layer is still initializing, tool calls get a retryable `broker_unavailable` response from the broker to signal warming-up.
 
 ## States and timing
 

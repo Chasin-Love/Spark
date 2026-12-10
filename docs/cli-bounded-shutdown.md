@@ -2,7 +2,7 @@
 
 > Status: accepted, 2026-07-22.
 
-The protocol-type CLI's lifecycle is defined by the [Agent Server spec](../apps/spark-cli/docs/design/v2/zcode-protocol-agent-server.md#协议进程生命周期):
+The protocol-type CLI's lifecycle is defined by the [Agent Server spec](../apps/spark-cli/docs/design/v2/forge-protocol-agent-server.md#协议进程生命周期):
 its deadline starts at the first EOF/signal/fatal error and covers in-progress startup and in-flight requests; it does not wait for `run()`
 to return before starting the watchdog. The existing rules for one-shot commands and the plugin-host below are unchanged.
 
@@ -11,7 +11,7 @@ to return before starting the watchdog. The existing rules for one-shot commands
 | Field        | Decision                                                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Change       | Fix one-shot CLIs being kept alive forever by inherited pipes, dangling Browser closes, or other adapter handles after the model finishes                                         |
-| User-visible entry | `zcode --prompt`, `--target`, and TUI exit; Desktop/remote hosts reuse the same session-cleanup invariants                                           |
+| User-visible entry | `forge --prompt`, `--target`, and TUI exit; Desktop/remote hosts reuse the same session-cleanup invariants                                           |
 | State owner   | The execution adapter owns the command process group and stdio; the managed CDP adapter owns Chromium; the session facade orchestrates teardown; the CLI entry owns only the final exit boundary |
 | Success criterion     | Normal cleanup first; when any external close never settles, the Spark CLI still ends within a fixed ceiling, never waiting for orphan processes to die naturally                                       |
 | Out of scope | Pure-Node cross-platform guarantees to kill any third-party process that has `setsid`/daemonized and left its original process group; changing desktop continuous / mobile replayable semantics          |
@@ -22,7 +22,7 @@ to return before starting the watchdog. The existing rules for one-shot commands
 | ------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Is fixing inherited pipes enough               | Still reproduced after packaging `fix(cli): clean up inherited subprocess pipes` alone                                 | Shutdown must cover execution, browser, MCP, and the CLI entry; the pipe fix is not a global teardown                 |
 | Should `process.exit()` be the main fix directly | teardown logs can complete, but the Node event loop may still be kept alive by unknown handles                                  | Bounded cleanup of all known resources first; forced exit by the watchdog only when `run()` has returned and the event loop is still alive            |
-| Does `run()` returning always mean the process should exit     | `__zcode-plugin-host`'s `main()` returns after the MCP `server.connect()` completes, but the stdio service should keep running | the watchdog belongs only to one-shot CLIs; the plugin-host lifecycle is held by MCP stdio/the parent process and does not enter the one-shot exit policy     |
+| Does `run()` returning always mean the process should exit     | `__forge-plugin-host`'s `main()` returns after the MCP `server.connect()` completes, but the stdio service should keep running | the watchdog belongs only to one-shot CLIs; the plugin-host lifecycle is held by MCP stdio/the parent process and does not enter the one-shot exit policy     |
 | Must arbitrary daemons be killed                | after a POSIX new session / Windows reparent, the parent PID or original PGID no longer suffices for addressing                             | best-effort kill of same-group descendants; on lost ownership, destroy the local pipe and guarantee CLI exit; OS-level absolute containment is a separate capability |
 
 ## Boundary decisions
@@ -36,7 +36,7 @@ to return before starting the watchdog. The existing rules for one-shot commands
 | resource teardown        | Browser session, Execution, MCP, and the Node REPL broker each fail-soft with a deadline; one failure must not skip the others                          | must not serially `await` one never-settling close and stall forever                                   |
 | managed Chromium         | context, browser, and late launch all use bounded close; the CLI adapter still handles best-effort reclamation                                        | a dangling `context.close()` or `browser.close()` must not block execution cleanup               |
 | CLI entry                | after a one-shot command's `run()` returns, set an unref watchdog; it does not fire when the event loop drains naturally, otherwise force-exit keeping the existing exit code                   | must not `process.exit()` early while the model response/stdio output is unfinished                               |
-| plugin-host entry        | after `__zcode-plugin-host` successfully starts the MCP server, stdio/the parent process decides its survival and shutdown; no one-shot CLI watchdog registered; init failure still force-exits bounded | a valid MCP-server stdio handle must not be treated as a leak, and a failed plugin's leftover handles must not keep it alive forever |
+| plugin-host entry        | after `__forge-plugin-host` successfully starts the MCP server, stdio/the parent process decides its survival and shutdown; no one-shot CLI watchdog registered; init failure still force-exits bounded | a valid MCP-server stdio handle must not be treated as a leak, and a failed plugin's leftover handles must not keep it alive forever |
 
 ## Domain scope and high-risk cross-products
 

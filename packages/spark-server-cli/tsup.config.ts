@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 
 const rootPackageJson = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../../package.json"), "utf8"),
-) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
+) as { version: string; forgeCompatibility?: { minCompatibleVersion?: string } };
 const minCompatibleVersion =
-  rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version;
+  rootPackageJson.forgeCompatibility?.minCompatibleVersion ?? rootPackageJson.version;
 
 // the tsup config itself gets bundled; the build tool must keep the original file location, not be relocated after inlining.
 const { loadBuiltinProviderConfig } = await import(
@@ -36,7 +36,7 @@ export default defineConfig({
   sourcemap: true,
   splitting: false,
   banner: {
-    js: 'import { fileURLToPath as __zcodeFileURLToPath } from "node:url"; import { dirname as __zcodeDirname } from "node:path"; const __filename = __zcodeFileURLToPath(import.meta.url); const __dirname = __zcodeDirname(__filename);',
+    js: 'import { fileURLToPath as __forgeFileURLToPath } from "node:url"; import { dirname as __forgeDirname } from "node:path"; const __filename = __forgeFileURLToPath(import.meta.url); const __dirname = __forgeDirname(__filename);',
   },
   noExternal: ["@spark/shared", "@spark/rpc", "@spark/services"],
   define: SERVER_CLI_DEFINES,

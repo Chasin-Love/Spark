@@ -32,6 +32,6 @@ The next step is to connect CDP when the Air truly reproduces it, recording the 
 - Local `/tmp/pro-banner-stress-evidence.json`: per-round geometry and hit results.
 - Local `/tmp/pro-banner-frame-0.png` through `11.png`: sampled frames.
 - Local `/tmp/pro-banner-row-spinner.png`: the model row and banner spinning simultaneously.
-- Local `/tmp/zcode-banner-stress.cjs` and `/tmp/zcode-pro-banner-cdp.cjs`: diagnostic scripts, not formal tests or production code.
+- Local `/tmp/forge-banner-stress.cjs` and `/tmp/forge-pro-banner-cdp.cjs`: diagnostic scripts, not formal tests or production code.
 
 The above are temporary diagnostic files, not permanent regression evidence; a repeatable formal case must still be left when a fix is implemented.

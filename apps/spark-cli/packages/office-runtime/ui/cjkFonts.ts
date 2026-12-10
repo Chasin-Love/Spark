@@ -4,7 +4,7 @@
  *
  * pdf.js looks only for a same-named system font for non-embedded fonts and falls back to generic serif / sans-serif if not found: a Song font is drawn as a Hei font,
  * and multi-byte font names such as GBK are simply not replaced. Here, by font name (including multi-byte decoding) and the PDF Serif flag, a same-kind
- * `zcode-cjk-<script>-<style>` font family is chosen and inserted before the generic family in the pdf.js font chain.
+ * `forge-cjk-<script>-<style>` font family is chosen and inserted before the generic family in the pdf.js font chain.
  */
 
 export type CjkScript = "sc" | "tc" | "jp" | "kr";
@@ -24,7 +24,7 @@ export interface PdfFontLike {
   isType3Font?: boolean;
 }
 
-export const FALLBACK_FAMILY = "zcode-cjk-fallback";
+export const FALLBACK_FAMILY = "forge-cjk-fallback";
 /** Manifest of the bundled fallback font, written by scripts/build.mjs for the pdf plugin. */
 export const FALLBACK_MANIFEST = "cjk-fallback.json";
 
@@ -181,7 +181,7 @@ export const LOCAL_FONTS = {
 
 export type FaceKey = keyof typeof LOCAL_FONTS;
 
-export const familyOf = (key: FaceKey) => `zcode-cjk-${key}`;
+export const familyOf = (key: FaceKey) => `forge-cjk-${key}`;
 
 // Rules match the lowercase font name with spaces and underscores removed. Fang/Kai come before Song (FangSong contains song);
 // the hei in HeiseiMin does not count as Hei (sans).
@@ -260,7 +260,7 @@ export function classifyFontName(name: string): CjkProfile | null {
 }
 
 /**
- * The `zcode-cjk-*` families for a font pdf.js has no file for, best first; empty for embedded and
+ * The `forge-cjk-*` families for a font pdf.js has no file for, best first; empty for embedded and
  * Type 3 fonts.
  */
 export function cjkFamilies(font: PdfFontLike, fallbackReady: boolean): string[] {

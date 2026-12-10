@@ -11,11 +11,11 @@ describe("feedback agent label says Spark", () => {
       formatMessage: ({ id }: { id: string }) => id,
     } as never);
     expect(text).toContain("Current agent: Spark Agent");
-    expect(text).not.toContain("ZCode Agent");
+    expect(text).not.toContain("Forge Agent");
   });
   it("submission metadata label is Spark Agent (source wiring check, weaker)", () => {
     const src = readFileSync("packages/ui/src/feedback/feedbackSubmitSubmission.ts", "utf-8");
     expect(src).toContain('"Spark Agent"');
-    expect(src).not.toContain('"ZCode Agent"');
+    expect(src).not.toContain('"Forge Agent"');
   });
 });

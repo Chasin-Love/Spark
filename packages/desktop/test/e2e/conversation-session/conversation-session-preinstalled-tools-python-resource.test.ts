@@ -37,13 +37,13 @@ describe("Python 真实预装资源（待审核）", () => {
     expect(result.stdout.trim()).toBe(join(record.installationDir, "overlay"));
     const additionalPackage = join(
       record.installationDir,
-      "overlay/lib/python3.12/site-packages/zcode_delete_probe",
+      "overlay/lib/python3.12/site-packages/forge_delete_probe",
     );
     await mkdir(additionalPackage, { recursive: true });
     await writeFile(join(additionalPackage, "__init__.py"), "VALUE = 'delete-probe'\n");
     const imported = await exec(
       join(release, "bin/spark-python"),
-      ["-c", "import zcode_delete_probe; print(zcode_delete_probe.VALUE)"],
+      ["-c", "import forge_delete_probe; print(forge_delete_probe.VALUE)"],
       { timeout: 30000 },
     );
     expect(imported.stdout.trim()).toBe("delete-probe");

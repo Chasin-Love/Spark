@@ -13,13 +13,13 @@ import { SessionEventType } from "@spark/contracts";
 import {
   sessionsIndexSnapshotSchema,
   sessionsIndexTopicFrameSchema,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 import {
   SessionsIndexProjection,
   deriveSessionSummary,
-} from "../src/zcode-protocol-v4/sessions-index-projection.js";
-import { SessionsIndexPublisher } from "../src/zcode-protocol-v4/sessions-index-publisher.js";
+} from "../src/forge-protocol-v4/sessions-index-projection.js";
+import { SessionsIndexPublisher } from "../src/forge-protocol-v4/sessions-index-publisher.js";
 
 function buildEvents(
   sessionId: string,

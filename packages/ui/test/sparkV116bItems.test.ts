@@ -84,10 +84,10 @@ describe("v119 item 37, updated by v129 (Chasin 12:10): bubbles are per chat col
 
 describe("v120: per-action checkpoints surface in the undo dialog", () => {
   it("the protocol carries checkpoints in the preview and afterCheckpointId in apply", () => {
-    const transport = readFileSync(new URL("../../../packages/shared/src/zcode-protocol-v4/transport.ts", import.meta.url), "utf8");
+    const transport = readFileSync(new URL("../../../packages/shared/src/forge-protocol-v4/transport.ts", import.meta.url), "utf8");
     expect(transport).toContain("v4ConversationFileRewindCheckpointSchema");
     expect(transport).toContain("checkpoints: z.array(v4ConversationFileRewindCheckpointSchema).optional()");
-    const command = readFileSync(new URL("../../../packages/shared/src/zcode-protocol-v4/command.ts", import.meta.url), "utf8");
+    const command = readFileSync(new URL("../../../packages/shared/src/forge-protocol-v4/command.ts", import.meta.url), "utf8");
     expect(command).toContain("afterCheckpointId: z.string().min(1).optional()");
   });
   it("the runtime slices by checkpoint id and lists the turn checkpoints", () => {
@@ -95,7 +95,7 @@ describe("v120: per-action checkpoints surface in the undo dialog", () => {
     expect(s).toContain("undoAfterCheckpointId");
     expect(s).toContain("effectiveArtifacts = cut >= 0 ? artifacts.slice(cut + 1) : [];");
     expect(s).toContain("checkpoints: listedCheckpoints");
-    const handler = readFileSync(new URL("../../../apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/file-rewind.ts", import.meta.url), "utf8");
+    const handler = readFileSync(new URL("../../../apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/file-rewind.ts", import.meta.url), "utf8");
     expect(handler).toContain("undoAfterCheckpointId: afterCheckpointId");
   });
   it("the dialog offers undo after a step and the pane sends afterCheckpointId", () => {

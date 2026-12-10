@@ -32,7 +32,7 @@ Before sync starts, the remote sync service runs a write preflight:
 - MCP: check `~/.spark/cli`
 - Plugins: check `~/.spark/plugins` and `~/.spark/cli`
 
-The preflight only does a `mkdir -p`-equivalent directory creation, writes one `.zcode-sync-preflight-*` temp file and deletes it immediately. It does no `chmod` / `chown`, avoiding changing WSL/SSH users' existing permission model. If the directory is owned by another user, the target path is a file, or the current remote user cannot write, the UI shows an error and stops the sync before exporting local resources.
+The preflight only does a `mkdir -p`-equivalent directory creation, writes one `.forge-sync-preflight-*` temp file and deletes it immediately. It does no `chmod` / `chown`, avoiding changing WSL/SSH users' existing permission model. If the directory is owned by another user, the target path is a file, or the current remote user cannot write, the UI shows an error and stops the sync before exporting local resources.
 
 The preflight is part of the sync lifecycle. After the start click it must enter the `preflighting` active state before the first remote RPC await, with a ref-level in-flight guard against rapid double clicks before React state commits. Both `preflighting` and `syncing` ban closing the dialog; after a preflight failure it returns to `selection`, never continuing export, import or plugin install.
 

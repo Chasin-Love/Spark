@@ -14,7 +14,7 @@ import {
   remoteHostIdFromWorkspaceIdentity,
   type ModelSelection,
 } from "@spark/shared";
-import { submissionModeSchema, type SubmissionMode } from "@spark/shared/zcode-protocol-v4";
+import { submissionModeSchema, type SubmissionMode } from "@spark/shared/forge-protocol-v4";
 import type { ComposerMentionPrefill } from "@/store/sparkSessionStoreTypes.js";
 import { isComposerEditScopeId } from "@/composer-edit-mode/contract.js";
 

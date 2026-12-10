@@ -41,8 +41,8 @@ holdout	为 iOS 启动模拟器	ios-simulator
 holdout	帮我自动化操作桌面应用	computer-use	weak
 holdout	开发并校验一个插件	plugin-creator
 holdout	写一个可复用的技能	skill-creator
-holdout	诊断 MCP 服务器配置	zcode-guide
-holdout	想把这个 Web 项目部署成网站	zcode-site
+holdout	诊断 MCP 服务器配置	forge-guide
+holdout	想把这个 Web 项目部署成网站	forge-site
 holdout	矢量绘图工具	vectorcraft
 holdout	音频编辑器	soundcraft
 holdout	图像编辑 PhotoCraft	photocraft
@@ -53,7 +53,7 @@ holdout	Blender CLI	blender
 holdout	做一个带骨骼和动画的模型	tripo-3d	weak
 holdout	参考图生成 3D 模型并拆分部件	hyper3d-rodin
 holdout	在侧栏运行 Jupyter 的 cell	jupyter-notebook
-holdout	工作区编写 MCP App SDK	zcode-mcp-app-dev
+holdout	工作区编写 MCP App SDK	forge-mcp-app-dev
 holdout	分层画稿做全息闪卡	ruic-card
 holdout	A2A delegate encrypted tasks	anet
 holdout	LibTV 视频创作画布	libtv-cli

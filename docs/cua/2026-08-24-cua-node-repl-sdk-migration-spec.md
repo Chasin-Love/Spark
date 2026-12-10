@@ -36,7 +36,7 @@ await app.getAXState();
 `requestAccess` / `stop`，加 Target 上的 `getAXState` / `click` / `setValue` / `elements` 等
 camelCase 方法）；原来那批 snake_case 工具收敛为逃逸口
 `agent.computerUse.computer.<tool>`，方法名由 SDK 的固定 union `COMPUTER_METHOD_NAMES` 冻结
-（现存 14 个，事实来源是 zcode-cua `src/tools/manifest.ts` 的 `TOOL_NAMES`；`open_application`
+（现存 14 个，事实来源是 forge-cua `src/tools/manifest.ts` 的 `TOOL_NAMES`；`open_application`
 等 16 个已在 producer 侧删除，启动/激活并入 `get_app_state` 的透明拉起）。参数 schema 与
 producer `.strict()` 的 zod 逐字一致，不再把内部 runtime 的 MCP envelope 暴露给
 Worker。私有 bridge 使用 `{ method, input, context }`，bridge 内部再适配当前 staging
@@ -82,7 +82,7 @@ CUA bridge 的 broker credential 注入资格与 official CUA frame authority �
 `node_repl` 可以拿到前者以访问 shared-host CUA runtime，但只有携带真实 plugin authority
 的 CUA MCP descriptor 才能拿到后者；通用 node_repl/Browser Use 结果不得因此进入 exact-raster
 校验路径。对于 shared node_repl 内的 CUA SDK 结果，Host 只在同一结果同时具备 producer
-签发的 `zcode.cua/official-frame-integrity-v1`、合法相邻 `image_ref` 和 raster 时动态启用
+签发的 `forge.cua/official-frame-integrity-v1`、合法相邻 `image_ref` 和 raster 时动态启用
 该保护；同一 server 中的 Browser Use 结果继续走普通媒体路径。
 
 ## 运行时边界

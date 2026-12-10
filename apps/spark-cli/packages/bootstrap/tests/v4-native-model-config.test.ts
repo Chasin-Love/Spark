@@ -5,17 +5,17 @@
 // R-19 (10 section 4.2.3) addition: a same-value switch -> V4CommandNoopError(config.unchanged);
 // applyRequestedSessionConfig (the shared consumer of createSession.config).
 import { describe, expect, it, vi } from "vitest";
-import { parseCommandEnvelope, type CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import { parseCommandEnvelope, type CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import {
   V4CommandExecutor,
   V4SessionNotFoundError,
-} from "../src/zcode-protocol-v4/commands/executor.js";
-import { applyRequestedSessionConfig } from "../src/zcode-protocol-v4/commands/handlers/model-config.js";
-import { V4CommandNoopError } from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/commands/executor.js";
+import { applyRequestedSessionConfig } from "../src/forge-protocol-v4/commands/handlers/model-config.js";
+import { V4CommandNoopError } from "../src/forge-protocol-v4/index.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 /** The structured selection before the switch. */
 const PREVIOUS_SELECTION = { providerId: "prov-a", modelId: "old-model" };

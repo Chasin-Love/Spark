@@ -70,11 +70,11 @@ async function damageCurrentRelease(config: SSHConnectionConfig): Promise<string
     config,
     [
       'R="$HOME/.spark/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/forge" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
       'id=$(sed -n \'s/^[[:space:]]*"releaseId"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$R/current.json" | head -n 1)',
       ': > "$R/releases/$id/runtime/package.json"',
       // Directly run once the same start command as Desktop, confirming the damage can reproduce the incident signature.
-      '"$R/bin/zcode" serve --daemon --json --server-root "$R" 2>&1 | grep -c ERR_INVALID_PACKAGE_CONFIG',
+      '"$R/bin/forge" serve --daemon --json --server-root "$R" 2>&1 | grep -c ERR_INVALID_PACKAGE_CONFIG',
     ].join("; "),
     { timeoutMs: 60_000 },
   );

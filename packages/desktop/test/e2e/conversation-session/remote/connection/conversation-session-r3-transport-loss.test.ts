@@ -41,7 +41,7 @@ const CASE_MARKER = "E2E_R3_TRANSPORT_LOSS";
 const artifactDir = resolve(
   process.env.SPARK_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-transport-loss",
 );
-const REMOTE_PERMISSION_DIR = "/home/dev/r3-workspace-a/.zcode-e2e/r3-transport-loss";
+const REMOTE_PERMISSION_DIR = "/home/dev/r3-workspace-a/.forge-e2e/r3-transport-loss";
 const REMOTE_PERMISSION_FILE = `${REMOTE_PERMISSION_DIR}/permission-output.txt`;
 const PERMISSION_EXECUTION = { toolCallId: "toolu_r3_task_permission", toolName: "Write" };
 const run = promisify(execFile);

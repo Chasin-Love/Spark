@@ -10,7 +10,7 @@ agentConversationTransport
   ▼
 Host: sendConversationCommandV4
   ▼
-the zcode-cli for the workspaceKey
+the forge-cli for the workspaceKey
   ├─ command inbox arbitration
   ├─ core execution
   └─ ProductProjection update
@@ -23,7 +23,7 @@ ConversationProjectionStore
 ConversationTimeline / Composer / StatusPanel
 ```
 
-The UI does not call the old `sendPrompt()` to build chat state, nor assemble messages from legacy task events. `IZCodeTaskService` may still serve lists, metadata or transitional compatibility surfaces, but it is not the source of truth for V4 conversation content.
+The UI does not call the old `sendPrompt()` to build chat state, nor assemble messages from legacy task events. `IForgeTaskService` may still serve lists, metadata or transitional compatibility surfaces, but it is not the source of truth for V4 conversation content.
 
 ## Input timing
 
@@ -63,7 +63,7 @@ An SSH remote workspace is routed by the registry inside the window's single Hos
 remoteSessionId A -- attachment A --┐
                                     ├-> Window Host / RemoteConnectionRegistry
 remoteSessionId B -- attachment B --┘
-                                    -> the one SSH connection / zcode-server for the remoteHostKey
+                                    -> the one SSH connection / forge-server for the remoteHostKey
                                     -> the independent CLI/runtime for workspaceKey A/B
 ```
 
@@ -78,7 +78,7 @@ and without bringing phone replayable restore semantics into the desktop continu
 | UI pane             | `packages/ui/src/v4/SessionPane.tsx`                                       |
 | UI transport        | `packages/ui/src/v4/agentConversationTransport.ts`                         |
 | UI projection       | `packages/ui/src/v4/sessionDataLayer.ts`、`packages/ui/src/v4/conversationProjectionStore.ts` |
-| Host service        | `packages/services/src/spark-agent/zcodeAgentService.ts`                   |
-| V4 schema           | `packages/shared/src/zcode-protocol-v4/`                                   |
-| CLI gateway/reducer | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/`                 |
+| Host service        | `packages/services/src/spark-agent/forgeAgentService.ts`                   |
+| V4 schema           | `packages/shared/src/forge-protocol-v4/`                                   |
+| CLI gateway/reducer | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/`                 |
 | Desktop host        | `packages/desktop/src/host/index.ts`                                       |

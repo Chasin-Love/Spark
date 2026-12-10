@@ -162,7 +162,7 @@ describe("SP13：status panel Git Changes 打开变更审阅", () => {
     expect(await $("[data-v4-timeline-scroll]").getAttribute("data-git-task-retained")).toBe("yes");
     await waitForExpandedStatusPanel();
     // Refresh through the real file watcher; no need to open the Git pane, and no session is created and no model is called.
-    const caseRoot = join(DEFAULT_WORKSPACE, ".zcode-e2e/conversation-session-git-review-entry");
+    const caseRoot = join(DEFAULT_WORKSPACE, ".forge-e2e/conversation-session-git-review-entry");
     const largeText = "large-untracked.txt";
     await browser.electron.execute((electron) => {
       const state = globalThis as typeof globalThis & {
@@ -336,14 +336,14 @@ async function waitForGitReview() {
     const navigation = await browser.execute(() => {
       const bridge = window as Window & {
         __gitReviewClickTrace?: string[];
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): { tabs: unknown[]; activeWorkspacePath: string | null };
         };
       };
       return {
         clickTrace: bridge.__gitReviewClickTrace,
-        navigation: bridge.__zcodeTabStoreE2E?.getState().tabs,
-        activePath: bridge.__zcodeTabStoreE2E?.getState().activeWorkspacePath,
+        navigation: bridge.__forgeTabStoreE2E?.getState().tabs,
+        activePath: bridge.__forgeTabStoreE2E?.getState().activeWorkspacePath,
         interfaceMode: localStorage.getItem("spark-interface-mode"),
         sidePaneTabs: [...document.querySelectorAll("[data-side-pane-tab-id]")].map((el) => ({
           id: el.getAttribute("data-side-pane-tab-id"),

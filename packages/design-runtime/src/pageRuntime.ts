@@ -30,7 +30,7 @@ export function installDesignRuntime(
   inspector: ElementInspector,
   readSignals: (maxCount: number) => DesignPageSignals,
 ): DesignRuntimeReply<DesignPageInfo> {
-  const stateKey = "__zcodeDesignRuntime";
+  const stateKey = "__forgeDesignRuntime";
   type RuntimeHandle = {
     version: string;
     run: (command: DesignRuntimeCommand) => DesignRuntimeReply;
@@ -49,7 +49,7 @@ export function installDesignRuntime(
 
   // ---- Overlays: placed in a closed shadow root, unreachable by page styles and out of hit testing ----
   const host = document.createElement("div");
-  host.setAttribute("data-zcode-design-runtime", "");
+  host.setAttribute("data-forge-design-runtime", "");
   Object.assign(host.style, {
     position: "fixed",
     left: "0",
@@ -304,7 +304,7 @@ export function installDesignRuntime(
     return stageBoards.length > 0 ? chain : null;
   };
   const stageStyle = document.createElement("style");
-  stageStyle.setAttribute("data-zcode-design-runtime", "");
+  stageStyle.setAttribute("data-forge-design-runtime", "");
   const backdropSelector = (element: Element): string => {
     if (element === document.documentElement) return "html";
     if (element === document.body) return "body";
@@ -336,7 +336,7 @@ export function installDesignRuntime(
   // Clicking text or an icon inside a button / link selects the button itself (a designer means the button)
   const meaningfulTarget = (target: Element) =>
     target.closest("button,a,[role=button],label,summary") ?? target;
-  const isOwnElement = (element: Element) => element.hasAttribute("data-zcode-design-runtime");
+  const isOwnElement = (element: Element) => element.hasAttribute("data-forge-design-runtime");
   const sourceChildren = (parent: Element) =>
     Array.from(parent.children).filter((child) => !isOwnElement(child));
   // The element's position in source: per level from <html> down, the tag, the index and the sibling count (the runtime's own nodes excluded).
@@ -493,13 +493,13 @@ export function installDesignRuntime(
     variantStyle = null;
     activeVariant = variant;
     if (variant === null) {
-      document.documentElement.removeAttribute("data-zcode-active-variant");
+      document.documentElement.removeAttribute("data-forge-active-variant");
     } else {
       variantStyle = document.createElement("style");
-      variantStyle.setAttribute("data-zcode-design-runtime", "variant");
+      variantStyle.setAttribute("data-forge-design-runtime", "variant");
       variantStyle.textContent = `body [data-variant]:not([data-variant="${CSS.escape(variant)}"]){display:none !important}`;
       document.head.append(variantStyle);
-      document.documentElement.setAttribute("data-zcode-active-variant", variant);
+      document.documentElement.setAttribute("data-forge-active-variant", variant);
     }
     scheduleLayout();
   };

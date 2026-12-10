@@ -6,14 +6,14 @@ import type { ExecutionContext, TraceContext } from "../tracing/tracer.js";
 
 export const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 // LEGACY COMPAT: previous official marketplace id. User settings (marketplace registrations,
-// enabled-plugin keys like `name@zcode-plugins-official`) and on-disk marketplace/cache folders
+// enabled-plugin keys like `name@spark-plugins-official`) and on-disk marketplace/cache folders
 // written before the rename still carry it; read both, write only the new id.
-export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
+export const LEGACY_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 export const CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE = "claude-plugins-official";
 export const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
-export const SPARK_PLUGIN_HOST_COMMAND = "__zcode-plugin-host";
+export const SPARK_PLUGIN_HOST_COMMAND = "__forge-plugin-host";
 /**
- * Hidden subcommand: the dynamic workflow sandbox child-process entry (`__zcode-dwf-child <entry path>`; the last argv slot is the
+ * Hidden subcommand: the dynamic workflow sandbox child-process entry (`__forge-dwf-child <entry path>`; the last argv slot is the
  * entry file path written by the harness; the payload never travels the command line).
  *
  * Same family, same mechanism as {@link SPARK_PLUGIN_HOST_COMMAND}: the SEA single-file binary does not interpret Node CLI flags,
@@ -22,7 +22,7 @@ export const SPARK_PLUGIN_HOST_COMMAND = "__zcode-plugin-host";
  * The constant lives in contracts rather than dynamic-workflow-runtime: the latter deliberately does not depend on contracts (the app-free proof),
  * and bootstrap hands it to the harness as argsPrefix after the SEA judgment.
  */
-export const SPARK_DWF_CHILD_COMMAND = "__zcode-dwf-child";
+export const SPARK_DWF_CHILD_COMMAND = "__forge-dwf-child";
 
 export function isOfficialMarketplaceId(id: string): boolean {
   // LEGACY COMPAT: the previous official id still designates the official marketplace.
@@ -219,7 +219,7 @@ export interface PluginUiSurfaceDefinition {
 export interface PluginConfig {
   /**
    * Env names a plugin may expand via ${NAME} in MCP secret sinks (env/headers/oauth
-   * secrets). Exact names only. App-owned ZCODE_- and SPARK_-prefixed names keep their
+   * secrets). Exact names only. App-owned FORGE_- and SPARK_-prefixed names keep their
    * historical behavior and are always allowed;
    * any other name not listed here fails resolution (DECISIONS #41 / R550-R551).
    * User config only: the project schema never picks this key.

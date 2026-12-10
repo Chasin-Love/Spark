@@ -17,7 +17,7 @@ Let consumers outside the App (the first is the extension plugin) read "how much
 - This breakdown has two outputs:
   - The debug log `context_usage_snapshot` (`context-usage.ts:45-57`). By the definition in [debug-observability](../debug-observability.md), it is not a stable API.
   - Reduced to `{source, chars}` and sent down as `ModelComplete.contextUsageBreakdown`, only on the main-turn request (`turn-model-step.ts:749-751`). The App uses it to draw the segment bar of the input box usage ring ([segment bar spec](../../../../../../docs/superpowers/specs/2026-06-11-context-usage-breakdown-bar.md)).
-- The `source` in the ring wire format is a strict enum with 7 values (`packages/shared/src/zcode-protocol-legacy-types.ts:499-514`).
+- The `source` in the ring wire format is a strict enum with 7 values (`packages/shared/src/forge-protocol-legacy-types.ts:499-514`).
 - There is no context preview API.
 
 ### 2.1 Gaps in the current breakdown
@@ -57,11 +57,11 @@ Source information is available: `buildProviderRequestMessages` returns `sourceE
 - After the gaps are fixed, the ring values are more accurate (reminders count into "other", instructions count by real text), with the shape and enum unchanged.
 - Known limitation: when the model capability `foldRemindersIntoToolResults` is true, reminders right after a tool batch are merged into the tool message, and this part counts into `messages`. For the merged message `sourceEntries` keeps only a representative entry and cannot split it again.
 - The types of the fine categories come from the shared wire format (§3.2), and `runtime/types.ts` is not changed (the original design planned to extend `ContextUsageCategory.source`; at implementation it was changed to two separate sets of types, coarse and fine, so that the 1048-line file does not grow).
-- New CLI code goes in `packages/core/src/runtime/context-composition/` (classification, state, preview) and `packages/bootstrap/src/zcode-protocol/context-composition/` (revision number and protocol handling). The two directories and the shared wire format belong to the managed module `context-composition`.
+- New CLI code goes in `packages/core/src/runtime/context-composition/` (classification, state, preview) and `packages/bootstrap/src/forge-protocol/context-composition/` (revision number and protocol handling). The two directories and the shared wire format belong to the managed module `context-composition`.
 
 ### 3.2 Wire format
 
-Put in `packages/shared/src/zcode-protocol-v4/context-composition/contract.ts` (managed module `context-composition`); the zod schema is the only definition, exported via `@spark/shared/zcode-protocol-v4`.
+Put in `packages/shared/src/forge-protocol-v4/context-composition/contract.ts` (managed module `context-composition`); the zod schema is the only definition, exported via `@spark/shared/forge-protocol-v4`.
 
 ```ts
 interface ContextComposition {
@@ -100,7 +100,7 @@ interface ContextComposition {
   - `modelSelection` is the full model selection (with thinking level); when omitted, the session's current model is used. When the queried model does not exist in the provider registry, the error of the model factory is returned to the caller as is.
 - Notification: `v4/conversation/contextCompositionChanged`, params `{ sessionId, revision }`. Live-only, not in the snapshot.
 - When an old CLI does not recognize the method it returns method-not-found (-32601). The App side treats it as `null`, and the UI shows "not supported by the current version".
-- `V4_METHODS.conversationContextComposition` / `V4_NOTIFICATIONS.conversationContextCompositionChanged` of `transport.ts`; `bootstrap/src/zcode-protocol/server.ts` only adds one case line, with the logic in `zcode-protocol/context-composition/handler.ts`.
+- `V4_METHODS.conversationContextComposition` / `V4_NOTIFICATIONS.conversationContextCompositionChanged` of `transport.ts`; `bootstrap/src/forge-protocol/server.ts` only adds one case line, with the logic in `forge-protocol/context-composition/handler.ts`.
 
 ### 3.4 Change triggers and revision number
 
@@ -171,4 +171,4 @@ onDynamicContextCompositionChanged?(
 | 5 | Query: same model returns `request`; after a model change returns `draft-preview`; a session not in memory returns `null` | `packages/core/tests/context-composition/runtime.test.ts` + `packages/bootstrap/tests/context-composition/protocol.test.ts` |
 | 6 | Item cap: more than 50 items keeps only the first 50; item names are truncated to 200 characters | `packages/core/tests/context-composition/classifier.test.ts` |
 
-Protocol-layer integration: `packages/bootstrap/tests/context-composition/protocol.test.ts` goes through a real `ZCodeProtocolAgentServer`: create a draft session -> call `v4/conversation/contextComposition` -> get `draft-preview`, with system prompt and built-in tools not 0 -> assert the session is still a draft (`record.persistence === "deferred"`, no session row in storage).
+Protocol-layer integration: `packages/bootstrap/tests/context-composition/protocol.test.ts` goes through a real `ForgeProtocolAgentServer`: create a draft session -> call `v4/conversation/contextComposition` -> get `draft-preview`, with system prompt and built-in tools not 0 -> assert the session is still a draft (`record.persistence === "deferred"`, no session row in storage).

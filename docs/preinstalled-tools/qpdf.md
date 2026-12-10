@@ -29,7 +29,7 @@ The pdf plugin calls `qpdf` in Bash for page splitting and merging, size optimiz
 
 Run check: `qpdf --version`, whose output must contain `qpdf version <version>`.
 
-Windows signing: `windowsSigning` is `zcode`; see [Windows 签名 (Windows signing)](README.md#windows-signing) in the shared spec. 2026-11-04 check of `qpdf-12.4.2-win32-x64-r1`: 12 PE files, the 6 Microsoft-signed VC++ runtimes kept unchanged, the 6 unsigned ones (`qpdf.exe` and 5 DLLs) to be signed.
+Windows signing: `windowsSigning` is `forge`; see [Windows 签名 (Windows signing)](README.md#windows-signing) in the shared spec. 2026-11-04 check of `qpdf-12.4.2-win32-x64-r1`: 12 PE files, the 6 Microsoft-signed VC++ runtimes kept unchanged, the 6 unsigned ones (`qpdf.exe` and 5 DLLs) to be signed.
 
 ## Licensing
 

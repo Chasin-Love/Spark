@@ -7,8 +7,8 @@ import {
   type TraceId,
   type TurnId,
 } from "@spark/contracts";
-import { conversationSnapshotSchema } from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
+import { conversationSnapshotSchema } from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
 
 function event(
   sequenceNumber: number,

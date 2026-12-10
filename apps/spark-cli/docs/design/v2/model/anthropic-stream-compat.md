@@ -98,7 +98,7 @@ then imitated that text in the body/thinking to pretend to call, fabricating res
   A non-streaming JSON response gets the same structural rewrite and the two guards below, and does not take part in core's multi-round splitting (see "Scope" below); a non-streaming
   response in the new format has no markdown rendering and no copy removal.
   The new format has two more guards that do not depend on the server obeying the protocol:
-  - An `mcp_tool_use` missing `server_name` gets `zcode-provider-builtin` added (the same value the old-format rewrite uses).
+  - An `mcp_tool_use` missing `server_name` gets `forge-provider-builtin` added (the same value the old-format rewrite uses).
     On 2026-11-05 the server once omitted this field online, the AI SDK schema validation failed, the whole turn errored, and with the image left in history every later turn failed.
   - An `mcp_tool_result` with no paired call in this message has its start, delta and stop frames dropped by `index`.
     The AI SDK fetches the call record directly by id, and throws a `TypeError` when it cannot find one, failing the whole stream.

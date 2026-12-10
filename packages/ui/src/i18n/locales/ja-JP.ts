@@ -1321,7 +1321,7 @@ const jaJP: Record<string, string> = {
   "bots.setup.guide.webhook.bind.2":
     'ペイロードには少なくともこの botId、固定の userId、`chatType: "private"` を含め、text を {command}に設定してください。',
   "bots.setup.guide.webhook.bind.3":
-    "ボットがシークレットを使用する場合は `x-zcode-bot-secret` も送信し、バインドに成功したらここに戻ってください。",
+    "ボットがシークレットを使用する場合は `x-forge-bot-secret` も送信し、バインドに成功したらここに戻ってください。",
   "bots.setup.footer.choose": "続行するには対応しているボットを選択してください。",
   "bots.setup.footer.create": "バインドの前に接続テストに合格する必要があります。",
   "bots.setup.testSuccess": "接続テストに合格しました",
@@ -2469,7 +2469,7 @@ const jaJP: Record<string, string> = {
   "titleBar.menu.help.exportLogs": "ログをエクスポート",
   "titleBar.menu.help.toggleDevTools": "開発者ツールの切り替え",
   "titleBar.menu.help.resourceManager": "リソースマネージャー",
-  "titleBar.menu.help.toggleZCodeStdioTap": "エージェントの stdio 通信をキャプチャ",
+  "titleBar.menu.help.toggleForgeStdioTap": "エージェントの stdio 通信をキャプチャ",
   "titleBar.menu.help.clearAllData": "すべてのデータを消去",
 
   // Directory browser
@@ -3444,7 +3444,7 @@ const jaJP: Record<string, string> = {
   "chat.previewCards.video": "動画",
   "chat.previewCards.audio": "音声",
   "chat.previewCards.openExternal": "ブラウザで開く",
-  "chat.message.link.openInZCode": "Spark で開く",
+  "chat.message.link.openInForge": "Spark で開く",
   "chat.previewCards.previewInSidePane": "プレビュー",
   "chat.previewCards.openDefaultApp": "既定のアプリで開く",
   "chat.previewCards.openWith": "このアプリで開く",
@@ -3756,11 +3756,11 @@ const jaJP: Record<string, string> = {
   "settings.toolGroupingChanges": "ファイル変更をグループ化",
   "settings.toolGroupingChangesDescription":
     "連続する Write、Edit、ApplyPatch の呼び出しを「変更」セクションにまとめます。",
-  "settings.zcodeInteractionBehavior": "操作の動作",
-  "settings.zcodeInteractionBehaviorDescription":
+  "settings.forgeInteractionBehavior": "操作の動作",
+  "settings.forgeInteractionBehaviorDescription":
     "Spark の実行中に追加した操作を、キューに入れるか、軌道修正として次のツール呼び出しの後に反映します。",
-  "settings.zcodeInteractionBehavior.option.queue": "キュー",
-  "settings.zcodeInteractionBehavior.option.guide": "ガイド",
+  "settings.forgeInteractionBehavior.option.queue": "キュー",
+  "settings.forgeInteractionBehavior.option.guide": "ガイド",
   "settings.askUserQuestionAutoResolution": "質問を自動で続行",
   "settings.askUserQuestionAutoResolutionDescription":
     "有効にすると、エージェントの質問に 5 分間回答がない場合に自動で続行します。無効にすると、現在および今後の質問はあなたの回答を待ちます。",
@@ -5145,8 +5145,8 @@ const jaJP: Record<string, string> = {
   "sidebar.usage.plan.weekly": "週間",
   "sidebar.usage.plan.toolCalls": "ツール呼び出し",
   "sidebar.usage.plan.mcp": "Spark MCP",
-  "sidebar.usage.plan.zcodeMcp": "Spark MCP",
-  "sidebar.usage.plan.zcodeMcpDescription":
+  "sidebar.usage.plan.forgeMcp": "Spark MCP",
+  "sidebar.usage.plan.forgeMcpDescription":
     "Spark 組み込みプラグイン MCP の 1 日あたりの合計クォータ",
   "chat.planUsage.title": "プランの使用状況",
   "chat.planUsage.titleWithPlan": "{plan} プランの使用状況",
@@ -5841,7 +5841,7 @@ const jaJP: Record<string, string> = {
   "settings.commands.description":
     "Spark Agent の .md コマンドファイルを管理します。コマンドはチャットで /command-name で呼び出せます。",
   "settings.commands.sourceFilterLabel": "ソースで絞り込み",
-  "settings.commands.source.zcodeAgent": "Spark Agent",
+  "settings.commands.source.forgeAgent": "Spark Agent",
   "settings.commands.add": "新規",
   "settings.commands.addNew": "新しいコマンド",
   "settings.commands.addDescription": "コマンド名とプロンプトを入力し、保存すると一覧に戻ります。",
@@ -6000,7 +6000,7 @@ const jaJP: Record<string, string> = {
   "settings.hooks.customJsonObjectError":
     "カスタムフィールドは JSON オブジェクトである必要があります。",
   "settings.hooks.customJsonParseError": "カスタムフィールド JSON の解析に失敗しました。",
-  "settings.plugins.zcodeOnly": "Spark Agent のみ",
+  "settings.plugins.forgeOnly": "Spark Agent のみ",
   "settingsSync.dialog.title": "設定をインポート",
   "settingsSync.dialog.description":
     "まだ存在しない項目のみインポートされます。既存の設定は自動的にスキップされます。",
@@ -6010,7 +6010,7 @@ const jaJP: Record<string, string> = {
   "settingsSync.action.importSelected": "選択した項目をインポート",
   "settingsSync.action.importing": "インポート中...",
   "settingsSync.action.finish": "Spark を使い始める",
-  "settingsSync.agent.zcode": "Spark Agent",
+  "settingsSync.agent.forge": "Spark Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -7780,52 +7780,52 @@ const jaJP: Record<string, string> = {
   "chat.permission.switchMode.placeholder": "実装計画",
 
   // Spark Agent
-  "zcode.unavailable": "AI エージェントを利用できません",
-  "zcode.initFailed": "AI エージェントの起動に失敗しました",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST":
+  "forge.unavailable": "AI エージェントを利用できません",
+  "forge.initFailed": "AI エージェントの起動に失敗しました",
+  "forge.error.TASK_OWNED_BY_OTHER_HOST":
     "このタスクは、接続中の別のビューですでに実行されています。",
-  "zcode.error.STALE_TASK_OWNER_COMMAND": "この操作は古い実行に属するため、無視されました。",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "この操作に対応できるアクティブなタスクオーナーがいません。",
-  "zcode.error.OWNER_COMMAND_FAILED": "タスクオーナーはこの操作を完了できませんでした。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "forge.error.STALE_TASK_OWNER_COMMAND": "この操作は古い実行に属するため、無視されました。",
+  "forge.error.NO_ACTIVE_TASK_OWNER": "この操作に対応できるアクティブなタスクオーナーがいません。",
+  "forge.error.OWNER_COMMAND_FAILED": "タスクオーナーはこの操作を完了できませんでした。",
+  "forge.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "現在の添付ファイルは 1 回のリクエストには大きすぎます。添付ファイルを削除または圧縮してから、もう一度お試しください。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "forge.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "現在の画像の添付ファイルが大きすぎます。画像を削除または圧縮してから、もう一度お試しください。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "forge.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "現在の動画の添付ファイルが大きすぎます。動画を削除または圧縮してから、もう一度お試しください。",
-  "zcode.error.SPARK_RUNTIME_MODEL_UNAVAILABLE":
+  "forge.error.SPARK_RUNTIME_MODEL_UNAVAILABLE":
     "現在のモデルは利用できなくなりました。続行するには、現在のモデル一覧から利用可能なモデルを選択してください。",
-  "zcode.error.SPARK_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "forge.error.SPARK_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "現在のモデルは利用できません。現在のアカウントがプロジェクトのメンバー一覧に追加されているか確認してください。",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "forge.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code は {command}を認識できません。コマンド名を確認するか、このコマンドをサポートするエージェント/スキルに切り替えてから、もう一度お試しください。",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "forge.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code は {command}（引数: {args}）を認識できません。コマンド名を確認するか、このコマンドをサポートするエージェント/スキルに切り替えてから、もう一度お試しください。",
-  "zcode.error.providerBusiness.1006":
+  "forge.error.providerBusiness.1006":
     "サインインの有効期限が切れました。もう一度サインインしてください。",
-  "zcode.error.providerBusiness.1005":
+  "forge.error.providerBusiness.1005":
     "本日の無料プランのクォータを使い切りました。Coding Plan サブスクリプションまたは別のモデルに切り替えるか、クォータのリセットをお待ちください。",
-  "zcode.error.providerBusiness.3006":
+  "forge.error.providerBusiness.3006":
     "現在のモデルはこのプランに含まれていません。許可されているモデルに切り替えてから、もう一度お試しください。",
-  "zcode.error.providerBusiness.3002":
+  "forge.error.providerBusiness.3002":
     "リクエストの送信が速すぎます。しばらくしてからもう一度お試しください。",
-  "zcode.error.providerBusiness.3001":
+  "forge.error.providerBusiness.3001":
     "リクエストのパラメーターが無効です。入力内容を確認してから、もう一度お試しください。",
-  "zcode.error.providerBusiness.3008":
+  "forge.error.providerBusiness.3008":
     "システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。",
-  "zcode.error.providerBusiness.3009":
+  "forge.error.providerBusiness.3009":
     "システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。",
-  "zcode.error.providerBusiness.3010":
+  "forge.error.providerBusiness.3010":
     "システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。",
-  "zcode.error.providerBusiness.3102":
+  "forge.error.providerBusiness.3102":
     "このタスクがキューの先頭に来たとき、デバイスがオフラインでした。クォータは返却されました。デバイスをオンラインのままにして、新しいアイドル時間タスクを作成してください。",
-  "zcode.error.providerBusiness.3106":
+  "forge.error.providerBusiness.3106":
     "この実行は 1 回あたりの最大実行時間を超えました。続行するには、新しいアイドル時間タスクを作成してください。",
-  "zcode.error.offPeakTicketExpired":
+  "forge.error.offPeakTicketExpired":
     "このアイドル時間タスクは続行できなくなりました。新しいアイドル時間タスクを作成してください。",
-  "zcode.error.providerBusiness.2007":
+  "forge.error.providerBusiness.2007":
     "上流サービスが一時的に利用できません。しばらくしてからもう一度お試しください。",
-  "zcode.error.providerBusiness.429":
+  "forge.error.providerBusiness.429":
     "リクエストの送信が速すぎます。しばらくしてからもう一度お試しください。",
 
   // Debug info bar

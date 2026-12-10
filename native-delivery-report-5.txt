@@ -9,7 +9,7 @@ Disk free (system drive): 148.4 GB
 
 === 2. Source trees ===
 -- C:\spark-n7: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark native build (Dec 2, 2026)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -17,7 +17,7 @@ Disk free (system drive): 148.4 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-n6: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark N6 (clean-install package)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
@@ -25,7 +25,7 @@ Disk free (system drive): 148.4 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-clean: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -33,7 +33,7 @@ Disk free (system drive): 148.4 GB
    backup of original exe present: false
    icon check: script not in this tree (older than N6)
 -- C:\ssrc: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\ssrc-state: none
@@ -64,7 +64,7 @@ C:\Users\Chasin-Love\AppData\Roaming\Spark Preview: exists
 file: C:\spark-n7\native-delivery-build-b5.log  modified Thu Dec 03 2026 12:31:56 GMT+0530 (India Standard Time)
 [bundle][heartbeat] electron-builder running elapsed_ms=30008 idle_ms=9997
 [bundle][heartbeat] electron-builder running elapsed_ms=60016 idle_ms=40005
-  • duplicate dependency references  dependencies=["@modelcontextprotocol/core@2.0.0","@modelcontextprotocol/server@2.0.0","@opentelemetry/resources@2.6.1","@opentelemetry/sdk-metrics@2.6.1","@opentelemetry/sdk-trace-base@2.6.1","@spark/provider@link:../provider","@spark/provider-node@link:../provider-node","@spark/services@link:../services","@spark/shared@link:../shared","@spark/zcode-cua@link:..
+  • duplicate dependency references  dependencies=["@modelcontextprotocol/core@2.0.0","@modelcontextprotocol/server@2.0.0","@opentelemetry/resources@2.6.1","@opentelemetry/sdk-metrics@2.6.1","@opentelemetry/sdk-trace-base@2.6.1","@spark/provider@link:../provider","@spark/provider-node@link:../provider-node","@spark/services@link:../services","@spark/shared@link:../shared","@spark/forge-cua@link:..
   • platform-specific optional dependencies not bundled — add them to your project's optionalDependencies if your app requires them (pnpm 10+ does not auto-install transitive platform binaries)  dependencies=["@napi-rs/keyring-freebsd-x64@2.1.2","@[hidden-long-string]@2.1.2","@[hidden-long-string]@2.1.2","@napi-rs/keyring-win32-ia32-msvc@2.1.2","@napi-rs/canvas-android-arm64@0.1.100","@[hidden-lon
 [bundle][heartbeat] electron-builder running elapsed_ms=90031 idle_ms=20988
 [bundle][heartbeat] electron-builder running elapsed_ms=120033 idle_ms=50990
@@ -75,7 +75,7 @@ file: C:\spark-n7\native-delivery-build-b5.log  modified Thu Dec 03 2026 12:31:5
   • updating asar integrity executable resource  executablePath=dist\win-unpacked\Spark Preview.exe
   • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\tools\ugrep\ugrep.exe
   • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\tools\ripgrep\rg.exe
-  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\glm\packages\zcode-cua-plugin\node_modules\koffi\build\koffi\win32_x64\koffi.node
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\glm\packages\forge-cua-plugin\node_modules\koffi\build\koffi\win32_x64\koffi.node
 [ci][timer] afterPack:[hidden-long-string] start
 [ci][timer] afterPack:scan-missing-runtime-modules start
 [ci][timer] afterPack:scan-missing-runtime-modules end duration_ms=1229

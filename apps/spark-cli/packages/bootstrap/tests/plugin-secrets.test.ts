@@ -13,7 +13,7 @@ const FAKE_HOME = await vi.hoisted(async () => {
     import("node:os"),
     import("node:path"),
   ]);
-  return await makeTemp(joinPath(osTmpdir(), "zcode-plugin-secrets-home-"));
+  return await makeTemp(joinPath(osTmpdir(), "forge-plugin-secrets-home-"));
 });
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
@@ -33,9 +33,9 @@ import {
   uninstallSparkMarketplacePlugin,
 } from "../src/plugins.js";
 import { StartupTimer } from "../src/startup-logging.js";
-import { configurePlugin, listPlugins } from "../src/zcode-protocol/plugins.js";
-import { readPluginUserOptions } from "../src/zcode-protocol/plugin-user-options.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { configurePlugin, listPlugins } from "../src/forge-protocol/plugins.js";
+import { readPluginUserOptions } from "../src/forge-protocol/plugin-user-options.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 const PLUGIN_NAME = "secret-plugin";
 const PLUGIN_ID = `${PLUGIN_NAME}@inline`;
@@ -255,11 +255,11 @@ describe("plugin sensitive option storage", () => {
   });
 
   it("5. keeps plugins/list filtered and returns user values from plugins/readUserOptions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-secrets-protocol-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-secrets-protocol-"));
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
     const secretsPath = join(FAKE_HOME, ".spark", "cli", SECRETS_FILE);
     const pluginRoot = join(root, PLUGIN_NAME);
-    const context = {} as ZCodeProtocolAgentServerContext;
+    const context = {} as ForgeProtocolAgentServerContext;
     const workspace = { workspacePath: root, workspaceKey: root };
     try {
       await writePluginManifest(pluginRoot);
@@ -410,7 +410,7 @@ interface Fixture {
 }
 
 async function withFixture(run: (fixture: Fixture) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-plugin-secrets-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-plugin-secrets-"));
   const pluginRoot = join(root, PLUGIN_NAME);
   const userConfigPath = join(root, "user-config.json");
   const writeUserConfig = async (options?: Record<string, Record<string, unknown>>) =>
@@ -442,7 +442,7 @@ async function withFixture(run: (fixture: Fixture) => Promise<void>): Promise<vo
 
 async function writePluginManifest(pluginRoot: string): Promise<void> {
   await writeTestFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".forge-plugin", "plugin.json"),
     JSON.stringify({
       name: PLUGIN_NAME,
       userConfig: {

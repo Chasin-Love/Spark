@@ -13,7 +13,7 @@ const NATIVE_FILE_PICKER_TIMEOUT_MS = 180000;
 const ATTACHMENT_LIMIT = 8;
 
 describe("会话区 native 文件选择器附件数量边界 E2E", () => {
-  const fixtureRoot = join(tmpdir(), `zcode-e2e-native-file-picker-attachments-${Date.now()}`);
+  const fixtureRoot = join(tmpdir(), `forge-e2e-native-file-picker-attachments-${Date.now()}`);
   before(async function () {
     this.timeout(NATIVE_FILE_PICKER_TIMEOUT_MS);
 

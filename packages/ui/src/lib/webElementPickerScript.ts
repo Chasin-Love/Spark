@@ -39,7 +39,7 @@ function webElementPickerScript(
   options: WebElementPickerScriptOptions,
   inspector: ElementInspector,
 ) {
-  const stateKey = "__zcodeWebElementPicker";
+  const stateKey = "__forgeWebElementPicker";
   const existing = (window as unknown as Record<string, { cancel?: () => void }>)[stateKey];
   existing?.cancel?.();
 
@@ -62,7 +62,7 @@ function webElementPickerScript(
     );
 
   const overlay = document.createElement("div");
-  overlay.setAttribute("data-zcode-web-element-picker", "overlay");
+  overlay.setAttribute("data-forge-web-element-picker", "overlay");
   Object.assign(overlay.style, {
     background: "rgba(37, 99, 235, 0.12)",
     border: "2px solid #2563eb",
@@ -370,7 +370,7 @@ export function buildWebElementPickerScript({
 export function buildCancelWebElementPickerScript() {
   return [
     "(() => {",
-    "const picker = window.__zcodeWebElementPicker;",
+    "const picker = window.__forgeWebElementPicker;",
     "if (picker && typeof picker.cancel === 'function') picker.cancel();",
     "})()",
   ].join("\n");

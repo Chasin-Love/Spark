@@ -6,7 +6,7 @@
 // without expanding a collapsed sidebar). What is awaited is the fact of the new run appearing in the projection, not a timeout.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { SessionConfigState, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import {
   useWorkflowRunSettingsPopoverState,
   type WorkflowRunSettingsAccepted,

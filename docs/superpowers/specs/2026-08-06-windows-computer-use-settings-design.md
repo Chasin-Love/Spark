@@ -7,7 +7,7 @@
 ## Goal
 
 Show the 「电脑控制」 (Computer Control) section on the Windows desktop settings page, reusing the existing official macOS
-`zcode-cua` plugin master switch. The Windows section shows only the master switch, with no system-authorization content
+`forge-cua` plugin master switch. The Windows section shows only the master switch, with no system-authorization content
 (Windows has no macOS TCC permission model).
 
 ## Product Boundaries
@@ -16,7 +16,7 @@ Show the 「电脑控制」 (Computer Control) section on the Windows desktop se
   no longer including picture-in-picture, background mode, Helper status or Input controller).
 - The Windows desktop shows the same 「电脑控制」 (Computer Control) navigation entry, but its content is only the master switch.
 - The Windows master switch shares the plugin management state and enable/disable logic with macOS; toggling it synchronously enables or disables the official
-  `zcode-cua` plugin and its MCP and Skill.
+  `forge-cua` plugin and its MCP and Skill.
 - Linux, plain Web and mobile remote control do not show the 「电脑控制」 (Computer Control) navigation entry.
 - No Windows-specific settings field, copy, protocol or runtime lifecycle is added.
 - The semantics of remote workspace, mobile `/remote`, replayable message flow, owner, queue, snapshot and
@@ -31,16 +31,16 @@ desktop capabilities. The `ComputerUseSection` component stays the shared implem
 ```text
 SettingsPage(isMacDesktop, isWindowsDesktop)
   |
-  +-- macOS Desktop ------> computer-control navigation ------> shared zcode-cua master switch
+  +-- macOS Desktop ------> computer-control navigation ------> shared forge-cua master switch
   |                                                |
   |                                                +--> macOS permission rows (Accessibility / Screen Recording)
   |
-  +-- Windows Desktop ----> computer-control navigation ------> shared zcode-cua master switch
+  +-- Windows Desktop ----> computer-control navigation ------> shared forge-cua master switch
   |
   +-- Linux / Web / mobile -> no computer-control navigation generated
 
 shared master switch
-  -> pluginManagementStore.setEnabled(zcode-cua, next)
+  -> pluginManagementStore.setEnabled(forge-cua, next)
      -> success: the store confirms the new state, and the plugin MCP and Skill are toggled in sync
      -> failure: keep the original state and follow the existing toast error
 ```
@@ -82,7 +82,7 @@ Automated tests cover at least:
 1. Both macOS and Windows desktop configs include `computerUse`; Linux/Web/mobile configs do not.
 2. The Windows `ComputerUseSection` renders only the master switch and no authorization content; macOS no longer renders the offline
    picture-in-picture/background-mode/Helper/controller rows.
-3. The Windows master switch calls the existing `setEnabled` flow of the official `zcode-cua` plugin.
+3. The Windows master switch calls the existing `setEnabled` flow of the official `forge-cua` plugin.
 4. The render conditions of the macOS permission rows are unchanged.
 5. An initial preference or navigation intent for an invisible section falls back to `general`, and the settings page never goes blank.
 6. The related unit tests, `pnpm typecheck` and `pnpm lint` all pass.
@@ -92,4 +92,4 @@ Automated tests cover at least:
 - Adding an authorization UI or any CUA-specific settings row for Windows.
 - Changing the Windows CUA runtime, installation, signing, broker or tool capabilities.
 - Opening CUA settings to Linux or Web.
-- Changing the `zcode-cua` management behavior in the plugin page.
+- Changing the `forge-cua` management behavior in the plugin page.

@@ -732,7 +732,7 @@ test("a resolvable custom command waits for settle instead of early-returning", 
           name: "launch-plan",
           path: "/workspace/.spark/commands/launch-plan.md",
           scope: "project",
-          source: "zcode",
+          source: "forge",
         },
       } as never;
     },

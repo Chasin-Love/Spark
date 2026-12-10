@@ -1,6 +1,6 @@
 # Share management page (web-share-manage)
 
-The management page of the Web share site \`/share/manage\`, \`/cn/share/manage\`: lists the logged-in user's shares, supporting revoke, restore, delete, and editing validity and access. Spec: the "share validity and share management" section of \`docs/conversation-share-v1.md\`; the server contract is in section 17 of the zcode-server design doc.
+The management page of the Web share site \`/share/manage\`, \`/cn/share/manage\`: lists the logged-in user's shares, supporting revoke, restore, delete, and editing validity and access. Spec: the "share validity and share management" section of \`docs/conversation-share-v1.md\`; the server contract is in section 17 of the forge-server design doc.
 
 Invariants:
 

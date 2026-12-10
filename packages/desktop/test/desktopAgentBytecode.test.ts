@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 async function fixture(source: string) {
-  const dir = await mkdtemp(join(realpathSync.native(tmpdir()), "zcode bytecode 中文 "));
+  const dir = await mkdtemp(join(realpathSync.native(tmpdir()), "forge bytecode 中文 "));
   directories.push(dir);
   const entryPath = join(dir, "spark.cjs");
   await writeFile(entryPath, source);

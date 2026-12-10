@@ -89,7 +89,7 @@ The model-visible serialization is not the raw JSON:
 - Task state after compaction: compaction adds back running agents and agents that ended less than 30 seconds ago (foreground or background alike), with text that carries no output file path. For the rules see "Background task state" in [rewind-compact](../rewind-compact.md).
 - Background terminal notification (`<task-notification>`): each field is on its own line, in the order `task-id`, `tool-use-id`, `output-file`, `status`, `summary`, `note`, `result`, `usage`. Only `& < >` are escaped; quotes and apostrophes are kept as they are.
   - `status` has only three values: `completed`, `failed`, `killed`.
-  - summary: completed is `Agent "<description>" finished`; failed is `Agent "<description>" failed: <reason>`, and when the reason is empty or only whitespace write `Unknown error` (the same for a structured error); killed depends on who stopped it: a model stopping with TaskStop gives `Agent "<description>" was stopped by ZCode`, a user stopping in the App gives `… was stopped by user`, and a system stop (rewind, idle task wrap-up and so on) gives `… was stopped`.
+  - summary: completed is `Agent "<description>" finished`; failed is `Agent "<description>" failed: <reason>`, and when the reason is empty or only whitespace write `Unknown error` (the same for a structured error); killed depends on who stopped it: a model stopping with TaskStop gives `Agent "<description>" was stopped by Forge`, a user stopping in the App gives `… was stopped by user`, and a system stop (rewind, idle task wrap-up and so on) gives `… was stopped`.
   - `<note>` is present on every one, with fixed text: `A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.` When a child ends it seals its own background notifications and does not resume by itself, so this sentence is also used when it is completed but still has background child tasks.
   - `<result>`: for completed it is the raw report. For failed it is the partial report of this run: by the "synchronous report" rule it takes the most recent non-empty step body of this run, the same segment as for a synchronous failure, but with no frame and no truncation note; when this run has no body text there is no `<result>`. killed carries no `<result>`. `task-id` is the agentId, and the parent model can use it with SendMessage to continue a failed subagent.
   - `<usage>` appears only for completed: `<usage><subagent_tokens>N</subagent_tokens><tool_uses>N</tool_uses><duration_ms>N</duration_ms></usage>`, and missing fields are not output.
@@ -229,7 +229,7 @@ Old process crashes ── new process starts (timeOrigin) ── parent session
   (judged by the child when it cannot be read), and whose child also has no terminal state (the last assistant message carries an error, or has no tool calls and is complete;
   a half-cut reply voided by stream recovery does not count), a standard local_agent
   notification is generated (`status=failed`, with the failure reason fixed as
-  `the ZCode runtime process exited before it finished`), preceded by a note saying "the previous generation runtime exited unexpectedly,
+  `the Forge runtime process exited before it finished`), preceded by a note saying "the previous generation runtime exited unexpectedly,
   these background Agents will not report back, check the changes they already made before dispatching again". The recovery itself does not open a new round: opening an old session consumes no tokens, and does not immediately
   re-dispatch while memory is still tight; the reminder is persisted as a hidden `task_status` reminder before the first request of the next round and enters the context, and later recoveries
   deduplicate by the `task-id` in `<task-notification>` blocks of the transcript (a no-progress reminder also carries a task-id, which does not count). Deduplication is by "the most recent run": SendMessage resume reuses the same agentId and records
@@ -545,7 +545,7 @@ Spark's permission system should generate a `SubagentPolicy` snapshot before spa
 
 ### Official Computer Use sub-agent boundary
 
-When a sub-agent borrows the parent MCP port, the official `zcode-cua` cannot be inherited through a wildcard. Core uses the frozen
+When a sub-agent borrows the parent MCP port, the official `forge-cua` cannot be inherited through a wildcard. Core uses the frozen
 official server authority to remove it from the child snapshot, the tool allowlist and the SkillPort; when a profile
 explicitly declares the official CUA server, tool, selector or Skill, it returns
 `SUBAGENT_COMPUTER_USE_UNAVAILABLE` before the child's first model request. This rule applies to Explore, general-purpose, custom,

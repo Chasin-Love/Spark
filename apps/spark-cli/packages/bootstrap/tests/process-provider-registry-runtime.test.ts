@@ -45,7 +45,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const builtin = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -77,7 +77,7 @@ describe("process provider registry runtime", () => {
       baseDir: root,
       env: { SPARK_CREDENTIAL_SECRET: "process-registry-test" },
     });
-    await credentialStore.save("zcodejwttoken", "fixture-cli-config");
+    await credentialStore.save("forgejwttoken", "fixture-cli-config");
     const env = {
       [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: active,
       [SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(root, "personal.json"),
@@ -99,7 +99,7 @@ describe("process provider registry runtime", () => {
       releaseDownload();
       await vi.waitFor(() =>
         expect(runtime.runtime.registryService.getSnapshot()!.config.sparkBuiltinRevision).toMatch(
-          `zcode-builtin:${builtin.revision}:`,
+          `forge-builtin:${builtin.revision}:`,
         ),
       );
       const next = runtime.runtime.registryService.getSnapshot()!;
@@ -122,7 +122,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const builtin = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -143,7 +143,7 @@ describe("process provider registry runtime", () => {
       await writeFile(filePath, JSON.stringify(builtin));
       await vi.waitFor(() => {
         const next = runtime.runtime.registryService.getSnapshot()!;
-        expect(next.config.sparkBuiltinRevision).toMatch(`zcode-builtin:${builtin.revision}:`);
+        expect(next.config.sparkBuiltinRevision).toMatch(`forge-builtin:${builtin.revision}:`);
         expect(next.account.basedOnSparkBuiltinRevision).toBe(next.config.sparkBuiltinRevision);
       });
       expect(
@@ -157,7 +157,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const runtime = await startProcessProviderRegistryRuntime({
       [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       ),
       [SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(root, "personal.json"),
     });
@@ -223,7 +223,7 @@ describe("process provider registry runtime", () => {
     } as const;
     const parsed = parseProcessAccountProviderConfigSnapshot({
       revision: "account-1",
-      basedOnSparkBuiltinRevision: "zcode-builtin:1",
+      basedOnSparkBuiltinRevision: "forge-builtin:1",
       states,
       providers: {
         account: {
@@ -243,7 +243,7 @@ describe("process provider registry runtime", () => {
         builtinModelIds: ["model-a"],
       },
     });
-    expect(parsed.basedOnSparkBuiltinRevision).toBe("zcode-builtin:1");
+    expect(parsed.basedOnSparkBuiltinRevision).toBe("forge-builtin:1");
     expect(parsed.states).toEqual(states);
   });
 
@@ -251,7 +251,7 @@ describe("process provider registry runtime", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "account-invalid",
-        basedOnSparkBuiltinRevision: "zcode-builtin:1",
+        basedOnSparkBuiltinRevision: "forge-builtin:1",
         providers: {
           api: {
             access: {
@@ -268,7 +268,7 @@ describe("process provider registry runtime", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "account-invalid-static-field",
-        basedOnSparkBuiltinRevision: "zcode-builtin:1",
+        basedOnSparkBuiltinRevision: "forge-builtin:1",
         providers: {
           account: {
             access: { type: "zhipu-account", entitled: true },
@@ -287,7 +287,7 @@ describe("process provider registry runtime", () => {
 
   it("Personal 文件损坏时保留原文件并以内存空配置启动", async () => {
     const root = await temporaryDirectory();
-    const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+    const sparkBuiltinFilePath = join(root, "forge-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
       sparkBuiltinFilePath,
@@ -313,7 +313,7 @@ describe("process provider registry runtime", () => {
 
   it("从进程环境启动一份 Registry，并由调用方持有生命周期", async () => {
     const root = await temporaryDirectory();
-    const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+    const sparkBuiltinFilePath = join(root, "forge-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
       sparkBuiltinFilePath,
@@ -335,7 +335,7 @@ describe("process provider registry runtime", () => {
             },
           },
           templates: {
-            "zcode-template": {
+            "forge-template": {
               access: { type: "api-key" },
               api: {
                 type: "anthropic-messages",
@@ -386,7 +386,7 @@ describe("process provider registry runtime", () => {
         personalRelease([
           {
             providerId: "personal-api",
-            templateId: "zcode-template",
+            templateId: "forge-template",
             config: {
               group: "standard-personal",
               access: { type: "api-key", apiKey: "secret" },
@@ -444,7 +444,7 @@ describe("process provider registry runtime", () => {
 
   it("Standalone 从账号凭据生成 Account Overlay，并在请求前返回当前 API Key", async () => {
     const root = await temporaryDirectory();
-    const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+    const sparkBuiltinFilePath = join(root, "forge-builtin.json");
     const personalFilePath = join(root, "personal.json");
     const credentialStore = createSharedSparkCredentialStore({
       baseDir: join(root, "home"),
@@ -582,7 +582,7 @@ describe("process provider registry runtime", () => {
 
   it("Standalone 首次账号凭据读取失败时仍以 fail-closed Account 启动 Personal API Provider", async () => {
     const root = await temporaryDirectory();
-    const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+    const sparkBuiltinFilePath = join(root, "forge-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
       sparkBuiltinFilePath,
@@ -640,7 +640,7 @@ describe("process provider registry runtime", () => {
 
   it("只有显式开启 Standalone 导入时才迁移旧 CLI 用户 Provider", async () => {
     const root = await temporaryDirectory();
-    const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+    const sparkBuiltinFilePath = join(root, "forge-builtin.json");
     const personalFilePath = join(root, "personal.json");
     const legacyFilePath = join(root, "legacy-cli.json");
     await writeFile(
@@ -759,7 +759,7 @@ describe("process provider registry runtime", () => {
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-process-provider-registry-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-process-provider-registry-"));
   temporaryDirectories.push(directory);
   return directory;
 }

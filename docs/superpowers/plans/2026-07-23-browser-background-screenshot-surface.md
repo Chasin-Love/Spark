@@ -238,7 +238,7 @@ BrowserViewScreenshotSurfaceRelease: "spark:browser-view-screenshot-surface-rele
 
 - [ ] **Step 5: 实现 preload 和 renderer platform adapter**
 
-在 `packages/desktop/src/preload/index.ts` 导入三个 payload type，并在 `exposeInMainWorld("zcode", …)` 中加入：
+在 `packages/desktop/src/preload/index.ts` 导入三个 payload type，并在 `exposeInMainWorld("forge", …)` 中加入：
 
 ```ts
 onBrowserViewScreenshotSurfacePrepare: (
@@ -268,11 +268,11 @@ browserViewScreenshotSurfaceReady: (payload: BrowserViewScreenshotSurfaceReadyPa
 
 ```ts
 onBrowserViewScreenshotSurfacePrepare: (handler) =>
-  window.zcode.onBrowserViewScreenshotSurfacePrepare?.(handler) ?? (() => {}),
+  window.forge.onBrowserViewScreenshotSurfacePrepare?.(handler) ?? (() => {}),
 onBrowserViewScreenshotSurfaceRelease: (handler) =>
-  window.zcode.onBrowserViewScreenshotSurfaceRelease?.(handler) ?? (() => {}),
+  window.forge.onBrowserViewScreenshotSurfaceRelease?.(handler) ?? (() => {}),
 browserViewScreenshotSurfaceReady: (payload) =>
-  window.zcode.browserViewScreenshotSurfaceReady?.(payload),
+  window.forge.browserViewScreenshotSurfaceReady?.(payload),
 ```
 
 - [ ] **Step 6: 运行 bridge 测试和 shared/desktop typecheck**
@@ -284,7 +284,7 @@ pnpm exec vitest run packages/desktop/test/preloadDisposer.test.ts
 pnpm exec tsc -p packages/desktop/tsconfig.json --noEmit
 ```
 
-Expected: preload suite PASS；TypeScript 不再报告新频道或 `window.zcode` 方法缺失。
+Expected: preload suite PASS；TypeScript 不再报告新频道或 `window.forge` 方法缺失。
 
 - [ ] **Step 7: 提交平台合同**
 
@@ -1525,7 +1525,7 @@ Expected:
 - `git diff --check` 无输出；
 - 工作树不包含本任务未提交文件；
 - commit chain 至少包含 platform contract、coordinator、manager gate、renderer capture layer、Electron smoke 五个 Conventional Commits；
-- 没有修改 `packages/shared/src/zcode-protocol/index.ts`、relay、remote snapshot、task queue 或 conversation persistence。
+- 没有修改 `packages/shared/src/forge-protocol/index.ts`、relay、remote snapshot、task queue 或 conversation persistence。
 
 - [ ] **Step 6: 如复验产生必要小修，单独提交**
 

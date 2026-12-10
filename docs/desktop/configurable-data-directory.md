@@ -63,9 +63,9 @@ Interception rules:
 
 | Source | Example |
 |------|------|
-| current desktop app install directory | the parent directory of `process.resourcesPath`, e.g. `C:\Users\{UserName}\AppData\Local\Programs\ZCode` |
-| Program Files install directories | `%ProgramFiles%\ZCode`, `%ProgramFiles(x86)%\ZCode`, `%ProgramW6432%\ZCode` |
-| user LocalAppData install directory | `%LOCALAPPDATA%\Programs\ZCode` |
+| current desktop app install directory | the parent directory of `process.resourcesPath`, e.g. `C:\Users\{UserName}\AppData\Local\Programs\Forge` |
+| Program Files install directories | `%ProgramFiles%\Forge`, `%ProgramFiles(x86)%\Forge`, `%ProgramW6432%\Forge` |
+| user LocalAppData install directory | `%LOCALAPPDATA%\Programs\Forge` |
 
 `packages/desktop/src/main/desktopRuntimeEnv.ts` passes the current install directory to the host process via `SPARK_WINDOWS_APP_INSTALL_DIR` in Windows packaged mode. `packages/services/src/paths.ts` does a case-insensitive "equals or is under" check per Windows path rules at the service layer, and `packages/services/src/setting/settingService.ts` runs this validation before copying data. The UI only shows the error hint and is not the sole security boundary.
 
@@ -74,7 +74,7 @@ Interception rules:
 The Windows installer does not forbid choosing an arbitrary install directory. To cover users of historical versions who already put data inside the install directory, the NSIS assisted installer checks the final install directory and its subdirectories for `.spark` after the user picks the directory and before files are actually written:
 
 1. compute the final install directory per electron-builder assisted installer directory-completion rules
-2. if the user chose a parent directory, electron-builder installs into `$INSTDIR\ZCode`, so check `$INSTDIR\ZCode` and its subdirectories
+2. if the user chose a parent directory, electron-builder installs into `$INSTDIR\Forge`, so check `$INSTDIR\Forge` and its subdirectories
 3. on a hit, show the blocking page, warning that the install directory or its subdirectory contains `.spark` data, and continuing install or update would let the installer clean historical sessions and config
 4. the blocking page disables "Next", widens the "Back" button and changes its copy to 「重选目录」 (Reselect directory)
 5. after the user clicks 「重选目录」 (Reselect directory), they return to the directory-selection page and must choose another install directory to continue

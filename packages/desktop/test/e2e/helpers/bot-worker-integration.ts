@@ -86,7 +86,7 @@ export async function createBotWorkerIntegration(baseUrl: string, dropTextContai
       ),
     }));
     personal.dispose();
-    const builtin = resolve("../../config/provider/zcode-builtin.json");
+    const builtin = resolve("../../config/provider/forge-builtin.json");
     const runtime = new NodeProviderRegistryRuntime({
       personalFilePath,
       sparkBuiltinFilePath: builtin,

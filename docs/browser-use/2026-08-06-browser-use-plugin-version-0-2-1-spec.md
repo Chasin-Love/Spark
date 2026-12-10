@@ -14,7 +14,7 @@ without changing the Browser API, skill guidance, UI, protocol or runtime behavi
 The following current-version fact sources must be unified to `0.2.1`:
 
 1. workspace package `package.json`；
-2. `.zcode-plugin/plugin.json`；
+2. `.forge-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`；
 4. SEA `officialSeaPlugins`；
 5. `node_repl` MCP `serverInfo.version`。
@@ -39,7 +39,7 @@ current release version.
 
 | User scenario              | UI entry                          | Shared implementation           | Display/draft owner            | Default/inherit source                  | Validation/gating                                      | Commit action                       | Authority/persistence                                                 | Mode boundary                                         | Must remain isolated from                                               |
 | -------------------------- | --------------------------------- | ------------------------------- | ------------------------------ | --------------------------------------- | ------------------------------------------------------ | ----------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| Using the built-in Browser Use after startup | Plugin settings / skill discovery | bundled official plugin seeding | no draft; the UI reads the discovery result | official definition + packaged manifest | package/manifest/Bootstrap/SEA/server version exactly aligned | seeded into the version-scoped cache at startup | `~/.spark/cli/plugins/cache/zcode-plugins-official/browser-use/0.2.1` | filesystem, SEA, Desktop and remote keep reusing the existing asset chain | Browser runtime, conversation stream, workspace identity, delivery kind |
+| Using the built-in Browser Use after startup | Plugin settings / skill discovery | bundled official plugin seeding | no draft; the UI reads the discovery result | official definition + packaged manifest | package/manifest/Bootstrap/SEA/server version exactly aligned | seeded into the version-scoped cache at startup | `~/.spark/cli/plugins/cache/spark-plugins-official/browser-use/0.2.1` | filesystem, SEA, Desktop and remote keep reusing the existing asset chain | Browser runtime, conversation stream, workspace identity, delivery kind |
 
 ### 2.3 Feature Relationships
 
@@ -56,7 +56,7 @@ current release version.
 | State/fact               | Authoritative owner           | Commit/build sink    | Persistence/cache                      | Evidence               |
 | ------------------------ | ----------------------------- | -------------------- | -------------------------------------- | ---------------------- |
 | workspace plugin version | `package.json`                | workspace build      | package metadata                       | package file           |
-| runtime plugin identity  | `.zcode-plugin/plugin.json`   | plugin discovery     | seeded cache manifest                  | manifest               |
+| runtime plugin identity  | `.forge-plugin/plugin.json`   | plugin discovery     | seeded cache manifest                  | manifest               |
 | bundled current version  | `OFFICIAL_PLUGIN_DEFINITIONS` | filesystem seed      | official cache + marketplace partition | Bootstrap source/tests |
 | SEA embedded version     | `officialSeaPlugins`          | SEA asset collection | embedded manifest then official cache  | SEA source/tests       |
 | MCP runtime version      | `NODE_REPL_SERVER_VERSION`    | `serverInfo`         | runtime handshake                      | MCP server source/test |

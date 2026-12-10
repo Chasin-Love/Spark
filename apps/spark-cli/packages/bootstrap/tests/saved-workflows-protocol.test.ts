@@ -23,8 +23,8 @@ import {
   listSavedWorkflowsOp,
   moveSavedWorkflowOp,
   updateSavedWorkflowMetaOp,
-} from "../src/zcode-protocol/saved-workflows.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+} from "../src/forge-protocol/saved-workflows.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 const SCRIPT = [
   'const reviewer = agent("检查员");',
@@ -44,11 +44,11 @@ function workspace() {
   return { workspacePath: cwd, workspaceKey: cwd };
 }
 
-function contextWith(sessionStore?: unknown): ZCodeProtocolAgentServerContext {
+function contextWith(sessionStore?: unknown): ForgeProtocolAgentServerContext {
   return {
     deps: { env: {}, sessionStore },
     sessions: new Map(),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 function projectDir() {
@@ -77,8 +77,8 @@ async function seedGlobalWorkflow(
 }
 
 beforeEach(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "zcode-saved-workflows-protocol-"));
-  home = await mkdtemp(join(tmpdir(), "zcode-saved-workflows-home-"));
+  cwd = await mkdtemp(join(tmpdir(), "forge-saved-workflows-protocol-"));
+  home = await mkdtemp(join(tmpdir(), "forge-saved-workflows-home-"));
   prevHome = process.env.HOME;
   prevUserProfile = process.env.USERPROFILE;
   process.env.HOME = home;
@@ -136,7 +136,7 @@ describe("workflows/* protocol methods", () => {
     await seedWorkflow("release-check", { description: "发布前检查" });
     await writeFile(
       join(cwd, ".spark", "workflows", "broken.dwf.ts"),
-      "/* zcode-workflow\nx: [\n*/\n",
+      "/* forge-workflow\nx: [\n*/\n",
     );
 
     const hit = await getSavedWorkflowOp(contextWith(), {

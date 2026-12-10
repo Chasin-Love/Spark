@@ -19,7 +19,7 @@ This is a TypeScript Node.js Coding Agent CLI that supports mainstream models an
 
 - Before interacting with the operating system, consider supporting Windows, Mac and Linux at the same time.
 - Keep the default release path as the standard Node.js CLI packaging.
-- The project's own environment variables uniformly use the `ZCODE_` prefix, but do not add environment variables casually; before adding one, its purpose, priority, error behavior and test coverage must first be defined in a spec under `docs/design/v2`, and anything that can be expressed with a config file, CLI argument or session config should preferably not be made an environment variable.
+- The project's own environment variables uniformly use the `FORGE_` prefix, but do not add environment variables casually; before adding one, its purpose, priority, error behavior and test coverage must first be defined in a spec under `docs/design/v2`, and anything that can be expressed with a config file, CLI argument or session config should preferably not be made an environment variable.
 
 ## Cross-Platform Compatibility Principles
 

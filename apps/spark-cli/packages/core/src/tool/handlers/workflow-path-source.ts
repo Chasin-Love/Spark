@@ -53,7 +53,7 @@ export function resolveWorkflowScriptFilePath(cwd: string, inputPath: string): s
  * the model would assume it had just written something wrong and retry as-is.
  *
  * `parseFrontmatter: false` serves `EvalWorkflowSnippet`: a snippet carries none of a saved definition's semantics; the whole file
- * is code, and a snippet happening to start with `/* zcode-workflow` must not be swallowed as a declaration block.
+ * is code, and a snippet happening to start with `/* forge-workflow` must not be swallowed as a declaration block.
  */
 export async function readWorkflowScriptFile(options: {
   cwd: string;

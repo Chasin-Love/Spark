@@ -10,7 +10,7 @@ const IMPORT_KEYS = [
   "oauth:bigmodel:refresh_token",
   "oauth:bigmodel:user_info",
   "oauth:active_provider",
-  "zcodejwttoken",
+  "forgejwttoken",
 ];
 
 /**
@@ -38,7 +38,7 @@ export async function importLiveBigModelCredentials(caseMarker: string): Promise
   const username = userInfo().username;
   const sourceCipher = createCredentialCipherProvider({
     env: {
-      SPARK_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${username}`,
+      SPARK_CREDENTIAL_SECRET: `forge-credential-fallback:${platform()}:${sourceHome}:${username}`,
     },
   });
   const original = JSON.parse(
@@ -70,7 +70,7 @@ export async function importLiveBigModelCredentials(caseMarker: string): Promise
     env: {
       SPARK_CREDENTIAL_SECRET:
         process.env.SPARK_CREDENTIAL_SECRET ||
-        `zcode-credential-fallback:${platform()}:${paths.homeDir}:${username}`,
+        `forge-credential-fallback:${platform()}:${paths.homeDir}:${username}`,
     },
   });
   const service = createCredentialService({ cipherProvider: targetCipher });

@@ -149,7 +149,7 @@ function collectCandidateRecords(record: Record<string, unknown>): Record<string
       currentRecord.choices,
     );
 
-    // Business errors like zcode-plan's may appear only deep in the AI SDK finish chunk's JSON (such as response.body);
+    // Business errors like forge-plan's may appear only deep in the AI SDK finish chunk's JSON (such as response.body);
     // scanning only along the fixed field chain would miss 3007 and leave core misjudging it as suspicious empty.
     for (const nested of Object.values(currentRecord)) {
       if (nested && typeof nested === "object") {

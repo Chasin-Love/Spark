@@ -12,7 +12,7 @@ test("未登录使用静态目录展示个人和团队横幅", async () => {
     .contexts()[0]
     .pages()
     .find((candidate) => candidate.url().includes("localhost:517"));
-  assert.ok(page, "需要已运行的 ZCode Dev");
+  assert.ok(page, "需要已运行的 Forge Dev");
   const cdp = await page.context().newCDPSession(page);
   const originalClass = await page.locator("html").getAttribute("class");
   try {

@@ -8,7 +8,7 @@ export const WEB_ELEMENT_CONTEXT_ADD_TO_CHAT_EVENT = "spark:web-element-context-
 export const WEB_ELEMENT_CONTEXT_REMOVE_FROM_CHAT_EVENT =
   "spark:web-element-context-remove-from-chat";
 /** Marker key on the event detail: only updates an existing reference with the same id (does not add a new one). */
-export const WEB_ELEMENT_CONTEXT_UPDATE_ONLY = "__zcodeUpdateOnly";
+export const WEB_ELEMENT_CONTEXT_UPDATE_ONLY = "__forgeUpdateOnly";
 /** The user deleted the reference in the input box (the opposite direction of "the browser asks to withdraw" above); the browser design tool uses this to cancel the selection on the page. */
 export const WEB_ELEMENT_CONTEXTS_REMOVED_EVENT = "spark:web-element-contexts-removed";
 
@@ -173,8 +173,8 @@ function formatFont(style: WebElementStyleSummary | undefined) {
 function buildWebElementContextMarkdown(payload: WebElementContextComposerAttachment) {
   const lines = [
     `## Element ${payload.ordinal}`,
-    // The element token in the body is [@name](zcode-element://id), and this line maps it to the element.
-    ...(payload.inline ? [`Reference: zcode-element://${payload.id}`] : []),
+    // The element token in the body is [@name](forge-element://id), and this line maps it to the element.
+    ...(payload.inline ? [`Reference: forge-element://${payload.id}`] : []),
     `URL: ${payload.pageUrl}`,
     `Title: ${payload.pageTitle || "(untitled)"}`,
     `Tag: ${payload.tagName.toLowerCase()}`,
@@ -298,7 +298,7 @@ function parseElementItem(
   }
   const ordinal = Number(/^## Element\s+(\d+)/u.exec(rawItem)?.[1] ?? index + 1);
   // The reference block of a design-draft element token carries a Reference line: the body is already a token, so it is restored by the original id as an inline reference.
-  const referenceId = /^zcode-element:\/\/(\S+)$/u.exec(readField(rawItem, "Reference"))?.[1];
+  const referenceId = /^forge-element:\/\/(\S+)$/u.exec(readField(rawItem, "Reference"))?.[1];
 
   return {
     id: referenceId ?? `parsed-web-element-${index + 1}-${tagName}`,

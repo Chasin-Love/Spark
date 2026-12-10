@@ -1,5 +1,5 @@
 import type { BotTopicPreparation as Preparation } from "@spark/shared";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import type { ConversationTurnRenderUnit } from "@/v4/conversationTurnRenderUnits.js";
 
 export function pendingTopicPreparations(

@@ -53,10 +53,10 @@ describe("shell init snapshot", () => {
       configPath: "/home/user/.bashrc",
       configExists: true,
       shellKind: "bash",
-      snapshotPath: "/tmp/zcode-snapshot.sh",
+      snapshotPath: "/tmp/forge-snapshot.sh",
     });
 
-    expect(script).toContain("SNAPSHOT_FILE='/tmp/zcode-snapshot.sh'");
+    expect(script).toContain("SNAPSHOT_FILE='/tmp/forge-snapshot.sh'");
     expect(script).toContain('source "/home/user/.bashrc" < /dev/null');
     expect(script).toContain('echo "# Snapshot file" >| "$SNAPSHOT_FILE"');
     expect(script).toContain('echo "shopt -s expand_aliases" >> "$SNAPSHOT_FILE"');
@@ -76,10 +76,10 @@ describe("shell init snapshot", () => {
       configPath: "/home/user/.zshrc",
       configExists: true,
       shellKind: "zsh",
-      snapshotPath: "/tmp/zcode-zsh-snapshot.sh",
+      snapshotPath: "/tmp/forge-zsh-snapshot.sh",
     });
 
-    expect(script).toContain("SNAPSHOT_FILE='/tmp/zcode-zsh-snapshot.sh'");
+    expect(script).toContain("SNAPSHOT_FILE='/tmp/forge-zsh-snapshot.sh'");
     expect(script).toContain('source "/home/user/.zshrc" < /dev/null');
     expect(script).toContain("typeset +f | grep -vE '^_[^_]'");
     expect(script).toContain("typeset -f \"$func\"");
@@ -94,10 +94,10 @@ describe("shell init snapshot", () => {
       configPath: "/home/user/.bashrc",
       configExists: false,
       shellKind: "bash",
-      snapshotPath: "/tmp/zcode-snapshot.sh",
+      snapshotPath: "/tmp/forge-snapshot.sh",
     });
 
-    expect(script).toContain("SNAPSHOT_FILE='/tmp/zcode-snapshot.sh'");
+    expect(script).toContain("SNAPSHOT_FILE='/tmp/forge-snapshot.sh'");
     expect(script).not.toContain('source "/home/user/.bashrc" < /dev/null');
     expect(script).toContain('echo "shopt -s expand_aliases" >> "$SNAPSHOT_FILE"');
     expect(script).not.toContain("declare -F");
@@ -105,7 +105,7 @@ describe("shell init snapshot", () => {
   });
 
   it("caches successful snapshot creation with snapshot-<shell>-<time>-<id> names", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
     const execFile = vi.fn(async (_file: string, args: string[]) => {
       const script = args.at(-1) ?? "";
       const match = script.match(/SNAPSHOT_FILE='([^']+)'/u);
@@ -145,7 +145,7 @@ describe("shell init snapshot", () => {
   });
 
   it("deduplicates concurrent snapshot creation for matching requests", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
     let markCreationStarted: (() => void) | undefined;
     let releaseCreation: (() => void) | undefined;
     const creationStarted = new Promise<void>((resolve) => {
@@ -198,7 +198,7 @@ describe("shell init snapshot", () => {
   });
 
   it("keeps bash and zsh snapshots separate for the same session", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
     const execFile = vi.fn(async (_file: string, args: string[]) => {
       const script = args.at(-1) ?? "";
       const match = script.match(/SNAPSHOT_FILE='([^']+)'/u);
@@ -244,7 +244,7 @@ describe("shell init snapshot", () => {
   });
 
   it("creates a new random snapshot for a new manager instead of reusing cold-resume leftovers", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
     const execFile = vi.fn(async (_file: string, args: string[]) => {
       const script = args.at(-1) ?? "";
       const match = script.match(/SNAPSHOT_FILE='([^']+)'/u);
@@ -293,7 +293,7 @@ describe("shell init snapshot", () => {
       "/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/users/ME/.spark/preinstalled-tools/development/bin:/c/Windows/system32";
 
     async function snapshotPathLine(env: NodeJS.ProcessEnv) {
-      const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+      const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
       let script = "";
       const execFile = vi.fn(async (_file: string, args: string[]) => {
         if (args[0] === "-lc") return { stdout: `${loginPath}\n`, stderr: "" };
@@ -353,8 +353,8 @@ describe("shell init snapshot", () => {
   });
 
   it("uses host paths in creation scripts and Git Bash paths when sourcing snapshots", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
-    const windowsLikeRoot = join(rootDir, "C:\\Users\\me\\ZCode");
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
+    const windowsLikeRoot = join(rootDir, "C:\\Users\\me\\Forge");
     let creationSnapshotPath = "";
     const execFile = vi.fn(async (_file: string, args: string[]) => {
       if (args[0] === "-lc") return { stdout: "/usr/bin:/bin\n", stderr: "" };
@@ -363,7 +363,7 @@ describe("shell init snapshot", () => {
       const match = script.match(/SNAPSHOT_FILE='([^']+)'/u);
       if (!match) throw new Error("missing snapshot path");
       creationSnapshotPath = match[1];
-      expect(creationSnapshotPath).toContain("C:\\Users\\me\\ZCode");
+      expect(creationSnapshotPath).toContain("C:\\Users\\me\\Forge");
       await mkdir(dirname(creationSnapshotPath), { recursive: true });
       await writeFile(creationSnapshotPath, "alias ll='ls -l git-bash'\n");
       return { stdout: "", stderr: "" };
@@ -380,9 +380,9 @@ describe("shell init snapshot", () => {
 
       expect(result).toBeDefined();
       if (!result) throw new Error("expected ready snapshot");
-      expect(result.path).toContain("C:\\Users\\me\\ZCode");
+      expect(result.path).toContain("C:\\Users\\me\\Forge");
       expect(result.path).toBe(creationSnapshotPath);
-      expect(result.shellPath).toContain("C:/Users/me/ZCode");
+      expect(result.shellPath).toContain("C:/Users/me/Forge");
       expect(result.shellPath).not.toContain("\\");
       expect(execFile).toHaveBeenCalledTimes(2);
 
@@ -395,7 +395,7 @@ describe("shell init snapshot", () => {
   });
 
   it("caches failed snapshot creation and keeps later calls failed", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-shell-init-snapshot-"));
     const execFile = vi.fn(async () => {
       throw new Error("shell init failed");
     });
@@ -427,7 +427,7 @@ describe("shell init snapshot", () => {
     const manager = new ShellInitSnapshotManager();
     const result = await manager.getOrCreate({
       env: {},
-      rootDir: "/tmp/zcode",
+      rootDir: "/tmp/forge",
       shellDialect: "cmd",
       shellPath: "cmd.exe",
     });

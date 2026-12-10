@@ -2,7 +2,7 @@
 
 > Status (2026-07-15): implemented; this document is kept as the historical fix plan. The current telemetry contract follows
 > `docs/monitoring/business-monitoring.md`、`docs/monitoring/performance-telemetry-catalog.md`
-> and `packages/ui/src/lib/messageTelemetry.ts`; the old `useZCodeChat` call path below is for traceability only.
+> and `packages/ui/src/lib/messageTelemetry.ts`; the old `useForgeChat` call path below is for traceability only.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -36,8 +36,8 @@
 ### Task 3: Simplify completion callers and update the monitoring contract
 
 **Files:**
-- Modify: `packages/ui/src/hooks/useZCodeChat.ts`
-- Modify: `packages/ui/src/lib/zcodeTaskRuntimeMonitor.ts`
+- Modify: `packages/ui/src/hooks/useForgeChat.ts`
+- Modify: `packages/ui/src/lib/forgeTaskRuntimeMonitor.ts`
 - Modify: `docs/monitoring/business-monitoring.md`
 - Modify: `docs/monitoring/performance-telemetry-catalog.md`
 

@@ -2,7 +2,7 @@ import type {
   CommandPayloadMap,
   CommandType,
   WorkspaceHookReviewRequestPayload,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { Hook } from "@spark/shared";
 import {
   findWorkspaceHookCommandBinding,

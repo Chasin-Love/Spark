@@ -82,7 +82,7 @@ describe("TSL39：一键删除全部归档任务", () => {
             )
             .run(
               control,
-              JSON.stringify({ type: "file", url: `zcode-artifact://${sharedOwner}/shared` }),
+              JSON.stringify({ type: "file", url: `forge-artifact://${sharedOwner}/shared` }),
             );
           await mkdir(artifactDir, { recursive: true });
           await writeFile(join(artifactDir, "shared.png"), "E2E_BULK_SHARED_ATTACHMENT");

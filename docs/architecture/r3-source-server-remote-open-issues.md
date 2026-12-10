@@ -82,7 +82,7 @@
 - 严重度：P0
 - 置信度：已确认
 - 状态：待验证
-- 现象：新构建链只生成 `source-server-release.json` 和四个 `zcode-server-*.tar.gz`，正式 `release:validate` 仍要求 `manifest-*.json` 与 `components/**`。
+- 现象：新构建链只生成 `source-server-release.json` 和四个 `forge-server-*.tar.gz`，正式 `release:validate` 仍要求 `manifest-*.json` 与 `components/**`。
 - 影响：干净发布目录会稳定失败；脏目录可能用旧产物通过校验，却没有验证本轮真正发布的 Source Server archive。
 - 证据：
   - [`.gitlab/ci/30-build.yml`](../../.gitlab/ci/30-build.yml) 的 `build:remote:assets` 只收集 descriptor 和四个 archive；
@@ -96,7 +96,7 @@
 - 状态：待验证
 - 修复提交：`feat/multi-device-remote-3-real-ssh-feature` 上包含本记录的提交（`fix(release): validate Source Server descriptor and archives`）
 - 根因：构建/上传两端已切换到 descriptor+archive 合同，`validateRemoteAssets()` 未同步，且 `build:remote:assets` 切换时删掉了共享目录旧产物清理。复现：用真实脚本对"6 平台 + descriptor + 4 archive"目录校验抛 `missing remote manifest: manifest-darwin-arm64.json`；目录残留旧 manifest 时把 archive 改坏、甚至删掉 descriptor 都能通过。
-- 修复：`validateRemoteAssets()` 改为 `validateSourceServerRelease()`，校验 descriptor 的 `schemaVersion`、版本、四个 target、`fileName`、`version`、`urls`（必须含指向 archive 的安全相对路径）、`sizeBytes`、`sha256` 与真实 archive，并 fail-closed 拒绝残留 `manifest-*.json` / `components/` 及未被引用的 `zcode-server-*.tar.gz`；`build:remote:assets` 在复制前清掉自己负责的根目录产物；`docs/desktop-ci-cd.md` validate 描述同步。
+- 修复：`validateRemoteAssets()` 改为 `validateSourceServerRelease()`，校验 descriptor 的 `schemaVersion`、版本、四个 target、`fileName`、`version`、`urls`（必须含指向 archive 的安全相对路径）、`sizeBytes`、`sha256` 与真实 archive，并 fail-closed 拒绝残留 `manifest-*.json` / `components/` 及未被引用的 `forge-server-*.tar.gz`；`build:remote:assets` 在复制前清掉自己负责的根目录产物；`docs/desktop-ci-cd.md` validate 描述同步。
 - 自动化验证：`packages/desktop/test/validateReleaseArtifacts.test.ts` 重写为新布局（含 target 常量与 `@spark/shared` 的 `SOURCE_SERVER_RELEASE_TARGETS` 对接断言）；`gitlabCiBuildGraph.test.ts` 新增“CI 收集 target 集合 == validator 期望集合、复制前有清理”断言。
 - 运行时验证：未在真实 tag / `ci*` 管道上运行，需下一次 `CI_RELEASE_BRANCH=1` 演练确认后关闭。
 - 剩余风险：`scripts/upload-oss.sh` 仍保留 `manifest-*.json` 特判分支（死代码，未清理）；validator 拒绝 legacy 残留后，若 runner 共享目录被人工放入旧文件会直接阻断 validate，需清理目录后重试。
@@ -144,7 +144,7 @@
 - 根因：`disconnect()` 把 online 物理 owner 误当成 Source 生命周期是否存在的判据；意外断线已经摘除该 owner，因此显式断开只清理恢复 timer 后提前返回。已经启动的恢复 flight 也没有 Source 级取消 owner，迟到成功仍可重新发布 online。
 - 修复：显式断开先捕获 Source 的全部 Profile，再清理恢复状态并统一发布 offline；已识别 Source 的 connect flight 持有可取消 owner，disconnect 会使旧 flight 失效，异步边界在发布状态前检查取消信号，迟到连接只释放、不发布 online 或 reconnect event。
 - 验证：Manager focused tests 24 项通过，覆盖多 Profile retrying-disconnect、取消全部 timer/probe 和 in-flight 迟到成功；Registry、Main、Renderer 三条终态 focused tests 通过；真实定时器最小复现保持 offline、无恢复次数且没有新增连接；全量 unit 1496 个文件、13247 项通过；`pnpm typecheck`、`pnpm lint` 与 `pnpm verify:pre-push` 通过。
-- 当前 HEAD `86f5701e10` 通过真实 SSH/进程故障注入复验：停止专用 `zcode-ssh-linux-amd64` 容器后，Source 从“已连接”进入“连接中”；在 mounted `SourceServerManagementPanel` 使用的真实 `ISourceServerManagementService` 上调用 `disconnectSource(sourceServerId)`，Host 日志记录 `source-server-management.disconnectSource OK (3.1ms)`，状态立即变为“未连接”。恢复容器并等待 6 秒后仍保持“未连接”，没有迟到 reconnect 复活；测试后容器、daemon 与 Desktop 均已恢复在线。
+- 当前 HEAD `86f5701e10` 通过真实 SSH/进程故障注入复验：停止专用 `forge-ssh-linux-amd64` 容器后，Source 从“已连接”进入“连接中”；在 mounted `SourceServerManagementPanel` 使用的真实 `ISourceServerManagementService` 上调用 `disconnectSource(sourceServerId)`，Host 日志记录 `source-server-management.disconnectSource OK (3.1ms)`，状态立即变为“未连接”。恢复容器并等待 6 秒后仍保持“未连接”，没有迟到 reconnect 复活；测试后容器、daemon 与 Desktop 均已恢复在线。
 - 交互边界：设置页和 Sidebar 当前只在 aggregated status 为 online 时展示“断开”，retrying/connecting 时没有可点击的用户入口。因此本轮证明的是生产 Renderer → MessagePort RPC → Host → Manager 的运行时合同，不是纯 UI 点击路径；若产品要求用户在恢复中主动取消，需要另补交互入口或调整按钮可见性。
 
 ### R3-ISSUE-005：同一 Source 的不同 Profile 可能产生两个 logical owner
@@ -186,7 +186,7 @@
 - 根因：retry 与 offline probe 各自维护终止条件，且只硬编码识别 `SourceServerUpgradeRequiredError`；`connectOnce()` 已发布的 install/identity/non-retryable 终态随后又被调度器覆盖。Host 同时只转发 `retrying/offline`，pending 状态无法让 logical recovery 收口。
 - 修复：Manager 在更新断连、2/4/8 秒 retry 和 2 分钟 probe 三个入口统一按公开错误码、原始 `retryable` 与 recovery owner 状态终止自动路径；owner 保留 actionable 状态，sibling Profile 收口为 terminal offline。Host 复用纯 recovery policy，把 pending 与 `failed + retryable:false` 转为既有 `recoverable:false` close，不修改 Registry、relay、main 或 realtime delivery 合同。
 - 验证：Manager、recovery policy、Window Registry 与 Directory 四个 focused test 文件共 110 项通过，覆盖 install/upgrade/identity、普通 `retryable:false`、offline probe、更新断连、同 Source 多 Profile、瞬态预算和手动恢复；fake timer 运行时回放跨过 4/8 秒及 2 分钟边界后没有新增 probe。`pnpm typecheck`、`pnpm lint` 以及新增 policy/test 与本 issue 文档的 `oxfmt --check` 通过；lint 仅报告仓库既有 warning。
-- 实机验证：当前修复提交 `9b56031ac2` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（Ubuntu x64、用户 `dev`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`。15:49:40 UTC 临时移走 `/home/dev/.spark/server/bin/zcode` 并由备份 launcher 正常停止 daemon；约 2 秒后 UI 从首次 recovery 直接收口为“未连接 / 远端已卸载 Spark Server”，3 个项目历史保留。176 秒观察窗口完整跨过 2/4/8 秒和 2 分钟 probe 边界，UI 未进入 2/3、3/3 或 offline probe，Host 在首次 recoverable close 后只再发布一次 terminal close，日志没有新的 connect、remote-connected、upload 或 recovery-budget 记录，远端始终保持 `stopped`。恢复 launcher 后等待 8 秒仍未自动复活；用户显式点击“重新安装并连接”后于 15:55:03 恢复 online，Desktop 退出后远端保持 3.9.1 `ready`，临时备份已清除。截图证据位于 `packages/desktop/.e2e-artifacts/r3-issue-007-live-20260828-9b56031a/`。
+- 实机验证：当前修复提交 `9b56031ac2` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（Ubuntu x64、用户 `dev`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`。15:49:40 UTC 临时移走 `/home/dev/.spark/server/bin/forge` 并由备份 launcher 正常停止 daemon；约 2 秒后 UI 从首次 recovery 直接收口为“未连接 / 远端已卸载 Spark Server”，3 个项目历史保留。176 秒观察窗口完整跨过 2/4/8 秒和 2 分钟 probe 边界，UI 未进入 2/3、3/3 或 offline probe，Host 在首次 recoverable close 后只再发布一次 terminal close，日志没有新的 connect、remote-connected、upload 或 recovery-budget 记录，远端始终保持 `stopped`。恢复 launcher 后等待 8 秒仍未自动复活；用户显式点击“重新安装并连接”后于 15:55:03 恢复 online，Desktop 退出后远端保持 3.9.1 `ready`，临时备份已清除。截图证据位于 `packages/desktop/.e2e-artifacts/r3-issue-007-live-20260828-9b56031a/`。
 - 实机覆盖边界：本次确认 SSH install-required、Desktop continuous logical terminal 与显式恢复；identity-change、普通 `retryable:false` 和 Mobile replayable 仍由 focused state matrix 覆盖，未以修改共享 installation identity 或未建立的手机配对环境伪报实测。
 
 ### R3-ISSUE-008：启动自动重连偏好被完整 AppSettings schema 丢弃
@@ -247,7 +247,7 @@
   CDP 9229 将 SSH `linux-amd64-dev`（Ubuntu x64、`dev@localhost:2222`）连接到 Source
   `32a10b89-141c-469b-aa97-850f41ab7deb`，上传并运行 3.9.1 linux-x64 release。打开
   `/home/dev/r3-issue-011-a`、`/home/dev/r3-issue-011-b` 与 Source conversation 后，Host 稳定为
-  `connections=1, logicalSessions=3, attachments=4`。首次真实 `zcode restart --json` 后三条旧 session
+  `connections=1, logicalSessions=3, attachments=4`。首次真实 `forge restart --json` 后三条旧 session
   同时 fail-closed，并在约 2.6 秒内全部换代恢复。随后使用仅存在于本次实测构建、测试后已删除的一次性
   fault injection 拒绝 B 的首次 `onSessionReconnected`：A 从 `7b9f032a-...` 单次换代为
   `7f940331-...`，conversation 单次换代为 `d37b04dd-...`；B 保持旧 `eb878642-...`，未产生对外 ghost
@@ -273,7 +273,7 @@
 
 #### 决策记录 2026-09-13
 
-- 依据：Provider 重构合并（路线 A，Q3）接受明文 Personal Config；`modelProviderService`、`zcode.apiKeyCredentialKey` 加密镜像与 provider-sync 只读校验路径已全部删除，代码中不再有 `apiKeyCredentialKey` 引用。主规格 §8 已改为「设置页绑定本地 + Provisioning 单向下发」，不再要求 Provider store 无明文；原要求该门禁的发布测试方案已归档。
+- 依据：Provider 重构合并（路线 A，Q3）接受明文 Personal Config；`modelProviderService`、`forge.apiKeyCredentialKey` 加密镜像与 provider-sync 只读校验路径已全部删除，代码中不再有 `apiKeyCredentialKey` 引用。主规格 §8 已改为「设置页绑定本地 + Provisioning 单向下发」，不再要求 Provider store 无明文；原要求该门禁的发布测试方案已归档。
 - 结论：「规格与实现冲突」的两端都已不存在，按 `不修复` 关闭。`docs/model-provider-opencode-config.md` 中描述该镜像的小节同日删除。
 
 ### R3-ISSUE-013：首次 Directory 迁移失败可能遗留孤儿凭据
@@ -285,7 +285,7 @@
 - 根因：`migrateProfileTarget()` 在 Directory settings 提交前就把 legacy secret 复制到新 Profile key，`migrateLegacyRemoteEntries()` 却没有持有这些写入的 before state。settings 失败后初始化允许用新 `profileId` 重试，首代 key 因而永久失去引用；密码与私钥口令并行复制时，先失败的 Promise 还会让另一条迟到写越过 rollback。
 - 修复：首次迁移以整个 Directory 写入为凭据事务边界，记录每个目标 key 的旧值，任一凭据或 settings 写入失败都在返回前恢复本轮全部变更；密码与私钥口令改为顺序等待，禁止迟到 save。已有 `connectionProfiles` 作为提交权威时不再为被排除的临时 Profile 复制 secret。
 - 验证：新增 settings 失败后回滚并以新 Profile ID 重试、双凭据部分失败迟到写和未进入提交集的临时 Profile 三组回归；`sourceServerDirectory.test.ts` 38 项全部通过，`pnpm typecheck` 通过，`pnpm lint` 0 error（仅 38 个仓库既有 warning）。
-- 实机验证：提交 `8d25737576` 执行 `pnpm bootstrap:with-remote` 与 `pnpm dev:desktop`，通过 CDP 9229（`agent-browser` daemon 启动失败后按 Electron skill 回退 Playwright CDP）使用 SSH `linux-amd64-dev`（`dev@localhost:2222`、用户 `dev`）连接真实 Source `32a10b89-141c-469b-aa97-850f41ab7deb`，UI/Host 日志确认 `direct-tcpip 通道已建立`、远端 `ZCode v3.9.1`、握手成功与链路就绪。
+- 实机验证：提交 `8d25737576` 执行 `pnpm bootstrap:with-remote` 与 `pnpm dev:desktop`，通过 CDP 9229（`agent-browser` daemon 启动失败后按 Electron skill 回退 Playwright CDP）使用 SSH `linux-amd64-dev`（`dev@localhost:2222`、用户 `dev`）连接真实 Source `32a10b89-141c-469b-aa97-850f41ab7deb`，UI/Host 日志确认 `direct-tcpip 通道已建立`、远端 `Forge v3.9.1`、握手成功与链路就绪。
 - 隔离迁移回放：在独立 `/tmp` 数据目录预置一条 legacy SSH entry 和加密 legacy credential，首次 Desktop 启动用一次性 `ENOSPC` settings fault 命中 `setting.json`；Host 日志记录 `Source Server directory initialization failed`，此时 `migrationVersion=null`、Profile/history 均为 0，credentials 仅剩 legacy key。移除 fault 后重启同一 Desktop，最终 `migrationVersion=1`、Profile/history 引用同一 canonical Profile，credentials 仅有 legacy + canonical 两个 key 且解密值一致；真实 settings 中由连接验证临时创建的 Profile/Source 已通过 Directory API 清理恢复，隔离目录已移入 `/tmp/.Trash/`。
 
 ### R3-ISSUE-014：Release Resolver 下载缺少取消和 cache single-flight
@@ -382,7 +382,7 @@
 
 #### 修复记录 2026-09-13
 
-- 已做：新增 `docs/remote/README.md` 作为远程主链阅读入口并在 AGENTS.md 登记；主规格 §1 状态改为「已实现（基线 `fad93b9e57`）」、§7.1 启动重连门禁字段改为 `lastOnlineAt`、新增 §8.4 设备管理合同、§9.1 并入控制端逐表盘点、§15 并入 Provider 合并遗留项；领域简化规格标注 Phase 0–4 已实现；`desktop-remote-session-renderer-reattach.md` 门禁描述改为「Host 设备级 7 天 + Renderer 不按 connected 历史过滤」；18 份过程 / 评审 / 实机记录文档移入 `docs/archive/remote-r3/`，全部入站链接（含 `.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml`）已改指归档路径；`r3-remote-ui-redesign.md` 删除 §11–§19 历史日志并标注原型未入库；`zcode-agent-remote-deployment.md`、`server-remote-workspace-connection.md` 加旧主链状态注记；coverage matrix 修正 SSH-P0-LIFE-03 的不存在 spec 引用。
+- 已做：新增 `docs/remote/README.md` 作为远程主链阅读入口并在 AGENTS.md 登记；主规格 §1 状态改为「已实现（基线 `fad93b9e57`）」、§7.1 启动重连门禁字段改为 `lastOnlineAt`、新增 §8.4 设备管理合同、§9.1 并入控制端逐表盘点、§15 并入 Provider 合并遗留项；领域简化规格标注 Phase 0–4 已实现；`desktop-remote-session-renderer-reattach.md` 门禁描述改为「Host 设备级 7 天 + Renderer 不按 connected 历史过滤」；18 份过程 / 评审 / 实机记录文档移入 `docs/archive/remote-r3/`，全部入站链接（含 `.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml`）已改指归档路径；`r3-remote-ui-redesign.md` 删除 §11–§19 历史日志并标注原型未入库；`forge-agent-remote-deployment.md`、`server-remote-workspace-connection.md` 加旧主链状态注记；coverage matrix 修正 SSH-P0-LIFE-03 的不存在 spec 引用。
 - 未做：统一「candidate SHA + 自动化结果 + 实机 artifact」的发布状态入口仍由本文与 `docs/testing/r3-remote-full-rerun-2026-09-10.md` 分担；R3-ISSUE-001 / 020 关闭后在本文补发布结论即可关闭本项。
 
 ### R3-ISSUE-020：历史实机记录不能证明当前 HEAD
@@ -419,7 +419,7 @@
 - 根因：删除 legacy 资产链时，“构建并断言官方插件 MCP runtime”的责任没有落到新 staging 链任何一环。
 - 修复：`scripts/build-desktop-agent-cli.mjs` 的 MCP runtime 清单补入 `@spark/android-emulator-plugin` 与 `@spark/ios-simulator-plugin`，该脚本是桌面与 Source Server staging 共用的唯一构建入口；`stage.ts` 复制每个插件后新增 `assertOfficialPluginRuntime`，manifest 缺失或 `mcpServers` 引用的 `${SPARK_PLUGIN_ROOT}/...` 文件不存在即抛错。R2 spec 新增“官方插件 MCP runtime 不变量”条目。
 - 自动化验证：`packaging.test.ts` 新增 2 项 fail-closed 用例（缺 MCP 入口、缺 manifest），修复前失败、修复后通过；既有插件 staging 用例补断言 `dist/mcp/server.js` 被打包；`runtime-asset-scripts.test.ts` 清单断言同步。
-- 运行时验证：本地删除 `apps/spark-cli/packages/{android-emulator,ios-simulator}-plugin/dist` 后执行 `pnpm --filter @spark/server-cli stage --target linux-x64`，构建链实际重建两个插件，`zcode-server-linux-x64.tar.gz` 内四个 MCP 插件的 `runtime/packages/*/dist/mcp/server.js` 均存在，耗时约 1 分钟。未运行真实 CI `build:remote:assets`。
+- 运行时验证：本地删除 `apps/spark-cli/packages/{android-emulator,ios-simulator}-plugin/dist` 后执行 `pnpm --filter @spark/server-cli stage --target linux-x64`，构建链实际重建两个插件，`forge-server-linux-x64.tar.gz` 内四个 MCP 插件的 `runtime/packages/*/dist/mcp/server.js` 均存在，耗时约 1 分钟。未运行真实 CI `build:remote:assets`。
 - 剩余风险：`stageRelease` 现在会对所有被复制的 `*-plugin` 目录做校验，若未来新增声明 mcpServers 却不在构建清单中的官方插件，staging 会显式失败而非静默残缺，这是预期行为。
 
 ### R3-ISSUE-023：恢复态手动连接成功不发 reconnect，Registry 停在 recovering
@@ -465,7 +465,7 @@
 ### R3-ISSUE-030：Provider 共享刷新等待没有接入单调用者取消
 
 - 状态：待修复，当前无传 signal 的生产调用方；2026-10-11 登记，评审核对基线 `f5c233df918e`（CR-07）。
-- 责任位置：`zcodeAgentService.ts` 的 `generateWorkspaceText` / `testProviderModelConnectivity` 等待 `ensureAccountProviderConfigSynced` 时未消费 signal。
+- 责任位置：`forgeAgentService.ts` 的 `generateWorkspaceText` / `testProviderModelConnectivity` 等待 `ensureAccountProviderConfigSynced` 时未消费 signal。
 - 证据：真实 Service 探针中取消后仍等待刷新结束，随后以 AbortError 收口；协议客户端在后续请求发出前检查 signal，因此不会执行已取消的模型请求。该证据证明收口延迟，不表示取消失效。
 - 当前处理：仅登记。首个支持取消的生产调用方接入时，单个等待者与 signal 竞速；共享 `accountConfigSyncByClient` 刷新继续完成，不能由一个调用者取消其他调用者依赖的刷新。
 - 关闭条件：一个等待者取消时及时拒绝，其他等待者仍可完成，且已取消的模型请求不会发送；共享刷新失败仍向未取消调用者传播。
@@ -474,7 +474,7 @@
 
 - 状态：待修复；2026-10-20 在[停止和重启远端服务](../issues/remote-daemon-lifecycle/01-stop-restart-remote-service.md)讨论中登记，静态核对，未运行时复现。
 - 现象：Core 在 5 分钟内崩溃 5 次后，Supervisor 进入 `crash-loop-stopped`，仍持有 data-root 锁和 control。probe 读到的 status `pid` 为空，Desktop 自动恢复执行 `serve --daemon`；该命令只对 ready / starting / `stop-failed`+`pid:null` 特判，不先停止现有 Supervisor。fallback 模式新 Supervisor 抢锁失败，service 模式等待 ready 超时，设备停在连接失败并每 2 分钟重复失败。
-- 当前处理：新的整棵进程树 `zcode restart` 与设备卡「重启远端服务」让用户手动走出该状态。
+- 当前处理：新的整棵进程树 `forge restart` 与设备卡「重启远端服务」让用户手动走出该状态。
 - 待决：`crash-loop-stopped` 本身是防止无限崩溃重启的保护，自动恢复不应绕过崩溃预算。候选方向是识别该状态后停止自动恢复，展示“需要处理 · 远端服务反复崩溃”，主操作为重启；这会改变五态映射和设备卡主操作，需产品确认。
 - 关闭条件：确定产品方案后，覆盖 crash-loop 状态的 probe、自动恢复终止与 UI 映射，并在真实远端复现崩溃预算耗尽。
 - 运行时复现（2026-11-03）：本机 Docker systemd 容器（linux/arm64，root，无 linger）安装官方 3.17.2，保持一个
@@ -487,7 +487,7 @@
 ### R3-ISSUE-032：Supervisor 自身无响应时没有强杀兜底
 
 - 状态：待修复；2026-10-20 登记（同上讨论 Q11）。
-- 现象：Core 卡死时 Supervisor 会先 IPC shutdown、5 秒后 SIGKILL；但 Supervisor 自身事件循环卡住、control 请求超时时，`zcode stop` / `restart` 只返回 `source-server-control-unresponsive`，不清理也不 kill。
+- 现象：Core 卡死时 Supervisor 会先 IPC shutdown、5 秒后 SIGKILL；但 Supervisor 自身事件循环卡住、control 请求超时时，`forge stop` / `restart` 只返回 `source-server-control-unresponsive`，不清理也不 kill。
 - 当前处理：首期接受，设备卡显示“远端服务无响应”，用户需登录服务器处理。
 - 后续修复边界：按 `server.lock` 的 pid 与 ownerToken 确认身份后 SIGTERM → SIGKILL Supervisor，Core 因 IPC 断开自行退出；需覆盖 pid 复用、service 管理器托管与 Windows named pipe。
 - 关闭条件：卡住的 Supervisor 能被 `restart` 安全替换，且不会误杀其他 root 或其他用户的进程。
@@ -503,12 +503,12 @@
 
 - 状态：已关闭；2026-11-03 由 ZCT-2117275161536565248（Windows 3.17.2，Docker workspace）登记。
 - 现象：连接日志为 `Reusing running Source Server` → `Reused Source Server did not respond` →
-  `ZCode Server daemon exited before ready (code=1 signal=none); check …`。同一容器当天 3.17.1 起后台重试约 260 轮
+  `Forge Server daemon exited before ready (code=1 signal=none); check …`。同一容器当天 3.17.1 起后台重试约 260 轮
   报错相同，升级 3.17.2 后约 85 秒再次进入该状态；容器重启前一直连不上。
 - 根因：容器 PID 1 为 `sleep infinity` 这类不回收子进程的程序时，Supervisor 与 Core 非正常死亡后成为僵尸。
   probe 用 `kill -0` 判定快照中的 Core PID 存活并复用旧端口，握手失败后执行 `serve --daemon`；新 Supervisor
   取锁时 `/proc/<pid>/stat` 仍在、starttime 不变，身份判定把僵尸当成存活持锁者，报
-  `Another ZCode Server instance is already running` 并 exit 1（fallback 方式的输出被 `stdio: ignore` 丢弃）。
+  `Another Forge Server instance is already running` 并 exit 1（fallback 方式的输出被 `stdio: ignore` 丢弃）。
 - 复现：本机 Docker（linux/arm64）官方 3.17.2，`docker run --entrypoint sleep … infinity` 容器经 Docker transport
   安装连接后 `kill -9` Supervisor 与 Core，二者成为 `Z` 状态；Desktop 两次重连都逐字复现上述日志与
   `remote-connection-unknown`。`--init` 容器同样操作后旧进程被回收，重连成功。Supervisor 与 Core 最初为何死亡，
@@ -525,7 +525,7 @@
 - 修复：`runtime/lock.ts` 读取 Linux 进程身份时先看 `/proc/<pid>/stat` 的状态字段，`Z`/`X` 视为进程不存在；
   无身份的旧格式锁在 `kill(pid, 0)` 之前同样排除僵尸。取锁、`stop --wait` / `restart` 的停止等待与卸载守卫共用该判定。
 - 自动化验证：pending E2E `conversation-session-remote-zombie-lock-docker`（本机 Docker linux/arm64，Docker transport）
-  修复前连接失败于 `ZCode Server daemon exited before ready (code=1 signal=none); check …`，锁未被接管
+  修复前连接失败于 `Forge Server daemon exited before ready (code=1 signal=none); check …`，锁未被接管
   （`local-docker-20261103051543-9d6a22`）；修复后进入目录选择，新 Supervisor 持锁，僵尸保持原状
   （`local-docker-20261103051901-114865`）。
 - 运行时回归：同批 `ssh-remote-p0`、`ssh-remote-connection-p0`、Docker / SSH 残留锁接管、停止远端服务、卸载通过；
@@ -556,10 +556,10 @@
   （2 秒上限）。错误首句与公开码不变，Desktop 无改动。
 - 自动化验证：pending E2E `conversation-session-ssh-remote-supervisor-lock-failure` 与
   `conversation-session-ssh-remote-crash-loop-detail`（本机 Docker linux/arm64）。修复前默认 runner 只有
-  `ZCode Server daemon exited before ready (code=1 signal=none); check …`（`local-docker-20261103050918-39c99c`）；
+  `Forge Server daemon exited before ready (code=1 signal=none); check …`（`local-docker-20261103050918-39c99c`）；
   `--systemd` 下锁被身份一致但不应答 control 的存活进程持有时，只有无后缀的 `Timed out waiting for Server ready`
   （`local-docker-20261103060008-685e72`），与 A 组现场逐字一致。修复后 detached fallback 报
-  `… (supervisor: Another ZCode Server instance is already running)`、crash-loop 另带
+  `… (supervisor: Another Forge Server instance is already running)`、crash-loop 另带
   `running supervisor: state=crash-loop-stopped, last exit: …`（`local-docker-20261103051901-114865`）；OS service 另带
   `service: ActiveState=failed SubState=failed Result=exit-code ExecMainStatus=1 NRestarts=5`
   （`local-docker-20261103054344-f1362a`、`local-docker-20261103054553-f1e1e8`）。回归范围同 R3-ISSUE-034 修复记录。

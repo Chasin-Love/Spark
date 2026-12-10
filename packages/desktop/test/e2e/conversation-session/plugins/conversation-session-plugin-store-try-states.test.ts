@@ -207,14 +207,14 @@ async function seedLifecycleMarketplaceCache(marketplaceRoot: string): Promise<v
           // install/enable operations look stuck. This isolated HOME only needs to declare refreshed, and PLG12 does not verify the public network catalog.
           {
             addedAt: "2026-07-31T00:00:00.000Z",
-            description: "Deterministic offline ZCode marketplace marker",
-            id: "zcode-plugins-official",
+            description: "Deterministic offline Forge marketplace marker",
+            id: "spark-plugins-official",
             lastUpdated: "2099-01-01T00:00:00.000Z",
-            name: "zcode-plugins-official",
+            name: "spark-plugins-official",
             pluginCount: 1,
             source: {
               source: "url",
-              url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+              url: "https://cdn-forge.z.ai/forge/official-plugin/marketplace.json",
             },
           },
           {
@@ -266,9 +266,9 @@ async function waitForEnabledSwitchState(enabled: boolean): Promise<void> {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __forgeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath,
+      ).__forgeTabStoreE2E?.getState().activeWorkspacePath,
   );
   if (!workspacePath) throw new Error("Plugin 试用没有当前 workspace");
   await browser.waitUntil(

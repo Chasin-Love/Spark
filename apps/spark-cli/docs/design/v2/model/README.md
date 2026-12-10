@@ -112,7 +112,7 @@ saves only the `provider/model` reference of the current main model.
 
 ```json
 {
-  "$schema": "https://zcode.ai/schema/config-v2.json",
+  "$schema": "https://forge.ai/schema/config-v2.json",
   "provider": {
     "deepseek": {
       "kind": "openai-compatible",
@@ -163,7 +163,7 @@ The config file supports neither an inline model target nor the old `small_model
 
 ```json
 {
-  "$schema": "https://zcode.ai/schema/config-v2.json",
+  "$schema": "https://forge.ai/schema/config-v2.json",
   "provider": {
     "provider-auth-zai": {
       "kind": "openai-compatible",
@@ -307,7 +307,7 @@ OpenAI-compatible replay:
 
 Principles:
 
-- Spark's own environment variables keep using the `ZCODE_` prefix.
+- Spark's own environment variables keep using the `FORGE_` prefix.
 - If no `~/.spark/cli/config.json` containing a model config, project config, session config or CLI override is loaded, the model request must fail, with the error code `model_config_missing`.
 - Neither `modelCatalog.overrides` nor `SPARK_API_KEY` can make a model usable on its own; they only provide capability metadata or a key fallback.
 - `SPARK_MODEL` is the only entry that can declare the currently runnable model from an environment variable. When a non-empty `SPARK_MODEL` exists, the env scope generates a complete main model target and overrides the `model` config in user/project `config.json` by config priority; this is equivalent to this process ignoring the model choice and provider connection in the files. CLI/session override is still higher than env.
@@ -373,19 +373,19 @@ Principles:
 The adapter per-request layer uniformly sends the following attribution headers on outbound model requests:
 
 - `x-request-id`: required, equal to the `requestId` of the current physical model request.
-- `x-zcode-trace-id`: required, equal to the `traceId` of the current model request.
+- `x-forge-trace-id`: required, equal to the `traceId` of the current model request.
 - `x-session-id`: sent when a session exists, using the session id with the internal prefix stripped.
 - `x-query-id`: sent when a query exists, using the query id with the internal prefix stripped.
-- `x-zcode-session-type`: required, and can only be `main`, `subagent`, `side_chat` or `other`.
+- `x-forge-session-type`: required, and can only be `main`, `subagent`, `side_chat` or `other`.
   `selection_side_chat` (including `/side`, `/btw`) maps to `side_chat`. The runtime model handle
   binds the host session type uniformly; title, Memory and tool-internal requests inherit the host; standalone workspace requests are `other`.
   Independent of the purpose field below, and the session type is not overwritten by purpose. For the full semantics see
   `docs/superpowers/specs/2026-06-09-agent-model-request-session-header-design.md`。
-- `x-zcode-query-source`: sent when a legal `metadata.querySource` exists, keeping call purposes such as `compact`,
+- `x-forge-query-source`: sent when a legal `metadata.querySource` exists, keeping call purposes such as `compact`,
   `session_title`, `project_memory_extract`. After trimming leading and trailing whitespace only 1-128
   ASCII letters, digits, underscores, dots, colons or hyphens are accepted; when missing or illegal it is omitted, and does not fall back to a static header
   of the same name. generate/stream, retries and requests that skip the transcript share this rule.
-- `x-zcode-session-features`: capability tags used so far in this session (such as `workflow_cmd`, `workflow_auto`),
+- `x-forge-session-features`: capability tags used so far in this session (such as `workflow_cmd`, `workflow_auto`),
   comma-separated, in dictionary order, only growing. Omitted when there are no tags or the value is illegal; not sent for standalone workspace requests; a static provider
   header of the same name is removed. For the owner, inheritance and cold-resume rules see [session-features-header.md](session-features-header.md).
 

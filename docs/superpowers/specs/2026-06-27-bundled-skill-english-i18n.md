@@ -12,7 +12,7 @@ The official built-in skills' descriptions are currently some Chinese, some Engl
 ## Goals
 
 - Only provide Chinese / English descriptions for official built-in skills in the `/` and `$` candidate panels.
-- User custom skills, third-party skills, Agent runtime injections and the CLI `zcode skills` output stay as-is.
+- User custom skills, third-party skills, Agent runtime injections and the CLI `forge skills` output stay as-is.
 - One localization helper is reused by both the `/` skill candidates and the `$` skill mention candidates, avoiding copy drift between the two.
 - A skill with no localization hit keeps using the server-returned `description`.
 
@@ -35,7 +35,7 @@ Add a UI-side helper:
 Integration points:
 
 - `buildSkillSuggestions()` in `packages/ui/src/slashCommandHelpers.ts` takes the current locale and uses the helper to generate the `/` panel skill candidate descriptions.
-- `packages/ui/src/mentions/providers/skillsMentionProvider.ts` reads the locale from `useZCodeIntl()` and uses the same helper to generate the `$` panel skill candidate descriptions and source labels.
+- `packages/ui/src/mentions/providers/skillsMentionProvider.ts` reads the locale from `useForgeIntl()` and uses the same helper to generate the `$` panel skill candidate descriptions and source labels.
 
 ## Verification
 

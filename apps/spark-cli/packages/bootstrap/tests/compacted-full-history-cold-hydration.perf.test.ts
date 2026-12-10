@@ -14,9 +14,9 @@ import {
   type TurnId,
 } from "@spark/contracts";
 import { activeSessionMessages } from "@spark/core";
-import { conversationTopicFrameSchema } from "@spark/shared/zcode-protocol-v4";
-import { mergeColdConversationEvents } from "../src/zcode-protocol-v4/cold-event-merge.js";
-import { ConversationTopicPublisher } from "../src/zcode-protocol-v4/conversation-topic-publisher.js";
+import { conversationTopicFrameSchema } from "@spark/shared/forge-protocol-v4";
+import { mergeColdConversationEvents } from "../src/forge-protocol-v4/cold-event-merge.js";
+import { ConversationTopicPublisher } from "../src/forge-protocol-v4/conversation-topic-publisher.js";
 
 const SESSION_ID = "perf03-compacted-full-history-cold-hydration";
 const PRECOMPACT_TURN_COUNT = 4_842;
@@ -391,7 +391,7 @@ function ticketCheckpoints(): SessionEvent[] {
         messageId,
         targetMessageId: messageId,
         scope: "workspace",
-        snapshotRef: `zcode-artifact://${SESSION_ID}/perf03-checkpoint-${index}`,
+        snapshotRef: `forge-artifact://${SESSION_ID}/perf03-checkpoint-${index}`,
         fileCount: 1,
       },
     };

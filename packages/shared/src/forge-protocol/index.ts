@@ -98,7 +98,7 @@ import {
   OFFICIAL_MCP_AUTH_PORT_FAILURE_REASONS,
 } from "../official-mcp-auth.js";
 import {
-  sparkSyntheticUserMessageSourceSchema as legacyZcodeSyntheticUserMessageSourceSchema,
+  sparkSyntheticUserMessageSourceSchema as legacyForgeSyntheticUserMessageSourceSchema,
   sparkDeliveryKindSchema,
   sparkInteractionRequestOriginSchema,
   sparkMessagePartSchema,
@@ -762,7 +762,7 @@ export type SparkDeliveryKind = z.infer<typeof sparkDeliveryKindSchema>;
 // TurnStarted and the persistent message must share the same source vocabulary; otherwise a live event can pass while a cold
 // message is rejected at the app/agent boundary, splitting continuous/replayable semantics.
 // The persistent message and input reuse the same source schema; agent_listing_delta is only provider context and does not trigger a new turn.
-const sparkTurnInputSourceSchema = legacyZcodeSyntheticUserMessageSourceSchema;
+const sparkTurnInputSourceSchema = legacyForgeSyntheticUserMessageSourceSchema;
 export const sparkSessionPersistenceSchema = z.enum(["immediate", "deferred"]);
 export type SparkSessionPersistence = z.infer<typeof sparkSessionPersistenceSchema>;
 export type SparkWorkspaceRef = z.infer<typeof forgeWorkspaceRefSchema>;

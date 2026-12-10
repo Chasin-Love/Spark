@@ -5,7 +5,7 @@
 The main session and all subagents of one workspace run in the same runtime process (app-server). When the process exits unexpectedly
 (for example on Windows when the system commit memory is exhausted, exit code `0xE0000008`, with no stderr written):
 
-- The desktop only records `ZCode agent process exited unexpectedly` in the log and stability telemetry, with nothing shown in the UI;
+- The desktop only records `Forge agent process exited unexpectedly` in the log and stability telemetry, with nothing shown in the UI;
 - the session pane keeps the old snapshot and reconnects at 250 ms / 1 s / 3 s (reconnecting spawns a new process), while during the reconnect window the capsule timer keeps running and the
   stop button points at an execution that no longer exists; when all three attempts fail, the pane switches to a subscription-error panel while the capsule still shows the running items from the old snapshot;
 - cold recovery after reconnect is finalized by the CLI: turns and tool calls are collapsed to cancelled, subagents left by the previous generation are collapsed to `lost`, and the main agent is told
@@ -33,7 +33,7 @@ Old app-server    Host (process manager)                Renderer (SessionPane)
 
 ## Behavior
 
-- Event: `IZCodeAgentService.onAgentRuntimeExited`, with a payload containing `workspaceKey`, `exitCode`, `signal`,
+- Event: `IForgeAgentService.onAgentRuntimeExited`, with a payload containing `workspaceKey`, `exitCode`, `signal`,
   `cause`, `exitedAt`. `cause` is classified by `@spark/shared/agent-crash-diagnostic`'s
   `classifyAgentProcessExitCause`, the same rule set as stability telemetry; currently only `native_out_of_memory`
   (Windows `0xE0000008`). Proactive terminations such as reclamation, generation change, and shutdown, and the mcp-status / plugin lanes, are not published.

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MessageWithParts, SessionGoal, SessionStorePort } from "@spark/contracts";
 import { getConversationModelOnlyTurnTriggerSource } from "@spark/shared";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
-import { resolveStableForkTargetFromTranscript } from "../src/zcode-protocol-v4/stable-fork-target.js";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
+import { synthesizeEventsFromMessages } from "../src/forge-protocol-v4/transcript-hydration.js";
+import { resolveStableForkTargetFromTranscript } from "../src/forge-protocol-v4/stable-fork-target.js";
 
 function message(info: Record<string, unknown>): MessageWithParts {
   return { info: { sessionID: "s1", ...info }, parts: [] } as unknown as MessageWithParts;

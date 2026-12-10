@@ -5,7 +5,7 @@ import type {
   SessionEventStorePort,
   SessionStorePort,
 } from "@spark/contracts";
-import { persistAssistantFeedback } from "../src/zcode-protocol-v4/assistant-feedback-persistence.js";
+import { persistAssistantFeedback } from "../src/forge-protocol-v4/assistant-feedback-persistence.js";
 
 function assistantInfo(): MessageInfo {
   return {

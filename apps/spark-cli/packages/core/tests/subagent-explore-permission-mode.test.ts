@@ -228,7 +228,7 @@ describe("subagent plan reminder after compact", () => {
         mode: "build",
         planEnabled: true,
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-plan-compact-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-plan-compact-")),
           profiles: [
             {
               name: "plan-reviewer",
@@ -345,7 +345,7 @@ describe("resumed subagent recomputes its mode from the parent", () => {
           display: { name: "bash" },
         },
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-resume-mode-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-resume-mode-")),
           profiles: [
             {
               name: "fixture-child",
@@ -472,7 +472,7 @@ describe("resumed subagent recomputes its mode from the parent", () => {
           display: { name: "bash" },
         },
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-resume-plan-tool-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-resume-plan-tool-")),
           profiles: [
             {
               name: "fixture-child",

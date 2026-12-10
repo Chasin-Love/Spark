@@ -72,7 +72,7 @@ and its `default` subdirectory both do not exist. This is a missing startup work
 
 Responsibility boundary: `packages/desktop/src/main/startupWorkspace.ts:resolveStartupWindowBootstrap`
 hands off with `agentSpawnFallbackCwd` of `index.ts`, and does not guarantee that the app-owned cwd passed to storage preparation exists.
-`resolveZCodeAgentSpawnCwd` keeps the original path when both the requested and the fallback directories are unavailable, so the CLI's rejection conforms to the path admission contract.
+`resolveForgeAgentSpawnCwd` keeps the original path when both the requested and the fallback directories are unavailable, so the CLI's rejection conforms to the path admission contract.
 
 Counter-evidence and minimal probes:
 

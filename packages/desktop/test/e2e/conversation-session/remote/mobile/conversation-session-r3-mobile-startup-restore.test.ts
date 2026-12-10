@@ -28,8 +28,8 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 };
 async function remoteStatus() {
   const serialized = await browser.execute(async () => {
     const bridge = (
-      window as Window & { zcode?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
-    ).zcode;
+      window as Window & { forge?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
+    ).forge;
     if (!bridge) throw new Error("缺少 preload 远控接口");
     // WebDriver treats the error field of a returned object as a protocol error; serialize it and restore the real state on the test side.
     return JSON.stringify(await bridge.getWebRemoteControlStatus());

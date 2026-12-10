@@ -2,7 +2,7 @@
 // Candidates and the fields to carry are derived only from the current projection; when the dialog confirms they are recomputed from the projection at that time, not caching the list from when the dialog opened.
 import { useCallback, useEffect, useRef } from "react";
 import { isHighspeedProviderId, SPARK_AGENT_PROVIDER, type ModelSelection } from "@spark/shared";
-import type { CommandAck, QueueItem, SubmissionMode } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, QueueItem, SubmissionMode } from "@spark/shared/forge-protocol-v4";
 import { TID_V4_COMPOSER_EDIT_APPLY_QUEUE_DIALOG } from "@spark/shared/test-ids";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { toast } from "@/components/ui/toast.js";

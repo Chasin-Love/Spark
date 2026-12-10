@@ -90,11 +90,11 @@ Run this round:
 
 Test fixture correction: the old template of process-provider-registry-runtime lacked the nameMap/config shell, models lacked the required reasoningLevel, and the Personal fixture carried deprecated matchRules, causing 4 failures. Only the test input was aligned; the production Schema was not loosened and no compatibility with an unshipped format was added; all 10 cases pass again.
 
-Product verification: on Air a new isolated directory `/Users/dev/zcode-todo99-e2e.AurUlf` was created without touching the running daily App; offline install still failed with keychain -25308 because of a private CUA Git dependency. The user authorized switching to Pro, where managed SSH is available, in the isolated directory `/Users/dev/zcode-todo99-e2e.1lO3PN`. W99-E01..06 stay pending until the corresponding request/process/cross-device evidence is obtained; they must not be promoted on this page's integration tests alone.
+Product verification: on Air a new isolated directory `/Users/dev/forge-todo99-e2e.AurUlf` was created without touching the running daily App; offline install still failed with keychain -25308 because of a private CUA Git dependency. The user authorized switching to Pro, where managed SSH is available, in the isolated directory `/Users/dev/forge-todo99-e2e.1lO3PN`. W99-E01..06 stay pending until the corresponding request/process/cross-device evidence is obtained; they must not be promoted on this page's integration tests alone.
 
 ### Additionally Found Existing Failures
 
-The `zcode-protocol.test.ts` "remote SSH/WSL disables all Cron by default" still fails: the actual denylist has only Bash, while 4 more Cron are expected. The baseline has the same difference; the production source keeps the unused remote tool constants/identity import. The assertion was not deleted for an all-green, and Cron product semantics were not changed on our own; the original disable contract needs a separate check.
+The `forge-protocol.test.ts` "remote SSH/WSL disables all Cron by default" still fails: the actual denylist has only Bash, while 4 more Cron are expected. The baseline has the same difference; the production source keeps the unused remote tool constants/identity import. The assertion was not deleted for an all-green, and Cron product semantics were not changed on our own; the original disable contract needs a separate check.
 
 ## 6. Doc and Graph Corrections
 
@@ -104,7 +104,7 @@ Also corrected the stale paragraphs of the Agent tool chain docs: the formal Mar
 
 ## 7. Pro Real Device and Final Wrap-Up (2026-09-09)
 
-Test directory `/Users/dev/zcode-todo99-e2e.1lO3PN`, Node 24.14.0, Electron/Chrome 146; using an isolated copy of the current worktree source, without changing the Pro daily data or Git checkout, and without touching the keychain. The code baseline is at the top of the page, plus the Todo99 changes pending commit. A build without `.git` shows unknown, so the build-embedded version cannot replace the source recorded here.
+Test directory `/Users/dev/forge-todo99-e2e.1lO3PN`, Node 24.14.0, Electron/Chrome 146; using an isolated copy of the current worktree source, without changing the Pro daily data or Git checkout, and without touching the keychain. The code baseline is at the top of the page, plus the Todo99 changes pending commit. A build without `.git` shows unknown, so the build-embedded version cannot replace the source recorded here.
 
 | Case / run | Result and actual evidence |
 | --- | --- |

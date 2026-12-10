@@ -18,16 +18,16 @@ import WebSocket from "ws";
 import { dockerPlatformForTarget, resolveVerificationTarget } from "./verify-remote-ssh-target.mjs";
 import { assert, findFreePort, retry, run } from "./verify-remote-ssh-runtime.mjs";
 
-const HOST_CAPABILITY_HEADER = "x-zcode-rpc-host-capability";
+const HOST_CAPABILITY_HEADER = "x-forge-rpc-host-capability";
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const keep = argv.includes("--keep");
 const verifySystemd = !argv.includes("--skip-systemd");
 const target = resolveVerificationTarget(readArg("--target"));
 const dockerPlatform = dockerPlatformForTarget(target);
-const releaseArchive = join(packageRoot, "dist-release", `zcode-server-${target}.tar.gz`);
-const containerName = `zcode-server-verify-${process.pid}`;
-const imageTag = "zcode-server-verify-sshd:ubuntu22";
+const releaseArchive = join(packageRoot, "dist-release", `forge-server-${target}.tar.gz`);
+const containerName = `forge-server-verify-${process.pid}`;
+const imageTag = "forge-server-verify-sshd:ubuntu22";
 
 const log = (...args) => console.log("[verify-remote-ssh]", ...args);
 const cleanups = [];
@@ -48,7 +48,7 @@ async function main() {
   });
 
   // One-time ssh key; the container trusts only the public key generated for this run.
-  const workDir = await mkdtemp(join(tmpdir(), "zcode-server-verify-"));
+  const workDir = await mkdtemp(join(tmpdir(), "forge-server-verify-"));
   cleanups.push(() => rm(workDir, { force: true, recursive: true }));
   const keyPath = join(workDir, "id_ed25519");
   await run("ssh-keygen", ["-t", "ed25519", "-N", "", "-q", "-f", keyPath]);
@@ -139,14 +139,14 @@ async function main() {
     `${sshTargetHost}:/root/`,
   ]);
   await ssh(
-    `mkdir -p /root/zcode-bootstrap && tar -xzf /root/zcode-server-${target}.tar.gz -C /root/zcode-bootstrap --strip-components=1`,
+    `mkdir -p /root/forge-bootstrap && tar -xzf /root/forge-server-${target}.tar.gz -C /root/forge-bootstrap --strip-components=1`,
   );
 
-  log("install archive through bootstrap bin/zcode");
+  log("install archive through bootstrap bin/forge");
   const serverRoot = "/root/.spark/server";
-  const remoteArchive = `/root/zcode-server-${target}.tar.gz`;
+  const remoteArchive = `/root/forge-server-${target}.tar.gz`;
   const { stdout: installOutput } = await ssh(
-    `/root/zcode-bootstrap/bin/zcode update --from-archive ${remoteArchive} --server-root ${serverRoot} --json`,
+    `/root/forge-bootstrap/bin/forge update --from-archive ${remoteArchive} --server-root ${serverRoot} --json`,
   );
   const installResult = JSON.parse(installOutput.trim().split("\n").pop());
   assert(installResult.applied === true, `archive install applied, got: ${installOutput}`);
@@ -156,7 +156,7 @@ async function main() {
   );
 
   log("start daemon on remote");
-  const stableZcode = `${serverRoot}/bin/zcode`;
+  const stableForge = `${serverRoot}/bin/forge`;
   const serviceEnvironment = verifySystemd
     ? "XDG_RUNTIME_DIR=/run/user/0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/0/bus"
     : "";
@@ -164,7 +164,7 @@ async function main() {
     await ssh("loginctl enable-linger root && systemctl start user@0.service");
   }
   const { stdout: daemonOutput } = await ssh(
-    `${serviceEnvironment} ${stableZcode} serve --daemon --server-root ${serverRoot} --json`,
+    `${serviceEnvironment} ${stableForge} serve --daemon --server-root ${serverRoot} --json`,
   );
   const daemonStatus = JSON.parse(daemonOutput.trim().split("\n").pop());
   assert(daemonStatus.state === "ready", `daemon ready, got: ${daemonOutput}`);
@@ -178,7 +178,7 @@ async function main() {
   );
   if (verifySystemd) {
     const { stdout: unitFiles } = await ssh(
-      `${serviceEnvironment} systemctl --user list-unit-files 'com.zhipu.zcode.server.*.service' --no-legend`,
+      `${serviceEnvironment} systemctl --user list-unit-files 'com.zhipu.forge.server.*.service' --no-legend`,
     );
     assert(unitFiles.includes("enabled"), `systemd user unit enabled: ${unitFiles}`);
   }
@@ -274,21 +274,21 @@ async function main() {
   // linux pty.node goes through the @lydell completion path (special-cased at packaging time) and must be verified loadable on the real target platform.
   log("verify node-pty spawns a real pty on remote");
   await ssh(
-    `RELEASE_DIR=$(/root/zcode-bootstrap/runtime/node -e "console.log(JSON.parse(require('node:fs').readFileSync('${serverRoot}/current.json','utf8')).releaseDir)") && cd "$RELEASE_DIR/runtime" && ./node -e "const pty=require('node-pty');const p=pty.spawn('/bin/echo',['pty-ok'],{cols:80,rows:24});let o='';p.onData(d=>o+=d);p.onExit(()=>{process.exit(o.includes('pty-ok')?0:1)})"`,
+    `RELEASE_DIR=$(/root/forge-bootstrap/runtime/node -e "console.log(JSON.parse(require('node:fs').readFileSync('${serverRoot}/current.json','utf8')).releaseDir)") && cd "$RELEASE_DIR/runtime" && ./node -e "const pty=require('node-pty');const p=pty.spawn('/bin/echo',['pty-ok'],{cols:80,rows:24});let o='';p.onData(d=>o+=d);p.onExit(()=>{process.exit(o.includes('pty-ok')?0:1)})"`,
   );
   log("node-pty ok");
 
   log("verify remote lifecycle status/stop");
   const { stdout: statusOutput } = await ssh(
-    `${stableZcode} status --server-root ${serverRoot} --json`,
+    `${stableForge} status --server-root ${serverRoot} --json`,
   );
   assert(
     JSON.parse(statusOutput.trim().split("\n").pop()).state === "ready",
     "remote status ready",
   );
-  await ssh(`${stableZcode} stop --server-root ${serverRoot} --json`);
+  await ssh(`${stableForge} stop --server-root ${serverRoot} --json`);
   const { stdout: stoppedOutput } = await ssh(
-    `${stableZcode} status --server-root ${serverRoot} --json`,
+    `${stableForge} status --server-root ${serverRoot} --json`,
   );
   const stopped = JSON.parse(stoppedOutput.trim().split("\n").pop());
   assert(stopped.state === "stopped", `remote stopped, got ${stopped.state}`);

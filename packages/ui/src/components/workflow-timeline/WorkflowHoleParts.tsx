@@ -1,5 +1,5 @@
 import { PenIcon } from "lucide-react";
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import type { TimelineHole } from "./timeline-holes.js";

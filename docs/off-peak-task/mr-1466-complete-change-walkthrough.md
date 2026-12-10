@@ -44,7 +44,7 @@
 同时夹带两个非核心但确实属于 MR 的改动：
 
 - GitLab CI 允许 API source 触发部分手动测试/构建链路。
-- `mise run dev` 使用独立 `~/.zcode-dev-home`，隔离生产数据目录。
+- `mise run dev` 使用独立 `~/.forge-dev-home`，隔离生产数据目录。
 
 ## 2. 最终产品语义
 
@@ -132,7 +132,7 @@ Desktop Main Process ◄──────── Scheduler Utility Process
   │
   └─ powerSaveBlocker (global setting)
 
-Agent / zcode-cli
+Agent / forge-cli
   ├─ persistent session model = user's workspace model
   ├─ per-turn catalog/model overlay = builtin:offpeak-idle-plan
   ├─ POST /api/v1/off-peak/anthropic/v1/messages
@@ -438,9 +438,9 @@ desktop/scheduler restart
 
 ### 7.2 鉴权
 
-- ticket JSON 接口统一带 `Authorization: Bearer <ZCode JWT>` 和 `x-coding-plan-api-key`。
+- ticket JSON 接口统一带 `Authorization: Bearer <Forge JWT>` 和 `x-coding-plan-api-key`。
 - messages 端点还带 `X-Off-Peak-Ticket-ID`。
-- JWT 从 credential key `zcodejwttoken` 读取。
+- JWT 从 credential key `forgejwttoken` 读取。
 - Coding Plan key 按当前 provider family 与 selected connection 解析：ZAI/BigModel 个人套餐读取所选
   provider 的原始 `apiKey`，BigModel Team 复用既有 runtime-key helper 生成 `${apiKey}.${secretKey}`。
 - Start Plan、API Key mode、未选择、active OAuth provider 与所选 family 不一致、disabled/stale
@@ -744,11 +744,11 @@ AppSettings.keepAwakeWhileRunning
 
 ### 16.2 mise 开发目录隔离
 
-- `mise run dev` 增加 `SPARK_DATA_BASE_DIR={{env.HOME}}/.zcode-dev-home`。
+- `mise run dev` 增加 `SPARK_DATA_BASE_DIR={{env.HOME}}/.forge-dev-home`。
 - 开发态桌面数据与默认 `~/.spark` 生产数据隔离。
 - 文档和 root build script test 同步。
 - `pnpm dev:desktop:test` 的既有语义未被改成相同入口。
-- OAuth 自定义 scheme `zcode://` 仍可能与已安装正式版竞争，这是隔离 data dir 无法解决的系统注册边界。
+- OAuth 自定义 scheme `forge://` 仍可能与已安装正式版竞争，这是隔离 data dir 无法解决的系统注册边界。
 
 ### 16.3 文档
 
@@ -906,16 +906,16 @@ ADR supersession 规则；批准切 provider 仍被标为未实现能力，而�
 | 9 | M | +45/-15 | `apps/spark-cli/packages/bootstrap/src/app/model-catalog-overlay.ts` | 把 runtime overlay 拆成 workspace 层与 turn 层，支持单轮安装、清理及 registry 刷新。 |
 | 10 | M | +19/-8 | `apps/spark-cli/packages/bootstrap/src/app/session-facade.ts` | session facade 增加 turn runtime model 生命周期，并在 turn 结束恢复用户模型。 |
 | 11 | M | +14/-1 | `apps/spark-cli/packages/bootstrap/src/app/types.ts` | 扩展 model catalog overlay/session 类型，表达 turn-scoped overlay。 |
-| 12 | M | +51/-12 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-flow.ts` | session 创建/恢复流处理显式用户模型及 turn overlay 清理顺序。 |
-| 13 | M | +18/-0 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts` | prompt turn 接收并安装 turnRuntimeModel，记录前一模型以便终态恢复。 |
-| 14 | M | +10/-0 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/types.ts` | 命令上下文类型增加 turn runtime model/恢复信息。 |
-| 15 | M | +3/-0 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts` | 把 Off-Peak queued retry 投影为可恢复 rate-limit fault。 |
-| 16 | M | +61/-0 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts` | 旧桥接层透传 turnRuntimeModel，保持 v4 native/bridge 两条命令路径一致。 |
-| 17 | M | +53/-3 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts` | workspace catalog 热更新时保留 turn overlay，并处理已移除原模型的安全回退。 |
+| 12 | M | +51/-12 | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/session-flow.ts` | session 创建/恢复流处理显式用户模型及 turn overlay 清理顺序。 |
+| 13 | M | +18/-0 | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/prompt-turn.ts` | prompt turn 接收并安装 turnRuntimeModel，记录前一模型以便终态恢复。 |
+| 14 | M | +10/-0 | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/types.ts` | 命令上下文类型增加 turn runtime model/恢复信息。 |
+| 15 | M | +3/-0 | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts` | 把 Off-Peak queued retry 投影为可恢复 rate-limit fault。 |
+| 16 | M | +61/-0 | `apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts` | 旧桥接层透传 turnRuntimeModel，保持 v4 native/bridge 两条命令路径一致。 |
+| 17 | M | +53/-3 | `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts` | workspace catalog 热更新时保留 turn overlay，并处理已移除原模型的安全回退。 |
 | 18 | M | +69/-0 | `apps/spark-cli/packages/bootstrap/tests/model-catalog-overlay.test.ts` | 验证 workspace/turn 双层 overlay 的合并、替换和清理。 |
 | 19 | A | +131/-0 | `apps/spark-cli/packages/bootstrap/tests/offpeak-turn-model-overlay.test.ts` | 验证闲时单轮 provider 生效、终态前恢复、排队用户消息不串用临时 provider。 |
 | 20 | M | +69/-0 | `apps/spark-cli/packages/bootstrap/tests/v4-native-commands.test.ts` | 覆盖 native v4 sendText 的 turnRuntimeModel 参数和 busy 拒绝边界。 |
-| 21 | M | +53/-0 | `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts` | 覆盖 bridge 协议的临时模型透传和恢复行为。 |
+| 21 | M | +53/-0 | `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts` | 覆盖 bridge 协议的临时模型透传和恢复行为。 |
 | 22 | M | +2/-0 | `apps/spark-cli/packages/contracts/src/model/index.ts` | 模型合同增加 Off-Peak queued retry reason。 |
 | 23 | M | +30/-0 | `docs/conversation-session-case-catalog.md` | 登记 OP01–OP09 闲时 session 生命周期、续跑、恢复和 provider 边界案例。 |
 | 24 | M | +6/-1 | `docs/development-mise-runtime.md` | 记录 mise dev 使用独立数据目录及与其他开发入口/OAuth scheme 的边界。 |
@@ -927,7 +927,7 @@ ADR supersession 规则；批准切 provider 仍被标为未实现能力，而�
 | 30 | M | +327/-128 | `docs/off-peak-task/tech-design.md` | 原 MR Head 扩充设计但混有规划期语义；2026-07-22 follow-up 已对齐最终接口、额度、Provider 和 permission 边界。 |
 | 31 | M | +23/-0 | `docs/testing/conversation-session-e2e-coverage-matrix.md` | 增加 Off-Peak case 覆盖矩阵，区分已覆盖、planned 与 pending execution。 |
 | 32 | M | +9/-4 | `docs/ui/scheduled-tasks-main-view.md` | 明确 Scheduled 与 Idle-time task 在 Automations 主视图中的并存和边界。 |
-| 33 | M | +2/-1 | `mise.toml` | 为 mise dev 注入 SPARK_DATA_BASE_DIR=~/.zcode-dev-home，隔离正式数据。 |
+| 33 | M | +2/-1 | `mise.toml` | 为 mise dev 注入 SPARK_DATA_BASE_DIR=~/.forge-dev-home，隔离正式数据。 |
 | 34 | M | +5/-0 | `packages/client/src/remoteServiceAccess.ts` | remote service accessor 暴露 IOffPeakTaskService 合同；不等于 mobile remote 开启产品。 |
 | 35 | M | +381/-0 | `packages/desktop/src/host/index.ts` | 实现 host 侧 Off-Peak runtime 装配、双凭证、用户模型解析、首次 session 创建、续跑派发、终态订阅与 3102 闭环。 |
 | 36 | M | +62/-0 | `packages/desktop/src/main/desktopCronScheduler.ts` | 在 main 调度桥中转 OffPeakRun/Result、scheduler wake 和 active count 消息。 |
@@ -955,18 +955,18 @@ ADR supersession 规则；批准切 provider 仍被标为未实现能力，而�
 | 58 | A | +44/-0 | `packages/services/src/session/offPeakTask.ts` | 定义 IOffPeakTaskService RPC 合同、编辑参数和 service descriptor。 |
 | 59 | A | +727/-0 | `packages/services/src/session/offPeakTaskRepo.ts` | 新增 off_peak_tasks SQLite schema、迁移、查询、条件状态转换、事务 claim、恢复、续跑及 settle outbox。 |
 | 60 | A | +453/-0 | `packages/services/src/session/offPeakTaskService.ts` | 新增取号后落库、CRUD、暂停/继续、ticket 批量同步、重取、scheduler wake 和核销编排。 |
-| 61 | M | +11/-0 | `packages/services/src/session/zcodeTaskService.ts` | sendText 请求支持可选 turnRuntimeModel。 |
-| 62 | M | +2/-0 | `packages/services/src/spark-agent/zcodeAgent.ts` | Agent 发送接口类型透传临时 runtime model。 |
-| 63 | M | +5/-0 | `packages/services/src/spark-agent/zcodeAgentService.ts` | Agent service 继续透传 turnRuntimeModel 到协议层。 |
-| 64 | M | +12/-2 | `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts` | task adapter 将临时模型放入 session/sendText，并保持旧调用兼容。 |
+| 61 | M | +11/-0 | `packages/services/src/session/forgeTaskService.ts` | sendText 请求支持可选 turnRuntimeModel。 |
+| 62 | M | +2/-0 | `packages/services/src/spark-agent/forgeAgent.ts` | Agent 发送接口类型透传临时 runtime model。 |
+| 63 | M | +5/-0 | `packages/services/src/spark-agent/forgeAgentService.ts` | Agent service 继续透传 turnRuntimeModel 到协议层。 |
+| 64 | M | +12/-2 | `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts` | task adapter 将临时模型放入 session/sendText，并保持旧调用兼容。 |
 | 65 | A | +115/-0 | `packages/services/test/offPeakClientConfig.test.ts` | 覆盖灰度 enable、allowed models、计划状态和配置缺失边界。 |
 | 66 | A | +173/-0 | `packages/services/test/offPeakE2eIntegration.test.ts` | 以 mock 验证取号、ready、消息准入、终态/续跑等服务级闭环。 |
 | 67 | A | +101/-0 | `packages/services/test/offPeakRuntimeModel.test.ts` | 覆盖凭证缺失、provider 配置、header 和多 provider 用户模型选择。 |
 | 68 | A | +259/-0 | `packages/services/test/offPeakServerClient.test.ts` | 覆盖五类 server interaction 的解析、信封、null、超时/错误和 availability 约束。 |
 | 69 | A | +487/-0 | `packages/services/test/offPeakTaskRepo.test.ts` | 系统覆盖 schema、CRUD、编辑守卫、claim、终态、恢复、History 和 outbox。 |
 | 70 | A | +301/-0 | `packages/services/test/offPeakTaskService.test.ts` | 覆盖 create/cancel/pause/continue/sync/retake/settle 与服务端异常分支。 |
-| 71 | M | +2/-0 | `packages/services/test/zcodeAgentService.providerRegistry.test.ts` | 调整 provider registry 测试以容纳临时 runtime model 透传。 |
-| 72 | M | +20/-0 | `packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts` | 确保新增 off_peak_tasks 不破坏 legacy task index 兼容和初始化。 |
+| 71 | M | +2/-0 | `packages/services/test/forgeAgentService.providerRegistry.test.ts` | 调整 provider registry 测试以容纳临时 runtime model 透传。 |
+| 72 | M | +20/-0 | `packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts` | 确保新增 off_peak_tasks 不破坏 legacy task index 兼容和初始化。 |
 | 73 | M | +8/-0 | `packages/shared/src/channels.ts` | 新增 Off-Peak service channel 与跨进程消息名。 |
 | 74 | M | +14/-0 | `packages/shared/src/coding-plan-subscription.ts` | 增加 Off-Peak client config/allowed model 共享类型。 |
 | 75 | M | +1/-0 | `packages/shared/src/index.ts` | 从 shared barrel 导出 off-peak-types。 |
@@ -975,9 +975,9 @@ ADR supersession 规则；批准切 provider 仍被标为未实现能力，而�
 | 78 | M | +12/-0 | `packages/shared/src/test-ids.ts` | 新增闲时创建、列表、表单和额度门控 E2E test id。 |
 | 79 | M | +38/-0 | `packages/shared/src/validation.ts` | 为 OffPeakRun、Result、wake 和 sendText 临时模型增加运行时 schema。 |
 | 80 | M | +2/-0 | `packages/shared/src/validationAppSettings.ts` | AppSettings schema 增加 keepAwakeWhileRunning，默认 false。 |
-| 81 | M | +4/-0 | `packages/shared/src/zcode-protocol-v4/command.ts` | v4 sendText command 增加 turnRuntimeModel 字段。 |
-| 82 | M | +2/-0 | `packages/shared/src/zcode-protocol/index.ts` | 协议公共入口导出新的 runtime model 结构。 |
-| 83 | M | +17/-0 | `packages/shared/test/zcodeProtocol.test.ts` | 验证协议 schema 接受合法 turnRuntimeModel 并拒绝非法形态。 |
+| 81 | M | +4/-0 | `packages/shared/src/forge-protocol-v4/command.ts` | v4 sendText command 增加 turnRuntimeModel 字段。 |
+| 82 | M | +2/-0 | `packages/shared/src/forge-protocol/index.ts` | 协议公共入口导出新的 runtime model 结构。 |
+| 83 | M | +17/-0 | `packages/shared/test/forgeProtocol.test.ts` | 验证协议 schema 接受合法 turnRuntimeModel 并拒绝非法形态。 |
 | 84 | M | +8/-0 | `packages/ui/src/App.tsx` | 应用根部挂载 Off-Peak 系统通知 hook。 |
 | 85 | M | +26/-20 | `packages/ui/src/ConfirmDialog.tsx` | 扩展确认框 compact/destructive/关闭控制和快捷键行为。 |
 | 86 | M | +15/-0 | `packages/ui/src/SettingsPage.tsx` | General Settings 增加全局 keep-awake switch。 |

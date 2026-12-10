@@ -7,7 +7,7 @@ Server=`3.16.0`、minimum=`3.16.0`，Desktop=`3.15.1`。
 
 ## Run evidence
 
-Patch 07's Host log explicitly rejects the project connection: `ZCode Desktop 3.15.1 must be upgraded to at least 3.16.0`.
+Patch 07's Host log explicitly rejects the project connection: `Forge Desktop 3.15.1 must be upgraded to at least 3.16.0`.
 The main page only shows "Action required / please view the details and retry after handling as prompted". The test then filled in the real details interaction.
 
 Patch 08, batch `r3-server-20261011143037600-31012b`'s `version-controller-required`

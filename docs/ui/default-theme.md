@@ -2,7 +2,7 @@
 
 ## Current policy
 
-- On first app launch, when there is no persisted `zcode-theme` value locally, the default theme is `dark`.
+- On first app launch, when there is no persisted `forge-theme` value locally, the default theme is `dark`.
 - Once the user switches the theme manually, the locally saved value keeps taking priority and is not overwritten by the default.
 
 ## Implementation locations

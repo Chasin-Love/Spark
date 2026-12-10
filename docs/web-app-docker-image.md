@@ -21,7 +21,7 @@ Node gateway
   |
   | stdio
   v
-zcode.cjs app-server
+forge.cjs app-server
   |
   | app data
   v
@@ -60,8 +60,8 @@ pnpm docker:run:web-app
 Overridable variables:
 
 ```bash
-IMAGE=zcode-web-app:dev NODE_BASE_IMAGE=node:24-bookworm-slim pnpm docker:build:web-app
-PORT=3030 DATA_VOLUME=zcode-web-data WORKSPACE_DIR="$PWD" pnpm docker:run:web-app
+IMAGE=forge-web-app:dev NODE_BASE_IMAGE=node:24-bookworm-slim pnpm docker:build:web-app
+PORT=3030 DATA_VOLUME=forge-web-data WORKSPACE_DIR="$PWD" pnpm docker:run:web-app
 ```
 
 Open `http://localhost:3030/`.

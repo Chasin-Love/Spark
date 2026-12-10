@@ -246,7 +246,7 @@ describe("B9/A11 provider fallback uses the shared identifier, display name is S
     // v67: useBuiltinAgentCli.ts was deleted in the authorized dead-code sweep; the
     // fallback concern is gone with the file. Guard against silent return:
     expect(existsSync(resolve(pk, "ui/src/hooks/useBuiltinAgentCli.ts"))).toBe(false);
-    expect(read("shared/src/zcode-agent-policy.ts")).toMatch(/SPARK_AGENT_PROVIDER_LABEL = "Spark Agent"/);
+    expect(read("shared/src/forge-agent-policy.ts")).toMatch(/SPARK_AGENT_PROVIDER_LABEL = "Spark Agent"/);
   });
 });
 

@@ -59,9 +59,9 @@ async function activeTabId() {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeTabId: string | null } };
+          __forgeTabStoreE2E?: { getState(): { activeTabId: string | null } };
         }
-      ).__zcodeTabStoreE2E!.getState().activeTabId,
+      ).__forgeTabStoreE2E!.getState().activeTabId,
   );
 }
 async function holdProjectConnection() {

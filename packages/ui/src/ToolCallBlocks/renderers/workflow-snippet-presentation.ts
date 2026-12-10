@@ -1,4 +1,4 @@
-import type { ToolCallEvalWorkflowSnippetDisplay } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallEvalWorkflowSnippetDisplay } from "@spark/shared/forge-protocol-v4";
 
 /** The handler's response is model-facing and contains duplicate durations/logs; unwrap only known formats, keep unknown/truncated content. */
 export function snippetResponse(display: ToolCallEvalWorkflowSnippetDisplay): string | undefined {

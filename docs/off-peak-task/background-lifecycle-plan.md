@@ -158,7 +158,7 @@ App/Agent 新增或修改的契约需要严格类型及运行时 schema。沿现
 | [执行选型设计](../working-memory/provider-refactor/design/execution/execution.md)                                             | Session 续跑选择、子 agent 当前轮、加速卡专属回退、独立辅助调用          |
 | [后台覆盖矩阵](../testing/conversation-session-background-e2e-coverage-matrix.md)                                             | 加入闲时代表场景并链接手机专项验证；保留原桌面矩阵范围                   |
 | [会话用例目录](../conversation-session-case-catalog.md)、[总覆盖矩阵](../testing/conversation-session-e2e-coverage-matrix.md) | 注册新场景；更新 OP10 的后台拒绝断言；计划用例不得标为已覆盖             |
-| [能力图](../../.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml)                                   | 标注待实现设计；落地时替换“闲时不写 Runtime Session、拒绝后台”的旧不变量 |
+| [能力图](../../.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml)                                   | 标注待实现设计；落地时替换“闲时不写 Runtime Session、拒绝后台”的旧不变量 |
 
 本次影响分析依据源码调用链和现有规格；当前无可用 codegraph，未将文本扫描冒充图查询。尚未确定的接口签名、事件名称、测试文件拆分属于实现细化，不改变已确认产品边界。
 

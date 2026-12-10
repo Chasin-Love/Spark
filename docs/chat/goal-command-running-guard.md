@@ -20,4 +20,4 @@
   -> desktop and mobile converge
 ```
 
-Current implementation entry: `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/goal-compact.ts`.
+Current implementation entry: `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/goal-compact.ts`.

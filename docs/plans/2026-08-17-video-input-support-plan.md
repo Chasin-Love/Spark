@@ -103,7 +103,7 @@ interface ModelVideoContentBlock {
 ### 2.4 Provider-neutral 持久化与模型切换
 
 session DB 只保存可跨 provider 重建的媒体事实：`FilePart` 的 MIME、文件名、大小/摘要等
-metadata，以及指向完整媒体 snapshot 的 `zcode-artifact://` URI。base64 wire 不是消息事实，
+metadata，以及指向完整媒体 snapshot 的 `forge-artifact://` URI。base64 wire 不是消息事实，
 只能在当前请求投影时生成。
 
 ```text
@@ -205,7 +205,7 @@ persisted user FilePart                  │
 ### Phase 1 类型与能力链路
 
 - contracts：`ModelVideoContentBlock` + union + 文本投影；`media-policy` 加 `supportsVideo` 与全局 video 输入上限常量；`ModelProperties`/`ModelCapability` 加 `supportsVideo`；`ReadVideoOutput` + schema + `READ_VIDEO_MAX_INPUT_BYTES`
-- shared：`PROTOCOL_MEDIA_INPUT_MODALITIES` 加 video + `supportsVideo` 投影 + zod schema 字段；`ZCodePromptVideoAttachment`；V4 继续沿用既有 20MiB 上传边界
+- shared：`PROTOCOL_MEDIA_INPUT_MODALITIES` 加 video + `supportsVideo` 投影 + zod schema 字段；`ForgePromptVideoAttachment`；V4 继续沿用既有 20MiB 上传边界
 - core：`TurnAttachment.type` 加 `"video"`
 
 ### Phase 2 core 链路

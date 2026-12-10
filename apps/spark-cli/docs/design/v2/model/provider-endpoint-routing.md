@@ -49,7 +49,7 @@ Desktop continuous and phone replayable still go into the original CLI, adding n
 The Spark CLI reads on demand when a model request occurs:
 
 ```text
-GET https://zcode.z.ai/api/v1/agent/configs
+GET https://forge.z.ai/api/v1/agent/configs
 ```
 
 Tests and non-production environments must reuse the existing endpoint selection rules of `buildRuntimeSparkApiUrl`, and adding a parallel environment variable is forbidden.
@@ -67,13 +67,13 @@ Example:
       "mapping": [
         {
           "from": "https://open.bigmodel.cn/api/anthropic/v1/messages",
-          "to": "https://zcode.z.ai/api/v1/ultra/anthropic/v1/messages",
-          "sparkAuthorizationHeader": "X-ZCode-Authorization"
+          "to": "https://forge.z.ai/api/v1/ultra/anthropic/v1/messages",
+          "sparkAuthorizationHeader": "X-Forge-Authorization"
         },
         {
           "from": "https://api.z.ai/api/anthropic/v1/messages",
-          "to": "https://zcode.z.ai/api/v1/ultra-zai/anthropic/v1/messages",
-          "sparkAuthorizationHeader": "X-ZCode-Authorization"
+          "to": "https://forge.z.ai/api/v1/ultra-zai/anthropic/v1/messages",
+          "sparkAuthorizationHeader": "X-Forge-Authorization"
         }
       ]
     }
@@ -83,11 +83,11 @@ Example:
 
 ### Spark gateway identity header
 
-The optional field `zcodeAuthorizationHeader` of a mapping entry means that when this entry is hit, the login identity is attached to
-the final Spark gateway request. The field value, case-insensitively, must equal `X-ZCode-Authorization`; the client always uses the canonical name:
+The optional field `forgeAuthorizationHeader` of a mapping entry means that when this entry is hit, the login identity is attached to
+the final Spark gateway request. The field value, case-insensitively, must equal `X-Forge-Authorization`; the client always uses the canonical name:
 
 ```http
-X-ZCode-Authorization: Bearer <sparkjwt>
+X-Forge-Authorization: Bearer <sparkjwt>
 ```
 
 The identity header may only be sent to two path families under the current runtime Spark origin:
@@ -99,7 +99,7 @@ Paths are judged by URL segment; `/api/v1/ultra-other` does not belong to `/api/
 target origin or path that does not meet the restriction, the whole new snapshot is rejected and the previous usable snapshot is kept. An existing mapping without this field
 continues to follow the original routing rules.
 
-The only source of the JWT is `zcodejwttoken` in the current Environment credential store. After a routing hit it is read per request, and the JWT is not cached:
+The only source of the JWT is `forgejwttoken` in the current Environment credential store. After a routing hit it is read per request, and the JWT is not cached:
 
 - When there is a non-empty JWT the identity header is attached; when it already has the `Bearer` prefix it is not added again;
 - When not logged in, the JWT is missing/blank or the credential read fails, the existing URL routing is still completed but no identity header is attached;
@@ -107,7 +107,7 @@ The only source of the JWT is `zcodejwttoken` in the current Environment credent
 - Direct requests, mappings that do not declare the identity field, and other Spark APIs do not read or send the JWT.
 
 The target Environments of SSH, WSL and Docker have already synced
-`zcodejwttoken` through the credential allowlist of Provider Provisioning, so the remote Source Server and the local CLI use the same target-side read logic; no
+`forgejwttoken` through the credential allowlist of Provider Provisioning, so the remote Source Server and the local CLI use the same target-side read logic; no
 Host-to-CLI protocol field is added, and the OAuth credential format, login rollback and Provider request auth material are not modified.
 
 ## Boundary
@@ -177,8 +177,8 @@ The request is a GET with no parameters. Apart from `Accept`, the source identif
 
 - `Accept: application/json`
 - `HTTP-Referer`, following the current runtime Spark endpoint origin
-- `User-Agent: ZCode/<version>`
-- `X-ZCode-App-Version` when there is a valid version
+- `User-Agent: Forge/<version>`
+- `X-Forge-App-Version` when there is a valid version
 - `X-Title`, `Z Code@cli` for the standalone CLI/TUI and `Z Code@electron` for the desktop stdio Agent
 - `X-Platform`、`X-Release-Channel`、`X-Client-Language`、`X-Client-Timezone`、
   `X-Os-Category` and a valid `X-Os-Version`
@@ -217,7 +217,7 @@ Only the following responses can replace the current snapshot:
 3. `data` is an object; a missing `proxyEndpoint` or an empty `mapping` means a valid empty snapshot.
 4. mapping has at most 256 entries, and the whole set passes validation; a bad entry, a duplicate `from` or going over the limit rejects the whole set.
 5. `from` and `to` are both HTTPS URLs, with no username, password, query or fragment.
-6. `zcodeAuthorizationHeader` missing/blank attaches no identity; when non-empty it must be the fixed name, and `to` must hit the current
+6. `forgeAuthorizationHeader` missing/blank attaches no identity; when non-empty it must be the fixed name, and `to` must hit the current
    runtime Spark origin's `/api/v1/ultra` or `/api/v1/ultra-zai` path family.
 
 Fields in `data` unrelated to this feature are allowed. `to` is an arbitrary HTTPS target of the trusted control plane; this means that on a hit the original model

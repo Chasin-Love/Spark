@@ -69,7 +69,7 @@ function buildRestoreScrollScript(x: number, y: number): string {
 export function fileUrlToLocalPath(url: string): string | null {
   let parsed: URL;
   try {
-    // Bugfix: after local HTML switched to loading via the zcode-html:// preview protocol (c3bb5e783a), both the address-bar state and the page's resource URLs are preview addresses,
+    // Bugfix: after local HTML switched to loading via the forge-html:// preview protocol (c3bb5e783a), both the address-bar state and the page's resource URLs are preview addresses,
     // and recognizing only file:// here would get no path at all, breaking auto-refresh entirely. Swap back to the source file:// address first (file:// returns as-is).
     parsed = new URL(browserPreviewSourceUrl(url));
   } catch {

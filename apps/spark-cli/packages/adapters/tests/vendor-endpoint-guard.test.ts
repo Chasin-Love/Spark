@@ -18,12 +18,12 @@ describe("vendor endpoint guard", () => {
 
   it("blocks vendor hosts unless the master switch is on", () => {
     vi.stubEnv("SPARK_ALLOW_VENDOR_ENDPOINTS", "");
-    expect(() => assertVendorEndpointAllowed("https://zcode.z.ai/api/v1")).toThrow(
+    expect(() => assertVendorEndpointAllowed("https://forge.z.ai/api/v1")).toThrow(
       VendorEndpointDisabledError,
     );
     expect(() => assertVendorEndpointAllowed("https://api.kimi.com/v1")).not.toThrow();
     vi.stubEnv("SPARK_ALLOW_VENDOR_ENDPOINTS", "1");
-    expect(() => assertVendorEndpointAllowed("https://zcode.z.ai/api/v1")).not.toThrow();
+    expect(() => assertVendorEndpointAllowed("https://forge.z.ai/api/v1")).not.toThrow();
   });
 
   it("vendor browser login never sends a request when the switch is off", async () => {

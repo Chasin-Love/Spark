@@ -19,7 +19,7 @@ This OpenAI round **made no real API calls**; no model availability, performance
 - [OpenAI test Provider example](../../config/provider/regression/providers.openai.example.json): references the current production built-in config, Key empty, credentials filled in only after copying to a private directory.
 - [OpenAI pending list](../../config/provider/regression/test-list.openai.json): Luna and Terra each cover text, tools, images, PDF, structured output, output budget, and the six thinking levels on the same architecture question; 1 pass per item, run serially, no extra global output cap.
 
-The image is a pure red square, the PDF carries the fixed marker `ZCODE-PDF-42`; the assets are maintained with the list and do not depend on private files. The executor reuses the Spark product chain; this list is not an executed report and is not automatically added to the current priority regression list. Connection probe behavior is unchanged; OUTPUT-001 does not replace the settings page connection test.
+The image is a pure red square, the PDF carries the fixed marker `FORGE-PDF-42`; the assets are maintained with the list and do not depend on private files. The executor reuses the Spark product chain; this list is not an executed report and is not automatically added to the current priority regression list. Connection probe behavior is unchanged; OUTPUT-001 does not replace the settings page connection test.
 
 Complete these offline checks before config delivery:
 

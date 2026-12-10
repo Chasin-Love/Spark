@@ -134,7 +134,7 @@ export interface AgentRuntimeWorkflowDriverDeps {
   artifactStore?: ToolArtifactStorePort;
   /**
    * The parent session id of this run, **used only by artifact publishing**: store writes are accounted by session scope
-   * (`zcode-artifact://<session>/<id>`), and that scope is the parent session.
+   * (`forge-artifact://<session>/<id>`), and that scope is the parent session.
    *
    * Appears paired with `artifactStore` (the production assembly gives both from the same app
    * session); given only half, publishing likewise fails loudly with `ArtifactStoreUnavailable`, see

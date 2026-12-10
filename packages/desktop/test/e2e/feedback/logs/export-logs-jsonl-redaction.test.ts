@@ -260,7 +260,7 @@ describe("导出日志 JSONL 脱敏", () => {
   it("ELR-01 每行 JSON.parse 通过，密钥被替换，非敏感上下文保留", async function () {
     this.timeout(90_000);
     const archivePath = await exportLogsFromHelpMenu();
-    expect(archivePath).toMatch(/zcode-logs-[^/\\]+\.zip$/);
+    expect(archivePath).toMatch(/forge-logs-[^/\\]+\.zip$/);
     const entries = await readZipEntries(archivePath);
     const exported = findEntry(entries, `rollout/${ROLLOUT_FILE}`);
 

@@ -46,14 +46,14 @@ async function readWorkspaceTabState() {
   return await browser.execute(() => {
     const store = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             tabs: Array<{ id: string; kind: string }>;
             activeWorkspacePath: string | null;
           };
         };
       }
-    ).__zcodeTabStoreE2E;
+    ).__forgeTabStoreE2E;
     const state = store?.getState();
     return {
       workspaceTabCount: state?.tabs.filter((tab) => tab.kind === "workspace").length ?? -1,
@@ -67,14 +67,14 @@ async function closeAllWorkspaceTabs() {
   await browser.execute(() => {
     const store = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             tabs: Array<{ id: string; kind: string }>;
             closeTab(id: string): void;
           };
         };
       }
-    ).__zcodeTabStoreE2E;
+    ).__forgeTabStoreE2E;
     if (!store) throw new Error("tab store 未暴露");
     for (const tab of store.getState().tabs.filter((item) => item.kind === "workspace")) {
       store.getState().closeTab(tab.id);
@@ -186,7 +186,7 @@ describe(`${CASE_MARKER}: 迁移入口移到数据同步页`, () => {
     const dialog = await readMigrationDialog();
     expect(dialog.step).toBe("session");
     expect(dialog.text).toContain("迁移向导");
-    expect(dialog.text).not.toContain("欢迎使用 ZCode");
+    expect(dialog.text).not.toContain("欢迎使用 Forge");
     expect(dialog.hasCancel).toBe(true);
     expect(dialog.buttons).toContain("取消");
     expect(dialog.buttons).not.toContain("上一步");

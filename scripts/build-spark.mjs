@@ -164,7 +164,7 @@ async function stageSparkPackage({ packageRoot, version }) {
   await assertDirectory(serverDist, "server dist");
   await assertFile(resolve(serverDist, "entry-http.js"), "server HTTP entry");
   await assertFile(agentBundle, "agent app-server bundle");
-  await assertFile(resolve(agentProvider, "zcode-builtin.json"), "Agent provider config");
+  await assertFile(resolve(agentProvider, "forge-builtin.json"), "Agent provider config");
 
   await rm(packageRoot, {
     force: true,

@@ -5,7 +5,7 @@ Status: needs-triage
 ## Symptom
 
 - E2E `conversation-session-mcp-oauth-status-isolation`'s MO01/MO03 assert `authorizedInitializeCount: 1` after the settings page finishes the plugin OAuth authorization; the actual value is 2, and the case fails.
-- The extra one comes from the draft session prewarmed at app launch (default project `ZCodeProject`): it connects all MCP servers at `session/create`, including the plugin's authorization-code HTTP server.
+- The extra one comes from the draft session prewarmed at app launch (default project `ForgeProject`): it connects all MCP servers at `session/create`, including the plugin's authorization-code HTTP server.
 
 ## Timeline (Agent log of the release-baseline run `desktop-e2e-20261026-214541-765`)
 

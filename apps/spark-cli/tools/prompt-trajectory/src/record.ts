@@ -86,7 +86,7 @@ export async function recordPromptTrajectoryFromFixture(input: {
   // Each case uses its own home directory and storage directory: the session store, plugins, user skills and AGENTS.md never read or write the real user directory.
   // Reason for the fix: the skill root is resolved by os.homedir(), so changing only the env passed to the app does not stop it;
   // before, recording wrote the user's own skills and plugins into the request, and left sessions in the user's session store.
-  const isolatedHome = await mkdtemp(join(tmpdir(), "zcode-prompt-trajectory-home-"));
+  const isolatedHome = await mkdtemp(join(tmpdir(), "forge-prompt-trajectory-home-"));
   const restoreHome = setIsolatedHome(isolatedHome);
 
   try {
@@ -257,7 +257,7 @@ async function loadSparkModules(): Promise<{
     return { bootstrap, provider };
   } catch (error) {
     throw new Error(
-      "Missing built zcode-cli packages. Run `pnpm --filter @spark/bootstrap^... build && pnpm --filter @spark/bootstrap build` before `record`.",
+      "Missing built forge-cli packages. Run `pnpm --filter @spark/bootstrap^... build && pnpm --filter @spark/bootstrap build` before `record`.",
       { cause: error },
     );
   }

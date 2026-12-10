@@ -54,7 +54,7 @@ export async function writeOfficialPluginRuntimeManifest(
   input: OfficialRuntimeManifestInput,
 ): Promise<void> {
   // LEGACY COMPAT: cache roots seeded before the marker rename still carry the old directory.
-  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+  const manifestPath = [".spark-plugin", ".forge-plugin"]
     .map((marker) => join(input.rootPath, marker, "plugin.json"))
     .find((candidate) => existsSync(candidate)) ?? join(input.rootPath, ".spark-plugin", "plugin.json");
   const currentContents = await readFile(manifestPath, "utf8");
@@ -71,7 +71,7 @@ export async function writeOfficialPluginRuntimeManifest(
   const hostPrefixArgs = officialPluginHostPrefixArgs();
   if (!hostPrefixArgs) return;
 
-  // Keep the generic rewrite for other historical official-plugin MCPs; zcode-cua is currently skill/SDK-only,
+  // Keep the generic rewrite for other historical official-plugin MCPs; forge-cua is currently skill/SDK-only,
   // never enters this branch, and never gets a standalone CUA MCP server generated.
   for (const [serverKey, serverRaw] of Object.entries(mcpServers)) {
     const mcpServer = asRecord(serverRaw);

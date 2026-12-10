@@ -14,10 +14,10 @@ This plan only does the above closeout; it does not extend the restart/resume pe
 
 ## Phase 1: Running Snapshot Monotonic Merge
 
-- [x] Add a failing "live terminal + stale running snapshot" test in `zcodeChatMessages.test.ts`.
+- [x] Add a failing "live terminal + stale running snapshot" test in `forgeChatMessages.test.ts`.
 - [x] Confirm the test fails before implementation.
 - [x] Change tool status merge to monotonic state merge, reusing the unified display identity merge.
-- [x] Run `zcodeChatMessages.test.ts`, confirming new and existing tests pass.
+- [x] Run `forgeChatMessages.test.ts`, confirming new and existing tests pass.
 
 Acceptance: an already-terminal child tool is not revived by a running snapshot; a snapshot terminal can still close out a live running.
 

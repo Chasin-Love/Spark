@@ -3,16 +3,16 @@ import {
   type ProviderConfigLayerSnapshot,
   type ProviderConfigLayerUpdate,
 } from "@spark/provider";
-import { NodeSparkBuiltinProviderConfigSource } from "./zcode-builtin-provider-config-source.js";
+import { NodeSparkBuiltinProviderConfigSource } from "./forge-builtin-provider-config-source.js";
 import {
   EndpointScopedSparkBuiltinSource,
   type EndpointScopedSparkBuiltinSourceOptions,
-} from "./endpoint-scoped-zcode-builtin-source.js";
+} from "./endpoint-scoped-forge-builtin-source.js";
 import {
   SparkBuiltinRemoteSynchronizer,
   type SparkBuiltinRemoteSynchronizerOptions,
   type SparkBuiltinRefreshResult,
-} from "./zcode-builtin-remote-synchronizer.js";
+} from "./forge-builtin-remote-synchronizer.js";
 import {
   NodePersonalProviderConfigRepository,
   type PersonalProviderConfigRecoveryEvent,
@@ -21,8 +21,8 @@ import {
 export interface NodeProviderConfigRuntimeOptions {
   readonly sparkBuiltinFilePath: string;
   readonly sparkBuiltinActiveFilePath?: string;
-  readonly zcodeBuiltinRemote?: Omit<SparkBuiltinRemoteSynchronizerOptions, "source">;
-  readonly zcodeBuiltinEnvironment?: Omit<
+  readonly forgeBuiltinRemote?: Omit<SparkBuiltinRemoteSynchronizerOptions, "source">;
+  readonly forgeBuiltinEnvironment?: Omit<
     EndpointScopedSparkBuiltinSourceOptions,
     "bundledFilePath"
   >;
@@ -32,7 +32,7 @@ export interface NodeProviderConfigRuntimeOptions {
   readonly personalFilePath: string;
   readonly personalPollingIntervalMs?: number | false;
   readonly importLegacy?: (
-    zcodeBuiltin: ProviderConfigLayerSnapshot,
+    forgeBuiltin: ProviderConfigLayerSnapshot,
   ) => Promise<ProviderConfigLayerUpdate | null>;
   readonly watch?: boolean;
 }
@@ -53,10 +53,10 @@ export class NodeProviderConfigRuntime {
   #checkInFlight: Promise<void> | null = null;
 
   constructor(options: NodeProviderConfigRuntimeOptions) {
-    this.#sparkBuiltinSource = options.zcodeBuiltinEnvironment
+    this.#sparkBuiltinSource = options.forgeBuiltinEnvironment
       ? new EndpointScopedSparkBuiltinSource({
           bundledFilePath: options.sparkBuiltinFilePath,
-          ...options.zcodeBuiltinEnvironment,
+          ...options.forgeBuiltinEnvironment,
         })
       : new NodeSparkBuiltinProviderConfigSource({
           bundledFilePath: options.sparkBuiltinFilePath,
@@ -64,11 +64,11 @@ export class NodeProviderConfigRuntime {
           watch: options.watch,
         });
     this.#remoteSynchronizer =
-      options.zcodeBuiltinRemote &&
+      options.forgeBuiltinRemote &&
       this.#sparkBuiltinSource instanceof NodeSparkBuiltinProviderConfigSource
         ? new SparkBuiltinRemoteSynchronizer({
             source: this.#sparkBuiltinSource,
-            ...options.zcodeBuiltinRemote,
+            ...options.forgeBuiltinRemote,
           })
         : undefined;
     this.#onRemoteRefreshError = options.onSparkBuiltinRefreshError;

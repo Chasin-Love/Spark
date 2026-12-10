@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createConfig } from "../src/config/index.js";
 
 async function createWorkspace(options: { git?: boolean } = {}): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-workspace-hook-phase1-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-workspace-hook-phase1-"));
   if (options.git !== false) await mkdir(join(root, ".git"));
   return root;
 }
@@ -49,7 +49,7 @@ describe("workspace hook trust phase 1 discovery", () => {
     const root = await createWorkspace();
     try {
       await writeJson(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         projectHooks({ type: "command", command: "echo ancestor", async: true }),
       );
       await writeJson(
@@ -76,7 +76,7 @@ describe("workspace hook trust phase 1 discovery", () => {
       expect(
         snapshot?.sourceFiles.map((source) => [source.configFileKind, source.editable]),
       ).toEqual([
-        ["zcode.json", false],
+        ["forge.json", false],
         [".spark/config.json", true],
       ]);
       expect(snapshot?.hooks).toHaveLength(2);
@@ -291,7 +291,7 @@ describe("workspace hook trust phase 1 discovery", () => {
     try {
       await mkdir(child, { recursive: true });
       await writeJson(
-        join(parent, "zcode.json"),
+        join(parent, "forge.json"),
         projectHooks({ type: "command", command: "echo parent" }),
       );
       await writeJson(

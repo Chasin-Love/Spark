@@ -19,7 +19,7 @@ But the preview in the conversation area does not open; `file.stat` / `file.read
 What was actually requested is
 
 ```text
-C:/Users/dev.zcode/workspace/default/screenshot.png
+C:/Users/dev.forge/workspace/default/screenshot.png
 ```
 
 `\.spark` became `.spark` - one backslash short.
@@ -33,7 +33,7 @@ it produces X itself, otherwise the backslash is kept as-is. Windows paths happe
 source   [screenshot.png](C:\Users\dev\.spark\workspace\default\screenshot.png)
                           ↑U    ↑z   ↑.      ↑w        ↑d       ↑s
                           keep    keep   eaten    keep        keep       keep
-mdast  url = C:\Users\dev.zcode\workspace\default\screenshot.png
+mdast  url = C:\Users\dev.forge\workspace\default\screenshot.png
 ```
 
 Live testing (`remark-parse`) confirms: only the `\.` spot collapses; all other backslashes survive.
@@ -116,7 +116,7 @@ or any syntax we did not anticipate all make the equation fail, giving up restor
 ### Mounting
 
 In `message.tsx`, `messageRemarkPlugins` is currently only explicitly provided when
-`renderZCodeFileCitations && workspacePath`, otherwise `undefined` is passed
+`renderForgeFileCitations && workspacePath`, otherwise `undefined` is passed
 (the Streamdown default). This plugin must take effect **unconditionally**, so change it to always explicitly provide
 `defaultRemarkPlugins + windowsFileLinkEscapeRemarkPlugin`, with the citation plugin still appended per the original
 condition. Explicitly passing the default plugins is an existing convention (see the existing comment there: without the default plugins, tables degrade).

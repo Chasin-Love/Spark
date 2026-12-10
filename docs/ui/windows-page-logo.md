@@ -7,12 +7,12 @@
 
 ## Implementation
 
-- The UI uses `packages/ui/src/WindowsTopLeftLogo.tsx`, uniformly reusing the static `ZCodeStartupLogoBadge`.
+- The UI uses `packages/ui/src/WindowsTopLeftLogo.tsx`, uniformly reusing the static `ForgeStartupLogoBadge`.
 - `SettingsPage` renders the component only when `isWindowsDesktop`, keeping the top `app-region:drag`.
 
 ## Desktop Logo Style Migration
 
-- The Windows/Linux workspace top-left and the Windows settings page reuse `ZCodeStartupLogoBadge`'s compact look: 20px gradient base, 4px radius, 1px white/20 stroke, 13px-wide inline SVG, height kept proportional, breathing animation off.
+- The Windows/Linux workspace top-left and the Windows settings page reuse `ForgeStartupLogoBadge`'s compact look: 20px gradient base, 4px radius, 1px white/20 stroke, 13px-wide inline SVG, height kept proportional, breathing animation off.
 - The workspace keeps the existing 28px click area, navigation position, sidebar toggle callback and hover icon; keyboard focus also shows the sidebar icon. The settings page keeps its original positioning and display semantics, adding no click behavior.
 - The logo's outer placeholder is 20px; the workspace keeps the 28px click area, and the settings page keeps 17px/19px at the top-left of the outer placeholder, preserving the original center. The startup and onboarding pages' default 96px logo and the macOS/Web/mobile entries keep their looks.
 - The standalone title bar, native window controls, panel buttons, radius and spacing are not migrated. State is still managed by the existing Sidebar owner, adding no state, protocol or remote message chain.

@@ -18,7 +18,7 @@ Zustand, local preference and window broadcast mechanisms keep being used. Categ
 
 ### Category adjustment (2026-09-15)
 
-- The `guides` category is cancelled, and the catalog definition of the built-in `zcode-guide` is changed to `utilities`. The client merges the old cached
+- The `guides` category is cancelled, and the catalog definition of the built-in `forge-guide` is changed to `utilities`. The client merges the old cached
   `guides` into `utilities`, keeping the plugin, install state and behavior.
 - A new known category `legal` is added, with the Chinese label "法律" and the English label "Legal"; no plugin is added for now.
 - The test environment's Code / Work ordering removes `guides` and adds `legal`. Empty categories keep the existing no-display rule;
@@ -37,15 +37,15 @@ Zustand, local preference and window broadcast mechanisms keep being used. Categ
   "code": {
     "categoryOrder": ["developer-tools", "productivity"],
     "pluginOrder": {
-      "productivity": ["lark-cli@zcode-plugins-official"]
+      "productivity": ["lark-cli@spark-plugins-official"]
     }
   },
   "work": {
     "categoryOrder": ["productivity", "finance", "other"],
     "pluginOrder": {
       "productivity": [
-        "tencent-meeting-cli@zcode-plugins-official",
-        "lark-cli@zcode-plugins-official"
+        "tencent-meeting-cli@spark-plugins-official",
+        "lark-cli@spark-plugins-official"
       ]
     }
   }
@@ -84,7 +84,7 @@ flowchart LR
 
 ## Server landing point
 
-zcode-server already supports `ClientConfigItem.Value:any`, and after a Nacos update is parsed successfully, the snapshot is replaced.
+forge-server already supports `ClientConfigItem.Value:any`, and after a Nacos update is parsed successfully, the snapshot is replaced.
 `GetClientConfigs` merges the fixed config in the database and the conditional config; for the same key, the conditional config that matches later overrides as a whole,
 not by nested merge. The two modes go into the same value and are published atomically; two same-name keys, one per mode, cannot be used.
 No new Go business interface or migration is needed; the server provides a Nacos example and a regression test that passes object order through.
@@ -139,7 +139,7 @@ They cover desktop/390px, Chinese/English and light/dark themes. They verify sha
 
 ## The legacy session restore plugin leaves the market display
 
-- `restore-legacy-sessions@zcode-plugins-official` no longer appears in store featured, categories (including expanded), search or the installed quick bar; Code / Work, desktop and mobile Web use the same rule.
+- `restore-legacy-sessions@spark-plugins-official` no longer appears in store featured, categories (including expanded), search or the installed quick bar; Code / Work, desktop and mobile Web use the same rule.
 - The shared `PluginStoreListView` filters the full plugin ID before the category, featured and search derivations, so an old catalog cache or the server's featured list cannot make it reappear; a same-name plugin from the personal source is not affected.
 - This change only removes the market display entries and keeps the plugin package, the installed state and the plugin management page, so that hiding the entry does not leave an existing install unmanageable. The ordering config is not responsible for listing and delisting; the currently delivered config does not reference this plugin, so Nacos needs no change.
 - Browser regression covers the official plugin installed and listed in featured, both modes, search and a same-name personal-source plugin.
@@ -152,8 +152,8 @@ They cover desktop/390px, Chinese/English and light/dark themes. They verify sha
   hook, Zustand mode preference and DOM order, including delayed config, failure, revocation and expanded state retention.
 - `pnpm typecheck` passed; `pnpm lint` has no errors and 43 existing warnings; the architecture check has zero violations.
 - The feature graph's new nodes, edges and code seed checks passed; the graph baseline already has 4 dangling edges, and this change adds 0.
-- The config and application/client_config package tests of zcode-server passed.
-- On 2026-09-15 the real test environment chain was completed: MSE `zcode_test / ZCODE / client_config.yaml`
+- The config and application/client_config package tests of forge-server passed.
+- On 2026-09-15 the real test environment chain was completed: MSE `forge_test / FORGE / client_config.yaml`
   had only `pluginStoreOrder` appended, the original 14 config items stayed unchanged; it was published with the original MD5 and read back exactly.
   The online test backend `/api/v1/client/configs` then returned a fully identical object, and the server was not restarted.
 - The current workspace started Electron with `mise run dev`, and the real Host config RPC obtained the new config through the store's manual refresh.

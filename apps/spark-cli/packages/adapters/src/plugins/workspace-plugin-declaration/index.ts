@@ -30,7 +30,7 @@ const MCP_DECLARATION_PATH = ".mcp.json";
 /** The same manifest lookup order as plugin discovery: the first one that exists takes effect.*/
 const MANIFEST_PATHS = [
   join(".spark-plugin", "plugin.json"),
-  join(".zcode-plugin", "plugin.json"),
+  join(".forge-plugin", "plugin.json"),
   join(".claude-plugin", "plugin.json"),
   join(".codex-plugin", "plugin.json"),
 ];

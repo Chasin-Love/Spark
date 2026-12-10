@@ -31,7 +31,7 @@ const DEFAULT_HOST = "127.0.0.1";
 const DEFAULT_PORT = 4184;
 const DEFAULT_MAX_ENTRIES = 300;
 const HEADER_REDACTION_VALUE = "[redacted]";
-const traceHeaderNames = ["x-zcode-trace-id", "x-trace-id", "traceparent"];
+const traceHeaderNames = ["x-forge-trace-id", "x-trace-id", "traceparent"];
 const redactedHeaderNames = new Set([
   ...requestSecuritySensitiveHeaders,
   "authorization",
@@ -202,7 +202,7 @@ export class NetworkCaptureService {
     };
     this.upsertRecord(record);
     if (ctx.tags) {
-      ctx.tags.zcodeCaptureId = id;
+      ctx.tags.forgeCaptureId = id;
     }
 
     ctx.onRequestData((requestCtx, chunk, callback) => {
@@ -267,7 +267,7 @@ export class NetworkCaptureService {
   }
 
   private recordForContext(ctx: IContext): NetworkRequestRecord | undefined {
-    const id = stringValue(ctx.tags?.zcodeCaptureId) ?? ctx.uuid;
+    const id = stringValue(ctx.tags?.forgeCaptureId) ?? ctx.uuid;
     return this.records.get(id);
   }
 

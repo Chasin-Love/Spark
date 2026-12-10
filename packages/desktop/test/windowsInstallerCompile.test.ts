@@ -39,7 +39,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     throw new Error("electron-builder NSIS toolset 缺少 NSISDIR");
   }
   const compiler = makeNsis.path;
-  const temp = await mkdtemp(join(tmpdir(), "zcode-nsis-compile-"));
+  const temp = await mkdtemp(join(tmpdir(), "forge-nsis-compile-"));
   try {
     for (const uninstaller of [false, true]) {
       const output = join(temp, uninstaller ? "uninstaller.exe" : "installer.exe");

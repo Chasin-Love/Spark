@@ -26,6 +26,6 @@ export type {
   UserInputRequestPayload,
   UserInputRow,
   WireConversationRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 // Defined in extension-host-protocol (the ctx.models.onDidGenerate event); the root entry exports the same type.
 export type { GenerationMetrics } from "@spark/shared/extension-host";

@@ -67,7 +67,7 @@
 - 真实目录只有 `cwd`（一个）和附加目录（0..n）。Host 与 renderer 中表示执行目录的字段统一叫 `cwd`。
 - 两者的对应只能经 tasks-index 的同一行得到，不能从一方推算另一方。
 - 按会话发给 CLI 的操作（发命令、关闭会话、彻底删除会话数据）按归属 workspace 选进程，不能按 cwd 选。
-- 例外：CLI 内部的 `ZCodeWorkspaceRef` 沿用既有语义：`workspaceKey` 是身份，`workspacePath` 是该会话的执行目录（远程会话本来就是 key ≠ path）。CLI 中 100 多处把它当工作目录读取，不改名；跨进程时身份一律取 `workspaceKey`，不能用 `workspaceIdentity || workspacePath` 重新计算（§9.3）。
+- 例外：CLI 内部的 `ForgeWorkspaceRef` 沿用既有语义：`workspaceKey` 是身份，`workspacePath` 是该会话的执行目录（远程会话本来就是 key ≠ path）。CLI 中 100 多处把它当工作目录读取，不改名；跨进程时身份一律取 `workspaceKey`，不能用 `workspaceIdentity || workspacePath` 重新计算（§9.3）。
 
 多目录：项目的其他 root 位于源仓库内时（例如 `/repo/packages/ui`），worktree 任务的附加目录映射为 worktree 中对应的路径（`<wt>/packages/ui`）；起点中没有该目录时不加入。位于其他仓库或非仓库目录的 root 原样保留，写入这些目录不隔离（§4）。
 
@@ -502,7 +502,7 @@ V4 投影：timelineMarker { type: "worktreeCreated", path, sha, ref, output }
 | -------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | CLI 存储读取               | 不严格   | `decodePartRow` 只做 `JSON.parse` 加类型断言                                                                                             |
 | CLI 恢复历史并投影成 V4 行 | 不严格   | `transcript-hydration.ts` 按 `timelineType` 逐个匹配，不认识的类型跳过；降级时旧 CLI 不产生这一行                                        |
-| 协议 schema                | 严格     | 旧版协议 `zcodeTimelinePartSchema` 的 `timelineType` 是固定枚举；V4 `timelineMarkerPayloadSchema` 是固定联合类型。新增类型时两侧同时修改 |
+| 协议 schema                | 严格     | 旧版协议 `forgeTimelinePartSchema` 的 `timelineType` 是固定枚举；V4 `timelineMarkerPayloadSchema` 是固定联合类型。新增类型时两侧同时修改 |
 
 待验证：旧版协议 schema 是否仍在某条现役路径上校验 CLI 发出的历史 part。用降级 E2E 验证（§12 WT-24）。
 
@@ -682,7 +682,7 @@ forkAssistant: {
 
 - 不带新字段时行为不变。
 - CLI 持久化会话时，`directory` = cwd，`workspace_id` 仍为 NULL，不新增列（§6.6.2）。worktree 会话的 workspace 归属由 Host 在 create / resume / subscribe 和冷列表白名单中提供。
-- `worktreeCreation` 由 CLI 写成 timeline part，V4 投影为 `timelineMarker { type: "worktreeCreated" }`（§6.6.4）。旧版协议的 `zcodeTimelinePartSchema` 枚举与 V4 `timelineMarkerPayloadSchema` 同时增加新类型。
+- `worktreeCreation` 由 CLI 写成 timeline part，V4 投影为 `timelineMarker { type: "worktreeCreated" }`（§6.6.4）。旧版协议的 `forgeTimelinePartSchema` 枚举与 V4 `timelineMarkerPayloadSchema` 同时增加新类型。
 - **能力探测**：`runtime/capabilities` 返回 `worktreeCwd: true`。旧 CLI 不支持时，Host 拒绝 worktree 创建，UI 禁用入口。
 - **新增 `session/releaseUnderDirectory { directory }` → `{ released: string[], busy: string[] }`**：CLI 选出 cwd 位于该目录内的全部驻留会话；任一会话忙（在途 turn、排队命令、待处理交互）时全部不卸载，返回 busy；否则全部做驻留去激活（不删除持久会话），返回 released。判断与开始卸载之间没有 await。随 `worktreeCwd` 能力一同提供，Host 只对声明了该能力的 CLI 使用。
 - **身份字段**：worktree 会话的 workspace ref 中 `workspacePath` 是 cwd，`workspaceKey` 是项目（与远程会话 key ≠ path 的既有语义相同，§2.1）。Host 路由 CLI 的反向请求、Host 读取任务元数据时，一律以 `workspaceKey` / `workspace_key` 为身份，不能用 `workspaceIdentity || workspacePath` 重新计算。冷恢复与订阅时 Host 传入项目的 workspace ref，CLI 保留存储中的 cwd。
@@ -773,11 +773,11 @@ forkAssistant: {
 | 3   | 草稿设置随首发提交        | 模型、模式、plan 存在 composer 草稿中，随首条 `sendText` 原子提交，不依赖预热会话                                                                                                         |
 | 4   | 终端初始 cwd              | 终端服务已记录初始 cwd，并提供 `listTerminalIdsUnderPath`                                                                                                                                 |
 | 5   | 退出确认链路              | Host 已向 main 上报 `runningTaskCount`，main 只在 production 且计数 > 0 时弹确认。macOS 上关闭窗口不弹确认，但会结束该窗口的 Host                                                         |
-| 6   | Host 进程分配             | `ZCodeAgentProcessManager.bind()` 已把 workspace key 与进程 key 分开，可以让多个 workspace 共用进程                                                                                       |
+| 6   | Host 进程分配             | `ForgeAgentProcessManager.bind()` 已把 workspace key 与进程 key 分开，可以让多个 workspace 共用进程                                                                                       |
 | 7   | CLI 按 workspace key 分组 | MCP 配置池（`mcp.ts`）、workspace 配置（`v4-workspace-config.ts`）、模型运行时（`workspace-model-runtime.ts`）按 workspace key 分组；本地 sessions-index 目前按 `directory` 列出          |
 | 8   | 同类应用的创建记录        | 创建记录只在应用进程内存中；会话在 worktree 建好后才创建，cwd 一次确定；创建期间退出会提示可能丢失                                                                                        |
 | 9   | CLI 派生 key              | `project_id` 由目录路径生成 slug（`projectIdFromDirectory`），`permission` 表按它存储；记忆目录按工作目录派生                                                                             |
-| 10  | timeline part 的校验      | 存储读取只做 `JSON.parse`；历史投影按 `timelineType` 匹配并跳过未知类型；协议 schema（旧版 `zcodeTimelinePartSchema`、V4 `timelineMarkerPayloadSchema`）为固定枚举                        |
+| 10  | timeline part 的校验      | 存储读取只做 `JSON.parse`；历史投影按 `timelineType` 匹配并跳过未知类型；协议 schema（旧版 `forgeTimelinePartSchema`、V4 `timelineMarkerPayloadSchema`）为固定枚举                        |
 | 12  | renderer 任务列表缓存     | session store 的 `taskListCache` / 乐观层不包含新建的 worktree 会话与 fork 子任务（2026-11-04 E2E 运行时读取为空）；按 cwd 工作的界面改读 Host tasks-index 的任务元数据（与会话头部同源） |
 | 11  | 本地覆盖文件约定          | Spark CLI 中没有 `*.local.*` 或 override 一类的本地说明 / 设置文件约定，所以拷贝没有默认清单，只认 `.worktreeinclude`                                                                     |
 

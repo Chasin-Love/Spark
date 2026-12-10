@@ -117,10 +117,10 @@ const { Server: SSHServer } = ssh2;
 
 // RDUX-11-09: environment probe output for Linux x64, not installed; after the password is corrected the connection stops at the install confirmation, proving authentication passed.
 const NOT_INSTALLED_PROBE_OUTPUT =
-  "__ZCODE_PROBE_PLATFORM__\nLinux\n__ZCODE_PROBE_ARCH__\nx86_64\n" +
-  "__ZCODE_PROBE_ROOT__\n/home/dev/.spark/server\n__ZCODE_PROBE_KERNEL__\nLinux\n" +
-  "__ZCODE_PROBE_LIBC__\nglibc 2.35\n__ZCODE_PROBE_INSTALLED__\n0\n" +
-  "__ZCODE_PROBE_VERSION__\n\n__ZCODE_PROBE_STATUS__\n\n__ZCODE_PROBE_END__\n";
+  "__FORGE_PROBE_PLATFORM__\nLinux\n__FORGE_PROBE_ARCH__\nx86_64\n" +
+  "__FORGE_PROBE_ROOT__\n/home/dev/.spark/server\n__FORGE_PROBE_KERNEL__\nLinux\n" +
+  "__FORGE_PROBE_LIBC__\nglibc 2.35\n__FORGE_PROBE_INSTALLED__\n0\n" +
+  "__FORGE_PROBE_VERSION__\n\n__FORGE_PROBE_STATUS__\n\n__FORGE_PROBE_END__\n";
 
 /**
  * A simulated server that asks `Password:` up to 3 times in a row within one keyboard-interactive exchange.

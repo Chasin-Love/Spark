@@ -33,11 +33,11 @@ Adding a tool only adds a catalog entry, a resource converter and a tool spec, a
 
 | toolId        | Display name | Entry                                           | Entry type | Spec                             |
 | ------------- | ------------ | ----------------------------------------------- | ---------- | -------------------------------- |
-| `python`      | Python       | `zcode-python`                                  | dedicated  | [python.md](python.md)           |
+| `python`      | Python       | `forge-python`                                  | dedicated  | [python.md](python.md)           |
 | `qpdf`        | qpdf         | `qpdf`                                          | preemptive | [qpdf.md](qpdf.md)               |
 | `pandoc`      | Pandoc       | `pandoc`                                        | preemptive | [pandoc.md](pandoc.md)           |
 | `poppler`     | Poppler      | `pdftoppm`, `pdftotext`, `pdfimages`, `pdfinfo` | preemptive | [poppler.md](poppler.md)         |
-| `libreoffice` | LibreOffice  | `zcode-soffice`                                 | dedicated  | [libreoffice.md](libreoffice.md) |
+| `libreoffice` | LibreOffice  | `forge-soffice`                                 | dedicated  | [libreoffice.md](libreoffice.md) |
 
 The order in the table is the catalog order, the dialog card order and the automatic preparation order. Python comes first because the plugin scripts and the LibreOffice unified entry both need it. The rest are ordered from small to large by size.
 
@@ -50,7 +50,7 @@ Rule for choosing the scope: a dependency the plugin main flows actually call mu
 - **catalog**: the list of tools and resources built into the App at build time.
 - **Entry**: a small script in the fixed entry directory `bin/` that forwards the call to the preinstalled program.
   - **Preemptive entry**: the entry name is the same as the system command name, for example `pdftoppm`. `bin/` is placed at the very front of the Agent PATH, so the Agent finds it first.
-  - **Dedicated entry**: the entry name has the `zcode-` prefix, for example `zcode-python`. It is used only when a plugin calls it explicitly, and does not change the user's `python3`.
+  - **Dedicated entry**: the entry name has the `forge-` prefix, for example `forge-python`. It is used only when a plugin calls it explicitly, and does not change the user's `python3`.
 - **Release identity**: `production`, `preview`, `development`. Each release identity uses its own root directory. The identity is decided by the runtime environment and the product flavor, not by the backend environment.
 - **Install record**: `tools/<toolId>/installation.json`. It is the only source of truth for "which version of this tool is installed now".
 - **Auto preinstall**: a global switch, on by default. It decides whether preparation starts automatically when the App starts.
@@ -77,7 +77,7 @@ Agent PATH = bin/ + original PATH                   ← injected once by the Hos
 ```text
 <data root>/.spark/preinstalled-tools/<release identity>/
 ├─ bin/                                  fixed entry directory, written only by the preinstall process
-│   pdftoppm pdftotext pdfimages pdfinfo qpdf pandoc zcode-python zcode-soffice
+│   pdftoppm pdftotext pdfimages pdfinfo qpdf pandoc forge-python forge-soffice
 │   (on Windows each entry is <name>.exe and <name>.shim, plus .retired/)
 └─ tools/<toolId>/
     ├─ installation.json                 install record, i.e. the release point
@@ -118,7 +118,7 @@ Path fields are all POSIX relative paths inside the resource, and may not contai
 Catalog validation:
 
 - `toolId` is unique; one tool has at most one resource on the same platform.
-- Entry names of all tools are different from each other. Names starting with `zcode-` are dedicated entries, the rest are preemptive entries.
+- Entry names of all tools are different from each other. Names starting with `forge-` are dedicated entries, the rest are preemptive entries.
 - `requiredFiles` contains all entry targets; `runtimeChecks[].entry` must be an entry of this resource.
 - The catalog accepts only `archive.path`, and does not accept a full download address, an explicit download list or regional grouping.
 
@@ -131,10 +131,10 @@ candidate address = <base>/<archive.path> (path is URL-encoded segment by segmen
 
 Base list:
   SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL is set ──► use only it (comma separated, in the written order)
-  not set ──► https://cdn-zcode.z.ai/zcode/preinstalled-tools
+  not set ──► https://cdn-forge.z.ai/forge/preinstalled-tools
 ```
 
-- On 2026-11-06 the user confirmed that by default only `cdn-zcode.z.ai` is used, and the CDN is no longer chosen by language or time zone. Candidates in the override variable are still tried in the configured order, and a repeated base keeps only its first position.
+- On 2026-11-06 the user confirmed that by default only `cdn-forge.z.ai` is used, and the CDN is no longer chosen by language or time zone. Candidates in the override variable are still tried in the configured order, and a repeated base keeps only its first position.
 - The rule does not distinguish `SPARK_ENV` or the release identity. To download from an intranet or another server, set `SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL` before starting the App. It is independent of `SPARK_REMOTE_ASSET_CDN_BASE_URL`: remote assets are split into directories by App version, preinstalled resources by `resourceId`.
 - When the variable contains an invalid address (not http or https, for example the protocol is missing), tool descriptions are still taken from the catalog, the target of every tool is `null`, and Main writes an error log; it does not fall back to the official base, to avoid silently switching to the public network when the setting is wrong. This does not mean the tool has been removed from the catalog: the installed version, entries and Python overlay stay unchanged, and the status is shown as `ready` under "no target but an installed version".
 - The server directory structure is decided by the release command, see "Resource building and release". The official CDN and an intranet server use the same structure, so the same catalog can download by changing only the base.
@@ -272,13 +272,13 @@ Continues the first-phase rules:
 Until the new version is ready, the Agent keeps using the installed old version.
 
 ```text
-Old App: python record = r1, entry zcode-python → r1
+Old App: python record = r1, entry forge-python → r1
 New App: python's target in the catalog = r2, other tools' targets unchanged
   Other tools: record = target → do nothing, entries stay available
   python: record r1 ≠ target r2 → status = not-installed, installed = r1
      auto preinstall on → queue preparation of r2; off → wait for the user to click "Update"
      During preparation: the entry still points to r1, and the Agent keeps using it
-     r2 published: atomically replace the install record → rewrite zcode-python to point to r2
+     r2 published: atomically replace the install record → rewrite forge-python to point to r2
      Next real App start: delete r1's version directory (kept until later if a process is using it)
 ```
 
@@ -366,7 +366,7 @@ User deletes a tool (after confirming in the dialog)
 Plugins change only how they call tools and the guidance when a tool is missing, and do not replace dependencies. For each tool's way of writing it, see its own spec.
 
 - **Tools with a preemptive entry**: plugins keep using the original command names. When a command is not found, handle it by "Guidance when a tool is unavailable" below.
-- **Python**: both running scripts and installing packages use `"$(command -v zcode-python || command -v python3)"`. PowerShell scripts look for `zcode-python` first, then use the existing Python selection logic. The engineering gate forbids bare `python` or `python3` calls in skills. See the [Python spec](python.md#plugin-calling-rules).
+- **Python**: both running scripts and installing packages use `"$(command -v forge-python || command -v python3)"`. PowerShell scripts look for `forge-python` first, then use the existing Python selection logic. The engineering gate forbids bare `python` or `python3` calls in skills. See the [Python spec](python.md#plugin-calling-rules).
 - **LibreOffice**: keeps being called through the unified plugin entry. See the [LibreOffice spec](libreoffice.md#unified-plugin-entry).
 - **Guidance when a tool is unavailable** (the same for all five tools; for Poppler this includes the case where pdf2image reports that Poppler cannot be found):
   - When `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is present, stop first and install nothing. Say "The preinstalled version is not ready or has been turned off; check it in Help → Preinstalled tools", and then the user chooses: wait for the preparation (or turn the switch on), or continue the plugin's original way, for example have the Agent install per setup.md or the dependency notes, or use an alternative the plugin already has.
@@ -443,7 +443,7 @@ All copy goes into the internationalization resources, and the English is transl
 - When the recipe inside a conda package has only an HTTP source address, the input recipe can add HTTPS assets explicitly with `sourceArchives` (file name, URL, size, SHA-256). Only an HTTP → HTTPS equivalent with the same host/path/query as the original address is accepted, the digest must match the original recipe, and the size and digest must be checked by actually downloading or reading the cache; addresses are not guessed automatically and arbitrary source swaps are not allowed. The original HTTP address is kept in the artifact's source proof or verification log, and `SOURCES.json` writes the verified HTTPS address.
 - For conda licenses, `info/licenses/` inside the package comes first; when a package puts licenses in a payload path such as `share/licenses/`, the recipe lists the relative paths explicitly. When complete license text is missing, it can only be filled in with an explicit supplementary input of a fixed official URL, size and SHA-256; the license of the build recipe itself cannot pass for the library's license, and a missing license still refuses the build. This does not replace the legal review.
 - Checks that must pass at packaging time; if any one fails, nothing is produced:
-  - The resource root's identity file `zcode-tool-resource.json` matches the recipe. At run time only the SHA-256 in the catalog is relied on, and this file is no longer read.
+  - The resource root's identity file `forge-tool-resource.json` matches the recipe. At run time only the SHA-256 in the catalog is relied on, and this file is no longer read.
   - The minimum system version of every Mach-O is not above 13.0 (the lowest macOS version the desktop supports).
   - The GLIBC required by every ELF is not above 2.28.
   - The architecture of every PE matches `binaryArch`. Exception: the recipe can declare upstream data files that will not be loaded or executed (for example launcher templates) as architecture exceptions, each with the exact relative path, SHA-256, source and purpose, and no wildcards.
@@ -476,12 +476,12 @@ In enforcement mode, Smart App Control (SAC) on Windows 11 blocks exe, dll and p
 
 | Value   | Meaning                                              | Used in this phase                                                                              |
 | ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `zcode` | The signing step signs the PE files in the resource  | Python, qpdf, Poppler                                                                           |
+| `forge` | The signing step signs the PE files in the resource  | Python, qpdf, Poppler                                                                           |
 | `none`  | Not signed. `reason` must be written, and files are kept as they are at build time | Pandoc (the official program is signed); LibreOffice (the unsigned files are not loaded by document conversion) |
 
 A Windows recipe without `windowsSigning` fails to build.
 
-**Which files are signed** (`zcode`):
+**Which files are signed** (`forge`):
 
 - Files whose first two bytes are `MZ` and that have no valid Authenticode signature. The basis is the file content, not the extension.
 - Files that already have a valid signature keep the original signature and are not re-signed, for example Microsoft's VC++ runtime and files signed by the Python Software Foundation.
@@ -525,7 +525,7 @@ recipe ──► converter (any Windows build machine)
 - the thumbprint of the signing certificate;
 - the signed files, the files that kept their original signature and the excluded files, each sorted by path.
 
-**Release**: for a Windows resource with `windowsSigning` set to `zcode`, when the resource description has no `provenance.windowsSigning`, the release command refuses to generate the catalog entry.
+**Release**: for a Windows resource with `windowsSigning` set to `forge`, when the resource description has no `provenance.windowsSigning`, the release command refuses to generate the catalog entry.
 
 **Install**: the preinstall process only checks the SHA-256 in the catalog and does not check the Authenticode signature. Installation does not rewrite PE files, so the signature stays valid on the user's computer.
 

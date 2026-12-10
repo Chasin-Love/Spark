@@ -35,7 +35,7 @@ The system window shape is decided by Windows/DWM, and the renderer only owns th
 
 Windows build `>= 22000` is the Windows 11 native rounded-corner capability boundary. The build and maximized state are read by
 the Electron main process and injected into the UI through preload and `IPlatformService`; the UI never reads Node or
-`window.zcode`。
+`window.forge`。
 
 When Windows 11 is maximized, the renderer workspace content panel and the DWM outline uniformly use square corners. This feature never changes
 the system window shape through pseudo-maximization, window shapes, or work area bounds modification.

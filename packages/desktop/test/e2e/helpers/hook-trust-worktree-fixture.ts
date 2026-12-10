@@ -58,8 +58,8 @@ export async function installHookTrustWorktreeFixture(): Promise<void> {
   const scriptPath = join(DEFAULT_WORKSPACE, SCRIPT_RELATIVE_PATH);
   await writeFile(scriptPath, "// hook-trust-worktree v1\n", "utf8");
   await git("init", "-q", "-b", "main");
-  await git("config", "user.email", "zcode-e2e@example.invalid");
-  await git("config", "user.name", "ZCode E2E");
+  await git("config", "user.email", "forge-e2e@example.invalid");
+  await git("config", "user.name", "Forge E2E");
   await git("add", CONFIG_RELATIVE_PATH, SCRIPT_RELATIVE_PATH);
   await git("commit", "-qm", "test: workspace hook v1");
   // The uncommitted v2 exists only in the source repo; the newly created worktree checks out the committed v1.

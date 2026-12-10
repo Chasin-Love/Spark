@@ -37,7 +37,7 @@ The “项目 + → 打开远程项目” (the "Project +" menu's "Open remote p
 
 ## Sorting Rules
 
-- The “项目 / 任务” ("Projects / Tasks") second-level sections are drag-sorted via dedicated handles, and the order is persisted together with each expand state to renderer-local `zcode-sidebar-purpose-section-preferences`; the default order is “项目 → 任务” (Projects, then Tasks).
+- The “项目 / 任务” ("Projects / Tasks") second-level sections are drag-sorted via dedicated handles, and the order is persisted together with each expand state to renderer-local `forge-sidebar-purpose-section-preferences`; the default order is “项目 → 任务” (Projects, then Tasks).
 - The left workspace list supports drag sorting, and the order reuses the `workspaceTabs` subsequence in `tabStore`.
 - After a workspace drag starts, only the dragged item's task list temporarily collapses, and the item header is shown through a separate drag overlay; drop or cancel restores the pre-drag expand semantics. The temporary collapse is a renderer-local drag-derived state, not written to `expandedWorkspacePaths` or `localStorage`.
 - The sibling yielding distance in project sorting is fixed by the fully collapsed geometry: project row `32px` plus project gap `8px`, yielding `40px`; the full row height with an expanded task list must not be used, otherwise dragging upward first pushes the upper project to the old position and then jumps back.

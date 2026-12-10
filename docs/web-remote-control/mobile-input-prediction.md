@@ -6,7 +6,7 @@ The phone remote-control input box shows a gray predicted text (ghost hint) at t
 
 ```text
 phone SparkAgentServiceClient.invoke("conversationInputPredictionV4", target, params)
-  → desktop IZCodeAgentService.conversationInputPredictionV4（packages/services）
+  → desktop IForgeAgentService.conversationInputPredictionV4（packages/services）
       switch off → return unavailable directly, no forwarding
       switch on → getReadOnlyClient(existing-only), no runtime launch for prediction
   → CLI v4/conversation/inputPrediction（apps/spark-cli/packages/bootstrap）
@@ -19,11 +19,11 @@ This is a read-only, stateless query; it changes no session state and does no CA
 
 ## Wire format
 
-Method: `v4/conversation/inputPrediction`, i.e. `V4_METHODS.conversationInputPrediction`. The phone-side service method name is `conversationInputPredictionV4`. The schema is defined in `packages/shared/src/zcode-protocol-v4/input-prediction/contract.ts` (architecture-registered as managed module `remote-input-prediction`, see `CONTRACT.md` in the same directory).
+Method: `v4/conversation/inputPrediction`, i.e. `V4_METHODS.conversationInputPrediction`. The phone-side service method name is `conversationInputPredictionV4`. The schema is defined in `packages/shared/src/forge-protocol-v4/input-prediction/contract.ts` (architecture-registered as managed module `remote-input-prediction`, see `CONTRACT.md` in the same directory).
 
 ### Request
 
-The request the phone sends to the service adds the following fields on top of `ZCodeAgentSessionTarget` (workspacePath etc.):
+The request the phone sends to the service adds the following fields on top of `ForgeAgentSessionTarget` (workspacePath etc.):
 
 | Field       | Type          | Required | Description                                                                                |
 | ----------- | ------------- | ---- | ------------------------------------------------------------------------------------------ |
@@ -73,7 +73,7 @@ v4 `hello.capabilities.inputPrediction`：
 - `true`: the Host switch is on, and the phone may initiate predictions.
 - `false` or the field absent (old Host): the phone **must not** initiate predictions.
 
-The check must be written as `=== true`. `hostCapabilitiesSchema` is not strict, so adding this optional field is wire-compatible with old clients. The field is computed per switch on every hello by `createHello()` (`packages/services/src/spark-agent/zcodeAgentConnectionScope.ts`). It shares the same decision function with the service method's gate, so the two cannot disagree.
+The check must be written as `=== true`. `hostCapabilitiesSchema` is not strict, so adding this optional field is wire-compatible with old clients. The field is computed per switch on every hello by `createHello()` (`packages/services/src/spark-agent/forgeAgentConnectionScope.ts`). It shares the same decision function with the service method's gate, so the two cannot disagree.
 
 hello can only say the Host side is enabled. If the Host connects to an old CLI on a remote (SSH), this cannot be learned through hello, and the request then gets `unavailable`.
 
@@ -86,7 +86,7 @@ hello can only say the Host side is enabled. If the Host connects to an old CLI 
 | default | **on** (`REMOTE_INPUT_PREDICTION_DEFAULT_ENABLED = true`). User decision (2026-10-23): input prediction defaults to on across all channels. Each request calls the model once, which has a cost; set `SPARK_REMOTE_INPUT_PREDICTION=0` to disable |
 | effect  | re-read on every hello and every request. Changing the process env var at runtime has no effect; restart the desktop app                                                                         |
 | invalid-value behavior | invalid values (non-empty and not `"1"`) are treated as off, no error                                                                                                            |
-| tests   | `packages/services/test/inputPredictionSwitch.test.ts`, `packages/services/test/zcodeAgentService.v4.test.ts` (inputPrediction cases)                                                            |
+| tests   | `packages/services/test/inputPredictionSwitch.test.ts`, `packages/services/test/forgeAgentService.v4.test.ts` (inputPrediction cases)                                                            |
 
 An env var rather than a settings item is used because this is a Host-side master switch, not aimed at ordinary users. The initial gray stage defaulted to off; on 2026-10-23 it was changed to default-on per the user decision (consistent with phone-side all-channels default-on), with the env var kept as the off switch. If it later becomes a settings item, update this document in sync.
 

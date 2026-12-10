@@ -29,15 +29,15 @@ import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 const MARKER = "E2E_REMOTE_SHARED_ROOT_PEER_HOST_SSH";
 const DEV: RemoteAccount = { user: "dev", home: "/home/dev" };
 const SERVER_ROOT = '"$HOME/.spark/server"';
-const SERVER_BIN = '"$HOME/.spark/server/bin/zcode"';
-const PEER_UNIT = "zcode-peer-host.service";
+const SERVER_BIN = '"$HOME/.spark/server/bin/forge"';
+const PEER_UNIT = "forge-peer-host.service";
 // The same ExecStart and Restart=on-failure as the product unit, with one extra namespace layer. The unit is written into ~/.config of the shared home,
 // the same location that another host's user manager reads under a real shared home.
 const PEER_UNIT_CONTENT = [
   "[Unit]",
-  "Description=ZCode Server on a peer host sharing this home",
+  "Description=Forge Server on a peer host sharing this home",
   "[Service]",
-  `ExecStart=/usr/bin/unshare --user --map-root-user --pid --fork --kill-child --mount-proc ${DEV.home}/.spark/server/bin/zcode serve --supervisor --service-entry --server-root ${DEV.home}/.spark/server`,
+  `ExecStart=/usr/bin/unshare --user --map-root-user --pid --fork --kill-child --mount-proc ${DEV.home}/.spark/server/bin/forge serve --supervisor --service-entry --server-root ${DEV.home}/.spark/server`,
   "Restart=on-failure",
   "",
 ].join("\n");
@@ -125,7 +125,7 @@ describe(`${MARKER}: 共享 home 的另一台主机接管锁后不互相重启`,
         .at(-1) ?? "{}",
     ) as Record<string, unknown>;
     const before = await readRemoteDaemonFiles(container, DEV);
-    const localBefore = await readUnit(container, "com.zhipu.zcode.server.*.service");
+    const localBefore = await readUnit(container, "com.zhipu.forge.server.*.service");
     const localUnit = localBefore.Id ?? "";
     facts.before = { served, files: before, localUnit: localBefore };
     expect(served).toMatchObject({ state: "ready", serviceRegistered: true });

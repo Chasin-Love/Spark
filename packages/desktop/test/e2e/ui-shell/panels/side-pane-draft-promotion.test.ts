@@ -9,7 +9,7 @@ import {
   waitForV4Pane,
 } from "#e2e/helpers/v4-conversation";
 
-const PAGE_MARKER = "__zcodeDraftPromotionMarker";
+const PAGE_MARKER = "__forgeDraftPromotionMarker";
 
 describe("Side pane 草稿首发迁移（manual review）", () => {
   let fixture: Awaited<ReturnType<typeof startPageFixture>>;

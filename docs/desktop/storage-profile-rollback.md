@@ -8,7 +8,7 @@ plus the Local Host → Agent CLI path coverage `59548dc60a` added for that isol
 The rollback restores these historical semantics:
 
 - Desktop, Host and the bundled Agent share `~/.spark` as the default user data directory.
-- No more choosing `.zcode-dev`, `.zcode-beta` etc. based on source development, Stable or Preview.
+- No more choosing `.forge-dev`, `.forge-beta` etc. based on source development, Stable or Preview.
 - The settings page `dataBaseDir` still reaches the Host only through the existing `SPARK_DATA_BASE_DIR`, for App data migration.
 - The Host never injects `SPARK_STORAGE_PROFILE`, `SPARK_STORAGE_DIR` or `SPARK_HOME` into child processes.
 - User-level session, plugins, agents, commands, skills, logs and rollout keep using the existing
@@ -23,7 +23,7 @@ sessions, plugins, subagents and commands all went missing at runtime. 3.7.2 ove
 Host/UI and the Agent reading two different directory sets, unable to fully restore historical data.
 
 The rollback implementation must also clean up every import of the deleted storage profile modules, and make the retained E2E path
-helper explicitly return `.spark` under the isolated HOME. Restoring only the call sites while leaving static references to `zcode-storage-root`
+helper explicitly return `.spark` under the isolated HOME. Restoring only the call sites while leaving static references to `forge-storage-root`
 would fail the bundled Agent CLI at the TypeScript build stage; deleting the E2E helper's old exports while keeping
 its callers would fail the repo typecheck.
 

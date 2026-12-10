@@ -17,7 +17,7 @@ const PREVIEW_CASE_MARKER = "E2E_CONVERSATION_SHARE_PREVIEW_V1";
 // Each replay fixture matches only once (maxMatches: 1); this case uses an independent marker and does not compete with SHARE18/SHARE25 for the recording.
 const REJECT_CASE_MARKER = "E2E_CONVERSATION_SHARE_REJECT_V1";
 const ARTIFACT_LIMIT_CASE_MARKER = "E2E_CONVERSATION_SHARE_ARTIFACT_LIMIT_V1";
-const PREVIEW_CASE_ROOT = join(DEFAULT_WORKSPACE, ".zcode-e2e", "conversation-share-preview");
+const PREVIEW_CASE_ROOT = join(DEFAULT_WORKSPACE, ".forge-e2e", "conversation-share-preview");
 const PREVIEW_PDF = "晨报_2026-09-08_早会版.pdf";
 const PREVIEW_VIDEOS = ["condensed.mp4", "纵横四海_电影解说.mp4", "final_subtitled.mp4"] as const;
 

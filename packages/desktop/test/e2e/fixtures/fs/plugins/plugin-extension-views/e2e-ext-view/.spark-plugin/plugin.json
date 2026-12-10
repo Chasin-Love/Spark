@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: context view (helper form), TPS slot and views.open.",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {

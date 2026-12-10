@@ -1,21 +1,21 @@
-// The publisher two pure rules for workflowRun key-level deltas (src/zcode-protocol-v4/conversation-workflow-run-deltas.ts).
+// The publisher two pure rules for workflowRun key-level deltas (src/forge-protocol-v4/conversation-workflow-run-deltas.ts).
 // One decides whether old consumers can still see runs, one decides how loose the 16MiB gate math is - neither may rely on "looks right".
 import { describe, expect, it } from "vitest";
 import type {
   ConversationDelta,
   WorkflowRunEntryLimits,
   WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   WORKFLOW_RUNS_LEGACY_LIMITS,
   diffWorkflowRunsState,
   reduceWorkflowRunsState,
   utf8JsonByteLength,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   encodeConversationDeltasForLegacy,
   workflowRunDeltaGrowthUpperBound,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/index.js";
 
 function runState(nodeCount: number, actorCount = 0): WorkflowRunsState {
   return {

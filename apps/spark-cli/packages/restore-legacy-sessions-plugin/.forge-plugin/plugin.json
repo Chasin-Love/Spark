@@ -1,0 +1,9 @@
+{
+  "name": "restore-legacy-sessions",
+  "version": "0.1.0",
+  "description": "Select and restore legacy ACP-era Forge sessions into the new Forge task and session store.",
+  "author": { "name": "Spark" },
+  "license": "MIT",
+  "skills": "skills",
+  "commands": "commands"
+}

@@ -82,7 +82,7 @@ describe("OAuth 双路径完成竞态", () => {
     await browser.electron.execute((electron, channel) => {
       electron.BrowserWindow.getAllWindows()[0]!.webContents.send(
         channel,
-        "zcode://oauth/callback?state=e2e-race&authCode=cancelled-failure",
+        "forge://oauth/callback?state=e2e-race&authCode=cancelled-failure",
       );
     }, PlatformChannels.OAuthCallback);
     await browser.waitUntil(
@@ -103,7 +103,7 @@ describe("OAuth 双路径完成竞态", () => {
     const authState = (values: Record<string, string>) =>
       Object.fromEntries(
         Object.entries(values).filter(
-          ([key]) => key.startsWith("oauth:") || key === "zcodejwttoken",
+          ([key]) => key.startsWith("oauth:") || key === "forgejwttoken",
         ),
       );
     expect(authState(await readCredentials())).toEqual(authState(before));
@@ -161,7 +161,7 @@ describe("OAuth 双路径完成竞态", () => {
     expect(bridgeUrl.origin).toBe(new URL(baseUrl).origin);
     expect(bridgeUrl.pathname).toBe("/app/oauth/login");
     expect(bridgeUrl.searchParams.get("provider")).toBe("zai_cn");
-    expect(bridgeUrl.searchParams.get("redirect")).toBe("zcode://oauth/callback");
+    expect(bridgeUrl.searchParams.get("redirect")).toBe("forge://oauth/callback");
     // The version constant imported directly by Mocha is 0.0.0-dev; the value injected by the desktop build comes from the root package.json.
     const packageInfo = JSON.parse(
       await readFile(new URL("../../../../../../package.json", import.meta.url), "utf8"),
@@ -200,7 +200,7 @@ describe("OAuth 双路径完成竞态", () => {
     const authState = (values: Record<string, string>) =>
       Object.fromEntries(
         Object.entries(values).filter(
-          ([key]) => key.startsWith("oauth:") || key === "zcodejwttoken",
+          ([key]) => key.startsWith("oauth:") || key === "forgejwttoken",
         ),
       );
     await waitForTestIdByDom(TID_OAUTH_LOGIN_BUTTON);
@@ -330,7 +330,7 @@ describe("OAuth 双路径完成竞态", () => {
     await browser.electron.execute((electron, channel) => {
       electron.BrowserWindow.getAllWindows()[0]!.webContents.send(
         channel,
-        "zcode://oauth/callback?state=e2e-race&authCode=cancelled",
+        "forge://oauth/callback?state=e2e-race&authCode=cancelled",
       );
     }, PlatformChannels.OAuthCallback);
     await browser.waitUntil(
@@ -385,7 +385,7 @@ describe("OAuth 双路径完成竞态", () => {
     await browser.electron.execute((electron, channel) => {
       electron.BrowserWindow.getAllWindows()[0]!.webContents.send(
         channel,
-        "zcode://oauth/callback?state=e2e-race&authCode=e2e-code&channel_id=desktop&utm_source=website&utm_campaign=race",
+        "forge://oauth/callback?state=e2e-race&authCode=e2e-code&channel_id=desktop&utm_source=website&utm_campaign=race",
       );
     }, PlatformChannels.OAuthCallback);
     await browser.waitUntil(
@@ -428,7 +428,7 @@ describe("OAuth 双路径完成竞态", () => {
     await browser.electron.execute((electron, channel) => {
       electron.BrowserWindow.getAllWindows()[0]!.webContents.send(
         channel,
-        "zcode://oauth/callback?state=e2e-race&authCode=late&channel_id=desktop&utm_source=website&utm_campaign=late",
+        "forge://oauth/callback?state=e2e-race&authCode=late&channel_id=desktop&utm_source=website&utm_campaign=late",
       );
     }, PlatformChannels.OAuthCallback);
     await browser.waitUntil(
@@ -449,7 +449,7 @@ describe("OAuth 双路径完成竞态", () => {
     for (const snapshot of credentialSnapshots) {
       if (!snapshot["oauth:zai:access_token"]) continue;
       expect(snapshot["oauth:active_provider"]).toBe("zai");
-      expect(snapshot["zcodejwttoken"]).toBe("e2e-race-jwt");
+      expect(snapshot["forgejwttoken"]).toBe("e2e-race-jwt");
       expect(snapshot["oauth:zai:user_info"]).toBeTruthy();
       expect(snapshot["oauth:bigmodel:access_token"]).toBeUndefined();
     }
@@ -484,7 +484,7 @@ describe("OAuth 双路径完成竞态", () => {
           const state = window as any;
           state.__oauthRaceService = service;
           state.__oauthRaceExchange = service.handleCallback(
-            "zcode://oauth/callback?state=e2e-race&authCode=slow-success",
+            "forge://oauth/callback?state=e2e-race&authCode=slow-success",
           );
           return;
         }
@@ -523,7 +523,7 @@ describe("OAuth 双路径完成竞态", () => {
       }
     });
     expect(results).toEqual(["session", "duplicate"]);
-    expect((await readCredentials())["zcodejwttoken"]).toBe("cancelled-jwt");
+    expect((await readCredentials())["forgejwttoken"]).toBe("cancelled-jwt");
   });
 
   it("旧 flow 本地期限过期后，新 flow 由回调完成，后续查询不按旧期限报过期", async () => {
@@ -564,7 +564,7 @@ describe("OAuth 双路径完成竞态", () => {
         const state = window as any;
         await state.__oauthExpiryService.startOAuthWithPolling("zai");
         state.__oauthExpiryExchange = state.__oauthExpiryService.handleCallback(
-          "zcode://oauth/callback?state=e2e-race&authCode=after-expiry",
+          "forge://oauth/callback?state=e2e-race&authCode=after-expiry",
         );
       });
       await browser.waitUntil(
@@ -672,7 +672,7 @@ describe("OAuth 双路径完成竞态", () => {
               // The single entry already uses the global-region channel; verify the main session completes, and it must not keep waiting for the old BigModel-only slot.
               const credentials = await readCredentials();
               return (
-                credentials["zcodejwttoken"] === "e2e-clock-jwt" &&
+                credentials["forgejwttoken"] === "e2e-clock-jwt" &&
                 credentials["oauth:active_provider"] === "zai"
               );
             },
@@ -754,7 +754,7 @@ describe("OAuth 双路径完成竞态", () => {
           await services.oauthService.startOAuthWithPolling("zai_cn");
           // The relay wakes the App first, and a callback carrying the authorization code must also not trigger a second exchange by the client.
           return services.oauthService.handleCallback(
-            "zcode://oauth/callback?code=cn-bridge-code&state=e2e-race&channel_id=e2e-cn-bridge",
+            "forge://oauth/callback?code=cn-bridge-code&state=e2e-race&channel_id=e2e-cn-bridge",
           );
         }
         fiber = fiber.return;
@@ -765,7 +765,7 @@ describe("OAuth 双路径完成竞态", () => {
     expect(
       await browser.execute(async () =>
         (window as any).__cnOAuth.handleCallback(
-          "zcode://oauth/callback?code=cn-bridge-code&state=e2e-race",
+          "forge://oauth/callback?code=cn-bridge-code&state=e2e-race",
         ),
       ),
     ).toBeNull();
@@ -775,14 +775,14 @@ describe("OAuth 双路径完成竞态", () => {
     expect(result).toMatchObject({
       kind: "session",
       provider: "zai_cn",
-      userInfo: { id: "e2e-cn-zcode-user" },
+      userInfo: { id: "e2e-cn-forge-user" },
     });
     const credentials = await readCredentials();
     expect(credentials["oauth:active_provider"]).toBe("zai_cn");
     expect(JSON.parse(credentials["oauth:login_attribution"]!).channel_id).toBe("e2e-cn-bridge");
     const lateCallback = await browser.execute(async () =>
       (window as any).__cnOAuth.handleCallback(
-        "zcode://oauth/callback?code=cn-late-code&state=e2e-race&channel_id=e2e-cn-late",
+        "forge://oauth/callback?code=cn-late-code&state=e2e-race&channel_id=e2e-cn-late",
       ),
     );
     expect(lateCallback).toMatchObject({ kind: "duplicate", provider: "zai_cn" });
@@ -792,7 +792,7 @@ describe("OAuth 双路径完成竞态", () => {
     expect(credentials["oauth:zai:access_token"]).toBeUndefined();
     expect(credentials["oauth:bigmodel:access_token"]).toBeUndefined();
     expect(JSON.parse(credentials["oauth:linked_bigmodel"]!)).toEqual({
-      userId: "e2e-cn-zcode-user",
+      userId: "e2e-cn-forge-user",
       customerId: "e2e-linked-customer",
       accessToken: "e2e-linked-jwt-secret",
     });
@@ -829,14 +829,14 @@ describe("OAuth 双路径完成竞态", () => {
     ).toBe("authenticated");
     const recovered = await readCredentials();
     expect(recovered["oauth:linked_bigmodel"]).toBeUndefined();
-    expect(recovered["zcodejwttoken"]).toBe(credentials["zcodejwttoken"]);
+    expect(recovered["forgejwttoken"]).toBe(credentials["forgejwttoken"]);
     const cancelledCallback = await browser.execute(async () => {
       const service = (window as any).__cnOAuth;
       await service.startOAuthWithPolling("zai_cn");
       await service.cancelPending("zai_cn");
       try {
         await service.handleCallback(
-          "zcode://oauth/callback?code=cn-cancelled&state=e2e-race&channel_id=cancelled",
+          "forge://oauth/callback?code=cn-cancelled&state=e2e-race&channel_id=cancelled",
         );
         return false;
       } catch {
@@ -871,7 +871,7 @@ describe("OAuth 双路径完成竞态", () => {
     }, TID_LOGIN_TRIGGER);
     expect(projected).toMatchObject({
       loginProvider: "zai_cn",
-      userId: "e2e-cn-zcode-user",
+      userId: "e2e-cn-forge-user",
       families: ["bigmodel"],
     });
     expect(JSON.stringify(projected)).not.toContain("secret");
@@ -930,7 +930,7 @@ describe("OAuth 双路径完成竞态", () => {
 });
 
 describe("Global 主体恢复边界", () => {
-  it("Global显式恢复只补展示，不把上游sub写成ZCode主ID", async function () {
+  it("Global显式恢复只补展示，不把上游sub写成Forge主ID", async function () {
     this.timeout(90_000);
     const baseUrl = process.env.SPARK_E2E_OAUTH_RACE_URL!;
     await fetch(`${baseUrl}/__e2e/global-subject-probe?enabled=true`, { method: "POST" });
@@ -941,7 +941,7 @@ describe("Global 主体恢复边界", () => {
         "oauth:active_provider": "zai",
         "oauth:session_revision": "global-subject-original",
         "oauth:zai:access_token": "global-business-token",
-        zcodejwttoken: "global-primary-token",
+        forgejwttoken: "global-primary-token",
         "oauth:zai:user_info": JSON.stringify({
           user_id: "canonical-global-user",
           name: "Original Global Display",

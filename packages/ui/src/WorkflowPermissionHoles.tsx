@@ -1,5 +1,5 @@
 import { PenIcon } from "lucide-react";
-import type { ToolCallCreateWorkflowCausalityGraph } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallCreateWorkflowCausalityGraph } from "@spark/shared/forge-protocol-v4";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 
 /**

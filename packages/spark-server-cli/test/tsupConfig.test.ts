@@ -21,13 +21,13 @@ describe("server cli tsup config", () => {
   it("embeds the product version and the Source Server compatibility floor", () => {
     const rootPackageJson = JSON.parse(
       readFileSync(resolve(import.meta.dirname, "../../../package.json"), "utf8"),
-    ) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
+    ) as { version: string; forgeCompatibility?: { minCompatibleVersion?: string } };
 
     expect(JSON.parse(SERVER_CLI_DEFINES.__SPARK_VERSION__)).toBe(rootPackageJson.version);
     // without this define, shared's SPARK_MIN_COMPATIBLE_VERSION would fall back to the product version,
     // and Desktop<->remote Server compatibility judging would lose its independent floor.
     expect(JSON.parse(SERVER_CLI_DEFINES.__SPARK_MIN_COMPATIBLE_VERSION__)).toBe(
-      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+      rootPackageJson.forgeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
     );
   });
 });
@@ -41,7 +41,7 @@ describe("real ESM Server bundle", () => {
   let runtimeDir = "";
 
   beforeAll(async () => {
-    runtimeDir = await mkdtemp(join(tmpdir(), "zcode-server-bundle-"));
+    runtimeDir = await mkdtemp(join(tmpdir(), "forge-server-bundle-"));
     await execFileAsync(process.execPath, [tsupCli, "--out-dir", runtimeDir, "--silent"], {
       cwd: packageRoot,
       timeout: 25_000,
@@ -72,7 +72,7 @@ describe("real ESM Server bundle", () => {
       },
     );
     expect(JSON.parse(stdout)).toEqual({
-      product: "zcode-server",
+      product: "forge-server",
       version: expect.any(String),
     });
   });

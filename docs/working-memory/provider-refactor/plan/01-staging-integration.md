@@ -17,7 +17,7 @@ This phase only does staging semantic integration and its direct regression fixe
 - Provider Refactor currently has 172 unique commits relative to the latest staging, and staging has 88 unique commits.
 - The current workspace is on a detached HEAD; local `provider-refactor-m2` is held by another worktree. This phase does not move or overwrite the other worktree's branch reference.
 - The pre-integration virtual merge is known to have two text conflicts:
-  - `packages/services/src/spark-agent/zcodeAgentService.ts`
+  - `packages/services/src/spark-agent/forgeAgentService.ts`
   - `packages/ui/src/v4/SessionPane.tsx`
 - The other protocol, auth, Session, Trajectory, Telemetry and UI files modified on both sides need semantic review even if they auto-merge.
 
@@ -34,7 +34,7 @@ After the merge, these must still hold:
 
 ## 4. Known-conflict handling
 
-### 4.1 `zcodeAgentService.ts`
+### 4.1 `forgeAgentService.ts`
 
 The correct result combines both sides' effective semantics:
 
@@ -123,17 +123,17 @@ Ordinary code conflicts, test adaptation and compatibility fixes that do not cha
 
 On 2026-08-25, `origin/staging` `8a7eca86aa` was merged into Provider Refactor. The actual text conflicts matched the pre-review, only:
 
-- `packages/services/src/spark-agent/zcodeAgentService.ts`
+- `packages/services/src/spark-agent/forgeAgentService.ts`
 - `packages/ui/src/v4/SessionPane.tsx`
 
-`zcodeAgentService` kept staging's session open timing, while replacing its old full Provider Registry sync with the Account Provider Config ordered barrier, the only sync allowed across the Host/Worker boundary. `SessionPane` kept staging's Platform/session-open telemetry, while not restoring the retired `modelProviderService`.
+`forgeAgentService` kept staging's session open timing, while replacing its old full Provider Registry sync with the Account Provider Config ordered barrier, the only sync allowed across the Host/Worker boundary. `SessionPane` kept staging's Platform/session-open telemetry, while not restoring the retired `modelProviderService`.
 
 Auto-merged overlapping files were reviewed grouped by Protocol, Auth, Transcript, Trajectory, UI and Feature Graph. The production code scan did not re-find:
 
 - `ensureLocalProviderRegistrySynced`
 - `ModelConnectionPort` / `ModelConnectionInfo`
 - `AiSdkModelRegistry`
-- `ZCodeModelRef`
+- `ForgeModelRef`
 - `ModelInputMediaCapabilities` or the Runtime capability map
 - Execution policies that identify reasoning strength or static format capabilities by concrete model
 

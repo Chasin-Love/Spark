@@ -1,5 +1,5 @@
 import type { ModelSelectionView } from "@spark/provider";
-import type { SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import { createComposerSubmissionConfig } from "@/v4/composer/composerSubmissionConfig.js";
 
 /** The side pane inherits the parent runtime's effective model; the main Composer's uncommitted draft must not be carried into the new child. */

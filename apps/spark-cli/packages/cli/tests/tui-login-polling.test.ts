@@ -61,7 +61,7 @@ function response(data: unknown, status = 200): HttpClientResponse {
   };
 }
 async function fixture(t: TestContext, providerId: "zai" | "bigmodel" = "bigmodel") {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-login-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-login-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const personalFile = join(dir, "provider_config.json");
   const personal = new NodePersonalProviderConfigRepository({
@@ -75,7 +75,7 @@ async function fixture(t: TestContext, providerId: "zai" | "bigmodel" = "bigmode
     SPARK_CREDENTIAL_SECRET: "test-encryption-key",
     SPARK_BUILTIN_PROVIDER_CONFIG_FILE: resolve(
       import.meta.dirname,
-      "../../../../../config/provider/zcode-builtin.json",
+      "../../../../../config/provider/forge-builtin.json",
     ),
     SPARK_PERSONAL_PROVIDER_CONFIG_FILE: personalFile,
   };
@@ -169,7 +169,7 @@ for (const providerId of ["zai", "bigmodel"] as const) {
     assert.equal(result.user.user_id, "test-account");
     assert.equal(attempts, 5);
     assert.deepEqual(f.sleeps, [1000, 1000, 1000, 1000]);
-    assert.equal(await f.store.load(keys.zcodeJwtToken), "test-backend-jwt");
+    assert.equal(await f.store.load(keys.forgeJwtToken), "test-backend-jwt");
     // Z.ai uses the account user ID as the connection identity; BigModel uses a stable digest of organization and project.
     const expectedIdentity =
       providerId === "zai"

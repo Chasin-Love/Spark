@@ -64,8 +64,8 @@
 Desktop 和 mobile web 使用当前 endpoint origin 的 Relay V2 入口；HTTPS 对应 WSS，HTTP 对应 WS：
 
 ```bash
-production/default: wss://zcode.z.ai/api/v1/remote/ws2
-test endpoint:       wss://zcode.z.ai/api/v1/remote/ws2
+production/default: wss://forge.z.ai/api/v1/remote/ws2
+test endpoint:       wss://forge.z.ai/api/v1/remote/ws2
 local/custom:        ws://localhost:3030/api/v1/remote/ws2
 ```
 
@@ -104,7 +104,7 @@ Relay 只负责认证、配对、心跳和 data.payload 透传，不解析 task�
 
 ## App Payload
 
-`data.payload` 使用 `zcode_type` 区分业务消息：
+`data.payload` 使用 `forge_type` 区分业务消息：
 
 - `bootstrap-request` / `bootstrap-response`
 - `workspace-list-request` / `workspace-list-response` / `workspace-list-updated`
@@ -349,8 +349,8 @@ main/relay 不能指定任意 connectionId；host scope 从 owned subscription �
 remote host relay 对下游 id 做长度前缀 namespace。port close 串行发送 `closed` 后再 dispose owned
 subscriptions，旧 SAT/DRN/timer 不得复活。
 
-`zcode-server /ws` 对所有普通连接固定为 replayable；旧的
-`x-zcode-rpc-client-mode` header 会被忽略，不能把浏览器或普通 WebSocket 升格为
+`forge-server /ws` 对所有普通连接固定为 replayable；旧的
+`x-forge-rpc-client-mode` header 会被忽略，不能把浏览器或普通 WebSocket 升格为
 continuous。desktop server-remote 的 Node host 先通过受现有 server auth middleware
 保护的 `POST /api/rpc-host-capability` 获取短期、一次性随机 capability，再在 Node-only
 header 中携带它连接专用 `/ws/host`。服务端消费成功后才创建 continuous trusted relay

@@ -9,7 +9,7 @@ import {
   getModelUsageInputWindowTokens,
   type ModelUsage,
 } from "@spark/contracts";
-import type { ContextComposition } from "@spark/shared/zcode-protocol-v4";
+import type { ContextComposition } from "@spark/shared/forge-protocol-v4";
 import { traceContextToLogContext } from "../deps.js";
 import type { Model } from "../deps.js";
 import type { AgentRuntimeInternal } from "../internal.js";

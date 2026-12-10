@@ -1,5 +1,5 @@
 import { TID_CHAT_WORKFLOW_ARTIFACT_CHIP } from "@spark/shared";
-import type { WorkflowNotificationMeta } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowNotificationMeta } from "@spark/shared/forge-protocol-v4";
 import { WorkflowArtifactStrip } from "@/components/workflow-timeline/WorkflowArtifactStrip.js";
 
 /**

@@ -20,7 +20,7 @@ import { createApiKeyProviderConfig } from "./provider-config-fixtures.js";
 
 describe("script workflow runtime", () => {
   it("extracts workflow meta and runs a body in a child process", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-script-workflow-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-script-workflow-"));
     const scriptPath = join(tempRoot, "review.workflow.js");
     await writeFile(
       scriptPath,
@@ -69,7 +69,7 @@ describe("script workflow runtime", () => {
   });
 
   it("persists inline Workflow tool scripts under session storage before launch", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-tool-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-tool-"));
     const fileSystemPort = createNodeFileSystemAdapter();
     const traceContext = createRootTraceContext({
       sessionId: createSessionId("workflow-tool-inline"),
@@ -122,7 +122,7 @@ describe("script workflow runtime", () => {
   });
 
   it("resolves named Workflow tool scripts from project .spark/workflows", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-name-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-name-"));
     const workflowDir = join(tempRoot, ".spark", "workflows");
     const sourcePath = join(workflowDir, "review.workflow.js");
     await mkdir(workflowDir, { recursive: true });
@@ -172,7 +172,7 @@ describe("script workflow runtime", () => {
   });
 
   it("detaches background Workflow run from the launch abort signal after start", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-detach-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-detach-"));
     const fileSystemPort = createNodeFileSystemAdapter();
     const traceContext = createRootTraceContext({
       sessionId: createSessionId("workflow-tool-detach"),
@@ -246,7 +246,7 @@ describe("script workflow runtime", () => {
   });
 
   it("persists child sessions before linking workflow activities", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-child-session-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-child-session-"));
     const workflowDir = join(tempRoot, ".spark", "workflows");
     const shellDir = join(tempRoot, "bin");
     const scriptPath = join(workflowDir, "child-session.workflow.js");
@@ -335,7 +335,7 @@ describe("script workflow runtime", () => {
   });
 
   it("App.close cancels a legacy workflow and waits for its real child turn", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-owned-close-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-owned-close-"));
     const scriptPath = join(tempRoot, "owned.workflow.js");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const started = deferred<void>();
@@ -391,7 +391,7 @@ describe("script workflow runtime", () => {
   });
 
   it("Script Workflow 子 Runtime 继续使用进程 Registry 的 ModelFactory", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-provider-registry-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-provider-registry-"));
     const scriptPath = join(tempRoot, "registry.workflow.js");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const createdModels: string[] = [];

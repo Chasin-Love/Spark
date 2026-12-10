@@ -12,7 +12,7 @@ test("未登录缺少静态套餐时隐藏购买横幅并保留外层卡片", as
     .contexts()[0]
     .pages()
     .find((candidate) => candidate.url().includes("localhost:517"));
-  assert.ok(page, "需要已运行的 ZCode Dev");
+  assert.ok(page, "需要已运行的 Forge Dev");
   const cdp = await page.context().newCDPSession(page);
   const originalClass = await page.locator("html").getAttribute("class");
   try {

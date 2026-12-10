@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- The test bridge only translates the unified 19 scenario inputs into V4 live facts, and centralized mapping makes privacy auditing easier. */
 import type { IPlatformService } from "@spark/shared";
-import type { ConversationTelemetryFact } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryFact } from "@spark/shared/forge-protocol-v4";
 import { reportAppTelemetryEvent } from "@/lib/appTelemetry.js";
 import {
   getConversationTelemetryParityScenario,
@@ -33,7 +33,7 @@ export interface ConversationTelemetryParityScenarioResult {
 
 declare global {
   interface Window {
-    __zcodeConversationTelemetryParityE2E?: {
+    __forgeConversationTelemetryParityE2E?: {
       variant: "current" | "legacy";
       run(caseId: string): Promise<ConversationTelemetryParityScenarioResult>;
     };
@@ -52,10 +52,10 @@ export function installConversationTelemetryParityE2EBridge(input: {
     variant: "current" as const,
     run: (caseId: string) => runCurrentScenario(input.platform, caseId),
   };
-  window.__zcodeConversationTelemetryParityE2E = bridge;
+  window.__forgeConversationTelemetryParityE2E = bridge;
   return () => {
-    if (window.__zcodeConversationTelemetryParityE2E === bridge) {
-      delete window.__zcodeConversationTelemetryParityE2E;
+    if (window.__forgeConversationTelemetryParityE2E === bridge) {
+      delete window.__forgeConversationTelemetryParityE2E;
     }
   };
 }

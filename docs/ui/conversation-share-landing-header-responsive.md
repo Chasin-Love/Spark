@@ -2,7 +2,7 @@
 
 ## Goals
 
-When the share landing page's browser width is adjusted between narrow and wide, `ZCode`, the share title and the 「去 Spark 继续」 button move along the same continuous track. The top bar height, the title's single-line ellipsis and button usability stay stable through the transition, never jumping when switching between narrow and wide layouts.
+When the share landing page's browser width is adjusted between narrow and wide, `Forge`, the share title and the 「去 Spark 继续」 button move along the same continuous track. The top bar height, the title's single-line ellipsis and button usability stay stable through the transition, never jumping when switching between narrow and wide layouts.
 
 ## Layout contract
 
@@ -13,7 +13,7 @@ narrow p=0               transition p∈(0,1)             wide p=1
 content bar inline       brand/buttons move outward     brand/buttons hug the viewport edges
 ```
 
-`p` is computed from the real measured available width, not a single CSS breakpoint. Each side judges its own safe space: when the left gutter can hold `ZCode`, margins and the safety gap, the brand stays anchored at the viewport's left edge; only when the left gutter falls short does the brand slide back along the track toward the content bar. The right CTA uses the same independent rule. The title's left boundary interpolates between the brand's right safety gap and the body content bar's left edge; its right boundary is the smaller of the body content bar's right edge and the button's left safety gap.
+`p` is computed from the real measured available width, not a single CSS breakpoint. Each side judges its own safe space: when the left gutter can hold `Forge`, margins and the safety gap, the brand stays anchored at the viewport's left edge; only when the left gutter falls short does the brand slide back along the track toward the content bar. The right CTA uses the same independent rule. The title's left boundary interpolates between the brand's right safety gap and the body content bar's left edge; its right boundary is the smaller of the body content bar's right edge and the button's left safety gap.
 
 The title always shows on one line with native ellipsis. Resizing only changes the title's available width, never the Header height, and never remounts or unmounts brand, title or the continue button via `display: none`.
 
@@ -25,8 +25,8 @@ Across the narrow-screen range the screenshots cover, the continue button keeps 
 
 The Header's right side keeps an icon theme button before 「去 Spark 继续」; a read-only share without a continue button still shows the theme button. The button shows a sun or moon icon per the currently resolved theme, explaining the next action through `aria-label` and `title`.
 
-- The share entry reads `zcode-theme` first, defaulting to `zai-light` with no saved preference; `system` keeps resolving per the system preference.
-- Clicking the theme button switches the current resolved theme to an explicit `zai-light` or `zai-dark`, syncing the root theme class, the browser theme metadata and the persisted `zcode-theme` value.
+- The share entry reads `forge-theme` first, defaulting to `zai-light` with no saved preference; `system` keeps resolving per the system preference.
+- Clicking the theme button switches the current resolved theme to an explicit `zai-light` or `zai-dark`, syncing the root theme class, the browser theme metadata and the persisted `forge-theme` value.
 - The continue button uses only `bg-primary text-primary-foreground`: black on white in the light theme, white on black in the dark theme.
 - The theme button and the continue button both join the right-side geometry measurement, never squeezing the title or getting hidden on narrow screens.
 

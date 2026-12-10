@@ -10,7 +10,7 @@ Starting from v2, the Node adapter of `FileSystemPort.searchText` uses by defaul
 
 - `Grep` goes through the bundled ripgrep WASM by default, with semantics aligned to ripgrep.
 - Core still depends only on `FileSystemPort.searchText`, and does not know ripgrep exists.
-- No new `ZCODE_` environment variable is added; the search capability is decided by the adapter and the release artifact.
+- No new `FORGE_` environment variable is added; the search capability is decided by the adapter and the release artifact.
 - Both the ordinary npm package release and the SEA packaging include the ripgrep WASM runtime code.
 - When WASM is unavailable a JS fallback is kept, so that the tool can degrade.
 

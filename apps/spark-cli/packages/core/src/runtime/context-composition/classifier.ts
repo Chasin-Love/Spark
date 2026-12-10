@@ -12,7 +12,7 @@ import {
   type ContextCompositionCategoryId,
   type ContextCompositionToolOrigin,
   type ContextCompositionUsageSource,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   isKnownSystemReminderSource,
   isRuntimeAttachmentEntry,

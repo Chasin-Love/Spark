@@ -159,7 +159,7 @@ function attachmentRefFromFilePart(part: FilePart): AttachmentRef {
 function durableArtifactUriFromFilePart(part: FilePart): string | undefined {
   const artifactUri = part.metadata?.artifactUri ?? part.url;
   // LEGACY COMPAT: attachments saved before the scheme rename use the old scheme.
-  return artifactUri.startsWith("spark-artifact://") || artifactUri.startsWith("zcode-artifact://") ? artifactUri : undefined;
+  return artifactUri.startsWith("spark-artifact://") || artifactUri.startsWith("forge-artifact://") ? artifactUri : undefined;
 }
 
 function isImageMime(mime: string): boolean {

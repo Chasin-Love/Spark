@@ -53,11 +53,11 @@ describe(`${CASE_MARKER}: 远端安装真实阶段`, () => {
   it("RDUX-16 自动更新时显示实时校验与重启，随后留在设备管理", async function () {
     this.timeout(10 * 60_000);
     // The harness target suffix supports named batches, not limited to hexadecimal; still only its isolated container namespace is allowed.
-    // The local Docker runner creates a new zcode-local-remote-* container each time, which is also an isolated namespace; missing it in the past,
+    // The local Docker runner creates a new forge-local-remote-* container each time, which is also an isolated namespace; missing it in the past,
     // the first assertion failed on local runs.
     // Do a real first install within this case, then create a same-version new SHA to verify the update.
     expect(process.env.SPARK_E2E_SSH_CONTAINER).toMatch(
-      /^zcode-(?:progress-e2e-|r3-server-|local-remote-)[a-z0-9-]+$/u,
+      /^forge-(?:progress-e2e-|r3-server-|local-remote-)[a-z0-9-]+$/u,
     );
     const config = readSingleSSHWorkspaceRuntimeConfig(CASE_MARKER);
     // An isolated HOME enters the occupation onboarding the first time; exit the onboarding first, then use the existing workspace preparation chain.

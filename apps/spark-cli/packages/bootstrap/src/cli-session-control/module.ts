@@ -24,7 +24,7 @@ import {
   type SessionSummary,
 } from "@spark/session-control/contracts";
 import type { SparkApp } from "../app/types.js";
-import { resolveStableForkTargetFromTranscript } from "../zcode-protocol-v4/stable-fork-target.js";
+import { resolveStableForkTargetFromTranscript } from "../forge-protocol-v4/stable-fork-target.js";
 import {
   isTranscriptVisibleMessage,
   projectActiveSessionMessages,

@@ -37,7 +37,7 @@ describe("虚拟项目 Composer 候选", () => {
       !home ||
       // Fix reason: the Windows CI single WDIO job uses the default `.e2e-home` (no runId suffix), and the old prefix
       // `.e2e-home-` misjudged the isolated HOME as an everyday directory; switch to isE2EHomeDirName, accepting only the two layouts `.e2e-home` and `.e2e-home-*`.
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-virtual-project-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-virtual-project-e2e-"))
     )
       throw new Error("隔离 HOME required");
     const roots = [join(home, "E2E_VP14_A"), join(home, "E2E_VP14_B")];
@@ -174,9 +174,9 @@ describe("虚拟项目 Composer 候选", () => {
         (testId) =>
           (
             document.querySelector(`[data-testid="${testId}"]`) as HTMLElement & {
-              __zcodeLexicalInputE2E?: { getText(): string };
+              __forgeLexicalInputE2E?: { getText(): string };
             }
-          )?.__zcodeLexicalInputE2E?.getText(),
+          )?.__forgeLexicalInputE2E?.getText(),
         TID_V4_COMPOSER_INPUT,
       );
     await panel
@@ -212,11 +212,11 @@ describe("虚拟项目 Composer 候选", () => {
     const taskId = await browser.execute(() => {
       const state = (
         window as Window & {
-          __zcodeSessionStoreE2E?: {
+          __forgeSessionStoreE2E?: {
             getState(): { workspaces: Record<string, { activeTaskId?: string | null }> };
           };
         }
-      ).__zcodeSessionStoreE2E?.getState();
+      ).__forgeSessionStoreE2E?.getState();
       return (
         Object.values(state?.workspaces ?? {}).find((workspace) => workspace.activeTaskId)
           ?.activeTaskId ?? null

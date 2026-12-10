@@ -6,7 +6,7 @@
 
 ## Background
 
-The Helper instance isolation design of 2026-08-15 (zcode-cua `docs/refactor-port-specs/CUA-HELPER-INSTANCE-ISOLATION-PLAN.md` step 7)
+The Helper instance isolation design of 2026-08-15 (forge-cua `docs/refactor-port-specs/CUA-HELPER-INSTANCE-ISOLATION-PLAN.md` step 7)
 exposed controller state/takeover/stop to the permission service and rendered two pieces of UI on desktop:
 
 1. The Input controller row of the 「电脑控制」 (Computer Control) section on the settings page (owner badge + Take control/Stop buttons);
@@ -26,7 +26,7 @@ Background mode). Product review conclusion: all of these surfaces are redundant
 
 The 「电脑控制」 (Computer Control) section keeps only:
 
-1. the master switch (zcode-cua plugin enablement, linked with MCP + skill);
+1. the master switch (forge-cua plugin enablement, linked with MCP + skill);
 2. the two permission rows for macOS Accessibility / Screen Recording (with Grant guidance and, when stale, the
    Helper restart + restart Spark fallback, following the current recovery chain, unaffected by this change).
 
@@ -63,7 +63,7 @@ Old keys in existing user configs are naturally ignored by zod strip semantics, 
 
 ## Boundaries (Explicitly Not Done)
 
-- **The controller lease itself stays**: the user-level lease arbitration on the zcode-cua Helper side (multi-instance coexistence,
+- **The controller lease itself stays**: the user-level lease arbitration on the forge-cua Helper side (multi-instance coexistence,
   only the owner may dispatch side effects and overlay) is a safety mechanism; this round only removes the manual UI on desktop.
 - **The desktop controller facade is retired**: producer 0.5.7 has deleted `takeController/stopController/getHelperStatus` from
   `ICuaPermissionService`, and z-code deletes the zero-call implementation in sync. The raw broker

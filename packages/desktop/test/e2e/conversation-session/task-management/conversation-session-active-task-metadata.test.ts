@@ -48,11 +48,11 @@ const activeTask = () =>
   browser.execute((cwd) => {
     const store = (
       window as typeof window & {
-        __zcodeSessionStoreE2E: {
+        __forgeSessionStoreE2E: {
           getState(): { getWorkspaceState(path: string): { activeTaskId: string | null } };
         };
       }
-    ).__zcodeSessionStoreE2E;
+    ).__forgeSessionStoreE2E;
     return store.getState().getWorkspaceState(cwd).activeTaskId;
   }, DEFAULT_WORKSPACE);
 const revealProject = async (id: string) => {
@@ -68,7 +68,7 @@ describe("当前任务元数据与自动归档", () => {
     // `.e2e-home` and before threw immediately. Uniformly use isE2EHomeDirName, accepting only `.e2e-home` and `.e2e-home-*`.
     if (
       !home ||
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-active-task-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-active-task-e2e-"))
     )
       throw new Error("isolated active-task HOME required");
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45_000);

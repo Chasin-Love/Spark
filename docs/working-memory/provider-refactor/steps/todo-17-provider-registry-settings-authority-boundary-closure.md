@@ -4,7 +4,7 @@
 >
 > 历史说明：本 Todo 建立的 Host/Repository 权威和细粒度保存边界仍有效；Provider/Model 创建、删除、来源、启用、
 > 重复成员与排序交互已由
-> [`Todo 21`](./todo-21-zcode-builtin-config-ownership-and-model-activation-order.md) 重新裁决。
+> [`Todo 21`](./todo-21-forge-builtin-config-ownership-and-model-activation-order.md) 重新裁决。
 >
 > 日期：2026-08-25
 >
@@ -121,7 +121,7 @@ Built-in Model Rules 必须作用于最终 `Effective Provider Config`。因此 
 Personal Model 只要能匹配 Built-in Rule，也会先得到 Built-in 默认模型配置，再叠加 Personal Rules。
 
 `Effective Built-in Model Config` 只是“Built-in Rules 对当前模型的解析结果”，不替代
-`ZCode Built-in Model Config Rules` 这个在线配置事实源。
+`Forge Built-in Model Config Rules` 这个在线配置事实源。
 
 ### 2.2 Settings View 返回层次，Renderer 只编辑 Personal
 

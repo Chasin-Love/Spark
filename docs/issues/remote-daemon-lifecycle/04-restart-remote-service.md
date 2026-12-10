@@ -14,7 +14,7 @@ can also be rescued. For the contract see the parent ticket and
 [R2 §8.1](../../architecture/r2-server-cli-and-daemon.md#81-stop---wait-与整棵进程树-restart2026-10-20)、
 [R3 main spec](../../architecture/r3-source-server-remote-architecture.md) §7.1 and §8.4.5.
 
-- **Remote CLI**: `zcode restart` becomes a whole-process-tree restart coordinated by the CLI that issued the command:
+- **Remote CLI**: `forge restart` becomes a whole-process-tree restart coordinated by the CLI that issued the command:
   - when the daemon is running, stop the existing Supervisor with #02's stop-and-wait function; skip when not running or the Supervisor is already dead (a leftover lock is reclaimed as stale);
   - run `serve --daemon` on the current release and wait for ready, printing the new ServerStatus;
   - keep the original startup mode: an OS service stays managed by the service manager, and environments that skip service registration keep the detached fallback;

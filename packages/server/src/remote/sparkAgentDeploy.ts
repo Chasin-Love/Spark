@@ -163,7 +163,7 @@ export async function deploySparkAgentRuntime(
     return;
   }
 
-  // binaryName is the wrapper executable name (e.g. zcode-agent / spark-agent.exe) -
+  // binaryName is the wrapper executable name (e.g. forge-agent / spark-agent.exe) -
   // a shell script that calls the remote node to execute spark.cjs.
   const binaryName = runtime.resolveEntrySegments(env.platform).at(-1);
   if (!binaryName) {
@@ -266,7 +266,7 @@ export async function deploySparkAgentRuntime(
     // 2) after packages replace successfully, install the compiled spark.cjs (one cross-platform copy - exactly what the glm component carries).
     await installBundle();
   }
-  // 3) write the wrapper (the zcode-agent the resolver expects), running spark.cjs with the remote's deployed node.
+  // 3) write the wrapper (the forge-agent the resolver expects), running spark.cjs with the remote's deployed node.
   await deployRemoteAgentWrapper({
     backend,
     content: buildRemoteAgentBundleWrapper(runtime.bundledResourceDir),

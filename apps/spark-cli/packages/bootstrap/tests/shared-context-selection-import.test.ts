@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SessionStorePort } from "@spark/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createSessionRecordForV4, closeSession } from "../src/zcode-protocol/server-operations.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createSessionRecordForV4, closeSession } from "../src/forge-protocol/server-operations.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 describe("分享上下文导入与当前选择合同", () => {
   it.each(["", "account:zai-individual-coding-plan/GLM-5.3"])(
@@ -13,14 +13,14 @@ describe("分享上下文导入与当前选择合同", () => {
         NonNullable<SessionStorePort["commitSharedContextImportBundle"]>
       >(async () => {});
       const resume = vi.fn(async () => undefined);
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         sessionStore: {
           commitSharedContextImportBundle,
           getSession: async () => null,
         } as unknown as SessionStorePort,
         createSparkApp: (options) => createFakeApp(options, { getModel: () => model, resume }),
       });
-      const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+      const context = (server as unknown as { context: ForgeProtocolAgentServerContext }).context;
       const sessionId = "shared-context-model-test";
       try {
         await expect(

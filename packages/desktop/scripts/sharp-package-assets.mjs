@@ -10,7 +10,7 @@
 // server fails at top-level ESM resolution and product CUA never comes up.
 //
 // What we do: copy `sharp` + the per-triplet prebuild packages into each official
-// plugin's `node_modules/` (including `zcode-cua-plugin`, which is CUA's native
+// plugin's `node_modules/` (including `forge-cua-plugin`, which is CUA's native
 // dependency root and is independent from Browser Use).
 // macOS/Linux split the native `.node` and libvips into `@img/sharp-*` +
 // `@img/sharp-libvips-*`; Windows keeps both the `.node` and libvips DLLs in
@@ -169,7 +169,7 @@ export function isSharpRequiredByComputerUse({ desktopPackageRoot }) {
     // Probe the current package name first, then the pre-rename closed-source layout.
     const manifestPath = [
       resolve(dir, "node_modules", "@spark", "cua", "package.json"),
-      resolve(dir, "node_modules", "@zcode", "zcode-cua", "package.json"),
+      resolve(dir, "node_modules", "@forge", "forge-cua", "package.json"),
     ].find((candidate) => existsSync(candidate));
     if (manifestPath) {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));

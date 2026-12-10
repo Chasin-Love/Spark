@@ -27,7 +27,7 @@ describe("highspeed share card is vendor neutral", () => {
     for (const l of ["en-US", "ja-JP", "ko-KR", "ru-RU", "zh-CN"]) {
       const line = src(`i18n/locales/${l}.ts`).split("\n").find((x) => x.includes('"globalNotice.highspeed.badge"')) ?? "";
       expect(line).toBeTruthy();
-      expect(line).not.toMatch(/Coding Plan|ZCode/);
+      expect(line).not.toMatch(/Coding Plan|Forge/);
     }
   });
   it("plumbing stays: vendor asset file and status-tag text are kept, not deleted", () => {

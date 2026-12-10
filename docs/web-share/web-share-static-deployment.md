@@ -29,10 +29,10 @@ nginx and the static artifacts, with material-icons copied along from `packages/
 the template to include `buildkit` and `kubectl` containers. The Pipeline's default config targets staging:
 
 - registry：`openwebui-hk-registry-vpc.cn-hongkong.cr.aliyuncs.com/glm-chat`
-- Image: `staging-zcode-conversation-share`
-- Deployment and container: `staging-zcode-conversation-share`
-- namespace/context：`zcode` / `openwebui`
-- `SPARK_ENV=test`, build endpoint `https://zcode.z.ai`
+- Image: `staging-forge-conversation-share`
+- Deployment and container: `staging-forge-conversation-share`
+- namespace/context：`forge` / `openwebui`
+- `SPARK_ENV=test`, build endpoint `https://forge.z.ai`
 
 Pipeline parameters can switch to `production` and override the image, Deployment and container names. The Git repo
 credential follows the remote Pipeline's value; Share needs no CUA credential. The share-specific image and

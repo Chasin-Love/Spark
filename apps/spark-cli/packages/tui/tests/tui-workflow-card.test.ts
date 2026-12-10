@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SessionEventType, createSessionEvent, type SessionEvent } from "@spark/contracts";
 import { getSparkCopy } from "@spark/i18n";
-import { WORKFLOW_RUNS_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { WORKFLOW_RUNS_LIMITS } from "@spark/shared/forge-protocol-v4";
 import {
   EMPTY_TUI_WORKFLOW_MIRROR,
   applyWorkflowProgressToMirror,

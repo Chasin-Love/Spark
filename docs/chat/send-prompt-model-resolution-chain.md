@@ -69,6 +69,6 @@ to the caller. A config noop may proceed, because the runtime is already at the 
 
 - `packages/ui/src/v4/SessionPane.tsx`
 - `packages/ui/src/v4/configCommandBarrier.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-flow.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/queue.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/session-flow.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/queue.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/prompt-turn.ts`

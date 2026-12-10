@@ -15,7 +15,7 @@ import { stageE2EAppOutput } from "./e2e-app-output-stage.js";
  * and later batches use it directly. The snapshot is read-only once built; when the signature changes a new one is built, with the same isolation as per-runId copies.
  */
 
-const COMPLETE_MARKER = ".zcode-e2e-snapshot-complete";
+const COMPLETE_MARKER = ".forge-e2e-snapshot-complete";
 const KEEP_SNAPSHOTS = 3;
 
 /** Directory content signature: relative paths + size + mtime. Does not read file content; about 0.3s for 6700 files on Windows */

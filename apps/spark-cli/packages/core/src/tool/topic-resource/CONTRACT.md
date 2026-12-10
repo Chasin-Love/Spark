@@ -1,6 +1,6 @@
 # topic-resource-tool
 
-Based on [session tool design](../../../../../../../docs/architecture/zcode-app-control-design.md) 0.8. `ReadTopicResource` is the only successor of the original `ReadSessionContext(topic, attachment)`.
+Based on [session tool design](../../../../../../../docs/architecture/forge-app-control-design.md) 0.8. `ReadTopicResource` is the only successor of the original `ReadSessionContext(topic, attachment)`.
 
 - Public surface: the tool names and input/output schemas of `contract.ts`; the ToolEntry of `../handlers/read-topic-resource.ts`. `reader.ts` is an internal implementation.
 - Input `{ inputId?, messageId, index? }`, matching the resource index of attachments the Host writes into the topic history; `index` defaults to 0. Output `{ status, path, fileName, mime, bytes, messageId, index }`.

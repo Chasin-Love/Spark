@@ -34,7 +34,7 @@ unavailableReason?:
   | "not-entitled";
 ```
 
-The reason enum is defined once in the shared schema, the type is derived from the schema, and Providers reuse it through the existing shared dependency. Sync still uses `zcodeProviderUpdateAccountConfigParamsSchema`, with no new command, no lowered strictness and no separate state owner.
+The reason enum is defined once in the shared schema, the type is derived from the schema, and Providers reuse it through the existing shared dependency. Sync still uses `forgeProviderUpdateAccountConfigParamsSchema`, with no new command, no lowered strictness and no separate state owner.
 
 ### State and Retry Chain
 
@@ -103,7 +103,7 @@ The case enters `packages/ui/test/browser/manual-review/pending/account-provider
 - Tests added first produced 8 expected failures: 4 protocol reasons, 2 BigModel classification, 2 retry button; all fixed after implementation.
 - Final 7 targeted test files 280/280 passed: protocol round-trip/strict rejection, model config build closure, plan availability, account Connection Resolver, Account State projection, card detail, navigation projection. `/tmp/todo105-final-unit.log`.
 - The service integration test uses real Family Availability → Connection Resolver → Account Config Resolver → sync schema: both vendors' missing Key publish `credential-failed`, and the available Start Plan in the same snapshot is not blocked. Source search did not replace runtime protocol verification.
-- Component-browser T105-UI01 four groups passed: two vendors × (390px Chinese light / 1200px English dark). Real clicks verified retry request counts, disabled-while-refreshing, clicking again after failure, the subscribe button after recovery, zero login calls, no page JS exceptions. Log `/tmp/todo105-browser.log`; screenshots and browser logs `/tmp/zcode-todo105-browser/`. The initial environment lacked Chromium / libatk; ran after installing the browser and reusing existing temporary dynamic libraries; the first English assertion mistakenly wrote Failed to fetch, corrected to the product's existing translation Fetch failed, without changing product copy.
+- Component-browser T105-UI01 four groups passed: two vendors × (390px Chinese light / 1200px English dark). Real clicks verified retry request counts, disabled-while-refreshing, clicking again after failure, the subscribe button after recovery, zero login calls, no page JS exceptions. Log `/tmp/todo105-browser.log`; screenshots and browser logs `/tmp/forge-todo105-browser/`. The initial environment lacked Chromium / libatk; ran after installing the browser and reusing existing temporary dynamic libraries; the first English assertion mistakenly wrote Failed to fetch, corrected to the product's existing translation Fetch failed, without changing product copy.
 - `pnpm typecheck` passed (including desktop `tsconfig.e2e.json`); `pnpm lint` 0 error / 41 warning, the warnings not in this change's production code; `pnpm architecture:check --changed` 0 violation / 0 baseline / 0 new. Format and `git diff --check` passed.
 - The changed modules shared, provider, services, ui are all unmanaged modules in the current policy, and context declares no independent CONTRACT; this round added no cross-layer IO or mutable state owner.
 

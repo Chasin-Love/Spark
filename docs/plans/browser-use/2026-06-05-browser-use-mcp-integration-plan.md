@@ -2,15 +2,15 @@
 
 > **Status: historical plan, not implemented.** The `automationSurface` / `browser_use` modules proposed in this document do not exist on the current branch,
 > and cannot be used to judge the current browser automation capability. For the current product CUA permission boundary see
-> [Spark CUA Permission Broker](../../cua-permission-broker/zcode-cua-permission-broker.md)。
+> [Spark CUA Permission Broker](../../cua-permission-broker/forge-cua-permission-broker.md)。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Let the model in zcode-cli, once a controlled switch is on, operate the built-in browser of the z-code desktop through the built-in `browser_use` session-injected MCP, and let future visual automation instances such as the iOS Simulator and Android Emulator reuse the same session/instance management structure.
+**Goal:** Let the model in forge-cli, once a controlled switch is on, operate the built-in browser of the z-code desktop through the built-in `browser_use` session-injected MCP, and let future visual automation instances such as the iOS Simulator and Android Emulator reuse the same session/instance management structure.
 
 **Architecture:** Use a built-in session-injected MCP, not an ordinary official plugin. The Host/service layer creates an `AutomationSurfaceSession` per Spark task/session and injects a per-session loopback HTTP MCP on demand; desktop main only hosts the Electron WebContents/platform provider, and the UI is responsible for rendering the retained/visible view. `browser` is the first `AutomationSurfaceProvider`, and the future `ios-simulator` and `android-emulator` only add a provider and tool adapter, without redoing session management.
 
-**Tech Stack:** TypeScript, Electron webview, React, Zustand, zod, Spark Protocol, host/main postMessage bridge, zcode-cli HTTP MCP transport, Vitest, WebdriverIO/Electron e2e.
+**Tech Stack:** TypeScript, Electron webview, React, Zustand, zod, Spark Protocol, host/main postMessage bridge, forge-cli HTTP MCP transport, Vitest, WebdriverIO/Electron e2e.
 
 ---
 
@@ -62,8 +62,8 @@
   - `AppSettings` adds `automationSurface.browserUse.enabled` and `autoOpenOnToolCall`.
 - Modify: `packages/shared/src/validationAppSettings.ts`
   - Add the settings schema/patch schema, with injection off by default.
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-  - `zcodeSessionCreateParamsSchema` / `zcodeSessionResumeParamsSchema` add an optional `mcpServers`.
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+  - `forgeSessionCreateParamsSchema` / `forgeSessionResumeParamsSchema` add an optional `mcpServers`.
 - Modify: `packages/shared/src/mcp.ts`
   - Expose the HTTP MCP server schema, for Spark Protocol runtime validation.
 - Modify: `packages/shared/src/channels.ts`
@@ -93,18 +93,18 @@
   - Expose `automationSurfaceService`.
 - Modify: `packages/services/src/index.ts`
   - Export the service factory and types.
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
   - Before create/resume, prepare the built-in MCP servers by the feature policy, and inject them with the Spark Protocol params.
-- Modify: `packages/services/src/session/zcodeTaskService.ts`
-  - Keep the `mcpServers?: ZCodeAgentMcpServer[]` contract, and add a Chinese comment stating that the built-in MCP can only be injected by the host.
+- Modify: `packages/services/src/session/forgeTaskService.ts`
+  - Keep the `mcpServers?: ForgeAgentMcpServer[]` contract, and add a Chinese comment stating that the built-in MCP can only be injected by the host.
 
-### zcode-cli Runtime
+### forge-cli Runtime
 
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
   - Receive `mcpServers` and merge them into the runtimeConfig.
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/runtime-config.ts`
   - The MCP merge order is fixed as `plugin/config < explicit injected`, to make sure the built-in per-session server takes priority.
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts`
   - Cover create/resume injecting the HTTP MCP.
 
 ### Desktop Main / Platform
@@ -128,7 +128,7 @@
 - Modify: `packages/desktop/src/main/index.ts`
   - Create the automation surface runtime and inject it into the host process / IPC handlers.
 - Modify: `packages/desktop/src/preload/index.ts`
-  - Expose `window.zcode.automationSurface.*` to the renderer.
+  - Expose `window.forge.automationSurface.*` to the renderer.
 - Modify: `packages/desktop/src/renderer/src/main.tsx`
   - `desktopPlatform` implements the automation surface API.
 
@@ -393,8 +393,8 @@ import { z } from "zod";
 
 export const BROWSER_USE_MCP_SERVER_NAME = "browser_use";
 export const BROWSER_USE_MCP_TOOL_NAME = "browser";
-export const BROWSER_USE_MCP_TOKEN_HEADER = "X-ZCode-Browser-MCP-Token";
-export const BROWSER_USE_PARTITION_HINT_PREFIX = "zcode-browser-use:";
+export const BROWSER_USE_MCP_TOKEN_HEADER = "X-Forge-Browser-MCP-Token";
+export const BROWSER_USE_PARTITION_HINT_PREFIX = "forge-browser-use:";
 
 export const browserUseActionSchema = z.enum([
   "open",
@@ -481,14 +481,14 @@ git commit -m "feat: add automation surface settings and contracts"
 
 **Files:**
 - Modify: `packages/shared/src/mcp.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/runtime-config.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts`
 
 - [ ] **Step 1: Add failing bootstrap test**
 
-Create `apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts` with a create/resume operation fixture that includes:
+Create `apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts` with a create/resume operation fixture that includes:
 
 ```ts
 const mcpServers = [
@@ -496,7 +496,7 @@ const mcpServers = [
     name: "browser_use",
     type: "http" as const,
     url: "http://127.0.0.1:43210/mcp",
-    headers: [{ name: "X-ZCode-Browser-MCP-Token", value: "secret" }],
+    headers: [{ name: "X-Forge-Browser-MCP-Token", value: "secret" }],
   },
 ];
 ```
@@ -507,14 +507,14 @@ Assert runtime config contains:
 expect(runtimeConfig.mcp?.servers.browser_use).toMatchObject({
   type: "http",
   url: "http://127.0.0.1:43210/mcp",
-  headers: { "X-ZCode-Browser-MCP-Token": "secret" },
+  headers: { "X-Forge-Browser-MCP-Token": "secret" },
 });
 ```
 
 Run:
 
 ```bash
-pnpm vitest run apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts --runInBand
+pnpm vitest run apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts --runInBand
 ```
 
 Expected: FAIL because create/resume params do not accept `mcpServers`.
@@ -543,17 +543,17 @@ Include existing stdio/sse shapes if they already exist; do not duplicate type n
 
 - [ ] **Step 3: Extend Spark Protocol schemas**
 
-In `packages/shared/src/zcode-protocol/index.ts`, add:
+In `packages/shared/src/forge-protocol/index.ts`, add:
 
 ```ts
 mcpServers: z.array(sparkAgentMcpServerSchema).optional(),
 ```
 
-to both `zcodeSessionCreateParamsSchema` and `zcodeSessionResumeParamsSchema`.
+to both `forgeSessionCreateParamsSchema` and `forgeSessionResumeParamsSchema`.
 
 - [ ] **Step 4: Merge injected MCP into runtime config**
 
-In `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`, convert array headers to runtime config object:
+In `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`, convert array headers to runtime config object:
 
 ```ts
 function headerArrayToRecord(headers: { name: string; value: string }[] | undefined) {
@@ -579,7 +579,7 @@ const mergedMcpServers = {
 Run:
 
 ```bash
-pnpm vitest run apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts --runInBand
+pnpm vitest run apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts --runInBand
 ```
 
 Expected: PASS.
@@ -587,7 +587,7 @@ Expected: PASS.
 Commit:
 
 ```bash
-git add packages/shared/src/mcp.ts packages/shared/src/zcode-protocol/index.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/app/runtime-config.ts apps/spark-cli/packages/bootstrap/tests/zcode-protocol-session-mcp.test.ts
+git add packages/shared/src/mcp.ts packages/shared/src/forge-protocol/index.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/app/runtime-config.ts apps/spark-cli/packages/bootstrap/tests/forge-protocol-session-mcp.test.ts
 git commit -m "feat: support injected mcp servers in spark protocol"
 ```
 
@@ -745,7 +745,7 @@ Add timeout default `30_000ms` and `debug` logs only.
 Create `automationSurfaceMcpServer.ts` modeled after z-ai-pc's per-session server:
 
 - bind to `127.0.0.1` port `0`
-- require `X-ZCode-Browser-MCP-Token`
+- require `X-Forge-Browser-MCP-Token`
 - support `initialize`, `tools/list`, `tools/call`, `ping`
 - expose one tool: `{ name: "browser", title: "Browser Use" }`
 - timeout `30_000ms`
@@ -828,11 +828,11 @@ import {
 
 describe("automation surface desktop security", () => {
   it("only parses dedicated partition hints", () => {
-    expect(parseAutomationSurfacePartitionHint("zcode-browser-use:abc")).toEqual({
+    expect(parseAutomationSurfacePartitionHint("forge-browser-use:abc")).toEqual({
       kind: "browser",
       instanceId: "abc",
     });
-    expect(parseAutomationSurfacePartitionHint("persist:zcode-embedded-browser")).toBeNull();
+    expect(parseAutomationSurfacePartitionHint("persist:forge-embedded-browser")).toBeNull();
   });
 
   it("blocks local file and script navigation for browser provider", () => {
@@ -960,7 +960,7 @@ export function listInteractiveElements(root: ParentNode = document): Element[] 
 }
 ```
 
-The preload listens for `zcode:automation-surface:browser-call`, executes `snapshot/click/fill/type/press/wait/get`, and replies with `zcode:automation-surface:browser-reply`.
+The preload listens for `forge:automation-surface:browser-call`, executes `snapshot/click/fill/type/press/wait/get`, and replies with `forge:automation-surface:browser-reply`.
 
 - [ ] **Step 3: Add controlled preload exception**
 
@@ -1073,7 +1073,7 @@ Create `BrowserAutomationPane.tsx` by extracting reusable parts from `EmbeddedBr
 
 - [ ] **Step 5: Wire platform preload/web fallback**
 
-Expose `window.zcode.automationSurface` in desktop preload and map through `desktopPlatform`.
+Expose `window.forge.automationSurface` in desktop preload and map through `desktopPlatform`.
 
 In `packages/web/src/main.tsx`, return unsupported:
 
@@ -1113,21 +1113,21 @@ git commit -m "feat: render retained automation surface views"
 ## Task 7: Inject the browser_use MCP before Spark session create/resume
 
 **Files:**
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Modify: `packages/services/src/session/zcodeTaskService.ts`
-- Modify: `packages/ui/src/lib/zcodeSessionPromptControl.ts`
-- Test: `packages/services/test/zcodeTaskBrowserUseInjection.test.ts`
-- Test: `packages/ui/test/zcodeSessionPromptControl.test.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Modify: `packages/services/src/session/forgeTaskService.ts`
+- Modify: `packages/ui/src/lib/forgeSessionPromptControl.ts`
+- Test: `packages/services/test/forgeTaskBrowserUseInjection.test.ts`
+- Test: `packages/ui/test/forgeSessionPromptControl.test.ts`
 
 - [ ] **Step 1: Add failing service test**
 
-Create `packages/services/test/zcodeTaskBrowserUseInjection.test.ts` by copying these existing helper functions from `packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts`: `useTempDataBaseDir()`, `makeSnapshot()`, and `createAgentMock()`. The test constructs `createZCodeTaskServiceAdapter()` with a fake `automationSurfaceService`, calls `service.createTask()`, and asserts the injected MCP server reaches `zcodeAgentService.createSession()`.
+Create `packages/services/test/forgeTaskBrowserUseInjection.test.ts` by copying these existing helper functions from `packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts`: `useTempDataBaseDir()`, `makeSnapshot()`, and `createAgentMock()`. The test constructs `createForgeTaskServiceAdapter()` with a fake `automationSurfaceService`, calls `service.createTask()`, and asserts the injected MCP server reaches `forgeAgentService.createSession()`.
 
 ```ts
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setDataBaseDir } from "../src/paths.js";
-import { createZCodeTaskServiceAdapter } from "../src/spark-agent/zcodeTaskServiceAdapter.js";
-import { createZCodeTaskIndexSyncer } from "../src/spark-agent/zcodeTaskIndexSyncer.js";
+import { createForgeTaskServiceAdapter } from "../src/spark-agent/forgeTaskServiceAdapter.js";
+import { createForgeTaskIndexSyncer } from "../src/spark-agent/forgeTaskIndexSyncer.js";
 import { TaskIndexRepo } from "../src/session/taskIndexRepo.js";
 
 afterEach(() => {
@@ -1145,7 +1145,7 @@ describe("browser_use MCP injection", () => {
     const taskIndexRepo = new TaskIndexRepo();
     const { agent: sparkAgentService } = createAgentMock();
     vi.mocked(sparkAgentService.createSession).mockImplementation(createSession);
-    const taskIndexSyncer = createZCodeTaskIndexSyncer({
+    const taskIndexSyncer = createForgeTaskIndexSyncer({
       agentService: sparkAgentService,
       taskIndexRepo,
     });
@@ -1155,13 +1155,13 @@ describe("browser_use MCP injection", () => {
           name: "browser_use",
           type: "http" as const,
           url: "http://127.0.0.1:4567/mcp",
-          headers: [{ name: "X-ZCode-Browser-MCP-Token", value: "secret" }],
+          headers: [{ name: "X-Forge-Browser-MCP-Token", value: "secret" }],
         }],
         instances: [],
       })),
     };
 
-    const service = createZCodeTaskServiceAdapter({
+    const service = createForgeTaskServiceAdapter({
       sparkAgentService,
       taskIndexRepo,
       taskIndexSyncer,
@@ -1197,7 +1197,7 @@ describe("browser_use MCP injection", () => {
 
 - [ ] **Step 2: Inject in create/resume path**
 
-In `zcodeTaskServiceAdapter.ts`, before protocol create/resume:
+In `forgeTaskServiceAdapter.ts`, before protocol create/resume:
 
 ```ts
 const surfaceSessionId = buildAutomationSurfaceSessionId({
@@ -1223,14 +1223,14 @@ Do not inject for `clientMode === "web-remote-replayable"` unless the call is ex
 
 - [ ] **Step 3: Pass mcpServers through UI continuous path**
 
-If `packages/ui/src/lib/zcodeSessionPromptControl.ts` still has a direct `createSession`/`resumeSession` path, include `mcpServers` in both calls.
+If `packages/ui/src/lib/forgeSessionPromptControl.ts` still has a direct `createSession`/`resumeSession` path, include `mcpServers` in both calls.
 
 - [ ] **Step 4: Run and commit**
 
 Run:
 
 ```bash
-pnpm vitest run packages/services/test/zcodeTaskBrowserUseInjection.test.ts packages/ui/test/zcodeSessionPromptControl.test.ts --runInBand
+pnpm vitest run packages/services/test/forgeTaskBrowserUseInjection.test.ts packages/ui/test/forgeSessionPromptControl.test.ts --runInBand
 pnpm typecheck
 ```
 
@@ -1239,7 +1239,7 @@ Expected: PASS.
 Commit:
 
 ```bash
-git add packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts packages/services/src/session/zcodeTaskService.ts packages/ui/src/lib/zcodeSessionPromptControl.ts packages/services/test/zcodeTaskBrowserUseInjection.test.ts packages/ui/test/zcodeSessionPromptControl.test.ts
+git add packages/services/src/spark-agent/forgeTaskServiceAdapter.ts packages/services/src/session/forgeTaskService.ts packages/ui/src/lib/forgeSessionPromptControl.ts packages/services/test/forgeTaskBrowserUseInjection.test.ts packages/ui/test/forgeSessionPromptControl.test.ts
 git commit -m "feat: inject browser use mcp per spark session"
 ```
 

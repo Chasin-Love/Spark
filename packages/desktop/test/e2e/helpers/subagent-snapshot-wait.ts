@@ -50,7 +50,7 @@ export function hasCompletedSubagentSettingsLoad(lines: readonly string[]): bool
   const initializedHosts = new Set<string>();
   for (const line of lines) {
     const match = line.match(
-      /\[pid:(\d+)\] \[zcode-host\] \[rpc:call\] (plugin-management\.getPluginsOverview|subagents\.list) OK/u,
+      /\[pid:(\d+)\] \[forge-host\] \[rpc:call\] (plugin-management\.getPluginsOverview|subagents\.list) OK/u,
     );
     if (!match) continue;
     if (match[2] === "plugin-management.getPluginsOverview") initializedHosts.add(match[1]!);

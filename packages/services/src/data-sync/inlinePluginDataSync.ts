@@ -17,8 +17,8 @@ import {
 import { resolvePluginSyncPathWithin } from "#src/plugin-sync/pluginSyncPath.js";
 import {
   createShortHash,
-  getUserZcodeConfigPath,
-  getUserZcodePluginRoot,
+  getUserForgeConfigPath,
+  getUserForgePluginRoot,
   normalizePluginIdKey,
   readPluginManifestInfo,
   readUserPluginConfigState,
@@ -72,7 +72,7 @@ function inlinePluginKey(manifest: PluginManifestInfo): string {
  */
 async function resolveInlinePlugins(): Promise<Map<string, ResolvedInlinePlugin>> {
   const config = await readUserPluginConfigState();
-  const pluginRoot = getUserZcodePluginRoot();
+  const pluginRoot = getUserForgePluginRoot();
   const result = new Map<string, ResolvedInlinePlugin>();
   for (const rawDir of config.dirs) {
     const configuredPath = resolve(rawDir);
@@ -296,8 +296,8 @@ export function createInlinePluginDataSyncMethods(options: {
     async checkSyncWriteAccess() {
       // Creating needs writing the plugin directory and plugins.dirs of config.json.
       return await checkRemoteSyncDirectoriesWriteAccess([
-        getUserZcodePluginRoot(),
-        dirname(getUserZcodeConfigPath()),
+        getUserForgePluginRoot(),
+        dirname(getUserForgeConfigPath()),
       ]);
     },
 
@@ -373,7 +373,7 @@ export function createInlinePluginDataSyncMethods(options: {
           `plugin sync archive exceeds limit: ${params.payload.archive.byteLength}/${maxItemBytes}`,
         );
       }
-      const targetRoot = getUserZcodePluginRoot();
+      const targetRoot = getUserForgePluginRoot();
       await mkdir(targetRoot, { recursive: true });
       // The temp directory is placed inside the plugin root, ensuring it is on the same disk as the target, so rename is an atomic replacement. Plugins are discovered only by plugins.dirs, so a dot directory is never read.
       const tempRoot = join(targetRoot, `.sync-tmp-${randomUUID()}`);
@@ -428,7 +428,7 @@ async function registerCreatedPlugins(
   const created = results.filter((result) => result.status === "created" && result.created);
   if (created.length === 0) return;
   try {
-    await updateJsonObjectFile(getUserZcodeConfigPath(), (config) => {
+    await updateJsonObjectFile(getUserForgeConfigPath(), (config) => {
       const plugins: Record<string, unknown> = isRecord(config.plugins) ? config.plugins : {};
       const dirs = Array.isArray(plugins.dirs)
         ? plugins.dirs.filter((dir): dir is string => typeof dir === "string")

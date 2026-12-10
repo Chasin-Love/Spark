@@ -91,7 +91,7 @@ export function useBrowserDesignRuntime({
     }
   }, []);
 
-  // Design-draft signals: no runtime installed, only reading data-zcode-design / :root CSS variables / data-variant / section.slide.
+  // Design-draft signals: no runtime installed, only reading data-forge-design / :root CSS variables / data-variant / section.slide.
   useEffect(() => {
     if (!probeEnabled || !webview) return;
     let disposed = false;

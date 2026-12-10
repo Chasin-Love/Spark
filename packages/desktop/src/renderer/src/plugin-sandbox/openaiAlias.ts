@@ -2,7 +2,7 @@ import type { OpenAiCompatApi, SparkAliasApi } from "./aliasApi.js";
 
 export const OPENAI_SET_GLOBALS_EVENT = "openai:set_globals";
 
-/** Everything forwards to the same `window.zcode` instance; when globals change, alias.ts dispatches `openai:set_globals` (detail.globals shares the source with this object). */
+/** Everything forwards to the same `window.forge` instance; when globals change, alias.ts dispatches `openai:set_globals` (detail.globals shares the source with this object). */
 export function createOpenAiCompatApi(api: SparkAliasApi): OpenAiCompatApi {
   return {
     get toolInput() {

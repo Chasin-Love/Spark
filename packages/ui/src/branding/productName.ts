@@ -18,7 +18,7 @@ export function applyProductName(
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(messages)) {
-    out[key] = typeof value === "string" ? value.replace(/\bZCode(?![A-Za-z0-9])/g, () => name) : value;
+    out[key] = typeof value === "string" ? value.replace(/\bForge(?![A-Za-z0-9])/g, () => name) : value;
   }
   return out;
 }

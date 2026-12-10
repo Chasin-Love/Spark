@@ -89,10 +89,10 @@ export function buildSessionMentionMarkdown(sessionId: string, label?: string): 
 
 // The canonical persistence carrier of a Plugin reference:
 /**
- * A page element picked in the built-in browser's design mode: `[@name](zcode-element://reference id)`.
- * The id matches the `Reference: zcode-element://…` in the web element block at the end of the message, and the model uses it to map references in the body to elements.
+ * A page element picked in the built-in browser's design mode: `[@name](forge-element://reference id)`.
+ * The id matches the `Reference: forge-element://…` in the web element block at the end of the message, and the model uses it to map references in the body to elements.
  */
-export const ELEMENT_MENTION_SCHEME = "zcode-element://";
+export const ELEMENT_MENTION_SCHEME = "forge-element://";
 
 export function buildElementMentionMarkdown(label: string, referenceId: string): string {
   return `[${escapeMarkdownLabel(`@${label}`)}](${ELEMENT_MENTION_SCHEME}${escapeMarkdownDestination(referenceId)})`;

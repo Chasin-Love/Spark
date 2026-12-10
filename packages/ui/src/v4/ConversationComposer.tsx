@@ -70,7 +70,7 @@ import type {
   AttachmentRef,
   ConversationSnapshot,
   SessionConfigState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   ArrowUpIcon,
   ClipboardPenLineIcon,
@@ -156,7 +156,7 @@ import type {
   ModelSelectionState,
   ModelSelectionRefreshResult,
 } from "@/hooks/useModelSelectionView.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 import {
   resolveComposerAutoFocus,
   type ComposerAutoFocusOptions,
@@ -267,7 +267,7 @@ export interface ConversationComposerSendOptions {
   onCommandCreated?: (commandId: string) => void;
   sharedContextRefs?: Array<{ kind: "shared_context_import"; context_id: string }>;
   /** Plugin UI sending on behalf: persisted with sendText, and the user message card shows "From plugin X". */
-  source?: import("@spark/shared/zcode-protocol-v4").ConversationInputSource;
+  source?: import("@spark/shared/forge-protocol-v4").ConversationInputSource;
 }
 
 export type ConversationComposerSendResult = "sent" | "blocked" | "confirmationRequired";

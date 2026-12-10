@@ -18,7 +18,7 @@ describe("远程单目录项目展示", () => {
     const isolatedRunnerHome = home && isE2EHomeDirName(basename(home));
     if (
       !home ||
-      (!basename(home).startsWith("zcode-remote-project-policy-e2e-") && !isolatedRunnerHome)
+      (!basename(home).startsWith("forge-remote-project-policy-e2e-") && !isolatedRunnerHome)
     )
       throw new Error("isolated HOME required");
     const db = new DatabaseSync(join(home, ".spark/v2/tasks-index.sqlite"));

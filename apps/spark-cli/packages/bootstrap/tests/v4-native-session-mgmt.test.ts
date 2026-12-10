@@ -4,13 +4,13 @@
 // The L2 layer of the 08-phasing M4 completion definition (command -> core call -> state advance, without old protocol code).
 import { describe, expect, it, vi } from "vitest";
 import { SessionEventType } from "@spark/contracts";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { V4SessionNotFoundError } from "../src/zcode-protocol-v4/commands/record-access.js";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import { V4SessionNotFoundError } from "../src/forge-protocol-v4/commands/record-access.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 const TRACE = { traceId: "trace-1", sessionId: "s1" };
 

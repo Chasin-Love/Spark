@@ -204,21 +204,21 @@ type OwnedAppCallbacks = {
   restartAfterExit(): Promise<ReadyApp>;
   bind(browser: WebdriverIO.Browser): Promise<void>;
 };
-type BrowserWithOwnedApp = WebdriverIO.Browser & { __zcodeE2EOwnedApp?: OwnedAppCallbacks };
+type BrowserWithOwnedApp = WebdriverIO.Browser & { __forgeE2EOwnedApp?: OwnedAppCallbacks };
 
 export async function restartPrelaunchedElectronAfterExit(
   browser: WebdriverIO.Browser,
 ): Promise<void> {
-  await (browser as BrowserWithOwnedApp).__zcodeE2EOwnedApp?.restartAfterExit();
+  await (browser as BrowserWithOwnedApp).__forgeE2EOwnedApp?.restartAfterExit();
 }
 export async function bindPrelaunchedElectronSession(
   browser: WebdriverIO.Browser,
   owner?: PrelaunchedElectronOwner,
 ): Promise<void> {
   const bound = browser as BrowserWithOwnedApp;
-  if (owner && !bound.__zcodeE2EOwnedApp) {
+  if (owner && !bound.__forgeE2EOwnedApp) {
     // config and spec can be instantiated multiple times by the loader; operation closures bind explicitly to the same browser, not querying module global state.
-    Object.defineProperty(bound, "__zcodeE2EOwnedApp", {
+    Object.defineProperty(bound, "__forgeE2EOwnedApp", {
       configurable: true,
       value: {
         owner,
@@ -244,7 +244,7 @@ export async function bindPrelaunchedElectronSession(
       } as never,
     );
   }
-  if (owner && bound.__zcodeE2EOwnedApp?.owner !== owner)
+  if (owner && bound.__forgeE2EOwnedApp?.owner !== owner)
     throw new Error("Browser already has another App owner");
-  await bound.__zcodeE2EOwnedApp?.bind(browser);
+  await bound.__forgeE2EOwnedApp?.bind(browser);
 }

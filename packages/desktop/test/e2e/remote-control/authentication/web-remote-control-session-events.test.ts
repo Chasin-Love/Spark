@@ -20,8 +20,8 @@ import {
 async function remoteStatus() {
   const serialized = await browser.execute(async () => {
     const bridge = (
-      window as Window & { zcode?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
-    ).zcode;
+      window as Window & { forge?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
+    ).forge;
     if (!bridge) throw new Error("缺少 preload 远控接口");
     // WebDriver treats a returned object's error field as a protocol error; serialize it and restore the real state on the test side.
     return JSON.stringify(await bridge.getWebRemoteControlStatus());
@@ -199,7 +199,7 @@ describe("桌面 OAuth 凭据完成事件", () => {
       await browser.waitUntil(
         async () => {
           const credentials = JSON.parse(await readFile(credentialsFile, "utf8"));
-          return !("zcodejwttoken" in credentials);
+          return !("forgejwttoken" in credentials);
         },
         { timeout: 15_000 },
       );
@@ -219,7 +219,7 @@ describe("桌面 OAuth 凭据完成事件", () => {
       await quit.update();
       expect(relaunch.mock.calls.length).toBe(0);
       expect(quit.mock.calls.length).toBe(0);
-      expect(await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).toContain("ZCode E2E");
+      expect(await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).toContain("Forge E2E");
       await writeFile(
         join(artifacts, "remote-logout-settings-failure.json"),
         JSON.stringify(
@@ -252,15 +252,15 @@ describe("桌面 OAuth 凭据完成事件", () => {
         "oauth:session_revision": "cn-remote-before-profile",
         "oauth:zai_cn:access_token": "cn-upstream-not-relay",
         "oauth:zai_cn:user_info": JSON.stringify({
-          user_id: "zcode-e2e-user",
-          name: "ZCode E2E",
+          user_id: "forge-e2e-user",
+          name: "Forge E2E",
         }),
         "oauth:linked_bigmodel": JSON.stringify({
-          userId: "zcode-e2e-user",
+          userId: "forge-e2e-user",
           customerId: "associated-customer",
           accessToken: "linked-before",
         }),
-        zcodejwttoken: "mock-token",
+        forgejwttoken: "mock-token",
       }),
       "utf8",
     );

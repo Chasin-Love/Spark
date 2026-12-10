@@ -12,14 +12,14 @@ The test config is written to the user-level Spark Agent MCP config:
 {
   "mcp": {
     "servers": {
-      "zcode-unreachable-http-test": {
+      "forge-unreachable-http-test": {
         "type": "http",
         "url": "http://127.0.0.1:9/mcp",
         "timeoutMs": 3000
       },
-      "zcode-unreachable-stdio-test": {
+      "forge-unreachable-stdio-test": {
         "type": "stdio",
-        "command": "zcode-mcp-stdio-server-that-does-not-exist-for-test",
+        "command": "forge-mcp-stdio-server-that-does-not-exist-for-test",
         "args": [],
         "timeoutMs": 3000
       }
@@ -38,7 +38,7 @@ Notes:
 ## Expected Verification
 
 1. Start the desktop app and open Settings -> MCP Servers.
-2. `zcode-unreachable-http-test` and `zcode-unreachable-stdio-test` should appear in the Spark Agent MCP list.
+2. `forge-unreachable-http-test` and `forge-unreachable-stdio-test` should appear in the Spark Agent MCP list.
 3. Toggling either server on or refreshing MCP state should not stay green connected for long.
 4. After the real connection completes it should show failed/error with the error message kept; the STDIO test item's error should point to the command failing to start or not being found.
 

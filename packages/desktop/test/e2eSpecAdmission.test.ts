@@ -338,7 +338,7 @@ describe("desktop E2E environment-gated formal spec admission", () => {
       SPARK_E2E_SSH_HOST: "ssh.example.test",
       SPARK_E2E_SSH_USERNAME: "root",
       SPARK_E2E_SSH_PASSWORD: "secret-from-test-env",
-      SPARK_E2E_SSH_CONTAINER: "zcode-r3-server-example",
+      SPARK_E2E_SSH_CONTAINER: "forge-r3-server-example",
     };
     expect(hasRequiredSshE2EEnvironment(env)).toBe(true);
     expect(resolveEnvironmentGatedFormalSpecExcludes({ env, targeted: false })).toEqual(
@@ -435,7 +435,7 @@ describe("desktop E2E environment-gated formal spec admission", () => {
     expect(
       isFormalSpecAdmittedByEnvironment(queued, {
         ...credentials,
-        SPARK_E2E_SSH_CONTAINER: "zcode-r3-server-example",
+        SPARK_E2E_SSH_CONTAINER: "forge-r3-server-example",
       }),
     ).toBe(true);
     expect(

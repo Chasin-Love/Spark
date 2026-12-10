@@ -9,7 +9,7 @@ import {
   type PendingInteraction,
   type PermissionRequestPayload,
   type UserInputRequestPayload,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 const LEGACY_PERMISSION_RULE_INPUT_KEYS = [
   "command",

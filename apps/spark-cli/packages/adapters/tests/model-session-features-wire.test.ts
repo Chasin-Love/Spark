@@ -7,7 +7,7 @@ import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-ada
 process.env.SPARK_SEND_ATTRIBUTION_HEADERS = "1";
 
 // Spec: docs/design/v2/model/session-features-header.md. Verified with HTTP requests sent through the official SDK.
-const SESSION_FEATURES_HEADER = "x-zcode-session-features";
+const SESSION_FEATURES_HEADER = "x-forge-session-features";
 const CAPTURE_ERROR = "session features captured";
 afterEach(() => vi.unstubAllGlobals());
 const providerKinds = ["anthropic", "openai", "openai-compatible"] as const;
@@ -72,14 +72,14 @@ function createCapture(providerKind: (typeof providerKinds)[number], retry = fal
   vi.stubGlobal("fetch", transport);
   const registry = new TestProviderConfigFixture({
     env: {},
-    defaultHeaders: { "X-ZCode-Session-Features": "stale_default" },
+    defaultHeaders: { "X-Forge-Session-Features": "stale_default" },
     providers: {
       fixture: {
         kind: providerKind,
         apiKey: "fake-key",
         baseURL: "https://provider.example.test/v1",
         headers: {
-          "x-zcode-session-features": "stale_provider",
+          "x-forge-session-features": "stale_provider",
           "x-static-marker": "preserved",
         },
       },

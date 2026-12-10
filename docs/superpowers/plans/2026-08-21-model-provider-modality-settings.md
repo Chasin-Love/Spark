@@ -8,7 +8,7 @@
 - `draft-default`: new-model defaults context=1M, maxOutput=128K, input/output=Text; existing models echo back their input facts and keep the unknown source.
 - `validation`: ID required, numeric fields are positive integers, input Text is required and cannot be unchecked, output is fixed Text.
 - `commit-effect`: modalities and explicit source are written atomically into the provider model config.
-- `persistence`: OpenCode config's `modalities` + `zcode` source marker round-trip.
+- `persistence`: OpenCode config's `modalities` + `forge` source marker round-trip.
 - `recovery`: no new recovery state; only verify provider registry hot update and remote explicit sync.
 
 ## Impact grading
@@ -18,7 +18,7 @@
 | must-inspect   | `ProviderModelMetadataDialog` / draft helpers    | direct new interactions, defaults and commit fields | `packages/ui/src/settings/model-provider-section/*` |
 | must-inspect   | shared model provider type/schema                | modalities exist but lack explicit-source semantics | `packages/shared/src/model-provider-types.ts`       |
 | must-inspect   | provider storage                                 | every model writes modalities; source cannot be derived from the array | `modelProviderServiceStorage.ts`                    |
-| must-inspect   | provider -> Spark protocol projection            | the boundary between custom legacy unknown and explicit false lives here | `packages/shared/src/zcode-protocol/index.ts`       |
+| must-inspect   | provider -> Spark protocol projection            | the boundary between custom legacy unknown and explicit false lives here | `packages/shared/src/forge-protocol/index.ts`       |
 | must-inspect   | active session registry refresh                  | must take effect after save without switching models | bootstrap provider registry tests                   |
 | conditional    | desktop-attached remote sync                     | the remote runtime depends on the local provider snapshot | `remoteWorkspaceProviderSync.ts` and architecture docs |
 | should-inspect | chat/automation/Subagent/Repo Wiki model options | shared registry, but the commit sink must stay isolated | feature graph model surfaces                        |
@@ -38,7 +38,7 @@ Tests cover first:
 
 - `ModelProviderModelConfig` can express explicit source, but old objects don't require the field.
 - `createModelProviderModelConfig` preserves/normalizes input/output and source.
-- OpenCode config writes `modalities`, source writes to `model.zcode`.
+- OpenCode config writes `modalities`, source writes to `model.forge`.
 - read/write round-trip doesn't lose source; old configs missing source keep `undefined`.
 - changing only context/max token doesn't upgrade legacy text-only to explicit false.
 

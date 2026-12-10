@@ -6,7 +6,7 @@
 // This only builds the host descriptor and does not call the slot hook directly: the controller needs to look up the agent, and a host without a service context should not mount it.
 // Split out of WorkflowRunSidePane.tsx (the max-lines 400-line gate).
 import { useCallback, useMemo, type ReactNode } from "react";
-import type { ConversationRow, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import {
   WorkflowRunSaveSlotsBoundary,
   type WorkflowRunSaveSlots,

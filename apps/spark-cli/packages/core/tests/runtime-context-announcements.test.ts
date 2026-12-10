@@ -2283,7 +2283,7 @@ describe("runtime context announcements", () => {
       contextEntries(value).filter((entry) => entry.metadata?.source === "environment");
     const desktopConfig = (genUiOutputRoot: string): Partial<AgentRuntimeConfig> => ({
       ...config,
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
       genUiOutputRoot,
     });
     const directoryOf = (value: ReturnType<typeof createTestAgentRuntime>) =>

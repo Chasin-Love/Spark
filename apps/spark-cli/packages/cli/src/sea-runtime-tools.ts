@@ -44,9 +44,9 @@ export interface EnsureSeaRuntimeToolsOptions {
   storageRoot?: string;
 }
 
-const assetPrefix = "zcode-runtime-tools/";
+const assetPrefix = "forge-runtime-tools/";
 const manifestAssetKey = `${assetPrefix}manifest.json`;
-const markerFileName = ".zcode-runtime-tool.json";
+const markerFileName = ".forge-runtime-tool.json";
 const runtimeToolIds = new Set<RuntimeToolId>(["bfs", "ripgrep", "ugrep"]);
 
 export async function ensureSeaRuntimeTools(

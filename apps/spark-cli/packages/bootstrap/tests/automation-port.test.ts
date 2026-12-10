@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { AutomationCreateLimitError, isAutomationCreateLimitError } from "@spark/contracts";
-import { AUTOMATION_CREATE_LIMIT_ERROR_CODE, zcodeProtocolMethods } from "@spark/shared";
+import { AUTOMATION_CREATE_LIMIT_ERROR_CODE, forgeProtocolMethods } from "@spark/shared";
 import {
   AUTOMATION_CREATE_BOUND_SESSION_CHECK_ERROR,
   AUTOMATION_CREATE_FROM_AUTOMATION_RUN_ERROR,
   AUTOMATION_CREATE_IN_BOUND_SESSION_ERROR,
   createProtocolAutomationPort,
-} from "../src/zcode-protocol/automation-port.js";
+} from "../src/forge-protocol/automation-port.js";
 import {
   ProtocolRequestError,
-  type ZCodeProtocolAgentServerContext,
-} from "../src/zcode-protocol/server-types.js";
+  type ForgeProtocolAgentServerContext,
+} from "../src/forge-protocol/server-types.js";
 
 describe("createProtocolAutomationPort", () => {
   it("拒绝 automation 执行 turn 里再次 CronCreate，且不调用 automation/create", async () => {
@@ -35,7 +35,7 @@ describe("createProtocolAutomationPort", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.create(
@@ -55,7 +55,7 @@ describe("createProtocolAutomationPort", () => {
     // Bugfix regression: desktop interactive input reaches the CLI directly, bypassing the host adapter toolDenylist injection; when the user keeps typing
     // in a session already attributed to a scheduled task, CronCreate would still be registered. Here the creation entry refuses by targetTaskId as a backstop.
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) {
         return { bound: true };
       }
       throw new Error(`unexpected method ${method}`);
@@ -77,7 +77,7 @@ describe("createProtocolAutomationPort", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.create(
@@ -91,17 +91,17 @@ describe("createProtocolAutomationPort", () => {
       ),
     ).rejects.toThrow(AUTOMATION_CREATE_IN_BOUND_SESSION_ERROR);
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCheckTaskBinding,
+      forgeProtocolMethods.automationCheckTaskBinding,
       { targetTaskId: "session-1" },
       expect.anything(),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationList,
+      forgeProtocolMethods.automationList,
       expect.anything(),
       expect.anything(),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -111,8 +111,8 @@ describe("createProtocolAutomationPort", () => {
     "普通会话创建 automation 保留显式模式 %s，不迁移未设置值",
     async (mode) => {
       const requestClient = vi.fn(async (method: string) => {
-        if (method === zcodeProtocolMethods.automationCheckTaskBinding) return { bound: false };
-        if (method === zcodeProtocolMethods.automationCreate) {
+        if (method === forgeProtocolMethods.automationCheckTaskBinding) return { bound: false };
+        if (method === forgeProtocolMethods.automationCreate) {
           return {
             automation: {
               automationId: "automation-new",
@@ -146,7 +146,7 @@ describe("createProtocolAutomationPort", () => {
             },
           ],
         ]),
-      } as unknown as ZCodeProtocolAgentServerContext);
+      } as unknown as ForgeProtocolAgentServerContext);
 
       await expect(
         port.create(
@@ -160,12 +160,12 @@ describe("createProtocolAutomationPort", () => {
         ),
       ).resolves.toEqual(expect.objectContaining({ automationId: "automation-new", mode }));
       expect(requestClient).toHaveBeenCalledWith(
-        zcodeProtocolMethods.automationCreate,
+        forgeProtocolMethods.automationCreate,
         expect.objectContaining({ targetTaskId: "session-1", ...(mode ? { mode } : {}) }),
         expect.anything(),
       );
       expect(requestClient).not.toHaveBeenCalledWith(
-        zcodeProtocolMethods.automationList,
+        forgeProtocolMethods.automationList,
         expect.anything(),
         expect.anything(),
       );
@@ -181,8 +181,8 @@ describe("createProtocolAutomationPort", () => {
       anchorAt: 1_700_000_000_000,
     };
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) return { bound: false };
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) return { bound: false };
+      if (method === forgeProtocolMethods.automationCreate) {
         return {
           automation: {
             automationId: "automation-interval",
@@ -197,7 +197,7 @@ describe("createProtocolAutomationPort", () => {
           },
         };
       }
-      if (method === zcodeProtocolMethods.automationUpdate) {
+      if (method === forgeProtocolMethods.automationUpdate) {
         return {
           automation: {
             automationId: "automation-interval",
@@ -218,7 +218,7 @@ describe("createProtocolAutomationPort", () => {
           },
         };
       }
-      if (method === zcodeProtocolMethods.automationList) {
+      if (method === forgeProtocolMethods.automationList) {
         return {
           automations: [
             {
@@ -260,7 +260,7 @@ describe("createProtocolAutomationPort", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     const created = await port.create(
       {
@@ -282,7 +282,7 @@ describe("createProtocolAutomationPort", () => {
     const listed = await port.list();
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.objectContaining({
         intervalUnit: "minute",
         interval: 200,
@@ -291,7 +291,7 @@ describe("createProtocolAutomationPort", () => {
       expect.anything(),
     );
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationUpdate,
+      forgeProtocolMethods.automationUpdate,
       expect.objectContaining({
         intervalUnit: "hourly",
         interval: 200,
@@ -307,8 +307,8 @@ describe("createProtocolAutomationPort", () => {
 
   it("将当前 Bot turn 的回推目标注入 automation/create，普通模型输入不能自行指定", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) return { bound: false };
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) return { bound: false };
+      if (method === forgeProtocolMethods.automationCreate) {
         return {
           automation: {
             automationId: "automation-bot",
@@ -331,7 +331,7 @@ describe("createProtocolAutomationPort", () => {
       chatType: "group" as const,
     };
     const port = createProtocolAutomationPort(
-      { requestClient, sessions: new Map() } as unknown as ZCodeProtocolAgentServerContext,
+      { requestClient, sessions: new Map() } as unknown as ForgeProtocolAgentServerContext,
       () =>
         ({
           activeBotDeliveryTarget: botDeliveryTarget,
@@ -353,7 +353,7 @@ describe("createProtocolAutomationPort", () => {
     );
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.objectContaining({ botDeliveryTarget }),
       expect.anything(),
     );
@@ -361,10 +361,10 @@ describe("createProtocolAutomationPort", () => {
 
   it("旧 Host 缺少归属查询方法时回退 automation/list，并允许未绑定会话 CronCreate", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) {
         throw new ProtocolRequestError(-32601, "Method not found");
       }
-      if (method === zcodeProtocolMethods.automationList) {
+      if (method === forgeProtocolMethods.automationList) {
         return {
           automations: [
             {
@@ -381,7 +381,7 @@ describe("createProtocolAutomationPort", () => {
           ],
         };
       }
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCreate) {
         return {
           automation: {
             automationId: "automation-new",
@@ -401,7 +401,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.create(
@@ -415,12 +415,12 @@ describe("createProtocolAutomationPort", () => {
       ),
     ).resolves.toEqual(expect.objectContaining({ automationId: "automation-new" }));
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationList,
+      forgeProtocolMethods.automationList,
       {},
       expect.anything(),
     );
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.objectContaining({ targetTaskId: "session-1" }),
       expect.anything(),
     );
@@ -428,10 +428,10 @@ describe("createProtocolAutomationPort", () => {
 
   it("旧 Host 回退列表命中当前会话绑定时仍拒绝 CronCreate", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) {
         throw new ProtocolRequestError(-32601, "Method not found");
       }
-      if (method === zcodeProtocolMethods.automationList) {
+      if (method === forgeProtocolMethods.automationList) {
         return {
           automations: [
             {
@@ -453,7 +453,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.create(
@@ -467,7 +467,7 @@ describe("createProtocolAutomationPort", () => {
       ),
     ).rejects.toThrow(AUTOMATION_CREATE_IN_BOUND_SESSION_ERROR);
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -475,7 +475,7 @@ describe("createProtocolAutomationPort", () => {
 
   it("相对时间通过 relativeDelayMinutes 交给 Host，模型不再计算绝对 cron", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCreate) {
         return {
           automation: {
             automationId: "automation-relative",
@@ -495,7 +495,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await port.create({
       delayMinutes: 3,
@@ -505,7 +505,7 @@ describe("createProtocolAutomationPort", () => {
     });
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.objectContaining({
         cronExpr: "* * * * *",
         relativeDelayMinutes: 3,
@@ -517,7 +517,7 @@ describe("createProtocolAutomationPort", () => {
 
   it("省略 delayMinutes 的普通 cron 创建保持 recurring 默认，不误走相对分支", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCreate) {
         return {
           automation: {
             automationId: "automation-plain",
@@ -536,7 +536,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     // Bug reason: under the `delayMinutes !== null` check, an omitted field (many providers do not stably preserve
     // null fields) was misread as a relative task, building an ordinary recurring schedule as a one-shot by mistake.
@@ -547,12 +547,12 @@ describe("createProtocolAutomationPort", () => {
     });
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.objectContaining({ cronExpr: "0 9 * * *", recurring: true }),
       expect.anything(),
     );
     const createPayload = requestClient.mock.calls.find(
-      ([method]) => method === zcodeProtocolMethods.automationCreate,
+      ([method]) => method === forgeProtocolMethods.automationCreate,
     )?.[1] as Record<string, unknown>;
     expect(createPayload).not.toHaveProperty("relativeDelayMinutes");
   });
@@ -571,7 +571,7 @@ describe("createProtocolAutomationPort", () => {
       ["yolo", "yolo"],
     ] as const;
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationList) {
+      if (method === forgeProtocolMethods.automationList) {
         return {
           automations: modeCases.map(([mode], index) => ({
             automationId: `automation-${index}`,
@@ -591,7 +591,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     const automations = await port.list();
 
@@ -602,8 +602,8 @@ describe("createProtocolAutomationPort", () => {
 
   it("将 automation/create 上限错误映射为 CLI 稳定领域错误", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) return { bound: false };
-      if (method === zcodeProtocolMethods.automationCreate) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) return { bound: false };
+      if (method === forgeProtocolMethods.automationCreate) {
         throw new Error(
           `[${AUTOMATION_CREATE_LIMIT_ERROR_CODE}] At most 20 automations may be retained.`,
         );
@@ -613,7 +613,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     const error = await port
       .create(
@@ -629,7 +629,7 @@ describe("createProtocolAutomationPort", () => {
   it("automation 归属查询失败时 fail-closed，且不调用 automation/create", async () => {
     const logger = { warn: vi.fn() };
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.automationCheckTaskBinding) {
+      if (method === forgeProtocolMethods.automationCheckTaskBinding) {
         throw new Error("automation storage unavailable");
       }
       throw new Error(`unexpected method ${method}`);
@@ -638,7 +638,7 @@ describe("createProtocolAutomationPort", () => {
       logger,
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.create(
@@ -659,12 +659,12 @@ describe("createProtocolAutomationPort", () => {
       }),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationList,
+      forgeProtocolMethods.automationList,
       expect.anything(),
       expect.anything(),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -711,7 +711,7 @@ describe("createProtocolAutomationPort", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await port.create(
       {
@@ -724,7 +724,7 @@ describe("createProtocolAutomationPort", () => {
     );
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       {
         cronExpr: "0 9 * * *",
         prompt: "write daily report",
@@ -762,7 +762,7 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(
       port.update({
@@ -778,7 +778,7 @@ describe("createProtocolAutomationPort", () => {
       runCount: 3,
     });
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationUpdate,
+      forgeProtocolMethods.automationUpdate,
       {
         automationId: "automation-1",
         title: "updated report",
@@ -789,12 +789,12 @@ describe("createProtocolAutomationPort", () => {
       expect.anything(),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationDelete,
+      forgeProtocolMethods.automationDelete,
       expect.anything(),
       expect.anything(),
     );
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -805,11 +805,11 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(port.delete({ id: "stale-id" })).resolves.toBe(false);
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationDelete,
+      forgeProtocolMethods.automationDelete,
       { automationId: "stale-id" },
       expect.anything(),
     );
@@ -820,11 +820,11 @@ describe("createProtocolAutomationPort", () => {
     const port = createProtocolAutomationPort({
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
 
     await expect(port.pause({ id: "automation-1" })).resolves.toBe(true);
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationPause,
+      forgeProtocolMethods.automationPause,
       { automationId: "automation-1" },
       expect.anything(),
     );
@@ -871,7 +871,7 @@ describe("createProtocolAutomationPort", () => {
         requestClient,
         // The attributed session is deliberately absent from the sessions map, simulating the V4/desktop scenario.
         sessions: new Map(),
-      } as unknown as ZCodeProtocolAgentServerContext,
+      } as unknown as ForgeProtocolAgentServerContext,
       () => ownSession as unknown as never,
     );
 
@@ -886,7 +886,7 @@ describe("createProtocolAutomationPort", () => {
     );
 
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCreate,
+      forgeProtocolMethods.automationCreate,
       {
         cronExpr: "0 9 * * *",
         prompt: "write daily report",
@@ -912,13 +912,13 @@ it.each([false, true])("定时任务列表按协商能力携带自身工作区�
     {
       requestClient,
       sessionWorkspaceRoutingEnabled: enabled,
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as ForgeProtocolAgentServerContext,
     () =>
-      ({ workspace }) as import("../src/zcode-protocol/server-types.js").ZCodeProtocolSessionRecord,
+      ({ workspace }) as import("../src/forge-protocol/server-types.js").ForgeProtocolSessionRecord,
   );
   await port.list({ sessionId: "session-b" });
   expect(requestClient).toHaveBeenCalledWith(
-    zcodeProtocolMethods.automationList,
+    forgeProtocolMethods.automationList,
     enabled ? { workspace } : {},
     expect.anything(),
   );

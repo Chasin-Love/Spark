@@ -21,34 +21,34 @@ function createMemoryStorage(entries: Record<string, string>): Storage {
 
 describe("migrateLegacyLocalStorageKeys", () => {
   it("copies exact legacy keys and removes them", () => {
-    const storage = createMemoryStorage({ "zcode-theme": "zai-dark", "zcode-locale": "en-US" });
+    const storage = createMemoryStorage({ "forge-theme": "zai-dark", "forge-locale": "en-US" });
     migrateLegacyLocalStorageKeys(storage);
     expect(storage.getItem("spark-theme")).toBe("zai-dark");
     expect(storage.getItem("spark-locale")).toBe("en-US");
-    expect(storage.getItem("zcode-theme")).toBeNull();
-    expect(storage.getItem("zcode-locale")).toBeNull();
+    expect(storage.getItem("forge-theme")).toBeNull();
+    expect(storage.getItem("forge-locale")).toBeNull();
   });
 
   it("never overwrites an existing new key", () => {
     const storage = createMemoryStorage({
-      "zcode-theme": "zai-dark",
+      "forge-theme": "zai-dark",
       "spark-theme": "zai-light",
     });
     migrateLegacyLocalStorageKeys(storage);
     expect(storage.getItem("spark-theme")).toBe("zai-light");
-    expect(storage.getItem("zcode-theme")).toBeNull();
+    expect(storage.getItem("forge-theme")).toBeNull();
   });
 
   it("migrates prefixed key families with their suffixes", () => {
     const storage = createMemoryStorage({
-      "zcode-task-order:ws-1": "[\"a\",\"b\"]",
-      "zcode-v4-composer-drafts:v1:{\"scope\":1}": "{}",
+      "forge-task-order:ws-1": "[\"a\",\"b\"]",
+      "forge-v4-composer-drafts:v1:{\"scope\":1}": "{}",
       "unrelated-key": "keep",
     });
     migrateLegacyLocalStorageKeys(storage);
     expect(storage.getItem("spark-task-order:ws-1")).toBe('["a","b"]');
     expect(storage.getItem('spark-v4-composer-drafts:v1:{"scope":1}')).toBe("{}");
-    expect(storage.getItem("zcode-task-order:ws-1")).toBeNull();
+    expect(storage.getItem("forge-task-order:ws-1")).toBeNull();
     expect(storage.getItem("unrelated-key")).toBe("keep");
   });
 

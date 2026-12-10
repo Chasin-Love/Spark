@@ -192,8 +192,8 @@ describe("ZCT-2096856609784438784：缩放后的截图坐标与真实点击一�
       }
       const appliedZoom = await browser.execute(async () => {
         return (
-          window as unknown as { zcode: { getDesktopZoomLevel(): Promise<{ zoomLevel: number }> } }
-        ).zcode.getDesktopZoomLevel();
+          window as unknown as { forge: { getDesktopZoomLevel(): Promise<{ zoomLevel: number }> } }
+        ).forge.getDesktopZoomLevel();
       });
       expect(appliedZoom.zoomLevel).toBe(zoomLevel);
       if (round > 0) {
@@ -877,8 +877,8 @@ async function setSidePaneOpen(open: boolean): Promise<void> {
 async function desktopCommand(command: string): Promise<void> {
   await browser.execute(async (value) => {
     await (
-      window as unknown as { zcode: { executeDesktopCommand(command: string): Promise<void> } }
-    ).zcode.executeDesktopCommand(value);
+      window as unknown as { forge: { executeDesktopCommand(command: string): Promise<void> } }
+    ).forge.executeDesktopCommand(value);
   }, command);
 }
 

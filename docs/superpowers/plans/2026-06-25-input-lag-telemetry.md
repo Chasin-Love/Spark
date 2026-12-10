@@ -241,7 +241,7 @@ git commit -m "feat(ui): perf_ui_input_lag 埋点 telemetry 层(判定纯函数+
 
 **Interfaces:**
 - Consumes: Task 1's `recordInputLag`; Lexical `editor.isComposing()`, the update listener callback's `tags: Set<string>`, `editor.update(fn, { tag })`.
-- Produces: module-level constant `PROGRAMMATIC_UPDATE_TAG = "zcode-programmatic"` (used only within this file, no external consumers).
+- Produces: module-level constant `PROGRAMMATIC_UPDATE_TAG = "forge-programmatic"` (used only within this file, no external consumers).
 
 Note: this task's changes are Lexical runtime wiring; update behavior is unstable under jsdom, so **no component unit tests**; the decision logic is already covered by Task 1's pure-function tests. This task uses `pnpm typecheck` + `oxlint` as its verification gate.
 
@@ -252,7 +252,7 @@ Append to the constant area at the top of `LexicalChatInput.tsx` (near `const CH
 ```ts
 // 程序化改写(setText/mention 插入/历史回填等非用户敲键的 editor.update)统一打此 tag,
 // 输入卡顿埋点在 update listener 里见到该 tag 即跳过,避免把批量改写误判为打字卡顿。
-const PROGRAMMATIC_UPDATE_TAG = "zcode-programmatic";
+const PROGRAMMATIC_UPDATE_TAG = "forge-programmatic";
 ```
 
 - [ ] **Step 2: tag all programmatic editor.update calls**

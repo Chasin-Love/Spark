@@ -4,7 +4,7 @@
 
 app-server mode enables model streaming output by default. The Vercel AI SDK's `streamText().fullStream` may emit a provider 429, 5xx or network failure as an `error` chunk, instead of throwing directly from the async iterator.
 
-The historical implementation immediately converted the `error` chunk into `ModelStreamEvent.error` and handed it to core. After receiving it core would terminate the turn, so the adapter's custom retry loop had no chance to publish `model_retry_scheduled`, and the Spark app-server side could not notify z-code-2 through `_meta.zcode.apiRetry`.
+The historical implementation immediately converted the `error` chunk into `ModelStreamEvent.error` and handed it to core. After receiving it core would terminate the turn, so the adapter's custom retry loop had no chance to publish `model_retry_scheduled`, and the Spark app-server side could not notify z-code-2 through `_meta.forge.apiRetry`.
 
 ## Contract
 
@@ -135,7 +135,7 @@ Observability requirements for core recovery:
 
 ## Environment variable overrides
 
-The default values of the model adapter's retry policy can be overridden by `ZCODE_` environment variables; the entry exists only in the bootstrap/adapter layer, and core does not read `process.env`.
+The default values of the model adapter's retry policy can be overridden by `FORGE_` environment variables; the entry exists only in the bootstrap/adapter layer, and core does not read `process.env`.
 
 | Environment variable | Default | Semantics |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ What is computed above is the local backoff. When the request carries an admissi
 - An empty completion of compact `preserveProviderStreamBoundaries=true` must not get an extra retry
   from the ordinary main request rule.
 - When the second stream after a retry succeeds, only success events are finally produced to core.
-- The `model_retry_scheduled` event should keep `reason=rate_limited`, `statusCode=429`, `nextAttempt` and `delayMs`, for Spark app-server to convert into `_meta.zcode.apiRetry`.
+- The `model_retry_scheduled` event should keep `reason=rate_limited`, `statusCode=429`, `nextAttempt` and `delayMs`, for Spark app-server to convert into `_meta.forge.apiRetry`.
 - An ordinary adapter retry's `model_request_started attempt>1` should not clear `apiRetry`; it is cleared only on the next model progress or successful completion, to avoid retry state flicker.
 - When a provider SSE `event: error` carries a non-zero business code, it should be normalized to `ProviderBusinessError`, and the final user sees the provider message, not an empty output or `finishReason: other`.
 - When a provider business error can be mapped to `HTTP 5xx` or clearly indicates a provider network failure, it should go through the unified retry budget before the first committed output; the final failure is published after the cap is reached.
@@ -184,7 +184,7 @@ What is computed above is the local backoff. When the request carries an admissi
 - When the total SSE time exceeds `modelStream.idleTimeoutMs` but every event interval is less than the idle timeout, it should keep completing normally and should not trigger the ordinary HTTP total timeout.
 - The `modelStream.idleTimeoutMs` config should enter the runtime config from `~/.spark/cli/config.json` and be passed into `AiSdkModelAdapter`.
 - When a retryable network error occurs in the iterator after `text_delta` or `tool_call` has already been produced, it should not be retried automatically.
-- Even if the adapter has `attempt=1`, as long as the core recovery's `model_request_started` carries `streamRecovery.retryNumber/maxRetries`, the Spark UI, the service runtime snapshot and the protocol `_meta.zcode.apiRetry` should all show the corresponding retry count.
+- Even if the adapter has `attempt=1`, as long as the core recovery's `model_request_started` carries `streamRecovery.retryNumber/maxRetries`, the Spark UI, the service runtime snapshot and the protocol `_meta.forge.apiRetry` should all show the corresponding retry count.
 - `SPARK_MODEL_RETRY_MAX_RETRIES` overrides the default retry budget, and `maxAttempts` is still reported as "first request + retry count".
 - When `modelRetryBudget = single-attempt`, a transient failure such as 429 must not publish `model_retry_scheduled`, the first failure throws the adapter error directly, and the status event `maxAttempts` is 1; this applies equally to streaming and non-streaming.
 - `SPARK_MODEL_RETRY_BASE_DELAY_MS`, `SPARK_MODEL_RETRY_BACKOFF_FACTOR` and `SPARK_MODEL_RETRY_MAX_DELAY_MS` override the exponential backoff defaults.

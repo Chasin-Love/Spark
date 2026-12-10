@@ -46,19 +46,19 @@ describe("provider-visible WebSearch wrapper", () => {
       WebSearchInputSchema.safeParse({
         allowed_domains: ["example.com"],
         maxUses: 3,
-        query: "latest zcode",
+        query: "latest forge",
       }).success,
     ).toBe(true);
     expect(
       WebSearchInputSchema.safeParse({
-        query: "latest zcode",
+        query: "latest forge",
         searchContextSize: "high",
       }).success,
     ).toBe(false);
     expect(
       WebSearchInputSchema.safeParse({
         maxUses: 9,
-        query: "latest zcode",
+        query: "latest forge",
       }).success,
     ).toBe(false);
     // Giving both domain kinds at once is rejected by validateInput (13-websearch.md) and accepted by the runtime schema;
@@ -66,7 +66,7 @@ describe("provider-visible WebSearch wrapper", () => {
     const bothDomains = {
       allowed_domains: ["example.com"],
       blocked_domains: ["blocked.example"],
-      query: "latest zcode",
+      query: "latest forge",
     };
     const conflict = {
       result: false,
@@ -82,13 +82,13 @@ describe("provider-visible WebSearch wrapper", () => {
     expect(
       WebSearchInputSchema.safeParse({
         allowed_domains: ["https://example.com"],
-        query: "latest zcode",
+        query: "latest forge",
       }).success,
     ).toBe(true);
     expect(
       WebSearchInputSchema.safeParse({
         allowed_domains: Array.from({ length: 21 }, (_, index) => `example-${index}.com`),
-        query: "latest zcode",
+        query: "latest forge",
       }).success,
     ).toBe(true);
   });
@@ -258,7 +258,7 @@ describe("provider-visible WebSearch wrapper", () => {
                     id: "call_websearch",
                     input: {
                       allowed_domains: ["example.com"],
-                      query: "latest zcode",
+                      query: "latest forge",
                     },
                     name: "WebSearch",
                   },
@@ -304,7 +304,7 @@ describe("provider-visible WebSearch wrapper", () => {
       },
     );
 
-    await runtime.executeTurn("Search current ZCode info");
+    await runtime.executeTurn("Search current Forge info");
 
     const innerRequest = requests.find(
       ({ observation }) =>
@@ -315,7 +315,7 @@ describe("provider-visible WebSearch wrapper", () => {
         content: "You are an assistant for performing a web search tool use.",
         role: "system",
       },
-      { content: "Perform a web search for the query: latest zcode", role: "user" },
+      { content: "Perform a web search for the query: latest forge", role: "user" },
     ]);
     expect(innerRequest.tools.map((tool: any) => tool.name)).toEqual(["web_search"]);
     expect(innerRequest.tools[0]).toMatchObject({
@@ -395,7 +395,7 @@ describe("provider-visible WebSearch wrapper", () => {
                 toolCalls: [
                   {
                     id: "call_websearch",
-                    input: { query: "latest zcode" },
+                    input: { query: "latest forge" },
                     name: "WebSearch",
                   },
                 ],
@@ -446,7 +446,7 @@ describe("provider-visible WebSearch wrapper", () => {
       },
     );
 
-    await runtime.executeTurn("Search current ZCode info");
+    await runtime.executeTurn("Search current Forge info");
 
     const innerRequest = requests.find(
       ({ observation }) =>
@@ -467,20 +467,20 @@ describe("provider-visible WebSearch wrapper", () => {
         serverToolUse: { webSearchRequests: 1 },
         totalTokens: 12,
       },
-      query: "latest zcode",
+      query: "latest forge",
       results: [{ title: "Example", url: "https://example.com" }],
       sources: [],
       webSearchRequests: 1,
     });
 
-    expect(String(text)).toContain('Web search results for query: "latest zcode"');
+    expect(String(text)).toContain('Web search results for query: "latest forge"');
     expect(String(text)).toContain("- [Example](https://example.com)");
     expect(String(text)).toContain("markdown hyperlinks");
   });
 
   it("extracts typed provider WebSearch results from content wrappers", () => {
     const output = buildWebSearchOutput(
-      { query: "latest zcode" },
+      { query: "latest forge" },
       {
         finishReason: "stop",
         model: modelSelection,
@@ -524,7 +524,7 @@ describe("provider-visible WebSearch wrapper", () => {
 
   it("extracts markdown sources from streaming WebSearch summaries", () => {
     const output = buildWebSearchOutput(
-      { query: "latest zcode" },
+      { query: "latest forge" },
       {
         finishReason: "stop",
         model: modelSelection,

@@ -23,7 +23,7 @@ The file mention `@` menu builds its candidate list recursively from the workspa
 - No automatic sudo or silent privilege escalation in the `@` menu.
 - No password field for the WSL user; `wsl.exe --user` requires the target Linux user to already exist and consumes no password itself.
 - No change to the realtime boundary of desktop `desktop-continuous` and phone `/remote` `web-remote-replayable`.
-- This fix does not auto-clean attachment directories already written to `/tmp/zcode-prompt-attachments` historically; old directories need manual handling by the user or a later migration script.
+- This fix does not auto-clean attachment directories already written to `/tmp/forge-prompt-attachments` historically; old directories need manual handling by the user or a later migration script.
 
 ## Verification points
 

@@ -31,9 +31,9 @@ const state = async () =>
   browser.execute(async () =>
     (
       window as typeof window & {
-        zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+        forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
       }
-    ).zcode.getPreinstalledToolsState(),
+    ).forge.getPreinstalledToolsState(),
   );
 const http = async () =>
   (await fetch(`${fixtureUrl()}/status`)).json() as Promise<{

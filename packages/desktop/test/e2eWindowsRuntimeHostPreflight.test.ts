@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Bug root cause: on Windows the Agent CLI can only start through zcode-runtime-host.exe, while E2E only runs
+// Bug root cause: on Windows the Agent CLI can only start through forge-runtime-host.exe, while E2E only runs
 // build:no-runtime-assets, so CI has no such exe, and every case reports runtime host missing / empty slash directory.
 describe("E2E Windows runtime host preflight", () => {
   it("prepareDesktopAppBuild 在复用或重建桌面产物前确保 runtime host 就绪", () => {

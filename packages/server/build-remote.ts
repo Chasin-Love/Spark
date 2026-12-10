@@ -7,11 +7,11 @@ import {
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
 import { stageThirdPartyNotices } from "../../scripts/third-party-notices.mjs";
 
-const { version, zcodeCompatibility } = JSON.parse(readFileSync("../../package.json", "utf-8")) as {
+const { version, forgeCompatibility } = JSON.parse(readFileSync("../../package.json", "utf-8")) as {
   version: string;
-  zcodeCompatibility?: { minCompatibleVersion?: string };
+  forgeCompatibility?: { minCompatibleVersion?: string };
 };
-const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
+const minCompatibleVersion = forgeCompatibility?.minCompatibleVersion ?? version;
 const { content: sparkBuiltinProviderConfigJson } = await loadBuiltinProviderConfig();
 
 /**
@@ -37,7 +37,7 @@ const nativeAddonPlugin: Plugin = {
 const buildResult = await build({
   entryPoints: ["src/entry-stdio.ts"],
   bundle: true,
-  outfile: "dist/remote/zcode-server.cjs",
+  outfile: "dist/remote/forge-server.cjs",
   platform: "node",
   format: "cjs",
   target: "node22",
@@ -58,10 +58,10 @@ const buildResult = await build({
   metafile: true,
 });
 
-const remoteBundleSource = readFileSync("dist/remote/zcode-server.cjs", "utf-8");
+const remoteBundleSource = readFileSync("dist/remote/forge-server.cjs", "utf-8");
 const bundledInputs = Object.keys(buildResult.metafile.inputs);
 validateRemoteServerBundle({ bundledInputs, source: remoteBundleSource });
 // Fix: the remote single-file bundle inlines third-party code, so dist/remote must also ship complete declarations.
 await stageThirdPartyNotices("dist/remote");
 
-console.log("Built dist/remote/zcode-server.cjs");
+console.log("Built dist/remote/forge-server.cjs");

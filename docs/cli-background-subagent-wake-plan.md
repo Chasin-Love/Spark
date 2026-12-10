@@ -1,4 +1,4 @@
-# zcode-cli background subagent 修复计划
+# forge-cli background subagent 修复计划
 
 ## 目标
 
@@ -238,4 +238,4 @@ scheduleBackgroundTaskNotificationWake(reason): void;
 - **重复注入风险**：active drain 和 idle wake 共用 queue 后，claim/drain 必须是原子语义。
 - **用户输入污染风险**：background wake 不能走普通 user prompt 持久化路径，也不能生成真实用户气泡。
 - **重试/丢失边界风险**：只允许同一 query 内部的 provider attempt 有界重试；terminal failure/stop 不重新 enqueue 已 claim command，但必须保留 query 前已持久化的 batch input，并验证后续请求既不会丢内容也不会重复注入。
-- **移动端/remote 风险**：本轮只动 zcode-cli runtime 内部；如果后续把 app/service idle wake 接到远控链路，必须另开 spec 说明 desktop continuous 与 web-remote replayable 边界。
+- **移动端/remote 风险**：本轮只动 forge-cli runtime 内部；如果后续把 app/service idle wake 接到远控链路，必须另开 spec 说明 desktop continuous 与 web-remote replayable 边界。

@@ -66,7 +66,7 @@ describe("归档管理", () => {
     // `.e2e-home` and before threw immediately. Uniformly use isE2EHomeDirName, accepting only `.e2e-home` and `.e2e-home-*`.
     if (
       !home ||
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-archive-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-archive-e2e-"))
     )
       throw new Error("isolated archive HOME required");
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45000);
@@ -151,7 +151,7 @@ describe("归档管理", () => {
             .prepare(
               "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('arm-fork-part','arm-fork-msg','arm-fork',1,1,?)",
             )
-            .run(JSON.stringify({ type: "file", url: "zcode-artifact://arm-beta/shared" }));
+            .run(JSON.stringify({ type: "file", url: "forge-artifact://arm-beta/shared" }));
           const artifactDir = join(home, ".spark/cli/artifacts/arm-beta");
           await mkdir(artifactDir, { recursive: true });
           await writeFile(join(artifactDir, "shared.png"), "retained shared attachment");

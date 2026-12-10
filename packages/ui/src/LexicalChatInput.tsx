@@ -1264,9 +1264,9 @@ function E2ELexicalInputBridgePlugin({ inputTestId }: { inputTestId?: string }) 
     const detachBridge = (input: HTMLElement | null) => {
       if (
         input &&
-        (input as { __zcodeLexicalInputE2E?: typeof bridge }).__zcodeLexicalInputE2E === bridge
+        (input as { __forgeLexicalInputE2E?: typeof bridge }).__forgeLexicalInputE2E === bridge
       ) {
-        delete (input as { __zcodeLexicalInputE2E?: typeof bridge }).__zcodeLexicalInputE2E;
+        delete (input as { __forgeLexicalInputE2E?: typeof bridge }).__forgeLexicalInputE2E;
       }
       input?.removeAttribute("data-e2e-lexical-bridge");
     };
@@ -1281,7 +1281,7 @@ function E2ELexicalInputBridgePlugin({ inputTestId }: { inputTestId?: string }) 
 
       // E2E needs to drive real Lexical state; changing only the DOM contenteditable would bypass editor update,
       // easily typing text into the main input by mistake and detaching test conclusions from product behavior.
-      Object.defineProperty(input, "__zcodeLexicalInputE2E", {
+      Object.defineProperty(input, "__forgeLexicalInputE2E", {
         configurable: true,
         value: bridge,
       });

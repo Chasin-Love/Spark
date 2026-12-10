@@ -21,7 +21,7 @@ import {
 } from "#src/bigmodel/codingPlanEntitlement.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { readApiJson } from "../providers/api/apiJson.js";
-import { resolveBigModelStartPlanZcodeJwt } from "./bigmodelStartPlanZcodeJwt.js";
+import { resolveBigModelStartPlanForgeJwt } from "./bigmodelStartPlanForgeJwt.js";
 import {
   buildZaiStartPlanBalanceUrl,
   fetchZaiStartPlanBalanceEnvelope,
@@ -459,7 +459,7 @@ async function resolveStartPlanAuthorization(
     return { value: jwt ? `Bearer ${jwt}` : "", missingReason: "coding_plan_not_authenticated" };
   }
   if (provider.family === "bigmodel") {
-    const forgeJwtToken = await resolveBigModelStartPlanZcodeJwt({
+    const forgeJwtToken = await resolveBigModelStartPlanForgeJwt({
       credentialService: context.credentialService,
       provider,
     });
@@ -469,7 +469,7 @@ async function resolveStartPlanAuthorization(
     };
   }
 
-  const credentialJwt = await loadZaiProviderConnectionZcodeJwtToken(context);
+  const credentialJwt = await loadZaiProviderConnectionForgeJwtToken(context);
   const providerJwt = (provider.apiKey ?? "")
     .trim()
     .replace(/^Bearer\s+/i, "")
@@ -524,7 +524,7 @@ function resolveStartPlanBalanceAvailability(
     : { kind: "available" };
 }
 
-async function loadZaiProviderConnectionZcodeJwtToken(
+async function loadZaiProviderConnectionForgeJwtToken(
   context: CodingPlanAvailabilityContext,
 ): Promise<string> {
   return (await context.credentialService?.load(SPARK_JWT_TOKEN_KEY))?.trim() || "";

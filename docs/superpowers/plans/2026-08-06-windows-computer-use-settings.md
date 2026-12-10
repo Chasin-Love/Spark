@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** make the Windows desktop settings page show the "computer control" section, offering only the official `zcode-cua` plugin master switch shared with macOS.
+**Goal:** make the Windows desktop settings page show the "computer control" section, offering only the official `forge-cua` plugin master switch shared with macOS.
 
 **Architecture:** the settings page config changes to be generated from explicit `isMacDesktop` / `isWindowsDesktop` props, avoiding the Web side leaking desktop capabilities through user agent dependence. `ComputerUseSection` keeps the shared plugin switch flow, while separating local Windows "switch capability" from the macOS-only permission, Helper and additional-settings capabilities.
 
@@ -312,7 +312,7 @@ it("Windows 只展示共享总开关", () => {
   expect(screen.queryByText("cuaPermission.perm.screenRecording")).toBeNull();
 });
 
-it("Windows 总开关复用官方 zcode-cua 启停流程", async () => {
+it("Windows 总开关复用官方 forge-cua 启停流程", async () => {
   render(
     <ComputerUseSection
       isWindowsDesktop

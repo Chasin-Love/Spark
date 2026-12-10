@@ -108,7 +108,7 @@ dedup_key 使用稳定事件身份，加入 spark 命名空间，并限制在 64
 下列是待提供接口的开发契约，不表示当前用户态 /me 接口已经取消鉴权。地址可配置；server 不获取、不保存用户上游 access token。
 
 ```http
-GET {device_lookup_url}?provider={provider}&user_id={zcode_user_id}
+GET {device_lookup_url}?provider={provider}&user_id={forge_user_id}
 ```
 
 请求不发送 Bearer 或 Push 签名，查询身份来自 server 认证用户记录。参数使用标准 URL 编码。
@@ -168,7 +168,7 @@ sign = md5(appid + "&" + timestamp + "&" + secret)
   "dedup_key": "spark:task:example",
   "data": {
     "v": "1",
-    "open_target": "zcode_remote_control",
+    "open_target": "forge_remote_control",
     "source_device_id": "desktop_example",
     "conversation_id": "session_example",
     "run_id": "run_example",
@@ -180,7 +180,7 @@ sign = md5(appid + "&" + timestamp + "&" + secret)
 
 `device_ids` 可选：传入非空列表时定向发送；nil 或空列表在 JSON 中省略，由上游推送到该用户全部设备。未配置设备查询地址时 API 同步发送 直接使用认证账号原始 user_id，省略 device_ids；配置查询地址后查询失败或空列表仍跳过。
 
-`data` 透传为点击 Ext，`open_target` 固定为 `zcode_remote_control`。`source_device_id` 对应来源桌面 DeviceSID，`conversation_id` 对应会话 ID；`run_id` 仅为执行标识，不代替会话 ID。Ext 的 source、push_id、target_user_id 仍由上游生成；标题和正文仍放外层，业务事件种类、签名和幂等不变，取消自动重试。
+`data` 透传为点击 Ext，`open_target` 固定为 `forge_remote_control`。`source_device_id` 对应来源桌面 DeviceSID，`conversation_id` 对应会话 ID；`run_id` 仅为执行标识，不代替会话 ID。Ext 的 source、push_id、target_user_id 仍由上游生成；标题和正文仍放外层，业务事件种类、签名和幂等不变，取消自动重试。
 
 每次请求重新生成秒级 timestamp/sign，时差不超过上游 10 分钟窗口。kind 不超过 32 字节；title 不超过 40 UTF-16 单位；body 保守限制在 100 UTF-16 单位；data 不超过 1KB。文案不包含问题全文、命令、代码或任务结果。
 
@@ -265,7 +265,7 @@ HTTP 事件增加可选 session_title、desktop_platform（windows/macos/linux�
 
 五类中文文案：有问题需要你回复、有一项操作等待你确认、有一份计划等待你确认、任务已完成、任务执行失败，请查看。旧事件无平台时仅显示产品来源；新字段不参与幂等。交互类点击载荷补充 interaction_id，其他既有标识不变。
 
-手机仅将 source=zcode/open_target=zcode_remote_control 路由到 Spark 页面。当前环境、目标账号、来源 device_sid、workspace_id、conversation_id 共同定位。手机对已认证工作区 key（trim 后 identity 优先，否则 path）按 UTF-8 SHA-256 小写 hex 匹配，不通过名称定位，不信任通知提供的 URL。复用现有远控 session/selectTask；不依赖任务首屏列表。
+手机仅将 source=forge/open_target=forge_remote_control 路由到 Spark 页面。当前环境、目标账号、来源 device_sid、workspace_id、conversation_id 共同定位。手机对已认证工作区 key（trim 后 identity 优先，否则 path）按 UTF-8 SHA-256 小写 hex 匹配，不通过名称定位，不信任通知提供的 URL。复用现有远控 session/selectTask；不依赖任务首屏列表。
 
 ```text
 点击 → 账号门禁 → Spark 来源桌面 → 远控连接 → 工作区摘要匹配 → 会话最新状态

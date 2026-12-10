@@ -114,8 +114,8 @@ export function createGenUiPage(input: GenUiPageInput): GenUiPage {
     // The SDK holds the previous context for diff comparison, so it must not share the same object with the writable projection.
     const active = new AppBridge(
       null,
-      { name: "zcode-gen-ui", version: "1" },
-      { openLinks: {}, experimental: { "zcode/gen-ui": {} } },
+      { name: "forge-gen-ui", version: "1" },
+      { openLinks: {}, experimental: { "forge/gen-ui": {} } },
       { hostContext: { ...context } },
     );
     bridge = active;

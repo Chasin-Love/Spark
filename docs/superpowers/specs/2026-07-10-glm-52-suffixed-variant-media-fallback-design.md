@@ -85,8 +85,8 @@ Implementation is limited to:
 
 - The provider-aware media fallback matcher in `apps/spark-cli/packages/bootstrap/src/app/model-input-capabilities.ts`.
 - Focused capability-resolution tests in `apps/spark-cli/packages/bootstrap/tests/model-selection.test.ts`.
-- Active-session provider registry refresh patch construction in `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`.
-- A protocol integration regression test in `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`.
+- Active-session provider registry refresh patch construction in `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`.
+- A protocol integration regression test in `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`.
 - The accepted conversation-session case description and coverage row so they no longer claim that every GLM-family variant is fail-closed.
 
 No protocol schema, provider registry shape, persistent provider configuration, model reasoning policy, context-window policy, adapter request format, desktop/mobile delivery boundary, or remote-control ownership behavior changes.

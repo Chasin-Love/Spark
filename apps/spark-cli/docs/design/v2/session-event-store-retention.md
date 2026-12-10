@@ -37,7 +37,7 @@ and the bulk was the messages of these historical requests.
 
 | Reader | Fields used |
 | --- | --- |
-| `bootstrap/src/zcode-protocol/session-mapper.ts mapModelRequestPayload` | uses only `messages.length` (and the comment states explicitly that the full context is not pushed to the desktop) |
+| `bootstrap/src/forge-protocol/session-mapper.ts mapModelRequestPayload` | uses only `messages.length` (and the comment states explicitly that the full context is not pushed to the desktop) |
 | `core/src/runtime/methods/usage-observability.ts` | uses only the timestamp |
 | `tui/src/app-events.ts` | only sets state |
 | `server-operations.ts` title filter | uses only `querySource` |
@@ -102,9 +102,9 @@ so the online effect of the policy can be verified directly.
 
 - `packages/contracts/src/events/session-event-retention.ts`: transient set + pure state machine policy
 - `packages/contracts/src/events/in-memory-session-event-store.ts`: the store implementation (`@spark/adapters/storage` keeps re-exporting the factory of the same name)
-- `packages/bootstrap/src/zcode-protocol/server-types.ts`: the `deps.createSessionEventStore(sessionId)` injection point, default turn-window
-- `packages/bootstrap/src/zcode-protocol/server-operations.ts` / `session-residency.ts`: record release calls `deleteSession`
-- `packages/bootstrap/src/zcode-protocol/v4-bridge.ts`: the cold resume cursor now reads the counter
+- `packages/bootstrap/src/forge-protocol/server-types.ts`: the `deps.createSessionEventStore(sessionId)` injection point, default turn-window
+- `packages/bootstrap/src/forge-protocol/server-operations.ts` / `session-residency.ts`: record release calls `deleteSession`
+- `packages/bootstrap/src/forge-protocol/v4-bridge.ts`: the cold resume cursor now reads the counter
 - `packages/core/tests/test-event-store.ts`: the test double now reuses the contracts implementation (`unbounded`), eliminating double drift
 
 ## Acceptance cases

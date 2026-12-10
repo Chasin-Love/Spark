@@ -15,7 +15,7 @@ export function resolveSkillSourceType(skillPath: string): SkillSourceType {
 
 const SKILL_ID_PROVIDER_RE = /^glm:/;
 
-function isZcodeSkill(skill: { id?: string; path: string; scope?: string }): boolean {
+function isForgeSkill(skill: { id?: string; path: string; scope?: string }): boolean {
   return (
     // A plugin skill's real path is under the CLI plugin cache, not `.spark/skills`.
     // The service layer already marks the source with scope, and the frontend filter must let it through, otherwise the `/` and `$` panels would miss plugin skills.
@@ -29,5 +29,5 @@ export function filterSkillsForProvider<T extends { path: string; id?: string; s
   skills: T[],
   _legacyProvider: SparkProvider,
 ): T[] {
-  return skills.filter(isZcodeSkill);
+  return skills.filter(isForgeSkill);
 }

@@ -6,7 +6,7 @@ This module has four parts:
 
 - This directory's \`contract.ts\`: wire format schema and pure functions (fine category -> ring coarse category projection).
 - CLI \`core/src/runtime/context-composition/\`: classification pure functions, request composition state, draft dry-run.
-- CLI \`bootstrap/src/zcode-protocol/context-composition/\`: revision tracker and \`v4/conversation/contextComposition\` handling.
+- CLI \`bootstrap/src/forge-protocol/context-composition/\`: revision tracker and \`v4/conversation/contextComposition\` handling.
 - \`packages/services/src/spark-agent/contextCompositionClient.ts\`: App-side query, change notification, and model request metrics notification.
 
 Invariants:

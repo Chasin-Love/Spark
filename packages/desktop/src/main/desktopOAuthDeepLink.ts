@@ -327,7 +327,7 @@ export function handleDeepLink(
     const payload = { shareCode };
     // The share branch must also go through resolveApplicationWindow - the focus fallback
     // getAllWindows()[0] would hit auxiliary windows like the CUA indicator; and the pending queue must bind to the target window,
-    // otherwise with multiple windows the import would be delivered to whichever renderer is ready first, writing into the wrong workspace's .zcode-share.
+    // otherwise with multiple windows the import would be delivered to whichever renderer is ready first, writing into the wrong workspace's .forge-share.
     const targetWindow = options.resolveApplicationWindow
       ? options.resolveApplicationWindow()
       : (BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);

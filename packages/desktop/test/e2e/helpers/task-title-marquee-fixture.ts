@@ -26,7 +26,7 @@ export async function seedTaskTitleMarqueeFixture(
 ): Promise<void> {
   await seedProviderReadinessHistoryFixture(options);
   // Bug root cause: if the fixture assembled the storage profile itself, it would keep writing to the
-  // deprecated `.zcode-dev` after upstream rolled the dev-state directory back. Uniformly reuse the runtime path helper, following the current E2E
+  // deprecated `.forge-dev` after upstream rolled the dev-state directory back. Uniformly reuse the runtime path helper, following the current E2E
   // pinned `.spark` contract; Node currently offers only the synchronous SQLite API, and this still runs only before Host starts.
   const database = new DatabaseSync(resolveTaskTitleMarqueeDatabasePath(options.e2eHomeDir));
   const insertTask = database.prepare(`

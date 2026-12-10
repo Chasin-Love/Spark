@@ -172,12 +172,12 @@ describe(`${MARKER}: 同名同路径设备上的设置隔离`, () => {
           file,
           'import { createInterface } from "node:readline";\ncreateInterface({ input: process.stdin }).on("line", line => { const r = JSON.parse(line); if (r.id == null) return; const result = r.method === "initialize" ? { protocolVersion: r.params.protocolVersion, serverInfo: {name:"guide",version:"1"}, capabilities:{tools:{}} } : r.method === "tools/list" ? {tools:[]} : {}; process.stdout.write(JSON.stringify({jsonrpc:"2.0",id:r.id,result})+"\\n"); });\n',
         );
-        const remoteFile = `${config.workspacePath}/.zcode-e2e/resource-settings/mcp-server.mjs`;
+        const remoteFile = `${config.workspacePath}/.forge-e2e/resource-settings/mcp-server.mjs`;
         expect(
           (
             await runSSHCommand(
               a,
-              `mkdir -p '${config.workspacePath}/.zcode-e2e/resource-settings'`,
+              `mkdir -p '${config.workspacePath}/.forge-e2e/resource-settings'`,
             )
           ).code,
         ).toBe(0);

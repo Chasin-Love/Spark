@@ -125,8 +125,8 @@ for (const theme of ["light", "dark"]) {
                 await page.evaluate(
                   (name) => CSS.highlights.get(name)?.size ?? 0,
                   entry === "find"
-                    ? "zcode-v4-conversation-find-active"
-                    : "zcode-v4-conversation-search-result",
+                    ? "forge-v4-conversation-find-active"
+                    : "forge-v4-conversation-search-result",
                 ),
                 0,
               );
@@ -202,8 +202,8 @@ for (const theme of ["light", "dark"]) {
             await page.getByRole("button", { name: "Mount target" }).click();
             const highlight =
               entry === "find"
-                ? "zcode-v4-conversation-find-active"
-                : "zcode-v4-conversation-search-result";
+                ? "forge-v4-conversation-find-active"
+                : "forge-v4-conversation-search-result";
             await page.waitForFunction((name) => CSS.highlights.get(name)?.size === 1, highlight);
             assert.equal(
               await page.evaluate(
@@ -264,7 +264,7 @@ for (const theme of ["light", "dark"]) {
           });
           await search("alpha", 301);
           await page.waitForFunction(
-            () => CSS.highlights.get("zcode-v4-conversation-find")?.size === 301,
+            () => CSS.highlights.get("forge-v4-conversation-find")?.size === 301,
           );
           const walks = await page.evaluate(() => window.__findTextWalks);
           await writeFile(

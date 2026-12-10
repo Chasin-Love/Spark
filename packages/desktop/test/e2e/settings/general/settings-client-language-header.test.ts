@@ -34,7 +34,7 @@ const HOST_PRELOAD = fileURLToPath(
   new URL("../../helpers/subagent-host-faults.cjs", import.meta.url),
 );
 
-// spec：docs/zcode-endpoint-client-language-header.md。
+// spec：docs/forge-endpoint-client-language-header.md。
 // Host requests go through NodeApiClient and carry x-request-id; Main requests go through Electron net and do not. This tells the two chains apart.
 const isHost = (request: Request) => Boolean(request.headers["x-request-id"]);
 function expectLanguage(requests: Request[], locale: Locale) {
@@ -75,7 +75,7 @@ async function expectPersistedLocale(locale: Locale) {
   expect(last).toEqual(expected);
 }
 
-describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
+describe("Forge endpoint X-Client-Language 跟随界面语言", () => {
   let external: Awaited<ReturnType<typeof browser.electron.mock>>;
   const servers: HelpServer[] = [];
 
@@ -119,8 +119,8 @@ describe("ZCode endpoint X-Client-Language 跟随界面语言", () => {
     const before = server.requests.filter((request) => !isHost(request)).length;
     await browser.execute(async () => {
       await (
-        window as unknown as { zcode: { executeDesktopCommand(command: string): Promise<void> } }
-      ).zcode.executeDesktopCommand("openCommunity");
+        window as unknown as { forge: { executeDesktopCommand(command: string): Promise<void> } }
+      ).forge.executeDesktopCommand("openCommunity");
     });
     await browser.waitUntil(
       async () => server.requests.filter((request) => !isHost(request)).length > before,

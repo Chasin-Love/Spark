@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveSparkBuiltinPromptCommand } from "../src/builtin-prompt-command.js";
 import { resolveSparkCustomCommandPrompt } from "../src/custom-command-prompt.js";
-import { listProtocolSlashCommands } from "../src/zcode-protocol/slash-commands.js";
+import { listProtocolSlashCommands } from "../src/forge-protocol/slash-commands.js";
 
 describe("protocol slash command surface", () => {
   it("returns app-supported builtins plus agent-discovered custom commands", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-slash-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-protocol-slash-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const projectCommands = join(workspace, ".spark", "commands");
@@ -73,7 +73,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("expands prompt custom commands without taking over reserved builtins", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-custom-command-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-custom-command-prompt-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const userCommands = join(home, ".spark", "commands");
@@ -95,7 +95,7 @@ describe("protocol slash command surface", () => {
       const prompt = await resolveSparkCustomCommandPrompt("/review src packages", options);
 
       expect(prompt).toContain("Run custom command /review.");
-      expect(prompt).toContain("Command source: user/zcode.");
+      expect(prompt).toContain("Command source: user/forge.");
       expect(prompt).toContain("Review src packages.");
       await expect(resolveSparkCustomCommandPrompt("/model glm-5", options)).resolves.toBe(
         undefined,
@@ -117,7 +117,7 @@ describe("protocol slash command surface", () => {
   // and both paths must give the same conclusion; meanwhile `workflow` is a reserved name, custom-command resolution never expands it,
   // and a user or plugin same-name command can neither supplant the builtin semantics nor bypass the gray gate.
   it("expands builtin /workflow through the builtin resolver only, gated by the feature flag", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-workflow-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-builtin-workflow-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const userCommands = join(home, ".spark", "commands");
@@ -158,7 +158,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("expands builtin /init into the workspace AGENTS.md prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-init-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-builtin-init-"));
     const workspace = join(tempRoot, "workspace");
 
     try {
@@ -187,7 +187,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("hands plugin shell blocks to the model with the plugin root resolved", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-plugin-command-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-plugin-command-shell-"));
     const workspace = join(tempRoot, "workspace");
     const pluginRoot = join(tempRoot, "ralph-loop");
     const commandsRoot = join(pluginRoot, "commands");
@@ -236,7 +236,7 @@ describe("protocol slash command surface", () => {
       });
 
       expect(prompt).not.toContain("```!");
-      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from ZCode.`);
+      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from Forge.`);
       // The command text carries "/scripts/..." itself, so expectations must not join() platform separators; workspace variables come from the Bash environment, kept verbatim.
       // On Windows plugin paths are rewritten to forward slashes, and expectations convert by the same rule; POSIX paths unaffected.
       expect(prompt).toContain(
@@ -248,7 +248,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("hands session variables to Bash and reports missing skill context without execution", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-command-runtime-context-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-command-runtime-context-"));
     const home = join(tempRoot, "home");
     const commands = join(home, ".spark", "commands");
     try {

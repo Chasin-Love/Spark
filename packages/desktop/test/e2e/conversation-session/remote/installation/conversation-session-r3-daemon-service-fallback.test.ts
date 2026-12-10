@@ -35,10 +35,10 @@ const SUBCASE = (process.env.R3_DAEMON_SERVICE_CASE ?? "") as ServiceCase;
 const artifactDir = resolve(
   process.env.SPARK_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-daemon-service-fallback",
 );
-const ACCESS_GROUP = "zcode-e2e-svc";
-const RESTRICTED_ROOT = "/srv/zcode-e2e-svc";
-const PRIVATE_TMP_ROOT = "/tmp/zcode-e2e-private";
-const SERVER_BIN = '"$HOME/.spark/server/bin/zcode"';
+const ACCESS_GROUP = "forge-e2e-svc";
+const RESTRICTED_ROOT = "/srv/forge-e2e-svc";
+const PRIVATE_TMP_ROOT = "/tmp/forge-e2e-private";
+const SERVER_BIN = '"$HOME/.spark/server/bin/forge"';
 const SERVER_ROOT = '"$HOME/.spark/server"';
 const FALLBACK_LOG = "Source Server started in detached fallback mode for this remote environment";
 const REGISTERED_LOG = "Source Server registered with the remote OS user service manager";
@@ -74,7 +74,7 @@ async function readManager(container: string): Promise<{ pid: number; groups: st
 async function readUnitState(config: SSHConnectionConfig): Promise<Record<string, string>> {
   const result = await runSSHCommand(
     config,
-    `unit=$(basename "$(ls ${SERVER_ROOT}/service/com.zhipu.zcode.server.*.service | head -n1)"); ` +
+    `unit=$(basename "$(ls ${SERVER_ROOT}/service/com.zhipu.forge.server.*.service | head -n1)"); ` +
       'echo "Unit=$unit"; systemctl --user show "$unit" -p LoadState -p ActiveState; ' +
       'echo "Enabled=$(systemctl --user is-enabled "$unit" 2>&1)"',
   );
@@ -125,7 +125,7 @@ async function prepareRemoteFixture(container: string, facts: Record<string, unk
     await rootShell(
       container,
       "set -e; mkdir -p /etc/systemd/system/user@1000.service.d; " +
-        "printf '[Service]\\nPrivateTmp=yes\\n' > /etc/systemd/system/user@1000.service.d/zcode-e2e-private-tmp.conf; " +
+        "printf '[Service]\\nPrivateTmp=yes\\n' > /etc/systemd/system/user@1000.service.d/forge-e2e-private-tmp.conf; " +
         "systemctl daemon-reload; systemctl restart user@1000.service; " +
         `install -d -o dev -g dev -m 0700 ${PRIVATE_TMP_ROOT}/.spark; ` +
         `ln -sfn ${PRIVATE_TMP_ROOT}/.spark /home/dev/.spark; chown -h dev:dev /home/dev/.spark`,
@@ -173,13 +173,13 @@ describe(`${CASE_MARKER}: systemd 注册装载失败时回退 detached fallback�
     await browser.execute(() => {
       const state = window as Window & {
         __serviceFallbackLogs?: ConnectionLog[];
-        zcode?: {
+        forge?: {
           onRemoteConnectionLog: (callback: (entry: ConnectionLog) => void) => () => void;
         };
       };
       state.__serviceFallbackLogs = [];
-      if (!state.zcode) throw new Error("Missing desktop platform");
-      state.zcode.onRemoteConnectionLog(({ message, level }) =>
+      if (!state.forge) throw new Error("Missing desktop platform");
+      state.forge.onRemoteConnectionLog(({ message, level }) =>
         state.__serviceFallbackLogs!.push({ message, level }),
       );
     });
@@ -212,7 +212,7 @@ describe(`${CASE_MARKER}: systemd 注册装载失败时回退 detached fallback�
       // When loading fails no unit is started.
       expect(unit0).toMatchObject({ LoadState: "not-found", ActiveState: "inactive" });
       const fallbackLog = findLog(firstLogs, `${FALLBACK_LOG} (`);
-      expect(fallbackLog?.message).toContain("Failed to register service com.zhipu.zcode.server.");
+      expect(fallbackLog?.message).toContain("Failed to register service com.zhipu.forge.server.");
       expect(fallbackLog?.message).toContain(
         SUBCASE === "stale-group"
           ? "Failed to enable unit: Access denied"

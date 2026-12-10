@@ -173,7 +173,7 @@ export const PlatformChannels = {
   try {
     const connection = await setupWSLConnection(msg.wslOptions, msg.remoteAssets);
     // 后续注册服务的逻辑与 InitRemote 完全一致
-    // file/system/terminal/zcode task/session → 来自 WSL（远端）
+    // file/system/terminal/forge task/session → 来自 WSL（远端）
     // setting/credential/broadcast → 本地
     ...
     parentPort.postMessage({ type: HostResponseTypes.Connected });
@@ -211,7 +211,7 @@ async function setupWSLConnection(
 async function createWSLWindow(options: WSLConnectOptions) {
   // 与 createRemoteWindow 结构相同
   // 区别：
-  // 1. 窗口标题: `ZCode - WSL (${options.distro ?? "default"})`
+  // 1. 窗口标题: `Forge - WSL (${options.distro ?? "default"})`
   // 2. 发送 InitWSL 消息而非 InitRemote
   // 3. remoteAssets 解析逻辑相同
 }
@@ -243,7 +243,7 @@ ipcMain.handle(PlatformChannels.ListWSLDistros, async () => {
 
 **文件**: `packages/desktop/src/preload/index.ts`
 
-在 `window.zcode` 上新增：
+在 `window.forge` 上新增：
 
 ```typescript
 connectWSL: (options: WSLConnectOptions) =>
@@ -267,7 +267,7 @@ listWSLDistros(): Promise<WSLDistro[]>;
 
 **文件**: `packages/desktop/src/renderer/src/main.tsx`
 
-Desktop 实现接入 `window.zcode.connectWSL` / `window.zcode.listWSLDistros`。
+Desktop 实现接入 `window.forge.connectWSL` / `window.forge.listWSLDistros`。
 
 **文件**: `web/src/main.tsx`
 

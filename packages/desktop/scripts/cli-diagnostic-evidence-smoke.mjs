@@ -101,7 +101,7 @@ await check("fatal-header-bounded-retention", async () => {
   assert.ok(!tail.snapshot().tail.some((line) => line.startsWith("FATAL ERROR:")));
 });
 function exitLine(tail, code = 1, signal = null) {
-  return `[2026-11-16 12:00:00] [error] [pid:123] [host] [zcode-agent] ZCode agent process exited unexpectedly ${JSON.stringify(
+  return `[2026-11-16 12:00:00] [error] [pid:123] [host] [forge-agent] Forge agent process exited unexpectedly ${JSON.stringify(
     {
       pid: 123,
       code,

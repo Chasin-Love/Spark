@@ -51,7 +51,7 @@ const ENTRIES: string[] = [
   "main/browserView/electronBrowserWebmRecorder.ts",
   "main/index.ts",
   "main/storageScanWorker.ts",
-  "main/zcodeDataSizeWorker.ts",
+  "main/forgeDataSizeWorker.ts",
   "preload/browserVideoRecorder.ts",
   "preload/codingPlanWebview.ts",
   "preload/cuaPermissionPanel.ts",

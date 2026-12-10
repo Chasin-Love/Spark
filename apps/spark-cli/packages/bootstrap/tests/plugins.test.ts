@@ -44,12 +44,12 @@ import {
 } from "../src/plugins.js";
 import { StartupTimer } from "../src/startup-logging.js";
 
-const IOS_SIMULATOR_PLUGIN_ID = "ios-simulator@zcode-plugins-official";
+const IOS_SIMULATOR_PLUGIN_ID = "ios-simulator@spark-plugins-official";
 
 it("Settings 默认启用集合与 CLI 的官方插件声明一致", () => {
   expect([...DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS].sort()).toEqual(
     OFFICIAL_PLUGIN_DEFINITIONS.filter((definition) => definition.defaultEnabled)
-      .map((definition) => `${definition.name}@zcode-plugins-official`)
+      .map((definition) => `${definition.name}@spark-plugins-official`)
       .sort(),
   );
 });
@@ -61,7 +61,7 @@ it("computer-use 默认不启用（电脑控制需用户在设置页显式开启
   const cua = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "computer-use");
   expect(cua).toBeDefined();
   expect(cua?.defaultEnabled ?? false).toBe(false);
-  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@zcode-plugins-official")).toBe(
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@spark-plugins-official")).toBe(
     false,
   );
 });
@@ -69,16 +69,16 @@ it("design 默认关闭，等待用户安装或启用", () => {
   const design = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "design");
   expect(design).toBeDefined();
   expect(design?.defaultEnabled ?? false).toBe(false);
-  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@zcode-plugins-official")).toBe(false);
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@spark-plugins-official")).toBe(false);
 });
 
-const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@zcode-plugins-official";
+const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@spark-plugins-official";
 const IOS_SIMULATOR_MCP_ID = "plugin:ios-simulator:ios-simulator";
 const ANDROID_EMULATOR_MCP_ID = "plugin:android-emulator:android-emulator";
-const BROWSER_USE_PLUGIN_ID = "browser-use@zcode-plugins-official";
-const DOCUMENTS_PLUGIN_ID = "documents@zcode-plugins-official";
-const RESTORE_LEGACY_SESSIONS_PLUGIN_ID = "restore-legacy-sessions@zcode-plugins-official";
-const SKILL_CREATOR_PLUGIN_ID = "skill-creator@zcode-plugins-official";
+const BROWSER_USE_PLUGIN_ID = "browser-use@spark-plugins-official";
+const DOCUMENTS_PLUGIN_ID = "documents@spark-plugins-official";
+const RESTORE_LEGACY_SESSIONS_PLUGIN_ID = "restore-legacy-sessions@spark-plugins-official";
+const SKILL_CREATOR_PLUGIN_ID = "skill-creator@spark-plugins-official";
 
 function createNoopStartupTimer(): StartupTimer {
   const noop = () => {};
@@ -93,25 +93,25 @@ function createNoopStartupTimer(): StartupTimer {
 }
 const OFFICIAL_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "spark-plugins-official",
   "ios-simulator",
   "0.1.0",
 );
 const OFFICIAL_ANDROID_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "spark-plugins-official",
   "android-emulator",
   "0.1.3",
 );
 const OFFICIAL_RESTORE_LEGACY_SESSIONS_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "spark-plugins-official",
   "restore-legacy-sessions",
   "0.1.0",
 );
 const OFFICIAL_SKILL_CREATOR_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "spark-plugins-official",
   "skill-creator",
   "0.1.0",
 );
@@ -122,9 +122,9 @@ const BUNDLED_ANDROID_PLUGIN_DIST_PATH = fileURLToPath(
   new URL("../../android-emulator-plugin/dist/mcp/server.js", import.meta.url),
 );
 
-describe("ZCode plugins", () => {
+describe("Forge plugins", () => {
   it("uses the existing Runtime identity for shared startup and facade discovery", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-runtime-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-runtime-plugin-scope-"));
     const discoverPlugins = vi.fn(async (_request: PluginDiscoverRequest) => ({
       commandRoots: [],
       diagnostics: [],
@@ -180,7 +180,7 @@ describe("ZCode plugins", () => {
   });
 
   it("starts cached Claude icon migration without blocking overview callers", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-icon-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-icon-migration-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(pluginStorageRoot, "marketplaces", "claude-plugins-official");
     try {
@@ -225,8 +225,8 @@ describe("ZCode plugins", () => {
         // Vendor master switch: with SPARK_ALLOW_VENDOR_ENDPOINTS unset the icon URL is the inert address.
         expect(saved.plugins[0]?.icon).toBe(
           process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-            ? "https://cdn-zcode.z.ai/zcode/official-plugin/assets/figma/icon.png"
-            : "http://127.0.0.1:9/zcode/official-plugin/assets/figma/icon.png",
+            ? "https://cdn-forge.z.ai/forge/official-plugin/assets/figma/icon.png"
+            : "http://127.0.0.1:9/forge/official-plugin/assets/figma/icon.png",
         );
       });
     } finally {
@@ -244,7 +244,7 @@ describe("ZCode plugins", () => {
         version: string;
       };
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".forge-plugin", "plugin.json"), "utf8"),
       ) as { version: string };
 
       expect(
@@ -296,7 +296,7 @@ describe("ZCode plugins", () => {
       const plugin = OFFICIAL_PLUGIN_DEFINITIONS.find((item) => item.name === name);
       const packageRoot = join(packagesRoot, `${name}-plugin`);
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".forge-plugin", "plugin.json"), "utf8"),
       ) as { agents?: unknown };
       expect(plugin?.defaultEnabled, name).toBe(true);
       expect(pluginManifest.agents, name).toBeUndefined();
@@ -314,7 +314,7 @@ describe("ZCode plugins", () => {
     for (const plugin of OFFICIAL_PLUGIN_DEFINITIONS) {
       const packageRoot = join(packagesRoot, basename(plugin.rootCandidates[0] ?? ""));
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".forge-plugin", "plugin.json"), "utf8"),
       ) as { ui?: { surfaces?: unknown[] } };
       // A recoverable entry after uninstall has no runtime info, so the store can only classify it as a "UI plugin" by the definition componentTypes.
       expect(plugin.componentTypes?.includes("ui") ?? false, plugin.name).toBe(
@@ -338,7 +338,7 @@ describe("ZCode plugins", () => {
   it.each([undefined, true, false])(
     "resolves design default and explicit preference: %s",
     async (enabled) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-design-default-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-design-default-"));
       try {
         const userConfigPath = join(root, "config.json");
         await writeFile(
@@ -346,7 +346,7 @@ describe("ZCode plugins", () => {
           JSON.stringify({
             plugins: {
               enabledPlugins:
-                enabled === undefined ? {} : { "design@zcode-plugins-official": enabled },
+                enabled === undefined ? {} : { "design@spark-plugins-official": enabled },
             },
           }),
         );
@@ -357,18 +357,18 @@ describe("ZCode plugins", () => {
           workingDirectory: root,
         });
         const design = outcome.plugins.find(
-          (plugin) => plugin.id === "design@zcode-plugins-official",
+          (plugin) => plugin.id === "design@spark-plugins-official",
         );
         expect(design).toBeDefined();
         expect(design?.enabled).toBe(enabled === true);
         expect(
           outcome.skillRoots.some(
-            (skillRoot) => skillRoot.pluginId === "design@zcode-plugins-official",
+            (skillRoot) => skillRoot.pluginId === "design@spark-plugins-official",
           ),
         ).toBe(enabled === true);
         expect(
           outcome.hooks.SessionStart?.some((matcher) =>
-            matcher.hooks.some((hook) => hook.plugin?.id === "design@zcode-plugins-official"),
+            matcher.hooks.some((hook) => hook.plugin?.id === "design@spark-plugins-official"),
           ) ?? false,
         ).toBe(enabled === true);
       } finally {
@@ -378,13 +378,13 @@ describe("ZCode plugins", () => {
   );
 
   it("can disable one document plugin without disabling the other formats or search", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-document-toggle-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-document-toggle-"));
     try {
       const userConfigPath = join(root, "config.json");
       await writeFile(
         userConfigPath,
         JSON.stringify({
-          plugins: { enabledPlugins: { "documents@zcode-plugins-official": false } },
+          plugins: { enabledPlugins: { "documents@spark-plugins-official": false } },
         }),
       );
       const outcome = await resolveSparkPlugins({
@@ -402,7 +402,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps same-name marketplace listings isolated by stable plugin id", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-listing-id-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-listing-id-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -436,7 +436,7 @@ describe("ZCode plugins", () => {
         workingDirectory: root,
       });
 
-      expect(outcome.pluginListingsById?.["computer-use@zcode-plugins-official"]).toMatchObject({
+      expect(outcome.pluginListingsById?.["computer-use@spark-plugins-official"]).toMatchObject({
         displayName: "Computer Use",
       });
       expect(outcome.pluginListingsById?.["computer-use@custom-marketplace"]).toMatchObject({
@@ -448,7 +448,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps the catalog and immutable cache for suppressed built-ins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-suppressed-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-suppressed-"));
 
     try {
       const pluginStorageRoot = join(root, "plugins");
@@ -470,7 +470,7 @@ describe("ZCode plugins", () => {
       // The Synthetic marketplace.json keeps suppressed plugins, avoiding detail requests turning into plugin_not_found.
       const manifest = JSON.parse(
         await readFile(
-          join(pluginStorageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+          join(pluginStorageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
           "utf8",
         ),
       );
@@ -485,7 +485,7 @@ describe("ZCode plugins", () => {
   });
 
   it("marks update-available when a newer version exists in the manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-detect-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-update-detect-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "demo");
@@ -558,7 +558,7 @@ describe("ZCode plugins", () => {
   // compare installed record.source.sha vs manifest entry.source.sha, not entry.version.
   // (docs/plugin-marketplace-update-detection-handoff.md)
   it("marks update-available via source.sha when the manifest entry has no version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-sha-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-update-sha-"));
     const pluginStorageRoot = join(root, "plugins");
     const configPath = join(root, "config.json");
 
@@ -628,7 +628,7 @@ describe("ZCode plugins", () => {
   });
 
   it("marks update-available via zip source sha256 when the manifest entry has no version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-zip-sha-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-update-zip-sha-"));
     const pluginStorageRoot = join(root, "plugins");
     const configPath = join(root, "config.json");
 
@@ -696,7 +696,7 @@ describe("ZCode plugins", () => {
   });
 
   it("lists suppressed official plugins as restorable built-ins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restorable-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-restorable-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -723,10 +723,10 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps the ui component type on a suppressed bundled document plugin", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restorable-ui-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-restorable-ui-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const documentsId = "documents@zcode-plugins-official";
+    const documentsId = "documents@spark-plugins-official";
 
     try {
       await writeFile(
@@ -751,7 +751,7 @@ describe("ZCode plugins", () => {
   });
 
   it("registers only the Spark official marketplace for empty storage (no third-party default)", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-default-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-default-marketplace-"));
 
     try {
       const pluginStorageRoot = join(root, "plugins");
@@ -765,9 +765,9 @@ describe("ZCode plugins", () => {
       expect(overview.marketplaces).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            id: "zcode-plugins-official",
+            id: "spark-plugins-official",
             isOfficial: true,
-            name: "zcode-plugins-official",
+            name: "spark-plugins-official",
           }),
         ]),
       );
@@ -776,7 +776,7 @@ describe("ZCode plugins", () => {
         await readFile(join(pluginStorageRoot, "known_marketplaces.json"), "utf8"),
       );
       expect(known.marketplaces.map((item: { id: string }) => item.id)).toEqual([
-        "zcode-plugins-official",
+        "spark-plugins-official",
       ]);
     } finally {
       await rm(root, { force: true, recursive: true });
@@ -784,7 +784,7 @@ describe("ZCode plugins", () => {
   });
 
   it("installs from a known marketplace by lazy-loading its missing manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-lazy-marketplace-install-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-lazy-marketplace-install-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -880,14 +880,14 @@ describe("ZCode plugins", () => {
   });
 
   it("两个独立 CLI 同时安装到同一个 Host 时，缓存、安装记录和默认启用项均保留", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-processes-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-processes-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
     const names = ["first", "second"];
     const archives = names.map((name) =>
       createStoredZip([
         {
-          path: `${name}/.zcode-plugin/plugin.json`,
+          path: `${name}/.forge-plugin/plugin.json`,
           content: JSON.stringify({ name, version: "1.0.0" }),
         },
       ]),
@@ -969,7 +969,7 @@ describe("ZCode plugins", () => {
       for (const record of state.plugins) {
         expect(
           JSON.parse(
-            await readFile(join(record.installPath, ".zcode-plugin", "plugin.json"), "utf8"),
+            await readFile(join(record.installPath, ".forge-plugin", "plugin.json"), "utf8"),
           ).name,
         ).toBe(record.name);
       }
@@ -986,7 +986,7 @@ describe("ZCode plugins", () => {
   }, 30_000);
 
   it("installs and enables a marketplace plugin from a zip URL source through the facade", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-zip-marketplace-install-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-zip-marketplace-install-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const configPath = join(root, "config.json");
@@ -1084,7 +1084,7 @@ describe("ZCode plugins", () => {
   });
 
   it.each(["user", "workspace"] as const)("preserves an explicit %s disable when installing a plugin", async (scope) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reinstall-disabled-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-reinstall-disabled-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -1146,7 +1146,7 @@ describe("ZCode plugins", () => {
   });
 
   it("thoroughly uninstalls a plugin and prunes its user config footprint", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-uninstall-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -1230,21 +1230,21 @@ describe("ZCode plugins", () => {
   });
 
   it("treats an installed official-CDN cache entry as marketplace-owned during uninstall", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-official-cdn-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-uninstall-official-cdn-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const pluginId = "example-plugin@zcode-plugins-official";
+    const pluginId = "example-plugin@spark-plugins-official";
     const installPath = join(
       pluginStorageRoot,
       "cache",
-      "zcode-plugins-official",
+      "spark-plugins-official",
       "example-plugin",
       "0.2.0",
     );
 
     try {
       await writeTestFile(
-        join(installPath, ".zcode-plugin", "plugin.json"),
+        join(installPath, ".forge-plugin", "plugin.json"),
         JSON.stringify({
           name: "example-plugin",
           version: "0.2.0",
@@ -1260,7 +1260,7 @@ describe("ZCode plugins", () => {
             {
               id: pluginId,
               name: "example-plugin",
-              marketplace: "zcode-plugins-official",
+              marketplace: "spark-plugins-official",
               version: "0.2.0",
               installPath,
               installedAt: "2026-07-15T00:00:00.000Z",
@@ -1303,21 +1303,21 @@ describe("ZCode plugins", () => {
   });
 
   it("clears stale built-in suppression while removing an installed marketplace record", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-stale-suppression-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-uninstall-stale-suppression-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const pluginId = "example-plugin@zcode-plugins-official";
+    const pluginId = "example-plugin@spark-plugins-official";
     const installPath = join(
       pluginStorageRoot,
       "cache",
-      "zcode-plugins-official",
+      "spark-plugins-official",
       "example-plugin",
       "0.2.0",
     );
 
     try {
       await writeTestFile(
-        join(installPath, ".zcode-plugin", "plugin.json"),
+        join(installPath, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "example-plugin", version: "0.2.0" }),
       );
       await writeTestFile(
@@ -1328,7 +1328,7 @@ describe("ZCode plugins", () => {
             {
               id: pluginId,
               name: "example-plugin",
-              marketplace: "zcode-plugins-official",
+              marketplace: "spark-plugins-official",
               version: "0.2.0",
               installPath,
               installedAt: "2026-07-15T00:00:00.000Z",
@@ -1362,7 +1362,7 @@ describe("ZCode plugins", () => {
   });
 
   it("uninstalls a built-in by suppressing it and purging config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-builtin-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-uninstall-builtin-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1411,7 +1411,7 @@ describe("ZCode plugins", () => {
 
       const detail = await describeSparkPlugin({
         pluginName: "skill-creator",
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1440,7 +1440,7 @@ describe("ZCode plugins", () => {
   // suppressedBuiltins, so a built-in uninstalled via the facade re-appeared on the next
   // listPlugins() in the SAME process. The facade must also track suppressedBuiltins.
   it("keeps a built-in uninstalled within the same facade session", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-facade-uninstall-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-facade-uninstall-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1474,7 +1474,7 @@ describe("ZCode plugins", () => {
   it.each(["restore", "install", "prepare-failed"] as const)(
     "keeps suppression unchanged when %s cannot prepare plugins",
     async (entry) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-degraded-restore-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-degraded-restore-"));
       const userConfigPath = join(root, "config.json");
       const before = JSON.stringify({
         plugins: { enabled: true, suppressedBuiltins: [SKILL_CREATOR_PLUGIN_ID] },
@@ -1497,12 +1497,12 @@ describe("ZCode plugins", () => {
           userConfigPath,
           workingDirectory: root,
         };
-        const catalog = join(options.pluginStorageRoot, "marketplaces", "zcode-plugins-official");
+        const catalog = join(options.pluginStorageRoot, "marketplaces", "spark-plugins-official");
         await mkdir(catalog, { recursive: true });
         await writeFile(
           join(catalog, "marketplace.json"),
           JSON.stringify({
-            name: "zcode-plugins-official",
+            name: "spark-plugins-official",
             plugins: [{ name: "skill-creator", source: "filesystem" }],
           }),
         );
@@ -1511,7 +1511,7 @@ describe("ZCode plugins", () => {
             ? restoreBuiltinPlugin({ ...options, pluginId: SKILL_CREATOR_PLUGIN_ID })
             : installSparkMarketplacePlugin({
                 ...options,
-                marketplace: "zcode-plugins-official",
+                marketplace: "spark-plugins-official",
                 pluginName: "skill-creator",
               });
         await expect(restore).rejects.toMatchObject({ code: "SPARK_PLUGIN_STARTUP_TIMEOUT" });
@@ -1525,7 +1525,7 @@ describe("ZCode plugins", () => {
   );
 
   it("restores a suppressed built-in so it re-seeds on next resolve", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-builtin-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-restore-builtin-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1570,7 +1570,7 @@ describe("ZCode plugins", () => {
   });
 
   it("routes a direct install of a suppressed bundled plugin to restore without creating a marketplace record", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-install-bundled-restore-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-install-bundled-restore-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1593,7 +1593,7 @@ describe("ZCode plugins", () => {
       });
 
       const result = await installSparkMarketplacePlugin({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         pluginName: "skill-creator",
         pluginStorageRoot,
         userConfigPath,
@@ -1612,7 +1612,7 @@ describe("ZCode plugins", () => {
   });
 
   it("clears stale builtin suppression when an official CDN entry with the same id is installed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-cdn-suppression-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-cdn-suppression-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
     const cdnSourceRoot = join(root, "cdn-documents");
@@ -1627,9 +1627,9 @@ describe("ZCode plugins", () => {
           },
         }),
       );
-      await mkdir(join(cdnSourceRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(cdnSourceRoot, ".forge-plugin"), { recursive: true });
       await writeFile(
-        join(cdnSourceRoot, ".zcode-plugin", "plugin.json"),
+        join(cdnSourceRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({
           name: "documents",
           version: "1.0.0",
@@ -1652,7 +1652,7 @@ describe("ZCode plugins", () => {
       const manifestPath = join(
         pluginStorageRoot,
         "marketplaces",
-        "zcode-plugins-official",
+        "spark-plugins-official",
         "marketplace.json",
       );
       const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
@@ -1665,7 +1665,7 @@ describe("ZCode plugins", () => {
       await writeFile(manifestPath, JSON.stringify(manifest));
 
       const result = await installSparkMarketplacePlugin({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         pluginName: "documents",
         pluginStorageRoot,
         userConfigPath,
@@ -1684,7 +1684,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns null when uninstalling a plugin that is not installed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-missing-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-uninstall-missing-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -1701,7 +1701,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns diagnostics when lazy marketplace refresh fails during validation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-lazy-marketplace-offline-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-lazy-marketplace-offline-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -1738,7 +1738,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns and persists marketplace refresh diagnostics while keeping the last snapshot", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-refresh-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-marketplace-refresh-failure-"));
     const pluginStorageRoot = join(root, "plugins");
     const snapshotRoot = join(pluginStorageRoot, "marketplaces", "offline-market");
 
@@ -1807,7 +1807,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns plugin_git_unavailable for an install source that requires system Git", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-git-unavailable-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-git-unavailable-"));
     const pluginStorageRoot = join(root, "plugins");
     const snapshotRoot = join(pluginStorageRoot, "marketplaces", "private-market");
 
@@ -1861,7 +1861,7 @@ describe("ZCode plugins", () => {
   });
 
   it("preserves hook executable mode when rebuilding an older filesystem version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-mode-reseed-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-mode-reseed-"));
     const entryRoot = join(root, "resources", "glm");
     const pluginStorageRoot = join(root, "plugins");
     // Use a still-registered official plugin (skill-creator) as the carrier; the files are all fixture-forged,
@@ -1873,7 +1873,7 @@ describe("ZCode plugins", () => {
     try {
       await writeTestFile(join(entryRoot, "spark.cjs"), "");
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({
           name: "skill-creator",
           skills: "skills",
@@ -1888,14 +1888,14 @@ describe("ZCode plugins", () => {
       await writeTestFile(join(pluginRoot, "skills", "skill-creator", "SKILL.md"), "# skill");
 
       await writeTestFile(
-        join(targetRoot, ".zcode-plugin", "plugin.json"),
+        join(targetRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "skill-creator" }),
       );
       await writeTestFile(join(targetRoot, "hooks", "run-hook.cmd"), "#!/usr/bin/env bash\n");
       await writeTestFile(
-        join(targetRoot, ".zcode-plugin-seed.json"),
+        join(targetRoot, ".forge-plugin-seed.json"),
         JSON.stringify({
-          marketplace: "zcode-plugins-official",
+          marketplace: "spark-plugins-official",
           plugin: "skill-creator",
           pluginVersion: "0.0.0",
           source: "filesystem",
@@ -1917,7 +1917,7 @@ describe("ZCode plugins", () => {
   it("projects retired restore-legacy-sessions as disabled even when User config enables it", async () => {
     // Store retirement (user approved): restore-legacy-sessions has entered RETIRED_STORE_PLUGIN_IDS,
     // and config loading removes retired ids from enabledPlugins, ineffective even when an old config still declares them enabled.
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-plugin-enabled-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-restore-plugin-enabled-"));
     const configPath = join(root, "config.json");
     const pluginStorageRoot = join(root, "plugins");
 
@@ -1976,7 +1976,7 @@ describe("ZCode plugins", () => {
   });
 
   it("projects bundled iOS simulator skills, commands, and MCP when enabled", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins-enabled-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugins-enabled-"));
     const configPath = join(root, "config.json");
     const pluginStorageRoot = join(root, "plugins");
 
@@ -2025,7 +2025,7 @@ describe("ZCode plugins", () => {
       expect(server?.args?.at(-1)).toContain(
         join(
           "cache",
-          "zcode-plugins-official",
+          "spark-plugins-official",
           "ios-simulator",
           "0.1.0",
           "dist",
@@ -2035,11 +2035,11 @@ describe("ZCode plugins", () => {
       );
       await expect(
         readFile(
-          join(pluginStorageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+          join(pluginStorageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
           "utf8",
         ),
       ).resolves.toContain(IOS_SIMULATOR_PLUGIN_ID.split("@")[0] ?? "ios-simulator");
-      expect(existsSync(join(expectedRoot, ".zcode-plugin-seed.json"))).toBe(true);
+      expect(existsSync(join(expectedRoot, ".forge-plugin-seed.json"))).toBe(true);
       expect(existsSync(join(expectedRoot, "dist", "mcp", "server.js"))).toBe(
         existsSync(BUNDLED_PLUGIN_DIST_PATH),
       );
@@ -2057,7 +2057,7 @@ describe("ZCode plugins", () => {
   });
 
   it("projects bundled Android emulator skills, commands, and MCP when enabled", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins-android-enabled-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugins-android-enabled-"));
     const configPath = join(root, "config.json");
     const pluginStorageRoot = join(root, "plugins");
 
@@ -2122,7 +2122,7 @@ describe("ZCode plugins", () => {
       expect(server?.args?.at(-1)).toContain(
         join(
           "cache",
-          "zcode-plugins-official",
+          "spark-plugins-official",
           "android-emulator",
           "0.1.3",
           "dist",
@@ -2130,7 +2130,7 @@ describe("ZCode plugins", () => {
           "server.js",
         ),
       );
-      expect(existsSync(join(expectedRoot, ".zcode-plugin-seed.json"))).toBe(true);
+      expect(existsSync(join(expectedRoot, ".forge-plugin-seed.json"))).toBe(true);
       expect(existsSync(join(expectedRoot, "dist", "mcp", "server.js"))).toBe(
         existsSync(BUNDLED_ANDROID_PLUGIN_DIST_PATH),
       );
@@ -2148,7 +2148,7 @@ describe("ZCode plugins", () => {
   });
 
   it("persists sensitive plugin options in the selected User or Workspace config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-options-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-options-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".spark", "config.json");
     const pluginStorageRoot = join(root, "plugins");
@@ -2157,7 +2157,7 @@ describe("ZCode plugins", () => {
 
     try {
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({
           name: "secret-plugin",
           userConfig: {
@@ -2273,7 +2273,7 @@ describe("ZCode plugins", () => {
   });
 
   it("writes Workspace enablement without mutating User config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-scope-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".spark", "config.json");
     const pluginStorageRoot = join(root, "plugins");
@@ -2282,12 +2282,12 @@ describe("ZCode plugins", () => {
 
     try {
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "workspace-plugin", userConfig: {} }),
       );
       await writeTestFile(userConfigPath, JSON.stringify({ plugins: { dirs: [pluginRoot] } }));
       await writeTestFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           mcp: {
             servers: { keep: { type: "http", url: "https://example.test" } },
@@ -2311,7 +2311,7 @@ describe("ZCode plugins", () => {
       expect(JSON.parse(await readFile(workspaceConfigPath, "utf8"))).toEqual({
         plugins: { enabledPlugins: { [pluginId]: true } },
       });
-      expect(JSON.parse(await readFile(join(root, "zcode.json"), "utf8"))).toEqual({
+      expect(JSON.parse(await readFile(join(root, "forge.json"), "utf8"))).toEqual({
         mcp: {
           servers: { keep: { type: "http", url: "https://example.test" } },
         },
@@ -2322,7 +2322,7 @@ describe("ZCode plugins", () => {
   });
 
   it("writes nested Workspace plugin state to the Workspace-owned config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-nested-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-nested-plugin-scope-"));
     const repositoryRoot = join(root, "repository");
     const workspaceRoot = join(repositoryRoot, "packages", "app");
     const repositoryConfigPath = join(repositoryRoot, ".spark", "config.json");
@@ -2334,7 +2334,7 @@ describe("ZCode plugins", () => {
     try {
       await mkdir(join(repositoryRoot, ".git"), { recursive: true });
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "workspace-plugin", userConfig: {} }),
       );
       await writeTestFile(userConfigPath, JSON.stringify({ plugins: { dirs: [pluginRoot] } }));
@@ -2380,7 +2380,7 @@ describe("ZCode plugins", () => {
   });
 
   it("resets Workspace plugin keys so effective config inherits User", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-reset-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-plugin-reset-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".spark", "config.json");
     const pluginId = "workspace-plugin@inline";
@@ -2430,7 +2430,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps Marketplace default enablement in User config for a legacy Workspace scope", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-user-marketplace-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "user-marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "workspace-demo");
@@ -2585,7 +2585,7 @@ describe("ZCode plugins", () => {
   });
 
   it("ignores Marketplace declarations from Workspace config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-ignore-workspace-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-ignore-workspace-marketplace-"));
     const marketplaceId = "workspace-market";
     try {
       await writeTestFile(
@@ -2624,7 +2624,7 @@ describe("ZCode plugins", () => {
   });
 
   it("resolves User relative marketplace paths from the declaring config directory", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-marketplace-path-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-user-marketplace-path-"));
     const userConfigPath = join(root, "user", "config.json");
     const workspacePath = join(root, "workspace");
     try {
@@ -2665,7 +2665,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps official marketplace projection when User declares a reserved id", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reserved-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-reserved-marketplace-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "user-config.json");
     try {
@@ -2674,7 +2674,7 @@ describe("ZCode plugins", () => {
         JSON.stringify({
           plugins: {
             extraKnownMarketplaces: {
-              "zcode-plugins-official": {
+              "spark-plugins-official": {
                 source: { source: "directory", path: "./untrusted-official" },
               },
             },
@@ -2690,24 +2690,24 @@ describe("ZCode plugins", () => {
       });
 
       expect(
-        overview.marketplaces.find((marketplace) => marketplace.id === "zcode-plugins-official"),
+        overview.marketplaces.find((marketplace) => marketplace.id === "spark-plugins-official"),
       ).toMatchObject({
-        // After retiring 2 plugins (restore-legacy-sessions, zcode-site), the seed count drops from 16 to 14.
+        // After retiring 2 plugins (restore-legacy-sessions, forge-site), the seed count drops from 16 to 14.
         pluginCount: 14,
         source: {
           source: "url",
           // Vendor master switch: with SPARK_ALLOW_VENDOR_ENDPOINTS unset the source is the inert address.
           url:
             process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-              ? "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json"
-              : "http://127.0.0.1:9/zcode/official-plugin/marketplace.json",
+              ? "https://cdn-forge.z.ai/forge/official-plugin/marketplace.json"
+              : "http://127.0.0.1:9/forge/official-plugin/marketplace.json",
         },
       });
       expect(overview.diagnostics).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             code: "plugin_marketplace_declaration_reserved",
-            pluginId: "zcode-plugins-official",
+            pluginId: "spark-plugins-official",
             severity: "warning",
           }),
         ]),
@@ -2718,7 +2718,7 @@ describe("ZCode plugins", () => {
   });
 
   it("does not repoint an existing Host marketplace from a Workspace declaration", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-repoint-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-marketplace-repoint-"));
     const pluginStorageRoot = join(root, "plugins");
     const originalSource = join(root, "original-marketplace");
     const workspaceSource = join(root, "workspace-marketplace");
@@ -2807,7 +2807,7 @@ describe("ZCode plugins", () => {
   });
 
   it("propagates cancellation while refreshing a declared marketplace", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-refresh-abort-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-marketplace-refresh-abort-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "workspace-marketplace");
     const userConfigPath = join(root, "user-config.json");
@@ -2855,7 +2855,7 @@ describe("ZCode plugins", () => {
 
   it("matches Workspace config paths case-insensitively on Windows", () => {
     expect(isWorkspacePluginConfigPath("C:\\repo\\.SPARK\\CONFIG.JSON", "win32")).toBe(true);
-    expect(isWorkspacePluginConfigPath("C:\\repo\\zcode.json", "win32")).toBe(false);
+    expect(isWorkspacePluginConfigPath("C:\\repo\\forge.json", "win32")).toBe(false);
   });
 
   // Regression for c0120fa: the app-startup discovery path must default-enable
@@ -2863,7 +2863,7 @@ describe("ZCode plugins", () => {
   // path does. Without forwarding the default-enabled set, `/skill skill-creator`
   // failed with "Skill not found" inside a session even though it was bundled.
   it("default-enables skill-creator through the app-startup plugin discovery path", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-startup-plugins-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-startup-plugins-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {

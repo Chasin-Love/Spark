@@ -62,7 +62,7 @@ External open reuses `IPlatformService.openExternal`:
       -> Web fallback: window.open
 ```
 
-- No new UI may access `window.zcode` directly.
+- No new UI may access `window.forge` directly.
 - No new Desktop main / host process business state, and no new synchronous IO.
 - Desktop `desktop-continuous` and mobile `web-remote-replayable` stream, snapshot, queue, and owner/lease semantics all stay unchanged.
 - Web currently does not expose the embedded-browser capability; shared components stay platform-injection compatible.

@@ -16,7 +16,7 @@ Only add, as needed, to the existing `agent_step.event_extra_detail` of `tool_na
 | ---------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `skill_name`           | the skill name of every Skill step, regardless of plugin source | only the resolved `SkillContent.metadata.name`; `unknown` when unresolved or validation fails |
 | `skill_qualified_name` | normalized skill name, e.g. `document-skills:pptx`            | `SkillContent.metadata.qualifiedName`                                       |
-| `skill_plugin_id`      | full plugin id, e.g. `document-skills@zcode-plugins-official` | `LoadedPlugin.id`                                                           |
+| `skill_plugin_id`      | full plugin id, e.g. `document-skills@spark-plugins-official` | `LoadedPlugin.id`                                                           |
 | `skill_source`         | the existing `SkillSource` enum values                        | `SkillContent.metadata.source`                                              |
 
 `skill_name` is always filled in `tool_name=Skill` steps, but only accepts names from resolved metadata.
@@ -70,7 +70,7 @@ the new protocol fields are optional, and new clients stay compatible with old e
 
 ## Acceptance
 
-- The `zcode`, `agents`, `bundled`, `remote`, and `plugin` sources all report resolved `skill_name` values that follow the telemetry rules, with non-compliant names as `unknown`.
+- The `forge`, `agents`, `bundled`, `remote`, and `plugin` sources all report resolved `skill_name` values that follow the telemetry rules, with non-compliant names as `unknown`.
 - A plugin-qualified request name becomes the raw skill name after successful resolution, with the original plugin fields unchanged.
 - Pre-resolution failures, rejections, and stops are all `unknown`, keeping no request name.
 - Compatible with old `input.name`, terminal-state-only arrival, and old metadata; a missing resolved name is `unknown`, and non-Skill tools carry no `skill_name`.

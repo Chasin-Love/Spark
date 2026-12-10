@@ -72,7 +72,7 @@ ProductProjection.control.apiRetry
 ```
 
 This threshold exists only in timeline presentation; do not turn the 1st/2nd retry into
-`normalizeZCodeApiRetryStatus`, `ProductProjection`, the service tracker or the protocol schema,
+`normalizeForgeApiRetryStatus`, `ProductProjection`, the service tracker or the protocol schema,
 `null` there, or the recovery state is lost, breaking restore consistency for snapshot, desktop continuous and
 mobile replayable. When `attempt <= 2` and the current turn is blocked by permission/Q&A/maintenance,
 the existing gating still applies, with no extra generic loading shown.

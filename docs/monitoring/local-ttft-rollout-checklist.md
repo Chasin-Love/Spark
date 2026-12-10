@@ -6,7 +6,7 @@ Status: in-progress
 
 This document only covers the deployment actions after "instrumentation is implemented": connecting the data to Beijing ARMS, completing platform acceptance, enabling the gradual rollout, and checking capacity and cost. The instrumentation contract itself is in the parent contract; the query conventions are in the query contract.
 
-**2026-09-15: Stage 0 is complete.** Traces and Metrics of the new service `zcode-local-ttft` are queryable in Beijing ARMS; quantiles, waterfall correlation, labels, and diagnostic conventions all checked out. Measured data is in [local-ttft-platform-evidence.json](local-ttft-platform-evidence.json). Local OTLP evidence is in [local-ttft-evidence.json](local-ttft-evidence.json) and [local-ttft-diagnostics-evidence.json](local-ttft-diagnostics-evidence.json). Stages 1~3 are still not done.
+**2026-09-15: Stage 0 is complete.** Traces and Metrics of the new service `forge-local-ttft` are queryable in Beijing ARMS; quantiles, waterfall correlation, labels, and diagnostic conventions all checked out. Measured data is in [local-ttft-platform-evidence.json](local-ttft-platform-evidence.json). Local OTLP evidence is in [local-ttft-evidence.json](local-ttft-evidence.json) and [local-ttft-diagnostics-evidence.json](local-ttft-diagnostics-evidence.json). Stages 1~3 are still not done.
 
 ## Current State
 
@@ -22,12 +22,12 @@ The rollout switch is independent of the old Renderer/Agent Trace `enabled` and 
 
 Platform acceptance does not depend on CI or rollout delivery; a local dev direct connection clears the platform items of Ticket 01/02.
 
-- [x] Take the existing endpoint pair used by `zcode-cli-agent` (CI variables `SPARK_PACKAGED_AGENT_OTEL_ENDPOINT` / `SPARK_PACKAGED_AGENT_OTEL_HEADERS`). The write secret goes neither into dashboards nor into this repo's docs.
+- [x] Take the existing endpoint pair used by `forge-cli-agent` (CI variables `SPARK_PACKAGED_AGENT_OTEL_ENDPOINT` / `SPARK_PACKAGED_AGENT_OTEL_HEADERS`). The write secret goes neither into dashboards nor into this repo's docs.
 - [x] **Confirm the endpoint is an OTLP base.** The measured base is `/apm/trace/opentelemetry`; both `base + /v1/traces` and `base + /v1/metrics` return 200, while the standalone `/apm/metric/opentelemetry/v1/metrics` is 404 instead. The earlier worry that "a trace segment in the base would send metrics to a nonexistent URL" does not hold; the concatenation at `packages/desktop/src/main/localTtftExporter.ts:31` works.
 - [x] Confirm the backend accepts the metrics signal at the same endpoint. **Conclusion: it does**, so there is no need to add a separate metrics endpoint injection channel for desktop main (the injection whitelist `packages/desktop/src/main/desktopRuntimeEnv.ts:216` stays as is).
 - [x] Produce controlled samples with real runs. Actually used two real E2Es (`conversation-session-ttft-stages` run twice, 3/3 passing each time; `conversation-session-ttft-diagnostics` 6/6 passing), 12 sends in total; the exporter was set to the production shape with only the base endpoint, without setting `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` separately. All 85 forwards returned 200, no failures.
-- [x] Trace acceptance: `service.name = zcode-local-ttft` is queryable (previously 0); `observation_id` with hyphens removed indeed equals the traceID; a single send has 62 spans, the root 701.70ms reconciles with the union of the six main stages at 701.69ms, confirming `unattributed_ms=0`; `local_ttft.checkpoint`, `.start`, and `.first_text` belong to the same Trace as the root; the `.started` point records a duration of 0.
-- [x] Check the actual metric series names: **no unit suffix is appended**; the `zcode_local_ttft_*` default names in the query contract hold.
+- [x] Trace acceptance: `service.name = forge-local-ttft` is queryable (previously 0); `observation_id` with hyphens removed indeed equals the traceID; a single send has 62 spans, the root 701.70ms reconciles with the union of the six main stages at 701.69ms, confirming `unattributed_ms=0`; `local_ttft.checkpoint`, `.start`, and `.first_text` belong to the same Trace as the root; the `.started` point records a duration of 0.
+- [x] Check the actual metric series names: **no unit suffix is appended**; the `forge_local_ttft_*` default names in the query contract hold.
 - [x] Run total P50/P95, stage P95, preparation sub-stage P95, and the matching `_count`; the DELTA + `sum_over_time` conventions hold. Stage sample count 18 = 3 sends × 6 stages, not inflated by attempts.
 - [x] Diagnostic conventions (Ticket 02): `records` are complete by kind (start 16 / first_output 12 / first_text 12 / excluded 4 / checkpoint 442); `excluded` distinguishes cancelled / failed / guided; `attempt` distinguishes failed retries from first output by role+outcome; `no_output.wait` records cancelled and failed; `preparation` covers context / hooks / persistence / mcp / tools / request_assembly / user_confirmation / retry_wait.
 - [x] Labels are controlled low-cardinality (app_version, os, provider, model, quality, send_mode, visibility, stage, role, outcome, kind); no correlation IDs were found leaking into metric labels.
@@ -60,7 +60,7 @@ The gate before expanding the rollout; everything must be verified on ARMS, and 
 
 - [ ] Series volume: 10 Histograms + 2 Counters, 15 explicit buckets + `+Inf` + sum/count, a theoretical ceiling of about 46,592 series per same resource group. Also check the backend resource-label mapping and whether overflow series are produced.
 - [ ] Cardinality has not hit the cap: 256 per instrument, at most 16 provider/model groups (`packages/desktop/src/main/localTtftExporter.ts:71`). Hitting the cap folds values into `other`, which loses discrimination.
-- [ ] `zcode.local_ttft.dropped` is 0 in production; non-zero means queue or capacity boundaries need adjustment, distinguishing by reason between full queue, dedup capacity, transfer timeout, and truncation.
+- [ ] `forge.local_ttft.dropped` is 0 in production; non-zero means queue or capacity boundaries need adjustment, distinguishing by reason between full queue, dedup capacity, transfer timeout, and truncation.
 - [ ] Retention meets the target: 7 days for detail, ≥30 days for aggregates, with an actual cost estimate. This item is marked in the parent contract as a deployment condition to verify.
 
 ## Stage 4: Land the Dashboard

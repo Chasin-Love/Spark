@@ -45,4 +45,4 @@ Background tasks still keep run state, permission requests, final state, unread 
 
 - The `clientMode` / `deliveryKind` boundary does not spread: this strategy is enabled only on the UI background monitor's `desktop-continuous` subscription parameters.
 - Phone remote-control replayable never uses this coalescing mode; recovery is still guaranteed by `seq`, gap recovery and snapshot.
-- The app-agent protocol `@spark/protocol` gains no new fields; the coalescing parameter is a services-internal subscriber policy, never passed to the zcode-cli runtime.
+- The app-agent protocol `@spark/protocol` gains no new fields; the coalescing parameter is a services-internal subscriber policy, never passed to the forge-cli runtime.

@@ -42,7 +42,7 @@ No explicit conflicts, no same-file changes on both sides; the source's 20 files
 
 ## Delivery
 
-Per the user's request, this real merge was committed, pushed with the zcode-mr workflow, and an MR to staging was created; the MR is not auto-merged and no real user config is modified.
+Per the user's request, this real merge was committed, pushed with the forge-mr workflow, and an MR to staging was created; the MR is not auto-merged and no real user config is modified.
 
 ## Push-gate findings and test closure
 

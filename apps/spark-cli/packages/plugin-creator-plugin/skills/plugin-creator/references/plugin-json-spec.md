@@ -1,6 +1,6 @@
 # Spark plugin and marketplace reference
 
-A plugin uses `.zcode-plugin/plugin.json`. Its `name` is its stable identifier; this scaffold uses lower-case hyphenated names, at most 64 characters, and initial version `0.1.0`.
+A plugin uses `.forge-plugin/plugin.json`. Its `name` is its stable identifier; this scaffold uses lower-case hyphenated names, at most 64 characters, and initial version `0.1.0`.
 
 ```json
 {

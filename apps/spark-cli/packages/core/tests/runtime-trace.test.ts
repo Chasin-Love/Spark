@@ -139,7 +139,7 @@ describe("AgentRuntime trace propagation", () => {
           confidence: expect.any(String),
           source: "messages",
           tokenMethod: "estimated",
-          tokenizer: "zcode.estimateTokens.v1",
+          tokenizer: "forge.estimateTokens.v1",
           tokens: expect.any(Number),
         }),
       ]),

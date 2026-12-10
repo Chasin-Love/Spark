@@ -27,8 +27,8 @@ import {
   type SessionCreateSource,
   type ManagedWorktreeCreation,
 } from "@spark/shared";
-import type { SessionConfigState, SubmissionMode } from "@spark/shared/zcode-protocol-v4";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SessionConfigState, SubmissionMode } from "@spark/shared/forge-protocol-v4";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 import type {
   AutomationsNavigationTab,
   TaskNavigationHistory,

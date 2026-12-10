@@ -17,7 +17,7 @@ interface ResolveWebCommunityUrlOptions {
   fetchImpl?: typeof fetch;
   localConfig?: unknown;
   endpointOrigin?: string;
-  resolveZcodeJwtToken?: SparkJwtTokenResolver;
+  resolveForgeJwtToken?: SparkJwtTokenResolver;
 }
 
 const readHelpConfig = createHelpAppConfigReader({
@@ -39,7 +39,7 @@ export async function resolveWebHelpConfig(options: ResolveWebCommunityUrlOption
   const url = buildHelpAppConfigUrl(endpoint, SPARK_VERSION);
   const authorization = await resolveOptionalSparkAuthorization(
     // optional config reads must not incidentally clean an expired or broken login state; restore/logout stays with the original auth entry.
-    options.resolveZcodeJwtToken ?? (() => new BrowserOAuthCredentialRepo().loadSparkJwtToken()),
+    options.resolveForgeJwtToken ?? (() => new BrowserOAuthCredentialRepo().loadSparkJwtToken()),
   );
   let remote: unknown;
   try {

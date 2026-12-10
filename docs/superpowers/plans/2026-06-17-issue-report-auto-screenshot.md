@@ -39,7 +39,7 @@ import { captureFeedbackScreenshotDraft } from "@/feedback/feedbackScreenshotDra
 
 const screenshot: WindowScreenshotResult = {
   dataBase64: "base64-image",
-  filename: "zcode-error-2026-06-17.png",
+  filename: "forge-error-2026-06-17.png",
   contentType: "image/png",
   size: 12,
 };
@@ -117,7 +117,7 @@ Update `packages/ui/test/workspaceHeaderActionSection.test.ts`:
 ```ts
 const screenshot = {
   dataBase64: "base64-image",
-  filename: "zcode-error-2026-06-17.png",
+  filename: "forge-error-2026-06-17.png",
   contentType: "image/png",
   size: 12,
 };

@@ -46,7 +46,7 @@ function pluginMetadata(input: {
 
 describe("loadSparkAgentProfiles", () => {
   it("一次读取迁移后的插件覆盖注入规范名和别名，不修改插件文件或串用另一插件覆盖", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-selection-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-selection-"));
     try {
       const storageRoot = join(root, "state");
       const pluginRoot = join(root, "plugin");
@@ -118,7 +118,7 @@ describe("loadSparkAgentProfiles", () => {
   });
 
   it("loads only direct user and project Markdown files from beta-compatible roots", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagents-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -137,7 +137,7 @@ describe("loadSparkAgentProfiles", () => {
       await writeFile(
         join(storageRoot, "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: forge-reviewer
 description: 用户级中文审查 agent
 ---
 用户级 prompt`,
@@ -146,7 +146,7 @@ description: 用户级中文审查 agent
       await writeFile(
         join(workingDirectory, ".spark", "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: forge-reviewer
 description: 项目级中文审查 agent
 ---
 项目级 prompt`,
@@ -167,7 +167,7 @@ description: 项目级中文审查 agent
   });
 
   it("ignores project Markdown permissionMode because project profiles are untrusted", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-project-permission-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagents-project-permission-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -206,7 +206,7 @@ permissionMode: bypassPermissions
   });
 
   it("reports diagnostics for invalid agent Markdown without failing the load", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-invalid-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagents-invalid-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -231,7 +231,7 @@ prompt`,
   });
 
   it("skips disabled user Markdown profiles from shared subagent state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-disabled-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagents-disabled-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -240,7 +240,7 @@ prompt`,
       await writeFile(
         join(storageRoot, "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: forge-reviewer
 description: 用户级中文审查 agent
 ---
 用户级 prompt`,
@@ -249,7 +249,7 @@ description: 用户级中文审查 agent
       await writeFile(
         join(storageRoot, "agents", "runner.md"),
         `---
-name: zcode-runner
+name: forge-runner
 description: 用户级运行 agent
 ---
 用户级 prompt`,
@@ -257,21 +257,21 @@ description: 用户级运行 agent
       );
       await writeFile(
         join(storageRoot, "v2", "agents-state.json"),
-        JSON.stringify({ disabledAgentIds: ["user:user:zcode-reviewer"] }),
+        JSON.stringify({ disabledAgentIds: ["user:user:forge-reviewer"] }),
         "utf8",
       );
 
       const result = await loadSparkAgentProfiles({ storageRoot, workingDirectory });
 
       expect(result.diagnostics).toEqual([]);
-      expect(result.profiles.map((profile) => profile.name)).toEqual(["zcode-runner"]);
+      expect(result.profiles.map((profile) => profile.name)).toEqual(["forge-runner"]);
     } finally {
       await rm(root, { force: true, recursive: true });
     }
   });
 
   it("loads structured built-in model selections from shared subagent state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-built-in-models-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagents-built-in-models-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -328,11 +328,11 @@ describe("loadPluginAgentProfiles", () => {
     ["custom-agents", "profile.md"],
     ["agents", "code-architect.md"],
   ])("loads the discovered source from %s/%s by frontmatter name", async (directory, fileName) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-agent-source-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-agent-source-"));
     try {
-      await mkdir(join(root, ".zcode-plugin"));
+      await mkdir(join(root, ".forge-plugin"));
       await writeFile(
-        join(root, ".zcode-plugin", "plugin.json"),
+        join(root, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "fixture", agents: directory }),
       );
       await mkdir(join(root, directory));
@@ -366,7 +366,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("does not guess a source path for description-only components", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-agent-no-source-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-agent-no-source-"));
     try {
       await mkdir(join(root, "agents"));
       await writeFile(
@@ -387,7 +387,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("SA97-09：首次和再次加载只迁移用户根文件，保留子目录及项目/插件文件", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagent-scope-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagent-scope-migration-"));
     const storageRoot = join(root, "storage");
     const workingDirectory = join(root, "workspace");
     const pluginRoot = join(root, "plugin");
@@ -446,7 +446,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("loads enabled plugin agents as runtime profiles", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-subagents-"));
     const pluginRoot = join(root, "feature-dev");
     try {
       await mkdir(join(pluginRoot, "agents"), { recursive: true });
@@ -491,11 +491,11 @@ tools:
   // and bypassPermissions would run the child session as yolo with all tools approval-free. Now the declared value is kept and marked,
   // and core only takes a mode stricter than the parent session; official and third-party marketplaces share one rule.
   it.each([
-    ["zcode-plugins-official", "acceptEdits"],
-    ["zcode-plugins-official", "auto"],
-    ["zcode-plugins-official", "bypassPermissions"],
-    ["zcode-plugins-official", "dontAsk"],
-    ["zcode-plugins-official", "plan"],
+    ["spark-plugins-official", "acceptEdits"],
+    ["spark-plugins-official", "auto"],
+    ["spark-plugins-official", "bypassPermissions"],
+    ["spark-plugins-official", "dontAsk"],
+    ["spark-plugins-official", "plan"],
     ["third-party", "acceptEdits"],
     ["third-party", "auto"],
     ["third-party", "bypassPermissions"],
@@ -504,7 +504,7 @@ tools:
   ] as const)(
     "marks %s plugin permissionMode %s as restrict-only on canonical and alias profiles",
     async (marketplace, permissionMode) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-permission-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-plugin-subagents-permission-"));
       const pluginRoot = join(root, "fixture");
       try {
         await mkdir(join(pluginRoot, "agents"), { recursive: true });
@@ -547,7 +547,7 @@ permissionMode: ${permissionMode}
   );
 
   it("applies plugin agent model overrides from shared subagent state to canonical and alias profiles", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-overrides-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-subagents-overrides-"));
     const storageRoot = join(root, "home");
     const pluginRoot = join(root, "document-skills");
     try {
@@ -568,19 +568,19 @@ thoughtLevel: low
         join(storageRoot, "v2", "agents-state.json"),
         JSON.stringify({
           pluginAgentModelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect":
+            "plugin:document-skills@spark-plugins-official:code-architect":
               "custom:custom-openai:glm-5.2",
-            "plugin:other@zcode-plugins-official:code-architect": "custom:custom-openai:ignored",
+            "plugin:other@spark-plugins-official:code-architect": "custom:custom-openai:ignored",
           },
           pluginAgentThoughtLevelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect": "high",
+            "plugin:document-skills@spark-plugins-official:code-architect": "high",
           },
         }),
         "utf8",
       );
       const plugins = [
         pluginMetadata({
-          id: "document-skills@zcode-plugins-official",
+          id: "document-skills@spark-plugins-official",
           name: "document-skills",
           rootPath: pluginRoot,
         }),
@@ -617,7 +617,7 @@ thoughtLevel: low
         join(storageRoot, "v2", "agents-state.json"),
         JSON.stringify({
           pluginAgentModelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect":
+            "plugin:document-skills@spark-plugins-official:code-architect":
               "custom:custom-openai:glm-5.2",
           },
         }),
@@ -638,7 +638,7 @@ thoughtLevel: low
   });
 
   it("skips disabled plugin agents and ambiguous bare aliases", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-ambiguous-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-subagents-ambiguous-"));
     const firstRoot = join(root, "feature-dev");
     const secondRoot = join(root, "pr-review-toolkit");
     try {
@@ -691,7 +691,7 @@ architect prompt`,
 });
 
 it("附加目录 subagent 用限定名并存，权限仍按项目级规则过滤", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-additional-agents-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-additional-agents-"));
   try {
     const main = join(root, "frontend"),
       extra = join(root, "backend");

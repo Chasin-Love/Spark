@@ -46,7 +46,7 @@ causality graph, the control-flow graph and the hand-off graph into one display 
 confirmation request's `display` and the tool output that is persisted on the tool row, so
 the confirmation window, the tool row and the run pane read one contract. Three schemas
 mirror it field for field: `apps/spark-cli/packages/contracts/src/tools/create-workflow.ts`
-(the authority), `packages/shared/src/zcode-protocol-v4/create-workflow-display.ts`, and the
+(the authority), `packages/shared/src/forge-protocol-v4/create-workflow-display.ts`, and the
 v3 protocol; all are `.strict()`.
 
 ```ts
@@ -1647,7 +1647,7 @@ transcript instead (`docs/dynamic-workflow/transcript-and-notifications.md`).
 Every engine event becomes a session event, `dynamic_workflow_run_progress`, appended to the
 **parent** session outside any turn, with payload `{runId, toolCallId?, sequence, eventType,
 payload, truncated?, actorSessionId?, resumable?}`. The v4 projection reduces it with
-`reduceWorkflowRunsState` (`packages/shared/src/zcode-protocol-v4/workflow-runs-reducer.ts`)
+`reduceWorkflowRunsState` (`packages/shared/src/forge-protocol-v4/workflow-runs-reducer.ts`)
 into the snapshot key `workflowRuns`, which every snapshot carries whole. On the wire an
 event sends only what it changed: one `workflowRun.updated` op naming the run, carrying the
 header fields that changed, the header keys that became absent, the actors and nodes the
@@ -1959,7 +1959,7 @@ are skipped) and by `runId` (needed because `toolCallId` keeps pointing at the o
 `nodesSettled`, `nodesTotal`, `agents`, the whole run state, and `resumable`. Step counts
 are `settled / observed`: a workflow has no static total, so the denominator is the number
 of scheduled instances and never poses as a percentage. The pair comes from one helper in
-`packages/shared/src/zcode-protocol-v4/`, `workflowRunStepCounts(run)` — `nodes.length +
+`packages/shared/src/forge-protocol-v4/`, `workflowRunStepCounts(run)` — `nodes.length +
 usage.nodesUnlisted` observed, the settled entries plus `usage.nodesUnlistedSettled`
 settled — which the card join, the timeline summary and the TUI mirror all read, so a run
 past the node bound cannot show one total on the card and another in the pane. Opening a run

@@ -1,7 +1,7 @@
 import { MarkdownTable } from "@/components/ai-elements/markdown-table.js";
 import { StrictMode, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { ConversationRow, UserInputRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, UserInputRow } from "@spark/shared/forge-protocol-v4";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import { ConversationTimeline } from "@/v4/ConversationTimeline.js";

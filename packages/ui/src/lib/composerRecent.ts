@@ -1,12 +1,12 @@
 import { isHighspeedProviderId } from "@spark/shared";
 import { modelSelectionSchema, type ModelSelection } from "@spark/shared/model-selection";
-import { submissionModeSchema, type SubmissionMode } from "@spark/shared/zcode-protocol-v4";
+import { submissionModeSchema, type SubmissionMode } from "@spark/shared/forge-protocol-v4";
 import type { ModelSelectionView } from "@spark/services";
 import { logger } from "@/logger.js";
 import { composerScopeKey, type ComposerScope } from "@/v4/composer/composerDraftStore.js";
 
 // Keeps using the old key, and on read stays compatible with historical records that saved only a ModelSelection.
-const COMPOSER_RECENT_KEY_PREFIX = "zcode-model-selection-recent-v1";
+const COMPOSER_RECENT_KEY_PREFIX = "forge-model-selection-recent-v1";
 
 interface StorageLike {
   getItem(key: string): string | null;

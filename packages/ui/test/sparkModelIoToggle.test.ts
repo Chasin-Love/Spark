@@ -20,7 +20,7 @@ describe("model IO recording toggle wiring", () => {
     expect(src("hooks/useSettingService.ts")).toContain("modelIoRecordingEnabled");
   });
   it("shared schema defaults recording to false", () => {
-    expect(readFileSync(resolve(__dirname, "../../shared/src/zcode-protocol/index.ts"), "utf8")).toContain("recordingEnabled: z.boolean().default(false)");
-    expect(root("src/zcode-protocol/model-io-preferences.ts")).toContain("setModelIoRecordingEnabled");
+    expect(readFileSync(resolve(__dirname, "../../shared/src/forge-protocol/index.ts"), "utf8")).toContain("recordingEnabled: z.boolean().default(false)");
+    expect(root("src/forge-protocol/model-io-preferences.ts")).toContain("setModelIoRecordingEnabled");
   });
 });

@@ -7,8 +7,8 @@ import { Workflow } from "lucide-react";
 import type {
   SessionWorkflowActivity,
   SessionWorkflowRunSummary,
-} from "@spark/shared/zcode-protocol-v4";
-import { isSessionWorkflowRunLive } from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
+import { isSessionWorkflowRunLive } from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import {

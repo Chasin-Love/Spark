@@ -7,7 +7,7 @@ import preinstalledToolCatalog from "@desktop/preinstalled-tools/catalog.json" w
 
 declare const __SPARK_PREINSTALL_TEST_BUILD__: boolean;
 
-const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://cdn-zcode.z.ai/zcode/preinstalled-tools";
+const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://cdn-forge.z.ai/forge/preinstalled-tools";
 const PREINSTALLED_TOOLS_CDN_BASE_URL_ENV = "SPARK_PREINSTALLED_TOOLS_CDN_BASE_URL";
 
 /** With an override variable set, use the candidates in written order; by default use only the official CDN of already-deployed resources. */
@@ -19,7 +19,7 @@ function resolvePreinstalledToolsCdnBaseUrls(): string[] {
   if (override?.length) return override;
   // Vendor master switch: the Z.ai CDN is used only when SPARK_ALLOW_VENDOR_ENDPOINTS=1.
   if (process.env.SPARK_ALLOW_VENDOR_ENDPOINTS !== "1") {
-    return ["http://127.0.0.1:9/zcode/preinstalled-tools"];
+    return ["http://127.0.0.1:9/forge/preinstalled-tools"];
   }
   return [PREINSTALLED_TOOLS_CDN_BASE_URL];
 }

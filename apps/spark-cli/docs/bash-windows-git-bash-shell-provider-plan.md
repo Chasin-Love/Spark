@@ -334,7 +334,7 @@ Later suggestions for WSL:
   - Pass `command.shellOverride` when constructing the `ExecutionRequest`.
 
 - Modify: related tests
-  - `packages/shared/test/zcodeEndpoint.test.ts` or the existing settings schema test file.
+  - `packages/shared/test/forgeEndpoint.test.ts` or the existing settings schema test file.
   - `packages/services/test/settingService.test.ts`。
   - `packages/services/test/systemService.test.ts`。
   - `packages/ui/test/settingsDataBaseDirControl.test.ts` or a new settings shell row test.
@@ -807,7 +807,7 @@ it("uses POSIX cwd capture syntax for Windows Git Bash", () => {
     { dialect: "git-bash", platform: "win32" },
   );
 
-  expect(plan.command.command).toContain("__zcode_status=$?");
+  expect(plan.command.command).toContain("__forge_status=$?");
   expect(plan.command.command).toContain("pwd -P >");
   expect(plan.command.command).not.toContain("%ERRORLEVEL%");
 });
@@ -1344,11 +1344,11 @@ function parseIntegratedTerminalShellSelection(
 
 **Files:**
 
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
 - Modify: `packages/services/src/spark-agent/sparkAgent.ts`
 - Modify: `packages/services/src/spark-agent/sparkAgentService.ts`
 - Modify: `packages/services/src/node.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/types.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/methods/config.ts`
 - Modify: `apps/spark-cli/packages/core/src/tool/executor/types.ts`
@@ -1368,7 +1368,7 @@ function parseIntegratedTerminalShellSelection(
 
 - [x] **Step 2: the bootstrap layer maps it to ExecutionShellOverride**
 
-The mapping function lives in `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`:
+The mapping function lives in `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`:
 
 ```ts
 function integratedTerminalShellToExecutionOverride(
@@ -1454,7 +1454,7 @@ it("passes user-configured integrated terminal shell into Bash execution request
 Run:
 
 ```bash
-pnpm --filter @spark/shared test -- --run test/zcodeEndpoint.test.ts
+pnpm --filter @spark/shared test -- --run test/forgeEndpoint.test.ts
 pnpm --filter @spark/services test -- --run test/settingService.test.ts test/systemService.test.ts
 ```
 

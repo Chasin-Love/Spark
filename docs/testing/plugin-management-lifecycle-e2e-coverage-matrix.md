@@ -161,7 +161,7 @@ Anthropic Claude Marketplace，并按目录中的固定 SHA 安装 `aikido`。Ma
 
 - 用例：`packages/ui/test/browser/manual-review/pending/plugin-installed-strip.test.mjs`，真实 `PluginStoreListView` + 测试动作回调。
 - Chrome/macOS 浏览器 8/8 通过：390/1200px × 中英文 × 明暗主题，验证首末项角标和焦点空间、hover 后命中区域、滚动末尾更新点击、无误开详情及页面横向溢出。原样式复现 top=false / hit=false。
-- 截图：系统临时目录 `zcode-plugin-strip-clipping/`。根 typecheck、desktop typecheck:e2e、lint、architecture 检查通过，已有更新入口单测 5/5。
+- 截图：系统临时目录 `forge-plugin-strip-clipping/`。根 typecheck、desktop typecheck:e2e、lint、architecture 检查通过，已有更新入口单测 5/5。
 - Pending，未晋升；浏览器渲染与点击验证不代表完整 Electron 插件更新、手机真机或 Windows/Linux 验证。
 
 ## Plugin Creator 与本地化
@@ -319,12 +319,12 @@ Linux Docker 断网单例 1/1 通过，证据
 `PLM-UI-CONNECTION-READY`：`--managed-only` 控制真实 MCP initialize 完成顺序，验证生产
 React 面板等待连接后自动运行、无错误闪现和重复实例。2026-10-16 macOS Electron 专项通过；未晋升 CI。
 独立 worktree 使用标准命令整组回归，`managed` 27 项、`managed-empty` 1 项、`interaction` 1 项全部通过，
-证据批次 `zcode-mcp-host-e2e-f1vN0y`。此前整组运行出现过 guest 崩溃重建超时和锚点切换后
+证据批次 `forge-mcp-host-e2e-f1vN0y`。此前整组运行出现过 guest 崩溃重建超时和锚点切换后
 点击断言失败，独立复跑均通过；保留原失败证据，不据此认定稳定性问题已解决。
 
 ## PLM-CONCURRENT-INSTALL：并发安装忙碌态
 
-- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`。真实 store 和安装按钮，390/1200px × 中英文 × 深浅主题共 8 组通过；旧实现 8 组均在第二次安装清掉第一次忙碌态处失败。日志和截图写入系统临时目录的 `zcode-plugin-concurrent-install/`。
+- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`。真实 store 和安装按钮，390/1200px × 中英文 × 深浅主题共 8 组通过；旧实现 8 组均在第二次安装清掉第一次忙碌态处失败。日志和截图写入系统临时目录的 `forge-plugin-concurrent-install/`。
 - 桌面正式用例：`plugins/installation/plugin-concurrent-install.test.ts`。macOS Electron + 真实 CLI，个人来源本地 HTTP 下载响应门验证两项同时安装中、第一项失败不清理第二项、两项失败后均可重试；运行 `desktop-e2e-20261015143344848-p62610-27dafbf8f737df99` 通过。截图位于 `.e2e-artifacts/plugin-management/plm-concurrent-install/both-pending.png`。
 - 离线执行：`SPARK_E2E_MANUAL_REVIEW=1 E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @spark/desktop test:e2e -- --spec './test/e2e/plugins/installation/plugin-concurrent-install.test.ts'`。
 - PLM-DETAIL-DURING-INSTALL：同一桌面用例中，A 下载被响应门挂起、B 排在 A 后面时打开本地插件详情，组件区 30 秒内渲染技能，返回后两项仍为安装中。修复后运行 `desktop-e2e-20261019044431890-p93406-b0458048236a975f` 通过，截图 `.e2e-artifacts/plugin-management/plm-detail-during-install/detail-loaded.png`；还原 CLI 修复后运行 `desktop-e2e-20261019044633752-p3203-b44c097feed8ea0d` 在组件区等待处失败。
@@ -339,7 +339,7 @@ PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡�
 
 ## PLM-BUILTIN-UI-UNINSTALL：内置 UI 插件卸载后的分组
 
-- 桌面候选：`plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`。macOS Electron + 真实 CLI，卸载 `documents@zcode-plugins-official` 后卡片仍在 UI 插件专区。修复后运行 `desktop-e2e-20261019071852360-p65132-d5426628aee5a21e` 通过，截图 `.e2e-artifacts/plugin-management/plm-builtin-ui-uninstall/restorable-in-ui-section.png`；还原 CLI 修复后运行 `desktop-e2e-20261019072006864-p72979-1022c7e87a447a4e` 在 restorable 阶段失败（卡片不在 UI 插件专区）。
+- 桌面候选：`plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`。macOS Electron + 真实 CLI，卸载 `documents@spark-plugins-official` 后卡片仍在 UI 插件专区。修复后运行 `desktop-e2e-20261019071852360-p65132-d5426628aee5a21e` 通过，截图 `.e2e-artifacts/plugin-management/plm-builtin-ui-uninstall/restorable-in-ui-section.png`；还原 CLI 修复后运行 `desktop-e2e-20261019072006864-p72979-1022c7e87a447a4e` 在 restorable 阶段失败（卡片不在 UI 插件专区）。
 - bootstrap 单测：内置定义 `ui` 组件类型与插件包 `ui.surfaces` 一致；卸载后官方目录与可恢复列表都带 `ui`。两条旧实现失败、新实现通过。Windows/Linux、手机远控未执行；用例 pending。
 
 ## 2026-10-22 市场与管理列表统一回归
@@ -355,20 +355,20 @@ PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡�
 
 `PLM-UI-RETENTION`：2026-10-22 macOS arm64 / Electron 44.7.0 通过。`mcp-apps-host-e2e.mjs --managed-only`
 验证资源声明、默认页隐藏后五分钟销毁、widgetState 重建与五页三十分钟后回收到四页；
-批次 `zcode-mcp-host-e2e-Hlpooh`，包含既有生命周期/Web/remote 回退回归。补充回收期间重新打开
-用例：修改前 `zcode-mcp-host-e2e-YMaWa1` 卡在加载，改为读取展示锚点后
-`zcode-mcp-host-e2e-oLrXdc` 通过。时钟单测覆盖
+批次 `forge-mcp-host-e2e-Hlpooh`，包含既有生命周期/Web/remote 回退回归。补充回收期间重新打开
+用例：修改前 `forge-mcp-host-e2e-YMaWa1` 卡在加载，改为读取展示锚点后
+`forge-mcp-host-e2e-oLrXdc` 通过。时钟单测覆盖
 4/30 边界、活动、忙碌与竞态；既有后台夹具改为显式声明保留。首次未声明页运行暴露握手前
 `display:none` 阻止 guest 挂载，现仅在握手前提供承载面，握手后恢复普通隐藏策略。
 真实 PhotoCraft `0.2.4` 最小化初始化、文档/图层操作、同 guest 恢复和删除释放通过，
-批次 `zcode-mcp-host-e2e-zv1BoS`；不替代商店安装路径。Windows/Linux 未执行，未晋升 CI。
+批次 `forge-mcp-host-e2e-zv1BoS`；不替代商店安装路径。Windows/Linux 未执行，未晋升 CI。
 显式保留页面的无锚点冷启动、最小化执行、普通 guest 隔离、闲置后同实例恢复和删除释放
-由 `--background-only` 批次 `zcode-mcp-host-e2e-ulYszp` 验证通过。
+由 `--background-only` 批次 `forge-mcp-host-e2e-ulYszp` 验证通过。
 
 迁移到 `hotfix/3.16.3` 后，macOS arm64 / Electron 41.0.3 重新验证：`--managed-only`
-批次 `zcode-mcp-host-e2e-TXkv1P` 通过默认回收、五页预算、回收中重开及既有生命周期回归；
-真实 PhotoCraft `0.2.4` 批次 `zcode-mcp-host-e2e-mVIb8h` 通过最小化首次启动、后台编辑、恢复和删除。
-`--background-only` 批次 `zcode-mcp-host-e2e-MDAfE9` 通过无锚点冷启动、最小化执行、闲置恢复与删除释放。
+批次 `forge-mcp-host-e2e-TXkv1P` 通过默认回收、五页预算、回收中重开及既有生命周期回归；
+真实 PhotoCraft `0.2.4` 批次 `forge-mcp-host-e2e-mVIb8h` 通过最小化首次启动、后台编辑、恢复和删除。
+`--background-only` 批次 `forge-mcp-host-e2e-MDAfE9` 通过无锚点冷启动、最小化执行、闲置恢复与删除释放。
 沿用该分支的展示模式与子 frame 导航行为，启动承载面由握手 phase 收束，不依赖可选 App capabilities。
 
 ### 草稿 MCP UI 增补
@@ -465,7 +465,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ## PLM-EXT-2C：示例插件 context-inspector（2026-11-05）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/context-inspector`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `forge-plugins` 的 `ui-plugins/context-inspector`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-context-inspector.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2C。用例先运行 `examples/plugins/context-inspector/build.mjs`，再把清单与 `dist/` 复制进隔离 HOME。replay 同 PLM-EXT-2B。
 
@@ -558,7 +558,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 ## PLM-JARVIS-1：示例插件 Jarvis 的核心（2026-11-06）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `forge-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-core.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-1。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-core.json`。
 
@@ -579,7 +579,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 ## PLM-JARVIS-2：示例插件 Jarvis 的工具、审批与提问、权限模式、停止、重试、小结与设置（2026-11-06）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `forge-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-tools.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-tools.json`。
 
@@ -719,7 +719,7 @@ P3b 之后复跑（macOS）：PLM-EXT-P3A（replay）`desktop-e2e-20261105144638
 
 | 子项                 | 状态    | 证据                                                                                                                                                                                                                     |
 | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| a 能力位与透传       | covered | 测试动作 `getPluginsOverview`（经 services）：ok 的 `listing.extensionSummary` 为 `{ engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] }`，`componentTypes` 含 `extension`；plain 没有      |
+| a 能力位与透传       | covered | 测试动作 `getPluginsOverview`（经 services）：ok 的 `listing.extensionSummary` 为 `{ engines: { forge: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] }`，`componentTypes` 含 `extension`；plain 没有      |
 | b 列表挡不兼容       | covered | future 按钮 `disabled`、`data-install-blocked="requires-update"`、文字「需要更新 Spark」；ok、plain 为可点的「安装」                                                                                                     |
 | c 不兼容的详情页     | covered | `plugin-store-extension-incompatible` 含「更新 Spark」；扩展说明含「含常驻代码」，档位只有「读取会话」，没有完全访问一行                                                                                                 |
 | d 兼容的详情页       | covered | 档位「读写会话（含完全访问）」「发送系统通知」；`plugin-store-extension-full-access` 以「完全访问：」开头；没有不兼容说明                                                                                                |

@@ -23,7 +23,7 @@ const E2E_DIR = join(DESKTOP_TEST_DIR, "e2e");
 const SOURCE_EXTENSIONS = new Set([".js", ".json", ".mjs", ".ts", ".tsx"]);
 // This guard constrains that "Desktop E2E's own runtime files must not land in the local system /tmp".
 // R3A-BLD-09's object under test happens to be the remote host's /tmp (8MB noexec tmpfs); the case must assert
-// the remote mount properties and that /tmp has no zcode-server residue after install; the /tmp here is not a local runtime path.
+// the remote mount properties and that /tmp has no forge-server residue after install; the /tmp here is not a local runtime path.
 // New exemptions must be explicitly registered with a reason like this, avoiding the guard being loosened wholesale.
 const REMOTE_TMP_ASSERTION_SOURCES = new Set([
   // Case promotion moves files; exact-path exemptions must be updated with the migration, still only allowing the scenarios listed below.
@@ -51,7 +51,7 @@ describe("Desktop E2E runtime paths", () => {
   it("keeps runtime files below the isolated Agent execution workspace", () => {
     const e2eHomeDir = resolve("root", "isolated-e2e-home");
 
-    expect(resolveE2ERuntimeRoot(e2eHomeDir)).toBe(join(e2eHomeDir, "SparkProject", ".zcode-e2e"));
+    expect(resolveE2ERuntimeRoot(e2eHomeDir)).toBe(join(e2eHomeDir, "SparkProject", ".forge-e2e"));
     expect(resolveE2ERuntimePath("bg25", "release-child-bash")).toBe(
       join(resolveE2ERuntimeRoot(), "bg25", "release-child-bash"),
     );
@@ -62,9 +62,9 @@ describe("Desktop E2E runtime paths", () => {
       resolveE2ERuntimePath("bg25", "continued-work.txt").replaceAll("\\", "/"),
     );
     expect(resolveE2EShellPath("bg25", "release-child-bash")).toBe(
-      ".zcode-e2e/bg25/release-child-bash",
+      ".forge-e2e/bg25/release-child-bash",
     );
-    expect(E2E_RUNTIME_RELATIVE_ROOT).toBe(".zcode-e2e");
+    expect(E2E_RUNTIME_RELATIVE_ROOT).toBe(".forge-e2e");
     expect(E2E_RUNTIME_ROOT_REPLAY_TOKEN).toBe("{{e2eRuntimeRoot}}");
     expect(createE2EReplayFixtureVariables(resolve("root", "fixture-home"))).toEqual({
       e2eRuntimeRoot: resolveE2ERuntimeRoot(resolve("root", "fixture-home")).replaceAll("\\", "/"),
@@ -151,12 +151,12 @@ it("Bash 输出查找按 session/tool 隔离，区分清理完成与多个实际
     return path;
   };
   try {
-    await create("zcode-bash-other", "session_other");
+    await create("forge-bash-other", "session_other");
     const options = { tempRoot: root, storageRoot };
     expect(await findE2EBashOutputPath(sessionId, toolCallId, options)).toBeNull();
-    const path = await create("zcode-bash-current");
+    const path = await create("forge-bash-current");
     expect(await findE2EBashOutputPath(sessionId, toolCallId, options)).toBe(path);
-    await create("zcode-bash-duplicate");
+    await create("forge-bash-duplicate");
     await expect(findE2EBashOutputPath(sessionId, toolCallId, options)).rejects.toThrow("没有唯一");
   } finally {
     await rm(root, { recursive: true, force: true });

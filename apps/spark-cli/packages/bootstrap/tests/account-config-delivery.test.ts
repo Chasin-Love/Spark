@@ -8,12 +8,12 @@ import {
   SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
 } from "@spark/provider-node";
-import { zcodeProtocolMethods } from "@spark/shared";
+import { forgeProtocolMethods } from "@spark/shared";
 import {
   startProcessProviderRegistryRuntime,
   parseProcessAccountProviderConfigSnapshot,
 } from "../src/app/process-provider-registry-runtime.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -26,7 +26,7 @@ async function startRuntime() {
   cleanups.push(() => rm(directory, { recursive: true, force: true }));
   const started = await startProcessProviderRegistryRuntime({
     [SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
     ),
     [SPARK_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(directory, "personal.json"),
   });
@@ -40,7 +40,7 @@ describe("托管 Worker 账号交付", () => {
     const registry = started.runtime.registryService;
     const previous = registry.getSnapshot();
     const next = createAccountProviderConfigSnapshot("builtin-B", ProviderConfigMap.empty(), {});
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp() {
         throw new Error("账号交付不得创建会话");
       },
@@ -49,7 +49,7 @@ describe("托管 Worker 账号交付", () => {
     expect(
       await server.handleMessage({
         id: 1,
-        method: zcodeProtocolMethods.providerUpdateAccountConfig,
+        method: forgeProtocolMethods.providerUpdateAccountConfig,
         params: {
           ...next,
           providers: Object.fromEntries(

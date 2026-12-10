@@ -1,5 +1,5 @@
 /**
- * Dispatch and execution of the hidden subcommand `__zcode-dwf-child`.
+ * Dispatch and execution of the hidden subcommand `__forge-dwf-child`.
  *
  * Bug root cause (docs/dynamic-workflow/launch.md, Single-executable builds): the SEA single-file binary does not interpret Node
  * CLI flags; the harness-default `node --max-old-space-size=… <entry>` would hand the flags to strict

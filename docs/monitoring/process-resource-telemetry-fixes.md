@@ -107,7 +107,7 @@ old-Server Desktop E2E are still unverified; mocks or localhost module probes do
 ## PRT-031: E2E boundary of Desktop connecting to an old Server
 
 The accepted real Desktop case: start a pinned old-version standalone Server on isolated localhost, initiate the connection from the existing preload
-`window.zcode.connectRemote`, going through the formal capability gate of Main → Window Host → `host/index.ts`.
+`window.forge.connectRemote`, going through the formal capability gate of Main → Window Host → `host/index.ts`.
 When the old server-info lacks the resource capability, this telemetry subscription group is not sent; the Server stays alive, the connection returns a sessionId successfully,
 existing business RPCs work, and finally the formal disposeRemoteSession recycles. This case sends no model requests.
 

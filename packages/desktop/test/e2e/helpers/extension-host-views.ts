@@ -184,13 +184,13 @@ async function dumpSandboxFrames(sandboxId: string): Promise<unknown> {
           .executeJavaScript(
             `(async () => ({
               ready: document.readyState,
-              zcode: typeof window.zcode,
+              forge: typeof window.forge,
               text: (document.body?.innerText ?? "").slice(0, 300),
               errors: window.__e2eErrors ?? null,
               scripts: Array.from(document.scripts).map((script) => script.src || "inline"),
-              handshake: window.zcode
+              handshake: window.forge
                 ? await Promise.race([
-                    window.zcode.ready().then(() => "ready", (error) => "error: " + (error?.message ?? error)),
+                    window.forge.ready().then(() => "ready", (error) => "error: " + (error?.message ?? error)),
                     new Promise((resolve) => setTimeout(() => resolve("pending"), 3000)),
                   ])
                 : null,

@@ -123,7 +123,7 @@ if (phase === "before") {
           name,
           {
             path,
-            metadata: JSON.parse(await readFile(join(path, ".zcode-plugin/plugin.json"), "utf8")),
+            metadata: JSON.parse(await readFile(join(path, ".forge-plugin/plugin.json"), "utf8")),
           },
         ]),
       ),
@@ -258,13 +258,13 @@ if (phase === "before") {
     "install",
     "--no-index",
     "--no-deps",
-    join(docs, "zcode_full_chain_probe-1.0-py3-none-any.whl"),
+    join(docs, "forge_full_chain_probe-1.0-py3-none-any.whl"),
   ]);
   const addon = JSON.parse(
     (
       await execute("spark-python", [
         "-c",
-        "import json,zcode_full_chain_probe as p;print(json.dumps({'value':p.value,'path':p.__file__}))",
+        "import json,forge_full_chain_probe as p;print(json.dumps({'value':p.value,'path':p.__file__}))",
       ])
     ).stdout,
   );

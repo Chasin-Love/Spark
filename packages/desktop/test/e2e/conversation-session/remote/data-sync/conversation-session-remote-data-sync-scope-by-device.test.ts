@@ -786,7 +786,7 @@ describe(`${CASE_MARKER}: 设置页 Scope 菜单按设备分组`, () => {
     const remoteUserKey = `source-user:${sourceServerId}`;
     const remoteConfigPath = `${REMOTE_HOME}/.spark/cli/config.json`;
 
-    // Each of the two devices has a user hook: both sides' hook IDs are numbered from hook-zcode-user-0, and carrying the old form over to a local save would overwrite the local one.
+    // Each of the two devices has a user hook: both sides' hook IDs are numbered from hook-forge-user-0, and carrying the old form over to a local save would overwrite the local one.
     if (await $(`[data-testid="${TID_SETTINGS_PAGE}"]`).isExisting()) {
       await clickTestIdByDom(TID_SETTINGS_BACK_BUTTON, { timeout: 15_000 });
     }

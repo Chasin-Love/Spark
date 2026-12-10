@@ -9,7 +9,7 @@ import type { PluginSandboxHandle, PluginSandboxPortsEvent } from "@spark/shared
 const harness = (window as any).harness;
 const ports = new Set<(event: PluginSandboxPortsEvent) => void>();
 window.addEventListener("message", (event) => {
-  if (event.data?.type === "zcode:plugin-sandbox-ports" && event.ports.length === 1)
+  if (event.data?.type === "forge:plugin-sandbox-ports" && event.ports.length === 1)
     for (const receive of ports) receive({ ...event.data, port: event.ports[0] });
 });
 let now = 0;

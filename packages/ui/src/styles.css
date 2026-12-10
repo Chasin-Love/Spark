@@ -178,8 +178,8 @@ body {
  * CJK Han characters share code points, and glyphs are font-determined: --font-mono hardcodes an SC font before monospace for Chinese,
  * so Japanese/Korean UI would show Chinese glyph shapes (such as the CJK characters for "straight" and "bone"). <html lang> is written by SparkIntlProvider following the UI language,
  * and here the matching language's fonts are ordered before SC per lang; sans-serif body text uses system-ui, and the browser picks JP/KR glyphs by lang automatically.
- * The Japanese UI is the exception: Han characters go first to the ZCode Han JP / SC fonts below, then back to system-ui;
- * see the "ZCode Han" rules below and docs/ui/ja-locale-han-font-pairing.md.
+ * The Japanese UI is the exception: Han characters go first to the Forge Han JP / SC fonts below, then back to system-ui;
+ * see the "Forge Han" rules below and docs/ui/ja-locale-han-font-pairing.md.
  */
 :root:lang(ja) {
   --font-mono:
@@ -205,7 +205,7 @@ body {
  * silently fail and fall back to the original chain. See docs/ui/ja-locale-han-font-pairing.md.
  */
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "Forge Han JP";
   font-weight: 400;
   src: local("HiraginoSans-W3"), local("Hiragino Sans W3");
   unicode-range:
@@ -213,7 +213,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "Forge Han JP";
   font-weight: 700;
   src: local("HiraginoSans-W6"), local("Hiragino Sans W6");
   unicode-range:
@@ -221,7 +221,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "Forge Han SC";
   font-weight: 400;
   src: local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3");
   unicode-range:
@@ -229,7 +229,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "Forge Han SC";
   font-weight: 700;
   src: local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
   unicode-range:
@@ -238,7 +238,7 @@ body {
 
 :root:lang(ja) {
   --font-sans:
-    "ZCode Han JP", "ZCode Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Forge Han JP", "Forge Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --default-font-family: var(--font-sans);
 }
@@ -1026,11 +1026,11 @@ body {
  * hits the global scrollbar style above and shows scrollbars inside slides. Slide content has no user scrolling,
  * so native scrollbars are hidden inside the render surface here.
  */
-[data-zcode-pptx-render-surface] * {
+[data-forge-pptx-render-surface] * {
   scrollbar-width: none;
 }
 
-[data-zcode-pptx-render-surface] *::-webkit-scrollbar {
+[data-forge-pptx-render-surface] *::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
@@ -1119,7 +1119,7 @@ body {
   }
 }
 
-@keyframes zcode-turn-navigator-enter {
+@keyframes forge-turn-navigator-enter {
   from {
     opacity: 0;
     transform: translateX(-6px);
@@ -1132,12 +1132,12 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .zcode-turn-navigator-enter {
-    animation: zcode-turn-navigator-enter 180ms ease-out;
+  .forge-turn-navigator-enter {
+    animation: forge-turn-navigator-enter 180ms ease-out;
   }
 }
 
-@keyframes zcode-stream-text-in {
+@keyframes forge-stream-text-in {
   0% {
     opacity: 0;
   }
@@ -1147,7 +1147,7 @@ body {
   }
 }
 
-@keyframes zcode-draft-prompt-waterfall {
+@keyframes forge-draft-prompt-waterfall {
   from {
     opacity: 0;
     clip-path: inset(0 0 100% 0);
@@ -1161,13 +1161,13 @@ body {
   }
 }
 
-.zcode-draft-prompt-waterfall {
-  animation: zcode-draft-prompt-waterfall 260ms cubic-bezier(0.22, 1, 0.36, 1)
-    var(--zcode-draft-prompt-waterfall-delay, 0ms) both;
+.forge-draft-prompt-waterfall {
+  animation: forge-draft-prompt-waterfall 260ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--forge-draft-prompt-waterfall-delay, 0ms) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-draft-prompt-waterfall {
+  .forge-draft-prompt-waterfall {
     animation: none;
   }
 }
@@ -1207,27 +1207,27 @@ body {
    Word-by-word reveal reads through several trailing frames of words at different opacities forming a fading tail, so it gets its own
    300ms + ease-out (about 7 frames under 90% opacity); the block entrance is one-shot and keeps the original abrupt curve. */
 :root {
-  --zcode-reveal-duration: 300ms;
-  --zcode-reveal-ease: ease-out;
-  --zcode-enter-duration: 260ms;
-  --zcode-enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --forge-reveal-duration: 300ms;
+  --forge-reveal-ease: ease-out;
+  --forge-enter-duration: 260ms;
+  --forge-enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Character / word reveal. Only opacity moves: text occupies its final position from the first frame, height stays constant,
    no ResizeObserver fires, and it never collides with virtual-scroll measurement or bottom-following.
    Deliberately no will-change: one span per unit, and promoting compositor layers would bog down long messages.
-   Scheduling lives on --zcode-reveal-delay (the cross-frame reveal clock, see planRevealSchedule in message.tsx).
+   Scheduling lives on --forge-reveal-delay (the cross-frame reveal clock, see planRevealSchedule in message.tsx).
    Bugfix: @keyframes was initially bound to new words, but a word flips from new to settled on the next frame (30ms),
    the selector stops matching, the animation is removed immediately, and the fade plays for one frame. A transition with opacity
    still in transition-property runs to completion, so settled keeps the same transition; @starting-style only applies on
    first mount, and new only decides whether mounting starts from transparent. */
-[data-zcode-reveal] {
-  transition: opacity var(--zcode-reveal-duration) var(--zcode-reveal-ease)
-    var(--zcode-reveal-delay, 0ms);
+[data-forge-reveal] {
+  transition: opacity var(--forge-reveal-duration) var(--forge-reveal-ease)
+    var(--forge-reveal-delay, 0ms);
 }
 
 @starting-style {
-  [data-zcode-reveal="new"] {
+  [data-forge-reveal="new"] {
     opacity: 0;
   }
 }
@@ -1237,41 +1237,41 @@ body {
    Here the body text's transition + @starting-style is reused: the transition is not cancelled when the property flips from new to settled
    (verified with probes on Electron 44.7 / Chrome 152). An unlayered @starting-style can override Tailwind's layered
    marker:text-foreground-subtlest, and color interpolates from transparent to it without going black first.
-   The delay uses its own variable name: the value on li must not be inherited by the settled characters inside. Duration shares --zcode-reveal-duration with the body. */
-[data-zcode-reveal-marker]::marker {
-  transition: color var(--zcode-reveal-duration) var(--zcode-reveal-ease)
-    var(--zcode-reveal-marker-delay, 0ms);
+   The delay uses its own variable name: the value on li must not be inherited by the settled characters inside. Duration shares --forge-reveal-duration with the body. */
+[data-forge-reveal-marker]::marker {
+  transition: color var(--forge-reveal-duration) var(--forge-reveal-ease)
+    var(--forge-reveal-marker-delay, 0ms);
 }
 
 @starting-style {
-  [data-zcode-reveal-marker="new"]::marker {
+  [data-forge-reveal-marker="new"]::marker {
     color: transparent;
   }
 }
 
-[data-zcode-stream-animate="true"] {
-  animation: zcode-stream-text-in var(--zcode-enter-duration) var(--zcode-enter-ease)
-    var(--zcode-stream-animation-delay, 0ms) both;
+[data-forge-stream-animate="true"] {
+  animation: forge-stream-text-in var(--forge-enter-duration) var(--forge-enter-ease)
+    var(--forge-stream-animation-delay, 0ms) both;
   will-change: opacity;
 }
 
-[data-zcode-chat-loading-animate="true"] {
-  animation: zcode-stream-text-in var(--zcode-enter-duration) var(--zcode-enter-ease) both;
+[data-forge-chat-loading-animate="true"] {
+  animation: forge-stream-text-in var(--forge-enter-duration) var(--forge-enter-ease) both;
   will-change: opacity;
 }
 
 /* Bugfix: Radix Collapsible writes an inline animation-name:none while measuring the closed height.
    The assistant history area's auto-finish collapse needs the height animation to keep playing during the delayed unmount,
    so !important overrides Radix's inline style here, applying only to the explicitly marked collapse window. */
-[data-zcode-collapsible-animate-close="true"][data-state="closed"] {
-  animation: zcode-collapsible-up 300ms ease-in-out forwards !important;
+[data-forge-collapsible-animate-close="true"][data-state="closed"] {
+  animation: forge-collapsible-up 300ms ease-in-out forwards !important;
 }
 
-[data-zcode-collapsible-animate-close="true"][data-state="closed"] > * {
-  animation: zcode-collapsible-fade-out 300ms ease-in-out forwards !important;
+[data-forge-collapsible-animate-close="true"][data-state="closed"] > * {
+  animation: forge-collapsible-fade-out 300ms ease-in-out forwards !important;
 }
 
-@keyframes zcode-collapsible-up {
+@keyframes forge-collapsible-up {
   from {
     height: var(--radix-collapsible-content-height);
   }
@@ -1281,7 +1281,7 @@ body {
   }
 }
 
-@keyframes zcode-collapsible-fade-out {
+@keyframes forge-collapsible-fade-out {
   from {
     opacity: 1;
   }
@@ -1292,31 +1292,31 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-zcode-reveal],
-  [data-zcode-reveal-marker]::marker {
+  [data-forge-reveal],
+  [data-forge-reveal-marker]::marker {
     transition: none;
   }
 
-  [data-zcode-stream-animate="true"],
-  [data-zcode-chat-loading-animate="true"],
-  [data-zcode-collapsible-animate-close="true"][data-state="closed"],
-  [data-zcode-collapsible-animate-close="true"][data-state="closed"] > * {
+  [data-forge-stream-animate="true"],
+  [data-forge-chat-loading-animate="true"],
+  [data-forge-collapsible-animate-close="true"][data-state="closed"],
+  [data-forge-collapsible-animate-close="true"][data-state="closed"] > * {
     animation: none;
   }
 }
 
 /* Feedback animation when like/dislike is selected: following WeChat/X, only two beats - icon bounce plus tiny particle scatter,
    particles drawn with box-shadow on ::after and following currentColor; zero extra DOM, no new colors. */
-.zcode-reaction-burst {
+.forge-reaction-burst {
   position: relative;
   display: inline-flex;
 }
 
-.zcode-reaction-burst > svg {
-  animation: zcode-reaction-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.forge-reaction-burst > svg {
+  animation: forge-reaction-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.zcode-reaction-burst::after {
+.forge-reaction-burst::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -1328,14 +1328,14 @@ body {
   background: transparent;
   opacity: 0;
   pointer-events: none;
-  animation: zcode-reaction-particles 560ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
+  animation: forge-reaction-particles 560ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
 }
 
-.animate-zcode-alarm-ring {
-  animation: zcode-alarm-ring 600ms ease-in-out infinite;
+.animate-forge-alarm-ring {
+  animation: forge-alarm-ring 600ms ease-in-out infinite;
 }
 
-@keyframes zcode-alarm-ring {
+@keyframes forge-alarm-ring {
   0%,
   100% {
     transform: rotate(-10deg);
@@ -1346,7 +1346,7 @@ body {
   }
 }
 
-@keyframes zcode-reaction-pop {
+@keyframes forge-reaction-pop {
   0% {
     transform: scale(0);
   }
@@ -1364,7 +1364,7 @@ body {
   }
 }
 
-@keyframes zcode-reaction-particles {
+@keyframes forge-reaction-particles {
   0% {
     opacity: 0;
     box-shadow:
@@ -1393,8 +1393,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-reaction-burst > svg,
-  .zcode-reaction-burst::after {
+  .forge-reaction-burst > svg,
+  .forge-reaction-burst::after {
     animation: none;
   }
 }
@@ -1412,24 +1412,24 @@ body {
   }
 }
 
-@keyframes zcode-task-interaction-countdown {
+@keyframes forge-task-interaction-countdown {
   from {
-    transform: scaleX(var(--zcode-interaction-progress, 1));
+    transform: scaleX(var(--forge-interaction-progress, 1));
   }
   to {
     transform: scaleX(0);
   }
 }
 
-.zcode-task-interaction-countdown-fill {
-  animation: zcode-task-interaction-countdown var(--zcode-interaction-remaining-ms, 240000ms) linear
+.forge-task-interaction-countdown-fill {
+  animation: forge-task-interaction-countdown var(--forge-interaction-remaining-ms, 240000ms) linear
     forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-task-interaction-countdown-fill {
+  .forge-task-interaction-countdown-fill {
     animation: none;
-    transform: scaleX(var(--zcode-interaction-progress, 1));
+    transform: scaleX(var(--forge-interaction-progress, 1));
   }
 }
 
@@ -1437,12 +1437,12 @@ body {
   animation: workspace-remote-connecting-breathe 1.8s ease-in-out infinite;
 }
 
-.zcode-update-charge-progress [data-slot="progress-indicator"] {
+.forge-update-charge-progress [data-slot="progress-indicator"] {
   position: relative;
   overflow: hidden;
 }
 
-.zcode-update-charge-progress [data-slot="progress-indicator"]::after {
+.forge-update-charge-progress [data-slot="progress-indicator"]::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -1455,11 +1455,11 @@ body {
     color-mix(in oklab, var(--color-primary-foreground) 62%, transparent),
     transparent
   );
-  animation: zcode-update-charge-sweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: forge-update-charge-sweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   transform: translateX(-120%);
 }
 
-@keyframes zcode-update-charge-sweep {
+@keyframes forge-update-charge-sweep {
   0% {
     opacity: 0.35;
     transform: translateX(-120%);
@@ -1476,7 +1476,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-update-charge-progress [data-slot="progress-indicator"]::after {
+  .forge-update-charge-progress [data-slot="progress-indicator"]::after {
     animation: none;
     opacity: 0.2;
     transform: none;
@@ -2461,7 +2461,7 @@ body {
 }
 
 /* The thumb pseudo-element must inherit the container color; every real child resets to transparent, isolating nested scroll areas. */
-@property --zcode-scrollbar-thumb {
+@property --forge-scrollbar-thumb {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
@@ -2469,7 +2469,7 @@ body {
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame]),
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame])
   * {
-  --zcode-scrollbar-thumb: transparent;
+  --forge-scrollbar-thumb: transparent;
   scrollbar-color: auto;
 }
 :is(
@@ -2479,10 +2479,10 @@ body {
 )::-webkit-scrollbar-thumb,
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame])
   *::-webkit-scrollbar-thumb {
-  background-color: var(--zcode-scrollbar-thumb);
+  background-color: var(--forge-scrollbar-thumb);
 }
 [data-scrollbar-active] {
-  --zcode-scrollbar-thumb: var(--color-border);
+  --forge-scrollbar-thumb: var(--color-border);
 }
 
 /* Feedback intensifies only when the slider itself is hovered/dragged, without changing track or content sizes. */
@@ -2513,10 +2513,10 @@ body {
 }
 
 [data-scrollbar-active][data-scrollbar-hover] {
-  --zcode-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 30%, transparent);
+  --forge-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 30%, transparent);
 }
 [data-scrollbar-active][data-scrollbar-dragging] {
-  --zcode-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 45%, transparent);
+  --forge-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 45%, transparent);
 }
 /* Text fill and icon are controlled separately, avoiding arrows and identity avatars recoloring with the summary text; the sweep keeps its own transparent fill. */
 @media (hover: hover) {

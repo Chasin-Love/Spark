@@ -12,22 +12,22 @@ Builds on `m6-model-selection-parity.md`; the user ruled full alignment while ke
 
 **The app never hand-builds runtimeModel.** The old toolbar only pushed the "model ref selection", and the real `runtimeModel`
 (credentials/endpoint/Start-Plan JWT header/Team-Plan projectId+key/official version safety check header/thought narrowing) is
-resolved lazily by the **surviving service layer** (`packages/services/.../zcodeAgentService.ts` + `modelProviderService.ts`)
+resolved lazily by the **surviving service layer** (`packages/services/.../forgeAgentService.ts` + `modelProviderService.ts`)
 **from the app's provider registry snapshot** on every RPC dispatch. This service layer is **shared infrastructure,
-not the deleted UI toolbar, and not in the CLI `zcode-protocol/` forbidden zone**, so v4 can reuse it as a whole.
+not the deleted UI toolbar, and not in the CLI `forge-protocol/` forbidden zone**, so v4 can reuse it as a whole.
 → **"Keep coding-plan + default fallback" comes almost free: just reuse the resolution/registry snapshot of the service layer, no rewrite.**
 
 ## 1. Current facts (survey of both sides)
 
 ### CLI side (apply primitive + fallback)
 
-- The v4 handler `zcode-protocol-v4/commands/handlers/model-config.ts:41` only does `app.setModel(formatModelRef)`,
+- The v4 handler `forge-protocol-v4/commands/handlers/model-config.ts:41` only does `app.setModel(formatModelRef)`,
   **which only reselects a model within the current registry and does not change the provider client** (the comment at :36 admits it).
 - The core primitive that really changes the provider client (v4 can call it natively without touching the forbidden zone):
   **`record.app.setModelCatalogOverlay(overlay)` (installs a provider registry with credentials → `modelAdapter.replaceRegistryConfig`, `app/model-catalog-overlay.ts:69`) → then `app.setModel(...)` + optional `setThoughtLevel`.**
-- The overlay is built by `createModelCatalogOverlay(catalog, env)` (`zcode-protocol/workspace-model-catalog.ts:1181`)
+- The overlay is built by `createModelCatalogOverlay(catalog, env)` (`forge-protocol/workspace-model-catalog.ts:1181`)
   from `context.workspaceModelCatalogs`; the catalog is pushed in by `updateProviderRegistry`.
-- **No-bridge rule** (`bootstrap/tests/v4-native-boundary.test.ts`): the v4 directory forbids importing any `zcode-protocol/`
+- **No-bridge rule** (`bootstrap/tests/v4-native-boundary.test.ts`): the v4 directory forbids importing any `forge-protocol/`
   path (including server-operations **and** workspace-model-catalog); but `record.app.*` / `record.app.runtime.*`
   can be called freely. **The binder `v4-bridge.ts` is in the old directory and may legally import the primitives of workspace-model-catalog** → the overlay build goes through host capability injection.
 - **CLI fallbacks to keep** (all outside the apply write path, untouched in this Phase and kept as is):
@@ -37,8 +37,8 @@ not the deleted UI toolbar, and not in the CLI `zcode-protocol/` forbidden zone*
 ### App/service side (resolves runtimeModel + coding-plan + fallback)
 
 - **Two layers**: toolbar (three handlers of `modelChangeActions.ts`: push the model-ref + decide restart + push the registry)
-  → service (`zcodeAgentService.ts`: `const runtimeModel = params.runtimeModel ?? await resolveRuntimeModelConfig({...})`, resolved lazily from `modelProviderService.getProviderRegistrySnapshot()` and sent down with the RPC).
-- **runtimeModel resolution engine** (service, shared, **reuse, do not rewrite**): `resolveRuntimeModelConfig` (`zcodeAgentService.ts:1569`) + `createRuntimeModelConfig` (:645) + `modelProviderService.buildProviderRegistrySnapshot` (:803).
+  → service (`forgeAgentService.ts`: `const runtimeModel = params.runtimeModel ?? await resolveRuntimeModelConfig({...})`, resolved lazily from `modelProviderService.getProviderRegistrySnapshot()` and sent down with the RPC).
+- **runtimeModel resolution engine** (service, shared, **reuse, do not rewrite**): `resolveRuntimeModelConfig` (`forgeAgentService.ts:1569`) + `createRuntimeModelConfig` (:645) + `modelProviderService.buildProviderRegistrySnapshot` (:803).
 - **Coding-plan/start-plan/team-plan credential injection is all in the service layer** (⚠️ keep):
   `pickResolvedFamilyProvider` (connection mode Start/APIKey/Coding/Team selection, :196),
   `buildStartPlanRuntimeAuthorizationHeaders`（Start Plan `Authorization: Bearer <jwt>`，:541）、
@@ -46,9 +46,9 @@ not the deleted UI toolbar, and not in the CLI `zcode-protocol/` forbidden zone*
   the helper that strips the one-time official version safety check header (:516),
   `resolveSupportedRuntimeThoughtLevel` (drops thought if the target model does not support it, :615),
   the Team Plan removal guard (if the provider is filtered out, throw unavailable and do not silently fall back to a personal key, :1615/:855).
-- **runtimeModel schema**（`shared/zcode-protocol/index.ts:523` `zcodeModelRuntimeConfigSchema`）：
+- **runtimeModel schema**（`shared/forge-protocol/index.ts:523` `forgeModelRuntimeConfigSchema`）：
   `{revision, generatedAt, model{providerId,modelId,variant?}, provider(providerId,kind,apiFormat?,baseURL?,apiKey?(inline/credential/env),apiKeyRequired?,headers?,providerOptions?,models[]…), thoughtLevel?}`。
-- **service contract**: `IZCodeAgentService.setModel({..., model, runtimeModel?, modelProviderFamilySelectedKeys?})` / `updateRuntimeModelConfig({..., runtimeModel, applyModelSelection?})` / `updateProviderRegistry({..., registry})`.
+- **service contract**: `IForgeAgentService.setModel({..., model, runtimeModel?, modelProviderFamilySelectedKeys?})` / `updateRuntimeModelConfig({..., runtimeModel, applyModelSelection?})` / `updateProviderRegistry({..., registry})`.
 - **App fallbacks to keep** (most belong to Phase 2; this Phase only needs to reuse the part the service resolver brings itself):
   the built-in fallbacks inside `resolveRuntimeModelConfig` (history missing→undefined so the agent recovers :1583; provider removed→throw unavailable :1615; stale default→first available in the registry :1678).
   The toolbar-side `resolveUnavailableModelListFallback` / `resolveLoginProviderFirstModel` / `<synthetic>` / context-window guard / recovery path belong to **Phase 2** (not done in this Phase, but the design must not block them).
@@ -69,9 +69,9 @@ This lands the user's words verbatim: "prefer what the app passes (registry) / i
 
 ## 3. Step-by-step implementation (1c)
 
-**Layer A: v4 protocol (additive)** `packages/shared/src/zcode-protocol-v4/command.ts:65`
+**Layer A: v4 protocol (additive)** `packages/shared/src/forge-protocol-v4/command.ts:65`
 
-- Add `runtimeModel?` (optional) to `switchModelConfig`. The schema reuses `zcodeModelRuntimeConfigSchema` of `@spark/shared/zcode-protocol` (a reference inside the shared package, not a CLI service bridge; if the coupling is a concern a v4 mirror can be defined, decision in §5).
+- Add `runtimeModel?` (optional) to `switchModelConfig`. The schema reuses `forgeModelRuntimeConfigSchema` of `@spark/shared/forge-protocol` (a reference inside the shared package, not a CLI service bridge; if the coupling is a concern a v4 mirror can be defined, decision in §5).
 - `createSession.config` likewise supports carrying it (the correct provider from the first send), consumed by `applyRequestedSessionConfig`.
 
 **Layer B — CLI binder + handler**
@@ -86,7 +86,7 @@ This lands the user's words verbatim: "prefer what the app passes (registry) / i
 **Layer C: renderer/service (app side)**
 
 - 1b norm: ensure registry freshness, reusing the existing `updateProviderRegistry` push; **trigger a re-push on connection mode change (P4b) / adding a provider** (aligned with the old `syncModelProviderRegistryBeforeCustomModelWrite`).
-- 1a fallback: expose the service resolver for v4 to call: `IZCodeAgentService` adds `resolveRuntimeModelForV4({model, modelProviderFamilySelectedKeys})` (a thin wrapper over the existing `resolveRuntimeModelConfig`, **zero rewrite of coding-plan/fallback**); SessionPane `handleSelectModel` resolves runtimeModel and resends once on a `provider_not_in_registry` receipt.
+- 1a fallback: expose the service resolver for v4 to call: `IForgeAgentService` adds `resolveRuntimeModelForV4({model, modelProviderFamilySelectedKeys})` (a thin wrapper over the existing `resolveRuntimeModelConfig`, **zero rewrite of coding-plan/fallback**); SessionPane `handleSelectModel` resolves runtimeModel and resends once on a `provider_not_in_registry` receipt.
 - Keep the toolbar fallbacks (the main body of Phase 2, but this Phase must not block them): the context-window guard's confirmation/compaction when switching to a small-window model in a session (`modelSwitchContextWindowGuard`, reserve 64k); the restart-runtime decision (switching models for a non-GLM external agent type needs a restart, **GLM does not restart**, so the v4 main GLM basically never triggers it).
 
 ### 3.1 Phase 2 app fallback closeout semantics (2026-07-09)
@@ -133,7 +133,7 @@ This path serves only prepare failure recovery; it does not restore the old full
 ## 5. Decision points
 
 1. ~~1a/1b/1c~~ **Decided: 1c hybrid (user ruling 2026-07-07)**. Implementation order: first the 1b core closed loop (the CLI resolves from the registry), then layer the 1a fallback (the app resolves runtimeModel + `provider.notInRegistry` resend).
-2. v4 command `runtimeModel` schema: **lean toward referencing the shared `zcodeModelRuntimeConfigSchema`** (DRY, inside the shared package and not a CLI service bridge) + a provenance comment; switch to a v4 mirror if the coupling turns out too heavy during implementation.
+2. v4 command `runtimeModel` schema: **lean toward referencing the shared `forgeModelRuntimeConfigSchema`** (DRY, inside the shared package and not a CLI service bridge) + a provenance comment; switch to a v4 mirror if the coupling turns out too heavy during implementation.
 3. The one-time official version safety check header (Start Plan sub-agent, `applyModelSelection:false`): **log a TODO in this Phase and do not wire it** (an edge scenario belonging to the sub-agent safety check path).
 
 ## 7. Implementation order (1c): progress

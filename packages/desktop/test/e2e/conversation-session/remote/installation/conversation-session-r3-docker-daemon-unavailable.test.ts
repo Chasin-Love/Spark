@@ -23,9 +23,9 @@ import {
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
 const MARKER = "E2E_R3_DOCKER_DAEMON_UNAVAILABLE";
-const CONTEXT_NAME = `zcode-e2e-daemon-down-${process.pid}`;
-const MISSING_SOCKET = `/tmp/zcode-e2e-docker-missing-${process.pid}.sock`;
-const DENIED_SOCKET = `/tmp/zcode-e2e-docker-denied-${process.pid}.sock`;
+const CONTEXT_NAME = `forge-e2e-daemon-down-${process.pid}`;
+const MISSING_SOCKET = `/tmp/forge-e2e-docker-missing-${process.pid}.sock`;
+const DENIED_SOCKET = `/tmp/forge-e2e-docker-denied-${process.pid}.sock`;
 const artifactDir = resolve(
   process.env.SPARK_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-docker-daemon-unavailable",
 );

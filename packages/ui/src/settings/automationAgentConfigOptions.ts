@@ -84,7 +84,7 @@ export function resolveAutomationModelItem(
     if (providerMatches.length === 1) return providerMatches[0] ?? null;
   }
   // A historical automation may have saved only a bare model name; when same-named models span providers, the source must not be guessed.
-  // The workspace runtime may also return wrapped values such as zcode-openai-compatible/model, and when the provider does not match,
+  // The workspace runtime may also return wrapped values such as forge-openai-compatible/model, and when the provider does not match,
   // the menu item may be backfilled only if the model name is globally unique, to avoid the default model losing its corresponding think metadata.
   return modelMatches.length === 1 ? (modelMatches[0] ?? null) : null;
 }

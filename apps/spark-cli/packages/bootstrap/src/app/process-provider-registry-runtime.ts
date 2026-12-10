@@ -66,10 +66,10 @@ export async function startProcessProviderRegistryRuntime(
       ? {
           sparkBuiltinFilePath: bundledFile,
           sparkBuiltinActiveFilePath: paths.sparkBuiltinFilePath,
-          ...(isBuiltinRemoteRefreshEnabled(env) ? { zcodeBuiltinRemote: {
+          ...(isBuiltinRemoteRefreshEnabled(env) ? { forgeBuiltinRemote: {
             controlFilePath: join(
               dirname(paths.sparkBuiltinFilePath),
-              "zcode-builtin-refresh.json",
+              "forge-builtin-refresh.json",
             ),
             resolveEndpointKey: () => resolveRuntimeSparkEndpointOrigin(env),
             fetchRelease: (
@@ -83,7 +83,7 @@ export async function startProcessProviderRegistryRuntime(
                 appVersion: SPARK_VERSION,
                 platform: resolveSparkBuiltinClientPlatform(),
                 request: options.standalone?.request ?? globalThis.fetch,
-                resolveZcodeJwtToken: () => credentialStore?.load("sparkjwttoken"),
+                resolveForgeJwtToken: () => credentialStore?.load("sparkjwttoken"),
                 ...(reuseUrl ? { reuseUrl } : {}),
               }),
             onRefreshResult: options.standalone?.onBuiltinRefreshResult,

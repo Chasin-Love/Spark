@@ -45,7 +45,7 @@
 | `packages/ui/src/App.tsx` | 右上角：未登录显示登录按钮，已登录显示退出按钮; +onLogin prop |
 | `packages/ui/src/store/index.ts` | 删除 MOCK_USER 相关；新增 oauthError 字段用于 Root→LoginDialog 错误传递 |
 | `packages/web/src/main.tsx` | platform 适配（-loginSuccess/-logout; +空实现） |
-| `AGENTS.md` | 更新 window.zcode 允许列表 |
+| `AGENTS.md` | 更新 window.forge 允许列表 |
 
 ### Deleted files
 | File |
@@ -135,7 +135,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
   /** 待确认：用户信息端点（可选） */
   userinfoUrl: "https://bigmodel.cn/api/oauth/userinfo",
   /** 待确认：应用 ID */
-  appId: "zcode-bigmodel-app",
+  appId: "forge-bigmodel-app",
   redirectUri: "spark://bigmodel-auth/callback",
 } as const;
 ```
@@ -147,7 +147,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
 import type { SSHConnectOptions } from "./index.js";
 
 /**
- * 平台操作接口 —— 替代直接访问 window.zcode
+ * 平台操作接口 —— 替代直接访问 window.forge
  *
  * 定义需要宿主环境（Electron main / Web server）参与的操作。
  * Desktop 和 Web 各自提供不同的实现，UI 层通过此接口统一消费。
@@ -696,14 +696,14 @@ ipcRenderer.on(InternalChannels.ServicePort, (event) => {
 });
 ```
 
-- [ ] **Step 2: 修改 globals.d.ts — 同步更新 window.zcode 类型**
+- [ ] **Step 2: 修改 globals.d.ts — 同步更新 window.forge 类型**
 
 替换 `packages/client/src/globals.d.ts` 为：
 ```ts
 import type { SSHConnectOptions } from "@spark/shared";
 
 /**
- * window.zcode 类型定义 —— 仅包含需要 main 进程参与的平台操作
+ * window.forge 类型定义 —— 仅包含需要 main 进程参与的平台操作
  *
  * 凭据管理已迁移到 ICredentialService（通过 RPC），不再经过此接口。
  * loginSuccess/logout 已删除：登录/登出不再涉及窗口切换。
@@ -951,19 +951,19 @@ git commit -m "feat(desktop): add protocol registration, deep link routing; remo
 ```ts
 // Desktop 平台操作实现：通过 preload bridge 调用 main 进程
 const desktopPlatform: IPlatformService = {
-  selectDirectory: () => window.zcode.selectDirectory(),
+  selectDirectory: () => window.forge.selectDirectory(),
   activateOrSetWorkspace: (path) =>
-    window.zcode.activateOrSetWorkspace?.(path) ?? Promise.resolve({ activated: false }),
-  connectRemote: (options: SSHConnectOptions) => window.zcode.connectRemote(options),
-  openExternal: (url) => window.zcode.openExternal(url),
-  registerOAuthState: (state) => window.zcode.registerOAuthState(state),
-  onOAuthCallback: (cb) => window.zcode.onOAuthCallback(cb),
-  notifyRendererReady: () => window.zcode.notifyRendererReady(),
-  syncWindowTabs: (paths) => window.zcode.syncWindowTabs(paths),
-  onFocusTab: (handler) => window.zcode.onFocusTab(handler),
-  onNewTab: (handler) => window.zcode.onNewTab(handler),
-  onNewTask: (handler) => window.zcode.onNewTask(handler),
-  addRecentDocument: (path) => window.zcode.addRecentDocument(path),
+    window.forge.activateOrSetWorkspace?.(path) ?? Promise.resolve({ activated: false }),
+  connectRemote: (options: SSHConnectOptions) => window.forge.connectRemote(options),
+  openExternal: (url) => window.forge.openExternal(url),
+  registerOAuthState: (state) => window.forge.registerOAuthState(state),
+  onOAuthCallback: (cb) => window.forge.onOAuthCallback(cb),
+  notifyRendererReady: () => window.forge.notifyRendererReady(),
+  syncWindowTabs: (paths) => window.forge.syncWindowTabs(paths),
+  onFocusTab: (handler) => window.forge.onFocusTab(handler),
+  onNewTab: (handler) => window.forge.onNewTab(handler),
+  onNewTask: (handler) => window.forge.onNewTask(handler),
+  addRecentDocument: (path) => window.forge.addRecentDocument(path),
 };
 ```
 
@@ -1187,7 +1187,7 @@ import { useEffect } from "react";
 import { LogInIcon, TriangleAlertIcon, Loader2Icon } from "lucide-react";
 import { TID_OAUTH_LOGIN_BUTTON, TID_OAUTH_CANCEL, TID_OAUTH_ERROR } from "@spark/shared";
 import { useOAuth } from "./hooks/useOAuth.js";
-import { useZCodeStore } from "./store/StoreProvider.js";
+import { useForgeStore } from "./store/StoreProvider.js";
 import { Alert, AlertDescription } from "./components/ui/alert.js";
 import { Button } from "./components/ui/button.js";
 import {
@@ -1197,7 +1197,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./components/ui/dialog.js";
-import { useZCodeIntl } from "./i18n/IntlProvider.js";
+import { useForgeIntl } from "./i18n/IntlProvider.js";
 
 interface LoginDialogProps {
   open: boolean;
@@ -1205,11 +1205,11 @@ interface LoginDialogProps {
 }
 
 export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useForgeIntl();
   const { startLogin, cancel, reset, status, error } = useOAuth();
-  const user = useZCodeStore((s) => s.user);
-  const oauthError = useZCodeStore((s) => s.oauthError);
-  const setOAuthError = useZCodeStore((s) => s.setOAuthError);
+  const user = useForgeStore((s) => s.user);
+  const oauthError = useForgeStore((s) => s.oauthError);
+  const setOAuthError = useForgeStore((s) => s.setOAuthError);
 
   // Root 层 OAuth 回调失败时写入 Zustand oauthError → 弹窗显示错误
   useEffect(() => {
@@ -1347,14 +1347,14 @@ git commit -m "feat(ui): replace WelcomeScreen with LoginDialog for BigModel OAu
 
 - [ ] **Step 1.5: 修改 store/index.ts — 新增 oauthError 字段**
 
-在 `packages/ui/src/store/index.ts` 的 `ZCodeState` 接口中添加：
+在 `packages/ui/src/store/index.ts` 的 `ForgeState` 接口中添加：
 ```ts
   /** OAuth 回调错误（Root 层写入，LoginDialog 读取） */
   oauthError: string | null;
   setOAuthError: (error: string | null) => void;
 ```
 
-在 `create<ZCodeState>()` 的初始值中添加：
+在 `create<ForgeState>()` 的初始值中添加：
 ```ts
     oauthError: null,
     setOAuthError: (error: string | null) => set({ oauthError: error }),
@@ -1369,8 +1369,8 @@ git commit -m "feat(ui): replace WelcomeScreen with LoginDialog for BigModel OAu
 3. RootProps 中删除 `skipAuth`
 4. 将 `const [user, setUser] = useState<UserInfo | null>(skipAuth ? MOCK_USER : null)` 改为：
    ```ts
-   const user = useZCodeStore((s) => s.user);
-   const setUser = useZCodeStore((s) => s.setUser);
+   const user = useForgeStore((s) => s.user);
+   const setUser = useForgeStore((s) => s.setUser);
    ```
 5. 删除 `const [checked, setChecked] = useState(!!skipAuth)` — 改为根据 token 加载状态控制
 6. 启动时的 token 检查改为：
@@ -1398,7 +1398,7 @@ git commit -m "feat(ui): replace WelcomeScreen with LoginDialog for BigModel OAu
 7. 添加常驻的 OAuth 回调监听（在 RootInner 的 useEffect 中）：
    ```ts
    // 在组件顶层通过 hook 获取 setter
-   const setOAuthError = useZCodeStore((s) => s.setOAuthError);
+   const setOAuthError = useForgeStore((s) => s.setOAuthError);
 
    useEffect(() => {
      const dispose = platform.onOAuthCallback(async (url) => {
@@ -1590,20 +1590,20 @@ git commit -m "chore(desktop): remove login window, old login e2e tests, fix see
   // OAuth deep link 协议注册（macOS 打包后需要 Info.plist 中声明 CFBundleURLTypes）
   protocols: [
     {
-      name: "zcode",
+      name: "forge",
       schemes: ["spark"],
     },
   ],
   mac: {
 ```
 
-- [ ] **Step 2: 修改 AGENTS.md — 更新 window.zcode 允许列表和描述**
+- [ ] **Step 2: 修改 AGENTS.md — 更新 window.forge 允许列表和描述**
 
 在 `AGENTS.md` 第 92 行，更新"包括登录窗口"为"包括远程窗口"（删除登录窗口引用）。
 
 第 99 行更新为：
 ```
-* `window.zcode` 上只剩 `selectDirectory`、`activateOrSetWorkspace`、`connectRemote`、`log`、`openExternal`、`registerOAuthState`、`onOAuthCallback`、`notifyRendererReady`，不包含 credential
+* `window.forge` 上只剩 `selectDirectory`、`activateOrSetWorkspace`、`connectRemote`、`log`、`openExternal`、`registerOAuthState`、`onOAuthCallback`、`notifyRendererReady`，不包含 credential
 ```
 
 - [ ] **Step 3: 验证**

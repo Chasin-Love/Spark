@@ -1,4 +1,4 @@
-import type { InputRouting } from "@spark/shared/zcode-protocol-v4";
+import type { InputRouting } from "@spark/shared/forge-protocol-v4";
 import type { ConversationComposerSendOptions } from "@/v4/ConversationComposer.js";
 
 export interface PromptScrollFocusPolicyInput {

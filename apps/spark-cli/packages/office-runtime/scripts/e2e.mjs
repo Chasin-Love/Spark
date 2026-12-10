@@ -52,7 +52,7 @@ await client.connect(
 );
 const panel = await client.readResource({ uri: `ui://${name}/panel.html` });
 const html = panel.contents[0].text;
-const relaxed = panel.contents[0]._meta?.["zcode/csp"]?.wasmUnsafeEval === true;
+const relaxed = panel.contents[0]._meta?.["forge/csp"]?.wasmUnsafeEval === true;
 // Same directives as the desktop sandbox (packages/desktop/src/main/pluginSandbox/csp.ts).
 const csp = [
   "default-src 'none'",
@@ -79,7 +79,7 @@ const rpc = async (method, args) => {
 };
 const params = new URLSearchParams(location.search);
 const context = { theme: params.get('theme') || 'light', locale: params.get('locale') || 'en-US', displayMode: params.get('mode') || 'fullscreen' };
-const bridge = new AppBridge(null, {name:'office-e2e',version:'1'}, {serverTools:{},serverResources:{},message:{text:{}},updateModelContext:{text:{}},openLinks:{},experimental:{"zcode/surface":{id:"panel",stateKey:params.get("tab")||"first"}}}, {hostContext:context});
+const bridge = new AppBridge(null, {name:'office-e2e',version:'1'}, {serverTools:{},serverResources:{},message:{text:{}},updateModelContext:{text:{}},openLinks:{},experimental:{"forge/surface":{id:"panel",stateKey:params.get("tab")||"first"}}}, {hostContext:context});
 window.__messages = []; window.__context = null; window.__links = []; window.__initializations = 0;
 bridge.oncalltool = (args) => rpc('callTool', args);
 bridge.onreadresource = (args) => rpc('readResource', args);
@@ -376,7 +376,7 @@ try {
     assert.ok(
       await frame.evaluate(() =>
         [...document.fonts].some(
-          (face) => face.family.startsWith("zcode-cjk-") && face.status === "loaded",
+          (face) => face.family.startsWith("forge-cjk-") && face.status === "loaded",
         ),
       ),
       "CJK faces are registered before the page is drawn",
@@ -400,7 +400,7 @@ try {
       window.FontFace = class extends NativeFontFace {
         constructor(family, source, descriptors) {
           const local = typeof source === "string" && source.includes("local(");
-          super(family, local ? 'local("zcode-e2e-missing")' : source, descriptors);
+          super(family, local ? 'local("forge-e2e-missing")' : source, descriptors);
         }
       };
     });
@@ -408,14 +408,14 @@ try {
     await bare.frame.waitForFunction(
       () =>
         [...document.fonts].filter(
-          (face) => face.family === "zcode-cjk-fallback" && face.status === "loaded",
+          (face) => face.family === "forge-cjk-fallback" && face.status === "loaded",
         ).length >= 50,
       null,
       { timeout: 30000 },
     );
     assert.equal(
       await bare.frame.evaluate(() =>
-        [...document.fonts].some((face) => /^zcode-cjk-(sc|tc|jp|kr)-/.test(face.family)),
+        [...document.fonts].some((face) => /^forge-cjk-(sc|tc|jp|kr)-/.test(face.family)),
       ),
       false,
       "faces without an installed font are not registered",

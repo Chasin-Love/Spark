@@ -42,7 +42,7 @@ and `presentationWindowId` does not enter the model-visible window DTO.
 
 ## Strict native ABI
 
-The public protocol is upgraded to version `2`, runtime id `zcode-cua-pip-session-v2`. The helper handshake is ready only when native
+The public protocol is upgraded to version `2`, runtime id `forge-cua-pip-session-v2`. The helper handshake is ready only when native
 provides `pipStartVerifiedCompositeAsync`; without this ABI Auto-PiP is turned off, and falling back to v1 is forbidden
 `pipStartVerifiedAsync`。
 

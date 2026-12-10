@@ -64,7 +64,7 @@ Read this file in full before authoring. Reread truncated ranges in smaller call
 
 - Keep the fragment as the editable inline source. When the user explicitly asks to save, export, or publish a visualization that is already shown in the conversation, render it with `python3 scripts/render.py <absolute-fragment-path> <destination>.html`.
 - Apply this export flow only when the user explicitly asks to turn the existing inline source or visualization into a website. For a general website request, build a new responsive site in the output directory or open project, without applying this skill's guidance.
-- Keep only `window.zcode.widgetState` and `window.zcode.setWidgetState` calls from window\.zcode.\* when exporting: the standalone wrapper supplies fallback state storage. Replace other host-only interactions before using the standalone HTML outside Spark.
+- Keep only `window.forge.widgetState` and `window.forge.setWidgetState` calls from window\.forge.\* when exporting: the standalone wrapper supplies fallback state storage. Replace other host-only interactions before using the standalone HTML outside Spark.
 - The Spark inline host does not provide Sites publishing. Export standalone HTML when requested; use an available hosting workflow only when the user asks to publish.
 
 ## Runtime styles
@@ -97,14 +97,14 @@ Read this file in full before authoring. Reread truncated ranges in smaller call
 Choose the smallest composition that fits.
 
 - Prefer interaction detail over permanent panels, toolbars, repeated legends, or long stacks. Add only requested controls, use one mechanism per state, and never invent search, filter, or reset controls.
-- Keep filters, selections, and other presentation-only interactions local. For drill-down actions that ask Spark to investigate or explain selected data, call `await window.zcode.sendFollowUpMessage({ prompt, title })`, where the optional `title` is a concise confirmation-dialog heading of up to 250 characters. Include the selected values and requested investigation in the prompt, and label the action clearly.
-- For external destinations, use a normal `<a href="https://example.com/subscribe">` link. If a button needs scripted handling, call `await window.zcode.openExternal({ href })` from its user click handler; see [API](references/api.md#external-links). Use an absolute HTTP(S) URL. Keep `#fragment` links for navigation within the page.
+- Keep filters, selections, and other presentation-only interactions local. For drill-down actions that ask Spark to investigate or explain selected data, call `await window.forge.sendFollowUpMessage({ prompt, title })`, where the optional `title` is a concise confirmation-dialog heading of up to 250 characters. Include the selected values and requested investigation in the prompt, and label the action clearly.
+- For external destinations, use a normal `<a href="https://example.com/subscribe">` link. If a button needs scripted handling, call `await window.forge.openExternal({ href })` from its user click handler; see [API](references/api.md#external-links). Use an absolute HTTP(S) URL. Keep `#fragment` links for navigation within the page.
 - Show only metrics that explain the requested behavior. Put live values in control headers or on the visual before cards. Treat maxima as ceilings, not targets. Never invent qualitative scores, status cards, or secondary fact grids to fill space.
 
 ### Remembering inline interaction state
 
-- Read saved state from `window.zcode.widgetState` when rendering. Listen for `zcode:set_globals` and apply `event.detail.globals.widgetState` when present. Use defaults for missing or incompatible state.
-- After meaningful interactions, call `window.zcode.setWidgetState({ modelContent, privateContent }).catch(() => {})`. Updates are acknowledged after the host persists them. Both fields accept JSON or `null` and may be omitted (treated as `null`). Each call replaces the snapshot; keep it under 16 KiB. Never save on load or state events.
+- Read saved state from `window.forge.widgetState` when rendering. Listen for `forge:set_globals` and apply `event.detail.globals.widgetState` when present. Use defaults for missing or incompatible state.
+- After meaningful interactions, call `window.forge.setWidgetState({ modelContent, privateContent }).catch(() => {})`. Updates are acknowledged after the host persists them. Both fields accept JSON or `null` and may be omitted (treated as `null`). Each call replaces the snapshot; keep it under 16 KiB. Never save on load or state events.
 - Put choices useful for follow-up questions in `modelContent`, UI details worth restoring in `privateContent`, and transient or recomputable values in memory. Only `modelContent` may reach the model: delivery is best-effort and not guaranteed across clients. Never rely on it; saving never starts a turn. No secrets or images.
 
 ### UI mockups
@@ -277,5 +277,5 @@ Use the host typography scale: body and controls use the body size; h1 is body +
 
 - Emit inline references only when the Desktop context advertises Gen UI and the environment lists its session output directory; otherwise return an ordinary HTML artifact. Paths must be absolute on the executor, inside that session directory, with no symlinks or parent traversal. The host renders completed assistant messages only.
 - The frame starts at 240px, follows content height up to 10,000px, and has a host-compensated 5px paint gutter. These are implementation limits, not a target height or a reason to add padding. Secondary annotations are optional; there is no required footer.
-- `window.zcode` exposes widget state, state saving, follow-up messages, and `openExternal({ href })`. See [API](references/api.md) for external links, acknowledgement, cancellation, and Tweak object bindings. The standalone export supplies state fallback, not Agent access.
+- `window.forge` exposes widget state, state saving, follow-up messages, and `openExternal({ href })`. See [API](references/api.md) for external links, acknowledgement, cancellation, and Tweak object bindings. The standalone export supplies state fallback, not Agent access.
 - Older Unicode references and `::visualize{path="..."}` references remain supported for historical replies. Generate the `::visualize` JSON reference described above for new replies.

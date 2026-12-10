@@ -83,7 +83,7 @@ function fakeArtifactStore(options?: { binary?: boolean; failWith?: Error }): {
   const writes: RecordedWrite[] = [];
   const receipt = (index: number, bytes: number, contentType: string): ToolArtifactWriteResult => ({
     id: `artifact-${index}`,
-    uri: `zcode-artifact://${SESSION_ID}/artifact-${index}`,
+    uri: `forge-artifact://${SESSION_ID}/artifact-${index}`,
     path: `/store/${SESSION_ID}/artifact-${index}`,
     bytes,
     contentType,
@@ -196,7 +196,7 @@ let workspace: string;
 let outside: string;
 
 beforeAll(async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-dwf-artifact-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-dwf-artifact-"));
   workspace = join(root, "workspace");
   outside = join(root, "outside");
   await mkdir(join(workspace, "out"), { recursive: true });
@@ -234,7 +234,7 @@ describe("workflow driver — 产物发布（artifact.file）", () => {
       description: "本轮的性能回归",
       contentType: "application/pdf",
       bytes: Buffer.byteLength("%PDF-1.7\n…", "utf8"),
-      uri: `zcode-artifact://${SESSION_ID}/artifact-1`,
+      uri: `forge-artifact://${SESSION_ID}/artifact-1`,
       sourcePath: "out/report.pdf",
     });
     // publishedAt is filled by the driver (the engine has no clock), and must be a moment within this call.

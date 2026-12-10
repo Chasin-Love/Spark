@@ -1,6 +1,6 @@
 # Spark 中国区登录与关联套餐接入计划
 
-当前技术方案见[分区登录与账号关联技术方案](../zcode-login-rework.md)。本文件保留逐文件影响分析、候选验收场景与联调证据，作为实施附件。
+当前技术方案见[分区登录与账号关联技术方案](../forge-login-rework.md)。本文件保留逐文件影响分析、候选验收场景与联调证据，作为实施附件。
 
 状态：客户端实施与本地合成验收已落地；真实账号/上游接口及目标设备验收尚未闭环。用户已确认按现有OAuth实现、无升级弹窗、不强退、单按钮区域切换。早期分析和问题表作为历史保留，当前状态以文末“完整性核对”及后端确认补充为准。
 
@@ -61,7 +61,7 @@
 | Spark user ID        | 登录/profile 的 `user.user_id`                                | 会话、设备、权限等业务身份           | 不用上游 `sub`、customer ID 覆盖     |
 | 上游 Z.ai user ID    | 返回的 `zai.user_id`                                          | 上游账号身份与关联校验               | 不当作 Spark 业务 ID                 |
 | BigModel customer ID | 返回的 `bigmodel.customer_id`                                 | BigModel 账号／套餐调用所需身份      | 不写成第二个已登录 Spark 用户        |
-| Spark JWT            | 登录响应 `token`；现有 `zcodejwttoken`                        | Spark API、Relay、官方能力的用户身份 | 不发给 BigModel 充当其登录 JWT       |
+| Spark JWT            | 登录响应 `token`；现有 `forgejwttoken`                        | Spark API、Relay、官方能力的用户身份 | 不发给 BigModel 充当其登录 JWT       |
 | Z.ai token           | 当前海外流程先取 OAuth token，再换业务 JWT                    | 仅访问明确匹配的区域和接口           | 中国区能否沿用转换必须实测           |
 | BigModel JWT         | 返回的 `bigmodel.access_token`                                | 关联账号的 MaaS 请求                 | 不用残留的另一个用户 token 兜底      |
 | 套餐家族／选择       | Account Source、`providerFamilyDomain`、connection selections | 指定使用哪个套餐及个人／团队范围     | 不等同于 OAuth 登录 provider         |
@@ -120,7 +120,7 @@ flowchart TD
 
 ### T01 定义契约与区域配置
 
-文件：`packages/shared/src/oauth.ts`、`packages/shared/src/zcodeEndpoint.ts`、`packages/services/src/oauth/runtimeConfig.ts`、`packages/services/src/oauth/providers/index.ts`、`packages/services/src/oauth/providers/zaiProviderConfig.ts`。
+文件：`packages/shared/src/oauth.ts`、`packages/shared/src/forgeEndpoint.ts`、`packages/services/src/oauth/runtimeConfig.ts`、`packages/services/src/oauth/providers/index.ts`、`packages/services/src/oauth/providers/zaiProviderConfig.ts`。
 
 - 为 `zai_cn` 定义稳定常量及“已支持的 Spark 登录 provider”判断，避免继续散落二元比较。保留通用 OAuth 扩展类型，不让任意字符串自动得到 Spark 凭据权限。
 - 复用既有环境配置解析，明确每个区域的 authorize/token/profile/业务 origin、client ID、redirect URI。服务端 flow 返回 authorize URL 时原样打开，不自行拼另一区域参数。
@@ -368,7 +368,7 @@ sequenceDiagram
 | 4 多端兼容        | T10～T11；远端协议与 CLI/Web 适用项                       | 同步不半写；旧版本行为明确；手机/远端实际验证              |
 | 5 交付            | 最终 diff、文档、必要检查、运行证据                       | 全部本期必要验收通过才提交；未验证项明确保留               |
 
-先更新：`docs/zcode-login-rework.md`、`docs/ui/login-page.md`、`docs/oauth/desktop-oauth-polling.md`。涉及账号家族、PAT、远端、MCP 的契约改变时同步对应现有文档，不再新建互相重复的事实源。
+先更新：`docs/forge-login-rework.md`、`docs/ui/login-page.md`、`docs/oauth/desktop-oauth-polling.md`。涉及账号家族、PAT、远端、MCP 的契约改变时同步对应现有文档，不再新建互相重复的事实源。
 
 代码验证（实施阶段执行，本次计划不宣称已运行）：
 

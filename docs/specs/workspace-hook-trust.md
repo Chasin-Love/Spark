@@ -15,7 +15,7 @@
 | 状态      | 已实施；当前交互为 persistent-only + soft-gate，静态与自动化检查完成，最终真实 Desktop 人工验收由产品方执行                                                                                                         |
 | 日期      | 2026-08-07                                                                                                                                                                                                          |
 | 适用范围  | Spark CLI Runtime、Spark Protocol v4、Desktop/Web UI、Remote Workspace、Headless CLI                                                                                                                                |
-| 主要对象  | workspace/project 级 `zcode.json` 与 `.spark/config.json` Hooks                                                                                                                                                     |
+| 主要对象  | workspace/project 级 `forge.json` 与 `.spark/config.json` Hooks                                                                                                                                                     |
 | 安全基线  | 默认拒绝、显式授权、声明变化按条失效、策略拒绝优先                                                                                                                                                                  |
 | 关联文档  | `docs/security/deep-link-project-trust-boundary.md`；`docs/web-remote-control/web-remote-control-architecture.md`；`docs/web-remote-control/task-realtime-sync.md`；`docs/web-remote-control-task-command-queue.md` |
 | 交互方案  | `设置 → 钩子 → 工作区` 内完成审核；不使用任务页独立 Trust Dialog                                                                                                                                                    |
@@ -103,7 +103,7 @@ effectiveRunnable  本次上下文中是否实际允许执行
 在 Git worktree 内，项目配置从当前目录向 worktree root 发现：
 
 ```text
-<dir>/zcode.json
+<dir>/forge.json
 <dir>/.spark/config.json
 ```
 
@@ -132,7 +132,7 @@ V4 composer 会提前创建 draft session，但 draft prewarm 不执行 Hook。
 
 ### 3.1 Workspace Hook / Project Hook
 
-来源于 workspace 项目配置发现范围内 `zcode.json`、`.spark/config.json` 或显式 `projectConfigPath` 的 Hook。
+来源于 workspace 项目配置发现范围内 `forge.json`、`.spark/config.json` 或显式 `projectConfigPath` 的 Hook。
 
 本文统一称为 **Workspace Hook**；代码来源枚举建议使用 `project`，以保持与现有 `ConfigScope.Project` 一致。
 
@@ -586,7 +586,7 @@ core flow registry 是 mutation 契约 owner（supersede/validate 语义），�
 
 `adapters/config/schema.ts` 的 hooksSchema 副本与 `shared/workspace-hook-config.ts` 逐字段等价。曾尝试三项收敛，均被依赖现实阻断：
 
-- re-export shared schema：两个 pnpm workspace 解析出**物理不同的 zod 实例**（adapters 4.4.3 / shared 4.3.6，lockfile 分区），shared schema 嵌入本包 `ZCodeConfigFileSchema` 组合后，dts 引用 foreign zod 内部类型触发 TS2742（"not portable"）；
+- re-export shared schema：两个 pnpm workspace 解析出**物理不同的 zod 实例**（adapters 4.4.3 / shared 4.3.6，lockfile 分区），shared schema 嵌入本包 `ForgeConfigFileSchema` 组合后，dts 引用 foreign zod 内部类型触发 TS2742（"not portable"）；
 - 显式 `typeof` 注解：可命名 re-export 的四个 const，但组合 schema（SparkConfigFileSchema）的推断类型仍携带 foreign 引用，注解传染到输出类型循环（TS2502/2456）；
 - 统一 zod 版本（^4.4.3）：需要滚动根 pnpm-lock 且 shared 的全部 protocol schema 依赖 zod strict/passthrough 语义，minor 升级存在行为漂移风险与合并成本——**否决，除非产品级决策**。
 
@@ -815,7 +815,7 @@ effectiveRunnable =
   AND workspace security revision has been validated
 ```
 
-对于祖先目录、`zcode.json`、显式 projectConfigPath 或其他 settings service 不能安全回写的 project Hook，`editable=false`。`.agents/settings.json`、`.claude/settings.json` 等 compatibility rows 保持 disabled/read-only，但不进入 Runtime Trust snapshot。
+对于祖先目录、`forge.json`、显式 projectConfigPath 或其他 settings service 不能安全回写的 project Hook，`editable=false`。`.agents/settings.json`、`.claude/settings.json` 等 compatibility rows 保持 disabled/read-only，但不进入 Runtime Trust snapshot。
 
 ### 10.4 状态转换
 
@@ -851,7 +851,7 @@ interface WorkspaceHookBundleSnapshot {
     canonicalPath: string;
     baseDir: string;
     discoveryOrder: number;
-    configFileKind: "zcode.json" | ".spark/config.json" | "explicit";
+    configFileKind: "forge.json" | ".spark/config.json" | "explicit";
     explicitProjectConfig: boolean;
     editable: boolean;
     hooksRoot: {
@@ -1187,7 +1187,7 @@ Trust / 信任当前 Hook 声明
   - Admission 固定为 blocked，reason `workspace_hook_script_unavailable`，不进入 pending trust 计数，即使存在匹配 record 也不放行；
     Trust store 损坏时原因按 store 报告（`workspace_hooks_blocked_untrusted`），store 优先；
   - 设置页该行开关锁定关闭，不显示“信任”按钮，改为说明“入口脚本不存在或无法读取”（5 种语言）；
-  - Review response、Settings 预信任和 `zcode hooks trust` 选中入口不可用的条目时整条命令拒绝，不写 Trust store；
+  - Review response、Settings 预信任和 `forge hooks trust` 选中入口不可用的条目时整条命令拒绝，不写 Trust store；
     `--all-current` 只要包含入口不可用的条目也整体拒绝，并列出这些条目。
 - `missing` 与 `unverifiable` 仍进入 digest（只记状态类型，不记错误细节），保证它们的 digest 与任何 `file` 状态的 digest 不同。
 - 文件出现或恢复可读后，下一次 discovery 按实际内容生成 `file` 状态和新 digest，该条变为 pending，由用户首次信任。
@@ -1195,7 +1195,7 @@ Trust / 信任当前 Hook 声明
   同时读取的入口最多 8 个，避免大量 Hook 一次打开过多文件（EMFILE）。`handle.stat()` 这类无法取消的挂起调用
   会占用句柄直到操作系统返回，数量受同一上限约束。
 - Settings（`hooksService`）、CLI Runtime（`createConfigWithPluginMigrations`）、审核中的 toggle 重建和
-  `zcode hooks trust` 必须调用同一个 shared 函数，在 workspace 根目录下计算 `scriptEntry`，保证 digest parity（D20）。
+  `forge hooks trust` 必须调用同一个 shared 函数，在 workspace 根目录下计算 `scriptEntry`，保证 digest parity（D20）。
   同步的 `createConfig` 不读文件，能识别入口的条目一律记为 `unverifiable`，因此按入口不可用处理，不会退回无 `scriptEntry` 的旧 digest。
 - 受管 worktree（D23）中入口路径相对 cwd 记录。脚本已提交且内容相同时，源仓库与 worktree 得到同一 digest。
 
@@ -1727,7 +1727,7 @@ Trust”以及按钮/开关展示，不得形成第二套安全语义：
 | Config    | Runtime enabled / Source enabled / Hook enabled / Read-only source      |
 | Trust     | Pending persistent Trust / Trusted persistent / Policy denied / Changed |
 | Effective | 仅用于锁定开关，不渲染“将运行/不会运行”徽章                             |
-| Source    | `zcode.json`、`.spark/config.json`、user、plugin、internal              |
+| Source    | `forge.json`、`.spark/config.json`、user、plugin、internal              |
 
 若当前没有 task/session，Hooks service 可通过只读 Agent control plane 使用同一 discovery resolver
 获取静态 snapshot；点击 Trust 时必须再由 Agent 重验 identity、bundle 与 declaration digest，
@@ -2081,12 +2081,12 @@ apps/spark-cli/packages/core/src/hooks/workspace-hook-admission.ts
 
 主要位置：
 
-- `packages/shared/src/zcode-protocol-v4/transport.ts`
-- `packages/shared/src/zcode-protocol-v4/snapshot.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/interaction-registry.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
-- `packages/shared/src/zcode-protocol-v4/command.ts` 或实际 owner-command schema
+- `packages/shared/src/forge-protocol-v4/transport.ts`
+- `packages/shared/src/forge-protocol-v4/snapshot.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/interaction-registry.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
+- `packages/shared/src/forge-protocol-v4/command.ts` 或实际 owner-command schema
 - conversation projection/delta/snapshot contracts
 - 对应 protocol contracts/method registry
 
@@ -2108,7 +2108,7 @@ apps/spark-cli/packages/core/src/hooks/workspace-hook-admission.ts
 
 主要位置：
 
-- `packages/services/src/spark-agent/zcodeAgentService.ts`
+- `packages/services/src/spark-agent/forgeAgentService.ts`
 - `packages/services/src/hooks/hooksService.ts`
 - Desktop main ↔ renderer request/event bridge
 - task realtime owner/lease/stale-run route
@@ -2152,7 +2152,7 @@ apps/spark-cli/packages/core/src/hooks/workspace-hook-admission.ts
 - 删除独立 settings review panel、批量选择与状态徽章；
 - 未信任行只在有效运行开关左侧显示逐条 `信任`；无 session 时走 workspace Agent pretrust RPC；
 - 未信任开关显示关闭且锁定，不改写原始配置；信任成功后按真实 configured 状态恢复；
-- 祖先 `zcode.json`、上游 `.spark/config.json`、显式 projectConfigPath 等不可安全回写来源显示只读 toggle 与 `Open source config`；
+- 祖先 `forge.json`、上游 `.spark/config.json`、显式 projectConfigPath 等不可安全回写来源显示只读 toggle 与 `Open source config`；
 - `.agents/.claude` compatibility rows 保持 disabled/read-only，且不进入 Trust snapshot；
 - draft pending/invalidation、policy deny、execution status 和 provenance；
 - Desktop 与手机 Web 均实现响应式审核 UI，复用现有设置页 design tokens，避免独立视觉系统。
@@ -2318,7 +2318,7 @@ HookRunBlocked
 | CFG13 | 仅 configured gates 变化                                                                                                       | declaration digest 不变，bundle digest 变化                                                                                                              |
 | CFG14 | Settings `hooks.enabled` 缺省                                                                                                  | 与 Runtime `enabled !== false` 的权威 resolver 一致                                                                                                      |
 | CFG15 | root 与 cwd 多配置文件                                                                                                         | source 顺序、provenance 与 digest 稳定                                                                                                                   |
-| CFG16 | 祖先 `zcode.json` / 上游 `.spark/config.json`                                                                                  | 进入 snapshot；Settings row `editable=false`                                                                                                             |
+| CFG16 | 祖先 `forge.json` / 上游 `.spark/config.json`                                                                                  | 进入 snapshot；Settings row `editable=false`                                                                                                             |
 | CFG17 | `.claude/.agents` compatibility Hook                                                                                           | disabled/read-only，不进入 Trust snapshot/pending count                                                                                                  |
 | CFG18 | 非 Git workspace                                                                                                               | 只扫描 cwd，不纳入父目录                                                                                                                                 |
 | CFG19 | JSON 空白/key 排列变化                                                                                                         | digest 不变                                                                                                                                              |
@@ -2533,13 +2533,13 @@ Phase 0 安全结论：
 已完成：
 
 - 新增 Node-only `@spark/shared/workspace-hook-discovery` subpath，CLI Adapter 与 Settings Service 共用配置路径发现、Hook schema、configured gate、timeout/max-output 归一与 digest/snapshot builder；主 `@spark/shared` browser-safe 入口不导出 Node-only 实现；
-- 自动发现继续遵循现有 root-to-cwd 语义，支持 `zcode.json`、`.spark/config.json` 与末尾追加的显式 `projectConfigPath`；非 Git workspace 只扫描 cwd，不自行扩大父目录发现范围；
+- 自动发现继续遵循现有 root-to-cwd 语义，支持 `forge.json`、`.spark/config.json` 与末尾追加的显式 `projectConfigPath`；非 Git workspace 只扫描 cwd，不自行扩大父目录发现范围；
 - `loadProjectConfigFile()` 将合法 project Hook 声明保存在独立 `hookCandidate` 通道，并产生 `config_project_hooks_pending_trust`；`normalizeProjectConfig()` 继续从 executable patch 剥离 `hooks`，candidate 不进入 `mergeConfigs()`、configured runner 或 callback construction；
 - 实现 versioned `hookDeclarationDigest` 与 `bundleDigest`：declaration digest 覆盖 source identity/order、event、matcher/order、command/process args、command async/shell、resolved timeout 与 max output；`statusMessage`、unknown passthrough 和 configured gates 不进入 declaration digest；configured gates 与 source root 原始值进入 bundle digest；
 - snapshot 通过 contracts schema 二次校验并深冻结；JSON 空白与 key 排列不影响 digest，`timeout`/`timeoutMs` 经相同 resolver 归一后语义等价；
 - configured gate 固化为 `sourceRootEnabled = source.enabled !== false`、`declarationEnabled = hook.enabled !== false`、`runtimeHooksEnabled = merged hooks.enabled === true`，三者共同决定 `configuredEnabled`；仅 gate 变化保持 declaration digest 不变并改变 bundle digest；
 - Core configured runner 复用同一 `resolveWorkspaceHookTimeoutMs()` 与 `resolveWorkspaceHookMaxOutputBytes()`，避免 Trust canonicalization 和真实 runner 的数值边界分叉；
-- Settings `loadHooks()` 返回同一 canonical `workspaceHookSnapshot`，Hook row 暴露 `configuredState`、`workspaceHook` 与 `editable`；只有当前 workspace 的 `.spark/config.json` 可编辑，ancestor config、`zcode.json` 和显式配置只读；
+- Settings `loadHooks()` 返回同一 canonical `workspaceHookSnapshot`，Hook row 暴露 `configuredState`、`workspaceHook` 与 `editable`；只有当前 workspace 的 `.spark/config.json` 可编辑，ancestor config、`forge.json` 和显式配置只读；
 - `.agents/.claude` compatibility rows 保持 disabled/read-only，不进入 Trust snapshot、bundle digest 或 pending 数量；保存设置时只写 user config 与当前 workspace `.spark/config.json`，不会把只读 ancestor/project 声明复制到当前文件；
 - 新增 `.spark/config.json` 原子 mutation primitive：同目录 temp file 写入、`fsync`、`close` 后 atomic rename；rename 前失败时保留原文件并清理 temp file；
 - 本地 Phase 1 identity 暂沿用现有 `workspaceIdentity?.trim() || workspacePath` 语义，并明确不调用 `realpath`。
@@ -2606,7 +2606,7 @@ Phase 2 安全结论：
 #### Phase 3 冻结实施决策（2026-08-06）
 
 1. **异步 Trust store bootstrap 不改变同步 App 构造契约**
-   - `createZCodeApp()` 继续同步返回；Bootstrap 创建一次 `workspaceHookTrustReady` Promise，异步完成 user-only Trust store 路径解析与 `load()`；
+   - `createForgeApp()` 继续同步返回；Bootstrap 创建一次 `workspaceHookTrustReady` Promise，异步完成 user-only Trust store 路径解析与 `load()`；
    - Promise 只在首次 activation admission 前等待。加载成功后 persistent records 与 store status 一次性灌入宿主级 coordinator；加载失败转换为 `corrupt/fail-closed` 内存状态，不阻断 user/plugin/internal Hook 和主任务；
    - 每次 Hook dispatch 禁止等待该 Promise、读取文件、访问网络、重新 discovery 或重新计算 digest。
 
@@ -2623,7 +2623,7 @@ Phase 2 安全结论：
 4. **Shared activation 与 per-dispatch gate 分工**
 
 ```text
-createZCodeApp (sync)
+createForgeApp (sync)
   -> create coordinator
   -> start workspaceHookTrustReady (async store load)
   -> construct Runtime with immutable snapshot + admission port
@@ -2671,7 +2671,7 @@ for each project registration
 - `InMemoryHookRunner` 在 `HookRunStarted`、stdin temp file、ExecutionPort 和 background Promise 之前执行同步 admission gate；blocked async Hook 不产生后台任务；
 - pending/revoked/policy/corrupt/mismatch 使用稳定 reason code 产生 `HookRunBlocked`，descriptor 保持 `sourceKind=project` 与 client-visible；只跳过 project entry，不阻断主任务；
 - mixed-source registrations 按 user → project → internal/plugin 插入，原有来源相对顺序与 mailbox 后注册顺序不变；
-- Bootstrap 新增异步 user-only Trust store bootstrap：`createZCodeApp()` 保持同步，首次 SessionStart activation 等待 store load；失败转为内存 fail-closed，不影响其他来源 Hook；
+- Bootstrap 新增异步 user-only Trust store bootstrap：`createForgeApp()` 保持同步，首次 SessionStart activation 等待 store load；失败转为内存 fail-closed，不影响其他来源 Hook；
 - 单元与 Bootstrap 集成测试覆盖 pending startup、exact persistent、revoke revision、policy hot deny、snapshot mismatch、blocked async、mixed-source 顺序、startup/resume shared guard，以及真实 Trust store pretrust 后执行。
 
 Phase 3 安全结论：
@@ -2701,7 +2701,7 @@ Phase 3 安全结论：
 
 4. **Decision 使用独立 v4 command，不走 `resolveInteraction`**
    - 新增 `respondWorkspaceHookReview` command，payload 必须包含 `workspaceIdentity + bundleDigest + reviewFlowId + generation + interactionId` 与 decision；
-   - handler 只调用 `ZCodeApp.respondWorkspaceHookReview()` 受限 API；Runtime registry 校验 session/workspace/bundle/current generation 后才提交；
+   - handler 只调用 `ForgeApp.respondWorkspaceHookReview()` 受限 API；Runtime registry 校验 session/workspace/bundle/current generation 后才提交；
    - unknown、resolved、superseded、expired 或 snapshot mismatch 返回稳定 reason，绝不写 store；同 generation 多端并发只有第一份 commit 成功。
 
 5. **Toggle 只允许改变当前 snapshot 中 editable declaration 的 configured gate**
@@ -2799,9 +2799,9 @@ Phase 4 安全结论：
 - Hooks Settings 行内 Trust 支持窄屏布局；Desktop/Web 仍共享同一组件、i18n 与语义 token；
 - static exact revoke 在 remote workspace 上携带并校验 `remoteSessionId`；同 path、不同 identity 或 remote session 不共享 Trust；
 - renderer pending-command registry 将 review/toggle/revoke 作为 sensitive digest 记录：网络 ACK 不明时可通过 `commands/query` 对账，但 localStorage 不保存原始 Trust decision，也不会跨 runtime epoch自动重发；
-- 新增 `zcode hooks trust status|review|grant|revoke`：输出 bundle/declaration digest 与稳定 reason code；exact grant 校验当前 digest；`--all-current` 强制 exact bundle digest 并写入逐条 records；revoke 支持 exact/all；没有 `--yes` 或环境变量旁路；
+- 新增 `forge hooks trust status|review|grant|revoke`：输出 bundle/declaration digest 与稳定 reason code；exact grant 校验当前 digest；`--all-current` 强制 exact bundle digest 并写入逐条 records；revoke 支持 exact/all；没有 `--yes` 或环境变量旁路；
 - Headless project Hook 未 Trust 时保持 Hook skipped、任务继续，并在 stderr（JSON 模式为 structured `workspaceHookTrust` 字段）输出 workspace identity、bundle、pending declaration digests 与 pretrust 命令；
-- Trusted embedder 在独立 App 路径可通过 `ZCodeAppOptions.workspaceHookPolicy` 注入静态 managed policy；Protocol Host 必须持有 `WorkspaceHookPolicyProvider`，并将同一实例注入 session Runtime 与无 session Settings pretrust。两者均不从 workspace/project 文件解析，`deny`/`allow_trusted_only` 仍高于 user persistent Trust；
+- Trusted embedder 在独立 App 路径可通过 `ForgeAppOptions.workspaceHookPolicy` 注入静态 managed policy；Protocol Host 必须持有 `WorkspaceHookPolicyProvider`，并将同一实例注入 session Runtime 与无 session Settings pretrust。两者均不从 workspace/project 文件解析，`deny`/`allow_trusted_only` 仍高于 user persistent Trust；
 - Workspace Hook CLI/discovery 新路径使用 async read/access/stat；Trust store mutation 继续复用锁、temp write、fsync 与 atomic rename。
 
 Phase 5 路由决策说明：
@@ -2827,7 +2827,7 @@ Phase 5 安全结论：
 
 #### Phase 6 实现记录（2026-08-06）
 
-- `ZCodeAppOptions.workspaceHookTrustEnabled` 成为 trusted bootstrap rollout gate；通用 App 缺省为 false，Spark Protocol 的 Desktop/Web/Mobile workspace Host 在受信边界显式传 true；workspace/project 配置和环境变量不能设置该值。
+- `ForgeAppOptions.workspaceHookTrustEnabled` 成为 trusted bootstrap rollout gate；通用 App 缺省为 false，Spark Protocol 的 Desktop/Web/Mobile workspace Host 在受信边界显式传 true；workspace/project 配置和环境变量不能设置该值。
 - flag 关闭时 Runtime 仍保留 project Hook snapshot/blocked lifecycle，但不创建 Trust store adapter、不读取已有 records、不创建 review request，所有 dispatch 返回 `workspace_hooks_feature_disabled`；Trust 文件原样保留。
 - flag 开启时沿用 Phase 3-5 admission；managed `deny` 继续高于 persistent Trust，并通过 security revision 在下一次 dispatch gate 生效。
 - 使用现有 `Logger` Port 增加稳定 `workspace_hook.*` 结构化 telemetry：review created、selected persistent Trust、timeout、stale/superseded、snapshot mismatch、policy blocked、Trust store failure、toggle/write/rebuild failure 与 feature disabled。
@@ -2921,7 +2921,7 @@ Trust store schema 升级失败时：
 
 以下问题不改变已经确定的安全语义，但实现前需固化工程参数：
 
-1. **CLI 最终命名**：`zcode hooks trust ...` 或更短命名；TTY 可以使用 index 选择，但最终必须校验 digest。
+1. **CLI 最终命名**：`forge hooks trust ...` 或更短命名；TTY 可以使用 index 选择，但最终必须校验 digest。
 2. **本地 workspace identity 的长期规范化**：Phase 1 暂沿用现有 `workspaceIdentity?.trim() || workspacePath`，且不调用 `realpath`；在 Trust store 落地前仍需决定是否引入 versioned identity resolver 与可验证 migration。
 3. **Trust store 跨 Desktop/CLI storage root 的最终统一**：Phase 2 已实现 user CLI storage root 下 `security/workspace-hook-trust-v1.json`，且 project 不能覆盖；Desktop Host 接入时需确认是否复用同一路径或通过受信任 storage provider 映射到同一设备域。
 4. **审核 timeout 最终值**：当前建议 10 分钟；数值可调整，但到期只让 immutable request 过期，不写用户决定，reconnect 不重置。

@@ -7,7 +7,7 @@ Spark's built-in browser supports adding web page elements to the chat context o
 1. The element pick button in the Browser toolbar enters picking mode.
 2. `EmbeddedBrowserPane` temporarily injects the picker via Electron `webview.executeJavaScript`.
 3. On hover the page shows a highlight and basic-info overlay inside; on click it captures the current element and exits; Esc cancels the picking state.
-4. The Renderer dispatches the `zcode:web-element-context-add-to-chat` event.
+4. The Renderer dispatches the `forge:web-element-context-add-to-chat` event.
 5. The chat composer shows the web element chip, assembling the context into a Markdown text block on send.
 
 ## V4 Composer Wiring

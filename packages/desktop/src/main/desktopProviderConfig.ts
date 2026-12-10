@@ -13,10 +13,10 @@ export function resolveSparkBuiltinProviderConfigFilePath(options?: {
   if (options?.isPackaged ?? app.isPackaged) {
     return join(
       options?.resourcesPath ?? process.resourcesPath,
-      "config/provider/zcode-builtin.json",
+      "config/provider/forge-builtin.json",
     );
   }
   // Dev has no resources copy step, so it must read the same source file as the build-injected production environment.
-  const filename = SPARK_ENV === "production" ? "zcode-builtin.json" : "zcode-builtin.test.json";
+  const filename = SPARK_ENV === "production" ? "forge-builtin.json" : "forge-builtin.test.json";
   return join(options?.appPath ?? app.getAppPath(), "../../config/provider", filename);
 }

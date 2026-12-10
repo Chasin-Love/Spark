@@ -110,7 +110,7 @@ Run the Task 1 Vitest command. Expected: all tests pass.
 - Create: `packages/desktop/test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-chat-find-refocus.test.ts`
 
 **Interfaces:**
-- Consumes: WDIO-only `window.__zcodeSessionStoreE2E` bridge.
+- Consumes: WDIO-only `window.__forgeSessionStoreE2E` bridge.
 - Produces: `CFR` pending manual-review evidence for catalog `CF01`; no provider requests.
 
 - [x] **Step 1: Write the E2E reproduction**
@@ -142,7 +142,7 @@ git diff --check
 
 - [x] **Step 2: Review diff and repository state**
 
-Confirm no unrelated tracked files or the pre-existing untracked `.agents/skills/zcode-rum-crash-triage/` are staged.
+Confirm no unrelated tracked files or the pre-existing untracked `.agents/skills/forge-rum-crash-triage/` are staged.
 
 - [x] **Step 3: Commit implementation**
 
@@ -195,7 +195,7 @@ Run the Task 5 Vitest command. Expected: all tests pass.
 - Modify: `docs/testing/conversation-session-e2e-coverage-matrix.md`
 
 **Interfaces:**
-- Keeps: the existing provider-free `CFR` pending case and `window.__zcodeSessionStoreE2E` conversation injection.
+- Keeps: the existing provider-free `CFR` pending case and `window.__forgeSessionStoreE2E` conversation injection.
 - Adds: a case-local Git workspace file with one file-change marker and enough lines to prove scroll-away/re-center behavior.
 - Produces: manual-review evidence for both accepted catalog cases CF01 and CF02 without promotion or replay fixture admission.
 

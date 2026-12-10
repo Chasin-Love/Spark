@@ -34,7 +34,7 @@
 - 回复指导只写入 `RespondToCoordinator.metadata.modelInstructions`。不得向所有 child 的 common system prompt 无条件注入一个可能不存在的工具名。
 - `subagent_message` 除普通消息列表和标题外，也不得进入 `ReadSessionContext` 的用户可见历史摘要。
 - P0 保留现有 child tool-event mirror：`RespondToCoordinator` 可作为 parent Agent card 内的嵌套 child tool block 展示以便观察；只有 synthetic reply carrier 必须禁止显示为顶层 user bubble。
-- 不新增 app-to-agent RPC 方法。只为新的 synthetic source 更新 `packages/shared/src/zcode-protocol/index.ts` 运行时 schema。
+- 不新增 app-to-agent RPC 方法。只为新的 synthetic source 更新 `packages/shared/src/forge-protocol/index.ts` 运行时 schema。
 - 桌面 `desktop-continuous` 和手机 `web-remote-replayable` 继续共享同一 host/agent runtime；本轮 E2E 只证明桌面主路径，shared protocol/visibility 单测证明 replayable payload 不被 schema 拒绝或渲染成用户气泡。
 - 不修改 workspace identity、workspace path、remote session routing 或 client command queue 语义。
 - 新增功能先写 spec 和 case/matrix，再写实现。
@@ -144,7 +144,7 @@ Provider-visible payload：
 | `apps/spark-cli/packages/contracts/src/tools/index.ts`                         | 导出 tool contract                                                                |
 | `apps/spark-cli/packages/contracts/src/index.ts`                               | 导出 coordinator port                                                             |
 | `apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts`       | 增加 `subagent_message` synthetic source                                          |
-| `packages/shared/src/zcode-protocol/index.ts`                                  | 接受 `subagent_message` source/inputSource                                        |
+| `packages/shared/src/forge-protocol/index.ts`                                  | 接受 `subagent_message` source/inputSource                                        |
 | `apps/spark-cli/packages/core/src/tool/handlers/index.ts`                      | 注册 child-only tool                                                              |
 | `apps/spark-cli/packages/core/src/tool/types.ts`                               | ToolExecutionContext 增加 coordinator port，并增加 `allowedInPlanMode` capability |
 | `apps/spark-cli/packages/core/src/tool/executor/types.ts`                      | executor options/deps 增加 coordinator port                                       |
@@ -171,9 +171,9 @@ Provider-visible payload：
 | `apps/spark-cli/packages/core/tests/scheduler.test.ts`                         | concurrent-safe 分组边界回归                                                      |
 | `apps/spark-cli/packages/core/tests/session-history-hydrator.test.ts`          | hydrate 语义测试                                                                  |
 | `apps/spark-cli/packages/core/tests/read-session-context-tool.test.ts`         | model-only coordinator reply 不进入 session context                               |
-| `packages/shared/test/zcodeProtocol.test.ts`                                   | protocol source 解析测试                                                          |
-| `packages/shared/src/zcode-session-visible-content.ts`                         | 增加 `subagent_message` source-only visibility fallback                           |
-| `packages/shared/test/zcodeSessionVisibleContent.test.ts`                      | model-only 消息不可见测试                                                         |
+| `packages/shared/test/forgeProtocol.test.ts`                                   | protocol source 解析测试                                                          |
+| `packages/shared/src/forge-session-visible-content.ts`                         | 增加 `subagent_message` source-only visibility fallback                           |
+| `packages/shared/test/forgeSessionVisibleContent.test.ts`                      | model-only 消息不可见测试                                                         |
 | `docs/design/v2/tool/00-tool-change-chain.md`                                  | 记录 `allowedInPlanMode` 的窄语义和禁止伪装 read-only 约束                        |
 | `scripts/test-desktop-e2e-container.sh`                                        | Docker admission 后把正式 BG25 spec 纳入 verified preset                          |
 | `docs/testing/conversation-session-docker-automation-plan.md`                  | Docker admission 工具同步准入记录                                                 |
@@ -362,8 +362,8 @@ Expected staged paths: 仅上面六个文档。若任一文件已有不可分离
 - Modify: `apps/spark-cli/packages/contracts/src/tools/index.ts`
 - Modify: `apps/spark-cli/packages/contracts/src/index.ts`
 - Modify: `apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Modify: `packages/shared/test/zcodeProtocol.test.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Modify: `packages/shared/test/forgeProtocol.test.ts`
 
 **Interfaces:**
 
@@ -535,9 +535,9 @@ export interface CoordinatorResponsePort {
 修改位置：
 
 - `apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts`
-- `packages/shared/src/zcode-protocol/index.ts`
+- `packages/shared/src/forge-protocol/index.ts`
 
-在 `packages/shared/test/zcodeProtocol.test.ts` 增加 user message 和 TurnStarted payload 对 `subagent_message` 的成功解析断言。
+在 `packages/shared/test/forgeProtocol.test.ts` 增加 user message 和 TurnStarted payload 对 `subagent_message` 的成功解析断言。
 
 - [ ] **Step 6：运行 focused tests**
 
@@ -545,7 +545,7 @@ Run:
 
 ```bash
 pnpm --filter @spark/contracts exec vitest run tests/respond-to-coordinator.test.ts
-pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts
+pnpm exec vitest run packages/shared/test/forgeProtocol.test.ts
 ```
 
 Expected: PASS。
@@ -564,7 +564,7 @@ Expected: 两条命令 exit code `0`。
 - [ ] **Step 8：提交 Phase 1**
 
 ```bash
-git add apps/spark-cli/packages/contracts/src/tools/respond-to-coordinator.ts apps/spark-cli/packages/contracts/src/interfaces/coordinator-response.port.ts apps/spark-cli/packages/contracts/src/tools/index.ts apps/spark-cli/packages/contracts/src/index.ts apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts apps/spark-cli/packages/contracts/tests/respond-to-coordinator.test.ts packages/shared/src/zcode-protocol/index.ts packages/shared/test/zcodeProtocol.test.ts
+git add apps/spark-cli/packages/contracts/src/tools/respond-to-coordinator.ts apps/spark-cli/packages/contracts/src/interfaces/coordinator-response.port.ts apps/spark-cli/packages/contracts/src/tools/index.ts apps/spark-cli/packages/contracts/src/index.ts apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts apps/spark-cli/packages/contracts/tests/respond-to-coordinator.test.ts packages/shared/src/forge-protocol/index.ts packages/shared/test/forgeProtocol.test.ts
 git diff --cached --name-only
 git commit -m "feat(cli): define subagent coordinator response contracts"
 ```
@@ -1458,8 +1458,8 @@ git commit -m "feat(cli): let subagents respond to coordinators"
 - Modify: `apps/spark-cli/packages/core/tests/runtime-tool-loop.test.ts`
 - Modify: `apps/spark-cli/packages/core/tests/subagent-explore.test.ts`
 - Modify: `apps/spark-cli/packages/core/tests/read-session-context-tool.test.ts`
-- Modify: `packages/shared/src/zcode-session-visible-content.ts`
-- Modify: `packages/shared/test/zcodeSessionVisibleContent.test.ts`
+- Modify: `packages/shared/src/forge-session-visible-content.ts`
+- Modify: `packages/shared/test/forgeSessionVisibleContent.test.ts`
 
 **Interfaces:**
 
@@ -1490,18 +1490,18 @@ expect(providerText).not.toContain("<system-reminder");
 
 - [ ] **Step 2：写 visibility fallback 和 title failing tests**
 
-在 `zcodeSessionVisibleContent.test.ts` 增加三组断言：
+在 `forgeSessionVisibleContent.test.ts` 增加三组断言：
 
 ```ts
 // canonical persisted shape：当前 visibility 逻辑应直接隐藏，用作回归断言。
-expect(getZCodeUserVisibleMessages([messageWithInfoVisibilityModelOnly])).toEqual([]);
+expect(getForgeUserVisibleMessages([messageWithInfoVisibilityModelOnly])).toEqual([]);
 
 // source-only replay fallback：没有 visibility 但 source= subagent_message 时也必须隐藏。
-expect(getZCodeUserVisibleMessages([sourceOnlySubagentMessage])).toEqual([]);
+expect(getForgeUserVisibleMessages([sourceOnlySubagentMessage])).toEqual([]);
 
 // title 不得采用 synthetic reply；仍选择真实 user text 或 target title fallback。
 expect(
-  resolveZCodeVisibleSessionTitle({
+  resolveForgeVisibleSessionTitle({
     messages: [sourceOnlySubagentMessage, realUserMessage],
     target: null,
   }),
@@ -1547,7 +1547,7 @@ Run:
 ```bash
 pnpm --filter @spark/core exec vitest run tests/session-history-hydrator.test.ts tests/runtime-tool-loop.test.ts tests/subagent-explore.test.ts -t "subagent message"
 pnpm --filter @spark/core exec vitest run tests/read-session-context-tool.test.ts -t "subagent message"
-pnpm exec vitest run packages/shared/test/zcodeSessionVisibleContent.test.ts -t "subagent message"
+pnpm exec vitest run packages/shared/test/forgeSessionVisibleContent.test.ts -t "subagent message"
 ```
 
 Expected: FAIL，hydrate source 尚未映射，source-only visibility fallback 和 ReadSessionContext skip 尚未实现。
@@ -1564,13 +1564,13 @@ if (source === "background_task" || source === "subagent_message") {
 
 `metadataFromSyntheticTextPart()` 使用同样判断，确保 hydrate 不走 legacy `source === "subagent"` 的 system reminder 分支。
 
-在 `packages/shared/src/zcode-session-visible-content.ts` 的 `MODEL_ONLY_SYNTHETIC_NOTICE_SOURCES` 增加：
+在 `packages/shared/src/forge-session-visible-content.ts` 的 `MODEL_ONLY_SYNTHETIC_NOTICE_SOURCES` 增加：
 
 ```ts
 "subagent_message",
 ```
 
-并让 `isZCodeModelOnlySyntheticUserMessage()` 同时检查 `message.info.source`，不能只检查 text part metadata：
+并让 `isForgeModelOnlySyntheticUserMessage()` 同时检查 `message.info.source`，不能只检查 text part metadata：
 
 ```ts
 if (MODEL_ONLY_SYNTHETIC_NOTICE_SOURCES.has(String(message.info.source ?? ""))) {
@@ -1587,7 +1587,7 @@ Run:
 ```bash
 pnpm --filter @spark/core exec vitest run tests/session-history-hydrator.test.ts tests/runtime-tool-loop.test.ts tests/subagent-explore.test.ts -t "subagent message"
 pnpm --filter @spark/core exec vitest run tests/read-session-context-tool.test.ts -t "subagent message"
-pnpm exec vitest run packages/shared/test/zcodeSessionVisibleContent.test.ts -t "subagent message"
+pnpm exec vitest run packages/shared/test/forgeSessionVisibleContent.test.ts -t "subagent message"
 ```
 
 Expected: PASS。
@@ -1605,7 +1605,7 @@ Expected: PASS；`task-notification` 的 active/idle、goal continuation 和 sea
 - [ ] **Step 9：提交 Phase 5**
 
 ```bash
-git add apps/spark-cli/packages/core/src/runtime/helpers/runtime-reminders.ts apps/spark-cli/packages/core/src/agent/session-history-hydrator.ts apps/spark-cli/packages/core/src/session-context/parts.ts apps/spark-cli/packages/core/tests/session-history-hydrator.test.ts apps/spark-cli/packages/core/tests/runtime-tool-loop.test.ts apps/spark-cli/packages/core/tests/subagent-explore.test.ts apps/spark-cli/packages/core/tests/read-session-context-tool.test.ts packages/shared/src/zcode-session-visible-content.ts packages/shared/test/zcodeSessionVisibleContent.test.ts
+git add apps/spark-cli/packages/core/src/runtime/helpers/runtime-reminders.ts apps/spark-cli/packages/core/src/agent/session-history-hydrator.ts apps/spark-cli/packages/core/src/session-context/parts.ts apps/spark-cli/packages/core/tests/session-history-hydrator.test.ts apps/spark-cli/packages/core/tests/runtime-tool-loop.test.ts apps/spark-cli/packages/core/tests/subagent-explore.test.ts apps/spark-cli/packages/core/tests/read-session-context-tool.test.ts packages/shared/src/forge-session-visible-content.ts packages/shared/test/forgeSessionVisibleContent.test.ts
 git diff --cached --name-only
 git commit -m "feat(cli): preserve subagent response history"
 ```
@@ -1649,7 +1649,7 @@ spec 直接放在 formal `conversation-session/` 目录，使用 provider 的正
 避免依赖开发机仓库文件：
 
 ```ts
-const E2E_ROOT = "/tmp/zcode-e2e-respond-to-coordinator";
+const E2E_ROOT = "/tmp/forge-e2e-respond-to-coordinator";
 const RELEASE_FILE = join(E2E_ROOT, "release-child-bash");
 const CONTINUED_WORK_FILE = join(E2E_ROOT, "continued-work.txt");
 ```
@@ -1785,7 +1785,7 @@ Expected: PASS。
 - [ ] **Step 2：运行 shared focused suite**
 
 ```bash
-pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts packages/shared/test/zcodeSessionVisibleContent.test.ts
+pnpm exec vitest run packages/shared/test/forgeProtocol.test.ts packages/shared/test/forgeSessionVisibleContent.test.ts
 ```
 
 Expected: PASS。

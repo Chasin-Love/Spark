@@ -75,7 +75,7 @@ These contracts are written into the spec in Task 0; later implementation must n
   - Split the provider input schema from the internal injected input schema; output gains plan-file fields.
 - Modify: `apps/spark-cli/packages/contracts/src/events/session.events.ts`
 - Modify: `apps/spark-cli/packages/contracts/src/events/event-reducer.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
   - Add plan file state / snapshot fields, keeping pending permission input.
 - Modify: `apps/spark-cli/packages/core/src/tool/types.ts`
 - Modify: `apps/spark-cli/packages/core/src/tool/executor/types.ts`
@@ -103,10 +103,10 @@ These contracts are written into the spec in Task 0; later implementation must n
 - Modify: `apps/spark-cli/packages/core/src/tool/handlers/plan-mode.ts`
 - Modify: `apps/spark-cli/packages/core/src/tool/handlers/plan-mode-prompts.ts`
   - `ExitPlanMode` reads injected input, outputs `filePath`.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts`
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Modify: `packages/ui/src/lib/zcodeSessionProjection.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Modify: `packages/ui/src/lib/forgeSessionProjection.ts`
 - Modify: `packages/ui/src/lib/toolDisplay.ts`
 - Modify: `packages/ui/src/ToolCallBlocks/ToolCallBody.tsx`
   - snapshot/replay/UI use `filePath`, pending approval schema keeps injected input.
@@ -116,9 +116,9 @@ These contracts are written into the spec in Task 0; later implementation must n
 - Test: `apps/spark-cli/packages/core/tests/runtime-compact.test.ts`
 - Test: `apps/spark-cli/packages/core/tests/runtime-persistence.test.ts`
 - Test: `packages/ui/test/toolDisplay.test.ts`
-- Test: `packages/ui/test/zcodeSessionProjection.test.ts`
-- Test: `packages/services/test/zcodeAgentService.test.ts`
-- Test: `packages/services/test/zcodeSessionService.test.ts`
+- Test: `packages/ui/test/forgeSessionProjection.test.ts`
+- Test: `packages/services/test/forgeAgentService.test.ts`
+- Test: `packages/services/test/forgeSessionService.test.ts`
 - Test: prompt trajectory fixture under `apps/spark-cli/tools/prompt-trajectory/testcases/`
 
 ---
@@ -1021,12 +1021,12 @@ Expected: commit succeeds.
 **Files:**
 - Modify: `apps/spark-cli/packages/contracts/src/events/session.events.ts`
 - Modify: `apps/spark-cli/packages/contracts/src/events/event-reducer.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/session-mode-port.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/methods/resume.ts`
 - Test: `apps/spark-cli/packages/core/tests/runtime-persistence.test.ts`
-- Test: `packages/services/test/zcodeSessionService.test.ts`
+- Test: `packages/services/test/forgeSessionService.test.ts`
 
 **Interfaces:**
 - Produces: `SessionEventType.PlanFileChanged`.
@@ -1146,7 +1146,7 @@ Run:
 ```bash
 pnpm --filter @spark/contracts exec vitest run
 pnpm --filter @spark/core exec vitest run tests/plan-mode-tool.test.ts tests/runtime-persistence.test.ts
-pnpm vitest run packages/services/test/zcodeSessionService.test.ts
+pnpm vitest run packages/services/test/forgeSessionService.test.ts
 ```
 
 Expected: PASS.
@@ -1156,7 +1156,7 @@ Expected: PASS.
 Run:
 
 ```bash
-git add apps/spark-cli/packages/contracts/src/events/session.events.ts apps/spark-cli/packages/contracts/src/events/event-reducer.ts packages/shared/src/zcode-protocol/index.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts apps/spark-cli/packages/core/src/runtime/session-mode-port.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts
+git add apps/spark-cli/packages/contracts/src/events/session.events.ts apps/spark-cli/packages/contracts/src/events/event-reducer.ts packages/shared/src/forge-protocol/index.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts apps/spark-cli/packages/core/src/runtime/session-mode-port.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts
 git commit -m "feat: persist plan file session state"
 ```
 
@@ -1324,15 +1324,15 @@ Expected: commit succeeds.
 ### Task 7: Fix Plan Payload in Pending Approval / UI / Replayable Snapshot
 
 **Files:**
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts`
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Modify: `packages/ui/src/lib/zcodeSessionProjection.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Modify: `packages/ui/src/lib/forgeSessionProjection.ts`
 - Modify: `packages/ui/src/lib/toolDisplay.ts`
 - Modify: `packages/ui/src/ToolCallBlocks/ToolCallBody.tsx`
-- Test: `packages/ui/test/zcodeSessionProjection.test.ts`
+- Test: `packages/ui/test/forgeSessionProjection.test.ts`
 - Test: `packages/ui/test/toolDisplay.test.ts`
-- Test: `packages/services/test/zcodeAgentService.test.ts`
-- Test: `packages/services/test/zcodeSessionService.test.ts`
+- Test: `packages/services/test/forgeAgentService.test.ts`
+- Test: `packages/services/test/forgeSessionService.test.ts`
 
 **Interfaces:**
 - Produces: pending ExitPlanMode elicitation `schema` includes original injected input plus `{ interaction: "plan_approval", toolName }`.
@@ -1350,7 +1350,7 @@ Expected: file is read. Apply only field/display changes; do not redesign the pl
 
 - [ ] **Step 2: Write failing pending snapshot test**
 
-In `packages/ui/test/zcodeSessionProjection.test.ts`, update the pending ExitPlanMode approval test to assert:
+In `packages/ui/test/forgeSessionProjection.test.ts`, update the pending ExitPlanMode approval test to assert:
 
 ```ts
 expect(elicitation.schema).toMatchObject({
@@ -1364,7 +1364,7 @@ expect(elicitation.schema).toMatchObject({
 Run:
 
 ```bash
-pnpm vitest run packages/ui/test/zcodeSessionProjection.test.ts -t "ExitPlanMode"
+pnpm vitest run packages/ui/test/forgeSessionProjection.test.ts -t "ExitPlanMode"
 ```
 
 Expected: FAIL because schema currently drops `permission.input`.
@@ -1385,7 +1385,7 @@ Use the existing local `isRecord` helper or add one in the file.
 
 - [ ] **Step 4: Preserve injected input in services adapter**
 
-Apply the same schema merge in `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`.
+Apply the same schema merge in `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`.
 
 - [ ] **Step 5: Update interaction broker**
 
@@ -1426,8 +1426,8 @@ Expected display path resolves to `/workspace/.claude/plans/plan-session.md`.
 Run:
 
 ```bash
-pnpm vitest run packages/ui/test/zcodeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts
-pnpm vitest run packages/services/test/zcodeAgentService.test.ts packages/services/test/zcodeSessionService.test.ts
+pnpm vitest run packages/ui/test/forgeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts
+pnpm vitest run packages/services/test/forgeAgentService.test.ts packages/services/test/forgeSessionService.test.ts
 ```
 
 Expected: PASS.
@@ -1437,7 +1437,7 @@ Expected: PASS.
 Run:
 
 ```bash
-git add packages/ui/src/lib/zcodeSessionProjection.ts packages/ui/src/lib/toolDisplay.ts packages/ui/src/ToolCallBlocks/ToolCallBody.tsx packages/ui/test/zcodeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts packages/services/test/zcodeAgentService.test.ts packages/services/test/zcodeSessionService.test.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts
+git add packages/ui/src/lib/forgeSessionProjection.ts packages/ui/src/lib/toolDisplay.ts packages/ui/src/ToolCallBlocks/ToolCallBody.tsx packages/ui/test/forgeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts packages/services/src/spark-agent/forgeTaskServiceAdapter.ts packages/services/test/forgeAgentService.test.ts packages/services/test/forgeSessionService.test.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts
 git commit -m "fix: preserve plan approval payloads in snapshots"
 ```
 
@@ -1549,7 +1549,7 @@ Run:
 
 ```bash
 pnpm --filter @spark/core exec vitest run tests/tool-contracts.test.ts tests/plan-mode-tool.test.ts tests/permission-service.test.ts tests/runtime-compact.test.ts
-pnpm vitest run packages/ui/test/zcodeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts
+pnpm vitest run packages/ui/test/forgeSessionProjection.test.ts packages/ui/test/toolDisplay.test.ts
 ```
 
 Expected: PASS.

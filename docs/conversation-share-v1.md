@@ -32,7 +32,7 @@ Desktop UI
   -> prepare -> upload -> confirm -> share URL
 
 Web preview
-  -> https://zcode.z.ai/cn/share/<share_code>
+  -> https://forge.z.ai/cn/share/<share_code>
   -> spark://share/import?code=<share_code>
   -> Desktop continuation
   -> 当前本地 workspace 新 task/session + shared_context + 全部产物
@@ -46,7 +46,7 @@ Deployment、CI Job 和回滚版本；公开 Preview 匿名访问，private Prev
 裁剪构建只安装 `@spark/web-share` 的依赖闭包。复用的 Web/UI 源文件不能依赖完整工作区的
 `node_modules` 链接；Vite 对 `@spark/shared` 根入口使用精确匹配的源码别名，避免从 Web
 目录解析失败，同时不得把 `@spark/shared/*` 子路径改写到 `index.ts/*`。Share 闭包用到的每个
-`@spark/shared/*` 子路径（如 `test-ids`、`zcode-protocol-v4`）都要在 `packages/web-share/vite.config.ts`
+`@spark/shared/*` 子路径（如 `test-ids`、`forge-protocol-v4`）都要在 `packages/web-share/vite.config.ts`
 登记精确的源码别名。隔离构建回归覆盖此约束。
 
 镜像和 nginx 路由的手工验收用 `scripts/test-web-share-build.sh`（需要本机 Docker，不需要 CUA Git
@@ -73,7 +73,7 @@ Desktop continuation 携带可选登录态，客户端不得因本地缺少 JWT 
 账号提示是排查建议，不推断分享是否存在、所属平台或 owner。中英文提供同义文案。
 
 操作区从左到右为描边「重试」和主按钮「回到首页」。首页复用既有官网地址
-`https://zcode.z.ai`，同标签页导航，不清理登录态。按钮优先并排，窄屏或长文案允许换行；
+`https://forge.z.ai`，同标签页导航，不清理登录态。按钮优先并排，窄屏或长文案允许换行；
 使用现有主题与 UI 字号 token，兼容桌面、手机 Web 和深浅主题。
 
 ```text
@@ -119,13 +119,13 @@ Share 自己承接页面级纵向滚动，不改变全局 `body/#root { overflow
 滚动之间保持独立。`MessageResponse` 的公开模式由一次性的 `TooltipProvider`、只读外链 handler 和
 citation 清理组成：本地 citation 不泄漏路径，无法匹配公开 artifact 时不渲染协议 directive。
 
-公开分享页顶部固定栏始终保持单行 64px 高度。`ZCode` 品牌、分享标题和继续 CTA 使用同一条连续
+公开分享页顶部固定栏始终保持单行 64px 高度。`Forge` 品牌、分享标题和继续 CTA 使用同一条连续
 几何轨道；完整 CTA 无法为标题保留最小可见宽度时，切换为保留可访问名称的图标 CTA，再让标题
 通过 CSS ellipsis 收缩。完整标题仍保留在可访问名称/`title` 中。`public_readonly` 始终不显示
 CTA；该响应式策略只影响 Web landing page 的展示，不改变 Deep Link、权限或 Desktop/remote 行为。
 
 当分享可继续导入时，正文时间线末尾还显示一个与顶部 CTA 样式和行为一致的“去 Spark 继续”按钮，
-按钮在正文内容栏内水平居中并复用同一个 `zcode://share/import` deep link。点击顶部或底部任一入口
+按钮在正文内容栏内水平居中并复用同一个 `forge://share/import` deep link。点击顶部或底部任一入口
 都进入相同的自动打开提示流程；`public_readonly` 仍不显示任何继续入口。底部按钮属于正文流，
 不能遮挡最后一条分享内容，也不改变分享内容的只读语义。
 
@@ -253,7 +253,7 @@ artifact 只经 `window.open` 打开、不做 `<img src>`，因此不受 `img-sr
 - 每类 Row 使用 allow-list 新建对象，删除 actions、source/root command ID、client ID、approval ID、
   active progress 和本地 artifact 引用。
 - 确定性重建 public product-turn、turn、row、entity、tool-call、artifact ID；保持 Row 稳定顺序和引用闭包。
-- descriptor 不发送 `original_path`。artifact ref 固定为 `zcode-artifact://share/<artifact_id>`。
+- descriptor 不发送 `original_path`。artifact ref 固定为 `forge-artifact://share/<artifact_id>`。
 
 选择至少包含一个 terminal product turn。每个被选 ID 必须只有一个 `turnHeader`，且状态不是
 `running`。任一分页 revision/log epoch 不一致时必须在 preparation 前失败。
@@ -397,7 +397,7 @@ PDF、Office、Markdown/HTML、视频和音频都可以成为预览候选，但 
 `~/.spark/tmp/paste-attachments/<date>/<uuid>.txt` 路径处理，不在发送时重新内联正文；分享时
 复用同一读取链路。文件已被清理、读取失败或字节发生变化时，只跳过该附件并在发布成功态展示
 `input_attachment_unavailable` warning，不把失效路径写入公开 projection。可用附件统一改写为
-`zcode-artifact://share/<artifact_id>`，不额外插入 `artifact` Row，直接通过 manifest 闭合。
+`forge-artifact://share/<artifact_id>`，不额外插入 `artifact` Row，直接通过 manifest 闭合。
 
 分享 artifact 类型增加 `text`，对应 `txt` / `text/plain`；服务端按 UTF-8 文本走与 Markdown/HTML
 一致的同步安全审核。`text` 类型与客户端、服务端和独立分享落地页同步升级后开启。
@@ -522,7 +522,7 @@ SessionPane 仍独占预检缓存和发布状态，模块不增加持久化或�
 
 ## 分享有效期与分享管理
 
-服务端契约见 zcode-server `docs/conversation-sharing-design.md` 第 17 节。本节约束客户端与 Web。
+服务端契约见 forge-server `docs/conversation-sharing-design.md` 第 17 节。本节约束客户端与 Web。
 
 ### 发布时选择有效期
 
@@ -601,10 +601,10 @@ ConversationShareManagePage（页面内唯一状态 owner）
 
 ### 来源会话（source_session_id）
 
-发布时把来源会话 ID 交给服务端，管理列表据此提供「跳转对话」。服务端契约见 zcode-server `docs/conversation-sharing-design.md` 第 17 节。
+发布时把来源会话 ID 交给服务端，管理列表据此提供「跳转对话」。服务端契约见 forge-server `docs/conversation-sharing-design.md` 第 17 节。
 
 ```text
-SessionPane(sessionId) ─publish─► services ─prepare{…, source_session_id: sessionId}─► zcode-server
+SessionPane(sessionId) ─publish─► services ─prepare{…, source_session_id: sessionId}─► forge-server
                                                        preparation → confirm → share.source_session_id
 GET /shares/mine ─► items[{…, source_session_id?}]   （只在管理 API 返回；公开 preview/continuation 不返回）
 ```
@@ -634,7 +634,7 @@ SettingsShareManagement（页面内唯一状态 owner；服务端响应是唯一
 - 停止分享和删除都弹确认对话框，文案语义与 Web 相同。
 - 行操作同一行串行、不做乐观更新：revoke/restore 用响应项替换该行，DELETE 移除该行；`not_found`/`expired` 从列表移除并提示；其他失败显示行内错误。
 - 未登录：显示登录提示和登录按钮（复用设置页 `onLogin`），登录后重新加载。
-- 已登录但请求返回 `authentication_required`：服务端 401 由 Host 全局登录失效流程处理（`auth:zcode-jwt-invalid` → Root 清空 user、弹出重新登录），页面随之进入未登录分支。全局流程不触发时（例如本地取不到 token，或 401 属于已被替换的旧凭据），页面显示登录提示和「重试」按钮，点击重新加载首屏。
+- 已登录但请求返回 `authentication_required`：服务端 401 由 Host 全局登录失效流程处理（`auth:forge-jwt-invalid` → Root 清空 user、弹出重新登录），页面随之进入未登录分支。全局流程不触发时（例如本地取不到 token，或 401 属于已被替换的旧凭据），页面显示登录提示和「重试」按钮，点击重新加载首屏。
 - 「加载更多」与行操作的响应只写回发起时的同一代列表；首屏重新加载或认证失效后，旧请求的成功和失败都丢弃。
 - 分页每页 20 条，底部「加载更多」。跳转解析只查询本页新增项的 `source_session_id`，不常驻订阅任务列表。
 - 跳转解析只读 Host 本地索引的已存在行（排除已删除），不写任何会话字段。
@@ -777,16 +777,16 @@ request-id。错误按钮与错误文案保持同一内容列，使用 24px 点�
 
 ## 导入与继续工作
 
-Web CTA 使用 `zcode://share/import?code=<share_code>`，deep link 只能携带 share code。main process
+Web CTA 使用 `forge://share/import?code=<share_code>`，deep link 只能携带 share code。main process
 只解析、缓存和投递 intent；Renderer 不按本地登录态前置拦截，统一调用 Host import service，
 由 continuation API 返回最终访问判定。share deep link 的目标窗口解析与其他 deep link 一致，
 必须走调用方注入的 `resolveApplicationWindow`（排除 CUA indicator 等辅助窗口）；窗口未就绪时
 缓存的 pending import 必须绑定目标窗口的 webContents id，只投递给目标窗口，目标窗口关闭时
 清理，不得投递给先 ready 的任意 renderer——导入会写入目标窗口激活 workspace 的
-`.zcode-share`，投递错窗口等于在错误 workspace 创建会话。
+`.forge-share`，投递错窗口等于在错误 workspace 创建会话。
 
 导入在当前本地 workspace 下创建新的 conversation task/session；远程 workspace 回退到默认本地
-conversation workspace。产物固定写入 `<workspace>/.zcode-share/<share-id>/shared-artifacts/`，
+conversation workspace。产物固定写入 `<workspace>/.forge-share/<share-id>/shared-artifacts/`，
 同一 `workspaceKey = workspaceIdentity?.trim() || workspacePath` 与分享码幂等复用，不同 workspace 各自创建 session。
 创建 import-owned pending marker 后：
 
@@ -865,7 +865,7 @@ V4 projection 会通过 additive 的 `sharedContextImport` snapshot 元数据携
 canonical Share URL 和 `pending/reserved/attached/discarded` 状态。删除会话不删除普通
 workspace 文件；导入完成后分享过期不影响本地副本。
 
-导入时把公开 rows 与结果物元数据一并落到 `<workspace>/.zcode-share/<share-id>/shared-conversation.json`；
+导入时把公开 rows 与结果物元数据一并落到 `<workspace>/.forge-share/<share-id>/shared-conversation.json`；
 会话顶部据此渲染**只读块 + 分割线**（复用分享页的 `ConversationShareReadonlyTimeline`），
 分割线的可点击与静态形态统一使用 Lucide `SquareArrowRightEnter` 图标，避免与 Fork 的分支图标混淆；保持现有尺寸、主题色和多端布局。
 分割线之下是用户自己的实时对话。只读块不回源，因此分享过期或未上线也能离线打开；它不是
@@ -873,8 +873,8 @@ workspace 文件；导入完成后分享过期不影响本地副本。
 
 Desktop 导入块中的 artifact 卡片只在本地副本存在合法 `workspaceRelativePath` 时提供打开动作：
 主按钮复用正常预览卡片的 `OpenSplitButton` 打开 PreviewPane，下拉菜单复用同一套编辑器选择与
-复制绝对/相对路径能力。该路径必须仍位于 `.zcode-share/<share-id>/shared-artifacts/` 内；
-渲染侧校验为形状白名单（`.zcode-share/<dir>/shared-artifacts/<file>` 恰四段、无 `..`/`.`/绝对
+复制绝对/相对路径能力。该路径必须仍位于 `.forge-share/<share-id>/shared-artifacts/` 内；
+渲染侧校验为形状白名单（`.forge-share/<dir>/shared-artifacts/<file>` 恰四段、无 `..`/`.`/绝对
 路径），不与 shareId 交叉比对——元数据由导入服务自写自洽，复制 sanitize 规则到 UI 反而有漂移风险，
 取舍详见 `ConversationShareReadonlyTimeline.tsx` 的 `resolveImportedArtifactPath` 注释；
 缺失、绝对路径或包含 `..` 的元数据一律退回纯只读展示。公开 Share 落地页仍只使用服务端
@@ -885,7 +885,7 @@ Desktop 导入块中的 artifact 卡片只在本地副本存在合法 `workspace
 **不由该文件静态引入**，而是由 Desktop 消费方（`ConversationShareImportNotice`）通过
 `artifactOpenAction` 组件注入；时间线文件对 `@/OpenSplitButton.js` 只保留 `import type`
 （构建期擦除）。这保证匿名公开页 bundle 物理上不含该子树，未来往共用时间线里追加依赖时
-必须先考虑公开页包体与无 Desktop 宿主（`window.zcode`、PlatformProvider）的运行环境。
+必须先考虑公开页包体与无 Desktop 宿主（`window.forge`、PlatformProvider）的运行环境。
 该约束由 `packages/ui/test/conversationShareBundleBoundary.test.ts` 机械守卫：守卫把边界
 文件里的 import specifier 统一归一化（相对路径按边界文件目录 resolve 后折算回 `@/` 别名
 形态）再比对 denylist，覆盖四种引入形态——带 from 子句的 `import`/`export ... from`（仅
@@ -897,7 +897,7 @@ Desktop 导入块中的 artifact 卡片只在本地副本存在合法 `workspace
 分享页改由用户点分割线主动打开。`discardSharedContext` 命令与 `discarded` 状态保留但暂无 UI 入口。
 会话标题在导入时定型为带前缀的形式（`来自分享：…` / `From Share: …`，`titleSource: "custom"`）。
 
-启动清理器只扫描 `.zcode-share/<share-id>/` 下具有匹配 import ID 的 marker。无 provenance 的
+启动清理器只扫描 `.forge-share/<share-id>/` 下具有匹配 import ID 的 marker。无 provenance 的
 导入目录删除；已有事务记录但尚未激活的 session 补建索引并激活。失败清理只能删除本次
 importRoot/staging，禁止递归删除用户 workspace。
 

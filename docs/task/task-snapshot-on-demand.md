@@ -6,7 +6,7 @@ When mobile remote control first opens a historical task, `getTaskSnapshot` used
 
 ## This Change
 
-- `IZCodeTaskService.getTaskSnapshot` supports an optional parameter: `messageLimit?: number`
+- `IForgeTaskService.getTaskSnapshot` supports an optional parameter: `messageLimit?: number`
 - The server tail-trims `messages` when assembling the Spark task snapshot:
   - No `messageLimit`: keep the existing full behavior
   - `messageLimit <= 0`: return an empty message array

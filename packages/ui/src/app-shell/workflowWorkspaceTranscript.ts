@@ -8,7 +8,7 @@
 // "find something", "git", "run command" - exactly how the files / git / world facade containers are divided.
 // Historical rows from before the upgrade have no op (`input_json` is NULL); they fall back to the static graph's step label, with the generic kind "step".
 
-import type { WorkflowRunState, WorkflowRunWorkspaceNode } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState, WorkflowRunWorkspaceNode } from "@spark/shared/forge-protocol-v4";
 import type { WorkflowCausalityGraphData } from "@/components/workflow-graph/types.js";
 import type { PhaseNaming } from "@/components/workflow-graph/phase-name.js";
 

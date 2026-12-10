@@ -137,7 +137,7 @@ interface McpStoreState {
     directoryService?: McpDirectoryService | null,
     authorityKey?: string,
   ) => void;
-  getEnabledMcpServersForZCode: (provider: string) => SparkAgentMcpServer[];
+  getEnabledMcpServersForForge: (provider: string) => SparkAgentMcpServer[];
   checkAllServerStatus: (
     tester: (config: McpServerConfig) => Promise<{ success: boolean; error?: string }>,
   ) => Promise<void>;
@@ -668,7 +668,7 @@ export const useMcpStore = create<McpStoreState>((set, get) => {
       }
     },
 
-    getEnabledMcpServersForZCode: (_provider) => {
+    getEnabledMcpServersForForge: (_provider) => {
       const { servers, enabledStates, currentProjectPath } = get();
       const candidates = new Map<string, SparkMcpServer>();
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PLUGIN_DISCOVERY_INPUT } from "@spark/contracts";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import {
   inputIntentMetadata,
   inputIntentMetadataFromCanonical,
-} from "../src/zcode-protocol-v4/commands/input-intent.js";
+} from "../src/forge-protocol-v4/commands/input-intent.js";
 
 describe("plugin discovery input admission", () => {
   it.each(["createSession", "sendText"] as const)(

@@ -11,18 +11,18 @@ import {
 const LINUX_DEEP_LINK_DESKTOP_FILE = "spark.desktop";
 const LINUX_DEEP_LINK_MIME_TYPE = "x-scheme-handler/spark";
 // The system-level entry name varies with install form: current deb/rpm/pacman generate spark.desktop from executableName (Preview:
-// spark-preview.desktop), and historical versions generated zcode.desktop. All three are evidence of "system-installed",
-// so the shadowing cleanup of the user-level zcode.desktop and the xdg-mime default target must cover every candidate.
+// spark-preview.desktop), and historical versions generated forge.desktop. All three are evidence of "system-installed",
+// so the shadowing cleanup of the user-level forge.desktop and the xdg-mime default target must cover every candidate.
 const LINUX_SYSTEM_DESKTOP_FILE_CANDIDATES = [
   "spark.desktop",
   "spark-preview.desktop",
-  "zcode.desktop",
+  "forge.desktop",
 ];
-// Ownership marker: identifies whether the user-level zcode.desktop was written by this app (every historical version carries this Comment line).
-// New .desktop files carry the Spark marker. The `ZCode` marker is kept ONLY as a legacy
+// Ownership marker: identifies whether the user-level forge.desktop was written by this app (every historical version carries this Comment line).
+// New .desktop files carry the Spark marker. The `Forge` marker is kept ONLY as a legacy
 // recognizer so cleanup still owns files written by every historical version.
 const LINUX_DESKTOP_ENTRY_OWNERSHIP_MARKER = "Comment=Spark Desktop App";
-const LINUX_DESKTOP_ENTRY_LEGACY_OWNERSHIP_MARKER = "Comment=ZCode Desktop App";
+const LINUX_DESKTOP_ENTRY_LEGACY_OWNERSHIP_MARKER = "Comment=Forge Desktop App";
 
 type LinuxDesktopEnv = {
   APPIMAGE?: string;
@@ -72,7 +72,7 @@ export function resolveLinuxDeepLinkCommand(params: {
 
   return {
     executablePath: appImagePath,
-    // The AppImage's `zcode://` callback gets launched a second time by xdg-open via the .desktop Exec.
+    // The AppImage's `forge://` callback gets launched a second time by xdg-open via the .desktop Exec.
     // The sandbox/GPU flags appended on a manual launch are not inherited automatically, and the second launch may crash before Electron initializes.
     // Only persist the allowlist flags that affect whether startup succeeds, avoiding hardcoding the deep link URL, debug port, or workspace path.
     args: resolveAppImageDeepLinkArgs(params.argv ?? []),
@@ -207,18 +207,18 @@ function removeOwnedUserDesktopEntry(
     return;
   }
   if (!isOwnedDesktopEntry(desktopFilePath)) {
-    logger.warn("[deep-link] The Linux user-level zcode.desktop was not written by this app, keeping it without cleanup", {
+    logger.warn("[deep-link] The Linux user-level forge.desktop was not written by this app, keeping it without cleanup", {
       desktopFilePath,
     });
     return;
   }
   try {
     rmSync(desktopFilePath);
-    logger.info("[deep-link] Cleaned the leftover user-level zcode.desktop and restored the system-level entry", {
+    logger.info("[deep-link] Cleaned the leftover user-level forge.desktop and restored the system-level entry", {
       desktopFilePath,
     });
   } catch (error) {
-    logger.warn("[deep-link] Failed to clean the leftover user-level zcode.desktop", { desktopFilePath, error });
+    logger.warn("[deep-link] Failed to clean the leftover user-level forge.desktop", { desktopFilePath, error });
   }
 }
 
@@ -252,14 +252,14 @@ export function registerLinuxDeepLinkProtocol(options: RegisterLinuxDeepLinkProt
   let protocolRegistered = false;
   const runCommand = options.runCommand ?? runXdgCommand;
 
-  // The user-level zcode.desktop always wins over the same-named system-level entry in XDG
+  // The user-level forge.desktop always wins over the same-named system-level entry in XDG
   // resolution. After an rpm/deb install, the user-level entry an old AppImage wrote keeps shadowing the
-  // system-level entry, and shortcuts and the `zcode://` deep link keep
+  // system-level entry, and shortcuts and the `forge://` deep link keep
   // pointing at the old AppImage (while the file exists) or break outright (after the file is deleted), until a new version is run once manually to overwrite it.
   // From now on, whenever a system-level entry with the same ID is detected:
   // - a system install form (rpm/deb) running: remove the leftover user-level entries this app wrote, and stop writing user-level;
   // - an AppImage running: stop writing user-level entries and user-level icons, avoiding the old AppImage shadowing the system install again.
-  // A user's own handwritten zcode.desktop (no ownership marker) is unaffected and left untouched.
+  // A user's own handwritten forge.desktop (no ownership marker) is unaffected and left untouched.
   const systemDesktopEntryPath = findSystemLevelDesktopEntryPath(
     options.systemApplicationDirs ?? resolveLinuxSystemApplicationDirs(options.env),
   );
@@ -280,7 +280,7 @@ export function registerLinuxDeepLinkProtocol(options: RegisterLinuxDeepLinkProt
     // icon installation is an optional enhancement, degrading independently after the core registration succeeds, avoiding widening the login-callback failure domain.
     const updateResult = runCommand("update-desktop-database", [applicationsDir]);
     // With a system install present the user-level entry has been cleaned up, and the default must point at the system entry's real filename (new packages:
-    // spark.desktop / spark-preview.desktop, historical packages: zcode.desktop); still writing zcode.desktop
+    // spark.desktop / spark-preview.desktop, historical packages: forge.desktop); still writing forge.desktop
     // would point the x-scheme-handler default at an entry that has been deleted.
     const defaultDesktopFile = systemDesktopEntryPath
       ? basename(systemDesktopEntryPath)

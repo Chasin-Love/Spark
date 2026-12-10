@@ -19,11 +19,11 @@ describe("MCP telemetry source provenance", () => {
     }
   });
 
-  it("marks installed MCP servers from the ZCode official marketplace as builtin", async () => {
+  it("marks installed MCP servers from the Forge official marketplace as builtin", async () => {
     const fixture = await discoverPluginMcp("official-cdn");
     try {
       expect(fixture.outcome.plugins[0]).toMatchObject({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         source: "cache",
       });
       expect(fixture.outcome.mcpServers[MCP_RUNTIME_NAME]).toMatchObject({
@@ -47,15 +47,15 @@ describe("MCP telemetry source provenance", () => {
 });
 
 async function discoverPluginMcp(channel: "builtin" | "official-cdn" | "inline") {
-  const root = await mkdtemp(join(tmpdir(), `zcode-${channel}-plugin-mcp-source-`));
+  const root = await mkdtemp(join(tmpdir(), `forge-${channel}-plugin-mcp-source-`));
   const pluginRoot = join(root, PLUGIN_NAME);
   const storageRoot = join(root, "storage");
-  const marketplace = channel === "inline" ? "inline" : "zcode-plugins-official";
+  const marketplace = channel === "inline" ? "inline" : "spark-plugins-official";
   const pluginId = `${PLUGIN_NAME}@${marketplace}`;
-  await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
   await mkdir(storageRoot, { recursive: true });
   await writeFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: PLUGIN_NAME }),
   );
   await writeFile(

@@ -8,7 +8,7 @@ Spark's Anthropic Messages requests default to the AI SDK's `apiKey` config send
 
 - Plain Anthropic transport requests must carry both `x-api-key: <api-key>` and `Authorization: Bearer <api-key>`.
 - A user- or runtime-configured `Authorization` still wins, avoiding overriding Start Plan, security-check Header or proxy-side auth semantics.
-- The Start Plan Anthropic endpoint keeps `Authorization: Bearer <zcode-jwt>` and adds `x-api-key: <zcode-jwt>`, matching the plain Anthropic dual-header shape.
+- The Start Plan Anthropic endpoint keeps `Authorization: Bearer <forge-jwt>` and adds `x-api-key: <forge-jwt>`, matching the plain Anthropic dual-header shape.
 - `anthropic-version: 2023-06-01` and existing `anthropic-beta`/runtime header behavior is unchanged.
 
 ## Impact Surface

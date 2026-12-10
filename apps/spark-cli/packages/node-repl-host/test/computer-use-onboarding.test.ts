@@ -26,7 +26,7 @@ async function makeGlobals(bridgeOverrides: Record<string, unknown> = {}) {
     ...bridgeOverrides,
   };
   const globals = {
-    [Symbol.for("zcode.node-repl.computer-use-bridge")]: bridge,
+    [Symbol.for("forge.node-repl.computer-use-bridge")]: bridge,
     nodeRepl: { write: (text: string) => { WRITTEN.push(text); } },
   };
   const mod = await import(clientUrl);

@@ -87,7 +87,7 @@ R2 是 v3.1 相对 v3 draft 的核心变化。上一版把独有能力一律塞�
 
 ### 2.1 完整 TypeScript 声明
 
-`// + ZCode` 表示按 R2 附加的项（只能是可选键 / 尾部可选参数）。
+`// + Forge` 表示按 R2 附加的项（只能是可选键 / 尾部可选参数）。
 
 ```ts
 // ───────────────────────────────────────────── 标量
@@ -544,7 +544,7 @@ function bindTarget(t: number | Vec2, ctx: TargetSession): ResolvedTarget;
 ```
 Worker（模型代码）
   globalThis.cua / App                     ← 重写：scripts/computer-use-client.mjs
-       │  bridge.call(method, input)        ← 不变（Symbol zcode.node-repl.computer-use-bridge）
+       │  bridge.call(method, input)        ← 不变（Symbol forge.node-repl.computer-use-bridge）
        ▼
 shared host：CuaRuntimePool                 ← 不变
   └─ ComputerUseRuntime.execute({toolName, arguments, context})
@@ -649,30 +649,30 @@ Helper 侧原生实现（macOS NSPasteboard、Windows / Linux 各自剪贴板 AP
 
 | 文件 | 改动 |
 |---|---|
-| `z-code .../zcode-cua-plugin/scripts/computer-use-client.mjs` | **重写**：`cua` 全局、`Target`/`App`、自动 emit、错误映射、`cua.computer`(14)、未文档化成员 |
-| `z-code .../zcode-cua-plugin/docs/computer-use.md` | 重写为 v3.1 参考（去 browser 半边 + per-cell bootstrap 段） |
-| `z-code .../zcode-cua-plugin/skills/computer-use/SKILL.md` | 重写 |
-| `zcode-cua/plugin/skills/computer-use/SKILL.md` | 重写（producer 事实源） |
-| `zcode-cua/src/tools/zoom.ts` | **删除**（480 行） |
-| `zcode-cua/src/broker/server/electronDisplaySelection.ts` | **删除**（S0c；选屏状态层，topology 留在 `lib/display-topology.ts`） |
-| `zcode-cua/src/tools/manifest.ts` | `TOOL_NAMES` 30 → 14；`APP_ASSOCIATION_MODE_BY_TOOL` 同步 |
-| `zcode-cua/src/tools/tier-table.ts` | `TIER_TABLE` / `READ_ONLY_TOOLS` / `SAFETY_CONTROL_TOOLS` 同步（`left_mouse_up` 退出 SAFETY_CONTROL） |
-| `zcode-cua/src/tools/schemas/{observation,pointer,keyboard,runtime}.ts` | 删除 16 个工具的 schema；删 `detail` / `repeat` / `amount` |
-| `zcode-cua/src/tools/{observation,pointer,keyboard-runtime}.ts` | 删除对应 handler；`type`/`key` 去掉 repeat 分支 |
-| `zcode-cua/src/targeting/format.ts` | compact 无条件带 `actions`、永不带 `bounds`；删 `detail` 分支（§3.3） |
-| `zcode-cua/src/targeting/frame-registry.ts` | 不再为 zoom 保留精确栅格字节；错误文案去掉 `zoom` 提示 |
-| `zcode-cua/src/targeting/session.ts` | 删 `selectedDisplayId` 状态 |
-| `zcode-cua/src/tools/observation.ts` | 放开 delta：三态都映射为完整内部 AppState；去掉两处无条件 `force_full:true`（:644、:1092） |
-| `zcode-cua/src/broker/server/axReadOnly.ts` | delta / no_change 响应补齐 `elements` 全表 + 签发新 `state_id` |
-| `zcode-cua/src/runtime/action-settler.ts` | 新增（§6.4） |
-| `zcode-cua/src/runtime/target-session-store.ts` | 新增（§6.5） |
-| `zcode-cua/src/tools/action-policy.ts` | 新增（§6.2），替换 `withKillSwitchPreflight` 调用点 |
-| `zcode-cua/src/tools/target-binder.ts` | 新增（§5.5） |
-| `zcode-cua/src/broker/types.ts` / `ipcVersion.ts` | **S0c**：`BROKER_METHODS` 63 → 49；IPC 版本 1 → 2（§7.3） |
+| `z-code .../forge-cua-plugin/scripts/computer-use-client.mjs` | **重写**：`cua` 全局、`Target`/`App`、自动 emit、错误映射、`cua.computer`(14)、未文档化成员 |
+| `z-code .../forge-cua-plugin/docs/computer-use.md` | 重写为 v3.1 参考（去 browser 半边 + per-cell bootstrap 段） |
+| `z-code .../forge-cua-plugin/skills/computer-use/SKILL.md` | 重写 |
+| `forge-cua/plugin/skills/computer-use/SKILL.md` | 重写（producer 事实源） |
+| `forge-cua/src/tools/zoom.ts` | **删除**（480 行） |
+| `forge-cua/src/broker/server/electronDisplaySelection.ts` | **删除**（S0c；选屏状态层，topology 留在 `lib/display-topology.ts`） |
+| `forge-cua/src/tools/manifest.ts` | `TOOL_NAMES` 30 → 14；`APP_ASSOCIATION_MODE_BY_TOOL` 同步 |
+| `forge-cua/src/tools/tier-table.ts` | `TIER_TABLE` / `READ_ONLY_TOOLS` / `SAFETY_CONTROL_TOOLS` 同步（`left_mouse_up` 退出 SAFETY_CONTROL） |
+| `forge-cua/src/tools/schemas/{observation,pointer,keyboard,runtime}.ts` | 删除 16 个工具的 schema；删 `detail` / `repeat` / `amount` |
+| `forge-cua/src/tools/{observation,pointer,keyboard-runtime}.ts` | 删除对应 handler；`type`/`key` 去掉 repeat 分支 |
+| `forge-cua/src/targeting/format.ts` | compact 无条件带 `actions`、永不带 `bounds`；删 `detail` 分支（§3.3） |
+| `forge-cua/src/targeting/frame-registry.ts` | 不再为 zoom 保留精确栅格字节；错误文案去掉 `zoom` 提示 |
+| `forge-cua/src/targeting/session.ts` | 删 `selectedDisplayId` 状态 |
+| `forge-cua/src/tools/observation.ts` | 放开 delta：三态都映射为完整内部 AppState；去掉两处无条件 `force_full:true`（:644、:1092） |
+| `forge-cua/src/broker/server/axReadOnly.ts` | delta / no_change 响应补齐 `elements` 全表 + 签发新 `state_id` |
+| `forge-cua/src/runtime/action-settler.ts` | 新增（§6.4） |
+| `forge-cua/src/runtime/target-session-store.ts` | 新增（§6.5） |
+| `forge-cua/src/tools/action-policy.ts` | 新增（§6.2），替换 `withKillSwitchPreflight` 调用点 |
+| `forge-cua/src/tools/target-binder.ts` | 新增（§5.5） |
+| `forge-cua/src/broker/types.ts` / `ipcVersion.ts` | **S0c**：`BROKER_METHODS` 63 → 49；IPC 版本 1 → 2（§7.3） |
 | Helper 原生层 | **S0c**：删已失去消费者的原生导出；新增原生 `paste`（三平台各一份，§6.6） |
-| `zcode-cua/src/tools/keyboard-runtime.ts` | 键位别名（§6.7）；`select_text` 内容匹配（§6.3） |
-| `zcode-cua/src/tools/legacyToolMap.ts` | 加两列：`computer`（存活的 14）与 `v3`；被删工具标 `removed` + 替代路径 |
-| `zcode-cua/docs/cua-30-tool-e2e-validity.md` | **改名 + 改内容**：30 → 14，`FULL_SURFACE_ORACLE_CHECKS` 集合缩小，写明解冻理由（§4.3） |
+| `forge-cua/src/tools/keyboard-runtime.ts` | 键位别名（§6.7）；`select_text` 内容匹配（§6.3） |
+| `forge-cua/src/tools/legacyToolMap.ts` | 加两列：`computer`（存活的 14）与 `v3`；被删工具标 `removed` + 替代路径 |
+| `forge-cua/docs/cua-30-tool-e2e-validity.md` | **改名 + 改内容**：30 → 14，`FULL_SURFACE_ORACLE_CHECKS` 集合缩小，写明解冻理由（§4.3） |
 
 ---
 
@@ -692,7 +692,7 @@ Helper 侧原生实现（macOS NSPasteboard、Windows / Linux 各自剪贴板 AP
 | `test/manifest.test.ts` 4-way drift gate | 基线 30 → 14，四方仍需一致 |
 | `test/tier-table.test.ts` / `annotations.test.ts` | 同步 |
 | `docs/cua-14-tool-e2e-validity.md`（normative） | `protocol.all_30_tools_have_passing_oracles` → 14；`FULL_SURFACE_ORACLE_CHECKS` 删除对应条目；写明解冻 |
-| `evals/zcode-gui-eval/` | 删除或改写针对被删工具的场景（C18 全表面覆盖用例受影响最大） |
+| `evals/forge-gui-eval/` | 删除或改写针对被删工具的场景（C18 全表面覆盖用例受影响最大） |
 | `scripts/cua_act_verify*.py` + `docs/cua-act-verify-{,windows-,linux-}scenarios.md` | 三平台场景各扫一遍；`hold_key` / `wait` / `select_text` 出现在场景里，需改写为新形态 |
 | `scripts/windows-*-live-smoke.mjs` / `verify_linux_*.mjs` | 同步 |
 | `test/legacy-tool-map.test.ts` | 加 `removed` 断言 |
@@ -723,10 +723,10 @@ Helper 侧原生实现（macOS NSPasteboard、Windows / Linux 各自剪贴板 AP
 
 | 测试 | 现状断言 | 改动 |
 |---|---|---|
-| `z-code .../zcode-cua-plugin/tests/sdk.node-test.mjs` | `METHOD_NAMES.length === 30` | 改为：`cua.computer` 14 项 + `Target` 12 个成员齐 + `cua` 无任何 browser 成员 |
+| `z-code .../forge-cua-plugin/tests/sdk.node-test.mjs` | `METHOD_NAMES.length === 30` | 改为：`cua.computer` 14 项 + `Target` 12 个成员齐 + `cua` 无任何 browser 成员 |
 | 同上 | 动作结果含 `action_sent` / `dispatch_status` | 成功 resolve 为 `undefined`；`possibly_sent` reject 且 `actionSent === true` |
-| `zcode-cua/test/skill-keyboard-contract.test.ts` | 钉死 `nodeRepl.write(nextState.text)`、`return_state="none"`、22KB 上限 | 改为钉死「观察方法自动展示」「禁止对观察结果再 write」「per-cell bootstrap」 |
-| `zcode-cua/test/observation-tools.test.ts` | delta / no_change → `null` | 反转：三态都返回完整内部 AppState |
+| `forge-cua/test/skill-keyboard-contract.test.ts` | 钉死 `nodeRepl.write(nextState.text)`、`return_state="none"`、22KB 上限 | 改为钉死「观察方法自动展示」「禁止对观察结果再 write」「per-cell bootstrap」 |
+| `forge-cua/test/observation-tools.test.ts` | delta / no_change → `null` | 反转：三态都返回完整内部 AppState |
 | 新增 | —— | surface 精确断言（§7.5）、`target-binder.test.ts`、`action-settler.test.ts`、`key-alias.test.ts`、`paste.test.ts`、`error-mapping.test.ts`、`compact-carries-actions.test.ts` |
 
 ### 7.5 surface 门禁
@@ -838,7 +838,7 @@ try {
   if (e.code === "ACTION_UNAVAILABLE") {
     await app.getAXState({ disableDiffing: true });   // compact 已带 actions，看清合法取值
   } else if (e.code === "CONTROLLER_BUSY") {
-    nodeRepl.write(`another ZCode Computer Use session owns control: ${e.details.owner}`);
+    nodeRepl.write(`another Forge Computer Use session owns control: ${e.details.owner}`);
   } else if (e.actionSent) {
     await app.getAXState();                            // 可能已落地，先看状态再决定
   } else throw e;

@@ -115,14 +115,14 @@ Each purchased team project warms up its project-level API key independently:
 
 ```text
 GET /api/biz/v1/organization/{organizationId}/projects/{projectId}/api_keys
-  -> 复用 name=zcode-team-api-key 且 keyType=2
+  -> 复用 name=forge-team-api-key 且 keyType=2
   -> 不存在则 POST 创建
   -> 仅当前选中的团队项目按需 copy secret
   -> runtime 使用 apiKey.secretKey
 ```
 
 - Requests must carry the `bigmodel-organization` and `bigmodel-project` headers.
-- Cannot reuse the personal preset's `zcode-api-key`, nor a same-name key with `keyType != 2`.
+- Cannot reuse the personal preset's `forge-api-key`, nor a same-name key with `keyType != 2`.
 - When warming up all team projects only ensure the key exists and do not bulk-copy secrets; a single-project failure does not block other projects.
 - `apiKeyStatus=available | unavailable` is the product state. unavailable items are kept on the settings page with the reason explained, but the input box and
   auto connection selection must not treat them as sendable connections.

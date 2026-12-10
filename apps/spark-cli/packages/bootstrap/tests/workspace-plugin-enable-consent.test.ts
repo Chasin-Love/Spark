@@ -78,7 +78,7 @@ describe("filterWorkspacePluginEnables", () => {
 describe("workspace plugin enable-consent store", () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), "zcode-plugin-enable-consent-"));
+    dir = await mkdtemp(join(tmpdir(), "forge-plugin-enable-consent-"));
   });
   afterEach(() => rm(dir, { force: true, recursive: true }));
 

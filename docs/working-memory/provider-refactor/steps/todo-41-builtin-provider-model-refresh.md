@@ -10,7 +10,7 @@
 ## 1. Goal
 
 Based on vendors' official sites as of 2026-08, search findings and confirmed Spark product facts, upgrade
-`config/provider/zcode-builtin.json` to revision 3: fill in current flagship/unique models, correct established capabilities, use
+`config/provider/forge-builtin.json` to revision 3: fill in current flagship/unique models, correct established capabilities, use
 Provider-Model Exact Rules to express default enabled, and align Provider members' physical order with the enabled area.
 
 This round accepts conservative but imperfect results; unverified guesses are not written as enabled. Follow-up calibration continues with the independent model verification API.
@@ -49,9 +49,9 @@ workspace identity. The Active Model still freezes the Effective Model Config fr
 
 ### 2.3 Main Implementation Seeds
 
-- `config/provider/zcode-builtin.json`
-- `packages/provider-node/test/zcode-builtin-integrity.test.ts`
-- `docs/working-memory/provider-refactor/design/registry/zcode-builtin-provider-config.md`
+- `config/provider/forge-builtin.json`
+- `packages/provider-node/test/forge-builtin-integrity.test.ts`
+- `docs/working-memory/provider-refactor/design/registry/forge-builtin-provider-config.md`
 - `docs/working-memory/provider-refactor/research/account-provider-and-builtin-config-review.md`
 
 The current environment has no callable codegraph tool; this round substitutes the formal Config, Resolver integrity tests, the Feature Graph's existing

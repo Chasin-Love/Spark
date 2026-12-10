@@ -12,7 +12,7 @@ import {
 import type { ISparkAgentService } from "@spark/services";
 import { logger } from "@/logger.js";
 
-// Scheduled task (automation) management store: goes through zcode-agent RPC (list / create / edit / enable-disable / rerun / delete + run history).
+// Scheduled task (automation) management store: goes through forge-agent RPC (list / create / edit / enable-disable / rerun / delete + run history).
 // The same pattern as pluginManagementStore: cached by workspace, with a background refresh on switch to avoid flicker.
 
 /** The run history cache of a single automation (recording loading/data/error by automationId). */

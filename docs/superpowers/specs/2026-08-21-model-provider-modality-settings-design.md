@@ -42,7 +42,7 @@
 }
 ```
 
-但对 legacy/custom provider，这个 text-only 缺省并不代表“明确不支持图片”。`convertModelProviderConfigToZCodeProviderInput` 会保留媒体能力未知态，防止第三方 vision 模型因为历史默认值被误判为 text-only。
+但对 legacy/custom provider，这个 text-only 缺省并不代表“明确不支持图片”。`convertModelProviderConfigToForgeProviderInput` 会保留媒体能力未知态，防止第三方 vision 模型因为历史默认值被误判为 text-only。
 
 因此下面两种状态当前在内存配置中不可区分：
 
@@ -107,7 +107,7 @@ modalitiesConfigured?: boolean;
 - `undefined`：历史 custom/legacy 配置没有可靠模态事实；即使归一化数组是 text-only，也继续保持媒体能力未知。
 - catalog-backed/远端权威模型不依赖用户标记，仍按现有权威来源规则投影。
 
-字段需要通过 `zcode` 扩展保存，避免污染 OpenCode 公共字段；顶层 `modalities` 继续保存真实 input/output 数组。命名可在实现前调整，但必须保留同等的来源区分，不能复用粗粒度的 `modified`：用户只修改 context window 时不应被误判为显式 text-only。
+字段需要通过 `forge` 扩展保存，避免污染 OpenCode 公共字段；顶层 `modalities` 继续保存真实 input/output 数组。命名可在实现前调整，但必须保留同等的来源区分，不能复用粗粒度的 `modified`：用户只修改 context window 时不应被误判为显式 text-only。
 
 草稿需要单独跟踪模态是否被用户触碰。打开旧模型后只修改 context window，不得自动写入 `modalitiesConfigured=true`；只有用户改变模态，或新增模型时主动确认模态选择，才写入显式来源。
 
@@ -137,7 +137,7 @@ modalitiesConfigured?: boolean;
 本地 modelProviderService（唯一权威）
   ~/.spark/v2/config.json
   ├─ model.modalities.input/output
-  └─ model.zcode.modalitiesConfigured
+  └─ model.forge.modalitiesConfigured
           |
           | provider registry revision
           +-------------------------------+
@@ -223,7 +223,7 @@ feature graph 已补充 `capability.model-capabilities` 到共享模型候选和
 - UI 单测：添加/编辑、默认值、回显、多选、键盘、取消、校验、i18n。
 - 展示单测：text-only 与任意非 Text 输入类型判定、模型菜单左侧徽标/行尾对号布局、设置行容量徽标并列、中英文文案、含多段 `/` 的模型 ID round-trip。
 - draft 单测：排序去重、原子提交、保留未修改字段、旧模型未触碰模态保持 unknown。
-- shared/services 单测：schema、OpenCode config 读写、`zcode` 来源标记 round-trip、legacy migration。
+- shared/services 单测：schema、OpenCode config 读写、`forge` 来源标记 round-trip、legacy migration。
 - protocol/bootstrap 单测：正向/负向 image/pdf/video 投影、active session 热更新、未知态保留。
 - 桌面 E2E：真实设置页保存、配置落盘、provider registry revision、最终 provider request。
 - 远端 E2E/集成：本地 provider snapshot 下发远端 runtime，远端配置文件不成为权威源。

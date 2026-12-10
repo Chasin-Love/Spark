@@ -40,7 +40,7 @@ const WRITE_STALE_MESSAGE =
 let tmpDir: string;
 
 beforeEach(async () => {
-  tmpDir = await mkdtemp(join(tmpdir(), "zcode-write-contract-"));
+  tmpDir = await mkdtemp(join(tmpdir(), "forge-write-contract-"));
 });
 
 afterEach(async () => {

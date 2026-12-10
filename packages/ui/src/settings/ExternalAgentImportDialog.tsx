@@ -220,8 +220,8 @@ function formatAgentName(agent: string, intl: ReturnType<typeof useSparkIntl>["i
       return intl.formatMessage({ id: "settingsSync.agent.codeBuddy" });
     case "agents":
       return intl.formatMessage({ id: "settingsSync.agent.agents" });
-    case "zcode":
-      return intl.formatMessage({ id: "settingsSync.agent.zcode" });
+    case "forge":
+      return intl.formatMessage({ id: "settingsSync.agent.forge" });
     default:
       return agent;
   }

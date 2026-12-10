@@ -4,7 +4,7 @@ Last updated: 2026-09-10. Scope: client shared components and Hero resources; pr
 
 ## Current implementation
 
-Banner presentation supports the host visual message `{channel:"zcode-cloud-hero-v1",type:"hover",instanceId,hovered:boolean}`, sent only after ready, and false when motion is reduced. It is not a business action; the iframe stays unfocusable, receives no native pointer, and ignores in-bundle actions. The dialog Hero does not receive this bridge and still uses native interaction. See the Marketing Touch Banner hover bridge spec for details.
+Banner presentation supports the host visual message `{channel:"forge-cloud-hero-v1",type:"hover",instanceId,hovered:boolean}`, sent only after ready, and false when motion is reduced. It is not a business action; the iframe stays unfocusable, receives no native pointer, and ignores in-bundle actions. The dialog Hero does not receive this bridge and still uses native interaction. See the Marketing Touch Banner hover bridge spec for details.
 
 The close button uses a media overlay color scheme independent of the Hero/App theme: a black 50% opacity background with a white X and no border; the hover background deepens to black 65%. It stays circular at its original size, and the focus/close/reporting paths are unchanged; no new server fields, and no changes to Banner or the global Dialog.
 
@@ -43,7 +43,7 @@ The authoritative definition is the Zod schema in `packages/shared/src/cloudCont
 | image              | src、darkSrc?、alt、fit?                                                                     |
 | video              | src、darkSrc?、poster、autoplay?、loop?、muted:true、fit?                                    |
 | lottie             | src、darkSrc?、autoplay?、loop?、speed?（0.1–4）、fallback?                                  |
-| interactive_bundle | runtime:zcode-hero-sandbox-v1、bundle、viewport:{aspectRatio:"4:3"}、data、events、fallback? |
+| interactive_bundle | runtime:forge-hero-sandbox-v1、bundle、viewport:{aspectRatio:"4:3"}、data、events、fallback? |
 
 A bundle must include `format:"zip"`, `url`, `entry` and `sha256` (64-char lowercase hex); `sizeBytes` is optional, and when present must be a positive integer matching the actual size. The server-side Marketing Touch has no size field; the actual byte caps on download and expansion are still enforced. The HTTP mock uses real computed metadata and cannot pass verification with a placeholder hash.
 

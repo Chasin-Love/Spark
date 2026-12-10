@@ -1237,7 +1237,7 @@ const webRemoteControlSharedHostAttachments = createWebRemoteControlSharedHostAt
 const deviceMid = ensureDesktopDeviceMidSync();
 // Help and rollout share the current credential source but each maintains its own trimmed config cache.
 const readHelpConfig = createDesktopHelpConfigReader({
-  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
+  resolveForgeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
   appVersion: SPARK_VERSION || app.getVersion(),
   deviceMid,
   getClientLanguage: () => currentApplicationLocale,
@@ -1246,7 +1246,7 @@ const readHelpConfig = createDesktopHelpConfigReader({
 // The same /api/v1/client/configs fetcher serves both rollouts (request params and auth are identical,
 // each caching/deduping independently, and the server distinguishes features by data.configs.<key>).
 const electronClientConfigsFetcher = createElectronDesktopContextPromptConfigFetcher({
-  resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
+  resolveForgeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
   appVersion: SPARK_VERSION || app.getVersion(),
   deviceMid,
   getClientLanguage: () => currentApplicationLocale,
@@ -2104,7 +2104,7 @@ function startWelcomeFx(): void {
       const started = Date.now();
       const until = started + 50000;
       const probe =
-        "(() => { const b = document.body; if (!b || !b.classList.contains('zcode-startup-ready')) return false; if (document.getElementById('loading')) return false; if (document.querySelector('[data-testid=\\\"root-startup-loading\\\"]')) return false; return true; })()";
+        "(() => { const b = document.body; if (!b || !b.classList.contains('forge-startup-ready')) return false; if (document.getElementById('loading')) return false; if (document.querySelector('[data-testid=\\\"root-startup-loading\\\"]')) return false; return true; })()";
       while (!signal.cancelled && Date.now() < until) {
         const main = BrowserWindow.getAllWindows().find((w) => w !== overlay && !w.isDestroyed());
         if (!main) {
@@ -3124,7 +3124,7 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
     })
     .finally(() => {
       // before-quit is a synchronous event. If main just sent Dispose and kept quitting,
-      // the host would be taken down before the agent process tree's SIGTERM/SIGKILL backstop finished, and zcode-cli would be adopted by init as a leftover process.
+      // the host would be taken down before the agent process tree's SIGTERM/SIGKILL backstop finished, and forge-cli would be adopted by init as a leftover process.
       // Intercept the first exit here, waiting for the host cleanup to finish before letting the second app.quit through.
       hasPreparedAppQuit = true;
       appQuitPreparationInFlight = null;
@@ -3439,7 +3439,7 @@ async function executeDesktopCommandForApp(
     },
     settingService: mainSettingService,
     onSparkEndpointChanged: handleSparkEndpointChanged,
-    zcodeEndpointEnvBaseOrigin: resolveSparkEndpointEnvBaseOrigin(hostProcessLocalEnv),
+    forgeEndpointEnvBaseOrigin: resolveSparkEndpointEnvBaseOrigin(hostProcessLocalEnv),
     onRelaunchApp: async () => {
       await prepareAppQuit("desktop-command-relaunch");
       app.relaunch();
@@ -3525,10 +3525,10 @@ function resetShortcutRecordingForWebContents(webContentsId: number) {
 
 function rebuildMenu() {
   void Promise.all([resolveSparkEndpointSelection(), mainSettingService.get()]).then(
-    ([zcodeEndpointSelection, settings]) => {
+    ([forgeEndpointSelection, settings]) => {
       rebuildApplicationMenu({
         currentApplicationLocale,
-        zcodeEndpointSelection,
+        forgeEndpointSelection,
         executeDesktopCommand: executeDesktopCommandForApp,
         currentZoomLevel: resolveFocusedDesktopZoomLevel(),
         // Menu accelerators follow the user's shortcut settings (shortcutBindings user overrides)
@@ -3807,7 +3807,7 @@ function createWindowInstance(startupBootstrap: StartupWindowBootstrap = {}) {
         {
           ...initMessage,
           browserBackendIdentity: browserGuestManager.getBackendIdentity(win.id),
-          zcodeBuiltinProviderConfigFilePath: resolveSparkBuiltinProviderConfigFilePath(),
+          forgeBuiltinProviderConfigFilePath: resolveSparkBuiltinProviderConfigFilePath(),
         },
         {
           hostProcessLocalEnv,
@@ -4050,7 +4050,7 @@ app.whenReady().then(async () => {
   installLocalMediaPreviewProtocol(session.defaultSession.protocol, {
     isPathAuthorized: localMediaPreviewPathRegistry.isAuthorized,
   });
-  // Plugin UI sandbox: registry + renderer-callable IPC; the scheme's privileged registration already finished before ready with zcode-media.
+  // Plugin UI sandbox: registry + renderer-callable IPC; the scheme's privileged registration already finished before ready with forge-media.
   installPluginSandboxHost({
     preloadPath: join(import.meta.dirname, "../preload/pluginSandbox.cjs"),
     rendererDir: join(import.meta.dirname, "../renderer"),
@@ -4246,7 +4246,7 @@ app.whenReady().then(async () => {
     locale: currentApplicationLocale,
     deviceMid,
     resolveEndpointOrigin: resolveCurrentSparkEndpointOrigin,
-    resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
+    resolveForgeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
     updateFeedSource: resolveUpdateFeedSourceFromStartupConfig({
       argv: process.argv,
       env: process.env,
@@ -4593,7 +4593,7 @@ app.whenReady().then(async () => {
   const forceUpdateGuardResult =
     false && SPARK_PRODUCT_FLAVOR === "production" && !skipForceUpdateForLocalDevRuntime // Spark: a forced update must never block startup
       ? await maybeBlockStartupForForceUpdate({
-          resolveZcodeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
+          resolveForgeJwtToken: () => autoUpdateCredentialService.load("sparkjwttoken"),
           locale: currentApplicationLocale,
           logger,
           endpointOrigin: await resolveCurrentSparkEndpointOrigin(),

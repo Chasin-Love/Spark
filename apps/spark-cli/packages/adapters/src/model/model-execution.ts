@@ -547,7 +547,7 @@ export function createProviderBusinessErrorFetch(
       throw normalizeModelTlsFailure(error);
     }
 
-    // Scenarios like a zcode-plan safety rejection (3007) return HTTP 403 + JSON, but not necessarily with
+    // Scenarios like a forge-plan safety rejection (3007) return HTTP 403 + JSON, but not necessarily with
     // Content-Type: application/json. If the body were read only on a heuristic hit, fetch would hand the 403 to the
     // AI SDK as-is, a streaming request could end with an empty completion, and core would finally misreport suspicious empty.
     if (!response.ok) {
@@ -583,7 +583,7 @@ export function observeProviderFetch(
       init?.headers ?? (input instanceof Request ? input.headers : undefined),
     );
     const requestId = headers.get("x-request-id");
-    const querySource = headers.get("x-zcode-query-source");
+    const querySource = headers.get("x-forge-query-source");
     if (!requestId || (querySource !== "main_turn" && querySource !== "compact"))
       return fetch(input, init);
     const start = performance.timeOrigin + performance.now();
@@ -597,7 +597,7 @@ export function observeProviderFetch(
           providerId,
           queryId: headers.get("x-query-id") ?? undefined,
           sessionId: headers.get("x-session-id") ?? undefined,
-          traceId: (headers.get("x-zcode-trace-id") ?? undefined) as
+          traceId: (headers.get("x-forge-trace-id") ?? undefined) as
             | import("@spark/contracts").TraceId
             | undefined,
           at,
@@ -696,7 +696,7 @@ async function detectProviderBusinessError(
   });
 }
 
-/** Parses zcode-plan-style business errors from an HTTP JSON body (reused by failure-classifier on the APICallError path).*/
+/** Parses forge-plan-style business errors from an HTTP JSON body (reused by failure-classifier on the APICallError path).*/
 export function readProviderBusinessFailureFromBody(body: unknown):
   | {
       providerCode?: ProviderCode;

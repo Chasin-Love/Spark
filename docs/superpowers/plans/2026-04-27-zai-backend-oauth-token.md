@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Change ZAI desktop OAuth login so the app opens z.ai authorization, exchanges callback `code/state` through `https://zcode.z.ai/api/v1/oauth/token`, and stores the returned backend JWT as the ZAI OAuth token.
+**Goal:** Change ZAI desktop OAuth login so the app opens z.ai authorization, exchanges callback `code/state` through `https://forge.z.ai/api/v1/oauth/token`, and stores the returned backend JWT as the ZAI OAuth token.
 
 **Architecture:** Keep the existing provider-aware OAuth architecture. The UI and `OAuthService` continue to use `ZaiProviderAdapter`; only the ZAI provider protocol mapping changes. BigModel and shared OAuth service behavior stay unchanged.
 
@@ -60,7 +60,7 @@ fetchMock.mockResolvedValueOnce(
       code: 0,
       msg: "",
       data: {
-        token: "zcode_backend_jwt",
+        token: "forge_backend_jwt",
         expires_in: 86400,
         user: {
           user_id: "zai-u-001",
@@ -74,7 +74,7 @@ fetchMock.mockResolvedValueOnce(
   ),
 );
 const result = await service.handleCallback(
-  `zcode://zai-auth/callback?code=zai-code-001&state=${state}`,
+  `forge://zai-auth/callback?code=zai-code-001&state=${state}`,
 );
 
 expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -109,7 +109,7 @@ expect(result).toEqual({
   },
 });
 
-expect(await credentialServiceStub.load("oauth:zai:access_token")).toBe("zcode_backend_jwt");
+expect(await credentialServiceStub.load("oauth:zai:access_token")).toBe("forge_backend_jwt");
 expect(await credentialServiceStub.load("oauth:zai:refresh_token")).toBeNull();
 expect(await credentialServiceStub.load("oauth:zai:user_info")).toBe(
   JSON.stringify(result.userInfo),
@@ -141,7 +141,7 @@ it("fails zai backend token exchange when business code is not zero", async () =
   );
 
   await expect(
-    service.handleCallback(`zcode://zai-auth/callback?code=bad-code&state=${state}`),
+    service.handleCallback(`forge://zai-auth/callback?code=bad-code&state=${state}`),
   ).rejects.toThrow(/invalid oauth code/);
 
   expect(await credentialServiceStub.load("oauth:zai:access_token")).toBeNull();
@@ -179,7 +179,7 @@ it("fails zai backend token exchange when response misses data token", async () 
   );
 
   await expect(
-    service.handleCallback(`zcode://zai-auth/callback?code=zai-code-001&state=${state}`),
+    service.handleCallback(`forge://zai-auth/callback?code=zai-code-001&state=${state}`),
   ).rejects.toThrow(/data.token/);
 
   expect(await credentialServiceStub.load("oauth:zai:access_token")).toBeNull();
@@ -215,7 +215,7 @@ it("maps zai backend expires_in into OAuthTokenSet expiresAt", async () => {
         code: 0,
         msg: "",
         data: {
-          token: "zcode_backend_jwt",
+          token: "forge_backend_jwt",
           expires_in: 86400,
         },
       }),
@@ -234,7 +234,7 @@ it("maps zai backend expires_in into OAuthTokenSet expiresAt", async () => {
       },
     ),
   ).resolves.toEqual({
-    accessToken: "zcode_backend_jwt",
+    accessToken: "forge_backend_jwt",
     expiresAt: now + 86400 * 1000,
   });
 });
@@ -268,7 +268,7 @@ export const ZAI_OAUTH_PROVIDER_CONFIG: Omit<OAuthProviderRuntimeConfig, "appSec
   enabled: true,
   order: 1,
   authorizeUrl: "https://chat.z.ai/api/oauth/authorize",
-  tokenUrl: "https://zcode.z.ai/api/v1/oauth/token",
+  tokenUrl: "https://forge.z.ai/api/v1/oauth/token",
   userinfoUrl: "https://chat.z.ai/api/oauth/userinfo",
   appId: "client_P8X5CMWmlaRO9gyO-KSqtg",
   redirectUri: "spark://zai-auth/callback",
@@ -422,7 +422,7 @@ Under `## 3. 运行时配置说明（Host Process）` ("Runtime configuration no
 The ZAI default login chain has switched to backend JWT token exchange:
 
 - Authorization page: `https://chat.z.ai/api/oauth/authorize`
-- Token exchange: `https://zcode.z.ai/api/v1/oauth/token`
+- Token exchange: `https://forge.z.ai/api/v1/oauth/token`
 - Desktop request body: `{ code, redirect_uri, state }`
 - The locally saved `oauth:zai:access_token` is the backend-returned `data.token`
 ```
@@ -434,7 +434,7 @@ Before the current `## 4. 验证结果` ("Verification results"), add:
 ```md
 ## 4. ZAI Backend JWT Login Chain (incremental)
 
-ZAI OAuth login no longer has the desktop directly call the third-party ZAI token endpoint. The desktop only opens the authorization page, receives the `zcode://zai-auth/callback` deep link, and passes `code`, `redirect_uri` and `state` to the backend `https://zcode.z.ai/api/v1/oauth/token`.
+ZAI OAuth login no longer has the desktop directly call the third-party ZAI token endpoint. The desktop only opens the authorization page, receives the `forge://zai-auth/callback` deep link, and passes `code`, `redirect_uri` and `state` to the backend `https://forge.z.ai/api/v1/oauth/token`.
 
 The backend completes the z.ai token exchange, userinfo fetch, user creation and JWT issuance. The client saves the response's `data.token` as `oauth:zai:access_token`, maps `data.user` to `oauth:zai:user_info`, and sets `oauth:active_provider` to `zai`.
 ```

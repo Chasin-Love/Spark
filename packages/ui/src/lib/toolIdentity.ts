@@ -20,7 +20,7 @@ export type ToolCallIdentitySource =
   | "kind"
   | "title"
   | "raw"
-  | "raw-zcode-meta"
+  | "raw-forge-meta"
   | "raw-claude-meta"
   | "legacy-kind"
   | "legacy-title"
@@ -119,7 +119,7 @@ function readRawToolNameCandidates(raw: unknown) {
       readNestedString(raw, ["toolName"]) ??
       readNestedString(raw, ["tool_name"]) ??
       readNestedString(raw, ["name"]),
-    zcode: readNestedString(raw, ["_meta", "zcode", "toolName"]),
+    forge: readNestedString(raw, ["_meta", "forge", "toolName"]),
     claudeCode: readNestedString(raw, ["_meta", "claudeCode", "toolName"]),
     rawKind: readNestedString(raw, ["kind"]),
     rawTitle: readNestedString(raw, ["title"]),
@@ -133,14 +133,14 @@ function isLegacyAgentTool(
   const kind = normalizeLegacyToken(toolCall.kind);
   const title = normalizeLegacyToken(toolCall.title);
   const rawDirect = normalizeLegacyToken(rawNames.direct);
-  const rawZCode = normalizeLegacyToken(rawNames.zcode);
+  const rawForge = normalizeLegacyToken(rawNames.forge);
   const rawClaude = normalizeLegacyToken(rawNames.claudeCode);
 
   return (
     rawClaude === "agent" ||
     rawClaude === "task" ||
-    rawZCode === "agent" ||
-    rawZCode === "spawn_agent" ||
+    rawForge === "agent" ||
+    rawForge === "spawn_agent" ||
     rawDirect === "agent" ||
     rawDirect === "spawn_agent" ||
     kind === "agent" ||
@@ -229,7 +229,7 @@ export function resolveToolCallIdentity(toolCall: ToolIdentityLike): ToolCallIde
     { value: toolCall.toolName, source: "toolName" as const },
     { value: toolCall.kind, source: "kind" as const },
     { value: rawNames.direct, source: "raw" as const },
-    { value: rawNames.zcode, source: "raw-zcode-meta" as const },
+    { value: rawNames.forge, source: "raw-forge-meta" as const },
   ]) {
     const identity = identityFromKnownToolName(candidate.value, candidate.source);
     if (identity) {
@@ -239,7 +239,7 @@ export function resolveToolCallIdentity(toolCall: ToolIdentityLike): ToolCallIde
 
   if (isLegacyAgentTool(toolCall, rawNames)) {
     return identityFromLegacyFamily(
-      rawNames.direct ?? rawNames.zcode ?? rawNames.claudeCode ?? "Agent",
+      rawNames.direct ?? rawNames.forge ?? rawNames.claudeCode ?? "Agent",
       "agent",
       "legacy-payload",
     );
@@ -305,7 +305,7 @@ export function resolveToolCallIdentity(toolCall: ToolIdentityLike): ToolCallIde
       toolCall.kind,
       toolCall.title,
       rawNames.direct,
-      rawNames.zcode,
+      rawNames.forge,
       rawNames.claudeCode,
       rawNames.rawKind,
       rawNames.rawTitle,

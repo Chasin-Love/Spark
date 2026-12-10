@@ -26,7 +26,7 @@ const RECENT_BUTTON = `${RECENT_LIST} button[data-browser-recent-url]`;
 const ACTIVE_PANEL = '[role="tabpanel"][data-state="active"]';
 const ADDRESS = `${ACTIVE_PANEL} [data-testid="${TID_BROWSER_ADDRESS_INPUT}"]`;
 type ScopeWindow = Window & {
-  __zcodeSessionStoreE2E?: {
+  __forgeSessionStoreE2E?: {
     getState(): {
       setActiveTaskId(workspacePath: string, taskId: string): void;
       removeTaskState(workspacePath: string, taskId: string, workspaceIdentity?: string): void;
@@ -579,7 +579,7 @@ async function openFirstBrowserTab(): Promise<void> {
 async function setActiveOwner(ownerId: string): Promise<void> {
   await browser.execute(
     (workspacePath, taskId) => {
-      const store = (window as ScopeWindow).__zcodeSessionStoreE2E;
+      const store = (window as ScopeWindow).__forgeSessionStoreE2E;
       if (!store) throw new Error("缺少 E2E session store bridge");
       store.getState().setActiveTaskId(workspacePath, taskId);
     },
@@ -590,7 +590,7 @@ async function setActiveOwner(ownerId: string): Promise<void> {
     () =>
       browser.execute(
         (workspacePath, taskId) =>
-          (window as ScopeWindow).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath]
+          (window as ScopeWindow).__forgeSessionStoreE2E?.getState().workspaces[workspacePath]
             ?.activeTaskId === taskId,
         DEFAULT_WORKSPACE,
         ownerId,

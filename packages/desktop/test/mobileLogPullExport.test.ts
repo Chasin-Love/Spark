@@ -15,7 +15,7 @@ describe("pullAndExportMobileLogs", () => {
   let exportDir: string;
 
   beforeEach(async () => {
-    exportDir = await mkdtemp(join(tmpdir(), "zcode-mobile-log-export-"));
+    exportDir = await mkdtemp(join(tmpdir(), "forge-mobile-log-export-"));
   });
 
   afterEach(async () => {
@@ -159,7 +159,7 @@ describe("pullAndExportMobileLogs", () => {
       1,
       deps({
         pull: async () => {
-          throw new MobileLogPullError("unsupported", "unknown zcode_type");
+          throw new MobileLogPullError("unsupported", "unknown forge_type");
         },
         showMessage,
       }),

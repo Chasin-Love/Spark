@@ -32,7 +32,7 @@ Each case produces:
 
 The capture proxy places the CA and capture files under `packages/desktop/.e2e-network-capture/` by default. This directory must not be put inside `.e2e-home`, because WDIO clears `.e2e-home` before every session start to guarantee test isolation; if the CA is deleted by that reset, the agent subprocess reading `httpProxyCaCertPath` reports `ENOENT` directly.
 
-capture mode only needs to capture real DeepSeek provider requests. The default `NO_PROXY` bypasses `localhost`, `js.stripe.com`, `zcode.z.ai` and `cdn.zcode-ai.com`, avoiding unrelated certificate warnings when app-startup telemetry/CDN requests enter the MITM proxy.
+capture mode only needs to capture real DeepSeek provider requests. The default `NO_PROXY` bypasses `localhost`, `js.stripe.com`, `forge.z.ai` and `cdn.forge-ai.com`, avoiding unrelated certificate warnings when app-startup telemetry/CDN requests enter the MITM proxy.
 
 ## Preset Startup State
 
@@ -96,7 +96,7 @@ Manual steps:
 Optional log observation:
 
 ```bash
-tail -f ~/.spark/cli/log/zcode-$(date +%F).jsonl | rg "target\\.continuation|target\\.completion_verification|turn\\.started|turn\\.completed"
+tail -f ~/.spark/cli/log/forge-$(date +%F).jsonl | rg "target\\.continuation|target\\.completion_verification|turn\\.started|turn\\.completed"
 ```
 
 Manual observation points:

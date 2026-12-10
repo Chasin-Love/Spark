@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { Writable } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
 import { DatabaseSync } from "node:sqlite";
-import { zcodeStorageStartupStateSchema } from "@spark/shared";
-import { openProtocolStartupStorage } from "../src/zcode-protocol/storage-startup.js";
+import { forgeStorageStartupStateSchema } from "@spark/shared";
+import { openProtocolStartupStorage } from "../src/forge-protocol/storage-startup.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 describe("迁移前的 stdio 启动控制帧", () => {
   it("真实 Writable 回调完成前不执行 SQL；无账号/Provider 参数也能准备数据库", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-storage-wire-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-storage-wire-"));
     dirs.push(dir);
     const dbPath = join(dir, "db.sqlite");
     const packets: unknown[] = [];
@@ -58,7 +58,7 @@ describe("迁移前的 stdio 启动控制帧", () => {
       const states = packets.map((packet) => {
         const envelope = packet as { method: string; params: unknown };
         expect(envelope.method).toBe("startup/storageState");
-        return zcodeStorageStartupStateSchema.parse(envelope.params);
+        return forgeStorageStartupStateSchema.parse(envelope.params);
       });
       expect(states.at(-1)?.phase).toBe("ready");
       expect(new Set(states.map((s) => s.attemptId)).size).toBe(1);

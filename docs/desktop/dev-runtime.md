@@ -3,11 +3,11 @@
 ## Rules and Owners
 
 - The macOS dev launch script `packages/desktop/scripts/dev.mjs` designates
-  `.zcode-runtime/desktop-dev` under the repo root as the Electron dev copy directory.
+  `.forge-runtime/desktop-dev` under the repo root as the Electron dev copy directory.
 - `prepareDevElectronAppBundle` receives the directory through the existing `runtimeRoot` parameter and owns creating,
-  validating and reusing `<Electron version>-<arch>/ZCode Dev.app`.
-- The copy keeps the existing app identity and `zcode` protocol declaration; Windows, Linux and packaged launch logic is unchanged.
-- `.zcode-runtime/` is a rebuildable local artifact and must be ignored by `.gitignore`.
+  validating and reusing `<Electron version>-<arch>/Forge Dev.app`.
+- The copy keeps the existing app identity and `forge` protocol declaration; Windows, Linux and packaged launch logic is unchanged.
+- `.forge-runtime/` is a rebuildable local artifact and must be ignored by `.gitignore`.
 
 ## Switching and Failure Boundaries
 

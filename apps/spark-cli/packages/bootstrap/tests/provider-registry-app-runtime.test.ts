@@ -18,9 +18,9 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { createSparkApp } from "../src/app/create-app.js";
 import { createApiKeyProviderConfig } from "./provider-config-fixtures.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import type { V4SessionRecordView } from "../src/zcode-protocol-v4/commands/types.js";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import type { V4SessionRecordView } from "../src/forge-protocol-v4/commands/types.js";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 
 const { createModelAdapterMock } = vi.hoisted(() => ({
   createModelAdapterMock: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock("../src/model-factory.js", async (importOriginal) => ({
   createModelAdapter: createModelAdapterMock,
 }));
 
-describe("ZCode App Provider Registry runtime", () => {
+describe("Forge App Provider Registry runtime", () => {
   it.each(["", "   ", "high", "invalid"])(
     "同名模型跨 Provider 命令通过真实 Registry/facade 校验 thought=%j",
     async (thought) => {

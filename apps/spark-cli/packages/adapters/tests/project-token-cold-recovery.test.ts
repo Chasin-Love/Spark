@@ -72,11 +72,11 @@ function fixture(
         creations++;
         reply = options.creationFailure
           ? httpFailure(503)
-          : { status: 200, data: { apiKey: "key", name: "zcode-api-key" } };
+          : { status: 200, data: { apiKey: "key", name: "forge-api-key" } };
       } else
         reply = {
           status: 200,
-          data: options.create ? [] : [{ apiKey: "key", name: "zcode-api-key" }],
+          data: options.create ? [] : [{ apiKey: "key", name: "forge-api-key" }],
         };
     } else reply = await issue(++issues, input);
     return {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 import { resolveWorkspaceTelemetryDetail, type IPlatformService } from "@spark/shared";
 import { createConversationTelemetryService, type IServiceAccessor } from "@spark/services";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";

@@ -63,7 +63,7 @@ describe("Todo127 Built-in 设置刷新整链", () => {
     let proxy: Awaited<ReturnType<typeof startE2ENetworkCaptureProxy>> | undefined;
     try {
       await prepareV4ConversationE2E({ skipProvider: true });
-      const root = join(paths.workspace, ".zcode-e2e", "builtin-refresh");
+      const root = join(paths.workspace, ".forge-e2e", "builtin-refresh");
       await mkdir(root, { recursive: true });
       // afterSession cleans up the isolated workspace, so acceptance evidence must be written to the report directory.
       const artifacts = join(
@@ -72,7 +72,7 @@ describe("Todo127 Built-in 设置刷新整链", () => {
       );
       await mkdir(artifacts, { recursive: true });
       const release = JSON.parse(
-        await readFile(join(process.cwd(), "../../config/provider/zcode-builtin.json"), "utf8"),
+        await readFile(join(process.cwd(), "../../config/provider/forge-builtin.json"), "utf8"),
       );
       const clientConfig = JSON.parse(
         await readFile(

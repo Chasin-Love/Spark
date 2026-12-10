@@ -25,7 +25,7 @@ Status: done
 - [x] When the remote `.spark` has no servers and the effective one is `~/.agents/mcp.json`, every row of this category is unselectable, with the reason "the remote uses the ~/.agents compatibility config; pushing would invalidate it".
 - [x] Refresh the remote MCP list after pushing.
 - [x] Chinese and English copy are both complete.
-- [x] The main-process MCP settings page writers (`writeZCodeServersToFile`, `writeServerEnabledToFile`, `cleanupLegacyMcpEnabledOverride` in `packages/desktop/src/main/mcpUserDirectory/index.ts`) changed to strict read + re-read before write + atomic replace (0600); on a corrupted file, the write is refused with bytes unchanged. A separate fix commit.
+- [x] The main-process MCP settings page writers (`writeForgeServersToFile`, `writeServerEnabledToFile`, `cleanupLegacyMcpEnabledOverride` in `packages/desktop/src/main/mcpUserDirectory/index.ts`) changed to strict read + re-read before write + atomic replace (0600); on a corrupted file, the write is refused with bytes unchanged. A separate fix commit.
 - [x] Tests added before code changes.
 
 ## Verification

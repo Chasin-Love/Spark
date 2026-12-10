@@ -3,9 +3,9 @@
 Each document plugin distributes identical copies of `spark_libreoffice.py` and `libreoffice-profile/`. The engineering gate `node scripts/check-document-libreoffice.mjs` checks both file lists and bytes.
 
 ```sh
-"$(command -v spark-python || command -v zcode-python || command -v python3)" scripts/spark_libreoffice.py check
-"$(command -v spark-python || command -v zcode-python || command -v python3)" scripts/spark_libreoffice.py run --timeout 120 -- --convert-to pdf --outdir output input.docx
-"$(command -v spark-python || command -v zcode-python || command -v python3)" scripts/spark_libreoffice.py recalc --timeout 120 workbook.xlsx
+"$(command -v spark-python || command -v forge-python || command -v python3)" scripts/spark_libreoffice.py check
+"$(command -v spark-python || command -v forge-python || command -v python3)" scripts/spark_libreoffice.py run --timeout 120 -- --convert-to pdf --outdir output input.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" scripts/spark_libreoffice.py recalc --timeout 120 workbook.xlsx
 ```
 
 The launcher requires only the Python standard library (3.9+). It finds `spark-soffice` on PATH on every invocation, then looks for a system LibreOffice without a version minimum. It never reads an installation record or creates usage markers. The entry supplies the managed resource view and macOS backend environment.

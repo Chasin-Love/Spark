@@ -192,7 +192,7 @@ The MVP main line already landed:
   tool; answers are still filled back through the `modify` result of the permission broker.
 - The TUI layer already supports single select, multi select, automatic Other custom text, reject, cancel, plain-text preview,
   preview annotation fill-back, a multi-question review tab and composer draft retention.
-- The Spark app-server layer already carries `AskUserQuestion` through the `zcode.dev/elicitation/create` extension, and turns the
+- The Spark app-server layer already carries `AskUserQuestion` through the `forge.dev/elicitation/create` extension, and turns the
   elicitation response into `modifiedInput.answers` / `annotations`.
 - The tool handler accepts only input where the permission component has already filled back the `answers` field; when the field is missing it returns a structured recoverable
   tool execution failure. `answers` may be complete, partial or an empty object, and no preference is faked for unanswered questions.

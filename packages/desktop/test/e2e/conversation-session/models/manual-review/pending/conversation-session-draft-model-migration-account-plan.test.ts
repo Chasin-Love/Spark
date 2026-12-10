@@ -76,11 +76,11 @@ async function readProjectRecent() {
   return browser.execute((workspacePath) => {
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__forgeSessionStoreE2E?.getState().workspaces[workspacePath];
     const key = `spark-composer-recent:v2:${JSON.stringify(["desktop", "local", state?.draftProjectId ?? null])}`;
     const raw = window.localStorage.getItem(key);
     return { key, value: raw ? (JSON.parse(raw) as Record<string, unknown>) : null };

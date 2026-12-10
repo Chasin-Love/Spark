@@ -26,7 +26,7 @@ import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { WorkspaceHookRuntimeRoot } from "@spark/shared/workspace-hook-discovery";
 import {
   WorkspaceHookReviewController,

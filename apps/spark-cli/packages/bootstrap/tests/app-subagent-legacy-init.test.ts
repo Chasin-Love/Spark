@@ -21,7 +21,7 @@ vi.mock("../src/app/runtime-config.js", async (importOriginal) => {
 describe("App 初始化旧 Subagent 身份", () => {
   // Real file migration and App init can exceed the default 5 seconds under high load; all migration-order assertions are kept.
   it("用户目录完成原地迁移再构造 Runtime；项目文件不迁移也不暗中换身份", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagent-init-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-subagent-init-"));
     const directory = join(root, ".spark", "agents");
     const file = join(directory, "legacy.md");
     const markdown =

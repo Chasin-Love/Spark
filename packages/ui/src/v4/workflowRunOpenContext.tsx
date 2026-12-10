@@ -2,7 +2,7 @@
 // Use context rather than props layer by layer: the run row lives in five kinds of task rows (default / timeline / pinned / archived / grouped).
 // Without a provider (the phone remote home page, unit tests) the run row is only text, not a button.
 import { createContext, useContext, useMemo, useRef, type ReactNode } from "react";
-import type { SessionWorkflowRunSummary } from "@spark/shared/zcode-protocol-v4";
+import type { SessionWorkflowRunSummary } from "@spark/shared/forge-protocol-v4";
 
 export interface WorkflowRunOpenTarget {
   workspacePath: string;

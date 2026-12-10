@@ -295,7 +295,7 @@ The Official Config of Start Plan keeps the static connection:
     },
     "api": {
       "type": "anthropic-messages",
-      "baseURL": "https://zcode.z.ai/api/v1/zcode-plan/anthropic"
+      "baseURL": "https://forge.z.ai/api/v1/forge-plan/anthropic"
     },
     "models": ["GLM-5.3", "GLM-5.2", "GLM-5-Turbo"],
     "enabled": true
@@ -319,7 +319,7 @@ Account Access generates a same-shaped Overlay from the login and plan results:
 
 The models here are the subset the current account is permitted to use. The Spark JWT and the one-time security check Header used at request time are obtained by the request authentication service.
 
-BigModel Start Plan uses providerId builtin:bigmodel-start-plan. It currently shares the zcode-plan request semantics with Z.AI Start Plan; the final Endpoint and the full model set still need to be aligned with the remote Official Config.
+BigModel Start Plan uses providerId builtin:bigmodel-start-plan. It currently shares the forge-plan request semantics with Z.AI Start Plan; the final Endpoint and the full model set still need to be aligned with the remote Official Config.
 
 ### 4.3 Personal Coding Plan
 
@@ -488,7 +488,7 @@ Properties and Option Specs can first be expressed with generic rules:
 ]
 ~~~
 
-The Builtin exact rules of Z.AI, BigModel and zcode-plan can override supportsNativeWebSearch to true. This field expresses the executable property of the final Provider + Model combination.
+The Builtin exact rules of Z.AI, BigModel and forge-plan can override supportsNativeWebSearch to true. This field expresses the executable property of the final Provider + Model combination.
 
 ## 6. GLM Anthropic Messages config
 
@@ -639,7 +639,7 @@ The dynamic material differs across the three kinds of Account Provider:
 ~~~text
 Start Plan
 ├─ accessId pins the Start Plan connection of the current account
-├─ Request Auth obtains the ZCode JWT
+├─ Request Auth obtains the Forge JWT
 └─ each attempt obtains a one-time security check Header on demand
 
 Personal Coding Plan

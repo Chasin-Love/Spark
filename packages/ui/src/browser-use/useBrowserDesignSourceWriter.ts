@@ -62,7 +62,7 @@ export interface DesignElementEdit {
 /** The last few write-back contents recognized as "written by itself" */
 const OWN_WRITE_HISTORY = 4;
 
-/** Only a local HTML file can be written back (a zcode-html:// preview address is swapped back to the source file by fileUrlToLocalPath); other pages are null */
+/** Only a local HTML file can be written back (a forge-html:// preview address is swapped back to the source file by fileUrlToLocalPath); other pages are null */
 export function designSourcePath(pageUrl: string): string | null {
   const path = fileUrlToLocalPath(pageUrl);
   return path && /\.html?$/iu.test(path) ? path : null;

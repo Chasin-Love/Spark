@@ -24,7 +24,7 @@ App runtime logic, protocol values, request timing, UI behavior, and test assert
 ### Sync boundary
 
 - The trajectory recording tool only consumes its own recorded JSONL, fixtures, and model-io inputs, and never accepts or copies comparison requests from external products; generic recording, inference, and protocol-format conversion are kept.
-- The dev-mode Agent source entry tries `SPARK_AGENT_WORKDIR` first, then searches sibling `zcode-cli` / `glm` directories; other directory names are only reachable through existing explicit config, with no historical R&D directory candidates kept. Release-resource resolution order is unchanged.
+- The dev-mode Agent source entry tries `SPARK_AGENT_WORKDIR` first, then searches sibling `forge-cli` / `glm` directories; other directory names are only reachable through existing explicit config, with no historical R&D directory candidates kept. Release-resource resolution order is unchanged.
 - BG24 names background Agents by long-run and short-run duties; the tool IDs, prompts, and matchers in specs, case manifests, and upstream fixtures are updated in sync, with original assertions and timing unchanged.
 - The README keeps both the exported historical version records and this source-version record.
 - After export, close out the engineering test manifest and the exact paths of architecture exceptions by actual file existence; keep replacement implementations and globs that still exist instead of deleting entries by sensitive words. Exceptions whose paths are all gone are deleted as whole items.

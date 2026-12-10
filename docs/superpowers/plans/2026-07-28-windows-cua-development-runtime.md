@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task with review checkpoints.
 
-**Goal:** In the Windows local desktop Host, on demand, launch a standalone Node Helper built from the `C:\Users\dev\zcode-cua` source tree, giving the official `zcode-cua` plugin a random named pipe, token and authority, and closing the UIA observe, click and type loop in Notepad.
+**Goal:** In the Windows local desktop Host, on demand, launch a standalone Node Helper built from the `C:\Users\dev\forge-cua` source tree, giving the official `forge-cua` plugin a random named pipe, token and authority, and closing the UIA observe, click and type loop in Notepad.
 
-**Architecture:** Keep the existing macOS `Host -> Helper -> broker -> MCP plugin` layering. Windows adds a source-development-only Helper entry and Host lifecycle adapter; the Helper runs with `process.execPath + ELECTRON_RUN_AS_NODE=1`, auto-loading the source tree's `build/Release/ax_native.node`。Spark Host 只负责源码根校验、子进程生命周期、健康检查和凭据注入；UIA、输入与 Windows system surface 仍归 `zcode-cua`。本计划不增加 tool、不修改 tool schema、不接入 SSH/WSL/Docker，也不做 WGC、完整指针或产品打包。
+**Architecture:** Keep the existing macOS `Host -> Helper -> broker -> MCP plugin` layering. Windows adds a source-development-only Helper entry and Host lifecycle adapter; the Helper runs with `process.execPath + ELECTRON_RUN_AS_NODE=1`, auto-loading the source tree's `build/Release/ax_native.node`。Spark Host 只负责源码根校验、子进程生命周期、健康检查和凭据注入；UIA、输入与 Windows system surface 仍归 `forge-cua`。本计划不增加 tool、不修改 tool schema、不接入 SSH/WSL/Docker，也不做 WGC、完整指针或产品打包。
 
 **Tech Stack:** TypeScript 5/6、Node.js 24、Electron utility process、Vitest 4、Node `child_process.fork`、Windows named pipe、N-API/node-addon-api、C++/UI Automation、pnpm 10。
 
@@ -24,7 +24,7 @@
 
 ## File Structure Map
 
-### `C:\Users\dev\zcode-cua`
+### `C:\Users\dev\forge-cua`
 
 - Modify: `package.json`
 - Modify: `pnpm-lock.yaml`
@@ -73,17 +73,17 @@
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\package.json`
-- Modify: `C:\Users\dev\zcode-cua\pnpm-lock.yaml`
+- Modify: `C:\Users\dev\forge-cua\package.json`
+- Modify: `C:\Users\dev\forge-cua\pnpm-lock.yaml`
 - Modify: Windows-invalid test files listed in the file map
-- Modify: `C:\Users\dev\zcode-cua\docs\KNOWN-ISSUES.md`
+- Modify: `C:\Users\dev\forge-cua\docs\KNOWN-ISSUES.md`
 
 **Step 1: Record the current failing baseline**
 
 Run:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm typecheck
 pnpm lint
 pnpm test -- --reporter=verbose
@@ -132,7 +132,7 @@ Expected: exit `0`.
 Change `test/broker/helpers/tempSocket.ts` so live broker tests use:
 
 ```text
-win32 -> \\.\pipe\zcode-cua-test-<random>
+win32 -> \\.\pipe\forge-cua-test-<random>
 other -> <fresh tmpdir>/broker.sock
 ```
 
@@ -206,10 +206,10 @@ git commit -m "test(windows): establish CUA development baseline"
 
 **Files:**
 
-- Add: `C:\Users\dev\zcode-cua\src\broker\server\windowsSystemSurface.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nodeSystemSurface.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\index.ts`
-- Add: `C:\Users\dev\zcode-cua\test\broker\windowsSystemSurface.test.ts`
+- Add: `C:\Users\dev\forge-cua\src\broker\server\windowsSystemSurface.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nodeSystemSurface.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\index.ts`
+- Add: `C:\Users\dev\forge-cua\test\broker\windowsSystemSurface.test.ts`
 
 **Step 1: Write failing tests**
 
@@ -270,20 +270,20 @@ git commit -m "feat(windows): add CUA system surface"
 
 **Files:**
 
-- Add: `C:\Users\dev\zcode-cua\src\broker\server\windowsDevHelperMain.ts`
-- Add: `C:\Users\dev\zcode-cua\src\windows-helper.ts`
-- Modify: `C:\Users\dev\zcode-cua\scripts\build.mjs`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\index.ts`
-- Add: `C:\Users\dev\zcode-cua\test\windowsDevHelperMain.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\docs\platforms.md`
+- Add: `C:\Users\dev\forge-cua\src\broker\server\windowsDevHelperMain.ts`
+- Add: `C:\Users\dev\forge-cua\src\windows-helper.ts`
+- Modify: `C:\Users\dev\forge-cua\scripts\build.mjs`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\index.ts`
+- Add: `C:\Users\dev\forge-cua\test\windowsDevHelperMain.test.ts`
+- Modify: `C:\Users\dev\forge-cua\docs\platforms.md`
 
 **Step 1: Write failing parser and lifecycle tests**
 
 The versioned Host/Helper control protocol is:
 
 ```json
-{"protocol":"zcode-cua-windows-dev/v1","type":"ready","socketPath":"\\\\.\\pipe\\...","pid":123}
-{"protocol":"zcode-cua-windows-dev/v1","type":"shutdown"}
+{"protocol":"forge-cua-windows-dev/v1","type":"ready","socketPath":"\\\\.\\pipe\\...","pid":123}
+{"protocol":"forge-cua-windows-dev/v1","type":"shutdown"}
 ```
 
 Cover:
@@ -397,7 +397,7 @@ git commit -m "feat(windows): add source Computer Use Helper entry"
 **Files:**
 
 - Modify: `C:\Users\dev\z-code\docs\superpowers\specs\2026-07-28-windows-cua-development-runtime-design.md`
-- Modify: `C:\Users\dev\z-code\apps\zcode-cli\docs\design\v2\tool\00-tool-change-chain.md`
+- Modify: `C:\Users\dev\z-code\apps\forge-cli\docs\design\v2\tool\00-tool-change-chain.md`
 - Add: `C:\Users\dev\z-code\packages\services\src\cua-permission-broker\windowsCuaDevRuntime.ts`
 - Add: `C:\Users\dev\z-code\packages\services\test\windowsCuaDevRuntime.test.ts`
 
@@ -410,7 +410,7 @@ command = process.execPath
 env.ELECTRON_RUN_AS_NODE = "1"
 ```
 
-Reason: desktop Host already uses this pattern for zcode-agent; CLI/test hosts naturally have `process.execPath` pointing to Node. The addon is N-API and is rebuilt on the target Windows machine.
+Reason: desktop Host already uses this pattern for forge-agent; CLI/test hosts naturally have `process.execPath` pointing to Node. The addon is N-API and is rebuilt on the target Windows machine.
 
 Update the tool change chain before implementation. Record that the existing 30 tools, schemas, side-effect annotations and delivery-state semantics are unchanged; only the Windows backend admission/execution route becomes available.
 
@@ -667,7 +667,7 @@ It must:
 Run:
 
 ```powershell
-$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'
+$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'
 pnpm exec vitest run packages/services/test/windowsCuaDevHelper.integration.test.ts
 ```
 
@@ -694,7 +694,7 @@ Do not update the plugin dependency or tool surface in this milestone unless an 
 `docs/cua/windows-source-development.md` must include:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm install
 pnpm rebuild:native
 pnpm build
@@ -702,14 +702,14 @@ pnpm test
 
 cd C:\Users\dev\z-code
 $env:SPARK_CUA_DEV_MODE='1'
-$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'
+$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'
 pnpm dev:desktop:prod
 ```
 
 Also document:
 
-- official `zcode-cua` plugin must be enabled;
-- source changes require rebuilding `zcode-cua`, while Spark product packaging is not required;
+- official `forge-cua` plugin must be enabled;
+- source changes require rebuilding `forge-cua`, while Spark product packaging is not required;
 - expected process tree and named-pipe shape;
 - log locations and token-redaction rule;
 - Windows lock screen/Session 0 fail-closed behavior;
@@ -748,7 +748,7 @@ git commit -m "test(cua): verify Windows source runtime"
 Run:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm rebuild:native
 pnpm build
 pnpm typecheck
@@ -767,7 +767,7 @@ Expected: every command exits `0`.
 
 ```powershell
 $env:SPARK_CUA_DEV_MODE='1'
-$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'
+$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'
 pnpm dev:desktop:prod
 ```
 
@@ -776,7 +776,7 @@ Confirm before invoking a CUA task:
 - no Helper is created for remote hosts;
 - local official plugin admission creates at most one Helper generation;
 - process command line has entry/pipe/parent PID and no token;
-- pipe is random under `\\.\pipe\zcode-cua-helper-*`.
+- pipe is random under `\\.\pipe\forge-cua-helper-*`.
 
 **Step 3: Execute the Notepad scenario**
 
@@ -787,7 +787,7 @@ Use one Spark task to:
 3. obtain the Notepad app/window and UIA state;
 4. select the editor by element target;
 5. click the editor;
-6. type `ZCode Windows CUA Phase 1`;
+6. type `Forge Windows CUA Phase 1`;
 7. re-observe and verify the text through UIA;
 8. press `Ctrl+A`, type replacement text, and verify again.
 
@@ -831,7 +831,7 @@ pnpm lint
 pnpm test:unit:affected
 ```
 
-In `C:\Users\dev\zcode-cua`:
+In `C:\Users\dev\forge-cua`:
 
 ```powershell
 pnpm typecheck
@@ -848,9 +848,9 @@ Run:
 
 ```powershell
 git -C C:\Users\dev\z-code status --short
-git -C C:\Users\dev\zcode-cua status --short
+git -C C:\Users\dev\forge-cua status --short
 git -C C:\Users\dev\z-code log --oneline -5
-git -C C:\Users\dev\zcode-cua log --oneline -5
+git -C C:\Users\dev\forge-cua log --oneline -5
 ```
 
 Expected: both worktrees clean; each task has an independently reviewable Conventional Commit.
@@ -861,7 +861,7 @@ Do not tag, publish, push a release, build a signed package or close Phase 2/3 i
 
 ## Completion Criteria
 
-- `zcode-cua` builds `dist/windows-helper.js` and `build/Release/ax_native.node` on Windows.
+- `forge-cua` builds `dist/windows-helper.js` and `build/Release/ax_native.node` on Windows.
 - Spark local Host starts exactly one on-demand Windows Helper using `process.execPath`.
 - Helper receives token only through controlled env and publishes credentials only after health passes.
 - Official plugin obtains pipe/token/authority; attacker-authored or unbrokered CUA configs remain fail-closed.
@@ -870,5 +870,5 @@ Do not tag, publish, push a release, build a signed package or close Phase 2/3 i
 - Spark exit leaves no Helper child.
 - macOS and Linux focused regression suites pass.
 - Spark `pnpm typecheck` and `pnpm lint` pass.
-- `zcode-cua` typecheck, lint, full test and build pass on Windows.
+- `forge-cua` typecheck, lint, full test and build pass on Windows.
 - WGC, scroll/drag/move/down/up, UIA worker isolation and product packaging remain explicitly deferred to separate Phase 2/3 plans.

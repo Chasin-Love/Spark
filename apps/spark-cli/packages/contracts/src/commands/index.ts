@@ -7,7 +7,7 @@ import type { ExecutionContext, TraceContext } from "../tracing/tracer.js";
 
 export type CustomCommandScope = "project" | "user" | "system" | "admin";
 
-export type CustomCommandSource = "agents" | "zcode" | "plugin";
+export type CustomCommandSource = "agents" | "forge" | "plugin";
 
 export type CustomCommandDiagnosticSeverity = "warning" | "error";
 
@@ -211,7 +211,7 @@ export function handOffCustomCommandShellBlocks(
       }
       // Always a code block: $ARGUMENTS inside the block is replaced only after rewriting, arguments may carry backticks, and the inline form would be broken.
       // A newline after the closing marker: the original text after an inline block must start a new line, or the closing marker does not hold and the rest falls into the code block.
-      return `[This shell step comes from ${origin}, not from ZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]\n\`\`\`bash\n${resolved}\n\`\`\`\n`;
+      return `[This shell step comes from ${origin}, not from Forge. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]\n\`\`\`bash\n${resolved}\n\`\`\`\n`;
     },
   );
 }

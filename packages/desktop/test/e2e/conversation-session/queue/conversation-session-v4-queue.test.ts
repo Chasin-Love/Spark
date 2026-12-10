@@ -265,8 +265,8 @@ describe("v4 M4/B09 门禁：queue 单项管理与冻结编辑", () => {
         await page.waitForFunction((expected) => {
           const element = document.querySelector<HTMLElement>(
             '[data-testid="v4-composer-input"]',
-          ) as (HTMLElement & { __zcodeLexicalInputE2E?: { getText(): string } }) | null;
-          return element?.__zcodeLexicalInputE2E?.getText() === expected;
+          ) as (HTMLElement & { __forgeLexicalInputE2E?: { getText(): string } }) | null;
+          return element?.__forgeLexicalInputE2E?.getText() === expected;
         }, text);
         await page
           .locator(`[data-queue-item-id="${item!.queueItemId}"][data-edit-locked="true"]`)

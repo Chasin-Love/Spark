@@ -20,7 +20,7 @@ The important part is not the UI shape. The core pattern is:
 - Do not use `/btw` as a hidden continuation mechanism for the main agent.
 - Do not treat `/btw` answers as target/goal completion evidence.
 - Do not make `/btw` a background subagent. Background subagents have task lifecycle, notifications, and child sessions; `/btw` is a short local answer.
-- Do not add a `ZCODE_*` environment variable for this feature. If a later version needs configuration, define it in this spec first.
+- Do not add a `FORGE_*` environment variable for this feature. If a later version needs configuration, define it in this spec first.
 
 ## User Semantics
 
@@ -183,7 +183,7 @@ Headless `--prompt "/btw ..."` may print the side answer and exit with normal co
 Spark app-server should not broadcast `/btw` as a normal available command until Spark protocol clients have a side-result presentation. The structured future surface should be an extension method:
 
 ```text
-zcode.dev/session/sideQuestion
+forge.dev/session/sideQuestion
 ```
 
 Request fields: `sessionId`, `question`.
@@ -232,7 +232,7 @@ Spark protocol clients that do not implement this extension can keep using norma
 
 ### M4: Spark app-server Extension
 
-- Add `zcode.dev/session/sideQuestion`.
+- Add `forge.dev/session/sideQuestion`.
 - Validate `sessionId` and non-empty `question`.
 - Return structured result without broadcasting `/btw` in `available_commands_update` unless client capability negotiation later asks for it.
 

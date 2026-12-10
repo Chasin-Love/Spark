@@ -42,7 +42,7 @@ function nextReset(): Promise<CredentialStoreResetEvent> {
 }
 
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-desktop-key-fallback-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-desktop-key-fallback-"));
   dirs.push(dir);
   return {
     dir,
@@ -119,11 +119,11 @@ describe("Desktop private file key fallback", () => {
       cipher: createSystemCredentialCipher({ filePath: fixture.file, env: {}, ...first }),
     });
     const before = fallbacks;
-    await store.save("zcodejwttoken", "fallback-login-token");
+    await store.save("forgejwttoken", "fallback-login-token");
     expect(fallbacks).toBe(before + 1);
     // The fallback carries the stage where the system store failed, for diagnosis; no native error body is included.
     expect(lastFallbackReason).toEqual({ stage: "read" });
-    expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(JSON.parse(await readFile(fixture.file, "utf8")).forgejwttoken).toMatch(/^enc:v2:env:/);
     // Fix reason: after this file grew from Linux-only to all platforms, the 0600 assertion always failed on Windows (stat reports 0666).
     // Windows has no POSIX permission bits, and the private file relies on the user directory's NTFS ACL (see the credential storage spec); consistent with the same-directory
     // credential-security.test.ts, permissions are asserted only on non-Windows.
@@ -137,7 +137,7 @@ describe("Desktop private file key fallback", () => {
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({ filePath: fixture.file, env: {}, ...next }),
     });
-    expect(await reopened.load("zcodejwttoken")).toBe("fallback-login-token");
+    expect(await reopened.load("forgejwttoken")).toBe("fallback-login-token");
     expect(next.calls).toEqual({ get: 0, set: 0 });
     expect(fallbacks).toBe(before + 1);
   });
@@ -147,7 +147,7 @@ describe("Desktop private file key fallback", () => {
     const legacy = createLegacyCredentialCipher({});
     await writeFile(
       fixture.file,
-      JSON.stringify({ zcodejwttoken: legacy.encrypt("legacy-token"), plain: "plain-value" }),
+      JSON.stringify({ forgejwttoken: legacy.encrypt("legacy-token"), plain: "plain-value" }),
     );
     const store = createSharedSparkCredentialStore({
       filePath: fixture.file,
@@ -157,12 +157,12 @@ describe("Desktop private file key fallback", () => {
         ...unavailableKeyStore(),
       }),
     });
-    expect(await store.loadMany(["zcodejwttoken", "plain"])).toEqual({
-      zcodejwttoken: "legacy-token",
+    expect(await store.loadMany(["forgejwttoken", "plain"])).toEqual({
+      forgejwttoken: "legacy-token",
       plain: "plain-value",
     });
     const raw = JSON.parse(await readFile(fixture.file, "utf8"));
-    expect(raw.zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(raw.forgejwttoken).toMatch(/^enc:v2:env:/);
     expect(raw.plain).toMatch(/^enc:v2:env:/);
   });
 
@@ -273,8 +273,8 @@ describe("Desktop automatic reset of a bound credential store", () => {
 
       // The same process needs no restart: the failure cache is cleared, re-login goes through the fallback, and it clears only once.
       const store = createSharedSparkCredentialStore({ filePath: fixture.file, cipher });
-      await store.save("zcodejwttoken", "after-reset");
-      expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toMatch(
+      await store.save("forgejwttoken", "after-reset");
+      expect(JSON.parse(await readFile(fixture.file, "utf8")).forgejwttoken).toMatch(
         /^enc:v2:env:/,
       );
       const reopened = createSharedSparkCredentialStore({
@@ -285,7 +285,7 @@ describe("Desktop automatic reset of a bound credential store", () => {
           ...unavailableKeyStore(),
         }),
       });
-      expect(await reopened.load("zcodejwttoken")).toBe("after-reset");
+      expect(await reopened.load("forgejwttoken")).toBe("after-reset");
       expect(await backups(fixture, "credentials.json.key-unavailable-")).toHaveLength(1);
     },
   );

@@ -35,7 +35,7 @@ Before each model request, the runtime also writes `event: "context_usage_snapsh
 - `categoryBreakdown[]`: the default log records only the contributor count and Top contributors of each group; a section contributor records `name`, `source`, `injectionTarget`, `cacheHint`, a tool contributor records tool name/server/readOnly/sideEffectScope, a skill contributor records skill name/source/scope/path, and a message role contributor records role/count. This field is used to answer "who contributes most of the context each round", and must not write the full prompt/message/tool schema text, nor list all contributors without a limit.
 - `mcpToolCount`, `systemToolCount`, `skillCount`, `systemPromptSectionCount`: the default log records the counts, to help judge whether the number of tools/skills/sections is abnormal.
 - `messageBreakdown`: message occupancy split by role.
-- `tokenMethod`, `confidence`, `tokenizer`: the source note of each token count. The current version uses the local estimate `zcode.estimateTokens.v1`, so `tokenMethod` is `estimated`; when provider token count is connected later it can write `provider_count`.
+- `tokenMethod`, `confidence`, `tokenizer`: the source note of each token count. The current version uses the local estimate `forge.estimateTokens.v1`, so `tokenMethod` is `estimated`; when provider token count is connected later it can write `provider_count`.
 
 The full `mcpTools[]`, `systemTools[]`, `skills[]`, `systemPromptSections[]` and the full contributor detail belong to an explicit diagnostic mode or a dedicated debug artifact; the default daily log keeps only the compact snapshot. This way "which category grew" and "who the Top contributor is" can still be located from the default log, but all tool/skill/section detail is not written to disk repeatedly before every model request.
 
@@ -66,7 +66,7 @@ If there is only SQLite `step-finish.tokens.input`, the debug app can show a low
 
 ### Network capture proxy
 
-The debug server starts a local HTTP(S) MITM proxy by default, with the contract in `docs/design/v2/network-capture-debug.md`. This data source is a development-time real-time in-memory view, is not written to the session DB, and does not replace runtime events. It is associated with a trace through the `x-zcode-trace-id` header or the trace query parameter; a request with no attribution field must be shown as unattributed.
+The debug server starts a local HTTP(S) MITM proxy by default, with the contract in `docs/design/v2/network-capture-debug.md`. This data source is a development-time real-time in-memory view, is not written to the session DB, and does not replace runtime events. It is associated with a trace through the `x-forge-trace-id` header or the trace query parameter; a request with no attribution field must be shown as unattributed.
 
 ## Hono API
 
@@ -182,9 +182,9 @@ Provide a development-time config or CLI argument to append session events to a 
 
 The HTTP adapter should write the top-level trace of the current execution context into the outbound request header:
 
-- `x-zcode-trace-id`
+- `x-forge-trace-id`
 
-This header is the main basis for the debug proxy to attribute network requests. Fine-grained diagnostic information such as `sessionId`, `turnId`, `spanId`, `parentSpanId` and `modelRequestId` must not be sent as `x-zcode-*` HTTP headers, and should be merged through runtime events/logs and the same `traceId`. The adapter should not generate a new trace ad hoc when there is no execution context.
+This header is the main basis for the debug proxy to attribute network requests. Fine-grained diagnostic information such as `sessionId`, `turnId`, `spanId`, `parentSpanId` and `modelRequestId` must not be sent as `x-forge-*` HTTP headers, and should be merged through runtime events/logs and the same `traceId`. The adapter should not generate a new trace ad hoc when there is no execution context.
 
 ## Test Coverage
 

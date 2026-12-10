@@ -81,7 +81,7 @@ Use the Bash tool, passing an empty string as `command`:
 ### A11
 
 ```bash
-touch /tmp/zcode_bash_silent_$$
+touch /tmp/forge_bash_silent_$$
 ```
 
 ## B. Exit codes and control flow
@@ -231,43 +231,43 @@ Do not append any statement to the commands of G1-G10.
 ### G1
 
 ```bash
-grep 'definitely_missing_zcode_token_123' /dev/null
+grep 'definitely_missing_forge_token_123' /dev/null
 ```
 
 ### G2
 
 ```bash
-grep 'definitely_missing_zcode_token_123' /etc/hosts
+grep 'definitely_missing_forge_token_123' /etc/hosts
 ```
 
 ### G3
 
 ```bash
-rg 'definitely_missing_zcode_token_123' /etc/hosts
+rg 'definitely_missing_forge_token_123' /etc/hosts
 ```
 
 ### G4
 
 ```bash
-egrep 'definitely_missing_zcode_token_123' /etc/hosts
+egrep 'definitely_missing_forge_token_123' /etc/hosts
 ```
 
 ### G5
 
 ```bash
-fgrep 'definitely_missing_zcode_token_123' /etc/hosts
+fgrep 'definitely_missing_forge_token_123' /etc/hosts
 ```
 
 ### G6
 
 ```bash
-find /definitely_missing_zcode_dir_123456 -name anything
+find /definitely_missing_forge_dir_123456 -name anything
 ```
 
 ### G7
 
 ```bash
-printf 'left\n' > /tmp/zcode_bash_diff_a_$$; printf 'right\n' > /tmp/zcode_bash_diff_b_$$; diff /tmp/zcode_bash_diff_a_$$ /tmp/zcode_bash_diff_b_$$
+printf 'left\n' > /tmp/forge_bash_diff_a_$$; printf 'right\n' > /tmp/forge_bash_diff_b_$$; diff /tmp/forge_bash_diff_a_$$ /tmp/forge_bash_diff_b_$$
 ```
 
 ### G8
@@ -285,7 +285,7 @@ test "abc" = "xyz"
 ### G10
 
 ```bash
-[ -d /definitely_missing_zcode_dir_123456 ]
+[ -d /definitely_missing_forge_dir_123456 ]
 ```
 
 ## G-control. Ordinary failure control group
@@ -305,7 +305,7 @@ exit 1
 ### G13
 
 ```bash
-ls /definitely_missing_zcode_path_123456
+ls /definitely_missing_forge_path_123456
 ```
 
 ### G14
@@ -349,13 +349,13 @@ echo "after=$MYENV"
 ### H6
 
 ```bash
-zcode_tmp_func() { echo persisted-function; }; zcode_tmp_func
+forge_tmp_func() { echo persisted-function; }; forge_tmp_func
 ```
 
 ### H7
 
 ```bash
-zcode_tmp_func
+forge_tmp_func
 ```
 
 ## I. gh rate-limit hint

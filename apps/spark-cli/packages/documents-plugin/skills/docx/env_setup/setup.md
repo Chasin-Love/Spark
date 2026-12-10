@@ -2,7 +2,7 @@
 
 ## Python interpreter selection
 
-Run Python scripts and package installation with `"$(command -v spark-python || command -v zcode-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
+Run Python scripts and package installation with `"$(command -v spark-python || command -v forge-python || command -v python3)"`. This selects the preinstalled entry when available and otherwise the existing system Python.
 
 If neither the preinstalled entry nor a system Python is available and `SPARK_PREINSTALLED_TOOLS_AVAILABLE` is set, stop before running a Python script or any setup installer. Explain: "The preinstalled version is not ready or is disabled; check **Help → Preinstalled tools**". Let the user choose waiting, enabling Python, or installing system Python. Without that variable, keep the existing installation guidance.
 
@@ -14,7 +14,7 @@ If the selected preinstalled Python cannot run or its package installation fails
 
 Use this section when the unified launcher finds no usable installation. On desktop, first ask the user to wait for managed preparation or let the Agent install.
 
-First run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`. The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. If no program is usable on desktop, report the preparation state and reason, then ask the user to wait or let the Agent install. After installation, continue through the unified launcher, not soffice directly. Python, Node and other dependencies keep their existing setup rules.
+First run `"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check`. The launcher discovers the preinstalled entry on PATH; desktop availability only selects the installation guidance. If no program is usable on desktop, report the preparation state and reason, then ask the user to wait or let the Agent install. After installation, continue through the unified launcher, not soffice directly. Python, Node and other dependencies keep their existing setup rules.
 
 
 This document contains full platform-specific instructions for setting up the DOCX skill environment.
@@ -74,7 +74,7 @@ Run the platform-appropriate setup script:
 ```bash
 brew install node python3
 npm install -g docx
-"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install defusedxml
+"$(command -v spark-python || command -v forge-python || command -v python3)" -m pip install defusedxml
 # On demand, not substitutable: LibreOffice (prefer the Tsinghua mirror below)
 brew install --cask libreoffice
 ```
@@ -84,7 +84,7 @@ brew install --cask libreoffice
 ```bash
 sudo apt install nodejs npm python3 python3-pip
 npm install -g docx
-"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install defusedxml
+"$(command -v spark-python || command -v forge-python || command -v python3)" -m pip install defusedxml
 # On demand, not substitutable: LibreOffice (prefer the Tsinghua mirror below)
 sudo apt install libreoffice-core
 ```
@@ -191,7 +191,7 @@ npm install -g docx --registry https://registry.npmmirror.com
 ### pip (Tsinghua mirror)
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
+"$(command -v spark-python || command -v forge-python || command -v python3)" -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
   defusedxml
 ```
 
@@ -258,7 +258,7 @@ curl -fSLO "$BASE/LibreOffice_${LO_VER}_Linux_${LO_TAG}_deb.tar.gz"
 tar -xzf "LibreOffice_${LO_VER}_Linux_${LO_TAG}_deb.tar.gz"
 sudo dpkg -i LibreOffice_${LO_VER}*/DEBS/*.deb
 sudo apt-get install -f -y     # resolve any missing dependencies
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check              # verify (binary lands in /usr/bin or /opt/libreoffice*/program)
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check              # verify (binary lands in /usr/bin or /opt/libreoffice*/program)
 ```
 
 If `soffice` is not on `PATH` after install, register it — see
@@ -279,7 +279,7 @@ curl -fSLO "$BASE/LibreOffice_${LO_VER}_MacOS_${LO_TAG}.dmg"
 hdiutil attach "LibreOffice_${LO_VER}_MacOS_${LO_TAG}.dmg"
 cp -R "/Volumes/LibreOffice/LibreOffice.app" /Applications/
 hdiutil detach "/Volumes/LibreOffice"
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # verify
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # verify
 ```
 
 `brew install --cask libreoffice` is the fallback if the mirror is unreachable.
@@ -325,7 +325,7 @@ Get-Command soffice -ErrorAction SilentlyContinue; Test-Path "C:\Program Files\L
 
 ```bash
 sudo ln -sf /opt/libreoffice*/program/soffice /usr/local/bin/soffice
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify: must print a version, not "command not found"
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify: must print a version, not "command not found"
 ```
 
 If the distro package was used instead of the mirror, `soffice` normally lands in `/usr/bin` already
@@ -335,7 +335,7 @@ and no link is needed.
 
 ```bash
 sudo ln -sf /Applications/LibreOffice.app/Contents/MacOS/soffice /usr/local/bin/soffice
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" check   # re-verify
 ```
 
 On Apple Silicon, `/usr/local/bin` is not always on `PATH` — if the verify still fails, link into

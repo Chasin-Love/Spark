@@ -14,7 +14,7 @@ import {
   loadPreviousRuntimeRunMetadata,
   paginateEndedSubagents,
   projectSessionSubagents,
-} from "../zcode-protocol/subagent-session-query.js";
+} from "../forge-protocol/subagent-session-query.js";
 import { getCliStorageRoot, getSubagentOutputRootDir } from "./paths.js";
 
 export interface SubagentTranscriptSnapshot {

@@ -46,7 +46,7 @@ const LOCAL_AGENT_NOTE =
 describe("subagent background notifications", () => {
   it("formats local_agent task notification as user-role XML", () => {
     const notification = formatTaskNotification({
-      outputFile: "/tmp/zcode-agents/sess/agent/output.txt",
+      outputFile: "/tmp/forge-agents/sess/agent/output.txt",
       result: "child result",
       status: "completed",
       summary: 'Agent "Audit tests" completed',
@@ -65,7 +65,7 @@ describe("subagent background notifications", () => {
         "<task-notification>",
         "<task-id>agent_123</task-id>",
         "<tool-use-id>toolu_123</tool-use-id>",
-        "<output-file>/tmp/zcode-agents/sess/agent/output.txt</output-file>",
+        "<output-file>/tmp/forge-agents/sess/agent/output.txt</output-file>",
         "<status>completed</status>",
         '<summary>Agent "Audit tests" completed</summary>',
         `<note>${LOCAL_AGENT_NOTE}</note>`,
@@ -211,7 +211,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-notification-idle-wake",
+        workingDirectory: "/tmp/forge-background-notification-idle-wake",
       },
       {
         eventStore,
@@ -578,7 +578,7 @@ describe("subagent background notifications", () => {
       let requestCount = 0;
       const runtime = createTestAgentRuntime(
         sessionId,
-        { workingDirectory: `/tmp/zcode-background-title-${scenario.id}` },
+        { workingDirectory: `/tmp/forge-background-title-${scenario.id}` },
         {
           eventStore,
           modelFactory: createTestModelFactory({
@@ -674,7 +674,7 @@ describe("subagent background notifications", () => {
       const runtime = createTestAgentRuntime(
         sessionId,
         {
-          workingDirectory: `/tmp/zcode-background-notification-${terminalOutcome}`,
+          workingDirectory: `/tmp/forge-background-notification-${terminalOutcome}`,
         },
         {
           eventStore: createTestSessionEventStore(),
@@ -770,7 +770,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-notification-idle-wake-ref",
+        workingDirectory: "/tmp/forge-background-notification-idle-wake-ref",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -818,7 +818,7 @@ describe("subagent background notifications", () => {
     const abortController = new AbortController();
     const runtime = createTestAgentRuntime(
       sessionId,
-      { workingDirectory: "/tmp/zcode-background-notification-pre-loop-cancel" },
+      { workingDirectory: "/tmp/forge-background-notification-pre-loop-cancel" },
       {
         eventStore,
         modelAdapter: {
@@ -868,7 +868,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-active-loop-drain",
+        workingDirectory: "/tmp/forge-background-active-loop-drain",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -952,7 +952,7 @@ describe("subagent background notifications", () => {
     const sessionStore = new RecordingSessionStore();
     const runtime = createTestAgentRuntime(
       sessionId,
-      { workingDirectory: "/tmp/zcode-background-active-loop-stale-branch" },
+      { workingDirectory: "/tmp/forge-background-active-loop-stale-branch" },
       {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory({ generateText: vi.fn() } as never),
@@ -1022,7 +1022,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-active-loop-continuous-drain",
+        workingDirectory: "/tmp/forge-background-active-loop-continuous-drain",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1095,7 +1095,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-active-loop-prompt-drain",
+        workingDirectory: "/tmp/forge-background-active-loop-prompt-drain",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1156,7 +1156,7 @@ describe("subagent background notifications", () => {
       sessionId,
       {
         taskType: "subagent_child",
-        workingDirectory: "/tmp/zcode-background-sealed-child-queued-bash",
+        workingDirectory: "/tmp/forge-background-sealed-child-queued-bash",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1230,7 +1230,7 @@ describe("subagent background notifications", () => {
       sessionId,
       {
         taskType: "subagent_child",
-        workingDirectory: "/tmp/zcode-background-filtered-batch-members",
+        workingDirectory: "/tmp/forge-background-filtered-batch-members",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1339,7 +1339,7 @@ describe("subagent background notifications", () => {
     const runtime = createTestAgentRuntime(
       sessionId,
       {
-        workingDirectory: "/tmp/zcode-background-notification-waits-for-prompt",
+        workingDirectory: "/tmp/forge-background-notification-waits-for-prompt",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1608,8 +1608,8 @@ describe("subagent background notifications", () => {
       to: "agent_stop_then_send",
       trace: { traceId: "trace_stop_then_send_parent", sessionId, turnId },
       turnId,
-      workingDirectory: "/tmp/zcode-subagent-auto-background",
-      workspaceRoot: "/tmp/zcode-subagent-auto-background",
+      workingDirectory: "/tmp/forge-subagent-auto-background",
+      workspaceRoot: "/tmp/forge-subagent-auto-background",
     };
 
     await port.start?.(createSubagentRunRequest({ sessionId, turnId }));

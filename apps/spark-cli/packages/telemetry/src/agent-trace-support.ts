@@ -320,30 +320,30 @@ export function executionProjection(
 ): Record<string, unknown> {
   if (!correlation) return {};
   return {
-    "zcode.execution.session_id": options.includeSession
+    "forge.execution.session_id": options.includeSession
       ? safeId(correlation.sessionId)
       : undefined,
-    "zcode.execution.parent_session_id": options.includeSession
+    "forge.execution.parent_session_id": options.includeSession
       ? safeId(correlation.parentSessionId)
       : undefined,
-    "zcode.execution.turn_id": safeId(correlation.turnId),
-    "zcode.execution.parent_turn_id": options.includeSession
+    "forge.execution.turn_id": safeId(correlation.turnId),
+    "forge.execution.parent_turn_id": options.includeSession
       ? safeId(correlation.parentTurnId)
       : undefined,
-    "zcode.execution.query_id": options.includeQuery ? safeId(correlation.queryId) : undefined,
-    "zcode.execution.actor_kind": options.includeActor
+    "forge.execution.query_id": options.includeQuery ? safeId(correlation.queryId) : undefined,
+    "forge.execution.actor_kind": options.includeActor
       ? safeEnum(correlation.actorKind)
       : undefined,
-    "zcode.execution.agent_name": options.includeAgent
+    "forge.execution.agent_name": options.includeAgent
       ? safeIdentifier(correlation.agentName)
       : undefined,
-    "zcode.execution.identity_state": options.includeIdentity
+    "forge.execution.identity_state": options.includeIdentity
       ? safeEnum(correlation.identityState)
       : undefined,
-    "zcode.execution.user_subject_id": options.includeIdentity
+    "forge.execution.user_subject_id": options.includeIdentity
       ? safeId(correlation.userSubjectId)
       : undefined,
-    "zcode.execution.launch_surface": safeEnum(correlation.launchSurface),
+    "forge.execution.launch_surface": safeEnum(correlation.launchSurface),
   };
 }
 

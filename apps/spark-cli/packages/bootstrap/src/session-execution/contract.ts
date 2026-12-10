@@ -1,4 +1,4 @@
-import type { CommandPayloadMap } from "@spark/shared/zcode-protocol-v4";
+import type { CommandPayloadMap } from "@spark/shared/forge-protocol-v4";
 import type { SendInputOptions } from "../app/types.js";
 
 /** The original session record owns the count; a lease creates no second run state or scheduling lock. */

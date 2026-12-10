@@ -1,13 +1,13 @@
 // The renderer persistent ledger of V4 committed commands.
 // It only stores client recovery hints, takes no part in the conversation projection, and must never be used to replay automatically.
-import { permissionGrantMode } from "@spark/shared/zcode-protocol-v4";
+import { permissionGrantMode } from "@spark/shared/forge-protocol-v4";
 import type {
   CommandAck,
   CommandEnvelope,
   CommandsQueryParams,
   CommandsQueryResult,
   ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   resolvePendingCommandWorkspaceKey,
   type PendingCommandClientContext,

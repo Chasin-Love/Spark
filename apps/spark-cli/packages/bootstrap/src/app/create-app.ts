@@ -60,7 +60,7 @@ import { isRemoteWorkspaceIdentity, resolveSparkRuntimeEnv } from "@spark/shared
 import {
   SPARK_ATTACHMENT_FAULT_CODES,
   SparkAttachmentFaultError,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 import { createModelAdapter } from "../model-factory.js";
 import { StartupTimer, startupNow } from "../startup-logging.js";
@@ -219,7 +219,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
     options,
   );
   const loggerFactory = options.loggerFactory ?? createNodeLoggerFactory({ env: options.env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("forge").child({
     ...traceContextToLogContext(traceContext),
     module: "bootstrap",
   });
@@ -228,7 +228,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
     {
       ...traceContextToLogContext(traceContext),
       module: "bootstrap",
-      startupKind: "zcode_app",
+      startupKind: "forge_app",
     },
     startupStartedAt,
   );
@@ -241,7 +241,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
     configResult,
     startupTimer,
   });
-  const modelLogger = loggerFactory.createLogger("zcode").child({
+  const modelLogger = loggerFactory.createLogger("forge").child({
     ...traceContextToLogContext(traceContext),
     module: "adapters.model",
   });
@@ -269,7 +269,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
       signal: new AbortController().signal,
       traceContext,
     });
-    const zcodeSubagentProfileOutcome = hostSubagentSnapshot
+    const forgeSubagentProfileOutcome = hostSubagentSnapshot
       ? subagentProfilesFromSnapshot(hostSubagentSnapshot)
       : await loadSparkAgentProfiles({
           logger,
@@ -277,7 +277,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
           workingDirectory,
           additionalDirectories: options.additionalDirectories,
         });
-    const sparkSubagentProfiles = zcodeSubagentProfileOutcome.profiles;
+    const sparkSubagentProfiles = forgeSubagentProfileOutcome.profiles;
     const pluginOutcome = await resolveStartupPlugins({
       cliStorageRoot,
       configResult,
@@ -299,7 +299,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
               plugins: pluginOutcome.plugins,
               reservedProfileNames: sparkSubagentProfiles.map((profile) => profile.name),
               modelSelectionOverrides:
-                zcodeSubagentProfileOutcome.pluginAgentModelSelectionOverrides,
+                forgeSubagentProfileOutcome.pluginAgentModelSelectionOverrides,
             },
             pluginTemplates,
           ).profiles;
@@ -449,7 +449,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
         options.runtimeConfig?.mcp ?? { enabled: false, servers: {} },
       pluginRuntimeFeatures,
       builtInSubagentModelSelectionOverrides:
-        zcodeSubagentProfileOutcome.builtInModelSelectionOverrides,
+        forgeSubagentProfileOutcome.builtInModelSelectionOverrides,
       subagentOutputRootDir: getSubagentOutputRootDir(cliStorageRoot),
       subagentProfiles,
       storageRoot,
@@ -1281,7 +1281,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
           // inconsistent with the cold-recovery artifact after the source file is deleted or overwritten. The same message/index must prefer the immutable copy.
           artifactUri =
             persistedAttachment.metadata?.artifactUri ??
-            (persistedAttachment.url.startsWith("spark-artifact://") || persistedAttachment.url.startsWith("zcode-artifact://")
+            (persistedAttachment.url.startsWith("spark-artifact://") || persistedAttachment.url.startsWith("forge-artifact://")
               ? persistedAttachment.url
               : undefined);
           ref =
@@ -1411,7 +1411,7 @@ export async function createSparkApp(options: SparkAppOptions): Promise<SparkApp
         // Reads must stay inside the session runtime: artifacts go through the session store, paths through the current
         // FileSystemPort, so SSH/WSL/Docker hit the correct remote filesystem.
         // LEGACY COMPAT: references written before the scheme rename use the old scheme.
-        if (ref.startsWith("spark-artifact://") || ref.startsWith("zcode-artifact://")) {
+        if (ref.startsWith("spark-artifact://") || ref.startsWith("forge-artifact://")) {
           const artifact = await artifactStore.readToolResultArtifact({
             uri: ref,
             trace: traceContext,

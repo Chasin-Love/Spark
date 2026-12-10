@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@spark/forge-guide-plugin",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Usage and self-diagnosis guide skill set published as an official Forge built-in plugin."
+}

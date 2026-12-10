@@ -65,7 +65,7 @@ export async function stageBundledNpm({
   version = BUNDLED_NPM_VERSION,
 }) {
   const tarballPath = await ensureVerifiedTarball({ cacheDir, download, integrity, version });
-  const workDir = await mkdtemp(join(tmpdir(), "zcode-bundled-npm-"));
+  const workDir = await mkdtemp(join(tmpdir(), "forge-bundled-npm-"));
   try {
     extract({ archiveExt: "tgz", archivePath: tarballPath, cwd: workDir, extractDir: workDir });
     const packageRoot = join(workDir, NPM_TARBALL_PACKAGE_DIR);

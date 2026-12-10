@@ -255,7 +255,7 @@ const ConversationTurnNavigatorItemView = memo(function ConversationTurnNavigato
             className="flex h-2.5 w-6 items-center justify-start rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {/* The bars are fixed at the left end and extend to the right, to avoid length misalignment from centered scaling; the entry displacement and scaling are layered, and the hit area stays still. */}
-            <span className="zcode-turn-navigator-enter block" aria-hidden="true">
+            <span className="forge-turn-navigator-enter block" aria-hidden="true">
               <span
                 className={cn(
                   "block h-0.5 w-3 origin-left rounded-full transition-[height,opacity,transform,background-color] duration-150 ease-out motion-reduce:transition-none",

@@ -35,7 +35,7 @@ import { installedPluginPath, normalizeInstalledPluginsState } from "./marketpla
 // ============================================================
 
 /** The fixed lookup order of plugin manifests, consistent with plugin discovery at startup.*/
-const PLUGIN_MANIFEST_DIRECTORIES = [".spark-plugin", ".zcode-plugin", ".claude-plugin", ".codex-plugin"];
+const PLUGIN_MANIFEST_DIRECTORIES = [".spark-plugin", ".forge-plugin", ".claude-plugin", ".codex-plugin"];
 const INSTALLED_PLUGINS_FILE = "installed_plugins.json";
 
 type LiveWarning = [message: string, context: Record<string, unknown>];

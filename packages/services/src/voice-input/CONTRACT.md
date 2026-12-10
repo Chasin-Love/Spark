@@ -1,9 +1,9 @@
 # voice-input-service
 
-The local Host service for Composer voice input (\`docs/chat/composer-voice-input.md\`): requests a realtime ASR ticket from zcode-server, forwards renderer-captured PCM16 audio over WebSocket, and turns recognition events into \`VoiceInputEvent\`.
+The local Host service for Composer voice input (\`docs/chat/composer-voice-input.md\`): requests a realtime ASR ticket from forge-server, forwards renderer-captured PCM16 audio over WebSocket, and turns recognition events into \`VoiceInputEvent\`.
 
 - \`IVoiceInputService\` (channel \`voice-input\`): \`start\`, \`sendAudio\`, \`finish\`, \`cancel\`; results emit \`started\` / \`result\` / \`completed\` / \`error\` via \`onEvent\`.
-- \`createVoiceInputService({ apiClient, getToken, resolveOrigin })\` (\`node.ts\`): the ticket request goes through \`NodeApiClient\` (with \`zcodejwttoken\`; 401 is handled by the global login-expiry flow); the WebSocket uses Node's native implementation with no \`Origin\` header.
+- \`createVoiceInputService({ apiClient, getToken, resolveOrigin })\` (\`node.ts\`): the ticket request goes through \`NodeApiClient\` (with \`forgejwttoken\`; 401 is handled by the global login-expiry flow); the WebSocket uses Node's native implementation with no \`Origin\` header.
 
 Invariants:
 

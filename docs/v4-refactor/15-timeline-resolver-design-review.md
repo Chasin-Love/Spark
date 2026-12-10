@@ -98,7 +98,7 @@ Third, the diagnostics fallback row in item 7 of the migration suggestions is go
 
 ### F9 — [Moderate, hits Q3 persistence judgment] The three-layer storage judgment holds overall, but session_entry is the real authoritative source of goal verify, and must be merged into the normalizer and deduplicated against the new timeline part
 
-**Problem / affirmation.** The document's positioning of the three stores (CLI `db.sqlite` = transcript authority; app `zcode.db` = metadata/notifications; `tasks-index.sqlite` = list/search, not an order source) matches the storage document, so the judgment holds. But the document itself lists `session_entry` (1,402 rows, mostly `target_completion_verification`) as goal verify facts, while the section "Read path" and the migration suggestions give session_entry's read status little weight, and hydration does not read it at all (F1). In real data `timelineType=goal_verification` has only 10 rows while session_entry is the bulk → **goal verify currently lives mainly in session_entry**.
+**Problem / affirmation.** The document's positioning of the three stores (CLI `db.sqlite` = transcript authority; app `forge.db` = metadata/notifications; `tasks-index.sqlite` = list/search, not an order source) matches the storage document, so the judgment holds. But the document itself lists `session_entry` (1,402 rows, mostly `target_completion_verification`) as goal verify facts, while the section "Read path" and the migration suggestions give session_entry's read status little weight, and hydration does not read it at all (F1). In real data `timelineType=goal_verification` has only 10 rows while session_entry is the bulk → **goal verify currently lives mainly in session_entry**.
 
 **Suggested fix.** List session_entry explicitly as a first-class input source of the Event Normalizer; the goal verify dedup key = `targetId+iteration`, merged across `session_entry` (legacy) and `timeline/goal_verification` (new). On the fork side, `copyGoalVerificationEntriesForFork` already rewrites the anchor to the child message id (`session-fork.ts:282-354`), which shows session_entry's anchor semantics are already in use and the resolver cannot ignore it.
 
@@ -163,8 +163,8 @@ Current state: A09/E06/E08/F07/H08 missing, E10 failing, G01–G04 partial. The 
 | Layer | Path |
 | --- | --- |
 | Design document | `docs/v4-refactor/15-timeline-resolver-design.md` |
-| Projection reducer | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts` |
-| Cold-restore reverse synthesis | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts` |
+| Projection reducer | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts` |
+| Cold-restore reverse synthesis | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts` |
 | message/part repository | `apps/spark-cli/packages/adapters/src/storage/session-store/repositories/messages.ts` |
 | Migration 0014 | `apps/spark-cli/packages/adapters/src/storage/session-store/migrations.ts` |
 | drain/turn runtime | `apps/spark-cli/packages/core/src/runtime/methods/steering.ts`, `turn-loop.ts`, `turn.ts` |

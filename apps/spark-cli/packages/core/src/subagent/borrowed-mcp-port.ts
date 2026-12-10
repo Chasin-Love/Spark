@@ -7,7 +7,7 @@ export interface BorrowedSubagentMcpAccess {
   snapshot: McpConnectionSnapshot;
 }
 
-const BORROWED_MCP_PORT = Symbol("zcode.borrowedMcpPort");
+const BORROWED_MCP_PORT = Symbol("forge.borrowedMcpPort");
 
 /**
  * The MCP ownership of a child is decided by the port itself: a borrowed port only reads the parent connection, and does not subscribe to config, converge or close connections.

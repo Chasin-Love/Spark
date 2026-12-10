@@ -11,7 +11,7 @@ an interactive prototype or an HTML presentation, the Agent loads the `design` s
 ## Default State and Browser Entry
 
 - When there is no explicit setting Design is off, and no skill or SessionStart hook is injected. Explicit enable or disable settings of existing users/projects continue to take effect.
-- Built-in resources continue to ship with the app; "Select element" depends on the effective Design enablement state of the current workspace. When it is not installed or not enabled an install prompt is shown, and after confirmation the plugin details page of `design@zcode-plugins-official` opens, where that page performs the install or enable; cancelling does not enter picking.
+- Built-in resources continue to ship with the app; "Select element" depends on the effective Design enablement state of the current workspace. When it is not installed or not enabled an install prompt is shown, and after confirmation the plugin details page of `design@spark-plugins-official` opens, where that page performs the install or enable; cancelling does not enter picking.
 - The plugin state comes from the CLI plugin management service; the UI reuses its workspace-isolated query projection and change notifications, and does not store an enable switch separately.
 - For the interaction and acceptance boundary see [Built-in browser design mode](../../../../docs/browser-use/2026-11-03-browser-design-mode-spec.md).
 
@@ -21,7 +21,7 @@ A pure-content plugin: no MCP, no system dependencies.
 
 | Path | Purpose |
 |---|---|
-| `.zcode-plugin/plugin.json`, `.claude-plugin/plugin.json` | Two host manifests, byte-for-byte identical; Spark reads the former, and the latter is for hosts that use the `.claude-plugin` manifest format to load natively |
+| `.forge-plugin/plugin.json`, `.claude-plugin/plugin.json` | Two host manifests, byte-for-byte identical; Spark reads the former, and the latter is for hosts that use the `.claude-plugin` manifest format to load natively |
 | `skills/design/SKILL.md`, `references/*.md` (11 files) | The entry skill and rule files read on demand |
 | `skills/design/scripts/*.{mjs,js}` | 7 ship with the package: canvas fitting, design system import, design-lint, design-tokens, the render audit (`audit.mjs`, which exits 2 with fallback steps when Playwright is unavailable) and its in-page scripts `audit-page.js`, `probe.js`; `build-catalog.mjs` and `frontmatter.mjs` are development-time generation scripts and do not go into the seed |
 | `skills/design/design-resources/` | Third-party design resources (skeletons, design systems, craft, sub-skills), kept byte-for-byte as upstream |
@@ -30,7 +30,7 @@ A pure-content plugin: no MCP, no system dependencies.
 
 ## Image Generation
 
-The plugin does not bring its own image generation tool. For standalone images and images needed in pages, call the `generate_image` of the image-generation plugin (Seedream, via zcode-server's ToolHub). The parameter contract and rules are in `references/image.md`, and that plugin's schema is authoritative.
+The plugin does not bring its own image generation tool. For standalone images and images needed in pages, call the `generate_image` of the image-generation plugin (Seedream, via forge-server's ToolHub). The parameter contract and rules are in `references/image.md`, and that plugin's schema is authoritative.
 
 - Prerequisite: install and enable the image-generation plugin; the logged-in account must activate Coding Plan itself and link Z.ai. When only an API key is used to connect to the plan, Spark does not carry plan credentials, and the production environment will reject it (code 3001).
 - When not installed or the call fails: tell the user the reason truthfully. For page images, fall back to the user's own images, real images fetched by tools, or hand-drawn SVG, and mark them as placeholders to be replaced; standalone images end there. Do not pass off images drawn in SVG, HTML or CSS as generated images.
@@ -50,7 +50,7 @@ If the entry body is missing or the path is wrong, the hook exits silently with 
 ## Registration Points
 
 The built-in plugin has several read entry points, and missing one leads to "listed but not found in the session" (see
-the c0120fa lesson in [zcode-guide built-in plugin](zcode-guide-builtin-plugin.md)).
+the c0120fa lesson in [forge-guide built-in plugin](forge-guide-builtin-plugin.md)).
 
 | File | Change |
 |---|---|
@@ -76,7 +76,7 @@ Users who installed `designcraft` will have two sets of design skills at once; w
 
 - The upstreams of `design-resources` (open-design, html-ppt, Zara Zhang templates, frontend-slides, gstack sub-skills,
   brand-guidelines, frontend-design, taste-skill) are registered in `third-party/copied-components.json`; each entry pins the upstream revision by
-  file Git blob comparison, and license text snapshots are in `third-party/upstream/`; locally modified files carry `Modified by ZCode:`
+  file Git blob comparison, and license text snapshots are in `third-party/upstream/`; locally modified files carry `Modified by Forge:`
   and are listed in `modifiedFiles`, and sources and changes are summarized in `design-resources/NOTICE.md`. The open-design main body is Apache-2.0 (earlier wrongly recorded as
   MIT). The upstream of competitive-ads-extractor never had a license text, so it was removed.
 - Brand names and tool names in third-party originals are kept byte-for-byte and registered by exact path in `opensource/approved-terms.d/design-plugin.json`;
@@ -88,4 +88,4 @@ Users who installed `designcraft` will have two sets of design skills at once; w
   design system import.
 - bootstrap `plugins.test.ts` / `bundled-plugins-resilience.test.ts`、cli `build-sea.test.mjs`、
   `pnpm test:engineering packages/desktop/test/runtime-asset-scripts.test.ts`。
-- On a real device: `zcode plugins list --json` shows `design` with `enabled: false` by default; after the user enables it, design requests in a real session load the `design` skill.
+- On a real device: `forge plugins list --json` shows `design` with `enabled: false` by default; after the user enables it, design requests in a real session load the `design` skill.

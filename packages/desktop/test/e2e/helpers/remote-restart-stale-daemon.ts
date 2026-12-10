@@ -47,12 +47,12 @@ export async function installAndStartRemoteDaemon(
       "set -eu",
       ...(options.nodeOptions
         ? [
-            `"$HOME/.spark/server/bin/zcode" stop --wait --server-root "$HOME/.spark/server" --json >/dev/null`,
+            `"$HOME/.spark/server/bin/forge" stop --wait --server-root "$HOME/.spark/server" --json >/dev/null`,
           ]
         : []),
       // Pre-installing directly bypasses Desktop's ensureDaemon; without prepared keys, Core exits before entering the scenario under test.
       // Reuse the production startup entry to create the private credential key; writing arbitrary test keys or bypassing security checks is not allowed.
-      `${options.nodeOptions ? `NODE_OPTIONS='${options.nodeOptions}' ` : ""}SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "$HOME/.spark/server/bin/zcode" serve --daemon --prepare-credentials --server-root "$HOME/.spark/server" --json >/dev/null`,
+      `${options.nodeOptions ? `NODE_OPTIONS='${options.nodeOptions}' ` : ""}SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "$HOME/.spark/server/bin/forge" serve --daemon --prepare-credentials --server-root "$HOME/.spark/server" --json >/dev/null`,
     ].join("; "),
   );
 }
@@ -69,9 +69,9 @@ export async function installRemoteServerArchive(
     options.desktopRoot,
     "mock-cdn/releases",
     options.appVersion,
-    `zcode-server-${target}.tar.gz`,
+    `forge-server-${target}.tar.gz`,
   );
-  const remoteArchive = `/tmp/e2e-zcode-server-${account.user}.tar.gz`;
+  const remoteArchive = `/tmp/e2e-forge-server-${account.user}.tar.gz`;
   await execFileAsync("docker", ["cp", archive, `${container}:${remoteArchive}`], {
     maxBuffer: 16 * 1024 * 1024,
   });
@@ -89,7 +89,7 @@ export async function installRemoteServerArchive(
       `tar -xzf ${remoteArchive} -C "$b" --strip-components=1`,
       // Daemons under WSL/Docker do not register an OS service, consistent with Desktop's Docker transport.
       // Callers that only install also start the user service directly; prepare the credential store first, same as a production update.
-      `SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "$b/bin/zcode" update --from-archive ${remoteArchive} --prepare-credentials --server-root "$HOME/.spark/server" --json >/dev/null`,
+      `SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "$b/bin/forge" update --from-archive ${remoteArchive} --prepare-credentials --server-root "$HOME/.spark/server" --json >/dev/null`,
       `rm -rf "$b" ${remoteArchive}`,
     ].join("; "),
   );

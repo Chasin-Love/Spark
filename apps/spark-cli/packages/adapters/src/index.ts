@@ -18,5 +18,5 @@ export * from "./browser/index.js";
 export * from "./mcp/index.js";
 export * from "./workflow/index.js";
 export * from "./tools/index.js";
-// The official command endpoint reuses MCP's network configuration (proxy, CA) when forwarding to zcode-server.
+// The official command endpoint reuses MCP's network configuration (proxy, CA) when forwarding to forge-server.
 export { createMcpTransportFetch } from "./mcp/network.js";

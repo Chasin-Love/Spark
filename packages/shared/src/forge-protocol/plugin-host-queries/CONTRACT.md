@@ -7,8 +7,8 @@ This module has these parts:
 - This directory's \`contract.ts\`: App <-> CLI wire format (strict schema) and stable error codes.
 - CLI \`adapters/src/config/plugin-secrets.adapter.ts\`: read/write, locking, and corruption backup of the private file \`plugin-secrets.json\`, plus the per-layer override rules shared by startup and dynamic MCP.
 - CLI \`bootstrap/src/plugin-secrets.ts\`: effective value and source projection, save-time routing and migration, and reset/uninstall cleanup rules.
-- CLI \`bootstrap/src/zcode-protocol/plugin-user-options.ts\`: \`plugins/readUserOptions\` handling.
-- CLI \`bootstrap/src/zcode-protocol/plugin-mention-items.ts\`: \`plugins/mentionItems\` handling (the session's existing MCP connections, results validated against strict schema).
+- CLI \`bootstrap/src/forge-protocol/plugin-user-options.ts\`: \`plugins/readUserOptions\` handling.
+- CLI \`bootstrap/src/forge-protocol/plugin-mention-items.ts\`: \`plugins/mentionItems\` handling (the session's existing MCP connections, results validated against strict schema).
 - \`packages/services/src/spark-agent/pluginHostQueriesClient.ts\`: the App-side client; an old CLI's method-not-found becomes \`{ supported: false }\`. \`getPluginMentionItems\` is an optional method of \`ISparkAgentService\`; \`readPluginUserOptions\` is on no service object and is only obtained in the Window Host process via \`getPluginUserOptionsReader(services)\` from \`packages/services/src/node.ts\`.
 
 Invariants:

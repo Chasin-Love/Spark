@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ConversationV4Gateway, type V4GatewayHost } from "../src/zcode-protocol-v4/v4-gateway.js";
+import { ConversationV4Gateway, type V4GatewayHost } from "../src/forge-protocol-v4/v4-gateway.js";
 
 describe("background Bash readonly gateway", () => {
   it("queries an existing host without hydrating, subscribing or running commands", async () => {

@@ -3,10 +3,10 @@ import {
   buildTurnToolDisallowlist,
   resolveTurnOffPeakTaskId,
   startPromptTurn,
-} from "../src/zcode-protocol-v4/commands/prompt-turn.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+} from "../src/forge-protocol-v4/commands/prompt-turn.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 import type { SendInputOptions } from "../src/app/types.js";
-import type { V4SessionRecordView } from "../src/zcode-protocol-v4/commands/types.js";
+import type { V4SessionRecordView } from "../src/forge-protocol-v4/commands/types.js";
 
 describe("buildTurnToolDisallowlist (off-peak, D49)", () => {
   it("automation 轮只隐藏三个 cron 写工具，不隐藏 OffPeakCreate（D49-3 反向断言）", () => {

@@ -87,10 +87,10 @@ Desktop `desktop-continuous` and mobile `web-remote-replayable` keep consuming t
 
 - `apps/spark-cli/packages/bootstrap/src/app/create-app.ts`: restore selection and execution validation; in principle unchanged.
 - `apps/spark-cli/packages/bootstrap/src/app/session-facade.ts`, `app/types.ts`, `app/provider-registry-selection.ts`: App read-only model config query.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts`, `server-operations.ts`: existing restore candidates and their clearing rules.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-runtime.ts`, `v4-bridge.ts`: capacity source and the two restore entries.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`, `product-projection.ts`: initialization, usage seed and unknown-capacity propagation.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`: real historical usage reads and Compact watermark; verify as needed.
-- `packages/shared/src/zcode-protocol-v4/snapshot.ts`: existing nullable capacity protocol; in principle not extended.
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts`, `server-operations.ts`: existing restore candidates and their clearing rules.
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-runtime.ts`, `v4-bridge.ts`: capacity source and the two restore entries.
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`, `product-projection.ts`: initialization, usage seed and unknown-capacity propagation.
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`: real historical usage reads and Compact watermark; verify as needed.
+- `packages/shared/src/forge-protocol-v4/snapshot.ts`: existing nullable capacity protocol; in principle not extended.
 - `packages/ui/src/v4/composer/V4ComposerToolbar.tsx`: shared display consumer; in principle no layout changes.
 - `packages/desktop/test/e2e/conversation-session/context/conversation-session-context-window-cold-resume.test.ts` plus Bootstrap hydration/projection/protocol unit tests.

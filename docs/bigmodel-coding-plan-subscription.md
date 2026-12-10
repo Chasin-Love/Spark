@@ -4,7 +4,7 @@ Date: 2026-05-28
 
 ## Scope
 
-The plan list on the BigModel / Z.AI Coding Plan settings page is driven by `codingPlanStaticProducts` returned by the remote `GET https://zcode.z.ai/api/v1/client/configs`. The remote config stores the plan identity, name, description, period, entitlements, currency and a static price snapshot; the real price, current period, purchasability, sold-out and disabled state are still decided by the runtime `POST /pay/batch-preview`.
+The plan list on the BigModel / Z.AI Coding Plan settings page is driven by `codingPlanStaticProducts` returned by the remote `GET https://forge.z.ai/api/v1/client/configs`. The remote config stores the plan identity, name, description, period, entitlements, currency and a static price snapshot; the real price, current period, purchasability, sold-out and disabled state are still decided by the runtime `POST /pay/batch-preview`.
 
 When `batch-preview` fails, the user is not logged in, or a static `productId` is not returned, the list still shows the static plan information and the static price snapshot; when the real preview state is not obtained, clicking subscribe goes through the login/connect flow first, and does not infer a real purchasable state.
 
@@ -87,7 +87,7 @@ is still driven by the pricing API. After the client integrates the static fallb
 ### Test environment
 
 When local development needs to verify test data, start the app with `SPARK_ENV=test`. The client will request
-`https://zcode.z.ai/api/v1/client/configs`, and automatically append the `app_version` and
+`https://forge.z.ai/api/v1/client/configs`, and automatically append the `app_version` and
 `platform` parameters. There is no longer a separate client-config mock command or dedicated environment variable locally.
 
 ## API chain

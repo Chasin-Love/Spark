@@ -10,21 +10,21 @@ The transport and cache foundation has reuse value, but "written before" or "old
 
 ## 2. Live Production Test
 
-Requesting `https://zcode.z.ai/api/v1/client/configs?app_version=3.12.0&platform=linux-x86_64`, HTTP 200, business code 0:
+Requesting `https://forge.z.ai/api/v1/client/configs?app_version=3.12.0&platform=linux-x86_64`, HTTP 200, business code 0:
 
 ```json
 {
   "data": {
     "configs": {
-      "builtin_provider_config_json": "https://cdn-zcode.z.ai/zcode/config/zcode-builtin.json"
+      "builtin_provider_config_json": "https://cdn-forge.z.ai/forge/config/forge-builtin.json"
     }
   }
 }
 ```
 
-Unrelated fields omitted. The old `configs.zcodeBuiltin` was not returned. Feeding the real response to the current `decodeZCodeBuiltinClientConfigEnvelope` yields `null`.
+Unrelated fields omitted. The old `configs.forgeBuiltin` was not returned. Feeding the real response to the current `decodeForgeBuiltinClientConfigEnvelope` yields `null`.
 
-CDN download HTTP 200, `Content-Type: application/json`, `schemaVersion: 1`, `revision: 19`; the current official `decodeZCodeBuiltinRelease` succeeds, 17 templates, 8 built-in Providers, consistent with the repo file after normalization. `Cache-Control: max-age=31104000`, i.e. 360 days. The user confirmed every future release gets a new URL, not overwriting the same URL; the long cache itself is not an error to fix.
+CDN download HTTP 200, `Content-Type: application/json`, `schemaVersion: 1`, `revision: 19`; the current official `decodeForgeBuiltinRelease` succeeds, 17 templates, 8 built-in Providers, consistent with the repo file after normalization. `Cache-Control: max-age=31104000`, i.e. 360 days. The user confirmed every future release gets a new URL, not overwriting the same URL; the long cache itself is not an error to fix.
 
 This only proves the production environment returns the correct URL for this version/platform combination; the test environment request failed, its config unproven. Not all server-side version/platform routing was verified, and no online fields were changed, uploaded or published.
 
@@ -32,9 +32,9 @@ This only proves the production environment returns the correct URL for this ver
 
 ```text
 App / Server Environment Host                 Standalone CLI entry
-  Services.fetchZCodeBuiltinRemoteRelease       fetchCliZCodeBuiltinRelease
+  Services.fetchForgeBuiltinRemoteRelease       fetchCliForgeBuiltinRelease
                     \                         /
-                 old configs.zcodeBuiltin decode
+                 old configs.forgeBuiltin decode
                               |
                    RemoteSynchronizer
             shared control file lease / TTL / failure backoff
@@ -58,8 +58,8 @@ Host-managed Workers receive the same Active file path via environment variables
 
 ### R1: New Field Not Wired In, Production Response Treated as missing
 
-- The Envelope decoder in `packages/provider-node/src/zcode-builtin-release.ts` only takes `zcodeBuiltin`.
-- `packages/services/src/model-provider/zcodeBuiltinRemoteConfig.ts` and `apps/spark-cli/packages/cli/src/provider-runtime-env.ts` both call this decoder after requesting client/configs once, with no URL download.
+- The Envelope decoder in `packages/provider-node/src/forge-builtin-release.ts` only takes `forgeBuiltin`.
+- `packages/services/src/model-provider/forgeBuiltinRemoteConfig.ts` and `apps/spark-cli/packages/cli/src/provider-runtime-env.ts` both call this decoder after requesting client/configs once, with no URL download.
 - Measured: the real production response decodes to `null`; the Synchronizer treats missing as a normal result, writes the next allowed refresh time, and reports no network error.
 - Must fix: both ends share new field parsing, download and Release validation. A missing field may stay local; a present field with wrong type/invalid URL/download or decode failure must be distinguished from normal absence.
 
@@ -67,7 +67,7 @@ Host-managed Workers receive the same Active file path via environment variables
 
 - `apps/spark-cli/packages/bootstrap/src/app/process-provider-registry-runtime.ts:80` subscribes to credential changes to rebuild Account, with no corresponding Built-in change subscription.
 - `packages/provider-node/src/provider-registry-runtime.ts:40` only builds the fail-closed snapshot of uninitialized Accounts at startup.
-- `packages/provider/src/registry-service.ts:204` explicitly requires the Account's `basedOnZCodeBuiltinRevision` to agree with Config; on disagreement it keeps the previous complete Registry
+- `packages/provider/src/registry-service.ts:204` explicitly requires the Account's `basedOnForgeBuiltinRevision` to agree with Config; on disagreement it keeps the previous complete Registry
 - Runtime repro: a temp file loads the real revision 19, start `NodeProviderRegistryRuntime`; only update the file revision to 20, read Config, then explicitly refresh Registry. Config is 20, Account and Registry still 19, refresh returns the old snapshot. The test relies on no timed waits or real accounts and proved the underlying stall; the Standalone production assembly subscription gap is separately confirmed by code.
 - Same-class startup race: when a Built-in update happens between credential initialization and the background download, startup alignment also needs coverage, not only post-startup updates.
 - Fix direction: Standalone, in the same lifecycle, serially rebuilds Account on Built-in and credential changes, derived from the real current credentials; recompute if the result is stale. With no account, a fail-closed snapshot based on the new Built-in must also be generated. The old Account must not be passed off as newly resolved by only changing revision; the login protocol is not redone.
@@ -104,9 +104,9 @@ Host-managed Workers receive the same Active file path via environment variables
 
 ### Validation Capability Limits: Not a Newly Found "Design Violation"
 
-Runtime repro: from the real release, delete the three rule groups general Model/Model+API/Site, keeping template lists and exact enablement, using a higher revision. `decodeZCodeBuiltinRelease` still succeeds, `applyRemoteRelease` returns updated and writes to disk; after parsing GPT-6, `validateComplete()` reports 2 missing items. So **parseable does not equal model usable**; such content would replace Active instead of auto-restoring the previous version.
+Runtime repro: from the real release, delete the three rule groups general Model/Model+API/Site, keeping template lists and exact enablement, using a higher revision. `decodeForgeBuiltinRelease` still succeeds, `applyRemoteRelease` returns updated and writes to disk; after parsing GPT-6, `validateComplete()` reports 2 missing items. So **parseable does not equal model usable**; such content would replace Active instead of auto-restoring the previous version.
 
-This matches the [Todo19 historical adjudication](../steps/todo-19-zcode-builtin-release-integrity-validation.md): the first version of remote sync adds no client business integrity validators and does not inject fake accounts or API Keys to validate the whole Registry. This round does not quietly restore the deprecated Todo19, and does not reject public config per the current Personal/account rules.
+This matches the [Todo19 historical adjudication](../steps/todo-19-forge-builtin-release-integrity-validation.md): the first version of remote sync adds no client business integrity validators and does not inject fake accounts or API Keys to validate the whole Registry. This round does not quietly restore the deprecated Todo19, and does not reject public config per the current Personal/account rules.
 
 This release must run the existing real Built-in integrity/rule/request tests on the final file before upload, adding the two-phase download acceptance this feature needs; do not hardcode tests to only verify the repo file while actually uploading different content. Whether to add an independent release tool, a fully automated pipeline or client business gates in the future still needs separate adjudication. Config business errors cannot promise auto-rollback; the current recovery is a corrective release at a higher revision.
 

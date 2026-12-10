@@ -1,7 +1,7 @@
 import type { McpAppsStyleVariables } from "@spark/shared/mcp-apps";
 
 /**
- * Spark theme tokens (DESIGN.md / docs/design/zcode-tokens.md) → MCP Apps standard style variables
+ * Spark theme tokens (DESIGN.md / docs/design/forge-tokens.md) → MCP Apps standard style variables
  * (the official `McpUiStyleVariableKey`). Each standard key gives its source token and a fallback literal: when a token cannot be read (non-DOM environment,
  * an old theme missing the entry) the fallback is used, ensuring every key the page gets is a usable CSS value. Color values are passed through as is (including color-mix()).
  */

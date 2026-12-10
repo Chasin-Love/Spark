@@ -51,7 +51,7 @@ describe("config adapters", () => {
     const root = await mkdtemp(join(tmpdir(), "spark-visualize-migration-"));
     const userConfigPath = join(root, "user.json");
     const projectConfigPath = join(root, ".spark", "config.json");
-    const id = "visualize@zcode-plugins-official";
+    const id = "visualize@spark-plugins-official";
     const original = {
       keep: "unknown",
       plugins: { enabledPlugins: { [id]: true, "other@fixture": true } },
@@ -87,7 +87,7 @@ describe("config adapters", () => {
   it("preserves a first enable racing with migration and other config writes", async () => {
     const root = await mkdtemp(join(tmpdir(), "spark-visualize-race-"));
     const userConfigPath = join(root, "user.json");
-    const id = "visualize@zcode-plugins-official";
+    const id = "visualize@spark-plugins-official";
     try {
       const options = { env: {}, userConfigPath };
       await createConfigWithPluginMigrations(options);
@@ -114,7 +114,7 @@ describe("config adapters", () => {
     async (stage) => {
       const root = await mkdtemp(join(tmpdir(), "spark-visualize-write-failure-"));
       const userConfigPath = join(root, "user.json");
-      const id = "visualize@zcode-plugins-official";
+      const id = "visualize@spark-plugins-official";
       const original = JSON.stringify({ plugins: { enabledPlugins: { [id]: true } } });
       const { loggerFactory, warn } = captureConfigLogger();
       const code = stage === "rename" ? "EACCES" : "SPARK_FILE_LOCK_TIMEOUT";
@@ -155,7 +155,7 @@ describe("config adapters", () => {
     "keeps scope priority when the %s migration fails",
     async (scope) => {
       const root = await mkdtemp(join(tmpdir(), "spark-visualize-layer-failure-"));
-      const id = "visualize@zcode-plugins-official";
+      const id = "visualize@spark-plugins-official";
       const userConfigPath = join(root, "user.json");
       const parentPath = join(root, ".spark", "config.json");
       const child = join(root, "child");
@@ -219,7 +219,7 @@ describe("config adapters", () => {
   it("warns once when the same file is used by user and project scopes", async () => {
     const root = await mkdtemp(join(tmpdir(), "spark-visualize-shared-config-"));
     const userConfigPath = join(root, "config.json");
-    const id = "visualize@zcode-plugins-official";
+    const id = "visualize@spark-plugins-official";
     const { loggerFactory, warn } = captureConfigLogger();
     try {
       await writeFile(
@@ -246,7 +246,7 @@ describe("config adapters", () => {
   it.each(["invalid", "unchanged", "migration"])(
     "reads config once and reports diagnostics once: %s",
     async (kind) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-config-single-read-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-config-single-read-"));
       const userConfigPath = join(root, "user.json");
       const { loggerFactory, warn } = captureConfigLogger();
       try {
@@ -257,7 +257,7 @@ describe("config adapters", () => {
             : JSON.stringify({
                 plugins: {
                   ...(kind === "unchanged" ? { visualizeDefaultOffMigrated: true } : {}),
-                  enabledPlugins: { "visualize@zcode-plugins-official": true },
+                  enabledPlugins: { "visualize@spark-plugins-official": true },
                 },
                 ...(kind === "migration"
                   ? { mcp: { servers: { broken: { type: "stdio", args: [] } } } }
@@ -274,10 +274,10 @@ describe("config adapters", () => {
     },
   );
 
-  it.each(["zcode.json", ".spark/config.json", "explicit-project.json"])(
+  it.each(["forge.json", ".spark/config.json", "explicit-project.json"])(
     "restricts project runtime parameters while retaining extension settings in %s",
     async (fileName) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-project-runtime-boundary-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-project-runtime-boundary-"));
       const userPath = join(root, ".spark", "cli", "config.json");
       const projectPath = join(root, fileName);
       const skillPath = join(root, "skills", "demo", "SKILL.md");
@@ -382,8 +382,8 @@ describe("config adapters", () => {
   );
 
   it("ignores invalid project runtime fields before validating extension settings", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-runtime-invalid-"));
-    const projectPath = join(root, "zcode.json");
+    const root = await mkdtemp(join(tmpdir(), "forge-project-runtime-invalid-"));
+    const projectPath = join(root, "forge.json");
     const skillPath = join(root, "SKILL.md");
     try {
       await mkdir(join(root, ".git"));
@@ -411,7 +411,7 @@ describe("config adapters", () => {
   });
 
   it("purges the retired sites plugin id from plugin config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-retired-sites-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-retired-sites-"));
     const configPath = join(dir, "config.json");
 
     try {
@@ -420,16 +420,16 @@ describe("config adapters", () => {
         JSON.stringify({
           plugins: {
             enabledPlugins: {
-              "zcode-site@zcode-plugins-official": true,
-              "pdf@zcode-plugins-official": true,
+              "forge-site@spark-plugins-official": true,
+              "pdf@spark-plugins-official": true,
             },
             suppressedBuiltins: [
-              "zcode-site@zcode-plugins-official",
-              "documents@zcode-plugins-official",
+              "forge-site@spark-plugins-official",
+              "documents@spark-plugins-official",
             ],
             options: {
-              "zcode-site@zcode-plugins-official": { apiKey: "retired-key" },
-              "pdf@zcode-plugins-official": { apiKey: "keeper-key" },
+              "forge-site@spark-plugins-official": { apiKey: "retired-key" },
+              "pdf@spark-plugins-official": { apiKey: "keeper-key" },
             },
           },
         }),
@@ -438,13 +438,13 @@ describe("config adapters", () => {
       const loaded = loadFileConfig(configPath);
 
       expect(loaded.config.plugins?.enabledPlugins).toEqual({
-        "pdf@zcode-plugins-official": true,
+        "pdf@spark-plugins-official": true,
       });
       expect(loaded.config.plugins?.suppressedBuiltins).toEqual([
-        "documents@zcode-plugins-official",
+        "documents@spark-plugins-official",
       ]);
       expect(loaded.config.plugins?.options).toEqual({
-        "pdf@zcode-plugins-official": { apiKey: "keeper-key" },
+        "pdf@spark-plugins-official": { apiKey: "keeper-key" },
       });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -452,7 +452,7 @@ describe("config adapters", () => {
   });
 
   it("migrates the legacy official CUA plugin id to the canonical id", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-cua-identity-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-cua-identity-"));
     const configPath = join(dir, "config.json");
 
     try {
@@ -461,16 +461,16 @@ describe("config adapters", () => {
         JSON.stringify({
           plugins: {
             enabledPlugins: {
-              "zcode-cua@zcode-plugins-official": true,
-              "computer-use@zcode-plugins-official": false,
+              "forge-cua@spark-plugins-official": true,
+              "computer-use@spark-plugins-official": false,
             },
             suppressedBuiltins: [
-              "zcode-cua@zcode-plugins-official",
-              "computer-use@zcode-plugins-official",
+              "forge-cua@spark-plugins-official",
+              "computer-use@spark-plugins-official",
             ],
             options: {
-              "zcode-cua@zcode-plugins-official": { apiKey: "legacy-key" },
-              "computer-use@zcode-plugins-official": { apiKey: "canonical-key" },
+              "forge-cua@spark-plugins-official": { apiKey: "legacy-key" },
+              "computer-use@spark-plugins-official": { apiKey: "canonical-key" },
             },
           },
         }),
@@ -479,13 +479,13 @@ describe("config adapters", () => {
       const loaded = loadFileConfig(configPath);
 
       expect(loaded.config.plugins?.enabledPlugins).toEqual({
-        "computer-use@zcode-plugins-official": false,
+        "computer-use@spark-plugins-official": false,
       });
       expect(loaded.config.plugins?.suppressedBuiltins).toEqual([
-        "computer-use@zcode-plugins-official",
+        "computer-use@spark-plugins-official",
       ]);
       expect(loaded.config.plugins?.options).toEqual({
-        "computer-use@zcode-plugins-official": { apiKey: "canonical-key" },
+        "computer-use@spark-plugins-official": { apiKey: "canonical-key" },
       });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -493,16 +493,16 @@ describe("config adapters", () => {
   });
 
   it("persists the canonical CUA plugin id while loading legacy config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-cua-writeback-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-cua-writeback-"));
     const path = join(dir, "config.json");
     await writeFile(
       path,
       JSON.stringify({
         plugins: {
-          enabledPlugins: { "zcode-cua@zcode-plugins-official": true },
-          suppressedBuiltins: ["zcode-cua@zcode-plugins-official"],
+          enabledPlugins: { "forge-cua@spark-plugins-official": true },
+          suppressedBuiltins: ["forge-cua@spark-plugins-official"],
           options: {
-            "zcode-cua@zcode-plugins-official": { apiKey: "legacy-key" },
+            "forge-cua@spark-plugins-official": { apiKey: "legacy-key" },
           },
         },
       }),
@@ -512,10 +512,10 @@ describe("config adapters", () => {
 
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
       plugins: {
-        enabledPlugins: { "computer-use@zcode-plugins-official": true },
-        suppressedBuiltins: ["computer-use@zcode-plugins-official"],
+        enabledPlugins: { "computer-use@spark-plugins-official": true },
+        suppressedBuiltins: ["computer-use@spark-plugins-official"],
         options: {
-          "computer-use@zcode-plugins-official": { apiKey: "legacy-key" },
+          "computer-use@spark-plugins-official": { apiKey: "legacy-key" },
         },
       },
     });
@@ -523,7 +523,7 @@ describe("config adapters", () => {
   });
 
   it("writes canonical CUA ids when removing legacy config entries", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-cua-write-migration-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-cua-write-migration-"));
     const configPath = join(dir, "config.json");
 
     try {
@@ -531,8 +531,8 @@ describe("config adapters", () => {
         configPath,
         JSON.stringify({
           plugins: {
-            enabledPlugins: { "zcode-cua@zcode-plugins-official": true },
-            suppressedBuiltins: ["zcode-cua@zcode-plugins-official"],
+            enabledPlugins: { "forge-cua@spark-plugins-official": true },
+            suppressedBuiltins: ["forge-cua@spark-plugins-official"],
           },
         }),
       );
@@ -541,12 +541,12 @@ describe("config adapters", () => {
         (
           await removeSuppressedBuiltinInFileConfig(
             configPath,
-            "computer-use@zcode-plugins-official",
+            "computer-use@spark-plugins-official",
           )
         ).suppressed,
       ).toBe(false);
       expect(
-        (await removePluginFromFileConfig(configPath, "computer-use@zcode-plugins-official"))
+        (await removePluginFromFileConfig(configPath, "computer-use@spark-plugins-official"))
           .removedEnabled,
       ).toBe(true);
       expect(JSON.parse(await readFile(configPath, "utf8"))).toEqual({
@@ -558,7 +558,7 @@ describe("config adapters", () => {
   });
 
   it("clears only explicitly selected Plugin option keys", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-plugin-option-clear-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-plugin-option-clear-"));
     const configPath = join(dir, "config.json");
     const pluginId = "secret-plugin@fixture";
 
@@ -598,7 +598,7 @@ describe("config adapters", () => {
   });
 
   it("merges Workspace Plugin enablement without trusting repository options", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-workspace-plugins-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-workspace-plugins-"));
     const userPath = join(dir, "user.json");
     const workspacePath = join(dir, ".spark", "config.json");
 
@@ -679,10 +679,10 @@ describe("config adapters", () => {
     }
   });
 
-  it.each(["zcode.json", ".spark/config.json", "explicit-project.json"])(
+  it.each(["forge.json", ".spark/config.json", "explicit-project.json"])(
     "strips plugin options before validating project config %s",
     async (fileName) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-project-plugin-options-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-project-plugin-options-"));
       const path = join(root, fileName);
       try {
         await mkdir(join(root, ".git"));
@@ -719,7 +719,7 @@ describe("config adapters", () => {
   );
 
   it("merges skill and command toggles by path across user and project config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-toggle-merge-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-toggle-merge-"));
     const userPath = join(dir, "user.json");
     const workspacePath = join(dir, ".spark", "config.json");
     const userSkill = join(dir, "user", "SKILL.md");
@@ -762,10 +762,10 @@ describe("config adapters", () => {
     }
   });
 
-  it.each(["zcode.json", ".spark/config.json", "explicit-project.json"])(
+  it.each(["forge.json", ".spark/config.json", "explicit-project.json"])(
     "keeps plugin directories from project config %s as untrusted candidates only",
     async (fileName) => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-project-plugin-dirs-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-project-plugin-dirs-"));
       const projectConfigPath = join(dir, fileName);
       try {
         await mkdir(join(dir, ".git"));
@@ -796,7 +796,7 @@ describe("config adapters", () => {
   );
 
   it("ignores an invalid project plugins.dirs value without dropping other declarations", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-project-plugin-dirs-invalid-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-project-plugin-dirs-invalid-"));
     try {
       await mkdir(join(dir, ".git"));
       await mkdir(join(dir, ".spark"));
@@ -817,7 +817,7 @@ describe("config adapters", () => {
   });
 
   it("keeps Marketplace declarations in the User config layer", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-workspace-marketplaces-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-workspace-marketplaces-"));
     const userPath = join(dir, "user.json");
     const workspacePath = join(dir, "workspace.json");
 
@@ -876,22 +876,22 @@ describe("config adapters", () => {
     }
   });
 
-  it("parses the supported ZCODE environment surface", () => {
+  it("parses the supported FORGE environment surface", () => {
     const config = parseEnvConfig({
-      SPARK_STORAGE_DIR: "/tmp/zcode",
+      SPARK_STORAGE_DIR: "/tmp/forge",
       SPARK_HTTP_PROXY: "http://127.0.0.1:7890",
       SPARK_NO_PROXY: "localhost,127.0.0.1",
-      SPARK_AGENT_CA_CERT: "/tmp/zcode-ca.pem",
+      SPARK_AGENT_CA_CERT: "/tmp/forge-ca.pem",
       SPARK_HTTP_TIMEOUT: "1234",
       SPARK_LOCALE: "zh-CN",
       SPARK_LOG_FORMAT: "json",
     });
 
     expect(config.model).toBeUndefined();
-    expect(config.storage?.dir).toBe("/tmp/zcode");
+    expect(config.storage?.dir).toBe("/tmp/forge");
     expect(config.network?.httpProxy).toBe("http://127.0.0.1:7890");
     expect(config.network?.noProxy).toBe("localhost,127.0.0.1");
-    expect(config.network?.caCertFile).toBe("/tmp/zcode-ca.pem");
+    expect(config.network?.caCertFile).toBe("/tmp/forge-ca.pem");
     expect(config.network?.timeout).toBe(1234);
     expect(config.ui).toBeUndefined();
     expect(config.logging?.format).toBe("json");
@@ -899,7 +899,7 @@ describe("config adapters", () => {
   });
 
   it("loads the supported memory config fields", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-memory-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-memory-"));
     const path = join(dir, "config.json");
 
     try {
@@ -930,18 +930,18 @@ describe("config adapters", () => {
   it("parses session database path environment overrides", () => {
     expect(
       parseEnvConfig({
-        SPARK_SESSION_DB_PATH: "/tmp/zcode/db/db.sqlite",
+        SPARK_SESSION_DB_PATH: "/tmp/forge/db/db.sqlite",
       }).storage?.sessionDbPath,
-    ).toBe("/tmp/zcode/db/db.sqlite");
+    ).toBe("/tmp/forge/db/db.sqlite");
     expect(
       parseEnvConfig({
-        SPARK_SESSION_DB: "/tmp/zcode/legacy.sqlite",
+        SPARK_SESSION_DB: "/tmp/forge/legacy.sqlite",
       }).storage?.sessionDbPath,
-    ).toBe("/tmp/zcode/legacy.sqlite");
+    ).toBe("/tmp/forge/legacy.sqlite");
   });
 
   it("loads no-proxy rules from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -951,7 +951,7 @@ describe("config adapters", () => {
           network: {
             httpProxy: "http://127.0.0.1:7890",
             noProxy: "localhost,127.0.0.1",
-            caCertFile: "/tmp/zcode-ca.pem",
+            caCertFile: "/tmp/forge-ca.pem",
           },
         }),
       );
@@ -960,13 +960,13 @@ describe("config adapters", () => {
 
       expect(merged.config.network.httpProxy).toBe("http://127.0.0.1:7890");
       expect(merged.config.network.noProxy).toBe("localhost,127.0.0.1");
-      expect(merged.config.network.caCertFile).toBe("/tmp/zcode-ca.pem");
+      expect(merged.config.network.caCertFile).toBe("/tmp/forge-ca.pem");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
   });
 
-  it("ignores undeclared ZCODE environment switches", () => {
+  it("ignores undeclared FORGE environment switches", () => {
     const config = parseEnvConfig({
       SPARK_LOG_LEVEL: "debug",
       SPARK_UNDECLARED_FLAG: "1",
@@ -976,7 +976,7 @@ describe("config adapters", () => {
   });
 
   it("loads yolo mode from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -992,7 +992,7 @@ describe("config adapters", () => {
   });
 
   it("loads edit mode from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1008,7 +1008,7 @@ describe("config adapters", () => {
   });
 
   it("loads skill/command enable overrides from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1035,20 +1035,20 @@ describe("config adapters", () => {
   });
 
   it("parses plugins.suppressedBuiltins as a string array", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-suppressed-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-suppressed-"));
     const path = join(dir, "config.json");
     await writeFile(
       path,
-      JSON.stringify({ plugins: { suppressedBuiltins: ["skill-creator@zcode-plugins-official"] } }),
+      JSON.stringify({ plugins: { suppressedBuiltins: ["skill-creator@spark-plugins-official"] } }),
     );
     const loaded = loadFileConfig(path);
     expect(loaded.config.plugins.suppressedBuiltins).toEqual([
-      "skill-creator@zcode-plugins-official",
+      "skill-creator@spark-plugins-official",
     ]);
   });
 
   it("maps skills path enable entries to skill overrides", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1082,7 +1082,7 @@ describe("config adapters", () => {
   });
 
   it("loads top-level skills config from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1118,7 +1118,7 @@ describe("config adapters", () => {
   });
 
   it("loads UI locale from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1136,7 +1136,7 @@ describe("config adapters", () => {
   });
 
   it("loads auto UI locale from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1154,7 +1154,7 @@ describe("config adapters", () => {
   });
 
   it("loads UI theme from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1172,7 +1172,7 @@ describe("config adapters", () => {
   });
 
   it("rejects unsupported UI theme values from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1188,7 +1188,7 @@ describe("config adapters", () => {
   });
 
   it("patches UI locale while preserving unrelated config fields", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1233,7 +1233,7 @@ describe("config adapters", () => {
   });
 
   it("creates config files when patching UI locale", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "nested", "config.json");
 
     try {
@@ -1251,7 +1251,7 @@ describe("config adapters", () => {
   });
 
   it("rejects unsupported UI locale values from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1267,7 +1267,7 @@ describe("config adapters", () => {
   });
 
   it("loads MCP server config from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1296,7 +1296,7 @@ describe("config adapters", () => {
                 },
                 oauth: {
                   type: "client_credentials",
-                  clientId: "zcode-client",
+                  clientId: "forge-client",
                   clientSecret: "secret",
                   scope: "mcp:tools",
                 },
@@ -1307,7 +1307,7 @@ describe("config adapters", () => {
                 url: "https://example.com/sse",
                 oauth: {
                   type: "authorization_code",
-                  clientName: "ZCode",
+                  clientName: "Forge",
                   redirectPath: "/oauth/callback/mcp/figma",
                   scope: "mcp:connect",
                 },
@@ -1332,7 +1332,7 @@ describe("config adapters", () => {
         url: "https://example.com/mcp",
         oauth: {
           type: "client_credentials",
-          clientId: "zcode-client",
+          clientId: "forge-client",
           clientSecret: "secret",
           scope: "mcp:tools",
         },
@@ -1342,7 +1342,7 @@ describe("config adapters", () => {
         type: "sse",
         oauth: {
           type: "authorization_code",
-          clientName: "ZCode",
+          clientName: "Forge",
           redirectPath: "/oauth/callback/mcp/figma",
           scope: "mcp:connect",
         },
@@ -1354,7 +1354,7 @@ describe("config adapters", () => {
   });
 
   it("keeps an MCP server disabled when legacy enable:false coexists with enabled:true", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1386,7 +1386,7 @@ describe("config adapters", () => {
   });
 
   it("keeps an MCP server disabled when enabled:false coexists with legacy enable:true", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1416,7 +1416,7 @@ describe("config adapters", () => {
   });
 
   it("keeps an MCP server enabled when both enable and enabled are true", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1446,7 +1446,7 @@ describe("config adapters", () => {
   });
 
   it("preserves fresh HTTP MCP config without writing implicit OAuth", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1480,7 +1480,7 @@ describe("config adapters", () => {
   });
 
   it("skips invalid MCP OAuth config without dropping unrelated config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1494,7 +1494,7 @@ describe("config adapters", () => {
                 url: "https://example.com/mcp",
                 oauth: {
                   type: "client_credentials",
-                  clientId: "zcode-client",
+                  clientId: "forge-client",
                 },
               },
             },
@@ -1523,7 +1523,7 @@ describe("config adapters", () => {
   });
 
   it("normalizes app-managed MCP config aliases from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1581,7 +1581,7 @@ describe("config adapters", () => {
   });
 
   it("normalizes legacy MCP http_headers to runtime headers", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1618,7 +1618,7 @@ describe("config adapters", () => {
   });
 
   it("normalizes legacy MCP remote/environment fields without dropping plugins config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -1649,8 +1649,8 @@ describe("config adapters", () => {
           },
           plugins: {
             enabledPlugins: {
-              "superpowers@zcode-plugins-official": true,
-              "skill-creator@zcode-plugins-official": false,
+              "superpowers@spark-plugins-official": true,
+              "skill-creator@spark-plugins-official": false,
             },
           },
         }),
@@ -1677,8 +1677,8 @@ describe("config adapters", () => {
         url: "https://open.bigmodel.cn/api/mcp/web_reader/mcp",
       });
       expect(merged.config.plugins.enabledPlugins).toMatchObject({
-        "skill-creator@zcode-plugins-official": false,
-        "superpowers@zcode-plugins-official": true,
+        "skill-creator@spark-plugins-official": false,
+        "superpowers@spark-plugins-official": true,
       });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -1686,7 +1686,7 @@ describe("config adapters", () => {
   });
 
   it("keeps non-MCP config when one MCP server is invalid", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const logDir = join(dir, "log");
     const path = join(dir, "config.json");
 
@@ -1708,7 +1708,7 @@ describe("config adapters", () => {
           },
           plugins: {
             enabledPlugins: {
-              "android-emulator@zcode-plugins-official": true,
+              "android-emulator@spark-plugins-official": true,
             },
           },
         }),
@@ -1727,7 +1727,7 @@ describe("config adapters", () => {
       });
       expect(result.config.mcp?.servers).not.toHaveProperty("broken");
       expect(
-        result.config.plugins?.enabledPlugins?.["android-emulator@zcode-plugins-official"],
+        result.config.plugins?.enabledPlugins?.["android-emulator@spark-plugins-official"],
       ).toBe(true);
       expect(result.diagnostics).toEqual([
         expect.objectContaining({
@@ -1737,7 +1737,7 @@ describe("config adapters", () => {
         }),
       ]);
       expect(merged.sources.user.diagnostics).toEqual(result.diagnostics);
-      expect(merged.config.plugins.enabledPlugins["android-emulator@zcode-plugins-official"]).toBe(
+      expect(merged.config.plugins.enabledPlugins["android-emulator@spark-plugins-official"]).toBe(
         true,
       );
       await expect(readLogEntries(logDir)).resolves.toEqual([
@@ -1760,9 +1760,9 @@ describe("config adapters", () => {
   });
 
   it("reports invalid discovered project config diagnostics", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-config-"));
     const logDir = join(root, "log");
-    const projectConfigPath = join(root, "zcode.json");
+    const projectConfigPath = join(root, "forge.json");
 
     try {
       await mkdir(join(root, ".git"));
@@ -1808,14 +1808,14 @@ describe("config adapters", () => {
   });
 
   it("discovers project MCP config from the worktree root", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-config-"));
     const cwd = join(root, "packages", "app");
 
     try {
       await mkdir(join(root, ".git"));
       await mkdir(cwd, { recursive: true });
       await writeFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           mcp: {
             servers: {
@@ -1837,7 +1837,7 @@ describe("config adapters", () => {
       });
 
       expect(result.sources.project.loaded).toBe(true);
-      expect(result.sources.project.paths).toEqual([join(root, "zcode.json")]);
+      expect(result.sources.project.paths).toEqual([join(root, "forge.json")]);
       expect(result.sources.project.mcpServerNames).toEqual(["project"]);
       expect(result.config.mcp.servers.project).toMatchObject({
         type: "stdio",
@@ -1850,7 +1850,7 @@ describe("config adapters", () => {
   });
 
   it("merges project configs from root to cwd with nearest config winning", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-config-"));
     const cwd = join(root, "packages", "app");
     const cwdConfigDir = join(cwd, ".spark");
 
@@ -1858,7 +1858,7 @@ describe("config adapters", () => {
       await mkdir(join(root, ".git"));
       await mkdir(cwdConfigDir, { recursive: true });
       await writeFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           mcp: {
             servers: {
@@ -1891,7 +1891,7 @@ describe("config adapters", () => {
       });
 
       expect(result.sources.project.paths).toEqual([
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         join(cwdConfigDir, "config.json"),
       ]);
       expect(result.config.mcp.servers.project).toMatchObject({
@@ -1905,14 +1905,14 @@ describe("config adapters", () => {
   });
 
   it("lets user MCP servers override same-name project MCP servers", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-config-"));
     const userConfigPath = join(root, "home", "config.json");
 
     try {
       await mkdir(join(root, ".git"));
       await mkdir(join(root, "home"), { recursive: true });
       await writeFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           mcp: {
             servers: {
@@ -1975,7 +1975,7 @@ describe("config adapters", () => {
   });
 
   it("does not scan project config above the worktree root", async () => {
-    const parent = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const parent = await mkdtemp(join(tmpdir(), "forge-project-config-"));
     const root = join(parent, "repo");
     const cwd = join(root, "packages", "app");
 
@@ -1983,7 +1983,7 @@ describe("config adapters", () => {
       await mkdir(join(root, ".git"), { recursive: true });
       await mkdir(cwd, { recursive: true });
       await writeFile(
-        join(parent, "zcode.json"),
+        join(parent, "forge.json"),
         JSON.stringify({
           mcp: {
             servers: {
@@ -2010,12 +2010,12 @@ describe("config adapters", () => {
   });
 
   it("keeps CLI feature overrides above project MCP config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-config-"));
 
     try {
       await mkdir(join(root, ".git"));
       await writeFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           features: {
             mcp: true,
@@ -2041,7 +2041,7 @@ describe("config adapters", () => {
   });
 
   it("loads process hook config from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -2093,13 +2093,13 @@ describe("config adapters", () => {
   });
 
   it("drops hooks from discovered project config files because project hooks are untrusted code", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-project-hooks-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-project-hooks-"));
 
     try {
       await mkdir(join(root, ".git"));
       await mkdir(join(root, ".spark"), { recursive: true });
       await writeFile(
-        join(root, "zcode.json"),
+        join(root, "forge.json"),
         JSON.stringify({
           hooks: {
             enabled: true,
@@ -2143,7 +2143,7 @@ describe("config adapters", () => {
           (diagnostic) => diagnostic.code === "config_project_hooks_pending_trust",
         ),
       ).toHaveLength(2);
-      for (const configPath of [join(root, "zcode.json"), join(root, ".spark", "config.json")]) {
+      for (const configPath of [join(root, "forge.json"), join(root, ".spark", "config.json")]) {
         expect(result.sources.project.diagnostics).toContainEqual(
           expect.objectContaining({
             code: "config_project_hooks_pending_trust",
@@ -2162,7 +2162,7 @@ describe("config adapters", () => {
   });
 
   it("keeps user hooks while dropping untrusted project hooks", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-user-project-hooks-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-user-project-hooks-"));
     const userConfigPath = join(root, "user-config.json");
 
     try {
@@ -2229,7 +2229,7 @@ describe("config adapters", () => {
   });
 
   it("loads model stream idle timeout config from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -2254,7 +2254,7 @@ describe("config adapters", () => {
   });
 
   it("merges model stream idle timeout into runtime config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -2276,7 +2276,7 @@ describe("config adapters", () => {
   });
 
   it("loads model anomaly guard config from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -2303,7 +2303,7 @@ describe("config adapters", () => {
   });
 
   it("rejects unknown hook events from file config", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
     const path = join(dir, "config.json");
 
     try {
@@ -2355,7 +2355,7 @@ describe("config adapters", () => {
   ])(
     "ignores retired provider config while preserving active configuration: %j",
     async (legacy) => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-config-retired-model-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-config-retired-model-"));
       try {
         const path = join(dir, "config.json");
         await writeFile(path, JSON.stringify({ ...legacy, features: { memory: false } }));
@@ -2371,7 +2371,7 @@ describe("config adapters", () => {
   );
 
   it("rejects invalid active configuration", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-invalid-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-invalid-"));
     try {
       const path = join(dir, "config.json");
       await writeFile(path, JSON.stringify({ network: { timeout: "invalid" } }));
@@ -2384,7 +2384,7 @@ describe("config adapters", () => {
   });
 
   it("removes a plugin's enabled flag and options on uninstall while preserving others", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-plugin-remove-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-plugin-remove-"));
     const configPath = join(dir, "config.json");
 
     try {
@@ -2422,7 +2422,7 @@ describe("config adapters", () => {
   });
 
   it("is a no-op when removing a plugin that has no config footprint", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-plugin-remove-missing-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-plugin-remove-missing-"));
     const configPath = join(dir, "config.json");
 
     try {
@@ -2443,9 +2443,9 @@ describe("config adapters", () => {
   });
 
   it("adds and removes a suppressed builtin id atomically", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-config-suppress-patch-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-config-suppress-patch-"));
     const path = join(dir, "config.json");
-    const id = "skill-creator@zcode-plugins-official";
+    const id = "skill-creator@spark-plugins-official";
 
     const added = await addSuppressedBuiltinInFileConfig(path, id);
     expect(added.suppressed).toBe(true);

@@ -17,7 +17,7 @@ export async function preflightPlugin(path) {
   const errors = [];
   // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
   const manifestPath = await realpath(
-    [".spark-plugin", ".zcode-plugin"]
+    [".spark-plugin", ".forge-plugin"]
       .map((marker) => join(root, marker, "plugin.json"))
       .find((candidate) => existsSync(candidate)) ?? join(root, ".spark-plugin", "plugin.json"),
   );
@@ -73,12 +73,12 @@ export async function preflightPlugin(path) {
   }
   return errors;
 }
-export async function validatePlugin(path, cli = "zcode") {
+export async function validatePlugin(path, cli = "forge") {
   const errors = await preflightPlugin(path);
   if (errors.length) throw new Error(errors.join("\n"));
   const nodeEntry = /\.[cm]?js$/u.test(cli);
   if (process.platform === "win32" && /\.cmd$/iu.test(cli))
-    throw new Error("Use --cli with zcode.exe or the CLI JavaScript entrypoint on Windows");
+    throw new Error("Use --cli with forge.exe or the CLI JavaScript entrypoint on Windows");
   const args = [...(nodeEntry ? [cli] : []), "plugins", "validate", resolve(path)];
   const code = await new Promise((accept, reject) => {
     const child = spawn(nodeEntry ? process.execPath : cli, args, {
@@ -97,7 +97,7 @@ async function main() {
   });
   if (positionals.length !== 1)
     throw new Error(
-      "Usage: node validate-plugin.mjs <plugin-path> [--cli zcode-executable-or-js-entry]",
+      "Usage: node validate-plugin.mjs <plugin-path> [--cli forge-executable-or-js-entry]",
     );
   await validatePlugin(positionals[0], values.cli);
 }

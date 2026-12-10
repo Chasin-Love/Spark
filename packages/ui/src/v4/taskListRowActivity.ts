@@ -3,11 +3,11 @@ import type {
   PendingInteractionSummary,
   SessionSummary,
   SessionWorkflowActivity,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 // UI-only sidecar: does not enter the shared task meta/schema, and is not written back to tasks-index.
 // Field names use an explicit internal prefix, to prevent callers from mistaking it for a persisted task property.
-export const TASK_LIST_ROW_ACTIVITY_FIELD = "__zcodeSessionActivity" as const;
+export const TASK_LIST_ROW_ACTIVITY_FIELD = "__forgeSessionActivity" as const;
 
 export interface TaskListRowActivity {
   phase: SessionSummary["phase"];

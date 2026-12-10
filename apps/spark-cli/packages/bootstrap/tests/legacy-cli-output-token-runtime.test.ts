@@ -12,7 +12,7 @@ import { startProcessProviderRegistryRuntime } from "../src/app/process-provider
 
 const OUTPUT_BUDGET = 24_000;
 const builtinPath = fileURLToPath(
-  new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+  new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
 );
 
 describe("CLI 旧输出上限从首次导入到请求", () => {
@@ -20,7 +20,7 @@ describe("CLI 旧输出上限从首次导入到请求", () => {
     { kind: "anthropic", field: "max_tokens", legacy: { maxOutputTokens: OUTPUT_BUDGET } },
     {
       // openai-compatible defaults to the generic chat-completions directory rule max_tokens;
-      // max_completion_tokens is overridden only by the site rule of api.openai.com (config/provider/zcode-builtin.json rev 49).
+      // max_completion_tokens is overridden only by the site rule of api.openai.com (config/provider/forge-builtin.json rev 49).
       kind: "openai-compatible",
       field: "max_tokens",
       legacy: { options: { max_tokens: OUTPUT_BUDGET } },

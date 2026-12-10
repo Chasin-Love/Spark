@@ -70,7 +70,7 @@ function buildLoginCredentials(provider: Exclude<LoginProvider, null>): Record<s
       user_id: CN_UNLINKED_E2E_USER_ID,
       name: "Region User",
     }),
-    zcodejwttoken: CN_UNLINKED_E2E_SPARK_JWT,
+    forgejwttoken: CN_UNLINKED_E2E_SPARK_JWT,
   };
 }
 
@@ -84,7 +84,7 @@ async function relaunchWithLogin(provider: LoginProvider): Promise<void> {
         string
       >;
       for (const key of Object.keys(credentials)) {
-        if (key.startsWith("oauth:") || key === "zcodejwttoken" || key === "auth_token") {
+        if (key.startsWith("oauth:") || key === "forgejwttoken" || key === "auth_token") {
           delete credentials[key];
         }
       }

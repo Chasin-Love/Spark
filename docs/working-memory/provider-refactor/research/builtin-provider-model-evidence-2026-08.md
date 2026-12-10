@@ -2,7 +2,7 @@
 
 > Status: initial revision 4 release evidence; Kimi multimodal correction added on 2026-09-01
 >
-> Design basis: [`zcode-builtin-provider-config.md`](../design/registry/zcode-builtin-provider-config.md)
+> Design basis: [`forge-builtin-provider-config.md`](../design/registry/forge-builtin-provider-config.md)
 
 ## 1. Evidence Rules
 

@@ -20,7 +20,7 @@ function isSparkAgentUserServer(server: NativeMcpServerRecord): boolean {
   return (
     server.source === "sparkagentmcp" &&
     server.scope === "user" &&
-    (!server.location || server.location.source === "zcode")
+    (!server.location || server.location.source === "forge")
   );
 }
 
@@ -124,7 +124,7 @@ export async function migrateStoredCommonMcpToSparkAgent(
   }
 
   logger.info(
-    `[mcpStore] migrated ${migration.importedCount} legacy common MCP servers to zcode agent config`,
+    `[mcpStore] migrated ${migration.importedCount} legacy common MCP servers to forge agent config`,
   );
   return fetchNativeMcpServers(platform, { workspacePath });
 }

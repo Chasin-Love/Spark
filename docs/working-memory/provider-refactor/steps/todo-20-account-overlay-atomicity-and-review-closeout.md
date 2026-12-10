@@ -8,7 +8,7 @@
 >
 > 相关任务：[`07`](./todo-07-account-connection-selection-and-access-context-cutover.md)、
 > [`17`](./todo-17-provider-registry-settings-authority-boundary-closure.md)、
-> [`18`](./todo-18-zcode-builtin-client-config-sync-and-lkg.md)
+> [`18`](./todo-18-forge-builtin-client-config-sync-and-lkg.md)
 >
 > 相关设计：[`configuration.md`](../design/registry/configuration.md)、
 > [`registry.md`](../design/registry/registry.md)、
@@ -168,7 +168,7 @@ interface ProviderConfigSnapshot {
 
 interface AccountProviderConfigSnapshot {
   readonly revision: string;
-  readonly basedOnZCodeBuiltinRevision: string;
+  readonly basedOnForgeBuiltinRevision: string;
   readonly providers: ProviderConfigMap;
 }
 ```
@@ -176,23 +176,23 @@ interface AccountProviderConfigSnapshot {
 Registry 只在两者匹配时发布：
 
 ```ts
-account.basedOnZCodeBuiltinRevision === config.zcodeBuiltinRevision;
+account.basedOnForgeBuiltinRevision === config.forgeBuiltinRevision;
 ```
 
 不匹配时保留当前完整 Registry Snapshot，等待 Account Source 完成对新 Built-in 的投影。Account 即使得到与上一轮内容相同的
-Provider Map，只要 `basedOnZCodeBuiltinRevision` 改变，也必须发布新的 Account Source revision/change event，使 Registry
-能够应用新 Built-in。Personal 更新不改变 `zcodeBuiltinRevision`，不得被 Account 网络刷新阻塞。
+Provider Map，只要 `basedOnForgeBuiltinRevision` 改变，也必须发布新的 Account Source revision/change event，使 Registry
+能够应用新 Built-in。Personal 更新不改变 `forgeBuiltinRevision`，不得被 Account 网络刷新阻塞。
 
 ### 1.6 Active/LKG 按 Spark Endpoint 隔离
 
-这里的 Endpoint 指 Spark 平台控制面 `zcodeEndpointOrigin`（生产、测试或开发/mock Origin），不是 Provider Config 中的
+这里的 Endpoint 指 Spark 平台控制面 `forgeEndpointOrigin`（生产、测试或开发/mock Origin），不是 Provider Config 中的
 模型 API Endpoint。Todo 18 当前只让 `refresh-control.json.endpointKey` 隔离刷新 TTL，但不同 Endpoint 仍共享
 `active.json`，导致互不相关的 revision 被比较。
 
 Remote Active 与刷新控制文件必须按规范化 Endpoint 的稳定、碰撞安全路径段物理隔离：
 
 ```text
-<environmentConfigRoot>/provider/zcode-builtin/
+<environmentConfigRoot>/provider/forge-builtin/
 └─ <platform>/
    └─ <appVersion>/
       └─ <endpointKey>/
@@ -293,8 +293,8 @@ already-created Active Model
 
 ### Step 2：补齐分层 revision
 
-- `ProviderConfigSnapshot` 暴露 `zcodeBuiltinRevision` 与 `personalRevision`，保留现有组合 `revision`；
-- `AccountProviderConfigSnapshot` 增加 `basedOnZCodeBuiltinRevision`；
+- `ProviderConfigSnapshot` 暴露 `forgeBuiltinRevision` 与 `personalRevision`，保留现有组合 `revision`；
+- `AccountProviderConfigSnapshot` 增加 `basedOnForgeBuiltinRevision`；
 - Mutable/Empty/Test Sources 使用同一契约，不增加字符串解析或 wildcard revision；
 - Account Source revision 同时包含来源 Built-in revision 与 Overlay 内容身份，保证同内容新来源仍触发变化。
 
@@ -412,7 +412,7 @@ already-created Active Model
 | Capability       | Provider Registry、Account Overlay、Built-in Remote/LKG、CLI Bootstrap                                          |
 | Change layer     | option-source / validation / persistence / commit-effect                                                        |
 | Operating mode   | planning                                                                                                        |
-| Primary seeds    | `AccountProviderService`、`ProviderRegistryService`、`resolveZCodeBuiltinCachePaths`、`requiresProviderRuntime` |
+| Primary seeds    | `AccountProviderService`、`ProviderRegistryService`、`resolveForgeBuiltinCachePaths`、`requiresProviderRuntime` |
 | Out of scope     | staging merge、真实环境统一验证、Release 业务完整性门禁                                                         |
 
 ### State Owners And Commit Sinks
@@ -437,7 +437,7 @@ already-created Active Model
 ### Graph Delta
 
 实施 Step 0 将更新 `capability.provider-registry`：补充 Account `enabled`、Start 账号模型成员、Account Access 与
-`basedOnZCodeBuiltinRevision` 原子发布不变量；补充 Built-in Active/LKG 的 Endpoint-scoped persistence 节点。当前 Todo
+`basedOnForgeBuiltinRevision` 原子发布不变量；补充 Built-in Active/LKG 的 Endpoint-scoped persistence 节点。当前 Todo
 是已确认语义的实施入口，不新增 UI Surface。
 
 ### Unresolved Questions
@@ -449,7 +449,7 @@ already-created Active Model
 ### 8.1 已落地
 
 - `ProviderConfigSnapshot` 已拆分组合 revision、Spark Built-in revision 与 Personal revision；
-  `AccountProviderConfigSnapshot` 已携带 `basedOnZCodeBuiltinRevision`，且 Account revision 同时包含来源与 Overlay 内容；
+  `AccountProviderConfigSnapshot` 已携带 `basedOnForgeBuiltinRevision`，且 Account revision 同时包含来源与 Overlay 内容；
 - Account Resolver 已统一投影 `enabled`：available 显式启用，unavailable 显式禁用，unknown 首次 fail-closed；
   Start Plan 精确采用账号模型集合，空集合执行 LKG/fail-closed；Individual/Team 继承 Built-in 成员；
 - Registry 已增加 Built-in/Account revision barrier：不匹配时保留上一份完整 Snapshot，匹配后再发布；Personal-only

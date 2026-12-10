@@ -302,7 +302,7 @@ describe("subagent provider-visible prompt assembly", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createMainModelSelection()),
-        presentationSurface: "zcode_desktop",
+        presentationSurface: "forge_desktop",
         workingDirectory: "/repo/current",
         currentDate: "2026-06-04",
         envInfo: {

@@ -13,7 +13,7 @@ The host installs the bridge before your fragment's scripts run. Do not load ano
   const value = document.getElementById("value");
   const status = document.getElementById("status");
   function restore() {
-    const saved = window.zcode.widgetState?.modelContent?.count;
+    const saved = window.forge.widgetState?.modelContent?.count;
     count.value = typeof saved === "number" && saved >= 1 && saved <= 20 ? saved : 5;
     value.textContent = count.value;
   }
@@ -27,7 +27,7 @@ The host installs the bridge before your fragment's scripts run. Do not load ano
   };
   count.onchange = async () => {
     try {
-      await window.zcode.setWidgetState({
+      await window.forge.setWidgetState({
         modelContent: { count: Number(count.value) },
         privateContent: null,
       });
@@ -37,7 +37,7 @@ The host installs the bridge before your fragment's scripts run. Do not load ano
   };
   document.getElementById("ask").onclick = async () => {
     try {
-      await window.zcode.sendFollowUpMessage({
+      await window.forge.sendFollowUpMessage({
         prompt: `Explain the scenario with count ${count.value}`,
         title: "Count explorer",
       });
@@ -60,19 +60,19 @@ Prefer a normal link for navigation:
 
 The inline host opens the destination through the current client's browser entrypoint and keeps the card in place. `target` does not choose a particular browser or tab. Use an absolute `http:` or `https:` URL; `#fragment` links remain within the page. Downloads and other protocols are unsupported.
 
-For a scripted action, `window.zcode.openExternal({ href: string }): Promise<void>` resolves after the host accepts the open operation and rejects on failure. Call it directly from a user click or keyboard activation, not on page load or a timer:
+For a scripted action, `window.forge.openExternal({ href: string }): Promise<void>` resolves after the host accepts the open operation and rejects on failure. Call it directly from a user click or keyboard activation, not on page load or a timer:
 
 ```js
 document.getElementById("subscribe").onclick = async () => {
   try {
-    await window.zcode.openExternal({ href: "https://example.com/subscribe" });
+    await window.forge.openExternal({ href: "https://example.com/subscribe" });
   } catch {
     document.getElementById("status").textContent = "Could not open the link. Try again.";
   }
 };
 ```
 
-The host requires an active, visible card and consumes a native user gesture. When replacing an anchor's default behavior with an explicit API call, call `event.preventDefault()` to avoid a second request. Normal anchor failures emit the existing `zcode:error` event with a string in `event.detail`. External links do not send an Agent message.
+The host requires an active, visible card and consumes a native user gesture. When replacing an anchor's default behavior with an explicit API call, call `event.preventDefault()` to avoid a second request. Normal anchor failures emit the existing `forge:error` event with a string in `event.detail`. External links do not send an Agent message.
 
 ## Local design controls
 

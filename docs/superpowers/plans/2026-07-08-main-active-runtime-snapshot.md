@@ -8,7 +8,7 @@
 
 **Goal:** Converge `isMainActive` from a local ad-hoc UI guess into an ephemeral projection synced from the runtime snapshot / live monitor, ensuring that when main is idle + background is running, no bottom fake loading is shown, ordinary messages do not enter the queue, queued prompts drain normally, and restore / reconnect does not misjudge a main turn that is still running.
 
-**Architecture:** `mainActive` is an ephemeral field of `ZCodeSessionRuntimeSnapshot.runtime`, projected from the agent runtime active turn; the UI syncs it uniformly to `TaskUiState.isMainActive` via `applyTaskSnapshotEphemeralRuntimeState()` and the live stream/background monitor. The existing `runtime.status`, `activeInputId`, and `activeTurnKind` state flows stay unchanged; `isMainActive` is read by only three consumer points: main loading display, ordinary-send queue decision, and queued prompt drain decision.
+**Architecture:** `mainActive` is an ephemeral field of `ForgeSessionRuntimeSnapshot.runtime`, projected from the agent runtime active turn; the UI syncs it uniformly to `TaskUiState.isMainActive` via `applyTaskSnapshotEphemeralRuntimeState()` and the live stream/background monitor. The existing `runtime.status`, `activeInputId`, and `activeTurnKind` state flows stay unchanged; `isMainActive` is read by only three consumer points: main loading display, ordinary-send queue decision, and queued prompt drain decision.
 
 **Tech Stack:** TypeScript、Zod protocol schema、Zustand store、Vitest、WDIO conversation-session E2E、pnpm workspace。
 
@@ -45,19 +45,19 @@
 
 ## Current Files And Responsibilities
 
-- `packages/shared/src/zcode-protocol/index.ts`
+- `packages/shared/src/forge-protocol/index.ts`
   - Defines the Zod schema for the session runtime snapshot.
   - Add `runtime.mainActive?: boolean`.
 
-- `packages/shared/src/zcode-task-types.ts`
+- `packages/shared/src/forge-task-types.ts`
   - Defines the snapshot TypeScript interface consumed on the UI/service side.
-  - Add `ZCodeSessionRuntimeSnapshot.mainActive?: boolean`.
+  - Add `ForgeSessionRuntimeSnapshot.mainActive?: boolean`.
 
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
   - Converts the agent runtime projection / active turn into a Spark protocol snapshot.
   - Responsible for setting `mainActive: Boolean(input.activeTurn)`.
 
-- `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
   - Covers the session mapper's generation of `mainActive`.
 
 - `packages/ui/src/hooks/taskSnapshotRuntimeStateSync.ts`
@@ -72,7 +72,7 @@
   - Reads a fresh snapshot and calls `applyTaskSnapshotEphemeralRuntimeState()` when switching/restoring a task.
   - Confirms the restore path restores `isMainActive` through the new field.
 
-- `packages/ui/src/store/zcodeSessionStoreTaskSlice.ts`
+- `packages/ui/src/store/forgeSessionStoreTaskSlice.ts`
   - Existing cleanup logic with `setTaskMainActive()` and `setTaskRuntimeState(non-running)`.
   - Adjust only minimally when necessary; avoid adding duplicate cleanup paths.
 
@@ -80,17 +80,17 @@
   - foreground live stream event handler。
   - Keep main activity events setting `isMainActive=true`; do not let background child tool events set true.
 
-- `packages/ui/src/lib/zcodeTaskRuntimeMonitor.ts`
+- `packages/ui/src/lib/forgeTaskRuntimeMonitor.ts`
   - inactive/background task event monitor。
   - Keep active task run started / main chunks setting true; terminal clears false via runtime non-running.
 
 - `packages/ui/test/chatStatus.test.ts`
   - Covers mainActivity status derivation.
 
-- `packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts`
+- `packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts`
   - Covers whether an ordinary send enters the queue.
 
-- `packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts`
+- `packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts`
   - Covers queued prompt drain.
 
 - `packages/ui/test/taskSnapshotRuntimeStateSync.test.ts`
@@ -107,14 +107,14 @@
 **Purpose:** Before changing the implementation, confirm the current consumers and gaps of `isMainActive`, and write the tests that must fail this round.
 
 **Files:**
-- Inspect: `packages/ui/src/store/zcodeSessionStoreTaskSlice.ts`
+- Inspect: `packages/ui/src/store/forgeSessionStoreTaskSlice.ts`
 - Inspect: `packages/ui/src/hooks/taskSnapshotRuntimeStateSync.ts`
 - Inspect: `packages/ui/src/hooks/taskStreamEventSnapshotSync.ts`
 - Inspect: `packages/ui/src/hooks/useTaskRestore.ts`
 - Inspect: `packages/ui/src/hooks/taskStreamEventHandlers.ts`
-- Inspect: `packages/ui/src/lib/zcodeTaskRuntimeMonitor.ts`
-- Inspect: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
-- Inspect: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Inspect: `packages/ui/src/lib/forgeTaskRuntimeMonitor.ts`
+- Inspect: `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
+- Inspect: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 ### Checklist
 
@@ -134,8 +134,8 @@ Expected:
 ```bash
 pnpm exec vitest run \
   packages/ui/test/chatStatus.test.ts \
-  packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts \
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS before this plan starts changing snapshot behavior.
@@ -159,22 +159,22 @@ Expected: PASS before this plan starts changing snapshot behavior.
 **Purpose:** Let the snapshot itself carry whether main is active, avoiding ad-hoc UI guesses from `activeTurnId`.
 
 **Files:**
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Modify: `packages/shared/src/zcode-task-types.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Modify: `packages/shared/src/forge-task-types.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Interfaces Produced:**
 
 ```ts
-// packages/shared/src/zcode-task-types.ts
+// packages/shared/src/forge-task-types.ts
 export interface SparkSessionRuntimeSnapshot {
   mainActive?: boolean;
 }
 ```
 
 ```ts
-// packages/shared/src/zcode-protocol/index.ts
+// packages/shared/src/forge-protocol/index.ts
 mainActive: z.boolean().optional()
 ```
 
@@ -195,7 +195,7 @@ const mainActive = Boolean(input.activeTurn);
 - [ ] Add RED protocol test for active turn snapshot.
 
 Add a test near existing active turn snapshot tests in:
-`apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+`apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 Test intent:
 
@@ -211,13 +211,13 @@ it("marks runtime mainActive while a session active turn exists", async () => {
 Expected RED before implementation:
 
 ```bash
-pnpm --filter @spark/zcode-cli-bootstrap test -- zcode-protocol.test.ts -t "marks runtime mainActive"
+pnpm --filter @spark/forge-cli-bootstrap test -- forge-protocol.test.ts -t "marks runtime mainActive"
 ```
 
 If the package script differs locally, use:
 
 ```bash
-pnpm exec vitest run apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts -t "marks runtime mainActive"
+pnpm exec vitest run apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts -t "marks runtime mainActive"
 ```
 
 Expected: FAIL because `runtime.mainActive` is missing.
@@ -237,20 +237,20 @@ it("marks runtime mainActive false when no session active turn exists", async ()
 - [ ] Implement schema/type changes.
 
 Change:
-- `packages/shared/src/zcode-protocol/index.ts`
-- `packages/shared/src/zcode-task-types.ts`
+- `packages/shared/src/forge-protocol/index.ts`
+- `packages/shared/src/forge-task-types.ts`
 
 - [ ] Implement mapper change.
 
 Change:
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts`
 
 Add `mainActive` to the runtime snapshot object generated from active turn state.
 
 - [ ] Run Phase 1 tests.
 
 ```bash
-pnpm exec vitest run apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts -t "mainActive"
+pnpm exec vitest run apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts -t "mainActive"
 pnpm typecheck
 ```
 
@@ -275,7 +275,7 @@ Expected:
 - Modify: `packages/ui/src/hooks/taskSnapshotRuntimeStateSync.ts`
 - Modify: `packages/ui/src/hooks/taskStreamEventSnapshotSync.ts`
 - Test: `packages/ui/test/taskSnapshotRuntimeStateSync.test.ts` or create it if missing
-- Test: `packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts`
+- Test: `packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts`
 
 **Interfaces Consumed:**
 
@@ -365,7 +365,7 @@ it("clears isMainActive when accepted runtime.mainActive is false", () => {
 ```bash
 pnpm exec vitest run \
   packages/ui/test/taskSnapshotRuntimeStateSync.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS.
@@ -375,8 +375,8 @@ Expected: PASS.
 ```bash
 pnpm exec vitest run \
   packages/ui/test/chatStatus.test.ts \
-  packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts \
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS.
@@ -396,9 +396,9 @@ Expected: PASS.
 
 **Files:**
 - Modify: `packages/ui/src/hooks/taskStreamEventHandlers.ts`
-- Modify: `packages/ui/src/lib/zcodeTaskRuntimeMonitor.ts`
-- Test: `packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts`
-- Test: `packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts`
+- Modify: `packages/ui/src/lib/forgeTaskRuntimeMonitor.ts`
+- Test: `packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts`
+- Test: `packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts`
 
 **Implementation Notes:**
 
@@ -430,7 +430,7 @@ Expected:
 - [ ] Add or confirm test: background-only streaming does not queue normal prompt.
 
 Existing target:
-`packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts`
+`packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts`
 
 Expected assertion:
 
@@ -465,7 +465,7 @@ expect(
 - [ ] Add or confirm test: queued drain proceeds when only background keeps runtime streaming.
 
 Existing target:
-`packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts`
+`packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts`
 
 Expected assertion:
 - runtime status can be `streaming`
@@ -477,8 +477,8 @@ Expected assertion:
 
 ```bash
 pnpm exec vitest run \
-  packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts \
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS.
@@ -498,7 +498,7 @@ Expected: PASS.
 
 **Files:**
 - Test: `packages/ui/test/taskSnapshotRuntimeStateSync.test.ts`
-- Test: `packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts`
+- Test: `packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts`
 - Optional Test: `packages/ui/test/taskStreamEventSnapshotSync.test.ts` if existing helpers make stale snapshot behavior easy to isolate
 
 ### Checklist
@@ -541,8 +541,8 @@ If the current test harness cannot call `syncTaskSnapshotAfterEvent()` cleanly w
 pnpm exec vitest run \
   packages/ui/test/taskSnapshotRuntimeStateSync.test.ts \
   packages/ui/test/chatStatus.test.ts \
-  packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts \
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS.
@@ -625,12 +625,12 @@ Expected:
 ```bash
 # workdir: apps/spark-cli
 ./node_modules/.bin/vitest run \
-  packages/bootstrap/tests/zcode-protocol.test.ts -t "mainActive|last projected turn"
+  packages/bootstrap/tests/forge-protocol.test.ts -t "mainActive|last projected turn"
 pnpm exec vitest run \
   packages/ui/test/taskSnapshotRuntimeStateSync.test.ts \
   packages/ui/test/chatStatus.test.ts \
-  packages/ui/test/useZCodeChatSendPromptQueuePolicy.test.ts \
-  packages/ui/test/zcodeTaskRuntimeMonitorQueueDrain.test.ts
+  packages/ui/test/useForgeChatSendPromptQueuePolicy.test.ts \
+  packages/ui/test/forgeTaskRuntimeMonitorQueueDrain.test.ts
 ```
 
 Expected: PASS.
@@ -721,7 +721,7 @@ Expected:
 
 - [ ] The plan does not introduce a new durable DB field.
 - [ ] The plan does not rename or repurpose `activeInputId`.
-- [ ] The plan does not infer `mainActive` in ChatView/useZCodeChat from `activeTurnId`.
+- [ ] The plan does not infer `mainActive` in ChatView/useForgeChat from `activeTurnId`.
 - [ ] The plan keeps terminal cleanup centralized in `setTaskRuntimeState(non-running)`.
 - [ ] The plan includes RED/GREEN unit tests before each implementation phase.
 - [ ] The plan includes targeted E2E before final completion.

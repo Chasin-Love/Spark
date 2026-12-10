@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { conversationSnapshotSchema } from "@spark/shared/zcode-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
+import { conversationSnapshotSchema } from "@spark/shared/forge-protocol-v4";
 
 function fixture() {
   const projection = new ProductProjection("session", "epoch");

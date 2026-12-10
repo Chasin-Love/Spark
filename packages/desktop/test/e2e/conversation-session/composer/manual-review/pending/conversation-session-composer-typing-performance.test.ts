@@ -55,8 +55,8 @@ interface TypingProbe {
 
 declare global {
   interface Window {
-    __zcodeComposerCompositionProbe?: CompositionProbe;
-    __zcodeComposerTypingProbe?: TypingProbe;
+    __forgeComposerCompositionProbe?: CompositionProbe;
+    __forgeComposerTypingProbe?: TypingProbe;
   }
 }
 
@@ -111,22 +111,22 @@ async function installDraftStorageStress() {
     (prefix, scopeCount, scopeText) => {
       type WorkspaceState = { draftProjectId?: string | null };
       const e2eWindow = window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             activeWorkspaceIdentity?: string | null;
             activeWorkspacePath?: string | null;
           };
         };
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): {
             getWorkspaceState(path: string, identity?: string): WorkspaceState;
           };
         };
       };
-      const tabState = e2eWindow.__zcodeTabStoreE2E?.getState();
+      const tabState = e2eWindow.__forgeTabStoreE2E?.getState();
       const workspacePath = tabState?.activeWorkspacePath ?? "";
       const workspaceIdentity = tabState?.activeWorkspaceIdentity?.trim() || undefined;
-      const workspace = e2eWindow.__zcodeSessionStoreE2E
+      const workspace = e2eWindow.__forgeSessionStoreE2E
         ?.getState()
         .getWorkspaceState(workspacePath, workspaceIdentity);
       const scopeKey = JSON.stringify([
@@ -222,7 +222,7 @@ async function installTypingProbe(initialLength: number) {
               longTasksMs.push(...list.getEntries().map((entry) => entry.duration));
             });
       observer?.observe({ type: "longtask" });
-      window.__zcodeComposerTypingProbe = {
+      window.__forgeComposerTypingProbe = {
         frame,
         frameGapsMs,
         inputEvents,
@@ -261,7 +261,7 @@ async function installTypingProbe(initialLength: number) {
           };
         },
       };
-      Object.defineProperties(window.__zcodeComposerTypingProbe, {
+      Object.defineProperties(window.__forgeComposerTypingProbe, {
         inputEvents: { get: () => inputEvents },
         keyEvents: { get: () => keyEvents },
         pendingFrames: { get: () => pendingFrames },
@@ -278,8 +278,8 @@ async function finishTypingProbe() {
   await browser.waitUntil(
     async () => {
       latest = await browser.execute(() => ({
-        keyEvents: window.__zcodeComposerTypingProbe?.keyEvents ?? 0,
-        pendingFrames: window.__zcodeComposerTypingProbe?.pendingFrames ?? 0,
+        keyEvents: window.__forgeComposerTypingProbe?.keyEvents ?? 0,
+        pendingFrames: window.__forgeComposerTypingProbe?.pendingFrames ?? 0,
       }));
       return latest.keyEvents === EXPECTED_KEY_EVENTS && latest.pendingFrames === 0;
     },
@@ -289,10 +289,10 @@ async function finishTypingProbe() {
     },
   );
   return browser.execute(() => {
-    const probe = window.__zcodeComposerTypingProbe;
+    const probe = window.__forgeComposerTypingProbe;
     if (!probe) throw new Error("Composer typing probe is unavailable");
     const result = probe.dispose();
-    delete window.__zcodeComposerTypingProbe;
+    delete window.__forgeComposerTypingProbe;
     return result;
   });
 }
@@ -358,7 +358,7 @@ async function beginChromiumImeComposition() {
         );
       };
       const probe: CompositionProbe = { originalSetItem, events, onEvent, writes: [] };
-      window.__zcodeComposerCompositionProbe = probe;
+      window.__forgeComposerCompositionProbe = probe;
       Storage.prototype.setItem = function (key: string, value: string) {
         if (prefixes.some((prefix) => key.startsWith(prefix))) probe.writes.push(value);
         return originalSetItem.call(this, key, value);
@@ -399,9 +399,9 @@ async function beginChromiumImeComposition() {
   });
   return browser.execute(
     (inputTestId, sendTestId) => {
-      const probe = window.__zcodeComposerCompositionProbe;
+      const probe = window.__forgeComposerCompositionProbe;
       const input = document.querySelector<
-        HTMLElement & { __zcodeLexicalInputE2E?: { getText(): string } }
+        HTMLElement & { __forgeLexicalInputE2E?: { getText(): string } }
       >(`[data-testid="${inputTestId}"]`);
       const sendButton = document.querySelector<HTMLButtonElement>(`[data-testid="${sendTestId}"]`);
       if (!sendButton) throw new Error("Composer send button is unavailable");
@@ -409,7 +409,7 @@ async function beginChromiumImeComposition() {
         events: [...(probe?.events ?? [])],
         sendEnabled: !sendButton.hasAttribute("disabled"),
         writes: probe?.writes.length ?? -1,
-        text: input?.__zcodeLexicalInputE2E?.getText() ?? "",
+        text: input?.__forgeLexicalInputE2E?.getText() ?? "",
       };
     },
     TID_V4_COMPOSER_INPUT,
@@ -426,7 +426,7 @@ async function cleanupChromiumImeComposition() {
     if (window?.webContents.debugger.isAttached()) window.webContents.debugger.detach();
   });
   return browser.execute((inputTestId) => {
-    const probe = window.__zcodeComposerCompositionProbe;
+    const probe = window.__forgeComposerCompositionProbe;
     const input = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
     if (!probe) return { events: [], writes: -1 };
     Storage.prototype.setItem = probe.originalSetItem;
@@ -439,7 +439,7 @@ async function cleanupChromiumImeComposition() {
     ]) {
       input?.removeEventListener(eventName, probe.onEvent, true);
     }
-    delete window.__zcodeComposerCompositionProbe;
+    delete window.__forgeComposerCompositionProbe;
     return { events: probe.events, writes: probe.writes.length };
   }, TID_V4_COMPOSER_INPUT);
 }
@@ -461,12 +461,12 @@ async function finishChromiumImeComposition() {
   });
   await browser.pause(450);
   return browser.execute((inputTestId) => {
-    const probe = window.__zcodeComposerCompositionProbe;
+    const probe = window.__forgeComposerCompositionProbe;
     const input = document.querySelector<
-      HTMLElement & { __zcodeLexicalInputE2E?: { getText(): string } }
+      HTMLElement & { __forgeLexicalInputE2E?: { getText(): string } }
     >(`[data-testid="${inputTestId}"]`);
     if (!probe) {
-      return { events: [], writes: -1, text: input?.__zcodeLexicalInputE2E?.getText() ?? "" };
+      return { events: [], writes: -1, text: input?.__forgeLexicalInputE2E?.getText() ?? "" };
     }
     Storage.prototype.setItem = probe.originalSetItem;
     for (const eventName of [
@@ -478,11 +478,11 @@ async function finishChromiumImeComposition() {
     ]) {
       input?.removeEventListener(eventName, probe.onEvent, true);
     }
-    delete window.__zcodeComposerCompositionProbe;
+    delete window.__forgeComposerCompositionProbe;
     return {
       events: probe.events,
       writes: probe.writes.length,
-      text: input?.__zcodeLexicalInputE2E?.getText() ?? "",
+      text: input?.__forgeLexicalInputE2E?.getText() ?? "",
     };
   }, TID_V4_COMPOSER_INPUT);
 }

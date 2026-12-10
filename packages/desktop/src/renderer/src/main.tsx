@@ -284,7 +284,7 @@ function StartupReadyNotifier() {
       Date.now();
     // When the HTML startup shell's pop animation ends, React's first screen may not have committed yet, and removing the shell directly would expose blankness.
     // Here index.html is notified after React commits, and the startup shell then uniformly judges both animation and React ready before exiting.
-    window.dispatchEvent(new Event("zcode-react-startup-ready"));
+    window.dispatchEvent(new Event("forge-react-startup-ready"));
   }, []);
 
   return null;

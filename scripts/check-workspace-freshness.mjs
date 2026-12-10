@@ -2,9 +2,9 @@
 // Baseline freshness check before starting work - if the current branch is behind its own remote, or (for non-feature branches) behind
 // origin/main beyond the threshold, fail immediately, preventing analysis, test-writing and fixing already-gone problems on an old architecture.
 //
-// Background: the local zcode-cua once lagged origin/main by 140 commits (local Skill still
+// Background: the local forge-cua once lagged origin/main by 140 commits (local Skill still
 // 558 lines while mainline had converged to 128), and the z-code integration branch once lagged its own remote by 29 commits; both saw work started on
-// a stale baseline. Run this script before any session begins (the zcode-cua repository uses its python equivalent).
+// a stale baseline. Run this script before any session begins (the forge-cua repository uses its python equivalent).
 //
 // Decision rules:
 //   1) Behind its own remote tracking branch (by any amount) -> fail: git merge --ff-only <upstream> first.

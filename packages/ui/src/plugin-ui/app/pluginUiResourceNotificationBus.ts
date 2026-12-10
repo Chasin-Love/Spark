@@ -1,5 +1,5 @@
 import type { McpAppInstance } from "@spark/shared/mcp-apps";
-import type { PluginUiInstanceDelta } from "@spark/shared/zcode-protocol-v4";
+import type { PluginUiInstanceDelta } from "@spark/shared/forge-protocol-v4";
 import type { PluginUiResourceNotificationTarget } from "../contract.js";
 import { buildPluginUiSessionKey } from "../contract.js";
 import type { PluginUiHostControllerDeps, PluginUiHostScope } from "./pluginUiHostController.js";

@@ -540,7 +540,7 @@ describe("workflow driver — resume 会话身份互证", () => {
 
 /** A one-shot sqlite session store (the real persistence layer), deleted after use. */
 async function withSessionStore(run: (store: SessionStorePort) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-dwf-transcript-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-dwf-transcript-"));
   const store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
   try {
     await run(store as unknown as SessionStorePort);

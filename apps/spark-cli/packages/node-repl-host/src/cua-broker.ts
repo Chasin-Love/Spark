@@ -31,7 +31,7 @@ export function createNodeReplCuaBroker(input: {
 }): NodeReplCuaBroker {
   const socketPath =
     input.platform === "win32"
-      ? `\\\\.\\pipe\\zcode-node-repl-cua-${randomUUID()}`
+      ? `\\\\.\\pipe\\forge-node-repl-cua-${randomUUID()}`
       : join(tmpdir(), `znrc-${randomUUID()}.sock`);
   const server = createServer((socket) => {
     void handleSocket(socket, input.runtime, input.ledger).catch((error) => {

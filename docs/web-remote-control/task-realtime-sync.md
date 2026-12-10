@@ -148,7 +148,7 @@ mobile send ──┘                  |
                                   └─ explicit rejected/failed/discarded
 ```
 
-手机 V4 绕过 `IZCodeTaskService.enqueueTaskCommand` 的 host runtime command queue；桌面 accepted busy
+手机 V4 绕过 `IForgeTaskService.enqueueTaskCommand` 的 host runtime command queue；桌面 accepted busy
 input 也不再留在 renderer-local queue。owner route 只负责把 command 送到正确 CLI，不改变 CLI admission
 顺序。每个 `ConversationInputIntent` 自包含保存 `sourceCommandId`、`queueItemId`、`clientId`、kind、原文、
 attachments、delivery、顺序和 steer/dispatch 状态。
@@ -212,8 +212,8 @@ work 或 continuation inbox，不 rewind 共享 workspace；父 session 原样�
 - `packages/desktop/src/host/windowRemoteConnectionRegistry.ts`：窗口内远端 connection/logical session 权威。
 - `packages/desktop/src/host/windowHostAttachmentRegistry.ts`：可信 clientMode 与 scoped attachment 生命周期。
 - `packages/desktop/src/main/taskRealtimeBus.ts`：owner lease、stale-run 和跨 host 路由。
-- `packages/shared/src/zcode-protocol-v4/`：V4 wire、topic、command 与 runtime schema。
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/`：gateway、publisher、projection 与 CommandInbox。
+- `packages/shared/src/forge-protocol-v4/`：V4 wire、topic、command 与 runtime schema。
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/`：gateway、publisher、projection 与 CommandInbox。
 - `packages/services/src/spark-agent/`：connection-scoped V4 service facade。
 - `packages/ui/src/v4/`：owned subscription client apply、pending-command 对账与 projection store。
 

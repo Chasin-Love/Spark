@@ -18,7 +18,7 @@ import { createSkillSyncSizeLimitError } from "#src/skill-sync/skillSyncErrors.j
 import { resolveSkillSyncPathWithin } from "#src/skill-sync/skillSyncPath.js";
 import {
   collectUserSkillCandidates,
-  getUserZcodeSkillRoot,
+  getUserForgeSkillRoot,
   normalizeSkillNameKey,
   parseSkillMetadata,
   readSkillFileOrNull,
@@ -61,7 +61,7 @@ function normalizeSkillConfigPath(path: string): string {
 
 /** User-level skills aligned by normalized name; on the same name, keep the first in the candidate ordering (`.spark` first). */
 async function resolveUserSkills(): Promise<Map<string, ResolvedUserSkill>> {
-  const forgeRoot = getUserZcodeSkillRoot();
+  const forgeRoot = getUserForgeSkillRoot();
   const result = new Map<string, ResolvedUserSkill>();
   for (const candidate of await collectUserSkillCandidates()) {
     const key = normalizeSkillNameKey(candidate.name);
@@ -350,7 +350,7 @@ export function createSkillDataSyncMethods(options: {
 
     async checkSyncWriteAccess() {
       return await checkRemoteSyncDirectoriesWriteAccess([
-        getUserZcodeSkillRoot(),
+        getUserForgeSkillRoot(),
         dirname(getCliConfigPath()),
       ]);
     },
@@ -415,7 +415,7 @@ export function createSkillDataSyncMethods(options: {
           phase: "archive",
         });
       }
-      const targetRoot = getUserZcodeSkillRoot();
+      const targetRoot = getUserForgeSkillRoot();
       await mkdir(targetRoot, { recursive: true });
       // The temp directory is placed inside the skill root, ensuring it is on the same disk as the target, so rename is an atomic replacement. Dot directories are not read by the skill scan.
       const tempRoot = join(targetRoot, `.sync-tmp-${randomUUID()}`);

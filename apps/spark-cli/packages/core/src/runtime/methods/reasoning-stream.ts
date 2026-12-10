@@ -1,7 +1,7 @@
 import type { ModelReasoningContentBlock, ModelTextContentBlock } from "../deps.js";
 
-const DEFAULT_REASONING_STREAM_ID = "__zcode_default_reasoning__";
-const DEFAULT_TEXT_STREAM_ID = "__zcode_default_text__";
+const DEFAULT_REASONING_STREAM_ID = "__forge_default_reasoning__";
+const DEFAULT_TEXT_STREAM_ID = "__forge_default_text__";
 
 export function getOrCreateReasoningBlock(input: {
   id?: string;

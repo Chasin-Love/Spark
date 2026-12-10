@@ -25,7 +25,7 @@ sequenceDiagram
 
 ## Evidence
 
-- Agent: `onMcpAppConnectionInvalidated` in `apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/protocol.ts` closes the instance and emits `PluginUiInstanceClosed`.
+- Agent: `onMcpAppConnectionInvalidated` in `apps/spark-cli/packages/bootstrap/src/forge-protocol/mcp-ui/protocol.ts` closes the instance and emits `PluginUiInstanceClosed`.
 - UI: `onInstanceClosed` in `packages/ui/src/plugin-ui/adapters/pluginUiManagedPage.ts` sets the page to `error` while it stays in the registry; `ensure()` returns immediately on `phase === "error"`. `usePluginUiHost` fetches this page back with the same surface key.
 - Runtime (PLM-UI-001 remote run `desktop-e2e-20261113093800335-p61934-02894b31e50a6f53`, temporary forensics log since deleted):
   - 17:39:12: the page still running after the tab closed.

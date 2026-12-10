@@ -223,7 +223,7 @@ export async function handleElementInfo(
   command: Extract<BrowserCommand, { method: "elementInfo" }>,
   done: BrowserCommandDone,
 ): Promise<BrowserCommandResult> {
-  // Viewport coordinates (x,y) -> document.elementFromPoint -> reuse the snapshot element structure (a fresh ref is allocated and stored in __zcodeRefs).
+  // Viewport coordinates (x,y) -> document.elementFromPoint -> reuse the snapshot element structure (a fresh ref is allocated and stored in __forgeRefs).
   const raw = await view.webContents.executeJavaScript(
     ELEMENT_AT_POINT_SCRIPT(command.x, command.y),
   );

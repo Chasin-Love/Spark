@@ -75,7 +75,7 @@ The declaration returns to the renderer with the Host registration and the Main 
   execution and sampling refresh the activity time; repeated projection of the same result does not. The page's own resources/read,
   tools/call (possibly long polling), heartbeats, paint and size notifications do not refresh the activity time; in-flight calls are still protected by the original busy
   and the Agent's atomic `onlyIfIdle` ruling. User interaction inside the page is covered by visible-period protection.
-  When long polling actually delivers a business task, the result may declare `_meta["zcode/activity"]: true`; the host renews before clearing the call busy.
+  When long polling actually delivers a business task, the result may declare `_meta["forge/activity"]: true`; the host renews before clearing the call busy.
   Empty polling does not declare it. A single Craft business operation already has a 120-second cap, and renewal at delivery covers its execution period,
   avoiding the gap where polling just ended and the page has not started computing being treated as expired idle.
 - Re-evaluate when a deadline arrives, visibility/business activity/busy state changes, or pages are added or removed. One earliest-expiry timer is used,

@@ -31,12 +31,12 @@ describe.each([
   },
 ] as const)("plugin MCP isolation from an $source plugin", ({ source, expected }) => {
   it("passes isolation through only for official plugins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-isolation-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-isolation-"));
     const pluginRoot = join(root, PLUGIN_NAME);
     try {
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
       await writeFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: PLUGIN_NAME, mcpServers: SERVERS }),
       );
       const storageRoot = join(root, "storage");

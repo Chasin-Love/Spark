@@ -13,7 +13,7 @@ function plugin(id: string, enabled: boolean, rootPath = "/tmp/plugin"): PluginM
     enabled,
     hookDetails: [],
     id,
-    manifestPath: `${rootPath}/.zcode-plugin/plugin.json`,
+    manifestPath: `${rootPath}/.forge-plugin/plugin.json`,
     marketplace,
     mcpServerNames: [],
     name,
@@ -31,7 +31,7 @@ function outcome(plugins: PluginMetadata[]): Pick<PluginLoadOutcome, "plugins"> 
 describe("resolvePluginRuntimeFeatures", () => {
   it("enables browser-use without exposing the legacy core node_repl tools", () => {
     expect(
-      resolvePluginRuntimeFeatures(outcome([plugin("browser-use@zcode-plugins-official", true)])),
+      resolvePluginRuntimeFeatures(outcome([plugin("browser-use@spark-plugins-official", true)])),
     ).toEqual({
       browserUse: true,
       browserDocumentationRoot: "/tmp/plugin/docs",
@@ -41,8 +41,8 @@ describe("resolvePluginRuntimeFeatures", () => {
   it("exposes only the stateless modern node_repl runtime, served from the host root", () => {
     const enabledServers = resolveBuiltInNodeReplMcpServers({
       pluginOutcome: outcome([
-        plugin("node-repl-host@zcode-plugins-official", true, "/tmp/host"),
-        plugin("browser-use@zcode-plugins-official", true),
+        plugin("node-repl-host@spark-plugins-official", true, "/tmp/host"),
+        plugin("browser-use@spark-plugins-official", true),
       ]),
       workingDirectory: "/workspace",
     });
@@ -70,7 +70,7 @@ describe("resolvePluginRuntimeFeatures", () => {
     // A missing host can only safely not register: there is no host to run, and never fall back to an old product inside some plugin package.
     expect(
       resolveBuiltInNodeReplMcpServers({
-        pluginOutcome: outcome([plugin("browser-use@zcode-plugins-official", true)]),
+        pluginOutcome: outcome([plugin("browser-use@spark-plugins-official", true)]),
         workingDirectory: "/workspace",
       }),
     ).toEqual({});
@@ -81,8 +81,8 @@ describe("resolvePluginRuntimeFeatures", () => {
     // even an enabled CUA could not get a host. With the three packages independent, the two capabilities are symmetric.
     const servers = resolveBuiltInNodeReplMcpServers({
       pluginOutcome: outcome([
-        plugin("node-repl-host@zcode-plugins-official", true, "/tmp/host"),
-        plugin("computer-use@zcode-plugins-official", true, "/tmp/cua-plugin"),
+        plugin("node-repl-host@spark-plugins-official", true, "/tmp/host"),
+        plugin("computer-use@spark-plugins-official", true, "/tmp/cua-plugin"),
       ]),
       workingDirectory: "/workspace",
     });
@@ -98,7 +98,7 @@ describe("resolvePluginRuntimeFeatures", () => {
 
   it("enables the CUA SDK without registering core node_repl tools", () => {
     expect(
-      resolvePluginRuntimeFeatures(outcome([plugin("computer-use@zcode-plugins-official", true)])),
+      resolvePluginRuntimeFeatures(outcome([plugin("computer-use@spark-plugins-official", true)])),
     ).toEqual({ computerUse: true });
   });
 
@@ -111,8 +111,8 @@ describe("resolvePluginRuntimeFeatures", () => {
     expect(
       resolveBuiltInNodeReplMcpServers({
         pluginOutcome: outcome([
-          plugin("node-repl-host@zcode-plugins-official", true, "/tmp/host"),
-          plugin("browser-use@zcode-plugins-official", false),
+          plugin("node-repl-host@spark-plugins-official", true, "/tmp/host"),
+          plugin("browser-use@spark-plugins-official", false),
         ]),
         workingDirectory: "/workspace",
       }),
@@ -122,9 +122,9 @@ describe("resolvePluginRuntimeFeatures", () => {
   it("keeps the shared host and CUA runtime roots separate", () => {
     const servers = resolveBuiltInNodeReplMcpServers({
       pluginOutcome: outcome([
-        plugin("node-repl-host@zcode-plugins-official", true, "/tmp/host"),
-        plugin("browser-use@zcode-plugins-official", false, "/tmp/browser-plugin"),
-        plugin("computer-use@zcode-plugins-official", true, "/tmp/cua-plugin"),
+        plugin("node-repl-host@spark-plugins-official", true, "/tmp/host"),
+        plugin("browser-use@spark-plugins-official", false, "/tmp/browser-plugin"),
+        plugin("computer-use@spark-plugins-official", true, "/tmp/cua-plugin"),
       ]),
       workingDirectory: "/workspace",
     });
@@ -150,7 +150,7 @@ describe("resolvePluginRuntimeFeatures", () => {
 
   it("keeps browser-use disabled for disabled or non-official plugins", () => {
     expect(
-      resolvePluginRuntimeFeatures(outcome([plugin("browser-use@zcode-plugins-official", false)])),
+      resolvePluginRuntimeFeatures(outcome([plugin("browser-use@spark-plugins-official", false)])),
     ).toEqual({});
     expect(resolvePluginRuntimeFeatures(outcome([plugin("browser@third-party", true)]))).toEqual(
       {},

@@ -57,7 +57,7 @@ describe("OutputCollector — requested tail", () => {
 
 describe("NodeExecutionAdapter — requested tail", () => {
   it("runs a large-output process to exit with no inline text and the tail of each stream", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-tail-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-tail-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     try {
       // 1 MiB of stdout plus a tail marker, same for stderr, then a non-zero exit: with inline at 0, the tail can only come from tail.

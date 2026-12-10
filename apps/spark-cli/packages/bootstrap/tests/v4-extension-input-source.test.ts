@@ -1,5 +1,5 @@
 // CLI acceptance of the plugin source {kind:"extension"} (docs/design/v2/conversation-input-source.md):
-// real sqlite sessionStore + ZCodeProtocolAgentServer + real app + a blockable fake model.
+// real sqlite sessionStore + ForgeProtocolAgentServer + real app + a blockable fake model.
 // Coverage: the capability bit; createSession.firstInput.source and sendText.source persisted, entering queue items and userInput rows;
 // cold recovery keeping the source; body never producing a source; an illegal source rejected wholesale; reproducing old App / old CLI reads with the baseline schema.
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@spark/shared";
+import { forgeProtocolMethods, type ForgeProtocolMessage } from "@spark/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -28,9 +28,9 @@ import {
   userInputRowSchema,
   type ConversationInputSource,
   type ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { SessionId } from "@spark/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
 import type { SparkApp } from "../src/app/types.js";
 import {
   createRegistryBackedTestApp,
@@ -41,8 +41,8 @@ import { answerReplyLanguageRequest } from "./helpers/fake-host-requests.js";
 const MODEL_IDENTITY = { providerId: "zai", modelId: "glm-4.6" };
 // The test model declares thought levels; the execution entry demands a complete selection, and a missing level fails at model_creation.
 const MODEL = { ...MODEL_IDENTITY, options: { reasoningLevel: "medium" } };
-const FIRST_SOURCE = { kind: "extension", pluginId: "gitlab@zcode-plugins-example" } as const;
-const QUEUED_SOURCE = { kind: "extension", pluginId: "jira@zcode-plugins-example" } as const;
+const FIRST_SOURCE = { kind: "extension", pluginId: "gitlab@forge-plugins-example" } as const;
+const QUEUED_SOURCE = { kind: "extension", pluginId: "jira@forge-plugins-example" } as const;
 const FIRST_TEXT = "插件发起的第一条消息";
 const QUEUED_TEXT = "插件排队的第二条消息";
 // A body that looks like a source hint must still not be inferred as a source.
@@ -112,7 +112,7 @@ async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<vo
   const apps: SparkApp[] = [];
   const env = { SPARK_DATA_BASE_DIR: dataBaseDir };
   const providerRegistry = createTestProviderRegistry([MODEL_IDENTITY]);
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     cwd: dataBaseDir,
     env,
     sessionStore: store,
@@ -147,7 +147,7 @@ async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<vo
   server.setNotificationSink((message) => {
     if (answerReplyLanguageRequest(server, message)) return;
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -166,7 +166,7 @@ async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<vo
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -251,7 +251,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
   let project: string;
 
   beforeEach(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-v4-extension-source-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "forge-v4-extension-source-")));
     project = join(root, "project");
     await mkdir(project, { recursive: true });
   });
@@ -265,7 +265,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: forgeProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ extensionInputSource: true });
@@ -281,7 +281,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities-plugin-extension-summary",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: forgeProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ pluginExtensionSummary: true });

@@ -13,7 +13,7 @@ describe("prompt attachment provider content order", () => {
   it("resolves an inline PDF into a provider file block and durable artifact", async () => {
     const dataUrl = `data:application/pdf; charset=binary;base64,${Buffer.from("%PDF-1.7\\nbody").toString("base64")}`;
     const writeToolResultArtifact = vi.fn(async () => ({
-      uri: "zcode-artifact://pdf-inline-1",
+      uri: "forge-artifact://pdf-inline-1",
       bytes: dataUrl.length,
       contentType: "text/plain",
       createdAt: new Date(),
@@ -36,14 +36,14 @@ describe("prompt attachment provider content order", () => {
         mediaType: "application/pdf",
         name: "report.pdf",
         dataUrl,
-        source: { uri: "zcode-artifact://pdf-inline-1" },
+        source: { uri: "forge-artifact://pdf-inline-1" },
       },
       metadata: {
-        artifactUri: "zcode-artifact://pdf-inline-1",
+        artifactUri: "forge-artifact://pdf-inline-1",
         storageKind: "artifact",
       },
       mime: "application/pdf",
-      url: "zcode-artifact://pdf-inline-1",
+      url: "forge-artifact://pdf-inline-1",
     });
     expect(writeToolResultArtifact).toHaveBeenCalledOnce();
   });
@@ -59,7 +59,7 @@ describe("prompt attachment provider content order", () => {
       revision: { id: "rev-pdf", mtimeMs: 1, sizeBytes: pdfBytes.byteLength, hash: "hash-pdf" },
     }));
     const writeToolResultArtifact = vi.fn(async () => ({
-      uri: "zcode-artifact://pdf-local-1",
+      uri: "forge-artifact://pdf-local-1",
       bytes: pdfBytes.byteLength,
       contentType: "text/plain",
       createdAt: new Date(),
@@ -94,7 +94,7 @@ describe("prompt attachment provider content order", () => {
         name: "report.pdf",
         source: { kind: "local_file", path },
       },
-      metadata: { artifactUri: "zcode-artifact://pdf-local-1", storageKind: "artifact" },
+      metadata: { artifactUri: "forge-artifact://pdf-local-1", storageKind: "artifact" },
       mime: "application/pdf",
     });
   });
@@ -431,7 +431,7 @@ describe("prompt attachment provider content order", () => {
         "# In app browser:\n" +
         "- The user has the in-app browser open with 1 tab.\n" +
         "- Current URL: https://m.ituring.com.cn/book?tab=ebook&sort=hot\n" +
-        "- Design mode: available. Design tools appear in the in-app browser on design pages (data-zcode-design, or local pages with :root CSS variables, data-variant or section.slide; the address bar element picker shows them anywhere): picked elements arrive as web element references with screenshots (Shift-click picks several), and numeric edits in the properties panel (element styles, :root CSS variables) are written straight into local HTML files by the app, so re-read the file before editing it; plus data-variant switching and slide paging.\n" +
+        "- Design mode: available. Design tools appear in the in-app browser on design pages (data-forge-design, or local pages with :root CSS variables, data-variant or section.slide; the address bar element picker shows them anywhere): picked elements arrive as web element references with screenshots (Shift-click picks several), and numeric edits in the properties panel (element styles, :root CSS variables) are written straight into local HTML files by the app, so re-read the file before editing it; plus data-variant switching and slide paging.\n" +
         "</in-app-browser-context>\n\n" +
         "## My request for Spark:\n" +
         "打开这本书",
@@ -873,7 +873,7 @@ describe("prompt attachment provider content order", () => {
           storageKind: "metadata_only",
         },
         mime: "image/*",
-        url: "zcode-artifact://prompt-attachment",
+        url: "forge-artifact://prompt-attachment",
       },
     ] satisfies ResolvedTurnAttachment[]);
 
@@ -1103,7 +1103,7 @@ describe("topic history text attachments", () => {
       [
         {
           type: "file",
-          content: "zcode-artifact://history",
+          content: "forge-artifact://history",
           filename: "topic-history.txt",
           mimeType: "text/plain",
           sourceKind: "topic-history",

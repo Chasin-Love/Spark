@@ -37,7 +37,7 @@ describe.each(["bigmodel", "zai"] as const)("%s PAT 临时刷新失败", (family
         data = { access_token: "business-jwt", expires_in: 3600 };
       else if (url.endsWith("getCustomerInfo"))
         data = { organizations: [{ organizationId: "org", projects: [{ projectId: "project" }] }] };
-      else if (url.endsWith("api_keys")) data = [{ apiKey: "key", name: "zcode-api-key" }];
+      else if (url.endsWith("api_keys")) data = [{ apiKey: "key", name: "forge-api-key" }];
       else {
         issues++;
         if (issues > 1) {
@@ -116,7 +116,7 @@ describe.each(["bigmodel", "zai"] as const)("%s PAT 临时刷新失败", (family
         data = { access_token: "business-jwt", expires_in: 3600 };
       else if (url.endsWith("getCustomerInfo"))
         data = { organizations: [{ organizationId: "org", projects: [{ projectId: "project" }] }] };
-      else if (url.endsWith("api_keys")) data = [{ apiKey: "key", name: "zcode-api-key" }];
+      else if (url.endsWith("api_keys")) data = [{ apiKey: "key", name: "forge-api-key" }];
       else {
         issues++;
         if (issues === 2) {

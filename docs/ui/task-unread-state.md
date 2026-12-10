@@ -34,7 +34,7 @@ Selector unit tests cover archive, project visibility, pin, full remote identity
 ### Actively Marking Unread
 
 - Entry: task context menu, Header more menu
-- Action: calls `zcodeTaskService.setTaskUnread(..., true)`
+- Action: calls `forgeTaskService.setTaskUnread(..., true)`
 - The renderer applies only a `{ unreadAt }` field overlay to the query row; after success it reconciles with the tasks-index membership,
   and must not let the returned whole task meta overwrite session activity/status
 
@@ -63,7 +63,7 @@ Selector unit tests cover archive, project visibility, pin, full remote identity
 - Desktop entry: `useWorkspaceTaskNavigation`
 - Action: first activate the target tab, then resolve the exact service instance by the `remoteSessionId` of the currently active tab
 - Read `unreadAt` from the current task query row; when present, first apply a `{ unreadAt: undefined }` field overlay, then call
-  `zcodeTaskService.setTaskUnread(..., false)`
+  `forgeTaskService.setTaskUnread(..., false)`
 - After success reconcile by tasks-index membership and remove the overlay; on failure remove the overlay, re-pull membership, and allow the blue dot to come back
 - Desktop scheduled-task execution sessions reuse the same read contract: while the user stays on the Automations route, a scheduler background terminal state marks the execution session carrying
   `cronAutomationId` as unread; an automation that explicitly chooses 「不在项目中工作」 (Do not work in a project) must put the execution session in the
@@ -72,7 +72,7 @@ Selector unit tests cover archive, project visibility, pin, full remote identity
 - This flow must keep the sessions-index `lastActivityAt`; opening a task or clearing unread must not make a historical task jump to the top
 - Phone Web remote control entry: the `WebRemoteControlTaskTarget.unreadAt` clicked on the task home is the snapshot visible to the user this time. If present,
   the same workspace goes through the current bridge, and a different workspace after the target bridge is established calls
-  `zcodeTaskService.setTaskUnread(..., false, expectedUnreadAt=task.unreadAt)`; it must not depend on the hydration state of the phone Root
+  `forgeTaskService.setTaskUnread(..., false, expectedUnreadAt=task.unreadAt)`; it must not depend on the hydration state of the phone Root
   query cache.
 - Phone read uses compare-and-clear: tasks-index clears only if the current `unreadAt` still equals `expectedUnreadAt`;
   if the task produces a new terminal unread after the click, the late old clear must no-op and return the current meta. The comparison and the write must be in

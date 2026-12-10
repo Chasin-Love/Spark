@@ -144,7 +144,7 @@ const MCP_CONFIG_SETTLE_MS = MCP_CONFIG_EVENT_DEBOUNCE_MS + MCP_CONFIG_SETTLE_MA
 const MCPW10_CASE = "MCPW10";
 const MCPW10_SERVER = "oauthmcp";
 const MCPW10_TOOL = `mcp__${MCPW10_SERVER}__oauth_ping`;
-const MCPW10_OAUTH_CLIENT_NAME = "ZCode MCPW10 OAuth E2E";
+const MCPW10_OAUTH_CLIENT_NAME = "Forge MCPW10 OAuth E2E";
 const MCPW10_OAUTH_SCOPE = "mcp:tools";
 const MCPW10_SERVER_TIMEOUT_MS = 30_000;
 const MCPW10_FIRST = "E2E_MCPW10_FIRST";
@@ -385,9 +385,9 @@ describe("会话区 MCP 异步启动与实时搜索 E2E", () => {
     const pluginRoot = join(CASE_ROOT, "data-plugin");
     const pluginLog = join(CASE_ROOT, "plugin-events.ndjson");
     await rm(pluginLog, { force: true });
-    await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(pluginRoot, ".zcode-plugin", "plugin.json"),
+      join(pluginRoot, ".forge-plugin", "plugin.json"),
       JSON.stringify({
         name: "mcp-data-fixture",
         mcpServers: {
@@ -1621,9 +1621,9 @@ async function archiveAndDeleteTask(taskId: string): Promise<void> {
 function readActiveWorkspaceInBrowser() {
   return (
     window as unknown as Window & {
-      __zcodeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
+      __forgeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
     }
-  ).__zcodeTabStoreE2E.getState().activeWorkspacePath;
+  ).__forgeTabStoreE2E.getState().activeWorkspacePath;
 }
 
 /**

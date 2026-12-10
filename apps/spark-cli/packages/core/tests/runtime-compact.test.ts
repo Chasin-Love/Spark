@@ -1072,7 +1072,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact MCP tool cache seed agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-mcp-tools",
+        workingDirectory: "/tmp/forge-runtime-compact-mcp-tools",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1164,7 +1164,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact tool threshold test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-tool-threshold",
+        workingDirectory: "/tmp/forge-runtime-compact-tool-threshold",
       },
       {
         eventStore,
@@ -1663,7 +1663,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a persistence compact test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-resume",
+        workingDirectory: "/tmp/forge-runtime-compact-resume",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1773,7 +1773,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact todo test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-todos",
+        workingDirectory: "/tmp/forge-runtime-compact-todos",
       },
       {
         eventStore,
@@ -1859,7 +1859,7 @@ describe("AgentRuntime manual compact", () => {
 
   it("re-reads recent files from disk after compact and keeps them in the live read state", async () => {
     const sessionId = createSessionId("runtime-compact-read-state-reminder");
-    const workspace = "/tmp/zcode-runtime-compact-read-state";
+    const workspace = "/tmp/forge-runtime-compact-read-state";
     const requests: Array<Array<{ role: string; content: string }>> = [];
     let normalResponseCount = 0;
     const files = {
@@ -2073,7 +2073,7 @@ describe("AgentRuntime manual compact", () => {
 
   it("skips files denied by read rules and reads ask-rule files without prompting", async () => {
     const sessionId = createSessionId("runtime-compact-read-state-permission");
-    const workspace = "/tmp/zcode-runtime-compact-read-state-permission";
+    const workspace = "/tmp/forge-runtime-compact-read-state-permission";
     const store = createRecordingSessionStore();
     const eventStore = createTestSessionEventStore();
     const denied = `${workspace}/src/denied.ts`;
@@ -2157,7 +2157,7 @@ describe("AgentRuntime manual compact", () => {
 
   it("cancels compact when a restore read is aborted and keeps the read state", async () => {
     const sessionId = createSessionId("runtime-compact-read-state-abort");
-    const workspace = "/tmp/zcode-runtime-compact-read-state-abort";
+    const workspace = "/tmp/forge-runtime-compact-read-state-abort";
     const store = createRecordingSessionStore();
     const file = `${workspace}/src/current.ts`;
     const controller = new AbortController();
@@ -2261,13 +2261,13 @@ describe("AgentRuntime manual compact", () => {
         },
       };
 
-      const filePath = "/tmp/zcode-runtime-compact-read-state-resume/src/current.ts";
+      const filePath = "/tmp/forge-runtime-compact-read-state-resume/src/current.ts";
       const fileSystemPort = new MemoryFileSystem({ [filePath]: "export const persisted = 42;\n" });
       const runtime = createTestAgentRuntime(
         sessionId,
         {
           systemPrompt: "You are a compact persisted read-state reminder test agent.",
-          workingDirectory: "/tmp/zcode-runtime-compact-read-state-resume",
+          workingDirectory: "/tmp/forge-runtime-compact-read-state-resume",
         },
         {
           eventStore: createTestSessionEventStore(),
@@ -2595,7 +2595,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact recovery test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-resume-interrupted",
+        workingDirectory: "/tmp/forge-runtime-compact-resume-interrupted",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -2632,8 +2632,8 @@ describe("AgentRuntime manual compact", () => {
       mode: "build",
       agent: "spark-agent",
       path: {
-        cwd: "/tmp/zcode-runtime-compact-resume-interrupted",
-        root: "/tmp/zcode-runtime-compact-resume-interrupted",
+        cwd: "/tmp/forge-runtime-compact-resume-interrupted",
+        root: "/tmp/forge-runtime-compact-resume-interrupted",
       },
       cost: 0,
       tokens: {
@@ -2716,7 +2716,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact retrying recovery test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-resume-retrying",
+        workingDirectory: "/tmp/forge-runtime-compact-resume-retrying",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -2753,8 +2753,8 @@ describe("AgentRuntime manual compact", () => {
       mode: "build",
       agent: "spark-agent",
       path: {
-        cwd: "/tmp/zcode-runtime-compact-resume-retrying",
-        root: "/tmp/zcode-runtime-compact-resume-retrying",
+        cwd: "/tmp/forge-runtime-compact-resume-retrying",
+        root: "/tmp/forge-runtime-compact-resume-retrying",
       },
       cost: 0,
       tokens: {
@@ -2835,7 +2835,7 @@ describe("AgentRuntime manual compact", () => {
 
   it("does not anchor post-resume compact timelines to preserved pre-compact messages", async () => {
     const sessionId = createSessionId("runtime-compact-resume-preserved-latest-anchor");
-    const workingDirectory = "/tmp/zcode-runtime-compact-resume-preserved-latest-anchor";
+    const workingDirectory = "/tmp/forge-runtime-compact-resume-preserved-latest-anchor";
     const store = createRecordingSessionStore();
     await store.createSession({
       directory: workingDirectory,
@@ -2996,7 +2996,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact-after-resume test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-after-resume",
+        workingDirectory: "/tmp/forge-runtime-compact-after-resume",
       },
       {
         eventStore: firstEventStore,
@@ -3715,7 +3715,7 @@ describe("AgentRuntime manual compact", () => {
       sessionId,
       {
         systemPrompt: "You are a compact persistence failure test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-persist-fail",
+        workingDirectory: "/tmp/forge-runtime-compact-persist-fail",
       },
       {
         eventStore,
@@ -3765,13 +3765,13 @@ describe("AgentRuntime manual compact", () => {
     const store = createRecordingSessionStore({
       failTextPartContaining: secondReminderMarker,
     });
-    const firstFile = "/tmp/zcode-runtime-compact-reminder-persist-fail/src/first.ts";
-    const secondFile = "/tmp/zcode-runtime-compact-reminder-persist-fail/src/second.ts";
+    const firstFile = "/tmp/forge-runtime-compact-reminder-persist-fail/src/first.ts";
+    const secondFile = "/tmp/forge-runtime-compact-reminder-persist-fail/src/second.ts";
     const runtime = createTestAgentRuntime(
       sessionId,
       {
         systemPrompt: "You are a compact reminder persistence failure test agent.",
-        workingDirectory: "/tmp/zcode-runtime-compact-reminder-persist-fail",
+        workingDirectory: "/tmp/forge-runtime-compact-reminder-persist-fail",
       },
       {
         eventStore,
@@ -5248,12 +5248,12 @@ describe("AgentRuntime manual compact", () => {
       },
     };
 
-    const readFilePath = "/tmp/zcode-reactive-compact-resume-tail/src/current.ts";
+    const readFilePath = "/tmp/forge-reactive-compact-resume-tail/src/current.ts";
     const runtime = createTestAgentRuntime(
       sessionId,
       {
         systemPrompt: "You are a reactive compact resume-tail test agent.",
-        workingDirectory: "/tmp/zcode-reactive-compact-resume-tail",
+        workingDirectory: "/tmp/forge-reactive-compact-resume-tail",
       },
       {
         eventStore: createTestSessionEventStore(),

@@ -41,7 +41,7 @@ Execution entry: [Todo 145](../working-memory/provider-refactor/steps/todo-145-g
 | must-inspect | Host InitLocal → createLocalServices → background sync | `host/index.ts`, `services/src/node.ts` have background startup during assembly; cannot only move the UI |
 | must-inspect | TaskIndex/Automation/OffPeak Repo → ensureReady → same tasks-index | all three Repos open SQLite; TaskIndex has post-migration repair; a complete ledger does not equal initialization finished |
 | must-inspect | Agent bootstrap → original SQL runner → COMMIT/error | `app/session-store.ts`, `migration-runner.ts`; the original cause is kept but classification is coarse; finally must not override the original error |
-| must-inspect | original error → schema → UI/ARMS | `errors.ts`, shared `zcodeStorageStartupStateSchema`, `DatabaseStartupLoading` need synchronized classification |
+| must-inspect | original error → schema → UI/ARMS | `errors.ts`, shared `forgeStorageStartupStateSchema`, `DatabaseStartupLoading` need synchronized classification |
 | must-inspect | Main telemetry → SDK reporter → HTTP receipt | the installed SDK sendCustom returns void, request does not check HTTP status at that layer; a send call is not proof of ingestion |
 | should-inspect | environment warmup/update exit → Host lifecycle | the 4.5-second environment budget of `desktopWindowLifecycle.ts` must not be misapplied to long migrations; exit/install keeps releasing resources |
 | conditional | remote connection / mobile attachment → corresponding runtime | an unconnected agent must not trigger DB failure; no extra Host/Agent may be created |

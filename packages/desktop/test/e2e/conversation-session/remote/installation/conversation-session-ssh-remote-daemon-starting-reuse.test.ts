@@ -58,10 +58,10 @@ async function preinstallRemoteRelease(container: string, appVersion: string): P
     desktopRoot,
     "mock-cdn/releases",
     appVersion,
-    `zcode-server-${target}.tar.gz`,
+    `forge-server-${target}.tar.gz`,
   );
-  await docker(["cp", archive, `${container}:/tmp/e2e-zcode-server.tar.gz`]);
-  await execInRemoteContainer(container, ["chown", "dev:dev", "/tmp/e2e-zcode-server.tar.gz"], {
+  await docker(["cp", archive, `${container}:/tmp/e2e-forge-server.tar.gz`]);
+  await execInRemoteContainer(container, ["chown", "dev:dev", "/tmp/e2e-forge-server.tar.gz"], {
     user: "0",
   });
   await shInContainer(
@@ -71,11 +71,11 @@ async function preinstallRemoteRelease(container: string, appVersion: string): P
       'b="$HOME/.spark/server/.e2e-bootstrap"',
       'rm -rf "$b"',
       'mkdir -p "$b"',
-      'tar -xzf /tmp/e2e-zcode-server.tar.gz -C "$b" --strip-components=1',
-      '"$b/bin/zcode" update --from-archive /tmp/e2e-zcode-server.tar.gz --server-root "$HOME/.spark/server" --json',
+      'tar -xzf /tmp/e2e-forge-server.tar.gz -C "$b" --strip-components=1',
+      '"$b/bin/forge" update --from-archive /tmp/e2e-forge-server.tar.gz --server-root "$HOME/.spark/server" --json',
       // update starts the daemon; after stopping it, this case creates the starting window as needed.
-      '"$HOME/.spark/server/bin/zcode" stop --wait --server-root "$HOME/.spark/server" --json',
-      'rm -rf "$b" /tmp/e2e-zcode-server.tar.gz',
+      '"$HOME/.spark/server/bin/forge" stop --wait --server-root "$HOME/.spark/server" --json',
+      'rm -rf "$b" /tmp/e2e-forge-server.tar.gz',
     ].join("; "),
   );
 }
@@ -137,7 +137,7 @@ async function startDaemonInStartingWindow(container: string): Promise<number> {
     container,
     "sh",
     "-c",
-    `"$HOME/.spark/server/bin/zcode" serve --daemon --server-root "$HOME/.spark/server" > /tmp/e2e-background-serve.log 2>&1`,
+    `"$HOME/.spark/server/bin/forge" serve --daemon --server-root "$HOME/.spark/server" > /tmp/e2e-background-serve.log 2>&1`,
   ]);
   let snapshot: DaemonSnapshot = { lockPid: null, state: null };
   await browser.waitUntil(
@@ -234,13 +234,13 @@ describe(`${MARKER}: 远端 daemon 正在 starting 时连接，以及远端 agen
       .map((record) => ({
         platform: record.requestHeaders["x-platform"],
         userAgent: record.requestHeaders["user-agent"],
-        appVersion: record.requestHeaders["x-zcode-app-version"],
+        appVersion: record.requestHeaders["x-forge-app-version"],
       }));
     facts.remoteRequests = remoteRequests;
     expect(remoteRequests.length).toBeGreaterThan(0);
     for (const request of remoteRequests) {
       // The AI SDK appends an ai-sdk/runtime segment after the product identifier; assert the first product identifier is the App version.
-      expect(request.userAgent?.split(" ")[0]).toBe(`ZCode/${appVersion}`);
+      expect(request.userAgent?.split(" ")[0]).toBe(`Forge/${appVersion}`);
       expect(request.appVersion).toBe(appVersion);
     }
   });

@@ -3,7 +3,7 @@ import { assertVendorEndpointAllowed } from "./vendor-endpoint-guard.js";
 import type { HttpClientPort, HttpClientRunOptions, TraceContext } from "@spark/contracts";
 import { gateVendorOrigin } from "@spark/shared";
 
-const DEFAULT_SPARK_OAUTH_BASE_URL = "https://zcode.z.ai/api/v1";
+const DEFAULT_SPARK_OAUTH_BASE_URL = "https://forge.z.ai/api/v1";
 export type CliOAuthProviderId = "zai" | "bigmodel";
 const POLL_TOKEN_BYTES = 32;
 const JSON_CONTENT_TYPE = "application/json";

@@ -51,7 +51,7 @@ async function readPublishState() {
 
 describe(`${CASE_MARKER}: Desktop SSH 产物分享`, () => {
   const config = readSSHRuntimeConfig(CASE_MARKER);
-  const workspacePath = `${config.workspacePaths[0]}/zcode-share-${Date.now()}`;
+  const workspacePath = `${config.workspacePaths[0]}/forge-share-${Date.now()}`;
   let tunnel: ReplayTunnel | null = null;
   const facts: Record<string, unknown> = {};
 
@@ -131,13 +131,13 @@ describe(`${CASE_MARKER}: Desktop SSH 产物分享`, () => {
     await browser.waitUntil(
       async () => {
         shareUrl = await browser.electron.execute((electron) => electron.clipboard.readText());
-        return /^https:\/\/zcode\.z\.ai\/(?:cn\/)?share\//u.test(shareUrl);
+        return /^https:\/\/forge\.z\.ai\/(?:cn\/)?share\//u.test(shareUrl);
       },
       { timeout: 10_000, timeoutMsg: "没有复制到已发布的分享链接" },
     );
     const shareCode = new URL(shareUrl).pathname.split("/").filter(Boolean).at(-1)!;
     const response = await fetch(
-      `https://zcode.z.ai/api/v1/shares/${encodeURIComponent(shareCode)}/preview`,
+      `https://forge.z.ai/api/v1/shares/${encodeURIComponent(shareCode)}/preview`,
       { signal: AbortSignal.timeout(30_000) },
     );
     expect(response.status).toBe(200);

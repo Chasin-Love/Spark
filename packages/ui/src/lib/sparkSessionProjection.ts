@@ -86,7 +86,7 @@ import {
   type SparkUserInputResponse,
   sparkContextUsageBreakdownSchema,
 } from "@spark/shared";
-import { errorAttributionSchema } from "@spark/shared/zcode-protocol-v4";
+import { errorAttributionSchema } from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 
 const MODEL_CONFIG_ID = "model";
@@ -604,7 +604,7 @@ function addSessionForkSnapshotFallback(
   return [
     ...messages,
     {
-      id: `zcode-timeline-fork-${parentSessionId}-`,
+      id: `forge-timeline-fork-${parentSessionId}-`,
       role: "user",
       content: "",
       timestamp: snapshot.session.createdAt,
@@ -670,9 +670,9 @@ function goalVerificationTimelineMessageId(
   item: Extract<SparkGoalVerificationTimelineMeta, { type: "goal_verification" }>,
 ): string {
   if (typeof item.goalIteration === "number") {
-    return `zcode-goal-verification-${item.targetId}-${item.goalIteration}`;
+    return `forge-goal-verification-${item.targetId}-${item.goalIteration}`;
   }
-  return `zcode-goal-verification-${item.verificationId}`;
+  return `forge-goal-verification-${item.verificationId}`;
 }
 
 function insertGoalVerificationTimelineMessages(
@@ -1614,7 +1614,7 @@ function mapCompactTimelinePayload(
     // Bugfix: the compact lifecycle is a structured state event, not assistant body text.
     // Even if upstream mistakenly carries text, the internal summary/prompt must not be projected into the chat area.
     content: "",
-    zcodeTimeline: timeline,
+    forgeTimeline: timeline,
   };
 }
 
@@ -1644,7 +1644,7 @@ function mapSyntheticTimelinePartPayload(
     content: "",
     // Bugfix: the fork notice is structured synthetic text inside part.upserted, not a model body delta.
     // Project it here early as a timeline divider, so the UI does not render it as an ordinary message and lose the horizontal rule.
-    zcodeTimeline: timeline,
+    forgeTimeline: timeline,
   };
 }
 
@@ -1689,7 +1689,7 @@ function mapGoalVerificationTimelinePayload(
     ...(inputId ? { inputId } : {}),
     messageId: goalVerificationTimelineMessageId(timeline),
     content: "",
-    zcodeTimeline: timeline,
+    forgeTimeline: timeline,
   };
 }
 
@@ -1753,7 +1753,7 @@ function compactFailureToTimelineEvent(
     traceId,
     ...(inputId ? { inputId } : {}),
     content: "",
-    zcodeTimeline: {
+    forgeTimeline: {
       version: 1,
       kind: "synthetic",
       type: "context_compaction",
@@ -2125,7 +2125,7 @@ function logStreamingToolInputProjection(details: {
 }): void {
   logger.debug("[streamingToolInput] projected", {
     ...details,
-    event: "ui.zcode_session.streaming_tool_input.projected",
+    event: "ui.forge_session.streaming_tool_input.projected",
   });
 }
 
@@ -2158,7 +2158,7 @@ function logStreamingToolInputProjectionSample(details: {
   // Debug sampling is kept here, so details can still be opened when investigating.
   logger.debug("[streamingToolInput] projection sampled", {
     ...details,
-    event: "ui.zcode_session.streaming_tool_input.projection_sampled",
+    event: "ui.forge_session.streaming_tool_input.projection_sampled",
   });
 }
 
@@ -3127,7 +3127,7 @@ function apiRetryFromSessionInfoPayload(
     return runtimeRetry;
   }
 
-  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).zcode).apiRetry);
+  const metaRetry = normalizeSparkApiRetryStatus(asRecord(asRecord(payload._meta).forge).apiRetry);
   if (metaRetry !== undefined) {
     return metaRetry;
   }

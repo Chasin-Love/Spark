@@ -69,7 +69,7 @@ describe("borrowed subagent MCP port", () => {
     const request = {
       serverName: "alpha",
       toolName: "search",
-      arguments: { query: "zcode" },
+      arguments: { query: "forge" },
     };
     const options = { timeoutMs: 1_000 };
 

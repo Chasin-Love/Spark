@@ -14,11 +14,11 @@ describe("Explorer right-click entry is off by default", () => {
   });
   it("removal touches only our own keys and never adds", () => {
     const ops = buildWindowsOpenFolderRemoveOperations();
-    // Spark key pair (current installs) + `ZCode` key pair (legacy recognizer for old installs).
+    // Spark key pair (current installs) + `Forge` key pair (legacy recognizer for old installs).
     expect(ops).toHaveLength(4);
     for (const op of ops) {
       expect(op.args[0]).toBe("delete");
-      expect(op.args[1]).toMatch(/^HKCU\\Software\\Classes\\(Directory|Drive)\\shell\\(Spark\.OpenInSpark|ZCode\.OpenInZCode)$/);
+      expect(op.args[1]).toMatch(/^HKCU\\Software\\Classes\\(Directory|Drive)\\shell\\(Spark\.OpenInSpark|Forge\.OpenInForge)$/);
     }
   });
   it("install does nothing on non-Windows and writes nothing by default", async () => {

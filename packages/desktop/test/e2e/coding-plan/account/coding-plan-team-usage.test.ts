@@ -1553,11 +1553,11 @@ describe("Team Plan 设置与使用统计 E2E", () => {
     await assertContextReminderHiddenInSettings("urgent");
     const alarmAnimation = await browser.execute(() => {
       const icon = document.querySelector<HTMLElement>(
-        '[data-context-reset-reminder="urgent"] .animate-zcode-alarm-ring',
+        '[data-context-reset-reminder="urgent"] .animate-forge-alarm-ring',
       );
       return icon ? window.getComputedStyle(icon).animationName : null;
     });
-    expect(alarmAnimation).toBe("zcode-alarm-ring");
+    expect(alarmAnimation).toBe("forge-alarm-ring");
   });
 
   it("QR-E2E-04: Composer Dialog 打开期间应保持 HoverCard 生命周期", async function () {
@@ -1644,7 +1644,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
     const useRequest = (await readMockRequests()).find((request) =>
       request.path.endsWith("/api/v1/coding-plan/reset/use"),
     );
-    expect(useRequest?.headers.authorization).toBe("Bearer e2e-zcode-jwt");
+    expect(useRequest?.headers.authorization).toBe("Bearer e2e-forge-jwt");
     expect(useRequest?.headers["x-bigmodel-authorization"]).toBe("e2e-bigmodel-oauth-token");
     // Timing constraint: the status confirmation retry window after the client's use is only about 2.5 seconds, and every check before confirm
     // must be a single execute round trip, and must not send WebDriver commands button by button, otherwise on a slow machine the client's
@@ -1869,12 +1869,12 @@ async function prepareScenario(
       id: "bigmodel-e2e-user",
       username: "bigmodel-e2e-user",
     }),
-    zcodejwttoken:
+    forgejwttoken:
       resetScenario === "none" &&
       !faultMode.startsWith("startBalance") &&
       faultMode !== "expiredTeam"
         ? ""
-        : "e2e-zcode-jwt",
+        : "e2e-forge-jwt",
   });
   if (linkedChinaLogin)
     await writeCredentials({
@@ -1892,7 +1892,7 @@ async function prepareScenario(
         customerId: "bigmodel-e2e-user",
         accessToken: "e2e-bigmodel-oauth-token",
       }),
-      zcodejwttoken: "e2e-cn-team-zcode-jwt",
+      forgejwttoken: "e2e-cn-team-forge-jwt",
     });
   if (loggedOut)
     await writeCredentials({
@@ -1901,7 +1901,7 @@ async function prepareScenario(
       "oauth:bigmodel:user_info": "",
       "oauth:zai:access_token": "",
       "oauth:zai:user_info": "",
-      zcodejwttoken: "",
+      forgejwttoken: "",
     });
   const connectionSelection = parseBigModelConnectionSelection(bigmodelSelectedKey);
   await writeSettings({
@@ -1974,7 +1974,7 @@ async function clearUsageEntitlementCache() {
   // causing the Coding Plan tab to be misjudged as nonexistent the next time the Usage page is opened.
   try {
     await browser.execute(() => {
-      const prefix = "zcode:usage-entitlement:";
+      const prefix = "forge:usage-entitlement:";
       for (const key of Object.keys(window.localStorage)) {
         if (key.startsWith(prefix)) {
           window.localStorage.removeItem(key);
@@ -2824,7 +2824,7 @@ interface MockRequest {
 }
 
 type ReminderNavigationWindow = Window & {
-  __zcodeTabStoreE2E: {
+  __forgeTabStoreE2E: {
     getState(): {
       activeTabId: string | null;
       openSettingsTab(): void;
@@ -2836,7 +2836,7 @@ type ReminderNavigationWindow = Window & {
 async function assertContextReminderHiddenInSettings(phase: "initial" | "urgent") {
   // Switch layers through the real navigation store, to avoid the pointerdown that opens the entry marking the reminder as read in advance, which would mask the Portal leak.
   const workspaceTabId = await browser.execute(() => {
-    const store = (window as unknown as ReminderNavigationWindow).__zcodeTabStoreE2E;
+    const store = (window as unknown as ReminderNavigationWindow).__forgeTabStoreE2E;
     const id = store.getState().activeTabId;
     store.getState().openSettingsTab();
     return id;
@@ -2854,7 +2854,7 @@ async function assertContextReminderHiddenInSettings(phase: "initial" | "urgent"
   );
   await browser.execute(
     (id) =>
-      (window as unknown as ReminderNavigationWindow).__zcodeTabStoreE2E
+      (window as unknown as ReminderNavigationWindow).__forgeTabStoreE2E
         .getState()
         .activateTab(id!),
     workspaceTabId,

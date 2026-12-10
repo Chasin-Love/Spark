@@ -1,7 +1,7 @@
 /**
  * Computer Use SDK: the model-visible \`cua\` object surface (the computer part only, not the browser).
  *
- * Design doc: zcode-cua/docs/refactor-port-specs/2026-09-10-cua-sdk-v3-api.md
+ * Design doc: forge-cua/docs/refactor-port-specs/2026-09-10-cua-sdk-v3-api.md
  *
  * Three principles (doc §1):
  *   R1 Same name, same signature: the names of public methods, positional argument order, option key names and return types stay frozen.
@@ -24,9 +24,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const BRIDGE_SYMBOL = Symbol.for("zcode.node-repl.computer-use-bridge");
+const BRIDGE_SYMBOL = Symbol.for("forge.node-repl.computer-use-bridge");
 
-/** The live tool surface (= \`cua.computer\`). The source of truth for the protocol layer is zcode-cua/src/tools/manifest.ts.*/
+/** The live tool surface (= \`cua.computer\`). The source of truth for the protocol layer is forge-cua/src/tools/manifest.ts.*/
 const COMPUTER_METHOD_NAMES = Object.freeze([
   "list_apps",
   "list_windows",
@@ -45,12 +45,12 @@ const COMPUTER_METHOD_NAMES = Object.freeze([
 ]);
 
 /**
- * Platform-surface shrinking: some tools **do not exist** on some platforms. The source of truth is likewise TOOL_PLATFORM_EXCLUSIONS in zcode-cua/src/tools/manifest.ts:
+ * Platform-surface shrinking: some tools **do not exist** on some platforms. The source of truth is likewise TOOL_PLATFORM_EXCLUSIONS in forge-cua/src/tools/manifest.ts:
  * the other side registers no handler and this side does not attach it to \`cua.computer\`,
  * and the two sides must agree, otherwise the model sees a method that errors as soon as it is called, and goes on to guess at alternative forms.
  *
  * 2026-09-16: \`open_application\` was **deleted entirely** on the producer side (no longer just a darwin exclusion):
- * launching and activating are merged into get_app_state's transparent bring-up (see the notes in zcode-cua/src/tools/manifest.ts),
+ * launching and activating are merged into get_app_state's transparent bring-up (see the notes in forge-cua/src/tools/manifest.ts),
  * and the model surface no longer has separate launch/activate primitives. So this table is empty for now:
  * it is kept because the "shrink by platform" mechanism itself is still needed, and the next platform-specific tool can just be added to it.
  */
@@ -399,7 +399,7 @@ function alternateAppRef(target, windowId) {
  * Root cause (2026-09-15, the SparkArena batch of 151 cases): what was originally matched was
  * \`target app is not running and could not be launched\`, while the producer's wording had long since been changed to
  * `target app is not running, and no installed application matched the ...`
- * (zcode-cua's nativeAxSource.ts). One comma plus a rewording meant the alternateAppRef fallback query below
+ * (forge-cua's nativeAxSource.ts). One comma plus a rewording meant the alternateAppRef fallback query below
  * **never ran even once**: in the batch the App-could-not-resolve error occurred 47 times / 23 cases, and the model sent a single name query and gave up.
  * The same kind as #29: a string written once in each of two repositories, where one side changes and the other does not know.
  *
@@ -891,7 +891,7 @@ export async function setupComputerUseRuntime({ globals }) {
   const bridge = globals[BRIDGE_SYMBOL];
   if (!bridge || typeof bridge !== "object" || typeof bridge.call !== "function") {
     throw new Error(
-      "Computer Use runtime bridge is unavailable. Use Computer Use from a ZCode desktop or shared-host session.",
+      "Computer Use runtime bridge is unavailable. Use Computer Use from a Forge desktop or shared-host session.",
     );
   }
   bridge.assertAvailable?.();

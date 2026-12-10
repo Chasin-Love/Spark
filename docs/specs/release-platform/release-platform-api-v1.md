@@ -286,7 +286,7 @@ The platform emits CloudEvents 1.0-style events; events only express state chang
 ```json
 {
   "specversion": "1.0",
-  "type": "zcode.release.candidate.state_changed.v1",
+  "type": "forge.release.candidate.state_changed.v1",
   "id": "evt_01J...",
   "source": "packaging-platform",
   "subject": "cand_01J...",
@@ -302,10 +302,10 @@ The platform emits CloudEvents 1.0-style events; events only express state chang
 
 Minimum event types:
 
-- `zcode.release.candidate.created.v1`
-- `zcode.release.build.state_changed.v1`
-- `zcode.release.notes.approval_changed.v1`
-- `zcode.release.publication.state_changed.v1`
+- `forge.release.candidate.created.v1`
+- `forge.release.build.state_changed.v1`
+- `forge.release.notes.approval_changed.v1`
+- `forge.release.publication.state_changed.v1`
 
 Event consumers must deduplicate by `id`, and treat the query API as the final fact source.
 

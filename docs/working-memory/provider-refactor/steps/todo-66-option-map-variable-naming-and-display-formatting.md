@@ -99,7 +99,7 @@ Formatting principles:
 - Complex condition branches go on separate lines;
 - Multi-level objects are expanded, avoiding very long lines in the GUI;
 - Simple Maps are not mechanically expanded;
-- Newline escapes are allowed in `zcode-builtin.json`, and how compact the physical file is is not a goal;
+- Newline escapes are allowed in `forge-builtin.json`, and how compact the physical file is is not a goal;
 - The GUI keeps showing the line breaks and indentation in the string as they are, without adding a second formatting result;
 - Personal Maps are not forcibly auto-reformatted, to avoid accidentally rewriting user input on save.
 

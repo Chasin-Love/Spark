@@ -263,7 +263,7 @@ git commit -m "fix(remote): await WSL server process shutdown"
 **Files:**
 - Create: `packages/services/src/spark-agent/remoteAgentOwnerRegistry.ts`
 - Create: `packages/services/test/remoteAgentOwnerRegistry.test.ts`
-- Modify: `packages/services/src/spark-agent/zcodeAgentProcessManager.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentProcessManager.ts`
 - Modify: `packages/services/src/node.ts`
 - Modify: `packages/server/src/remote/connect.ts`
 - Modify: `packages/server/src/entry-stdio.ts`
@@ -290,12 +290,12 @@ Persist owner records atomically with schema version, ownerId, server PID/start 
 
 - [ ] **Step 4: Integrate owner environment and process callbacks**
 
-Generate the ownerId in `connectRemote`, inject it into the remote server command, initialize the registry only for `desktop-attached-remote`, and register/unregister child PIDs in `ZCodeAgentProcessManager`. Normal service disposal removes the owner record.
+Generate the ownerId in `connectRemote`, inject it into the remote server command, initialize the registry only for `desktop-attached-remote`, and register/unregister child PIDs in `ForgeAgentProcessManager`. Normal service disposal removes the owner record.
 
 - [ ] **Step 5: Run registry and process-manager tests**
 
 ```sh
-pnpm exec vitest run packages/services/test/remoteAgentOwnerRegistry.test.ts packages/services/test/zcodeAgentProcessManager.test.ts packages/server/test/remoteConnect.test.ts
+pnpm exec vitest run packages/services/test/remoteAgentOwnerRegistry.test.ts packages/services/test/forgeAgentProcessManager.test.ts packages/server/test/remoteConnect.test.ts
 ```
 
 Expected: all tests PASS.
@@ -303,7 +303,7 @@ Expected: all tests PASS.
 - [ ] **Step 6: Commit**
 
 ```sh
-git add packages/services/src/zcode-agent packages/services/src/node.ts packages/services/test packages/server/src/remote/connect.ts packages/server/src/entry-stdio.ts packages/server/test
+git add packages/services/src/forge-agent packages/services/src/node.ts packages/services/test packages/server/src/remote/connect.ts packages/server/src/entry-stdio.ts packages/server/test
 git commit -m "fix(remote): reap owned orphan agents safely"
 ```
 
@@ -311,7 +311,7 @@ git commit -m "fix(remote): reap owned orphan agents safely"
 
 **Files:**
 - Modify: `docs/wsl-remote-workspace-design.md`
-- Modify: `docs/architecture/zcode-code-architecture-overview.md`
+- Modify: `docs/architecture/forge-code-architecture-overview.md`
 - Modify: `docs/web-remote-control/web-remote-control-architecture.md`
 - Modify: `docs/web-remote-control/task-realtime-sync.md`
 
@@ -325,7 +325,7 @@ Document app/update shutdown barriers, WSL child ownership, owner reaping, and e
 - [ ] **Step 2: Run all focused suites**
 
 ```sh
-pnpm exec vitest run packages/desktop/test/desktopRemoteSessions.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/desktopWindowLifecycle.test.ts packages/desktop/test/e2eProcessCleanup.test.ts packages/desktop/test/hostShutdownPhases.test.ts packages/server/test/stdioLifecycle.test.ts packages/server/test/remoteConnect.test.ts packages/server/test/wslBackend.test.ts packages/server/test/dockerBackend.test.ts packages/services/test/remoteAgentOwnerRegistry.test.ts packages/services/test/zcodeAgentProcessManager.test.ts
+pnpm exec vitest run packages/desktop/test/desktopRemoteSessions.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/desktopWindowLifecycle.test.ts packages/desktop/test/e2eProcessCleanup.test.ts packages/desktop/test/hostShutdownPhases.test.ts packages/server/test/stdioLifecycle.test.ts packages/server/test/remoteConnect.test.ts packages/server/test/wslBackend.test.ts packages/server/test/dockerBackend.test.ts packages/services/test/remoteAgentOwnerRegistry.test.ts packages/services/test/forgeAgentProcessManager.test.ts
 ```
 
 Expected: all tests PASS.

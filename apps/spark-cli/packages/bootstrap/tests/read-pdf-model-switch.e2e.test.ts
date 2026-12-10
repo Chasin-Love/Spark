@@ -33,13 +33,13 @@ const PDF_INCAPABLE_MODEL: ModelRef = {
   providerId: PROVIDER_ID,
   modelId: createModelId("pdf-incapable"),
 };
-const PDF_BYTES = Buffer.from("%PDF-1.4\nZCode PDF model switch fixture\n%%EOF\n", "ascii");
+const PDF_BYTES = Buffer.from("%PDF-1.4\nForge PDF model switch fixture\n%%EOF\n", "ascii");
 const PDF_OMITTED_TEXT =
   "Media omitted from provider request because the selected model does not support PDF input.";
 
 describe("Read PDF model capability switching E2E", () => {
   it("omits and restores raw PDF data in final provider requests", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-read-pdf-model-switch-e2e-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-read-pdf-model-switch-e2e-"));
     const pdfPath = join(root, "switchable.pdf");
     const sessionId = createSessionId("read-pdf-model-switch-e2e");
     const sessionStore = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });

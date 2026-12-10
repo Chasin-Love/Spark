@@ -1,6 +1,6 @@
 # Conversation Session Tool Cross Product Matrix
 
-Goal: fill in conversation-session coverage of compact, fork and goal "with tool-call history". The old criterion only used `Read /tmp/zcode-e2e-readonly-tool.txt` to prove a single read-only tool exists, which cannot represent file editing, commands, network failure states, plan mode, user questioning, session-local state and failed tool blocks.
+Goal: fill in conversation-session coverage of compact, fork and goal "with tool-call history". The old criterion only used `Read /tmp/forge-e2e-readonly-tool.txt` to prove a single read-only tool exists, which cannot represent file editing, commands, network failure states, plan mode, user questioning, session-local state and failed tool blocks.
 
 ## Coverage Boundary
 
@@ -101,7 +101,7 @@ projection equivalence test over the same CLI facts, not duplicating the tool bu
 All filesystem side effects must land in:
 
 ```text
-/tmp/zcode-e2e-tool-cross-product
+/tmp/forge-e2e-tool-cross-product
 ```
 
 The test creates fixtures before each tool turn, and both `afterEach` and `after` run recursive cleanup. Any newly added file-writing tool or shell-writing case must first enter this directory, then add its cleanup note to the matrix.

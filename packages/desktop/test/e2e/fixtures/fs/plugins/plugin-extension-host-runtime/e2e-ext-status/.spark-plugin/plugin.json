@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension host fixture: composer.status item with a command, a launcher view item, one unusable item and one unknown slot.",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {

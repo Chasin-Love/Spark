@@ -19,7 +19,7 @@ const CMD: ExecutionShellSelection = {
 afterEach(() => setCmdReadonlyHostForTest(undefined));
 
 it("只在 Windows 的 cmd.exe 上按 CMD 语法放行只读命令", () => {
-  const workingDirectory = mkdtempSync(join(tmpdir(), "zcode-cmd-contract-"));
+  const workingDirectory = mkdtempSync(join(tmpdir(), "forge-cmd-contract-"));
   try {
     setCmdReadonlyHostForTest({
       platform: "win32",

@@ -10,7 +10,7 @@ import {
 
 // In-process shared config source: one key has one watcher set, and one write's event burst reads the disk only once.
 const CONFIG_PATH = "/workspace/config.json";
-const PLUGIN_MANIFEST = "/workspace/plugin/.zcode-plugin/plugin.json";
+const PLUGIN_MANIFEST = "/workspace/plugin/.forge-plugin/plugin.json";
 
 const state = vi.hoisted(() => ({
   files: new Map<string, string>(),

@@ -10,20 +10,20 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "internal-cli",
-        command: "zcode",
+        command: "forge",
         args: ["__internal-search"],
       },
     });
 
     expect(command).toContain("unalias find 2>/dev/null || true");
     expect(command).toContain("unalias grep 2>/dev/null || true");
-    expect(command).toContain('command -v zcode >/dev/null 2>&1 || { command find "$@"; return; }');
-    expect(command).toContain('command zcode __internal-search find "$@"');
+    expect(command).toContain('command -v forge >/dev/null 2>&1 || { command find "$@"; return; }');
+    expect(command).toContain('command forge __internal-search find "$@"');
     expect(command).toContain(
-      'case "$_zcode_grep_arg" in -*-filter*|-*-pager*|-*-view*|-*-format-open*|-*-config*|---*|-@*|-*-save-config*|-[Zz]*|-[!-]*[Zz]*|--null|--null-data) command grep "$@"; return ;; esac',
+      'case "$_forge_grep_arg" in -*-filter*|-*-pager*|-*-view*|-*-format-open*|-*-config*|---*|-@*|-*-save-config*|-[Zz]*|-[!-]*[Zz]*|--null|--null-data) command grep "$@"; return ;; esac',
     );
-    expect(command).toContain('command -v zcode >/dev/null 2>&1 || { command grep "$@"; return; }');
-    expect(command).toContain('command zcode __internal-search grep "$@"');
+    expect(command).toContain('command -v forge >/dev/null 2>&1 || { command grep "$@"; return; }');
+    expect(command).toContain('command forge __internal-search grep "$@"');
     expect(command).not.toContain("command -v rg");
     expect(command.endsWith("grep needle file.txt")).toBe(true);
   });
@@ -33,13 +33,13 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "internal-cli",
-        command: "zcode",
+        command: "forge",
         args: ["__internal-search"],
       },
     });
 
     expect(content).toContain("unalias find 2>/dev/null || true");
-    expect(content).toContain('command zcode __internal-search find "$@"');
+    expect(content).toContain('command forge __internal-search find "$@"');
     expect(content).not.toContain("grep needle file.txt");
   });
 
@@ -66,17 +66,17 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "internal-cli",
-        command: "/Applications/ZCode Helper",
+        command: "/Applications/Forge Helper",
         args: ["/tmp/spark.cjs", "__internal-search"],
         env: { ELECTRON_RUN_AS_NODE: "1" },
       },
     });
 
     expect(command).toContain(
-      'ELECTRON_RUN_AS_NODE=1 command \'/Applications/ZCode Helper\' /tmp/spark.cjs __internal-search find "$@"',
+      'ELECTRON_RUN_AS_NODE=1 command \'/Applications/Forge Helper\' /tmp/spark.cjs __internal-search find "$@"',
     );
     expect(command).toContain(
-      'ELECTRON_RUN_AS_NODE=1 command \'/Applications/ZCode Helper\' /tmp/spark.cjs __internal-search grep "$@"',
+      'ELECTRON_RUN_AS_NODE=1 command \'/Applications/Forge Helper\' /tmp/spark.cjs __internal-search grep "$@"',
     );
   });
 
@@ -85,18 +85,18 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "argv0-dispatch",
-        command: "zcode",
+        command: "forge",
       },
     });
 
-    expect(command).toContain('command -v zcode >/dev/null 2>&1 || { command find "$@"; return; }');
-    expect(command).toContain('ARGV0=bfs command zcode -S dfs -regextype findutils-default "$@"');
-    expect(command).toContain('command -v zcode >/dev/null 2>&1 || { command grep "$@"; return; }');
+    expect(command).toContain('command -v forge >/dev/null 2>&1 || { command find "$@"; return; }');
+    expect(command).toContain('ARGV0=bfs command forge -S dfs -regextype findutils-default "$@"');
+    expect(command).toContain('command -v forge >/dev/null 2>&1 || { command grep "$@"; return; }');
     expect(command).toContain(
-      'ARGV0=ugrep command zcode -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --exclude-dir=.sl "$@"',
+      'ARGV0=ugrep command forge -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --exclude-dir=.sl "$@"',
     );
     expect(command).toContain("if ! (unalias rg 2>/dev/null; command -v rg) >/dev/null 2>&1; then");
-    expect(command).toContain('ARGV0=rg command zcode "$@"');
+    expect(command).toContain('ARGV0=rg command forge "$@"');
   });
 
   it("executes bundled bfs and ugrep directly and supplies rg only when unavailable", () => {
@@ -104,20 +104,20 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "native-binaries",
-        findCommand: "/opt/zcode/tools/bfs/bfs",
-        grepCommand: "/opt/zcode/tools/ugrep/ugrep",
-        rgCommand: "/opt/zcode/tools/ripgrep/rg",
+        findCommand: "/opt/forge/tools/bfs/bfs",
+        grepCommand: "/opt/forge/tools/ugrep/ugrep",
+        rgCommand: "/opt/forge/tools/ripgrep/rg",
       },
     });
 
     expect(command).toContain(
-      'command /opt/zcode/tools/bfs/bfs -S dfs -regextype findutils-default "$@"',
+      'command /opt/forge/tools/bfs/bfs -S dfs -regextype findutils-default "$@"',
     );
     expect(command).toContain(
-      'command /opt/zcode/tools/ugrep/ugrep -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --exclude-dir=.sl "$@"',
+      'command /opt/forge/tools/ugrep/ugrep -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --exclude-dir=.sl "$@"',
     );
     expect(command).toContain("if ! (unalias rg 2>/dev/null; command -v rg) >/dev/null 2>&1; then");
-    expect(command).toContain('command /opt/zcode/tools/ripgrep/rg "$@"');
+    expect(command).toContain('command /opt/forge/tools/ripgrep/rg "$@"');
     expect(command).not.toContain("__internal-search");
     expect(command.endsWith("grep -Rni needle .")).toBe(true);
   });
@@ -127,18 +127,18 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search",
       backend: {
         kind: "native-binaries",
-        findCommand: "/opt/zcode/tools/bfs/bfs",
-        grepCommand: "/opt/zcode/tools/ugrep/ugrep",
-        rgCommand: "/opt/zcode/tools/ripgrep/rg",
+        findCommand: "/opt/forge/tools/bfs/bfs",
+        grepCommand: "/opt/forge/tools/ugrep/ugrep",
+        rgCommand: "/opt/forge/tools/ripgrep/rg",
       },
       findAndGrepEnabled: false,
     });
 
     expect(command).not.toContain("unalias find");
     expect(command).not.toContain("unalias grep");
-    expect(command).not.toContain("/opt/zcode/tools/bfs/bfs");
-    expect(command).not.toContain("/opt/zcode/tools/ugrep/ugrep");
-    expect(command).toContain("command /opt/zcode/tools/ripgrep/rg");
+    expect(command).not.toContain("/opt/forge/tools/bfs/bfs");
+    expect(command).not.toContain("/opt/forge/tools/ugrep/ugrep");
+    expect(command).toContain("command /opt/forge/tools/ripgrep/rg");
     expect(command.endsWith("find . && grep needle file.txt && rg needle")).toBe(true);
   });
 
@@ -164,18 +164,18 @@ describe("embedded search bash prelude", () => {
         kind: "embedded-search",
         backend: {
           kind: "internal-cli",
-          command: "C:\\Program Files\\ZCode\\zcode.exe",
-          args: ["C:\\Users\\me\\z-code\\apps\\zcode-cli\\src\\run.ts", "__internal-search"],
+          command: "C:\\Program Files\\Forge\\forge.exe",
+          args: ["C:\\Users\\me\\z-code\\apps\\forge-cli\\src\\run.ts", "__internal-search"],
         },
       },
       { shellDialect: "git-bash" },
     );
 
     expect(command).toContain(
-      "command -v '/c/Program Files/ZCode/zcode.exe' >/dev/null 2>&1 || { command grep \"$@\"; return; }",
+      "command -v '/c/Program Files/Forge/forge.exe' >/dev/null 2>&1 || { command grep \"$@\"; return; }",
     );
     expect(command).toContain(
-      "command '/c/Program Files/ZCode/zcode.exe' /c/Users/me/z-code/apps/zcode-cli/src/run.ts __internal-search grep \"$@\"",
+      "command '/c/Program Files/Forge/forge.exe' /c/Users/me/z-code/apps/forge-cli/src/run.ts __internal-search grep \"$@\"",
     );
   });
 
@@ -186,9 +186,9 @@ describe("embedded search bash prelude", () => {
         kind: "embedded-search",
         backend: {
           kind: "native-binaries",
-          findCommand: "C:\\Program Files\\ZCode\\tools\\bfs\\bfs.exe",
-          grepCommand: "C:\\Program Files\\ZCode\\tools\\ugrep\\ugrep.exe",
-          rgCommand: "C:\\Program Files\\ZCode\\tools\\ripgrep\\rg.exe",
+          findCommand: "C:\\Program Files\\Forge\\tools\\bfs\\bfs.exe",
+          grepCommand: "C:\\Program Files\\Forge\\tools\\ugrep\\ugrep.exe",
+          rgCommand: "C:\\Program Files\\Forge\\tools\\ripgrep\\rg.exe",
         },
       },
       { shellDialect: "git-bash" },
@@ -197,9 +197,9 @@ describe("embedded search bash prelude", () => {
     expect(command).not.toContain("unalias find");
     expect(command).not.toContain("find() {");
     expect(command).toContain(
-      "command '/c/Program Files/ZCode/tools/ugrep/ugrep.exe' -G --ignore-files --hidden -I",
+      "command '/c/Program Files/Forge/tools/ugrep/ugrep.exe' -G --ignore-files --hidden -I",
     );
-    expect(command).toContain("command '/c/Program Files/ZCode/tools/ripgrep/rg.exe' \"$@\"");
+    expect(command).toContain("command '/c/Program Files/Forge/tools/ripgrep/rg.exe' \"$@\"");
   });
 
   it("does not inject POSIX shell functions for CMD or legacy shell fallback", () => {
@@ -207,7 +207,7 @@ describe("embedded search bash prelude", () => {
       kind: "embedded-search" as const,
       backend: {
         kind: "internal-cli" as const,
-        command: "zcode",
+        command: "forge",
         args: ["__internal-search"],
       },
     };

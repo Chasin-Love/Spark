@@ -24,7 +24,7 @@ import { openWorkspaceDraftFromSidebar } from "#e2e/helpers/workspace-agent-warm
 
 const CASE_MARKER = "E2E_R3_REMOTE_HOOKS";
 const artifactDir = resolve(process.env.SPARK_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-remote-hooks");
-const REMOTE_MARKER_DIR = "/home/dev/r3-workspace-a/.zcode-e2e/r3-hooks";
+const REMOTE_MARKER_DIR = "/home/dev/r3-workspace-a/.forge-e2e/r3-hooks";
 const REMOTE_MARKER_FILE = `${REMOTE_MARKER_DIR}/marker.txt`;
 const HOOK_MARKER = "R3_DEV08_USER_PROMPT_HOOK";
 
@@ -36,7 +36,7 @@ try:
     j=json.load(open(p))
 except Exception:
     j={}
-j["hooks"]={"enabled":True,"timeoutMs":10000,"maxOutputBytes":32768,"events":{"UserPromptSubmit":[{"matcher":"matcher-must-not-filter-prompt","hooks":[{"type":"command","command":"mkdir -p .zcode-e2e/r3-hooks && echo ${HOOK_MARKER} $(date +%s) >> .zcode-e2e/r3-hooks/marker.txt","timeoutMs":10000}]}]}}
+j["hooks"]={"enabled":True,"timeoutMs":10000,"maxOutputBytes":32768,"events":{"UserPromptSubmit":[{"matcher":"matcher-must-not-filter-prompt","hooks":[{"type":"command","command":"mkdir -p .forge-e2e/r3-hooks && echo ${HOOK_MARKER} $(date +%s) >> .forge-e2e/r3-hooks/marker.txt","timeoutMs":10000}]}]}}
 open(p,"w").write(json.dumps(j,indent=2))
 print("patched")
 PY`;
@@ -120,7 +120,7 @@ describe(`${CASE_MARKER}: 远端 user-scope Hook 只在目标 Source 执行且�
     expect(lines).toHaveLength(2);
     expect(lines.every((line) => line.startsWith(HOOK_MARKER))).toBe(true);
     facts.localMarkerExists = await localExists(
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "r3-hooks", "marker.txt"),
+      join(DEFAULT_WORKSPACE, ".forge-e2e", "r3-hooks", "marker.txt"),
     );
     facts.localConfigHasHook = await readFile(
       join(resolveE2EStorageRoot(), "cli", "config.json"),
@@ -170,7 +170,7 @@ describe(`${CASE_MARKER}: 远端 user-scope Hook 只在目标 Source 执行且�
     );
     expect((await readRemoteTabSnapshot()).activeWorkspaceIdentity).toBeNull();
     facts.localMarkerExistsAfterSwitch = await localExists(
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "r3-hooks", "marker.txt"),
+      join(DEFAULT_WORKSPACE, ".forge-e2e", "r3-hooks", "marker.txt"),
     );
     expect(facts.localMarkerExistsAfterSwitch).toBe(false);
     const remoteAfterLocal = await runSSHCommand(prepared.config, `cat "${REMOTE_MARKER_FILE}"`);

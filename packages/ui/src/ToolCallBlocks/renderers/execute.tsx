@@ -2,7 +2,7 @@ import { ExecuteCommand } from "@/ToolCallBlocks/renderers/ExecuteCommand.js";
 import {
   bashOutputDisplaySchema,
   executionOutputPreviewSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { ExecuteOutput } from "@/ToolCallBlocks/renderers/ExecuteOutput.js";
 import { SquareTerminalIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";

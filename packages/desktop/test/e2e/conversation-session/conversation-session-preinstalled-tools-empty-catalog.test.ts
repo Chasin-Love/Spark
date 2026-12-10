@@ -31,7 +31,7 @@ describe("预装工具尚无发布资源（待审核）", () => {
       "当前版本暂未提供此工具。",
     );
     const state = await browser.execute(() =>
-      (window as Window & { zcode?: IPlatformService }).zcode?.getPreinstalledToolsState?.(),
+      (window as Window & { forge?: IPlatformService }).forge?.getPreinstalledToolsState?.(),
     );
     expect(state).toMatchObject({
       autoInstallEnabled: true,

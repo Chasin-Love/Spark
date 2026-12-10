@@ -3,7 +3,7 @@
 状态：**已实现**（v3.12.1）。2026-09-14 设计定稿，2026-09-15 完成契约收口。
 验收执行状态见「验收 Case」与「收口验证记录」；平台限定和真实远端验证单独列出，不等同于全部验收通过。
 本文是 CPU / 内存资源遥测的当前规范；[性能监控](./performance-monitoring.md)、
-[CLI 资源上报](./zcode-cli-resource-telemetry.md)与[MCP 生命周期](./mcp-process-arms-telemetry.md)
+[CLI 资源上报](./forge-cli-resource-telemetry.md)与[MCP 生命周期](./mcp-process-arms-telemetry.md)
 中的旧资源内容均已替换为本文入口。旧事件的停发版本见[事件字典](./performance-telemetry-catalog.md)。
 
 ### 复审修复契约（2026-09-15）
@@ -170,10 +170,10 @@ Electron App（单实例）
 │   │    └─ <webview> guest renderer       ×N/内置浏览器 tab
 │   ├─ 辅助 renderer                       按需短命：update-status / 资源管理器 / about / DevTools 等
 │   ├─ Host（utilityProcess）              ×1/主窗口
-│   │    ├─ zcode-cli chat lane            ×1/workspaceKey
+│   │    ├─ forge-cli chat lane            ×1/workspaceKey
 │   │    │    ├─ MCP stdio 子进程          ×1/已连接 MCP
 │   │    │    └─ Bash 工具子进程            ×N，短命
-│   │    ├─ zcode-cli plugin / mcp-status lane
+│   │    ├─ forge-cli plugin / mcp-status lane
 │   │    ├─ node-pty shell、git 等短命子进程
 │   │    ├─ Windows CUA Helper             Windows，×1/Host
 │   │    └─ wsl.exe / docker exec          ×1/远端连接
@@ -181,7 +181,7 @@ Electron App（单实例）
 └─ macOS CUA Helper.app                    由 launchd 拉起，故意不是子进程
 ```
 
-remote 模式桌面端不新增进程，远端 zcode-server 及其 CLI / MCP / pty 全部在远端机器。手机远控桌面端
+remote 模式桌面端不新增进程，远端 forge-server 及其 CLI / MCP / pty 全部在远端机器。手机远控桌面端
 不新增进程，也不参与本 spec。
 
 ### 角色定义（第一期 10 个）
@@ -195,8 +195,8 @@ remote 模式桌面端不新增进程，远端 zcode-server 及其 CLI / MCP / p
 | `chromium_other` | network 等 utility、辅助窗口 renderer、DevTools，及其余未归类 Chromium 进程 | 同上                                                                                                  | 无                                                          | 聚合                    |
 | `host`           | 窗口 Host                                                                   | 同上                                                                                                  | 自采，60 秒，parentPort 送 main                             | 聚合：总量 + 最大单进程 |
 | `scheduler`      | cron scheduler                                                              | 同上                                                                                                  | 自采，60 秒，parentPort 送 main                             | 单进程                  |
-| `cli_chat`       | 每 workspace 一个 zcode-cli                                                 | CLI 自采 60 秒，经 Host 转 main                                                                       | 同一次采样                                                  | 聚合：总量 + 最大单进程 |
-| `cli_aux`        | plugin、mcp-status 两个 lane 的 zcode-cli                                   | 同上                                                                                                  | 同一次采样                                                  | 聚合                    |
+| `cli_chat`       | 每 workspace 一个 forge-cli                                                 | CLI 自采 60 秒，经 Host 转 main                                                                       | 同一次采样                                                  | 聚合：总量 + 最大单进程 |
+| `cli_aux`        | plugin、mcp-status 两个 lane 的 forge-cli                                   | 同上                                                                                                  | 同一次采样                                                  | 聚合                    |
 | `mcp`            | 每个 MCP 服务的进程树                                                       | CLI 每 5 分钟采一次；macOS `ps` 读取进程表后筛选根与后代，Linux 读 `/proc`，Windows `tasklist` 仅内存 | 无                                                          | 每 mcp_id 一条          |
 
 角色归属规则：main 用 `collectChromiumProcessRolePids` 同源的 pid 集合归类。主窗口 webContents 的
@@ -587,11 +587,11 @@ HAVING COUNT(DISTINCT device_mid) >= 100
   collection 也接线资源遥测订阅，runtime_surface=remote。
   落地位置（05）：`wireClient` 新增 lane 形参，四个调用点分别传 `chat`（workspace 级 Agent
   两条路径）、`plugin`、`mcp-status`；`onDynamicProcessResourceSample` 的载荷类型
-  从 `ZCodeProcessResourceSample` 变为 `AgentLaneResourceSample`（多一个可选 `lane`）。
+  从 `ForgeProcessResourceSample` 变为 `AgentLaneResourceSample`（多一个可选 `lane`）。
   lane 只能在这里补：进程管理器是唯一知道「这个 client 属于哪条 lane」的地方。
-  落地位置（06）：远端订阅走的是既有的 `zcodeAgentConnectionScope` 边界，不新增 services 层代码——
-  远端 zcode-server 对桌面 Host 的连接是 `trusted-host-relay`（`packages/server` 的 stdio 与
-  `zcode-server-cli` 的 `/ws/host`），只有该角色能订阅 `onDynamicProcessResourceSample` /
+  落地位置（06）：远端订阅走的是既有的 `forgeAgentConnectionScope` 边界，不新增 services 层代码——
+  远端 forge-server 对桌面 Host 的连接是 `trusted-host-relay`（`packages/server` 的 stdio 与
+  `forge-server-cli` 的 `/ws/host`），只有该角色能订阅 `onDynamicProcessResourceSample` /
   `onDynamicMcpTelemetry` / `onDynamicMcpResourceSamples`；renderer 与手机远控 attachment 是 `terminal-client`，拿到 `RpcEvent.None`。
 - **Host**：资源遥测注册模块统一转发 CLI 样本、MCP 样本、Bash 事件；Host 自身样本复用内存诊断日志的
   60 秒定时器，增加 CPU 差分，一次读数同时写本地日志与发 parentPort 消息。
@@ -612,7 +612,7 @@ HAVING COUNT(DISTINCT device_mid) >= 100
   `createNodeSelfResourceSampler` 是 host 与 scheduler 共用的一份差分逻辑（构造即建立 CPU 基线，
   基线不可用时返回 null）；它不持有定时器、不负责发送，因此"定时器只有一个"的约束留在调用方。
 - **renderer**：内存诊断采样器在写本地日志的同一次采样中，经 preload 桥向 main 发送 heap 样本；
-  Web 端无桥 no-op。UI 层不得直接调用 `window.zcode.log` 或 ipc。
+  Web 端无桥 no-op。UI 层不得直接调用 `window.forge.log` 或 ipc。
   落地位置（04）：
   - `packages/ui/src/lib/memoryDiagnostics.ts` 的 `startMemoryDiagnosticsLogger` 新增
     `reportHeapSample` 注入点，在写盘门控之前调用；桥抛错只丢这条遥测样本，本地日志照旧写出
@@ -698,7 +698,7 @@ HAVING COUNT(DISTINCT device_mid) >= 100
    `hostAgentResourceTelemetry.test.ts`、`hostMemoryDiagnosticsLog.test.ts`。
    collection 级接线（06）用同一个缝再高一层：往真实 `ServiceCollection` 里注册一个只实现两个
    `onDynamic*` 的 Agent service 桩，断言订阅数、转发消息的 `runtimeSurface` 与 dispose 后不再转发；
-   手机远控用真实 `windowHostAttachmentRegistry` + 真实 `createZCodeAgentConnectionScope` 建 attachment，
+   手机远控用真实 `windowHostAttachmentRegistry` + 真实 `createForgeAgentConnectionScope` 建 attachment，
    断言 attachment 侧拿不到样本、底层订阅数不变。先例：`hostServiceResourceTelemetry.test.ts`。
 4. **renderer 缝**：伪造 `performance.memory` 与 preload 桥。先例：UI 的 memoryDiagnostics 与 logger 单测。
 5. **E2E 缝**：开发态 1 分钟窗口，用现有 `ReadFinalArmsCustomEventsE2E` 通道读取 main 侧最终
@@ -740,7 +740,7 @@ HAVING COUNT(DISTINCT device_mid) >= 100
 | PRT-024 | Windows，PERF-RES-01 场景                                                                                            | 跨过一个采样周期                 | 原断言保留；runtime log 不含 powershell                                                                                                 | e2e（Windows） | [ ] macOS 按条件跳过，待 Windows；[windows][prt-windows]   |
 | PRT-025 | 旧格式 CLI 样本（无新字段）                                                                                          | services 解析                    | 通过校验并分发                                                                                                                          | unit           | [x] 通过；[compat][prt-compat]                             |
 | PRT-026 | 三个事件的属性 key                                                                                                   | 白名单校验                       | 无隐私 key；spec / 事件字典属性表与代码白名单逐项一致                                                                                   | unit           | [x] 通过；[contract][prt-contract]                         |
-| PRT-027 | 远端 workspace 的 service collection（Agent service 为远端 zcode-server 的 RPC 代理）                                | Host 建立远端连接                | 注册了资源遥测订阅，CLI 样本与 MCP 事件都以 `runtimeSurface=remote` 送 main                                                             | unit           | [x] 通过；[remote][prt-remote]                             |
+| PRT-027 | 远端 workspace 的 service collection（Agent service 为远端 forge-server 的 RPC 代理）                                | Host 建立远端连接                | 注册了资源遥测订阅，CLI 样本与 MCP 事件都以 `runtimeSurface=remote` 送 main                                                             | unit           | [x] 通过；[remote][prt-remote]                             |
 | PRT-028 | 同一份远端 collection 上再建立 `web-remote-replayable` attachment                                                    | attach 手机远控                  | attachment 侧订阅资源样本得到空事件，底层订阅数不变，转发给 main 的仍只有 Host 那一条                                                   | unit           | [x] 通过；[remote][prt-remote]                             |
 | PRT-029 | 已订阅的远端连接                                                                                                     | 释放 connection handle           | 两条订阅随之释放（重复 dispose 幂等），后续样本不再转发；缺 Agent service 或单条订阅抛错时不订阅、不抛错                                | unit           | [x] 通过；[remote][prt-remote]                             |
 | PRT-030 | 真实远端 workspace（SSH / WSL / Docker / Server）+ 开发态 1 分钟窗口                                                 | 连接后停留 90 秒                 | E2E 通道读到 `runtime_surface=remote` 的 `cli_chat` 事件，`platform` / `arch` 为远端机器的值；手机远控接入时不出现重复事件              | 手工           | [ ] 真实远端手工待补；仅订阅 UT 通过；[remote][prt-remote] |
@@ -757,7 +757,7 @@ HAVING COUNT(DISTINCT device_mid) >= 100
 [prt-scheduler]: ../../packages/desktop/test/schedulerResourceTelemetry.test.ts
 [prt-e2e]: ../../packages/desktop/test/e2e/resource-manager/telemetry/process-resource-telemetry-roles.test.ts
 [prt-windows]: ../../packages/desktop/test/e2e/resource-manager/telemetry/windows-agent-metric-probe-absence.test.ts
-[prt-compat]: ../../packages/services/test/zcodeAgentService.resourceTelemetry.test.ts
+[prt-compat]: ../../packages/services/test/forgeAgentService.resourceTelemetry.test.ts
 [prt-contract]: ../../packages/shared/test/processResourceTelemetry.test.ts
 [prt-remote]: ../../packages/desktop/test/hostServiceResourceTelemetry.test.ts
 [prt-guard]: ../../scripts/ci/ci-telemetry-keyword-guard.test.mjs
@@ -794,7 +794,7 @@ HAVING COUNT(DISTINCT device_mid) >= 100
 
 1. 用 `pnpm dev:desktop` 起开发构建（开发态窗口是 1 分钟，不是 5 分钟）。
 2. 连接一个真实远端 workspace（SSH / WSL / Docker / Server 任一），进入该 workspace 发一次对话，
-   确认远端 zcode-cli 已拉起。
+   确认远端 forge-cli 已拉起。
 3. 停留 90 秒以上，让远端 CLI 至少自采一次（60 秒）并跨过一个上报窗口。
 4. 读事件：E2E 环境用 `ReadFinalArmsCustomEventsE2E` 通道取 main 最终发出的自定义事件；
    手工联调直接看 main 的 ARMS 出口日志。筛 `perf_process_window` 且 `runtime_surface=remote`。
@@ -824,7 +824,7 @@ SSH/WSL/Docker 保留原订阅路径。旧 Server 的通用 RPC 未知事件行�
 - **`cua_helper` 角色**。Windows Helper 由 Host fork，运行的是 workspace 包 `packages/spark-cua`
   构建出的 Helper runtime，自采需要改该包的 Helper 入口；macOS Helper.app 由 launchd 拉起，不在进程树里，
   Host 只能靠 `ps` 采。二期方案：Helper runtime 在已有 health 心跳中自报 CPU 与 RSS，零外部进程。
-- 在 zcode-server 侧另起独立的 MCP / Bash 探针。远端 CLI 自己产生的资源事实沿既有 trusted Host relay 转发，已由 08 / 09 接线。
+- 在 forge-server 侧另起独立的 MCP / Bash 探针。远端 CLI 自己产生的资源事实沿既有 trusted Host relay 转发，已由 08 / 09 接线。
 - Windows 上的 MCP CPU 与 Bash 进程树。方向是一个零外部进程的原生扩展（GetProcessMemoryInfo /
   GetProcessTimes），独立工程量。
 - C、D、E、F 四类告警规则的配置（规则已在本文定义，等数据积累后配）。
@@ -846,7 +846,7 @@ SSH/WSL/Docker 保留原订阅路径。旧 Server 的通用 RPC 未知事件行�
 - Bash 15 秒门槛是采样策略而非异常判定：短命令没有采样机会也没有信息量。
 - 与 [memory-diagnostics-log.md](./memory-diagnostics-log.md) 的关系：本地日志继续存在，但 host 与
   renderer 的采样源与本 spec 共用，CLI 已是共用形态，main 的 heap 读取并入同一 tick。
-- 与 [zcode-data-size-arms-telemetry.md](./zcode-data-size-arms-telemetry.md) 的关系：数据目录体积事件
+- 与 [forge-data-size-arms-telemetry.md](./forge-data-size-arms-telemetry.md) 的关系：数据目录体积事件
   沿用 `resolveResourceUsageScene` 判断后台，本 spec 保留该函数语义。
 
 ## 架构治理决策记录

@@ -7,7 +7,7 @@ import {
   type LocalTtftRecord,
   type LocalTtftOutputKind,
 } from "@spark/shared";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 export interface LocalTtftPending {
   context: LocalTtftContext;
   workspace: string;

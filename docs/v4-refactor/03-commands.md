@@ -3,9 +3,9 @@
 Updated: 2026-08-25
 
 All conversation write operations enter the CLI through `v4/command`. The schema is in
-`packages/shared/src/zcode-protocol-v4/command.ts`, admission is in
-`apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/command-inbox.ts`, and the business handlers are in
-`apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/`。
+`packages/shared/src/forge-protocol-v4/command.ts`, admission is in
+`apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/command-inbox.ts`, and the business handlers are in
+`apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/`。
 
 ## Envelope and Single Writer
 

@@ -20,7 +20,7 @@ metadata, Browser facade semantics and the backend/tab object model into a unifi
 
 ## Non-goals
 
-- Do not change the `.zcode-plugin/plugin.json` schema.
+- Do not change the `.forge-plugin/plugin.json` schema.
 - Do not add Chrome / external browser support.
 - Do not change the core `BrowserCommandResult` structure of the desktop browser command protocol.
 - Do not finish the UI's display consumption of `responseMeta` in phase one; only provide the metadata chain.
@@ -35,7 +35,7 @@ The official browser-use plugin adds:
 - `docs/documents.json`: declares the markdown documents the documentation needs to concatenate.
 - `docs/*.md`: workflows, security rules, screenshot/image return notes.
 
-When bootstrap resolves the official `browser-use@zcode-plugins-official` plugin, it passes `rootPath/docs` through to core as an internal runtime feature. This field is Spark-internal runtime config, not part of the plugin schema.
+When bootstrap resolves the official `browser-use@spark-plugins-official` plugin, it passes `rootPath/docs` through to core as an internal runtime feature. This field is Spark-internal runtime config, not part of the plugin schema.
 
 ### REPL Metadata
 

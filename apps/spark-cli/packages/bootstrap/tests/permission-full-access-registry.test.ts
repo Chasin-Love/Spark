@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
+import { V4InteractionRegistry } from "../src/forge-protocol-v4/interaction-registry.js";
 
 describe("完全访问唯一应答", () => {
   it("更新完成前不应答，重复调用共享提交，同 session 校验", async () => {

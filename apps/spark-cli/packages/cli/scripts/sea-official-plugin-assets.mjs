@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { CUA_SEA_TARGETS, collectCuaRuntimeFiles } from "./sea-cua-runtime-assets.mjs";
 
-export const seaOfficialPluginAssetPrefix = "zcode-official-plugins/";
+export const seaOfficialPluginAssetPrefix = "forge-official-plugins/";
 export const seaOfficialPluginManifestAssetKey = `${seaOfficialPluginAssetPrefix}manifest.json`;
 const browserUseRequiredRuntimePaths = [
   "scripts/browser-client.mjs",
@@ -214,11 +214,11 @@ export const officialSeaPlugins = [
     // (the established lesson of browser-use 0.3.1, pinned by build-sea.test.mjs:564 across all four places).
     // 0.3.0: `/workflow` and the dynamic-workflows skill moved out of this plugin (see sea-bundled-skill-assets.mjs).
     marketplace: "spark-plugins-official",
-    name: "zcode-guide",
-    packageName: "@spark/zcode-guide-plugin",
+    name: "forge-guide",
+    packageName: "@spark/forge-guide-plugin",
     requiresRuntime: false,
-    requiredSeedPaths: ["skills/zcode-configuration-guide/SKILL.md"],
-    rootPath: join("packages", "zcode-guide-plugin"),
+    requiredSeedPaths: ["skills/forge-configuration-guide/SKILL.md"],
+    rootPath: join("packages", "forge-guide-plugin"),
     version: "0.3.0",
   },
   {
@@ -380,7 +380,7 @@ export const collectSeaOfficialPluginAssets = async ({
 
 function assertPluginRoot(pluginRoot, plugin) {
   // LEGACY COMPAT: pre-rename plugin trees still carry the old marker directory.
-  if (![".spark-plugin", ".zcode-plugin"].some((marker) => existsSync(join(pluginRoot, marker, "plugin.json")))) {
+  if (![".spark-plugin", ".forge-plugin"].some((marker) => existsSync(join(pluginRoot, marker, "plugin.json")))) {
     throw new Error(`Missing ${plugin.name} plugin manifest at ${pluginRoot}`);
   }
 }
@@ -436,7 +436,7 @@ const includedTopLevelPaths = new Set([
   ".mcp.json",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
-  ".zcode-plugin",
+  ".forge-plugin",
   "README.md",
   // SEA asset collection used to allow only skills/commands, leaving the judge subagent of document-skills out of the executable.
   "agents",

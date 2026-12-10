@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { refreshOffPeakRequestAuth } from "../src/model/off-peak-request-auth.js";
 const scope = "a".repeat(64);
 const auth = {
-  apiKey: "zcode-jwt",
+  apiKey: "forge-jwt",
   accountScope: scope,
   apiKeyId: "old-key-id",
   headers: {
-    Authorization: "Bearer zcode-jwt",
+    Authorization: "Bearer forge-jwt",
     "X-Coding-Plan-Api-Key": "old-pat",
     "X-Off-Peak-Ticket-ID": "ticket",
     "bigmodel-project": "project",
@@ -90,7 +90,7 @@ it("真实 runner 同一个闲时 Model 连续请求也向 owner 刷新，不只
         idle: {
           kind: "anthropic",
           accountMode: "off-peak",
-          baseURL: "https://zcode.z.ai/api/v1/off-peak/anthropic",
+          baseURL: "https://forge.z.ai/api/v1/off-peak/anthropic",
         },
       },
     }),

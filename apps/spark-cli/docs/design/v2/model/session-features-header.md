@@ -1,4 +1,4 @@
-# Session capability attribution header: `x-zcode-session-features`
+# Session capability attribution header: `x-forge-session-features`
 
 ## Background
 
@@ -7,15 +7,15 @@ answer a different question:
 
 | Header | Question answered | Value |
 | ---------------------- | ------------------------ | -------------------------- |
-| `x-zcode-session-type` | Which kind of session the request belongs to | 4 fixed values, already in use on the server |
-| `x-zcode-query-source` | Which call site sent this request | Single value, mutually exclusive |
+| `x-forge-session-type` | Which kind of session the request belongs to | 4 fixed values, already in use on the server |
+| `x-forge-query-source` | Which call site sent this request | Single value, mutually exclusive |
 
 "Which capabilities have been used" is multi-valued and accumulates as the session goes on, and neither header above can express it. Without a dedicated header, the statistics side can only
 scan the request body text. With a long context the request body is truncated or emptied, so scanning is both slow and lossy.
 
 ## Goals
 
-- Every outbound model request inside a session sends `x-zcode-session-features`, with the value being the capability tags this session has used **so far**.
+- Every outbound model request inside a session sends `x-forge-session-features`, with the value being the capability tags this session has used **so far**.
 - Tags only grow and never shrink: compact, rewind and cold resume never revoke existing tags.
 - Each session reports only the capabilities it used itself. Subagents and workflow child actors are independent sessions, have no tags when born,
   and do not inherit the parent session's tags.
@@ -26,7 +26,7 @@ scan the request body text. With a long context the request body is truncated or
 
 - Do not modify the headers in the provider static config.
 - Do not put code, paths, tool parameters or similar content in the header, only fixed tag names.
-- Do not roll the child session's tags up to the parent session. The statistics side aggregates by `x-zcode-trace-id` itself.
+- Do not roll the child session's tags up to the parent session. The statistics side aggregates by `x-forge-trace-id` itself.
 
 ## Header format
 
@@ -111,7 +111,7 @@ Supplementary rules for the BUA/CUA tags:
   selected, and the failure rate in the sample would be too low. So it is set as long as the request reaches the main thread broker, and a result of `ok: false`, `isError` or
   a throw makes no difference; whether the whole tool result is `isError` is also not looked at: a cell may call successfully first and have later code error.
 - node_repl executes in the `node-repl-host` child process, and core can only learn from the tool result's `_meta` that the runtime was called. The two keys
-  are produced by the node_repl call ledger (`docs/design/v2/tool/20-node-repl-call-ledger.md`), from the same source as `zcode/nodeReplCuaApp` and
+  are produced by the node_repl call ledger (`docs/design/v2/tool/20-node-repl-call-ledger.md`), from the same source as `forge/nodeReplCuaApp` and
   the screenshot subscript:
   - When the browser proxy broker receives a `list` / `execute` request carrying this call's token it records `facts.browserUse`. It is recorded before checking
     upstream and forwarding, so an upstream error or a command `ok: false` also counts.
@@ -120,7 +120,7 @@ Supplementary rules for the BUA/CUA tags:
   - A request with an invalid token (forged, expired, call already ended) is not recorded.
   - `toMcpRunResult` first deletes keys of the same name in `_meta` (the model can write them through `nodeRepl.setResponseMeta`,
     `nodeRepl.emitStructuredResult` or an embedded `_meta`), and then writes back only from the ledger's facts
-    `zcode/nodeReplBrowserUse: true` / `zcode/nodeReplComputerUse: true`. The result message sent by the Worker is treated only as content,
+    `forge/nodeReplBrowserUse: true` / `forge/nodeReplComputerUse: true`. The result message sent by the Worker is treated only as content,
     and a cell impersonating a result through `require("node:worker_threads").parentPort.postMessage(...)` cannot write these two keys either
     (MR !3207 review CR-01).
   - core reads these two keys only when the tool name is `mcp__node_repl__js`. A third-party MCP can also write keys of the same name in its own result,
@@ -147,7 +147,7 @@ Supplementary rules for the BUA/CUA tags:
   never coming up. The statistics side can use a random sample that does not depend on this tag to estimate the share of such sessions. The fix is to make timeouts and crashes return an
   result with facts and `isError`; this would change what the model sees on every node_repl timeout (now only one line of error, and the logs before the timeout are
   also lost), and is evaluated in a separate MR.
-- The existing `zcode/browserUse` is not reused: it is written when the browser backend returns meta, is also written when the command fails, and is part of the Browser Use
+- The existing `forge/browserUse` is not reused: it is written when the browser backend returns meta, is also written when the command fails, and is part of the Browser Use
   meta contract (`docs/browser-use/2026-07-10-browser-use-spec.md`), and its meaning does not change with this rule.
 - Calls reaching the browser proxy all come from model code, including SDK methods such as `browser.finalize()` and `nameSession()`;
   lifecycle commands such as closeSession and turnEnded are sent by the host through `browserControlPort`, and do not go through the bridge in the Worker or the
@@ -165,7 +165,7 @@ Supplementary rules for the BUA/CUA tags:
 
 Supplementary rules for the Sites deployment tag:
 
-- It is set at the official command endpoint (`docs/design/v2/official-command-endpoint.md`). The `zcode-site` CLI holds no credentials, and the Sites API all goes through
+- It is set at the official command endpoint (`docs/design/v2/official-command-endpoint.md`). The `forge-site` CLI holds no credentials, and the Sites API all goes through
   this endpoint, which recognizes the session by session token. It only looks at whether the create-deployment API was called, not at the result.
 - When the endpoint receives a request it first calls back the observer of that session, then takes the identity and forwards, so the tag is already in memory before Bash finishes, and the
   first model request after that is sure to carry it. When the CLI fails before sending the request (for example a local check fails), the endpoint receives no request and does not set it.
@@ -206,7 +206,7 @@ Outbound request: the runtime model handle reads a snapshot of the Set on each g
 | compact | Unchanged. The tags are in runtime memory and the entry, unrelated to message trimming |
 | rewind | Unchanged. "Used" does not roll back with the branch |
 | cold resume | Tags = the tags in the entry union the tags derived from all persisted messages (including those before the rewind). When the union is larger than the entry, the entry is written back |
-| fork | The parent session's entry is not copied. When a fork child session resumes, the tags are derived from the copied history, so it inherits the tags that existed up to the fork point. A side chat (`x-zcode-session-type: side_chat`) is also created through fork and likewise inherits; the statistics side can tell them apart by session-type |
+| fork | The parent session's entry is not copied. When a fork child session resumes, the tags are derived from the copied history, so it inherits the tags that existed up to the fork point. A side chat (`x-forge-session-type: side_chat`) is also created through fork and likewise inherits; the statistics side can tell them apart by session-type |
 | subagent, workflow child actor | Empty when the new runtime is born, recording only the capabilities it used itself |
 | hot resume | Reuses the same runtime, tags unchanged |
 

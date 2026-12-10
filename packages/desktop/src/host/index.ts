@@ -286,7 +286,7 @@ const credentialCipherBridge = createCredentialCipherBridge((request) => {
 const hostNetworkCapture = createHostNetworkCapture(parentPort);
 
 // Process-list browsing experience: when the host is launched by utilityProcess, the shell is still Electron Helper,
-// so add a stable zcode-* title layer from the window label passed by main, making system process-list filtering easy.
+// so add a stable forge-* title layer from the window label passed by main, making system process-list filtering easy.
 process.title = formatSparkHostProcessName(process.env["SPARK_PROCESS_LABEL"]);
 
 type HostLogLevel = "info" | "warn" | "error";
@@ -483,7 +483,7 @@ function createFullFeedbackLogArchiveViaMain(
       onProgress: options?.onProgress,
     });
     // Feedback previously went through compactLogArchive's full fallback inside the host service,
-    // whose collection scope differed from "export logs" and lacked zcode-cli logs, rollout/debug, and export-chain redaction.
+    // whose collection scope differed from "export logs" and lacked forge-cli logs, rollout/debug, and export-chain redaction.
     // Now the full log packaging is delegated to the same-source logic of the main process's export-logs; the host only takes the zip path and continues uploading.
     try {
       parentPort.postMessage({
@@ -1584,7 +1584,7 @@ function createReportingRemoteSparkTaskService<T extends object>(
     try {
       return await sendPrompt.call(target, params);
     } finally {
-      // A remote zcode-server has no desktop realtime port; the remote facade inside the window Host
+      // A remote forge-server has no desktop realtime port; the remote facade inside the window Host
       // takes over the lease and stream mirror, ensuring the UI keeps receiving the remote session stream.
       streamDisposable?.dispose();
       taskRealtimePort.releaseTaskRunLease(mirrorTarget);
@@ -4323,7 +4323,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               },
               serviceAuthorityMode: "desktop-local",
               sparkAgentSpawnFallbackCwd: msg.agentSpawnFallbackCwd,
-              zcodeBuiltinProviderConfigFilePath: msg.zcodeBuiltinProviderConfigFilePath,
+              forgeBuiltinProviderConfigFilePath: msg.forgeBuiltinProviderConfigFilePath,
               processLifecycleReporter: runtimeProcessLifecycleReporter,
               taskRuntimeReporter: runtimeTaskReporter,
               quitBlockerReporter,

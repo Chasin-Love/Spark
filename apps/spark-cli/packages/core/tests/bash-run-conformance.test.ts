@@ -44,14 +44,14 @@ function createContext(
 }
 
 test.skipIf(process.platform === "win32")(
-  "zcode-cli Bash explicit background survives timeout and parent abort with a real process",
+  "forge-cli Bash explicit background survives timeout and parent abort with a real process",
   {
     // Test infrastructure fix: this case starts and reclaims real child processes; full Turbo concurrency amplifies process scheduling latency,
     // so the Vitest default 5-second budget must not be reused, otherwise even when the feature has finished the test framework may time out first.
     timeout: 15_000,
   },
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bash-lifecycle-conformance-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bash-lifecycle-conformance-"));
     const executionPort = new NodeExecutionAdapter({ outputRootDir: root });
     const parentTurn = new AbortController();
     testRoot = root;
@@ -84,10 +84,10 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "zcode-cli Bash explicit background logs the real child pid with toolCallId",
+  "forge-cli Bash explicit background logs the real child pid with toolCallId",
   { timeout: 15_000 },
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bash-process-log-conformance-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bash-process-log-conformance-"));
     const executionPort = new NodeExecutionAdapter({ outputRootDir: root });
     const entries: Array<{ message: string; context: Record<string, unknown> }> = [];
     const logger = {
@@ -134,9 +134,9 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "zcode-cli Bash keeps first-token sleep on the hard-timeout foreground path",
+  "forge-cli Bash keeps first-token sleep on the hard-timeout foreground path",
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bash-sleep-timeout-conformance-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bash-sleep-timeout-conformance-"));
     const executionPort = new NodeExecutionAdapter({ outputRootDir: root });
     testRoot = root;
 
@@ -167,7 +167,7 @@ test.skipIf(process.platform === "win32")(
   },
 );
 
-test("zcode-cli Bash handler auto-backgrounds eligible foreground commands on timeout", async () => {
+test("forge-cli Bash handler auto-backgrounds eligible foreground commands on timeout", async () => {
   testRoot = "/repo";
   let runBashWithBackgroundLifecycleCalled = false;
   const executionPort = {
@@ -200,7 +200,7 @@ test("zcode-cli Bash handler auto-backgrounds eligible foreground commands on ti
       return {
         kind: "backgrounded" as const,
         task: {
-          outputPath: "/tmp/zcode-bash-output.log",
+          outputPath: "/tmp/forge-bash-output.log",
           startedAt: new Date(),
           status: "running" as const,
           taskId: "exec_auto_background",
@@ -233,10 +233,10 @@ test("zcode-cli Bash handler auto-backgrounds eligible foreground commands on ti
   expect(output.backgroundTaskId).toBe("exec_auto_background");
   expect(output.assistantAutoBackgrounded).toBeUndefined();
   expect(output.backgroundedByUser).toBeUndefined();
-  expect(output.persistedOutputPath).toBe("/tmp/zcode-bash-output.log");
+  expect(output.persistedOutputPath).toBe("/tmp/forge-bash-output.log");
 });
 
-test("zcode-cli Bash handler does not auto-background sleep commands on timeout", async () => {
+test("forge-cli Bash handler does not auto-background sleep commands on timeout", async () => {
   testRoot = "/repo";
   let runCalled = false;
   let runBashWithBackgroundLifecycleCalled = false;
@@ -285,7 +285,7 @@ test("zcode-cli Bash handler does not auto-background sleep commands on timeout"
   expect(output.status).toBe("completed");
 });
 
-test("zcode-cli Bash handler auto-backgrounds assignment-prefixed sleep commands on timeout", async () => {
+test("forge-cli Bash handler auto-backgrounds assignment-prefixed sleep commands on timeout", async () => {
   testRoot = "/repo";
   let runCalled = false;
   let runBashWithBackgroundLifecycleCalled = false;
@@ -317,7 +317,7 @@ test("zcode-cli Bash handler auto-backgrounds assignment-prefixed sleep commands
       return {
         kind: "backgrounded" as const,
         task: {
-          outputPath: "/tmp/zcode-bash-output.log",
+          outputPath: "/tmp/forge-bash-output.log",
           startedAt: new Date(),
           status: "running" as const,
           taskId: "exec_assignment_sleep",
@@ -351,7 +351,7 @@ test("zcode-cli Bash handler auto-backgrounds assignment-prefixed sleep commands
   expect(output.backgroundTaskId).toBe("exec_assignment_sleep");
 });
 
-test("zcode-cli Bash does not duplicate production cwd reset stderr", async () => {
+test("forge-cli Bash does not duplicate production cwd reset stderr", async () => {
   testRoot = "/repo";
   const executionPort: ExecutionPort = {
     async run() {

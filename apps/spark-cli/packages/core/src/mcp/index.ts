@@ -157,7 +157,7 @@ function toRegisteredMcpToolName(
     descriptor.serverName === SPARK_CUA_OFFICIAL_MCP_SERVER_NAME
   ) {
     // The adapter namespaces the official plugin serverName, so descriptor.name is therefore
-    // mcp__plugin_zcode-cua_computer-use__*; reusing it directly would mean the computer-use tool the provider convention expects
+    // mcp__plugin_forge-cua_computer-use__*; reusing it directly would mean the computer-use tool the provider convention expects
     // never exists. Once the trust gate holds, only the model-visible name is projected, and the handler still uses the descriptor's original route.
     return `${SPARK_CUA_CANONICAL_MODEL_PREFIX}${toModelVisibleMcpNamePart(descriptor.toolName)}`;
   }
@@ -520,7 +520,7 @@ function createModelFacingMcpInputSchema(
     ? schema.required.filter((value): value is string => typeof value === "string")
     : [];
 
-  // Reason: title is the intent summary Spark shows to the user and is not a parameter of the upstream zcode-cua. Only the model contract
+  // Reason: title is the intent summary Spark shows to the user and is not a parameter of the upstream forge-cua. Only the model contract
   // overlays the required field and runtime dispatch strips it again, which lets the model stably generate readable titles while keeping compatibility with the upstream strict schema.
   return {
     ...schema,
@@ -542,9 +542,9 @@ function isSparkCuaGetAppState(
   const serverName = descriptor.serverName.trim().toLowerCase().replace(/_/g, "-");
   return (
     descriptor.serverName === SPARK_CUA_OFFICIAL_MCP_SERVER_NAME ||
-    serverName === "zcode-cua" ||
+    serverName === "forge-cua" ||
     serverName === "computer-use" ||
-    (serverName.includes("zcode-cua") && serverName.includes("computer-use"))
+    (serverName.includes("forge-cua") && serverName.includes("computer-use"))
   );
 }
 

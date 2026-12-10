@@ -20,7 +20,7 @@
         const STORAGE_KEY = "spark-theme";
         // One-upgrade fallback: the bundle migrates the key below to STORAGE_KEY on load;
         // this inline script runs before the bundle, so it must still read the old name once.
-        const LEGACY_STORAGE_KEY = "zcode-theme";
+        const LEGACY_STORAGE_KEY = "forge-theme";
         const DEFAULT_THEME = "zai-dark";
         const BROWSER_THEME_COLORS = {
           dark: "#161616",
@@ -37,7 +37,7 @@
         };
 
         const syncBrowserThemeSurface = (theme) => {
-          document.documentElement.setAttribute("data-zcode-browser-theme-surface", theme);
+          document.documentElement.setAttribute("data-forge-browser-theme-surface", theme);
           document.documentElement.style.colorScheme = theme;
           document
             .querySelector('meta[name="theme-color"]')
@@ -56,7 +56,7 @@
                 const normalizedTheme = snapshot.theme === "dark" ? "dark" : "light";
                 bootstrapTheme = normalizedTheme;
                 document.documentElement.style.setProperty(
-                  "--zcode-bootstrap-bg",
+                  "--forge-bootstrap-bg",
                   typeof snapshot.background === "string"
                     ? snapshot.background
                     : normalizedTheme === "dark"
@@ -64,7 +64,7 @@
                       : "#f8fafc",
                 );
                 document.documentElement.style.setProperty(
-                  "--zcode-bootstrap-fg",
+                  "--forge-bootstrap-fg",
                   typeof snapshot.foreground === "string"
                     ? snapshot.foreground
                     : normalizedTheme === "dark"
@@ -73,13 +73,13 @@
                 );
                 if (typeof snapshot.border === "string") {
                   document.documentElement.style.setProperty(
-                    "--zcode-bootstrap-border",
+                    "--forge-bootstrap-border",
                     snapshot.border,
                   );
                 }
                 if (typeof snapshot.card === "string") {
                   document.documentElement.style.setProperty(
-                    "--zcode-bootstrap-card",
+                    "--forge-bootstrap-card",
                     snapshot.card,
                   );
                 }
@@ -98,13 +98,13 @@
               : normalizeResolvedTheme(saved);
           const fallbackTheme = resolved === "dark" ? "dark" : "light";
           const finalTheme = bootstrapTheme ?? fallbackTheme;
-          document.documentElement.setAttribute("data-zcode-bootstrap-theme", finalTheme);
+          document.documentElement.setAttribute("data-forge-bootstrap-theme", finalTheme);
           syncBrowserThemeSurface(finalTheme);
           if (finalTheme === "dark") {
             document.documentElement.classList.add("dark");
           }
         } catch {
-          document.documentElement.setAttribute("data-zcode-bootstrap-theme", "dark");
+          document.documentElement.setAttribute("data-forge-bootstrap-theme", "dark");
           syncBrowserThemeSurface("dark");
           document.documentElement.classList.add("dark");
         }
@@ -120,8 +120,8 @@
       }
 
       body {
-        background: var(--zcode-bootstrap-bg, var(--color-background, #0f172a));
-        color: var(--zcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+        background: var(--forge-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--forge-bootstrap-fg, var(--color-foreground, #e2e8f0));
         font-family:
           Inter,
           -apple-system,
@@ -130,42 +130,42 @@
           sans-serif;
       }
 
-      html[data-zcode-bootstrap-theme="light"] body {
-        background: var(--zcode-bootstrap-bg, var(--color-background, #f8fafc));
-        color: var(--zcode-bootstrap-fg, var(--color-foreground, #334155));
+      html[data-forge-bootstrap-theme="light"] body {
+        background: var(--forge-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--forge-bootstrap-fg, var(--color-foreground, #334155));
       }
 
-      html[data-zcode-browser-theme-surface],
-      html[data-zcode-browser-theme-surface] body,
-      html[data-zcode-browser-theme-surface] #root {
+      html[data-forge-browser-theme-surface],
+      html[data-forge-browser-theme-surface] body,
+      html[data-forge-browser-theme-surface] #root {
         /* Reason for the fix: the shared UI styles force a transparent root background for Electron vibrancy; the browser entry must override
            that desktop-only behavior with a semantic background, otherwise the browser toolbar, overscroll and page canvas fall back to system white. */
-        background: var(--color-background, var(--zcode-bootstrap-bg, #161616)) !important;
+        background: var(--color-background, var(--forge-bootstrap-bg, #161616)) !important;
       }
 
-      html[data-zcode-browser-theme-surface="light"],
-      html[data-zcode-browser-theme-surface="light"] body,
-      html[data-zcode-browser-theme-surface="light"] #root {
-        background: var(--color-background, var(--zcode-bootstrap-bg, #f8f8f8)) !important;
+      html[data-forge-browser-theme-surface="light"],
+      html[data-forge-browser-theme-surface="light"] body,
+      html[data-forge-browser-theme-surface="light"] #root {
+        background: var(--color-background, var(--forge-bootstrap-bg, #f8f8f8)) !important;
       }
 
-      .zcode-boot-loading {
+      .forge-boot-loading {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100%;
         height: 100%;
         /* Bugfix: the UI global styles make body/#root transparent; the pre-rendered shell must carry the theme background itself, otherwise dark themes would show the browser's white. */
-        background: var(--zcode-bootstrap-bg, var(--color-background, #0f172a));
-        color: var(--zcode-bootstrap-fg, var(--color-foreground, #e2e8f0));
+        background: var(--forge-bootstrap-bg, var(--color-background, #0f172a));
+        color: var(--forge-bootstrap-fg, var(--color-foreground, #e2e8f0));
       }
 
-      html[data-zcode-bootstrap-theme="light"] .zcode-boot-loading {
-        background: var(--zcode-bootstrap-bg, var(--color-background, #f8fafc));
-        color: var(--zcode-bootstrap-fg, var(--color-foreground, #334155));
+      html[data-forge-bootstrap-theme="light"] .forge-boot-loading {
+        background: var(--forge-bootstrap-bg, var(--color-background, #f8fafc));
+        color: var(--forge-bootstrap-fg, var(--color-foreground, #334155));
       }
 
-      .zcode-boot-loading__logo-shell {
+      .forge-boot-loading__logo-shell {
         position: relative;
         display: flex;
         width: 96px;
@@ -179,7 +179,7 @@
           0 8px 10px -6px rgb(0 0 0 / 0.2);
       }
 
-      .zcode-boot-loading__logo-shell::before {
+      .forge-boot-loading__logo-shell::before {
         position: absolute;
         inset: 0;
         pointer-events: none;
@@ -189,7 +189,7 @@
         border-radius: inherit;
       }
 
-      .zcode-boot-loading__logo {
+      .forge-boot-loading__logo {
         width: 56px;
         height: auto;
         color: #ffffff;
@@ -200,20 +200,20 @@
     <div id="root">
       <!-- Bugfix: remote control across workspaces jumps the whole page; present a loading shell before the JS entry executes, avoiding a blank white gap. -->
       <div
-        class="zcode-boot-loading"
+        class="forge-boot-loading"
         role="status"
         aria-live="polite"
         aria-busy="true"
         aria-label="Loading..."
       >
-        <div class="zcode-boot-loading__logo-shell">
+        <div class="forge-boot-loading__logo-shell">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="118px"
             height="100px"
             fill="none"
             viewBox="0 0 256 218"
-            class="zcode-boot-loading__logo"
+            class="forge-boot-loading__logo"
             aria-hidden="true"
           >
             <path

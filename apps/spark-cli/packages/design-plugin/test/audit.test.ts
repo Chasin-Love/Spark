@@ -230,7 +230,7 @@ describe("audit.mjs", () => {
   }, 200_000);
 
   it.skipIf(!available)("内容相同的另一份基线仍然继承：无限动画的光标和定时刷新的数据连跑三次都是 0", () => {
-    const dir = mkdtempSync(join(tmpdir(), "zcode-design-baseline-"));
+    const dir = mkdtempSync(join(tmpdir(), "forge-design-baseline-"));
     try {
       const copy = join(dir, "live-copy.html");
       copyFileSync(fixture("live.html"), copy);
@@ -525,7 +525,7 @@ describe("audit.mjs", () => {
   }, 200_000);
 
   it.skipIf(!available)("继承不是已解决：抄骨架的页面先看到 --baseline 提示，再看到命中；继承条数要写进交付", () => {
-    const dir = mkdtempSync(join(tmpdir(), "zcode-design-skeleton-"));
+    const dir = mkdtempSync(join(tmpdir(), "forge-design-skeleton-"));
     try {
       const ex = join(skeletons, "docs-page", "example.html");
       const copy = join(dir, "page.html");
@@ -552,7 +552,7 @@ describe("audit.mjs", () => {
 
   it("截图目录有上限：一天前的清掉，一天内保留最近 N 个，别人的目录不动", async () => {
     const { sweepShots } = await import(pathToFileURL(join(scripts, "audit.mjs")).href);
-    const dir = mkdtempSync(join(tmpdir(), "zcode-design-shots-"));
+    const dir = mkdtempSync(join(tmpdir(), "forge-design-shots-"));
     try {
       const old = join(dir, "design-audit-old");
       mkdirSync(old);

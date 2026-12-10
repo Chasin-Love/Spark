@@ -14,7 +14,7 @@ The desktop app previously removed the Spark custom UI zoom setting to stop a hi
 ## Non-goals
 
 - Does not restore the old three-level UI zoom preference.
-- Does not read or write the historical `zcode-zoom-level`.
+- Does not read or write the historical `forge-zoom-level`.
 - Does not change the Web / phone remote-control chain; the phone side still uses the browser's own zoom capability and the existing replayable restore boundary.
 
 ## Implementation

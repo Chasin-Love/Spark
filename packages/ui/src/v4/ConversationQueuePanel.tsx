@@ -26,7 +26,7 @@ import {
   TID_V4_QUEUE_RESUME,
   testId,
 } from "@spark/shared/test-ids";
-import type { QueueState } from "@spark/shared/zcode-protocol-v4";
+import type { QueueState } from "@spark/shared/forge-protocol-v4";
 import { ArrowUpFromLine, GripVertical, PencilIcon, Trash2Icon } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { Button } from "@/components/ui/button.js";

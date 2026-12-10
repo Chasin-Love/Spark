@@ -8,13 +8,13 @@ import { isSharpRequiredByComputerUse } from "../scripts/sharp-package-assets.mj
 const roots: string[] = [];
 
 function createWorkspace(cuaManifest: Record<string, unknown> | null, location: "root" | "desktop") {
-  const root = mkdtempSync(join(tmpdir(), "zcode-sharp-cua-"));
+  const root = mkdtempSync(join(tmpdir(), "forge-sharp-cua-"));
   roots.push(root);
   const desktopRoot = join(root, "packages", "desktop");
   mkdirSync(desktopRoot, { recursive: true });
   if (cuaManifest) {
     const base = location === "root" ? root : desktopRoot;
-    const cuaDir = join(base, "node_modules", "@zcode", "zcode-cua");
+    const cuaDir = join(base, "node_modules", "@forge", "forge-cua");
     mkdirSync(cuaDir, { recursive: true });
     writeFileSync(join(cuaDir, "package.json"), JSON.stringify(cuaManifest));
   }

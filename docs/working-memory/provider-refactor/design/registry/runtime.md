@@ -216,7 +216,7 @@ Remote Release ───┘                              └──────> 
 `refresh-control.json`、文件锁和短期 lease 合并请求；Active 与刷新控制按规范化 Spark 控制面 Endpoint
 物理隔离，成功使用一小时量级 TTL，失败递增退避，Endpoint
 变化不继承旧 TTL。显式刷新可以越过 TTL，但不能越过仍有效的 lease。远端仅接受
-`/api/v1/client/configs.data.configs.zcodeBuiltin`，解析成功且 revision 更高时先原子替换 Active，再由现有
+`/api/v1/client/configs.data.configs.forgeBuiltin`，解析成功且 revision 更高时先原子替换 Active，再由现有
 Source change 链触发 Account 与 Registry 刷新。请求期间 Endpoint 已变化的旧响应，以及 dispose 后到达的
 响应，都不能写盘或发布。
 
@@ -307,7 +307,7 @@ Spark Built-in Provider Config，把账号、套餐和团队连接解析为 Acco
 对 Built-in 中与账号相关的 Provider 做进一步约束，不参与 Personal Overlay。远端请求通过注入的 Account
 Resolver 完成，`@spark/provider` 中的 Service 本身不依赖网络、文件系统或 OAuth 实现。
 
-Account Source 每次发布都记录 `basedOnZCodeBuiltinRevision`。Registry 收到 Built-in change 时，在对应
+Account Source 每次发布都记录 `basedOnForgeBuiltinRevision`。Registry 收到 Built-in change 时，在对应
 Account 刷新完成前继续保留上一份完整 Registry，不能发布新 Built-in 与旧 Account 的组合；即使 Overlay
 内容未变，来源 revision 变化也必须形成新 Account Snapshot。Personal change 不触发这道等待。
 

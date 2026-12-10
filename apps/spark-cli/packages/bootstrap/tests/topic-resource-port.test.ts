@@ -1,8 +1,8 @@
 import type { TraceContext } from "@spark/contracts";
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, zcodeProtocolMessageSchema } from "@spark/shared";
-import { createProtocolTopicResourcePort } from "../src/zcode-protocol/topic-resource-port.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { forgeProtocolMethods, forgeProtocolMessageSchema } from "@spark/shared";
+import { createProtocolTopicResourcePort } from "../src/forge-protocol/topic-resource-port.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 const request = {
   taskId: "task-a",
@@ -15,16 +15,16 @@ describe("topic resource protocol port", () => {
   it("sends a strict channel reply and trace through the existing Host reverse port", async () => {
     const requestClient = vi.fn(async (method, params, _schema, options) => {
       expect(
-        zcodeProtocolMessageSchema.parse({ id: "reply-1", method, params, trace: options.trace }),
+        forgeProtocolMessageSchema.parse({ id: "reply-1", method, params, trace: options.trace }),
       ).toMatchObject({
-        method: zcodeProtocolMethods.channelReply,
+        method: forgeProtocolMethods.channelReply,
         trace: { traceId: "trace-reply" },
       });
       return { status: "unknown", deliveryId: "reply-delivery" };
     });
     const port = createProtocolTopicResourcePort({
       requestClient,
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
     const controller = new AbortController();
     expect(
       await port.reply!(
@@ -55,7 +55,7 @@ describe("topic resource protocol port", () => {
     let finish!: (value: unknown) => void;
     const requestClient = vi.fn(
       (method: string, _params?: Record<string, unknown>, _schema?: unknown, _options?: unknown) =>
-        method === zcodeProtocolMethods.topicResourceRead
+        method === forgeProtocolMethods.topicResourceRead
           ? new Promise((resolve) => {
               finish = resolve;
             })
@@ -63,7 +63,7 @@ describe("topic resource protocol port", () => {
     );
     const port = createProtocolTopicResourcePort({
       requestClient,
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
     const controller = new AbortController();
     const pending = port.read(request, { signal: controller.signal });
     controller.abort();
@@ -71,7 +71,7 @@ describe("topic resource protocol port", () => {
     expect(readParams).toMatchObject(request);
     expect(requestClient.mock.calls[1]).toEqual(
       expect.arrayContaining([
-        zcodeProtocolMethods.topicResourceCancel,
+        forgeProtocolMethods.topicResourceCancel,
         { requestId: readParams.requestId, taskId: "task-a" },
       ]),
     );
@@ -85,8 +85,8 @@ describe("topic resource protocol port", () => {
       (method: string, params: unknown, _schema: unknown, options: { trace?: unknown }) => {
         const frame = { id: "server-1", method, params, trace: options.trace };
         frames.push(frame);
-        zcodeProtocolMessageSchema.parse(frame);
-        return method === zcodeProtocolMethods.topicResourceRead
+        forgeProtocolMessageSchema.parse(frame);
+        return method === forgeProtocolMethods.topicResourceRead
           ? new Promise((resolve) => {
               finish = resolve;
             })
@@ -95,7 +95,7 @@ describe("topic resource protocol port", () => {
     );
     const port = createProtocolTopicResourcePort({
       requestClient,
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
     const controller = new AbortController();
     const trace = {
       traceId: "trace-a",
@@ -115,14 +115,14 @@ describe("topic resource protocol port", () => {
     await expect(pending).rejects.toThrow();
     expect(frames).toHaveLength(2);
     for (const frame of frames)
-      expect(zcodeProtocolMessageSchema.parse(frame)).toMatchObject({
+      expect(forgeProtocolMessageSchema.parse(frame)).toMatchObject({
         trace: { traceId: "trace-a", spanId: "span-a", parentId: "parent-a" },
       });
   });
   it("contains synchronous disconnect errors from cancellation notification", async () => {
     let finish!: (value: unknown) => void;
     const requestClient = vi.fn((method: string) => {
-      if (method === zcodeProtocolMethods.topicResourceCancel)
+      if (method === forgeProtocolMethods.topicResourceCancel)
         throw new Error("Client already disconnected");
       return new Promise((resolve) => {
         finish = resolve;
@@ -132,7 +132,7 @@ describe("topic resource protocol port", () => {
     const listen = vi.spyOn(controller.signal, "addEventListener");
     const port = createProtocolTopicResourcePort({
       requestClient,
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
     const pending = port.read(request, { signal: controller.signal });
     const cancel = listen.mock.calls[0]![1] as EventListener;
     // Call the actual listener directly, so a sync exception of the old implementation is not turned by Node into a global uncaughtException.
@@ -149,7 +149,7 @@ describe("topic resource protocol port", () => {
     });
     const port = createProtocolTopicResourcePort({
       requestClient,
-    } as unknown as ZCodeProtocolAgentServerContext);
+    } as unknown as ForgeProtocolAgentServerContext);
     await expect(port.read(request, { signal: new AbortController().signal })).rejects.toThrow(
       "Method not found",
     );

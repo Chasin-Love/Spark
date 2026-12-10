@@ -26,13 +26,13 @@ type SparkSessionStoreE2EBridge = typeof useSparkSessionStore;
 
 declare global {
   interface Window {
-    __zcodeSessionStoreE2E?: SparkSessionStoreE2EBridge;
+    __forgeSessionStoreE2E?: SparkSessionStoreE2EBridge;
   }
 }
 
 if (shouldExposeE2EStoreBridge()) {
   // The E2E diagnostic entry must be explicitly turned on by WDIO, and must not reuse SPARK_ENV=test, to avoid the product test environment exposing a mutable global store.
-  window.__zcodeSessionStoreE2E = useSparkSessionStore;
+  window.__forgeSessionStoreE2E = useSparkSessionStore;
 }
 
 // ────────────────────────────────────────────

@@ -12,7 +12,7 @@
  * Layout: always wrapping rows (flex-wrap), no fixed-width tables - narrow phone screens must wrap, not overflow horizontally.
  */
 
-import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/forge-protocol-v4";
 import { throttleReasonLabel } from "@/app-shell/workflowRunThrottle.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { formatWorkflowAge, formatWorkflowDuration } from "@/lib/workflowObservationFormat.js";

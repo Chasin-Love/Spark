@@ -1,4 +1,4 @@
-import type { QueueItem, QueueState } from "@spark/shared/zcode-protocol-v4";
+import type { QueueItem, QueueState } from "@spark/shared/forge-protocol-v4";
 
 export interface PendingGuideQueueProjection {
   pendingGuides: readonly QueueItem[];

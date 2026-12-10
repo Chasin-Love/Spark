@@ -206,7 +206,7 @@ export function createMarketingTouchController(options: {
       disposed ||
       state.pending ||
       state.dialog ||
-      (state.errorAction === "claim_zcode_plan" && state.error) ||
+      (state.errorAction === "claim_forge_plan" && state.error) ||
       !options.canOpen()
     )
       return;
@@ -233,7 +233,7 @@ export function createMarketingTouchController(options: {
       if (disposed) return;
       if (result.status !== "success") {
         if (
-          (action.type === "claim_zcode_plan" || action.type === "open_url") &&
+          (action.type === "claim_forge_plan" || action.type === "open_url") &&
           (result.terminal || result.status === "uncertain")
         ) {
           completed = true;
@@ -285,7 +285,7 @@ export function createMarketingTouchController(options: {
         store.setState({ pending: false, phase: "idle", banner: next });
         await showPending();
         // Only claiming changes eligibility; querying immediately on actions like external links would race the async confirm and reopen a closed old dialog.
-        if (succeeded && action.type === "claim_zcode_plan" && !disposed) options.refresh();
+        if (succeeded && action.type === "claim_forge_plan" && !disposed) options.refresh();
       }
     }
   }

@@ -1,7 +1,7 @@
 import { it, expect, afterEach } from "vitest";
-import { LocalTtftRecorder } from "../src/zcode-protocol-v4/local-ttft/contract.js";
+import { LocalTtftRecorder } from "../src/forge-protocol-v4/local-ttft/contract.js";
 // The CLI test entry scans only tests/; the module public-contract cases run here.
-import "../src/zcode-protocol-v4/local-ttft/contract.test.js";
+import "../src/forge-protocol-v4/local-ttft/contract.test.js";
 
 const recorders: LocalTtftRecorder[] = [];
 function createRecorder(...args: ConstructorParameters<typeof LocalTtftRecorder>) {

@@ -279,9 +279,9 @@ function resolveCanonicalPackagedArtifact(root, artifact, label) {
 }
 
 // 2026-08-18: split "contract not satisfied" into individually readable decisions. Originally eleven conditions were crammed into one if, throwing only the single message
-// "invalid zcodeCuaRuntime Windows artifact path contract", from which one could not tell whether the producer gave too little of the contract,
+// "invalid forgeCuaRuntime Windows artifact path contract", from which one could not tell whether the producer gave too little of the contract,
 // or the repo read the wrong directory. This audit was misled by exactly this error: node_modules stayed on an old commit from before the pin change
-// (changing a git dependency pin does not reinstall automatically), the old package had no zcodeCuaRuntime, and so it was misread as a producer regression.
+// (changing a git dependency pin does not reinstall automatically), the old package had no forgeCuaRuntime, and so it was misread as a producer regression.
 // An error message must prove itself: who (package name@version), where (source directory), and which clause is missing.
 function describeRuntimeContractViolation(packageJson) {
   if (!isPlainRecord(packageJson)) return "source package.json is not a JSON object";
@@ -291,30 +291,30 @@ function describeRuntimeContractViolation(packageJson) {
   if (!isNonEmptyTrimmedString(packageJson.version)) {
     return `invalid package version ${JSON.stringify(packageJson.version)}`;
   }
-  const contract = packageJson.zcodeCuaRuntime;
+  const contract = packageJson.forgeCuaRuntime;
   if (contract === undefined) {
-    return "zcodeCuaRuntime is missing — the producer package does not publish a Windows runtime contract";
+    return "forgeCuaRuntime is missing — the producer package does not publish a Windows runtime contract";
   }
-  if (!isPlainRecord(contract)) return "zcodeCuaRuntime is not a JSON object";
+  if (!isPlainRecord(contract)) return "forgeCuaRuntime is not a JSON object";
   if (!hasExactKeys(contract, ["schema", "windows"])) {
-    return `zcodeCuaRuntime must have exactly the keys {schema, windows}, got {${Object.keys(contract).join(", ")}}`;
+    return `forgeCuaRuntime must have exactly the keys {schema, windows}, got {${Object.keys(contract).join(", ")}}`;
   }
   if (contract.schema !== 1) {
-    return `zcodeCuaRuntime.schema must be 1, got ${JSON.stringify(contract.schema)}`;
+    return `forgeCuaRuntime.schema must be 1, got ${JSON.stringify(contract.schema)}`;
   }
   const windowsContract = contract.windows;
-  if (!isPlainRecord(windowsContract)) return "zcodeCuaRuntime.windows is not a JSON object";
+  if (!isPlainRecord(windowsContract)) return "forgeCuaRuntime.windows is not a JSON object";
   if (!hasExactKeys(windowsContract, ["entry", "nativeAddon"])) {
-    return `zcodeCuaRuntime.windows must have exactly the keys {entry, nativeAddon}, got {${Object.keys(windowsContract).join(", ")}}`;
+    return `forgeCuaRuntime.windows must have exactly the keys {entry, nativeAddon}, got {${Object.keys(windowsContract).join(", ")}}`;
   }
   if (!isCanonicalRelativeArtifactPath(windowsContract.entry)) {
-    return `zcodeCuaRuntime.windows.entry is not a canonical relative artifact path: ${JSON.stringify(windowsContract.entry)}`;
+    return `forgeCuaRuntime.windows.entry is not a canonical relative artifact path: ${JSON.stringify(windowsContract.entry)}`;
   }
   if (!isCanonicalRelativeArtifactPath(windowsContract.nativeAddon)) {
-    return `zcodeCuaRuntime.windows.nativeAddon is not a canonical relative artifact path: ${JSON.stringify(windowsContract.nativeAddon)}`;
+    return `forgeCuaRuntime.windows.nativeAddon is not a canonical relative artifact path: ${JSON.stringify(windowsContract.nativeAddon)}`;
   }
   if (windowsContract.entry === windowsContract.nativeAddon) {
-    return "zcodeCuaRuntime.windows.entry and zcodeCuaRuntime.windows.nativeAddon must differ";
+    return "forgeCuaRuntime.windows.entry and forgeCuaRuntime.windows.nativeAddon must differ";
   }
   return undefined;
 }
@@ -326,10 +326,10 @@ function readProducerRuntimeContract(packageJson, sourceRoot) {
       ? `${String(packageJson.name)}@${String(packageJson.version)}`
       : "<unreadable package.json>";
     throw new Error(
-      `[windows-cua-helper-assets] invalid zcodeCuaRuntime Windows artifact path contract in ${identity} (${sourceRoot}): ${violation}`,
+      `[windows-cua-helper-assets] invalid forgeCuaRuntime Windows artifact path contract in ${identity} (${sourceRoot}): ${violation}`,
     );
   }
-  const windowsContract = packageJson.zcodeCuaRuntime.windows;
+  const windowsContract = packageJson.forgeCuaRuntime.windows;
   return {
     packageVersion: packageJson.version,
     entry: windowsContract.entry,
@@ -838,12 +838,12 @@ export async function prepareWindowsCuaHelperAssets({
   const entryPath = resolveCanonicalPackagedArtifact(
     sourceRoot,
     producerContract.entry,
-    "zcodeCuaRuntime.windows.entry",
+    "forgeCuaRuntime.windows.entry",
   );
   const addonPath = resolveCanonicalPackagedArtifact(
     sourceRoot,
     producerContract.addon,
-    "zcodeCuaRuntime.windows.nativeAddon",
+    "forgeCuaRuntime.windows.nativeAddon",
   );
   const [entryBytes, addonBytes] = await Promise.all([
     readRegularFileSnapshot(entryPath, "entry", {

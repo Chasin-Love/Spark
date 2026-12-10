@@ -78,7 +78,7 @@ export async function startModelContextBudgetConfigMockServer(
       return;
     }
 
-    if (request.method === "GET" && url.pathname === "/api/v1/zcode-plan/billing/balance") {
+    if (request.method === "GET" && url.pathname === "/api/v1/forge-plan/billing/balance") {
       // Budget E2E does not verify plans; return a legal "plan-free" snapshot, avoiding unrelated 404s from the shared endpoint.
       sendJson(response, {
         code: 0,

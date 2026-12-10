@@ -45,7 +45,7 @@ export function createNodeReplBrowserBrokerProxy(input: {
 }): NodeReplBrowserBrokerProxy {
   const socketPath =
     input.platform === "win32"
-      ? `\\\\.\\pipe\\zcode-node-repl-browser-${randomUUID()}`
+      ? `\\\\.\\pipe\\forge-node-repl-browser-${randomUUID()}`
       : join(tmpdir(), `znrb-${randomUUID()}.sock`);
   const server = createServer((socket) => {
     void handleSocket(socket, input).catch((error) => {

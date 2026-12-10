@@ -457,7 +457,7 @@ attention?: { kind: "permission" | "userInput"; count: number };
 
 1. `displayStatus` 由 desktop renderer 在构建 `WebRemoteControlTaskTarget` 快照时计算；
    `buildWebRemoteControlTaskTargets()` 先读取 task 行携带的 sessions-index activity，再按上述顺序
-   fallback 到 Zustand task runtime state 和 `ZCodeTaskMeta.status`。
+   fallback 到 Zustand task runtime state 和 `ForgeTaskMeta.status`。
 2. mobile 首页只消费 `WebRemoteControlTaskTarget.displayStatus`，不能直接读取 Spark runtime、Repo、Service 或持久化实现。
 3. 同步链路仍是 renderer `syncWebRemoteControlTasks()` -> desktop main -> relay -> mobile bootstrap/listWorkspaces，不新增 mobile 侧状态查询入口。
 4. sessions-index activity 或兼容 task runtime state 变化都要触发重新构建并同步 task snapshot，避免
@@ -563,7 +563,7 @@ currentMobilePage: "home" | "chat"
 进入聊天：
 
 1. 用户打开任务或草稿成功后，设置 `currentMobilePage = "chat"`。
-2. 窄屏聊天显示时，在浏览器历史中记录 `zcodeMobilePage: "chat"`。初次进入聊天用 `pushState`，已标记为 `chat` 时不重复写；当前记录是箭头留下的 `home` 时，用 `replaceState` 复用这一项。
+2. 窄屏聊天显示时，在浏览器历史中记录 `forgeMobilePage: "chat"`。初次进入聊天用 `pushState`，已标记为 `chat` 时不重复写；当前记录是箭头留下的 `home` 时，用 `replaceState` 复用这一项。
 
 返回首页：
 
@@ -648,7 +648,7 @@ pnpm lint
    - 如新增 `displayStatus`，补 schema/类型兼容测试。
 6. `packages/ui/test/webRemoteControlTaskIndex.test.ts`
    - `buildWebRemoteControlTaskTargets()` 按 sessions-index activity → task runtime →
-     `ZCodeTaskMeta.status` 的优先级计算 `displayStatus`。
+     `ForgeTaskMeta.status` 的优先级计算 `displayStatus`。
    - 覆盖 live phase 与 stale runtime/persisted cache 在 running、completed、error 三个方向上的冲突。
    - activity 缺失或为兼容 `draft` 时保持原有 runtime/persisted fallback，持久 `running` 仍不得制造假
      running。

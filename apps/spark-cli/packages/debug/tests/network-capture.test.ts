@@ -19,7 +19,7 @@ describe("network capture", () => {
     expect(
       extractAttribution(
         {
-          "x-zcode-trace-id": "trace-header",
+          "x-forge-trace-id": "trace-header",
         },
         url,
       ),
@@ -43,7 +43,7 @@ describe("network capture", () => {
   });
 
   it("captures HTTP proxy requests and keeps trace-linked records", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-debug-network-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-debug-network-"));
     const upstream = createServer((incoming, response) => {
       response.writeHead(200, {
         "content-type": "text/plain",
@@ -114,7 +114,7 @@ async function requestThroughProxy(proxyPort: number, upstreamPort: number): Pro
         headers: {
           authorization: "Bearer secret",
           "content-type": "text/plain",
-          "x-zcode-trace-id": "trace-net",
+          "x-forge-trace-id": "trace-net",
         },
       },
       (response) => {

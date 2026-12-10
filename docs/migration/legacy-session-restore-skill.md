@@ -2,7 +2,7 @@
 
 ## Background
 
-Legacy Spark session records are backed up to `~/.zcode-bak/v2/sessions`; the current new Spark uses `~/.spark/cli/db/db.sqlite` as the real session/message/part store and `~/.spark/v2/tasks-index.sqlite` as the app-side task list index. When restoring historical tasks, the user first picks the legacy agent, then the workspace to restore, and finally the specific conversation.
+Legacy Spark session records are backed up to `~/.forge-bak/v2/sessions`; the current new Spark uses `~/.spark/cli/db/db.sqlite` as the real session/message/part store and `~/.spark/v2/tasks-index.sqlite` as the app-side task list index. When restoring historical tasks, the user first picks the legacy agent, then the workspace to restore, and finally the specific conversation.
 
 ## Goals
 
@@ -19,7 +19,7 @@ Legacy Spark session records are backed up to `~/.zcode-bak/v2/sessions`; the cu
 
 ## Data mapping
 
-- Legacy source: `~/.zcode-bak/v2/sessions/{workspaceHash}/{legacyTaskId}.json`
+- Legacy source: `~/.forge-bak/v2/sessions/{workspaceHash}/{legacyTaskId}.json`
 - The new session prefers the stable session id from the legacy snapshot, falling back to the legacy task id when missing.
 - Legacy snapshot ID: `meta.taskId`
 - workspace isolation key: `workspaceIdentity?.trim() || workspacePath`
@@ -32,7 +32,7 @@ Legacy Spark session records are backed up to `~/.zcode-bak/v2/sessions`; the cu
 
 ## Skill workflow
 
-By default only the backup source `~/.zcode-bak/v2/sessions` is scanned; the destination is still the current `~/.spark/cli/db/db.sqlite` and `~/.spark/v2/tasks-index.sqlite`. To inspect the original directory, pass `--legacy-dir ~/.spark/v2/sessions` explicitly.
+By default only the backup source `~/.forge-bak/v2/sessions` is scanned; the destination is still the current `~/.spark/cli/db/db.sqlite` and `~/.spark/v2/tasks-index.sqlite`. To inspect the original directory, pass `--legacy-dir ~/.spark/v2/sessions` explicitly.
 
 1. Scan agents:
    `node .agents/skills/restore-legacy-sessions/scripts/scan-legacy-sessions.mjs agents`
@@ -46,7 +46,7 @@ By default only the backup source `~/.zcode-bak/v2/sessions` is scanned; the des
    - `needs-task-index`: the CLI DB has it, but the task-index lacks the index entry; the index must be added.
    - `needs-full-import`: both sides are missing; a full import is needed.
 5. After confirming a single conversation to restore, run the restore script:
-   `node .agents/skills/restore-legacy-sessions/scripts/restore-conversation.mjs --snapshot ~/.zcode-bak/v2/sessions/<workspaceHash>/<legacyTaskId>.json`
+   `node .agents/skills/restore-legacy-sessions/scripts/restore-conversation.mjs --snapshot ~/.forge-bak/v2/sessions/<workspaceHash>/<legacyTaskId>.json`
 
 ## Safety constraints
 

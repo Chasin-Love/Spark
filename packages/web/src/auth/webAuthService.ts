@@ -245,13 +245,13 @@ export class WebAuthService {
       redirectUri,
     });
 
-    const token = exchange.tokenSet.zcodeJwtToken;
+    const token = exchange.tokenSet.forgeJwtToken;
     if (
       !token ||
       !(await this.repo.commitPrimarySession(
         {
           provider,
-          zcodeJwtToken: token,
+          forgeJwtToken: token,
           userInfo: exchange.userInfo,
           revision: this.runtime.createNonce(),
           ...(exchange.tokenSet.accessToken

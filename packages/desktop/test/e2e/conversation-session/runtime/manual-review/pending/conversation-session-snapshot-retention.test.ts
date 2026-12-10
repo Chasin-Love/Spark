@@ -50,14 +50,14 @@ test(
       assert.deepEqual(
         await page.evaluate((allowEmptyTrajectoryBridge) => {
           return Object.keys(window).filter((key) => {
-            if (!/^__zcode.*StoreE2E$/u.test(key)) return false;
+            if (!/^__forge.*StoreE2E$/u.test(key)) return false;
             // The existing production build unconditionally exposes this no-history entry. Keep it and accept only an empty request; do not delete the root to fake reclamation.
-            if (allowEmptyTrajectoryBridge && key === "__zcodeModelTrajectoryStoreE2E") {
+            if (allowEmptyTrajectoryBridge && key === "__forgeModelTrajectoryStoreE2E") {
               const bridge = (
                 window as Window & {
-                  __zcodeModelTrajectoryStoreE2E?: { getState(): { pendingRequest: unknown } };
+                  __forgeModelTrajectoryStoreE2E?: { getState(): { pendingRequest: unknown } };
                 }
-              ).__zcodeModelTrajectoryStoreE2E;
+              ).__forgeModelTrajectoryStoreE2E;
               return bridge?.getState().pendingRequest !== null;
             }
             return true;

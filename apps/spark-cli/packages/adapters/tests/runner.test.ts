@@ -478,7 +478,7 @@ describe("AiSdkModelAdapter", () => {
             {
               toolCallId: "toolu_1",
               toolName: "web_search",
-              input: { query: "zcode" },
+              input: { query: "forge" },
               output: [{ type: "web_search_result", url: "https://example.com", title: "Example" }],
               providerExecuted: true,
               providerMetadata: { provider: { id: "result_1" } },
@@ -532,7 +532,7 @@ describe("AiSdkModelAdapter", () => {
       {
         id: "toolu_1",
         name: "web_search",
-        input: { query: "zcode" },
+        input: { query: "forge" },
         output: [{ type: "web_search_result", url: "https://example.com", title: "Example" }],
         providerExecuted: true,
         providerMetadata: { provider: { id: "result_1" } },
@@ -919,13 +919,13 @@ describe("AiSdkModelAdapter", () => {
       "x-query-id": "generate",
       "x-request-id": "model_req_generate",
       "x-session-id": "generate",
-      "x-zcode-session-type": "main",
-      "x-zcode-trace-id": "trace_generate",
+      "x-forge-session-type": "main",
+      "x-forge-trace-id": "trace_generate",
     });
   });
 
   it("writes raw AI SDK request and response bodies in development mode", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-"));
     const runtime: AiSdkModelRuntime = {
       async generateText(options) {
         return {
@@ -1031,7 +1031,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("does not write model-io for a generate request marked to skip transcripts", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-skip-transcript-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-skip-transcript-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         return {
@@ -1071,7 +1071,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("reuses normalized native-null tool input in generateText model-io", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-generate-null-tool-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-generate-null-tool-"));
     const logs: CapturedLog[] = [];
     const runtime: AiSdkModelRuntime = {
       async generateText() {
@@ -1142,7 +1142,7 @@ describe("AiSdkModelAdapter", () => {
 
   it("writes raw AI SDK request and response bodies for streamText in development mode", async () => {
     // Regression case: the desktop/protocol side defaults to streaming; the old implementation did not write model-io; this ensures streaming also lands on disk.
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-stream-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-stream-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -1267,7 +1267,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("writes request payload into model-io when streamText fails before response metadata", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-stream-fail-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-stream-fail-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -1341,7 +1341,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("prefers stream result request body when fullStream fails during consumption", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-stream-consume-fail-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-stream-consume-fail-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -1411,7 +1411,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("does not wait for pending stream response metadata after mid-stream abort", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-stream-abort-pending-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-stream-abort-pending-"));
     const abortController = new AbortController();
     const pendingResponse = new Promise<never>(() => undefined);
     const runtime: AiSdkModelRuntime = {
@@ -1464,7 +1464,7 @@ describe("AiSdkModelAdapter", () => {
       })();
 
       await waitForTest(20);
-      abortController.abort(new Error("ZCode Protocol session stopped"));
+      abortController.abort(new Error("Forge Protocol session stopped"));
 
       await expect(
         Promise.race([drainStream, waitForTest(500).then(() => "timeout")]),
@@ -1475,7 +1475,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("keeps failed stream request body messages full across repeated model-io records", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-stream-fail-full-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-stream-fail-full-"));
     let callCount = 0;
     const runtime: AiSdkModelRuntime = {
       async generateText() {
@@ -1540,7 +1540,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("appends model-io records into one session file and stores repeated messages as deltas", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-session-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-session-"));
     const runtime: AiSdkModelRuntime = {
       async generateText(options) {
         return {
@@ -1623,7 +1623,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("writes a bounded tail baseline when production model-io cache is missing", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-tail-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-tail-"));
     const filePath = join(debugDir, "model-io-sess_tail.jsonl");
     const longMessages = Array.from({ length: 70 }, (_, index) => ({
       role: index % 2 === 0 ? "user" : "assistant",
@@ -1700,7 +1700,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("resets an oversized production model-io session file before writing", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-reset-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-reset-"));
     const filePath = join(debugDir, "model-io-sess_reset.jsonl");
     const longMessages = Array.from({ length: 70 }, (_, index) => ({
       role: index % 2 === 0 ? "user" : "assistant",
@@ -1776,7 +1776,7 @@ describe("AiSdkModelAdapter", () => {
   it("caps production model-io session files at 3 and evicts the oldest", async () => {
     // Production mode (SPARK_RUNTIME_ENV=production) writes rollout with a cap; here an explicit debugDir verifies the eviction logic.
     // One file per session: after writing 5 sessions in order, only the newest 3 should remain.
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-rollout-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-rollout-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -1837,7 +1837,7 @@ describe("AiSdkModelAdapter", () => {
   });
 
   it("keeps complete production ModelIO records and all session files when full retention is enabled", async () => {
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-full-retention-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-full-retention-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -1927,7 +1927,7 @@ describe("AiSdkModelAdapter", () => {
 
   it("does not record model-io in test env (SPARK_RUNTIME_ENV=test)", async () => {
     // Safety net: test mode must not produce disk side effects.
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-testenv-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-testenv-"));
     const runtime: AiSdkModelRuntime = {
       async generateText() {
         throw new Error("not used");
@@ -2067,12 +2067,12 @@ describe("AiSdkModelAdapter", () => {
     });
     expect(captured[0]?.headers).toMatchObject({
       "x-request-id": "model_req_1",
-      "x-zcode-session-type": "main",
+      "x-forge-session-type": "main",
     });
     expect(captured[1]?.headers).toMatchObject({
       "x-request-id": events[3].requestId,
-      "x-zcode-session-type": "main",
-      "x-zcode-trace-id": "trace_retry",
+      "x-forge-session-type": "main",
+      "x-forge-trace-id": "trace_retry",
     });
   });
 
@@ -3476,8 +3476,8 @@ describe("AiSdkModelAdapter", () => {
       "x-query-id": "stream",
       "x-request-id": "model_req_stream",
       "x-session-id": "stream",
-      "x-zcode-session-type": "subagent",
-      "x-zcode-trace-id": "trace_stream",
+      "x-forge-session-type": "subagent",
+      "x-forge-trace-id": "trace_stream",
     });
     expect(captured?.allowSystemInMessages).toBe(true);
     expect(events).toEqual([
@@ -3652,12 +3652,12 @@ describe("AiSdkModelAdapter", () => {
     });
     expect(captured[0]?.headers).toMatchObject({
       "x-request-id": "model_req_stream_retry",
-      "x-zcode-session-type": "subagent",
+      "x-forge-session-type": "subagent",
     });
     expect(captured[1]?.headers).toMatchObject({
       "x-request-id": statusEvents[3].requestId,
-      "x-zcode-session-type": "subagent",
-      "x-zcode-trace-id": "trace_stream_retry",
+      "x-forge-session-type": "subagent",
+      "x-forge-trace-id": "trace_stream_retry",
     });
     expect(streamEvents).toEqual([
       { type: "start" },
@@ -5187,7 +5187,7 @@ describe("AiSdkModelAdapter", () => {
   ])(
     "reuses normalized final $name in stream model-io without warning twice",
     async ({ aggregateInput, delta, expectedLog, rawInput, slug }) => {
-      const debugDir = await mkdtemp(join(tmpdir(), `zcode-model-io-${slug}-tool-`));
+      const debugDir = await mkdtemp(join(tmpdir(), `forge-model-io-${slug}-tool-`));
       const logs: CapturedLog[] = [];
       const toolCallId = `call_model_io_${slug}`;
       const runtime: AiSdkModelRuntime = {
@@ -7077,7 +7077,7 @@ describe("AiSdkModelAdapter", () => {
     // Regression (v3.2.6/v3.3.0): after the stream produced chunks, an abort leaves the request/response aggregation
     // promise of the AI SDK never settling; if the model-io recording on the failure path awaits without bound, the catch deadlocks,
     // the turn never ends, and every subsequent send of the session reports "A prompt is already running for this session".
-    const debugDir = await mkdtemp(join(tmpdir(), "zcode-model-io-abort-hang-"));
+    const debugDir = await mkdtemp(join(tmpdir(), "forge-model-io-abort-hang-"));
     const abortController = new AbortController();
     const runtime: AiSdkModelRuntime = {
       async generateText() {
@@ -7456,7 +7456,7 @@ function startPlanRegistryConfig(runtimeHeader: string) {
       "account:bigmodel-start-plan": {
         kind: "anthropic" as const,
         apiKey: "client-id.client-secret",
-        baseURL: "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+        baseURL: "https://forge.z.ai/api/v1/forge-plan/anthropic",
         headers: {
           "X-Runtime-Token": runtimeHeader,
         },
@@ -7464,7 +7464,7 @@ function startPlanRegistryConfig(runtimeHeader: string) {
       "account:zai-start-plan": {
         kind: "anthropic" as const,
         apiKey: "client-id.client-secret",
-        baseURL: "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+        baseURL: "https://forge.z.ai/api/v1/forge-plan/anthropic",
         headers: {
           "X-Runtime-Token": runtimeHeader,
         },

@@ -295,7 +295,7 @@ function buildRestorePlan(snapshotPath) {
   const title = optionalString(meta.title) || "Untitled session";
   const mode = optionalString(meta.mode) || "build";
   const model = optionalString(meta.model) || "";
-  const traceId = optionalString(meta.traceId) || `zcode-${restoredTaskId}`;
+  const traceId = optionalString(meta.traceId) || `forge-${restoredTaskId}`;
   const createdAt = optionalNumber(meta.createdAt) ?? Date.now();
   const updatedAt = optionalNumber(meta.updatedAt) ?? createdAt;
 

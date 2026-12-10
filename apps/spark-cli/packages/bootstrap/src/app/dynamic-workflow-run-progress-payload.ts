@@ -27,7 +27,7 @@ import { mintActorSessionId } from "./workflow-driver.js";
  *
  * Adding an event kind is zero-change **in this function**, exactly what "not reshaping field names" buys: `type` takes the discriminant,
  * payload is the rest, and there is no per-kind branch here to miss. **But the downstream does have one per-kind switch**:
- * `applyWorkflowRunEvent` in `zcode-protocol-v4/product-projection.ts` reduces kind by kind, and its
+ * `applyWorkflowRunEvent` in `forge-protocol-v4/product-projection.ts` reduces kind by kind, and its
  * `eventType` parameter is `string`, not `RunEvent["type"]`, so tsc does not report a missed branch - when adding an event kind,
  * go read that switch; do not count on the compiler.
  */

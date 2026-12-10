@@ -65,7 +65,7 @@ Model 已绑定的 Access + Base URL
          原远端开关 → HTTPS 约束 → 官方版本请求安全校验 / 重试 / 降级
 ```
 
-- Keep the official `z.ai`/`bigmodel.cn` root domains and subdomains and the `api.z.ai`/`zcode.z.ai` exact test-domain rules; do not widen the hostname boundary.
+- Keep the official `z.ai`/`bigmodel.cn` root domains and subdomains and the `api.z.ai`/`forge.z.ai` exact test-domain rules; do not widen the hostname boundary.
 - Only the manual special Access entry is canceled this time; the original security-check rules for personal/team accounts stay. Start/Off-Peak priority exclusion remains effective.
 - Keep the existing request security check, switch, cache, error, and cancellation semantics; no second set of check state.
 - This item supersedes the manual special Access independent-admission parts of [Todo111](./todo-111-zhipu-coding-plan-api-key-and-standard-api-templates.md) and Todo136; Todo142's account exception is kept (those two documents only remain in official versions).
@@ -112,7 +112,7 @@ Candidates come from public third-party provider preset collections (verified th
 
 ## 5. Implementation entries and acceptance
 
-The configuration entry is `config/provider/zcode-builtin.json`; edit only the production source, generate test config via `pnpm provider:config:sync-test`, and run `pnpm provider:config:check-test`. Increment per the actual latest revision, not fixed to this round's baseline 28, and do not auto-publish live config.
+The configuration entry is `config/provider/forge-builtin.json`; edit only the production source, generate test config via `pnpm provider:config:sync-test`, and run `pnpm provider:config:check-test`. Increment per the actual latest revision, not fixed to this round's baseline 28, and do not auto-publish live config.
 
 Access and read boundaries: focus on `packages/provider/src/config/`, `packages/provider/src/resolver.ts`, `packages/provider-node/`, and existing persistence/import consumers; the security-check admission entry is `apps/spark-cli/packages/adapters/src/model/model-execution.ts`. Display entries are `packages/ui/src/lib/modelVisionBadge.ts`, `modelSelectionGroups.ts`, the settings page `ProviderFormControls.tsx`, and its props passing chain.
 

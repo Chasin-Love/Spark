@@ -4,9 +4,9 @@ import {
   type SessionEvent,
   type TurnInputIntentMetadata,
 } from "@spark/contracts";
-import { queueItemSchema } from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { inputIntentMetadataFromQueueItem } from "../src/zcode-protocol-v4/commands/input-intent.js";
+import { queueItemSchema } from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
+import { inputIntentMetadataFromQueueItem } from "../src/forge-protocol-v4/commands/input-intent.js";
 
 const intent: TurnInputIntentMetadata = {
   sourceCommandId: "source-command",

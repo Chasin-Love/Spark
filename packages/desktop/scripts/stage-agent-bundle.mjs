@@ -32,7 +32,7 @@ const STAGED_NODE_REPL_HOST_ENTRIES = [
   "dist",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker.
-  ".zcode-plugin",
+  ".forge-plugin",
   "package.json",
   "README.md",
   "scripts",
@@ -51,7 +51,7 @@ export function resolveAgentBundlePaths({ repoRoot, platformKey }) {
 /**
  * Rebuild the glm directory cleanly and then copy. Clearing is deliberate: electron-builder copies the whole directory
  * bundled-agents/<platform>/glm → resources/glm, and native binaries left by the last build in the local working tree
- * (zcode-agent / zcode-acp etc.) and the old meta would be packed into the installer together (a clean CI checkout would not have them, a local one does).
+ * (forge-agent / forge-acp etc.) and the old meta would be packed into the installer together (a clean CI checkout would not have them, a local one does).
  */
 export async function stageAgentBundle({ repoRoot, platformKey, log = console.log }) {
   const { cliBundlePath, glmDir, stagedBundlePath, stagedMetaPath } = resolveAgentBundlePaths({

@@ -20,7 +20,7 @@ import {
 const exec = promisify(execFile);
 const state = () =>
   browser.execute(() => {
-    const api = (window as Window & { zcode?: IPlatformService }).zcode;
+    const api = (window as Window & { forge?: IPlatformService }).forge;
     if (!api?.getPreinstalledToolsState) throw new Error("预装工具 API 未就绪");
     return api.getPreinstalledToolsState();
   });

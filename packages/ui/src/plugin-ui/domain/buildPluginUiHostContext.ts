@@ -38,7 +38,7 @@ export function buildPluginUiHostContext(input: PluginUiHostContextInput): McpUi
     },
     safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 },
     platform: "desktop",
-    userAgent: "zcode",
+    userAgent: "forge",
     timeZone: input.timeZone ?? resolveTimeZone(),
     // The desktop host always has hover and no touch.
     deviceCapabilities: { hover: true, touch: false },

@@ -8,7 +8,7 @@ start Agents in parallel once the host is ready, so database initialization must
 
 On 2026-07-15 on `mac-studio`, when two remote workspaces started simultaneously: both Agents entered SQLite
 migration, and one threw `database is locked` in the migration prelude and exited. The App
-then only saw `ZCode agent transport closed`, appearing as the other workspace in the same group not reconnecting.
+then only saw `Forge agent transport closed`, appearing as the other workspace in the same group not reconnecting.
 
 The existing `migration-runner` runs `pragma journal_mode = wal` first and only later sets
 `pragma busy_timeout = 5000`; meanwhile the `schema_migration` table creation also sits outside the migration

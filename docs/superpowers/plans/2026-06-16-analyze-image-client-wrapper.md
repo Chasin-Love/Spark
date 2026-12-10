@@ -82,7 +82,7 @@ describe("analyze-image contracts", () => {
 
   it.each([
     "https://open.bigmodel.cn/api/anthropic/v1",
-    "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+    "https://forge.z.ai/api/v1/forge-plan/anthropic",
     "https://api.z.ai/anthropic",
   ])("allows AnalyzeImage-capable host %s", (baseURL) => {
     expect(isAnalyzeImageCapableBaseURL(baseURL)).toBe(true);
@@ -278,7 +278,7 @@ Expected: pass。
 
 ```bash
 git add apps/spark-cli/packages/contracts/src/tools/analyze-image.ts apps/spark-cli/packages/contracts/src/tools/index.ts apps/spark-cli/packages/contracts/tests/analyze-image.test.ts
-git commit -m "feat(zcode-cli): add analyze image tool contract"
+git commit -m "feat(forge-cli): add analyze image tool contract"
 ```
 
 ### Task 2: Add the core AnalyzeImage tool handler
@@ -922,7 +922,7 @@ Expected: pass。
 
 ```bash
 git add apps/spark-cli/packages/core/src/tool/handlers/analyze-image.ts apps/spark-cli/packages/core/src/tool/handlers/analyze-image-support.ts apps/spark-cli/packages/core/src/tool/handlers/index.ts apps/spark-cli/packages/core/src/runtime/methods/config.ts apps/spark-cli/packages/core/tests/analyze-image.test.ts apps/spark-cli/packages/core/tests/main-tool-pool.test.ts
-git commit -m "feat(zcode-cli): add AnalyzeImage client wrapper"
+git commit -m "feat(forge-cli): add AnalyzeImage client wrapper"
 ```
 
 ### Task 3: Adapter projects provider-native analyze_image
@@ -1249,7 +1249,7 @@ Expected: pass。
 
 ```bash
 git add apps/spark-cli/packages/adapters/src/model/tool-transform.ts apps/spark-cli/packages/adapters/src/model/anthropic-stream-compat.ts apps/spark-cli/packages/adapters/tests/websearch.test.ts apps/spark-cli/packages/adapters/tests/registry.test.ts apps/spark-cli/packages/adapters/tests/runner.test.ts
-git commit -m "feat(zcode-cli): route analyze image through provider-native side request"
+git commit -m "feat(forge-cli): route analyze image through provider-native side request"
 ```
 
 ### Task 4: Provider anomaly and corrupted tool input regression
@@ -1369,7 +1369,7 @@ Expected: pass, and the test output does not contain `model.tool_input.normalize
 
 ```bash
 git add apps/spark-cli/packages/adapters/src/model/anthropic-stream-compat.ts apps/spark-cli/packages/adapters/src/model/streaming-tool-call-assembler.ts apps/spark-cli/packages/adapters/tests/registry.test.ts
-git commit -m "fix(zcode-cli): isolate unauthorized analyze_image provider tool output"
+git commit -m "fix(forge-cli): isolate unauthorized analyze_image provider tool output"
 ```
 
 ### Task 5: End-to-end provider-visible acceptance
@@ -1471,7 +1471,7 @@ Do not treat a green object-level `ModelToolContract` test as sufficient without
 
 ```bash
 git add apps/spark-cli/packages/contracts apps/spark-cli/packages/core apps/spark-cli/packages/adapters
-git commit -m "test(zcode-cli): verify AnalyzeImage provider-visible request bodies"
+git commit -m "test(forge-cli): verify AnalyzeImage provider-visible request bodies"
 ```
 
 ## Risks and handling

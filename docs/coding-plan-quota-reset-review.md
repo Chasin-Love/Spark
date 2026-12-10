@@ -36,7 +36,7 @@ UI components (packages/ui/components/coding-plan-quota-reset/*)
 ## 3. Joint-Debugging Runtime Observations (`~/.spark/v2/logs/2026-08-12.log`)
 
 - 500+ `[coding-plan-reset] status refresh failed` entries that day, **none succeeded**.
-- Error evolution: `bigmodel_coding_plan_api_key_required` (11-13h, key not in place) → 2007 (main) + 3101/429/zcode_jwt_required mixed.
+- Error evolution: `bigmodel_coding_plan_api_key_required` (11-13h, key not in place) → 2007 (main) + 3101/429/forge_jwt_required mixed.
 - **2007 persists after the JWT fix (16:07 bundle / 16:14 process)** (41 entries, including the latest at 16:26:28.680),
   and 0 `maas_jwt_required` entries (guard not triggered) ⇒ the request was sent with the MaaS JWT, **2007 is a backend → MAAS link problem**, pending backend investigation by request-id.
 - 429 occurred 11 times: the 60s polling under the four-interface rate limit should not trigger it; suspected multi-entry/multi-tab concurrent replay; low frequency, not blocking for now.

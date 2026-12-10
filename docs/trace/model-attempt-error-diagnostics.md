@@ -34,8 +34,8 @@ json_extract_scalar(attributes, '$["error.cause.code"]')
 json_extract_scalar(attributes, '$["error.cause.message"]')
 ```
 
-These fields can be aggregated together with `zcode.model_attempt.error_category`,
-`zcode.model_attempt.failure_stage`, HTTP status codes and request/session ids.
+These fields can be aggregated together with `forge.model_attempt.error_category`,
+`forge.model_attempt.failure_stage`, HTTP status codes and request/session ids.
 
 ## Todo103 merge boundaries and acceptance
 

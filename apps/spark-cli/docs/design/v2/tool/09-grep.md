@@ -83,7 +83,7 @@ a zero-length regex match still keeps an empty-string entry, as in native ripgre
 
 The Node adapter runs content search by default with the ripgrep WASM capability shipped with the package. WASM ripgrep is an infrastructure-layer detail: it is not exposed to core, does not require the user's system to have `rg` installed, and does not run external commands through a shell. The adapter must keep a controlled JS fallback, for WASM initialization failure, a packaging environment that does not support WASI, or test injection; the fallback's behavior should stay as consistent as possible with the ripgrep output contract.
 
-The first version adds no `ZCODE_` environment variable switch. Both the ordinary npm package and the SEA package must include the ripgrep WASM runtime code in the release artifact, see `docs/design/v2/tool/11-ripgrep-wasm-packaging.md`.
+The first version adds no `FORGE_` environment variable switch. Both the ordinary npm package and the SEA package must include the ripgrep WASM runtime code in the release artifact, see `docs/design/v2/tool/11-ripgrep-wasm-packaging.md`.
 
 ## Result budget
 

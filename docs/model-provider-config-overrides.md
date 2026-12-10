@@ -25,7 +25,7 @@ The merge rule is uniformly fill-only:
 - After missing metadata is filled in, the existing `writeProviderStoreFile` persistence flow is unchanged.
 
 The current fill-in data source uses the repo-root
-`models_catalog_china_llm_zcode_2026-06-03.json`。`apps/spark-cli/api.json` / models-dev
+`models_catalog_china_llm_forge_2026-06-03.json`。`apps/spark-cli/api.json` / models-dev
 snapshot does not participate in the App config catalog merge.
 
 ## Configuration priority

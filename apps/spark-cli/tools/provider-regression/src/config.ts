@@ -109,8 +109,8 @@ export async function loadConfiguration(providersFile: string, listFile: string)
     };
   });
   const resolution = new ProviderConfigResolver().resolve({
-    zcodeBuiltinProviders: ProviderConfigMap.empty(),
-    zcodeBuiltinProviderTemplates: builtin.config.providerTemplates,
+    forgeBuiltinProviders: ProviderConfigMap.empty(),
+    forgeBuiltinProviderTemplates: builtin.config.providerTemplates,
     sparkBuiltinModelRules: builtin.config.modelConfigRules,
     personalProviders: parsePersonalProviderConfigMap({ providerRules: rules }),
     personalModels:

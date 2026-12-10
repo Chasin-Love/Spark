@@ -23,8 +23,8 @@ vi.mock("../src/plugins.js", async (importOriginal) => {
   };
 });
 
-import { listPlugins } from "../src/zcode-protocol/plugins.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { listPlugins } from "../src/forge-protocol/plugins.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 describe("plugins protocol logger propagation", () => {
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe("plugins protocol logger propagation", () => {
   it("forwards the protocol logger to degraded plugin cache handling", async () => {
     const logger = createLogger();
 
-    await listPlugins({ logger } as ZCodeProtocolAgentServerContext, {
+    await listPlugins({ logger } as ForgeProtocolAgentServerContext, {
       workspace: { workspaceKey: "/workspace", workspacePath: "/workspace" },
     });
 

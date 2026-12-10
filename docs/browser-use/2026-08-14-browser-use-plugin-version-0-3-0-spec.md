@@ -13,7 +13,7 @@ the official seed, SEA, and the MCP runtime must never expose different versions
 These five current version sources of truth must uniformly be `0.3.0`:
 
 1. `apps/spark-cli/packages/browser-use-plugin/package.json`；
-2. `apps/spark-cli/packages/browser-use-plugin/.zcode-plugin/plugin.json`；
+2. `apps/spark-cli/packages/browser-use-plugin/.forge-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`；
 4. SEA `officialSeaPlugins`；
 5. MCP `NODE_REPL_SERVER_VERSION`。

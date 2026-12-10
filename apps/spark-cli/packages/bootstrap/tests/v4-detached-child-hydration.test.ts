@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createInMemorySessionEventStore, createSqliteSessionStore } from "@spark/adapters/storage";
-import { conversationTopic } from "@spark/shared/zcode-protocol-v4";
+import { conversationTopic } from "@spark/shared/forge-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -33,15 +33,15 @@ import type {
   TurnId,
 } from "@spark/contracts";
 import { SessionEventType } from "@spark/contracts";
-import { createConversationV4Gateway } from "../src/zcode-protocol/v4-bridge.js";
+import { createConversationV4Gateway } from "../src/forge-protocol/v4-bridge.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  ForgeProtocolAgentServerContext,
+  ForgeProtocolSessionRecord,
+} from "../src/forge-protocol/server-types.js";
 
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-const WORKSPACE_PATH = "/tmp/zcode-detached-child";
+const WORKSPACE_PATH = "/tmp/forge-detached-child";
 const PARENT_SESSION_ID = "sess_parent_chat" as SessionId;
 const CHILD_SESSION_ID = "sess_actor_child" as SessionId;
 
@@ -155,7 +155,7 @@ async function seedActorTranscriptPrefix(
  * the runtime model selection for contextWindow resolution (getSessionModelSelection), and workspace. The rest may stay empty;
  * when missing, the gateway seed hook returns null for a child anyway (a child never has a record).
  */
-function makeBackingRecord(eventStore: SessionEventStorePort): ZCodeProtocolSessionRecord {
+function makeBackingRecord(eventStore: SessionEventStorePort): ForgeProtocolSessionRecord {
   return {
     app: {
       readToolResultArtifact: async () => ({ content: "" }),
@@ -178,13 +178,13 @@ function makeBackingRecord(eventStore: SessionEventStorePort): ZCodeProtocolSess
       workspaceKey: `local:${WORKSPACE_PATH}`,
       workspacePath: WORKSPACE_PATH,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as ForgeProtocolSessionRecord;
 }
 
 function makeContext(input: {
-  sessions: Map<string, ZCodeProtocolSessionRecord>;
+  sessions: Map<string, ForgeProtocolSessionRecord>;
   store: TestSessionStore;
-}): ZCodeProtocolAgentServerContext {
+}): ForgeProtocolAgentServerContext {
   const context = {
     appRuntimePreferences: {
       askUserQuestionAutoResolutionEnabled: false,
@@ -198,7 +198,7 @@ function makeContext(input: {
     sessions: input.sessions,
     v4Interactions: { resolve: () => false },
     workspaceModelCatalogs: new Map(),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
   return context;
 }
 
@@ -252,7 +252,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
   let store: TestSessionStore;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-detached-child-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-detached-child-"));
     store = await createSqliteSessionStore({ dbPath: join(tempRoot, "sessions.db") });
   });
 
@@ -281,7 +281,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
     await seedActorTranscriptPrefix(store, CHILD_SESSION_ID, "actor");
 
     const eventStore = createInMemorySessionEventStore();
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(eventStore)],
     ]);
     const context = makeContext({ sessions, store });
@@ -308,7 +308,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
 
     const eventStore = createInMemorySessionEventStore();
     // The registry holds only a session unrelated to this child: parentID finds no resident record.
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(eventStore)],
     ]);
     const context = makeContext({ sessions, store });
@@ -329,7 +329,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
 
     const ownEventStore = createInMemorySessionEventStore();
     const parentEventStore = createInMemorySessionEventStore();
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(parentEventStore)],
       [CHILD_SESSION_ID, makeBackingRecord(ownEventStore)],
     ]);

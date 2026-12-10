@@ -7,7 +7,7 @@ Spark once offered three UI zoom levels: small, normal, large. Entries included 
 ## Goal
 
 - Remove the user-visible UI zoom feature.
-- Remove the logic restoring `zcode-zoom-level` at startup, so historical zoom factors stop affecting first paint.
+- Remove the logic restoring `forge-zoom-level` at startup, so historical zoom factors stop affecting first paint.
 - Remove Actual Size / Zoom In / Zoom Out and their shortcuts from the desktop View menu.
 - Remove the UI zoom entries from the UI settings page and account menu.
 - Remove the APIs in platform/preload/web fallback dedicated to UI zoom.
@@ -16,7 +16,7 @@ Spark once offered three UI zoom levels: small, normal, large. Entries included 
 
 - Do not remove the macOS window green button's zoom/maximize/fullscreen behavior.
 - Do not remove zoom with its own semantics in business canvases, graphs, PDF, documents or animation components.
-- Do not actively migrate or clean the historical `zcode-zoom-level` key in users' `localStorage`; it lapses naturally once code stops reading it.
+- Do not actively migrate or clean the historical `forge-zoom-level` key in users' `localStorage`; it lapses naturally once code stops reading it.
 
 ## Impact Surface
 

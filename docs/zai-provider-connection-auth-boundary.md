@@ -12,7 +12,7 @@ Spark's ZAI / BigModel built-in model provider mutual-exclusion boundary is deci
 - `providerFamilyDomain` is written only on a successful OAuth login or API Key save in WelcomeScreen.
 - `providerFamilyDomainMigrated` marks whether old data has been migrated, avoiding an auto-restore from the old `oauth:active_provider` after the user signs out.
 - The current App OAuth login provider keeps using `oauth:active_provider`, representing only the auth fact.
-- The ZAI login mirror uses `oauth:zai:*`, where `zcodejwttoken` is the ZAI Start Plan runtime's JWT.
+- The ZAI login mirror uses `oauth:zai:*`, where `forgejwttoken` is the ZAI Start Plan runtime's JWT.
 - The BigModel login mirror uses `oauth:bigmodel:*`.
 - The standalone provider connection is no longer a source of truth.
 
@@ -30,7 +30,7 @@ Spark's ZAI / BigModel built-in model provider mutual-exclusion boundary is deci
 ## Runtime projection
 
 - The provider registry only syncs the ZAI / BigModel group matching the current `providerFamilyDomain`.
-- ZAI Start Plan projects `zcodejwttoken` into the registry only when `providerFamilyDomain === "zai"`.
+- ZAI Start Plan projects `forgejwttoken` into the registry only when `providerFamilyDomain === "zai"`.
 - Coding Plan key refresh should only happen after a login or explicit Connect; ordinary preset metadata sync never restores an old key across providers.
 
 ## Data migration

@@ -1,11 +1,11 @@
-import { resolveModelSelectionAtAdmission } from "../src/zcode-protocol-v4/commands/input-admission.js";
+import { resolveModelSelectionAtAdmission } from "../src/forge-protocol-v4/commands/input-admission.js";
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import {
   isConversationInputAdmissionCommand,
   resolveInputCommandForAdmission,
-} from "../src/zcode-protocol/v4-bridge.js";
-import { inputIntentMetadata } from "../src/zcode-protocol-v4/commands/input-intent.js";
+} from "../src/forge-protocol/v4-bridge.js";
+import { inputIntentMetadata } from "../src/forge-protocol-v4/commands/input-intent.js";
 
 function envelope(type: CommandEnvelope["type"], payload: unknown): CommandEnvelope {
   return {

@@ -750,10 +750,10 @@ async function expectComposerText(paneTestId: string, text: string): Promise<voi
             (
               input as
                 | (HTMLElement & {
-                    __zcodeLexicalInputE2E?: { getText: () => string };
+                    __forgeLexicalInputE2E?: { getText: () => string };
                   })
                 | undefined
-            )?.__zcodeLexicalInputE2E?.getText() === expectedText
+            )?.__forgeLexicalInputE2E?.getText() === expectedText
           );
         },
         paneTestId,

@@ -2,7 +2,7 @@ import { AvatarCluster, SpineRail } from "@/app-shell/WorkflowRunSpineParts.js";
 import { buildWorkflowTimeline } from "@/components/workflow-timeline/timeline-model.js";
 import "@/styles.css";
 import { createRoot } from "react-dom/client";
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import type { WorkflowRunCardSummary } from "@/ToolCallBlocks/shared.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";

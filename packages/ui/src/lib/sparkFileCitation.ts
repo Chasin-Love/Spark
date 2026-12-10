@@ -57,11 +57,11 @@ const PREVIEW_EXTENSION_TO_KIND: Readonly<Record<string, SparkFileCitationPrevie
 };
 /**
  * The canonical directive name is `spark-file-citation`.
- * LEGACY COMPAT: the previous name `zcode-file-citation` in saved conversations is normalized to the
+ * LEGACY COMPAT: the previous name `forge-file-citation` in saved conversations is normalized to the
  * canonical name before parsing. Both names have 5 letters before the dash, so offsets do not move.
  */
 export function normalizeFileCitationDirectiveName(content: string): string {
-  return content.replace(/(:{1,3})zcode-file-citation(?=\{)/giu, "$1spark-file-citation");
+  return content.replace(/(:{1,3})forge-file-citation(?=\{)/giu, "$1spark-file-citation");
 }
 
 const SPARK_FILE_CITATION_DIRECTIVE_NAME = "spark-file-citation";

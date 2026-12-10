@@ -44,7 +44,7 @@ describe("桌面端容器 headless boot demo", () => {
     );
 
     expect(mainWindow).toBeTruthy();
-    expect(mainWindow?.title).toBe("ZCode");
+    expect(mainWindow?.title).toBe("Forge");
     expect(mainWindow?.visible).toBe(true);
 
     // Fix reason: the v4 renderer URL only carries startup/recovery parameters; workspace binding has moved into the store.

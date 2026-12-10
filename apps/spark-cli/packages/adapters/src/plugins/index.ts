@@ -120,7 +120,7 @@ export {
 } from "./version-compare.js";
 
 const SPARK_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const FORGE_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const FIRST_PLUGIN_PRIORITY = 1_000;
@@ -903,9 +903,9 @@ async function findManifest(
   if (await materials.fileExists(sparkPath)) {
     return sparkPath;
   }
-  const zcodePath = join(rootPath, ZCODE_MANIFEST_PATH);
-  if (await materials.fileExists(zcodePath)) {
-    return zcodePath;
+  const forgePath = join(rootPath, FORGE_MANIFEST_PATH);
+  if (await materials.fileExists(forgePath)) {
+    return forgePath;
   }
 
   // Compatible with different manifest directory conventions, and the discovery phase falls back in a stable priority.

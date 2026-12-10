@@ -9,8 +9,8 @@ const packageRoot = resolve(import.meta.dirname, "..");
 // the __require shim has no require available in ESM scope; CJS dependencies dragged in by @spark/core (yaml ->
 // require("process")) throw at **module evaluation time**, and the plugin host await import() fails directly,
 // showing as 0 tools registered, with mcp__node_repl__js completely invisible on the model side. Inject a real createRequire.
-const nodeRequireBanner = `import { createRequire as __zcodeCreateRequire } from "node:module";
-const require = __zcodeCreateRequire(import.meta.url);`;
+const nodeRequireBanner = `import { createRequire as __forgeCreateRequire } from "node:module";
+const require = __forgeCreateRequire(import.meta.url);`;
 
 // On the formal package, Computer Use was once completely
 // unavailable - every CUA call either waited for the MCP client timeout (measured 60/110/120s), or returned after a full ~64s
@@ -21,7 +21,7 @@ const require = __zcodeCreateRequire(import.meta.url);`;
 // `helperInstaller` therefore entered the formal package with this bundle. But `__SPARK_CUA_HELPER_BUILD_ID__` was previously
 // injected **only** by packages/desktop/tsup.config.ts (Electron main / app.asar); the esbuild call in
 // this file has no define at all. So in the formal package the producer `SPARK_CUA_HELPER_BUILD_ID`
-// collapses to an empty string (see the fallback in zcode-cua/src/broker/shared/cua-version.ts),
+// collapses to an empty string (see the fallback in forge-cua/src/broker/shared/cua-version.ts),
 // `resolveExpectedCuaHelperBuildId()` returns null, and helperInstaller hits the fail-closed guard:
 //
 //   "Packaged Spark is missing its embedded Computer Use Helper build identity;

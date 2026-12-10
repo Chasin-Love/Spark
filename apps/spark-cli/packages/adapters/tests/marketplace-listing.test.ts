@@ -26,14 +26,14 @@ describe("marketplace store listing", () => {
   }
 
   it("parses listing fields and top-level featured from a CDN-shaped manifest", async () => {
-    const storageRoot = await makeStorageRoot("zcode-marketplace-listing-");
-    const marketplaceDir = join(storageRoot, "marketplaces", "zcode-plugins-official");
+    const storageRoot = await makeStorageRoot("forge-marketplace-listing-");
+    const marketplaceDir = join(storageRoot, "marketplaces", "spark-plugins-official");
     await mkdir(marketplaceDir, { recursive: true });
     await writeFile(
       join(marketplaceDir, "marketplace.json"),
       JSON.stringify({
-        name: "zcode-plugins-official",
-        description: "Official ZCode plugins marketplace",
+        name: "spark-plugins-official",
+        description: "Official Forge plugins marketplace",
         featured: ["example-plugin", " ", 42, "another"],
         plugins: [
           {
@@ -45,11 +45,11 @@ describe("marketplace store listing", () => {
             version: "0.1.1",
             author: { name: "Z.ai", url: "https://z.ai" },
             category: "template",
-            icon: "https://cdn-zcode.z.ai/icons/example.png",
+            icon: "https://cdn-forge.z.ai/icons/example.png",
             homepage: "https://z.ai/plugins/example",
             privacyPolicy: "https://z.ai/privacy",
             termsOfService: "https://z.ai/terms",
-            heroImage: "https://cdn-zcode.z.ai/hero/example.png",
+            heroImage: "https://cdn-forge.z.ai/hero/example.png",
             examplePrompts: ["Try the example"],
             examplePrompts_i18n: { "zh-CN": ["试试这个示例"] },
             requiresPaidPlan: true,
@@ -75,7 +75,7 @@ describe("marketplace store listing", () => {
       }),
     );
 
-    const manifest = loadMarketplaceManifestSync(storageRoot, "zcode-plugins-official");
+    const manifest = loadMarketplaceManifestSync(storageRoot, "spark-plugins-official");
     expect(manifest).not.toBeNull();
     // featured keeps only non-empty strings, preserving order.
     expect(manifest?.featured).toEqual(["example-plugin", "another"]);
@@ -85,14 +85,14 @@ describe("marketplace store listing", () => {
       displayName: "Example Plugin",
       displayNameI18n: { "zh-CN": "示例插件" },
       descriptionI18n: { "zh-CN": "一个最小模板插件" },
-      icon: "https://cdn-zcode.z.ai/icons/example.png",
+      icon: "https://cdn-forge.z.ai/icons/example.png",
       category: "template",
       author: "Z.ai",
       authorUrl: "https://z.ai",
       homepage: "https://z.ai/plugins/example",
       privacyPolicy: "https://z.ai/privacy",
       termsOfService: "https://z.ai/terms",
-      heroImage: "https://cdn-zcode.z.ai/hero/example.png",
+      heroImage: "https://cdn-forge.z.ai/hero/example.png",
       examplePrompts: ["Try the example"],
       examplePromptsI18n: { "zh-CN": ["试试这个示例"] },
       requiresPaidPlan: true,
@@ -143,44 +143,44 @@ describe("marketplace store listing", () => {
     expect(parseEntryStoreListing({ regions: { cn: true } })).toBeUndefined();
   });
 
-  // Extension summary (docs/plugins/plugin-publishing.md section 4.2-4.3): the CLI only passes through, keeping only engines.zcode and string grants,
+  // Extension summary (docs/plugins/plugin-publishing.md section 4.2-4.3): the CLI only passes through, keeping only engines.forge and string grants,
   // without checking scope format; it does not enter the Store Listing, and overview decides by request parameter whether to include it.
   it("parses the catalog extension summary and keeps only the two known keys", () => {
     expect(
       parseEntryExtensionSummary({
         extensionSummary: {
-          engines: { zcode: "^1.4.0", node: ">=20" },
+          engines: { forge: "^1.4.0", node: ">=20" },
           grants: ["sessions.fullAccess", 42, "notifications"],
           main: "./dist/extension.js",
         },
       }),
-    ).toEqual({ engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] });
+    ).toEqual({ engines: { forge: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] });
     // Scope format is not checked: spellings the App does not know are judged incompatible by the App.
     expect(
-      parseEntryExtensionSummary({ extensionSummary: { engines: { zcode: ">=1.4.0 <3" } } }),
-    ).toEqual({ engines: { zcode: ">=1.4.0 <3" }, grants: [] });
+      parseEntryExtensionSummary({ extensionSummary: { engines: { forge: ">=1.4.0 <3" } } }),
+    ).toEqual({ engines: { forge: ">=1.4.0 <3" }, grants: [] });
     expect(parseEntryExtensionSummary({})).toBeUndefined();
     expect(parseEntryExtensionSummary({ extensionSummary: "^1.4.0" })).toBeUndefined();
     expect(parseEntryExtensionSummary({ extensionSummary: { grants: [] } })).toBeUndefined();
     expect(
-      parseEntryExtensionSummary({ extensionSummary: { engines: { zcode: "  " } } }),
+      parseEntryExtensionSummary({ extensionSummary: { engines: { forge: "  " } } }),
     ).toBeUndefined();
     expect(
-      parseEntryExtensionSummary({ extensionSummary: { engines: { zcode: 1 } } }),
+      parseEntryExtensionSummary({ extensionSummary: { engines: { forge: 1 } } }),
     ).toBeUndefined();
     expect(
       parseEntryStoreListing({
-        extensionSummary: { engines: { zcode: "^1.4.0" }, grants: [] },
+        extensionSummary: { engines: { forge: "^1.4.0" }, grants: [] },
       }),
     ).toBeUndefined();
   });
 
   it("returns manifest display metadata from describeMarketplacePlugin for installed plugins", async () => {
-    const storageRoot = await makeStorageRoot("zcode-describe-metadata-");
+    const storageRoot = await makeStorageRoot("forge-describe-metadata-");
     const pluginRoot = join(storageRoot, "cache", "hello-market", "hello", "1.2.3");
-    await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(pluginRoot, ".zcode-plugin", "plugin.json"),
+      join(pluginRoot, ".forge-plugin", "plugin.json"),
       JSON.stringify({
         name: "hello",
         version: "1.2.3",

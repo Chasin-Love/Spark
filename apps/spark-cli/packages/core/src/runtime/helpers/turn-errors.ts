@@ -22,18 +22,18 @@ interface TurnAbortScope {
   signal: AbortSignal;
 }
 
-const EXTERNAL_TURN_FAULT_MARKER = "zcode.externalTurnFault";
+const EXTERNAL_TURN_FAULT_MARKER = "forge.externalTurnFault";
 
 interface ExternalTurnFaultError extends Error {
   code: string;
-  zcodeTurnFault: typeof EXTERNAL_TURN_FAULT_MARKER;
+  forgeTurnFault: typeof EXTERNAL_TURN_FAULT_MARKER;
 }
 
 /** The host uses this narrow entry to abort the turn while requiring core to persist a TurnError instead of a user cancellation.*/
 export function createExternalTurnFaultError(code: string, message = code): Error {
   return Object.assign(new Error(message), {
     code,
-    zcodeTurnFault: EXTERNAL_TURN_FAULT_MARKER as typeof EXTERNAL_TURN_FAULT_MARKER,
+    forgeTurnFault: EXTERNAL_TURN_FAULT_MARKER as typeof EXTERNAL_TURN_FAULT_MARKER,
   }) satisfies ExternalTurnFaultError;
 }
 
@@ -50,7 +50,7 @@ function findExternalTurnFault(error: unknown): ExternalTurnFaultError | null {
     seen.add(current);
     const record = current as Record<string, unknown>;
     if (
-      record.zcodeTurnFault === EXTERNAL_TURN_FAULT_MARKER &&
+      record.forgeTurnFault === EXTERNAL_TURN_FAULT_MARKER &&
       typeof record.code === "string" &&
       current instanceof Error
     ) {

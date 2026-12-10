@@ -182,7 +182,7 @@ function hasGitAncestor(directory: string): boolean {
 }
 
 beforeAll(async () => {
-  root = await realpath(await mkdtemp(join(tmpdir(), "zcode-git-snapshot-")));
+  root = await realpath(await mkdtemp(join(tmpdir(), "forge-git-snapshot-")));
   repoDirectory = join(root, "repo");
   nestedDirectory = join(repoDirectory, "src", "deep");
   worktreeDirectory = join(root, "worktree");
@@ -347,7 +347,7 @@ describe("resolveGitSnapshot command semantics", () => {
     setGitResponse(["show-ref", "--verify", "--quiet", "refs/remotes/origin/main"], {
       code: 0,
     });
-    setGitResponse(["config", "user.name"], { code: 0, stdout: "ZCode Tester\n" });
+    setGitResponse(["config", "user.name"], { code: 0, stdout: "Forge Tester\n" });
     setGitResponse(STATUS_COMMAND, {
       code: 0,
       stdout: " M tracked.txt\n",
@@ -376,7 +376,7 @@ describe("resolveGitSnapshot command semantics", () => {
       stdout: "origin/trunk\n",
     });
     setGitResponse(["show-ref", "--verify", "--quiet", "refs/remotes/origin/trunk"], { code: 0 });
-    setGitResponse(["config", "user.name"], { code: 0, stdout: "ZCode Tester\n" });
+    setGitResponse(["config", "user.name"], { code: 0, stdout: "Forge Tester\n" });
     setGitResponse(STATUS_COMMAND, { code: 0, stdout: " M a.ts\n" });
     setGitResponse(["--no-optional-locks", "log", "--oneline", "-n", "5"], {
       code: 0,
@@ -393,7 +393,7 @@ describe("resolveGitSnapshot command semantics", () => {
       isGitRepository: true,
       gitBranch: "feature",
       gitMainBranch: "trunk",
-      gitUser: "ZCode Tester",
+      gitUser: "Forge Tester",
       gitStatus: "dirty",
       gitStatusLines: ["M a.ts"],
       recentCommits: ["abc123 first", "def456 second"],

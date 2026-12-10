@@ -50,7 +50,7 @@ const HIDDEN_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
   "automations",
   // The old plugin marketplace has moved out of the settings page; the id is kept only for migrating historical preferences and old calls.
   "plugins",
-  // The workspace search (.zcodeignore) settings entry is hidden for now: the rules file still takes effect and can be edited manually,
+  // The workspace search (.forgeignore) settings entry is hidden for now: the rules file still takes effect and can be edited manually,
   // and the edit page code is kept; removing it from here re-enables it.
   "workspaceFileSearch",
 ]);

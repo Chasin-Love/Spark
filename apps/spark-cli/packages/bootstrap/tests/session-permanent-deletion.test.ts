@@ -10,13 +10,13 @@ import { NodeToolArtifactStore } from "../../adapters/src/storage/index.js";
 import {
   v4SessionDeletionPreviewBatchParamsSchema,
   v4SessionDeletionPreviewBatchResultSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   previewSessionDeletionWith,
   previewSessionDeletionsWith,
   executeSessionDeletionWith,
   type SessionDeletionHost,
-} from "../src/zcode-protocol/session-data/permanent-deletion.js";
+} from "../src/forge-protocol/session-data/permanent-deletion.js";
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
@@ -52,7 +52,7 @@ async function setup() {
   ).run();
   db.prepare(
     "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('p','m','fork',1,1,?)",
-  ).run(JSON.stringify({ url: "zcode-artifact://root/shared" }));
+  ).run(JSON.stringify({ url: "forge-artifact://root/shared" }));
   const dir = join(root, "artifacts", "root");
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, "shared.png"), "shared");
@@ -110,7 +110,7 @@ describe("归档永久删除执行面", () => {
     });
     expect(
       Buffer.from(
-        (await artifacts.readToolResultBinaryArtifact({ uri: "zcode-artifact://root/shared" }))
+        (await artifacts.readToolResultBinaryArtifact({ uri: "forge-artifact://root/shared" }))
           .bytes,
       ).toString(),
     ).toBe("shared");
@@ -128,7 +128,7 @@ describe("归档永久删除执行面", () => {
     const { host, db } = await setup();
     db.exec(`UPDATE part SET data='{}';
       INSERT INTO dwf_run(id,parent_session_id,caps_max_concurrency,status,time_created,time_updated) VALUES('run','fork',1,'completed',1,1);
-      INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('run',1,'artifact','{"uri":"zcode-artifact://root/shared"}',1);`);
+      INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('run',1,'artifact','{"uri":"forge-artifact://root/shared"}',1);`);
     expect(
       (await previewSessionDeletionWith(host, params)).retainedArtifacts.map(
         (file) => file.fileName,
@@ -154,7 +154,7 @@ describe("归档永久删除执行面", () => {
     const preview = await previewSessionDeletionWith(host, params);
     db.prepare("UPDATE part SET data=? WHERE id='p'").run(
       JSON.stringify({
-        url: "zcode-artifact://root/private",
+        url: "forge-artifact://root/private",
       }),
     );
     expect(await execute(preview.revision)).toMatchObject({ status: "blocked", reason: "changed" });
@@ -164,7 +164,7 @@ describe("归档永久删除执行面", () => {
     expect(() =>
       db.prepare("UPDATE part SET data=? WHERE id='p'").run(
         JSON.stringify({
-          url: "zcode-artifact://root/shared",
+          url: "forge-artifact://root/shared",
         }),
       ),
     ).toThrow("session-data.deleting");
@@ -257,7 +257,7 @@ describe("归档永久删除批量预检", () => {
       .prepare(
         "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('p-lost','m','fork',1,1,?)",
       )
-      .run(JSON.stringify({ url: "zcode-artifact://other/lost" }));
+      .run(JSON.stringify({ url: "forge-artifact://other/lost" }));
     const scans: Array<{ sessionId: string; scanArtifactReferences?: boolean }> = [];
     const inspect = context.store.inspectSessionDeletions.bind(context.store);
     context.host.store = {

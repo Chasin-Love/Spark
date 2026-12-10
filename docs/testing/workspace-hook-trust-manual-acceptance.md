@@ -25,7 +25,7 @@ node scripts/create-workspace-hook-trust-uat-fixture.mjs
 The last command outputs a new temporary workspace, e.g.:
 
 ```text
-/private/tmp/zcode-workspace-hook-trust-uat-XXXXXX
+/private/tmp/forge-workspace-hook-trust-uat-XXXXXX
 ```
 
 Record that path, and start Desktop:

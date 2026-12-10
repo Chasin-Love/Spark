@@ -59,8 +59,8 @@ The mapping is a fixed product boundary, not guessed from UI parameters or the u
 | phone `/remote` shared-host attachment | `web-remote-replayable` | `replayable` |
 | Web remote / relay WebSocket          | `web-remote-replayable` | `replayable` |
 
-`zcode-server /ws` fixedly uses replayable for all ordinary connections; even if the caller carries the old
-`x-zcode-rpc-client-mode` header, the connection cannot be upgraded to continuous. The desktop
+`forge-server /ws` fixedly uses replayable for all ordinary connections; even if the caller carries the old
+`x-forge-rpc-client-mode` header, the connection cannot be upgraded to continuous. The desktop
 server-remote Node host must first request, under the protection of the existing server auth middleware,
 `POST /api/rpc-host-capability` for a short-lived, one-time random capability, then place it in the
 Node-only header and connect to the dedicated `/ws/host`. The server establishes the continuous

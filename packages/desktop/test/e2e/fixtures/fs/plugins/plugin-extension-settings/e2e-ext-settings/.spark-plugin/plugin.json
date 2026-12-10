@@ -16,7 +16,7 @@
     }
   },
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {

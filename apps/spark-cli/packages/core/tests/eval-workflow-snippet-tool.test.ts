@@ -177,7 +177,7 @@ describe("EvalWorkflowSnippet — the `path` source", () => {
     const cwd = mkdtempSync(join(tmpdir(), "dwf-snippet-path-"));
     try {
       // A file that starts exactly with the start marker is also entirely code: a snippet has none of the saved definition's semantics.
-      const source = '/* zcode-workflow\ndescription: not a workflow\n*/\nreturn 1;';
+      const source = '/* forge-workflow\ndescription: not a workflow\n*/\nreturn 1;';
       writeFileSync(join(cwd, "snippet.ts"), source, "utf8");
       const resolution = await resolve({ path: "snippet.ts" }, cwd);
       expect(resolution).toMatchObject({ result: true });

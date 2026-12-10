@@ -35,15 +35,15 @@ After Desktop resets a shared directory, a CLI process that still caches the old
 cannot write new `enc:v2:os:` values without the `credential-source` marker; the write fails
 with `CREDENTIAL_SECURE_STORAGE_UNAVAILABLE`, and a restarted CLI resolves the new source.
 
-Spark CLI login uses the ZCode/Z.AI CLI OAuth device flow and shares the same
+Spark CLI login uses the Forge/Z.AI CLI OAuth device flow and shares the same
 local credential store as the desktop Z Code product. The login boundary is a
 CLI/bootstrap/adapter concern. Core runtime does not open browsers, call OAuth
 HTTP endpoints, read environment variables directly, or write credential files.
 
 This document is the v2 contract for:
 
-- `zcode login`
-- `zcode logout`
+- `forge login`
+- `forge logout`
 - `/login`
 - `/logout`
 - first-run TUI provider setup
@@ -113,7 +113,7 @@ These keys are not the runtime model API key. They only preserve the Z.AI app
 login state and allow the CLI to exchange the Z.AI access token for a Coding
 Plan Project Access Token.
 
-`zcode logout` snapshots shared OAuth keys, account identity/source pointers, and
+`forge logout` snapshots shared OAuth keys, account identity/source pointers, and
 only explicitly manual accounts' private model credential keys, then compares
 the entire snapshot and deletes the whole group in one file-lock transaction.
 Any changed value rejects the whole deletion; unchanged sibling fields must not
@@ -151,10 +151,10 @@ selection for this login flow. It does not receive the account API key.
 Base URL:
 
 ```text
-https://zcode.z.ai/api/v1
+https://forge.z.ai/api/v1
 ```
 
-`zcode login`:
+`forge login`:
 
 1. Generate a local random `poll_token` with 32 random bytes encoded as hex.
 2. Capture the store recovery guard and session snapshot, then confirm the
@@ -229,9 +229,9 @@ stable identity, then resolves a Project Access Token before each HTTP attempt.
 1. `POST https://api.z.ai/api/auth/z/login` with `{ "token": accessToken }`.
 2. Use the returned biz token as `Authorization: Bearer <token>`.
 3. Read customer org/project information.
-4. Find or create an API key named `zcode-api-key`.
+4. Find or create an API key named `forge-api-key`.
 5. Issue `POST /api/biz/v1/organization/{org}/projects/{project}/api_keys/{id}/access_tokens`
-   with the biz login JWT and `{clientType: "zcode", clientVersion}`.
+   with the biz login JWT and `{clientType: "forge", clientVersion}`.
 6. Keep the Token in memory; persist only the stable user identity and OAuth source marker.
 
 `BigModel Coding Plan` uses a local callback server rather than the desktop app
@@ -241,11 +241,11 @@ deeplink:
 2. Generate `state`.
 3. Build the BigModel authorize URL with
    `redirect=http://127.0.0.1:<port>/oauth/callback/bigmodel`,
-   `appId=zcode`, and `state`.
+   `appId=forge`, and `state`.
 4. Show the URL in the TUI/CLI and try to open it in the system browser.
 5. Accept callback query `authCode` or `code` plus `state`.
 6. Exchange the code through `https://bigmodel.cn/api/auth/tokenByAuthCode`.
-7. Use the returned access token to find or create `zcode-api-key`.
+7. Use the returned access token to find or create `forge-api-key`.
 8. Use its `apiKey` ID and login JWT to issue a Project Access Token; never call Copy.
 9. Derive a stable connection identity from organization/project metadata, independent
    of the rotating Token. Persist the login session, identity and OAuth source marker.
@@ -304,9 +304,9 @@ If opening fails, login continues and prints the URL for manual opening.
 
 Spark app-server cannot complete an interactive browser flow inside protocol handlers unless
 the client provides an explicit UX. Spark app-server should return guidance to run
-`zcode login` locally.
+`forge login` locally.
 
-Headless `zcode login --no-browser` prints the URL and polls normally, which is
+Headless `forge login --no-browser` prints the URL and polls normally, which is
 useful for tests, SSH sessions, and remote terminals.
 
 TUI `/login` must also emit the authorization URL as an assistant transcript

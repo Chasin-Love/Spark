@@ -2,9 +2,9 @@
 
 ## 目标
 
-在不依赖本地 `zcode-cua` 源码目录、不控制 SSH/WSL/Docker/远程工作区的前提下，让
+在不依赖本地 `forge-cua` 源码目录、不控制 SSH/WSL/Docker/远程工作区的前提下，让
 Windows x64/arm64 的 Spark 安装包能够按需启动本机 Computer Use Helper，并复用现有
-`@spark/protocol`、CUA broker、官方 `zcode-cua` 插件和桌面本地 host 生命周期。
+`@spark/protocol`、CUA broker、官方 `forge-cua` 插件和桌面本地 host 生命周期。
 
 源码开发仍允许使用 `SPARK_CUA_DEV_ROOT` 覆盖产品资源；产品安装包默认只读取自身
 `resources/tools/cua-helper`，不搜索相邻目录、不下载 Helper、不回退到 macOS 实现。
@@ -127,7 +127,7 @@ manifest schema 版本为 `1`，字段固定为：
 `0x8664` 对应 x64，`0xaa64` 对应 arm64。目标不匹配时构建立即失败，禁止把宿主
 x64 产物误装进 arm64 包。
 
-发布依赖必须固定到可从远端获取的 `zcode-cua` 精确 commit；不能使用分支浮动引用、
+发布依赖必须固定到可从远端获取的 `forge-cua` 精确 commit；不能使用分支浮动引用、
 相邻目录猜测或安装时临时编译。`SPARK_CUA_DEV_ROOT` 只作为显式本地开发覆盖。
 
 ## 运行时准入与失败语义
@@ -203,7 +203,7 @@ Windows `--dir` 验收必须显式加载仓库的非默认配置文件名；裸�
 
 ```powershell
 Remove-Item Env:SPARK_CUA_DEV_ROOT -ErrorAction SilentlyContinue
-$env:SPARK_CUA_HELPER_RUNTIME_PACKAGE_DIR='D:\path\to\zcode-cua'
+$env:SPARK_CUA_HELPER_RUNTIME_PACKAGE_DIR='D:\path\to\forge-cua'
 $env:SPARK_SKIP_REMOTE_ASSETS='1'
 $env:SPARK_TARGET_OS='win32'
 $env:SPARK_TARGET_ARCH='x64'
@@ -222,7 +222,7 @@ Electron 官方 `checksums.json` 验证的 `electron-v41.0.3-win32-x64.zip`；zi
 `93346b31dfcd779c4c4cdfdfb2e3f9642e7a9888e388a8971ff3e95dbf948887`。
 
 本地命令执行器的 20 分钟上限恰好在 `rcedit` 修改 branded
-`ZCode Preview.exe` 时中断，遗留 exe 的版本仍是 Electron `41.0.3`，hash 也不同于
+`Forge Preview.exe` 时中断，遗留 exe 的版本仍是 Electron `41.0.3`，hash 也不同于
 cache 原始 `electron.exe`；Windows Application Control 因而拒绝启动它。该次命令没有
 可采信的最终 exit code，不能记为 branded unpacked build 成功。独立运行与 afterPack
 相同的 `verifyPackagedWindowsCuaHelper` 已验证最终 resources 中的 manifest、entry/addon

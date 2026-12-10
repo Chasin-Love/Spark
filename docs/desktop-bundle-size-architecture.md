@@ -18,13 +18,13 @@ Desktop packaging is now changed to "two sets of resources with a clear layering
 ## Production Mode
 
 - The production installer no longer contains `remote-assets`
-- Production remote resources are distributed through `source-server-release.json` and `zcode-server-<platform-arch>.tar.gz` at the CDN version root
+- Production remote resources are distributed through `source-server-release.json` and `forge-server-<platform-arch>.tar.gz` at the CDN version root
 - On first install or explicit update, SHA-256/size are verified per the descriptor; in local download mode the complete archive is cached then uploaded, and in SSH remote download mode the target machine downloads the same archive, and both end up in the immutable release installer
 - With `SPARK_ENV=production` two official CDN groups are built in by default:
-  - China: `https://cdn.codegeex.cn/zcode/electron/releases/<version>`
-  - Overseas: `https://cdn-zcode.z.ai/zcode/electron/releases/<version>`
+  - China: `https://cdn.codegeex.cn/forge/electron/releases/<version>`
+  - Overseas: `https://cdn-forge.z.ai/forge/electron/releases/<version>`
 - If CI configures `CDN_DOMAIN` / `OSS_PATH_PREFIX`, the production package expands these variables into the remote CDN candidate list at build time.
-  The repo default of `CDN_DOMAIN` is uniformly `cdn-zcode.z.ai`, covering CI global variables, CDN URL prefix validation, OSS upload URL generation and the CDN warm-up script; the default release path is still `zcode/electron/releases`. When a single domain or a multi-domain list is explicitly configured, bucket, path and warm-up account continue to be resolved in configured order.
+  The repo default of `CDN_DOMAIN` is uniformly `cdn-forge.z.ai`, covering CI global variables, CDN URL prefix validation, OSS upload URL generation and the CDN warm-up script; the default release path is still `forge/electron/releases`. When a single domain or a multi-domain list is explicitly configured, bucket, path and warm-up account continue to be resolved in configured order.
   During migration a comma list can make `3.1.3` prefer the new CDN while keeping the old CDN as a fallback; after the switch is complete, converge the CI variable to the single new CDN.
 - The default priority is decided by "app language + local timezone":
   - `locale` is Chinese and the timezone is UTC+8: prefer the China CDN, with the overseas CDN as the alternative
@@ -44,7 +44,7 @@ Desktop packaging is now changed to "two sets of resources with a clear layering
 - When enabled, remote deploy no longer reads `mock-cdn` and goes straight into the descriptor/CDN + local archive cache chain
 - When `SPARK_REMOTE_ASSET_CDN_BASE_URL` is not set, the "primary CDN + alternative CDN" candidate list is still generated per the regional split rule above
 - It can be combined with `SPARK_REMOTE_ASSET_CDN_BASE_URL` to point to a custom CDN base
-- `SPARK_REMOTE_ASSET_CACHE_DIR` can be set to override the remote cache directory; for example, on dev startup point it to the official release's `~/Library/Application Support/ZCode/remote-assets-cache`, reusing only the remote resource cache without switching Electron `userData`
+- `SPARK_REMOTE_ASSET_CACHE_DIR` can be set to override the remote cache directory; for example, on dev startup point it to the official release's `~/Library/Application Support/Forge/remote-assets-cache`, reusing only the remote resource cache without switching Electron `userData`
 - The remote asset environment variables above can be passed from the shell or written in `.env.local` at the repo root or under `packages/desktop`; shell environment variables have higher priority
 - To start "desktop dev + production-mode remote SSH download/cache chain" in one step, use `pnpm dev:desktop:remote-prod`
 
@@ -55,10 +55,10 @@ Desktop packaging is now changed to "two sets of resources with a clear layering
 3. Generate one complete archive per platform and write the unified `source-server-release.json`.
 4. Development and production modes use the same archive installation contract, and no longer generate loose components, wrappers or legacy manifests.
 
-The desktop side and the remote side share the same compiled `zcode.cjs`, and no longer download the Node-embedded native `spark-agent` per platform:
+The desktop side and the remote side share the same compiled `forge.cjs`, and no longer download the Node-embedded native `spark-agent` per platform:
 
-- `scripts/build-desktop-agent-cli.mjs` builds `apps/spark-cli/packages/cli/dist/zcode.cjs`, and builds and verifies the official plugin runtimes that Dev requires, such as node-repl-host, the Browser Use client and the simulator. `pnpm dev:desktop` runs this script after `pre-dev`, and the development resolver prefers the bundle inside the workspace directly; `stage:remote-assets` also gets the Agent bundle through it.
-- The desktop packaging `prepare:agent-bundle` writes `zcode.cjs` and the official plugin seed resources into `packages/desktop/bundled-agents/<platform>/glm/`, and electron-builder then copies them into the installer.
+- `scripts/build-desktop-agent-cli.mjs` builds `apps/spark-cli/packages/cli/dist/forge.cjs`, and builds and verifies the official plugin runtimes that Dev requires, such as node-repl-host, the Browser Use client and the simulator. `pnpm dev:desktop` runs this script after `pre-dev`, and the development resolver prefers the bundle inside the workspace directly; `stage:remote-assets` also gets the Agent bundle through it.
+- The desktop packaging `prepare:agent-bundle` writes `forge.cjs` and the official plugin seed resources into `packages/desktop/bundled-agents/<platform>/glm/`, and electron-builder then copies them into the installer.
 - `scripts/download-glm.mjs` and desktop `prepare:glm` are kept only as a manual compatibility fallback and do not enter the default Dev, desktop packaging or remote asset preparation chain.
 
 ## Resources Forbidden From the Installer

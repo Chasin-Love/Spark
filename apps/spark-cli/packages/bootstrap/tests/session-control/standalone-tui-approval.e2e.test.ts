@@ -81,7 +81,7 @@ type Request = z.infer<typeof requestSchema>;
 
 it("answers a background session approval from the real TUI keyboard (SCT08)", async () => {
   // The macOS /var temp directory is resolved by cwd into /private/var; CreateSession validates the real workspace identity.
-  const directory = await realpath(await mkdtemp(join(tmpdir(), "zcode-sct08-")));
+  const directory = await realpath(await mkdtemp(join(tmpdir(), "forge-sct08-")));
   const workspace = join(directory, "workspace");
   const database = join(directory, "sessions.sqlite");
   await Promise.all([
@@ -361,7 +361,7 @@ it("answers a background session approval from the real TUI keyboard (SCT08)", a
 
 // The headless branch of SCT08: with no interaction surface, the background-root question gets an immediate rejection, the tool does not execute, the process exits normally.
 it("denies a background session approval immediately in headless mode (SCT08)", async () => {
-  const directory = await realpath(await mkdtemp(join(tmpdir(), "zcode-sct08-headless-")));
+  const directory = await realpath(await mkdtemp(join(tmpdir(), "forge-sct08-headless-")));
   const workspace = join(directory, "workspace");
   const database = join(directory, "sessions.sqlite");
   await Promise.all([

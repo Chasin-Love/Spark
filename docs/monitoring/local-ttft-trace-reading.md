@@ -4,7 +4,7 @@ Status: ready
 
 [Parent contract](ttft-stage-telemetry.md) · [Query and diagnostics contract](local-ttft-queries.md) · [Dashboard template](dashboards/local-ttft.json) · [Rollout checklist](local-ttft-rollout-checklist.md)
 
-For someone opening a `zcode-local-ttft` waterfall for the first time. Query entries and metric definitions are in the query contract; this doc only covers how to read one Trace into a conclusion.
+For someone opening a `forge-local-ttft` waterfall for the first time. Query entries and metric definitions are in the query contract; this doc only covers how to read one Trace into a conclusion.
 
 ## Three Prerequisites
 

@@ -212,11 +212,11 @@ export async function waitForV4WorkspacePresentationReady(
         (targetPath, caseInsensitive) => {
           const workspaces = (
             window as Window & {
-              __zcodeSessionStoreE2E?: {
+              __forgeSessionStoreE2E?: {
                 getState(): { workspaces: Record<string, { slashCommands?: unknown[] }> };
               };
             }
-          ).__zcodeSessionStoreE2E?.getState().workspaces;
+          ).__forgeSessionStoreE2E?.getState().workspaces;
           // Windows paths are case-insensitive, so the store key may differ from the fixture path in drive-letter/directory casing.
           const normalize = (path: string) => (caseInsensitive ? path.toLowerCase() : path);
           return Object.entries(workspaces ?? {}).some(
@@ -262,9 +262,9 @@ async function ensureV4PreparationDraft(options: PrepareV4ConversationE2EOptions
       const input = pane?.querySelector<HTMLElement>(`[data-testid="${inputId}"]`);
       const activePath = (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __forgeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath;
+      ).__forgeTabStoreE2E?.getState().activeWorkspacePath;
       return Boolean(
         pane?.dataset.sessionId === "draft" &&
         input?.getClientRects().length &&
@@ -472,7 +472,7 @@ export async function getV4ConversationState(): Promise<V4ConversationStateSnaps
 
 /**
  * v4 composer input (Lexical contenteditable since M5): writing goes through
- * setInputValueByTestIdDom's __zcodeLexicalInputE2E bridge branch (driving the real editor state).
+ * setInputValueByTestIdDom's __forgeLexicalInputE2E bridge branch (driving the real editor state).
  */
 export async function sendV4Prompt(prompt: string) {
   const resendOnDraftRegeneration = consumeDraftRegenerationResend();
@@ -602,8 +602,8 @@ async function isDraftRegenerationSendFailure(since: number): Promise<boolean> {
             properties?: Record<string, unknown>;
           };
           const events =
-            (window as Window & { __zcodeArmsCustomEventsE2E?: SendFunnelEvent[] })
-              .__zcodeArmsCustomEventsE2E ?? [];
+            (window as Window & { __forgeArmsCustomEventsE2E?: SendFunnelEvent[] })
+              .__forgeArmsCustomEventsE2E ?? [];
           const click = events.find(
             (event) => event.name === "send_click" && (event.recordedAt ?? 0) >= sinceMs,
           );
@@ -662,7 +662,7 @@ export async function sendV4PromptAndWaitAccepted(
       (paneTestId, inputTestId, sendTestId, timelineTestId, marker) => {
         const pane = document.querySelector<HTMLElement>(`[data-testid="${paneTestId}"]`);
         const input = pane?.querySelector<
-          HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } }
+          HTMLElement & { __forgeLexicalInputE2E?: { getText: () => string } }
         >(`[data-testid="${inputTestId}"]`);
         const send = pane?.querySelector<HTMLButtonElement>(`[data-testid="${sendTestId}"]`);
         const timeline = pane?.querySelector<HTMLElement>(`[data-testid="${timelineTestId}"]`);
@@ -674,7 +674,7 @@ export async function sendV4PromptAndWaitAccepted(
             (row.innerText || row.textContent || "").includes(marker),
         );
         return {
-          composerText: input?.__zcodeLexicalInputE2E?.getText() ?? null,
+          composerText: input?.__forgeLexicalInputE2E?.getText() ?? null,
           paneExists: Boolean(pane),
           sendDisabled: send?.disabled ?? null,
           sessionId: pane?.getAttribute("data-session-id") ?? null,
@@ -1195,13 +1195,13 @@ export function getLatestV4CommandAck(type: string): Promise<{
     const entries =
       (
         window as Window & {
-          __zcodeV4CommandAcksE2E?: Array<{
+          __forgeV4CommandAcksE2E?: Array<{
             type: string;
             status: string;
             reasonCode?: string;
           }>;
         }
-      ).__zcodeV4CommandAcksE2E ?? [];
+      ).__forgeV4CommandAcksE2E ?? [];
     return [...entries].reverse().find((entry) => entry.type === commandType) ?? null;
   }, type);
 }
@@ -1332,7 +1332,7 @@ export function getV4DraftThoughtState(workspacePath: string): Promise<{
   return browser.execute(
     (path, modelTestId) => {
       const e2eWindow = window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState: () => {
             getWorkspaceState?: (workspacePath: string) => {
               configOptions?: Array<{
@@ -1345,7 +1345,7 @@ export function getV4DraftThoughtState(workspacePath: string): Promise<{
         };
       };
       const options =
-        e2eWindow.__zcodeSessionStoreE2E?.getState().getWorkspaceState?.(path).configOptions ?? [];
+        e2eWindow.__forgeSessionStoreE2E?.getState().getWorkspaceState?.(path).configOptions ?? [];
       const model = options.find((option) => option.category === "model");
       const thought = options.find((option) => option.category === "thought_level");
       const v4Config = document.querySelector<HTMLElement>(`[data-testid="${modelTestId}"]`);
@@ -2170,7 +2170,7 @@ export async function waitForV4PaneById(
 /** Write composer text and click send within a pane's scope (same as sendV4Prompt, but narrowed by paneId). */
 export async function sendV4PromptInPane(paneId: string, prompt: string) {
   const paneShellTestId = testId(TID_V4_PANE_SHELL, paneId);
-  // M5: the composer is a Lexical contenteditable - writing goes through the editor-mounted __zcodeLexicalInputE2E
+  // M5: the composer is a Lexical contenteditable - writing goes through the editor-mounted __forgeLexicalInputE2E
   // bridge (driving the real editor state); bridge.focus() also drives the Focus layer, so the composer belongs to that pane.
   await browser.waitUntil(
     async () =>
@@ -2181,13 +2181,13 @@ export async function sendV4PromptInPane(paneId: string, prompt: string) {
           if (!element) return false;
           const bridge = (
             element as HTMLElement & {
-              __zcodeLexicalInputE2E?: {
+              __forgeLexicalInputE2E?: {
                 focus: () => void;
                 getText: () => string;
                 setText: (text: string) => void;
               };
             }
-          ).__zcodeLexicalInputE2E;
+          ).__forgeLexicalInputE2E;
           if (!bridge) return false;
           bridge.focus();
           bridge.setText(nextValue);
@@ -2499,8 +2499,8 @@ export function getV4ComposerText(): Promise<string | null> {
   return browser.execute((inputTestId) => {
     const element = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
     const bridge = (
-      element as (HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } }) | null
-    )?.__zcodeLexicalInputE2E;
+      element as (HTMLElement & { __forgeLexicalInputE2E?: { getText: () => string } }) | null
+    )?.__forgeLexicalInputE2E;
     return bridge ? bridge.getText() : null;
   }, TID_V4_COMPOSER_INPUT);
 }

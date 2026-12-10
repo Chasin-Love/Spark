@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { startProcessProviderRegistryRuntime } from "../src/app/process-provider-registry-runtime.js";
 
 const CLIENT_CONFIG_PATH = "/api/v1/client/configs?";
-const ENDPOINT = "https://zcode-control.example.com";
+const ENDPOINT = "https://forge-control.example.com";
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 // Every case goes through real file locks, atomic writes and Registry startup; the 5-second default is not enough at full concurrency.
@@ -34,11 +34,11 @@ afterEach(async () => {
 
 /** A controllable first-hop/CDN server: the URL, interval and Release revision can all change mid-case. */
 async function createRemote() {
-  const root = await mkdtemp(join(tmpdir(), "zcode-builtin-cadence-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-builtin-cadence-"));
   temporaryDirectories.push(root);
   const builtin = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       "utf8",
     ),
   ) as { revision: number };
@@ -88,7 +88,7 @@ async function createRemote() {
     root,
     bundled,
     active,
-    controlFile: join(root, "zcode-builtin-refresh.json"),
+    controlFile: join(root, "forge-builtin-refresh.json"),
     remote,
     request,
     configRequests,

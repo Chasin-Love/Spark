@@ -1,4 +1,4 @@
-package com.example.zcode_mobile
+package com.example.forge_mobile
 
 import android.Manifest
 import android.content.Intent
@@ -12,12 +12,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.zcode_mobile.remote.RemoteControlKeepAliveService
-import com.example.zcode_mobile.remote.RemoteControlRecentLink
-import com.example.zcode_mobile.remote.RemoteControlRecentLinksStore
-import com.example.zcode_mobile.remote.RemoteControlUrlPolicy
-import com.example.zcode_mobile.ui.RemoteControlApp
-import com.example.zcode_mobile.ui.theme.ZcodemobileTheme
+import com.example.forge_mobile.remote.RemoteControlKeepAliveService
+import com.example.forge_mobile.remote.RemoteControlRecentLink
+import com.example.forge_mobile.remote.RemoteControlRecentLinksStore
+import com.example.forge_mobile.remote.RemoteControlUrlPolicy
+import com.example.forge_mobile.ui.RemoteControlApp
+import com.example.forge_mobile.ui.theme.ForgemobileTheme
 
 class MainActivity : ComponentActivity() {
     private var remoteUrl by mutableStateOf<String?>(null)
@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         launchRemoteUrl?.let { openRemoteUrl(it) }
 
         setContent {
-            ZcodemobileTheme {
+            ForgemobileTheme {
                 RemoteControlApp(
                     remoteUrl = remoteUrl,
                     recentLinks = recentLinks,

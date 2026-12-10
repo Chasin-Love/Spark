@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
@@ -79,7 +79,7 @@ const rows: ConversationRow[] = [
           kind: "assistantText" as const,
           state: "complete" as const,
           entityId: "assistant-1",
-          text: "你好！我是 ZCode，有什么可以帮你的吗？\n\n直接告诉我你想做什么就行。",
+          text: "你好！我是 Forge，有什么可以帮你的吗？\n\n直接告诉我你想做什么就行。",
         },
       ]
     : []),

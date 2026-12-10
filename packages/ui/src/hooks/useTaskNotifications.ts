@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { IPlatformService, TaskNotificationPayload } from "@spark/shared";
-import type { ConversationSnapshot, SessionSummary } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationSnapshot, SessionSummary } from "@spark/shared/forge-protocol-v4";
 import { useServices } from "@/hooks/useServices.js";
 import type { IntlInstance } from "@/i18n/index.js";
 import { logger } from "@/logger.js";

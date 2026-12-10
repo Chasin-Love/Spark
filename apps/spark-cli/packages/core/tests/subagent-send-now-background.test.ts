@@ -1055,8 +1055,8 @@ function createRunRequest(sessionId: SessionId, turnId: ReturnType<typeof create
       turnId,
     },
     turnId,
-    workingDirectory: "/tmp/zcode-subagent-send-now-background",
-    workspaceRoot: "/tmp/zcode-subagent-send-now-background",
+    workingDirectory: "/tmp/forge-subagent-send-now-background",
+    workspaceRoot: "/tmp/forge-subagent-send-now-background",
   };
 }
 

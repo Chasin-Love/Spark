@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { mcpUiInstances } from "../src/zcode-protocol/mcp-ui/instances.js";
-import { openMcpUiInstance } from "../src/zcode-protocol/mcp-ui/protocol.js";
+import { mcpUiInstances } from "../src/forge-protocol/mcp-ui/instances.js";
+import { openMcpUiInstance } from "../src/forge-protocol/mcp-ui/protocol.js";
 import { SessionLifecycleController } from "../src/session-lifecycle/index.js";
 
 import { binding } from "./mcp-ui-connection-ready-fixture.js";

@@ -22,7 +22,7 @@ od:
   animations: true
   └── example.html   ← a ready skeleton that can be cloned (6 sections + Raycast-style tokens)
 ---
-<!-- Modified by ZCode: localized description and instructions. Derived from open-design 0.7.0 (Apache-2.0); see design-resources/NOTICE.md. -->
+<!-- Modified by Forge: localized description and instructions. Derived from open-design 0.7.0 (Apache-2.0); see design-resources/NOTICE.md. -->
 Key points:
 
 A focused entry point into the [`html-ppt`](../html-ppt/SKILL.md) master skill that lands the user directly on the **`hermes-cyber-terminal`** full-deck template.

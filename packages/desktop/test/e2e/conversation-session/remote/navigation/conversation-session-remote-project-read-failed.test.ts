@@ -29,14 +29,14 @@ async function closeWorkspaceTab(workspaceIdentity: string): Promise<void> {
   await browser.execute((identity) => {
     const store = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             tabs: Array<{ id: string; workspaceIdentity?: string }>;
             closeTab(id: string, origin?: "user-close"): void;
           };
         };
       }
-    ).__zcodeTabStoreE2E;
+    ).__forgeTabStoreE2E;
     const tab = store?.getState().tabs.find((item) => item.workspaceIdentity === identity);
     if (!store || !tab) throw new Error(`Missing remote workspace tab: ${identity}`);
     store.getState().closeTab(tab.id, "user-close");

@@ -22,7 +22,7 @@ main: desktopHostProcess child.on("message") case BrowserExecuteRequest
 
 ## 2. Leg A：agent broker
 
-- File: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/browser-control-broker.ts` (new).
+- File: `apps/spark-cli/packages/bootstrap/src/forge-protocol/browser-control-broker.ts` (new).
   ```ts
   export function createProtocolBrowserControlBroker(
     context: SparkProtocolAgentServerContext,
@@ -38,19 +38,19 @@ main: desktopHostProcess child.on("message") case BrowserExecuteRequest
     };
   }
   ```
-- Injection: in `server-operations.ts`, add to the options object of `createWorkspaceZCodeApp(context, workspace, { ... })`, alongside `permissionBroker: createProtocolInteractionBroker(context)`, the line
-  `browserControlPort: createProtocolBrowserControlBroker(context)`. `createWorkspaceZCodeApp` already forwards `...options` to createApp (same pattern as providerRuntimeHeadersPort).
+- Injection: in `server-operations.ts`, add to the options object of `createWorkspaceForgeApp(context, workspace, { ... })`, alongside `permissionBroker: createProtocolInteractionBroker(context)`, the line
+  `browserControlPort: createProtocolBrowserControlBroker(context)`. `createWorkspaceForgeApp` already forwards `...options` to createApp (same pattern as providerRuntimeHeadersPort).
 
 ## 3. Leg B：host router + host↔main bridge
 
-### host router（`packages/services/src/spark-agent/zcodeAgentService.ts` onRequest）
-- Before the trailing `respondError(-32601)`, add case `request.method === zcodeProtocolMethods.interactionBrowserExecute`:
-  - `zcodeBrowserExecuteParamsSchema.safeParse(request.params)`; on failure `respondError(-32602)`.
+### host router（`packages/services/src/spark-agent/forgeAgentService.ts` onRequest）
+- Before the trailing `respondError(-32601)`, add case `request.method === forgeProtocolMethods.interactionBrowserExecute`:
+  - `forgeBrowserExecuteParamsSchema.safeParse(request.params)`; on failure `respondError(-32602)`.
   - Call `browserControlMainBridge.execute({sessionId, command})` (injected optional dependency).
   - On success `client.respondResult(request.id, result)`; on exception `client.respondError(request.id, {code:-32000,message})`.
   - Do **not** emitSessionEvent, do **not** enter the pending sessionEvent map (pure RPC relay, unlike permission's UI-blocking semantics).
   - bridge absent (non-desktop / remote control without main) → return structured `{ok:false, error:{code:"backend_unavailable"}}` (no throw, model-readable).
-- `browserControlMainBridge` is injected as an optional dependency of `createZCodeAgentService` (field added to `ZCodeAgentServiceDeps`), passed in when the desktop host assembles.
+- `browserControlMainBridge` is injected as an optional dependency of `createForgeAgentService` (field added to `ForgeAgentServiceDeps`), passed in when the desktop host assembles.
 
 ### host↔main bridge (`packages/desktop/src/host/browserControlMainBridge.ts` new, or merged into host/index.ts)
 - Modeled on `createFullFeedbackLogArchiveViaMain`: `pendingBrowserExecute = Map<requestId,{resolve,reject,timer}>`; `execute(payload)` → `parentPort.postMessage({type:HostResponseTypes.BrowserExecuteRequest, requestId, payload})` + timeout (default 30s, longer for navigate/screenshot).

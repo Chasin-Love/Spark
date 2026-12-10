@@ -39,7 +39,7 @@ Older builds may have written `user/default/model/reasoningLevel`. Current code 
 
 SQLite migrations use a ledger table:
 
-The `0024_session_database_identity` of R3 takes over the `zcode_database_identity`
+The `0024_session_database_identity` of R3 takes over the `forge_database_identity`
 that the Source Server once created directly. Agent and Source reuse the frozen SQL and bookkeeping primitives through `@spark/shared/sqlite-migrations`,
 keeping the checksum algorithm and error types of the existing migrations.
 When the Agent has not started yet, Source applies only that independent additional-table migration; the later Agent initialization fills in its own
@@ -78,7 +78,7 @@ Startup behavior by entrypoint:
 | ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | prompt / non-interactive CLI | Before app construction and before model adapter creation.  | Normal CLI errors go to stderr; verbose mode may include cause/stack.                                                                                                   | Return exit code `1`; do not create runtime.                               |
 | TUI                          | Before entering the full-screen TUI.                        | Avoid raw stderr while the TUI owns the screen. Pre-TUI status may use the controlled stderr path; failures are printed as ordinary CLI errors before entering the TUI. | Return exit code `1`; do not call `runTui`.                                |
-| Spark app-server             | Before `zcode app-server --stdio` accepts protocol traffic. | Never write migration progress to stdout, because stdout is the protocol stream. Default to structured logs; failures may be summarized on stderr.                      | Return exit code `1`; do not establish the app-server protocol connection. |
+| Spark app-server             | Before `forge app-server --stdio` accepts protocol traffic. | Never write migration progress to stdout, because stdout is the protocol stream. Default to structured logs; failures may be summarized on stderr.                      | Return exit code `1`; do not establish the app-server protocol connection. |
 
 The storage adapter still owns the actual SQLite transaction and checksum checks. Bootstrap owns the ordering: migration is a named, observable startup stage and blocks all later side effects.
 

@@ -1,4 +1,4 @@
-import { permissionGrantCommittedReasons } from "@spark/shared/zcode-protocol-v4";
+import { permissionGrantCommittedReasons } from "@spark/shared/forge-protocol-v4";
 import {
   PERMISSION_FULL_ACCESS_ENTRY,
   permissionFullAccessReceiptSchema,

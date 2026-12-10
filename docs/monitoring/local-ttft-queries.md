@@ -4,29 +4,29 @@ Status: in-progress
 
 [Parent contract](ttft-stage-telemetry.md) · [Grafana dashboard template](dashboards/local-ttft.json) · [How to read a trace](local-ttft-trace-reading.md) · [Rollout checklist](local-ttft-rollout-checklist.md)
 
-Local OTLP data validation and ARMS platform acceptance are recorded separately. The Beijing ARMS project can query existing zcode-cli-agent / zcode-desktop-renderer Traces and custom Metrics. On 2026-09-15, platform acceptance of the new service `zcode-local-ttft` was completed: Trace and Metric ingestion, quantile queries, waterfall correlation and diagnostic semantics all verified, see the [platform acceptance evidence](local-ttft-platform-evidence.json). Still outstanding: console UI waterfall visual confirmation, packaged-build compile-injection write path, 7-day Trace / 30-day Metric retention and actual cost.
+Local OTLP data validation and ARMS platform acceptance are recorded separately. The Beijing ARMS project can query existing forge-cli-agent / forge-desktop-renderer Traces and custom Metrics. On 2026-09-15, platform acceptance of the new service `forge-local-ttft` was completed: Trace and Metric ingestion, quantile queries, waterfall correlation and diagnostic semantics all verified, see the [platform acceptance evidence](local-ttft-platform-evidence.json). Still outstanding: console UI waterfall visual confirmation, packaged-build compile-injection write path, 7-day Trace / 30-day Metric retention and actual cost.
 
 ## Integration
 
 Reuse `OTEL_EXPORTER_OTLP_ENDPOINT` and each signal's endpoint/headers; do not put write keys into dashboards. Rollout is controlled by the existing client configs' `rendererActionTrace.localTtftEnabled` boolean, default false; old Traces' enabled/sampleRatio do not decide the new TTFT sampling. Local app diagnostics can set `SPARK_LOCAL_TTFT_ENABLED=1`; old Renderer/Agent Trace sampling is unchanged.
 
-Dedicated Metrics: `zcode.local_ttft.duration`, `zcode.local_ttft.stage.duration`, `zcode.local_ttft.first_text.duration`, all millisecond Histograms, OTLP using DELTA temporality. Main sample labels are provider, model, quality, app_version, os; the stage Histogram adds a fixed stage. Each exporter keeps at most 16 provider/model combinations, the rest folded into other; each instrument's aggregation cardinality cap is 256. High-cardinality correlation only goes into Traces. The default experience dashboard selects quality=complete; missing/clock_invalid can be queried separately and must not be mixed into the complete-stage distribution. quality semantics: clock_invalid only means a clock anomaly was detected (negative interval, sleep pause, wall-clock drift out of bounds); missing or expired calibration only causes cross-process stage absence, recorded as missing, while same-process stages and total TTFT stay reliable.
+Dedicated Metrics: `forge.local_ttft.duration`, `forge.local_ttft.stage.duration`, `forge.local_ttft.first_text.duration`, all millisecond Histograms, OTLP using DELTA temporality. Main sample labels are provider, model, quality, app_version, os; the stage Histogram adds a fixed stage. Each exporter keeps at most 16 provider/model combinations, the rest folded into other; each instrument's aggregation cardinality cap is 256. High-cardinality correlation only goes into Traces. The default experience dashboard selects quality=complete; missing/clock_invalid can be queried separately and must not be mixed into the complete-stage distribution. quality semantics: clock_invalid only means a clock anomaly was detected (negative interval, sleep pause, wall-clock drift out of bounds); missing or expired calibration only causes cross-process stage absence, recorded as missing, while same-process stages and total TTFT stay reliable.
 
 ARMS's built-in business metrics and the dedicated OTel Histograms differ in storage/aggregation semantics; the built-in Gauge query formulas cannot be applied. [ARMS metrics documentation](https://www.alibabacloud.com/help/en/arms/application-monitoring/developer-reference/application-monitoring-metrics)
 
 ## PromQL Templates
 
-After importing the dashboard, first verify the actual OTel → Prometheus names on the target Prometheus data source. The Beijing tenant's OTel Metric mapping does not add unit suffixes (e.g. `zcode.agent.step.duration` with unit=s maps to `zcode_agent_step_duration`), so the templates default to `zcode_local_ttft_duration`. Verified against real new samples on 2026-09-15: the new metrics also carry no unit suffix, so the default names hold; when switching tenants or Collectors, adjust the actual names via `total_metric`/`stage_metric`.
+After importing the dashboard, first verify the actual OTel → Prometheus names on the target Prometheus data source. The Beijing tenant's OTel Metric mapping does not add unit suffixes (e.g. `forge.agent.step.duration` with unit=s maps to `forge_agent_step_duration`), so the templates default to `forge_local_ttft_duration`. Verified against real new samples on 2026-09-15: the new metrics also carry no unit suffix, so the default names hold; when switching tenants or Collectors, adjust the actual names via `total_metric`/`stage_metric`.
 
 ```promql
 histogram_quantile(0.50, sum by (le) (
-  sum_over_time(zcode_local_ttft_duration_bucket{quality="complete"}[5m])
+  sum_over_time(forge_local_ttft_duration_bucket{quality="complete"}[5m])
 ))
 histogram_quantile(0.95, sum by (le, stage) (
-  sum_over_time(zcode_local_ttft_stage_duration_bucket{quality="complete"}[5m])
+  sum_over_time(forge_local_ttft_stage_duration_bucket{quality="complete"}[5m])
 ))
 sum by (stage) (
-  sum_over_time(zcode_local_ttft_stage_duration_count{quality="complete"}[1h])
+  sum_over_time(forge_local_ttft_stage_duration_count{quality="complete"}[1h])
 )
 ```
 
@@ -35,20 +35,20 @@ This exporter outputs DELTA Histograms. The current ARMS custom time-series stor
 SLS's SQL entry can execute the same PromQL:
 
 ```sql
-* | select promql_query('histogram_quantile(0.95, sum by (le,stage) (sum_over_time(zcode_local_ttft_stage_duration_bucket{quality="complete"}[5m])))') from metrics limit 20
+* | select promql_query('histogram_quantile(0.95, sum by (le,stage) (sum_over_time(forge_local_ttft_stage_duration_bucket{quality="complete"}[5m])))') from metrics limit 20
 ```
 
-Verified that this SQL+PromQL entry can query the existing `zcode_agent_step_duration_bucket`; this is not equivalent to the new TTFT being ingested. [SLS time-series query syntax](https://help.aliyun.com/en/sls/time-metric-data-query-and-analysis-syntax)
+Verified that this SQL+PromQL entry can query the existing `forge_agent_step_duration_bucket`; this is not equivalent to the new TTFT being ingested. [SLS time-series query syntax](https://help.aliyun.com/en/sls/time-metric-data-query-and-analysis-syntax)
 
 Overall P95 changes the first query's 0.50 to 0.95; stage P50 changes the second to 0.50. Every quantile chart is paired with a same-range count. Histogram quantiles are in-bucket interpolation, with error related to adjacent bucket widths; they are not exact raw-sample quantiles; do not add P95s or subtract P95s of different Histograms. [Prometheus histogram_quantile](https://prometheus.io/docs/prometheus/latest/querying/functions/#histogram_quantile)
 
-Bucket boundaries (ms): 1, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 30000, 60000, 300000, and +Inf. Invalid intervals are omitted with a quality marker, not zero-filled. `zcode.local_ttft.records` observes start, first_output, first_text, no_text, excluded; `zcode.local_ttft.dropped` distinguishes Renderer capacity, Main queue_full, invalid, oversized, trace_export.
+Bucket boundaries (ms): 1, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 30000, 60000, 300000, and +Inf. Invalid intervals are omitted with a quality marker, not zero-filled. `forge.local_ttft.records` observes start, first_output, first_text, no_text, excluded; `forge.local_ttft.dropped` distinguishes Renderer capacity, Main queue_full, invalid, oversized, trace_export.
 
 ## Single-Message Waterfall
 
 Field units, span naming and item-by-item reading are in [How to read a trace](local-ttft-trace-reading.md).
 
-Trace service.name is `zcode-local-ttft`. Filter precisely by `observation_id` to get one send; its hyphen-stripped value is the trace ID. The root `local_ttft`'s start/end use the same Renderer monotonic clock. The six child spans keep their original intervals; ACK latency is not mixed into the main stages. `command_id`/`input_id`/`query_id`, runtime `turn_id`, `product_turn_id`, `logical_call_id` and `request_id` are only for Trace correlation; `cli_instance_id` distinguishes processes. `local_ttft.start`, `local_ttft.first_text` and `local_ttft.no_text` are independent checkpoints of the same Trace and do not add main TTFT samples.
+Trace service.name is `forge-local-ttft`. Filter precisely by `observation_id` to get one send; its hyphen-stripped value is the trace ID. The root `local_ttft`'s start/end use the same Renderer monotonic clock. The six child spans keep their original intervals; ACK latency is not mixed into the main stages. `command_id`/`input_id`/`query_id`, runtime `turn_id`, `product_turn_id`, `logical_call_id` and `request_id` are only for Trace correlation; `cli_instance_id` distinguishes processes. `local_ttft.start`, `local_ttft.first_text` and `local_ttft.no_text` are independent checkpoints of the same Trace and do not add main TTFT samples.
 
 Clock calibration returns CLI send/receive monotonic epoch times through the existing command query RPC, giving offset/error against the Renderer round-trip interval. Max allowed error 10 ms, validity 60 seconds; sends do not wait for calibration, and expiry or absence is explicitly marked. Besides refreshing with the transport handshake, calibration is also re-probed when the Renderer receives a CLI checkpoint or actual content frame with calibration expired, ensuring queued or slow sends have valid calibration before first output; the same in-flight probe is not duplicated. Valid cross-process stages reconcile by interval; missing stages are not disguised as executed. Model requests keep only overall boundaries; internal service network, queueing and inference splits are not guessed.
 
@@ -72,7 +72,7 @@ This candidate case drives the real Composer and asserts the last received proto
 - project：`arms-project-placeholder`
 - Trace：`logstore-tracing`
 - Metric：`metricstore-apm-metrics-custom`
-- Platform acceptance completed 2026-09-15: the new service `zcode-local-ttft`'s Traces and Metrics are ingested and queryable, metric names carry no unit suffix (this doc's default names hold), DELTA + `sum_over_time` semantics hold, `observation_id` minus hyphens equals traceID, and the six-stage union of a single send reconciles with the root duration. Measurements in the [platform acceptance evidence](local-ttft-platform-evidence.json); deployment and remaining steps in the [rollout checklist](local-ttft-rollout-checklist.md). Console UI waterfall visual check, retention and cost are still unverified.
+- Platform acceptance completed 2026-09-15: the new service `forge-local-ttft`'s Traces and Metrics are ingested and queryable, metric names carry no unit suffix (this doc's default names hold), DELTA + `sum_over_time` semantics hold, `observation_id` minus hyphens equals traceID, and the six-stage union of a single send reconciles with the root duration. Measurements in the [platform acceptance evidence](local-ttft-platform-evidence.json); deployment and remaining steps in the [rollout checklist](local-ttft-rollout-checklist.md). Console UI waterfall visual check, retention and cost are still unverified.
 - The [local real-export evidence](local-ttft-evidence.json) keeps 3 sends, 6 stages, 8 Histograms' count/bucket estimates and measured errors.
 
 ## Ticket 02: Queueing, Preparation, Retry and Unclosed
@@ -83,16 +83,16 @@ This candidate case drives the real Composer and asserts the last received proto
 
 | Metric                                              | What one sample represents                                                      |
 | --------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `zcode.local_ttft.duration`                         | one successful first output, including queueing and user-confirmation waits        |
-| `zcode.local_ttft.execution.duration`               | from execution start to actual first output; produced only when cross-process alignment is reliable |
-| `zcode.local_ttft.system.duration`                  | the same message's total TTFT minus identified confirmation waits, not derived by subtracting quantiles |
-| `zcode.local_ttft.stage.duration`                   | one main stage of a successful input; each stage lands only once after complete-quality confirmation |
-| `zcode.local_ttft.preparation.duration`             | one preparation/confirmation/retry wait interval before a successful input's first output; repeated executions counted separately |
-| `zcode.local_ttft.stage.observation.duration`       | one completed main stage without waiting for root close-out; includes inputs that end with no output |
-| `zcode.local_ttft.preparation.observation.duration` | one completed preparation/confirmation/retry wait interval without waiting for root close-out |
-| `zcode.local_ttft.attempt.duration`                 | one physical attempt before first output, ending at failure, completion or first output; role distinguishes response/preparation |
-| `zcode.local_ttft.no_output.wait`                   | the waited time before first output for explicitly failed/cancelled/rejected/interrupted inputs |
-| `zcode.local_ttft.records`                          | one deduped lifecycle record; total input count is read from kind=start; all kinds must not be summed as message count |
+| `forge.local_ttft.duration`                         | one successful first output, including queueing and user-confirmation waits        |
+| `forge.local_ttft.execution.duration`               | from execution start to actual first output; produced only when cross-process alignment is reliable |
+| `forge.local_ttft.system.duration`                  | the same message's total TTFT minus identified confirmation waits, not derived by subtracting quantiles |
+| `forge.local_ttft.stage.duration`                   | one main stage of a successful input; each stage lands only once after complete-quality confirmation |
+| `forge.local_ttft.preparation.duration`             | one preparation/confirmation/retry wait interval before a successful input's first output; repeated executions counted separately |
+| `forge.local_ttft.stage.observation.duration`       | one completed main stage without waiting for root close-out; includes inputs that end with no output |
+| `forge.local_ttft.preparation.observation.duration` | one completed preparation/confirmation/retry wait interval without waiting for root close-out |
+| `forge.local_ttft.attempt.duration`                 | one physical attempt before first output, ending at failure, completion or first output; role distinguishes response/preparation |
+| `forge.local_ttft.no_output.wait`                   | the waited time before first output for explicitly failed/cancelled/rejected/interrupted inputs |
+| `forge.local_ttft.records`                          | one deduped lifecycle record; total input count is read from kind=start; all kinds must not be summed as message count |
 
 `send_mode=idle|queued|guided`; `visibility=foreground|background|background_returned`. The default experience must add `visibility="foreground",quality="complete"`; background, returned-to-foreground, unreliable clock and missing stages are viewed in diagnostic views. **The observation series' labels are the state at the time that stage was observed**; they do not mean the message stayed foreground to the end, and cannot replace the default-experience distribution. The main TTFT samples at first output and is not rewritten or duplicated for late stages; stages completed later may enter the complete-stage distribution, and Trace checkpoints show the updated quality.
 
@@ -100,16 +100,16 @@ Every quantile chart also shows the `_count` of the same filter/time window. Pre
 
 ```promql
 # Continuous foreground: compare total P95 and sample counts by idle/queued
-histogram_quantile(0.95, sum by (le,send_mode) (sum_over_time(zcode_local_ttft_duration_bucket{quality="complete",visibility="foreground"}[5m])))
-sum by (send_mode) (sum_over_time(zcode_local_ttft_duration_count{quality="complete",visibility="foreground"}[5m]))
+histogram_quantile(0.95, sum by (le,send_mode) (sum_over_time(forge_local_ttft_duration_bucket{quality="complete",visibility="foreground"}[5m])))
+sum by (send_mode) (sum_over_time(forge_local_ttft_duration_count{quality="complete",visibility="foreground"}[5m]))
 # Preparation sub-stage P95 and interval counts
-histogram_quantile(0.95, sum by (le,stage) (sum_over_time(zcode_local_ttft_preparation_duration_bucket{quality="complete",visibility="foreground"}[5m])))
-sum by (stage) (sum_over_time(zcode_local_ttft_preparation_duration_count{quality="complete",visibility="foreground"}[5m]))
+histogram_quantile(0.95, sum by (le,stage) (sum_over_time(forge_local_ttft_preparation_duration_bucket{quality="complete",visibility="foreground"}[5m])))
+sum by (stage) (sum_over_time(forge_local_ttft_preparation_duration_count{quality="complete",visibility="foreground"}[5m]))
 # attempt outcomes and counts; response only, no compact mixed in
-sum by (outcome) (sum_over_time(zcode_local_ttft_attempt_duration_count{role="response"}[1h]))
+sum by (outcome) (sum_over_time(forge_local_ttft_attempt_duration_count{role="response"}[1h]))
 # Count of explicit failures/cancels/rejections/interruptions before first output, as a share of all observed inputs
-sum by (outcome) (sum_over_time(zcode_local_ttft_records{kind="excluded",outcome=~"failed|cancelled|rejected|interrupted"}[1h]))
-sum by (outcome) (sum_over_time(zcode_local_ttft_records{kind="excluded",outcome=~"failed|cancelled|rejected|interrupted"}[1h])) / scalar(sum(sum_over_time(zcode_local_ttft_records{kind="start"}[1h])))
+sum by (outcome) (sum_over_time(forge_local_ttft_records{kind="excluded",outcome=~"failed|cancelled|rejected|interrupted"}[1h]))
+sum by (outcome) (sum_over_time(forge_local_ttft_records{kind="excluded",outcome=~"failed|cancelled|rejected|interrupted"}[1h])) / scalar(sum(sum_over_time(forge_local_ttft_records{kind="start"}[1h])))
 ```
 
 The denominator includes unclosed inputs, and window truncation makes start/end sets inconsistent; the precise outcome ratio of a message batch should be computed after correlating by the Trace's observation_id. The window difference of `start - terminal` must not be interpreted as a timeout rate.

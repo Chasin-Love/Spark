@@ -312,7 +312,7 @@ const MAX_CUA_INLINE_MEDIA_TOTAL_BYTES = 512 * 1024;
 
 function readCuaToolName(toolName: string): string | undefined {
   // Both CUA tool namings are tolerated: the direct `mcp__computer_use__<action>` and the plugin
-  // namespaced form `mcp__plugin_zcode-cua_computer-use__<action>`.
+  // namespaced form `mcp__plugin_forge-cua_computer-use__<action>`.
   // After normalization (lowercase + `-`->`_`): the name contains `computer_use`, and the action is the substring after the last `__`.
   const normalized = toolName.trim().toLowerCase().replaceAll("-", "_");
   if (!normalized.includes("computer_use")) return undefined;
@@ -417,7 +417,7 @@ function safeJson(value: unknown): string {
 /**
  * Reads the host-written CUA target app identity.
  *
- * Recognizes only `zcode/nodeReplCuaApp`: the producer's own `zcode.cua/app-associations-v1` may also appear in
+ * Recognizes only `forge/nodeReplCuaApp`: the producer's own `forge.cua/app-associations-v1` may also appear in
  * `_meta`, but that key is equally reachable via the model-writable `nodeRepl.setResponseMeta` /
  * `nodeRepl.emitStructuredResult`, and the host already deleted it in toMcpRunResult. No second
  * fallback parse here, so a source already judged untrusted is not wired back into the display surface.

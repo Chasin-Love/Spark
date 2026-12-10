@@ -3,7 +3,7 @@ import type {
   ConversationRowsPartition,
   TurnHeaderRow,
   UserInputRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { memoizeByRows } from "@/v4/conversationProjectionStore.js";
 
 function sortedHighspeedExpiries(rows: readonly ConversationRow[]): number[] {

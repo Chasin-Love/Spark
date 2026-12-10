@@ -6,7 +6,7 @@
 // IntersectionObserver (jsdom) count as immediately visible.
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import type { WorkflowRunWorkspaceNode } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunWorkspaceNode } from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { useWorkflowRunNodeResult } from "@/hooks/useWorkflowRunNodeResult.js";
 import { peekLinesOf } from "@/app-shell/workflowWorkspaceLogbook.js";

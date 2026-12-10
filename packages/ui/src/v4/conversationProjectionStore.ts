@@ -22,7 +22,7 @@ import {
   type SessionModelTransition,
   type ToolCallRow,
   type TopicFrameDeliveryKind,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 import type { ConversationTurnNavigatorHydrationResult } from "@/v4/conversationTurnNavigatorHelpers.js";
 import type { ConversationTransport } from "@/v4/transport.js";
@@ -77,7 +77,7 @@ function roundedDuration(startedAt: number, endedAt: number): number {
 /**
  * Whether this is a transient subscribe failure caused by a runtime generation change/reclaim.
  *
- * The known messages all come from the same reclaim: when the transport closes ZCodeProtocolClient.rejectAll interrupts in-flight requests
+ * The known messages all come from the same reclaim: when the transport closes ForgeProtocolClient.rejectAll interrupts in-flight requests
  * (transport closed), reusing a reclaimed client makes assertNotDisposed return early (client disposed),
  * and the fail-fast when the runtime has not been brought up again (runtime is not running).
  */
@@ -87,8 +87,8 @@ function isRuntimeRecycleError(error: unknown): boolean {
     // A cold subscription may bring up a new runtime itself; after a restart invalidates the in-flight ACK there must still be a bounded resubscribe, and it must not stop at error.
     message.includes("fault.subscription.runtimeRestarted") ||
     message.includes("Spark agent transport closed") ||
-    message.includes("ZCode Protocol client disposed") ||
-    message.includes("ZCode Protocol client is disposed") ||
+    message.includes("Forge Protocol client disposed") ||
+    message.includes("Forge Protocol client is disposed") ||
     message.includes("Spark Agent runtime is not running")
   );
 }

@@ -17,14 +17,14 @@ import {
 async function openFolder(path: string) {
   // Use Explorer's argv entry, keeping the real Main -> preload -> Root -> Host project save chain.
   await browser.electron.execute((electron, folder) => {
-    electron.app.emit("second-instance", {}, ["ZCode.exe", "--open-workspace", folder], "", {});
+    electron.app.emit("second-instance", {}, ["Forge.exe", "--open-workspace", folder], "", {});
   }, path);
 }
 async function draft() {
   return browser.execute(() => {
     const target = window as Window & {
-      __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-      __zcodeSessionStoreE2E?: {
+      __forgeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+      __forgeSessionStoreE2E?: {
         getState(): {
           getWorkspaceState(path: string): {
             activeTaskId: string | null;
@@ -33,9 +33,9 @@ async function draft() {
         };
       };
     };
-    const path = target.__zcodeTabStoreE2E?.getState().activeWorkspacePath;
+    const path = target.__forgeTabStoreE2E?.getState().activeWorkspacePath;
     const state = path
-      ? target.__zcodeSessionStoreE2E?.getState().getWorkspaceState(path)
+      ? target.__forgeSessionStoreE2E?.getState().getWorkspaceState(path)
       : undefined;
     return { path, projectId: state?.draftProjectId, taskId: state?.activeTaskId };
   });

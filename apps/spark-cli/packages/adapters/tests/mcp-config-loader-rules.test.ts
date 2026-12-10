@@ -42,7 +42,7 @@ async function writeManifest(directory: string, value: string): Promise<void> {
 
 it("skips a plugin whose first existing manifest is invalid", async () => {
   // Before the fix, an invalid first manifest fell back to the next directory, disagreeing with the startup plugin-discovery conclusion.
-  await writeManifest(".zcode-plugin", "{ invalid");
+  await writeManifest(".forge-plugin", "{ invalid");
   await writeManifest(
     ".claude-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
@@ -75,7 +75,7 @@ it("logs plugin MCP diagnostics only when they change between accepted loads", a
     });
   const diagnosticWarnings = () =>
     warn.mock.calls.filter(([message]) => message === "Plugin MCP configuration diagnostic");
-  await writeManifest(".zcode-plugin", manifest("token_a"));
+  await writeManifest(".forge-plugin", manifest("token_a"));
   await writeFile(config, JSON.stringify({ plugins: { dirs: [plugin] } }));
   (await loader.load()).commit();
   const first = diagnosticWarnings().length;
@@ -84,7 +84,7 @@ it("logs plugin MCP diagnostics only when they change between accepted loads", a
   await writeFile(config, JSON.stringify({ plugins: { dirs: [plugin] }, mcp: { servers: {} } }));
   (await loader.load()).commit();
   expect(diagnosticWarnings()).toHaveLength(first);
-  await writeManifest(".zcode-plugin", manifest("token_b"));
+  await writeManifest(".forge-plugin", manifest("token_b"));
   (await loader.load()).commit();
   expect(diagnosticWarnings().length).toBeGreaterThan(first);
 });
@@ -94,7 +94,7 @@ it("logs each load warning once until it changes, keeping unchanged ones quiet",
   const loader = createLoader({ warn, debug: vi.fn() } as unknown as Logger);
   const count = (message: string) =>
     warn.mock.calls.filter(([logged]) => logged === message).length;
-  await writeManifest(".zcode-plugin", "{ invalid");
+  await writeManifest(".forge-plugin", "{ invalid");
   await writeFile(config, JSON.stringify({ plugins: { dirs: [plugin] } }));
   (await loader.load()).commit();
   expect(count("Plugin manifest invalid")).toBe(1);
@@ -116,7 +116,7 @@ it("logs each load warning once until it changes, keeping unchanged ones quiet",
 
 it("does not prepare plugin data directories while MCP is disabled", async () => {
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
   );
   await writeFile(
@@ -156,7 +156,7 @@ it("skips the workspace directory when it cannot be inspected", async () => {
 
 it("reads installed plugins from the backup while a writer replaces the inventory", async () => {
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
   );
   await writeFile(
@@ -200,7 +200,7 @@ it("reads installed plugins from the backup while a writer replaces the inventor
 it("ignores plugin directories declared by project configuration", async () => {
   // Before the fix, project config's plugins.dirs entered the loader verbatim: an untrusted repo could register and start MCP via an inline plugin.
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
   );
   const project = join(root, "project.json");
@@ -225,7 +225,7 @@ it("uses private plugin options for live MCP reloads and never repository option
   const secrets = join(root, "plugin-secrets.json");
   await mkdir(join(workspace, ".spark"), { recursive: true });
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({
       name: "example",
       userConfig: { pythonPath: { type: "file" }, token: { type: "string", sensitive: true } },
@@ -295,7 +295,7 @@ it("uses private plugin options for live MCP reloads and never repository option
 
 it("tags each server with the source of the file that declared it, including fallbacks", async () => {
   // Before the fix, the loader did not mark sources, so when the workspace guard found no project declaration it let a server from the fallback file through as non-workspace config.
-  const project = join(root, "zcode.json");
+  const project = join(root, "forge.json");
   const workspaceConfig = join(root, "workspace-config.json");
   const workspaceFallback = join(root, "workspace-agents.json");
   const userFallback = join(root, "user-agents.json");
@@ -327,9 +327,9 @@ it("watches commit points instead of installed plugin directories, but keeps inl
   const cached = join(plugins, "cache", "test", "example", "1.0.0");
   const inline = join(root, "inline");
   const declare = async (path: string, name: string) => {
-    await mkdir(join(path, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(path, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(path, ".zcode-plugin", "plugin.json"),
+      join(path, ".forge-plugin", "plugin.json"),
       JSON.stringify({ name, mcpServers: "./.mcp.json" }),
     );
     await writeFile(
@@ -371,7 +371,7 @@ it("watches commit points instead of installed plugin directories, but keeps inl
   expect(files).toContain(config);
   expect(files).toContain(inventory);
   expect(files.filter((file) => file.startsWith(join(plugins, "cache")))).toEqual([]);
-  expect(files).toContain(join(inline, ".zcode-plugin", "plugin.json"));
+  expect(files).toContain(join(inline, ".forge-plugin", "plugin.json"));
   expect(files).toContain(join(inline, ".mcp.json"));
   expect(files).toContain(join(root, ".inline.transaction.json"));
 });
@@ -381,12 +381,12 @@ it("reads project files with the startup project whitelist", async () => {
   const project = join(root, "workspace", ".spark", "config.json");
   const official = join(root, "official");
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
   );
-  await mkdir(join(official, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(official, ".forge-plugin"), { recursive: true });
   await writeFile(
-    join(official, ".zcode-plugin", "plugin.json"),
+    join(official, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "offi", mcpServers: { pong: { command: "node" } } }),
   );
   await writeFile(
@@ -402,9 +402,9 @@ it("reads project files with the startup project whitelist", async () => {
     userConfigPath: config,
     pluginStorageRoot: plugins,
     pluginRoots: [
-      { rootPath: official, marketplace: "zcode-plugins-official", source: "official" },
+      { rootPath: official, marketplace: "spark-plugins-official", source: "official" },
     ],
-    defaultEnabledPlugins: new Set(["offi@zcode-plugins-official"]),
+    defaultEnabledPlugins: new Set(["offi@spark-plugins-official"]),
     workingDirectory: root,
   });
   const servers = ["mine", "plugin:example:demo", "plugin:offi:pong", "proj"];
@@ -414,7 +414,7 @@ it("reads project files with the startup project whitelist", async () => {
     project,
     JSON.stringify({
       features: { mcp: false },
-      plugins: { enabled: false, suppressedBuiltins: ["offi@zcode-plugins-official"] },
+      plugins: { enabled: false, suppressedBuiltins: ["offi@spark-plugins-official"] },
       mcp: { servers: { proj: { command: "node" } } },
     }),
   );
@@ -451,7 +451,7 @@ it("keeps a trusted workspace plugin only while its declarations match the trust
   // when a declaration changes mid-session (for example a git pull), its MCP is taken down: a new declaration must not run under old trust.
   const manifest = (command: string) =>
     JSON.stringify({ name: "example", mcpServers: { demo: { command } } });
-  await writeManifest(".zcode-plugin", manifest("node"));
+  await writeManifest(".forge-plugin", manifest("node"));
   await writeFile(config, JSON.stringify({}));
   const inspected = await inspectWorkspacePluginRoot({ workspaceRoot: root, rootPath: plugin });
   const loader = createMcpConfigurationLoader({
@@ -474,13 +474,13 @@ it("keeps a trusted workspace plugin only while its declarations match the trust
   });
   expect(Object.keys((await loader.load()).configuration.servers)).toEqual([SERVER_NAME]);
 
-  await writeManifest(".zcode-plugin", manifest("python"));
+  await writeManifest(".forge-plugin", manifest("python"));
   expect((await loader.load()).configuration.servers).toEqual({});
 });
 
 it("never loads a pending workspace plugin root in an open session", async () => {
   await writeManifest(
-    ".zcode-plugin",
+    ".forge-plugin",
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
   );
   await writeFile(config, JSON.stringify({}));

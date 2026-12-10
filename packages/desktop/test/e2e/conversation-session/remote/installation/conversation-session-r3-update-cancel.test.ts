@@ -63,7 +63,7 @@ const PROXY_NO_PROXY = [
   ".z.ai",
   ".codegeex.cn",
   ".z.ai",
-  ".zcode-ai.com",
+  ".forge-ai.com",
   "js.stripe.com",
 ].join(",");
 // A roughly 90MB archive at 1 MiB/s takes more than a minute, enough to observe the local phase and click cancel.
@@ -106,7 +106,7 @@ async function damageCurrentRelease(config: SSHConnectionConfig): Promise<void> 
     config,
     [
       'R="$HOME/.spark/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/forge" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
       'id=$(sed -n \'s/^[[:space:]]*"releaseId"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$R/current.json" | head -n 1)',
       ': > "$R/releases/$id/runtime/package.json"',
     ].join("; "),
@@ -120,7 +120,7 @@ async function stopRemoteService(config: SSHConnectionConfig): Promise<void> {
     config,
     [
       'R="$HOME/.spark/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/forge" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
     ].join("; "),
     { timeoutMs: 60_000 },
   );

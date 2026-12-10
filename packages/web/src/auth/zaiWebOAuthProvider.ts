@@ -118,8 +118,8 @@ function normalizeTokenResponse(
     throw new Error(payload.msg?.trim() || "OAuth token exchange failed");
   }
 
-  const zcodeJwtToken = payload.data?.token?.trim();
-  if (!zcodeJwtToken) {
+  const forgeJwtToken = payload.data?.token?.trim();
+  if (!forgeJwtToken) {
     throw new Error("Token exchange response missing data.token");
   }
 
@@ -154,7 +154,7 @@ function normalizeTokenResponse(
   return {
     tokenSet: {
       accessToken,
-      zcodeJwtToken,
+      forgeJwtToken,
       ...(expiresAt ? { expiresAt } : {}),
     },
     userInfo,

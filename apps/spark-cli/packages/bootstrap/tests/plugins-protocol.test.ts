@@ -16,7 +16,7 @@ const FAKE_HOME = await vi.hoisted(async () => {
     import("node:os"),
     import("node:path"),
   ]);
-  return await mkdtemp(join(tmpdir(), "zcode-protocol-home-"));
+  return await mkdtemp(join(tmpdir(), "forge-protocol-home-"));
 });
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
@@ -24,7 +24,7 @@ vi.mock("node:os", async (importOriginal) => {
 });
 
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkPluginsConfigureParamsSchema,
   sparkPluginsInstallResultSchema,
   sparkPluginsListParamsSchema,
@@ -52,15 +52,15 @@ import {
   setPluginEnabled,
   setPluginWorkspaceTrust,
   updatePlugin,
-} from "../src/zcode-protocol/plugins.js";
+} from "../src/forge-protocol/plugins.js";
 import { withPluginStorageLock } from "../src/lib/plugin-storage-lock.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 afterAll(async () => {
   await rm(FAKE_HOME, { force: true, recursive: true });
 });
 
-const NODE_REPL_HOST_PLUGIN_ID = "node-repl-host@zcode-plugins-official";
+const NODE_REPL_HOST_PLUGIN_ID = "node-repl-host@spark-plugins-official";
 
 // A regression at the protocol-contract level: ensure plugins/list and plugins/setEnabled are registered with usable schemas.
 // The end-to-end discovery logic is covered by bootstrap/tests/plugins.test.ts (resolveSparkPlugins).
@@ -68,7 +68,7 @@ describe("plugins protocol contracts", () => {
   it.each([true, false])(
     "normalizes external userConfig before strict list validation (enabled=%s)",
     async (enabled) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-user-config-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-plugin-user-config-"));
       const pluginRoot = join(root, "extension");
       const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
       const manifestPath = join(pluginRoot, ".claude-plugin", "plugin.json");
@@ -94,7 +94,7 @@ describe("plugins protocol contracts", () => {
             },
           }),
         );
-        const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+        const result = await listPlugins({} as ForgeProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
         });
         const parsed = sparkPluginsListResultSchema.parse(result);
@@ -124,7 +124,7 @@ describe("plugins protocol contracts", () => {
     { token: { type: "unknown" } },
     { token: { default: [] } },
   ])("isolates invalid known userConfig fields: %j", async (userConfig) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-invalid-config-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-invalid-config-"));
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
     try {
       for (const name of ["healthy", "invalid"]) {
@@ -141,7 +141,7 @@ describe("plugins protocol contracts", () => {
         JSON.stringify({ plugins: { dirs: [join(root, "invalid"), join(root, "healthy")] } }),
       );
       const result = sparkPluginsListResultSchema.parse(
-        await listPlugins({} as ZCodeProtocolAgentServerContext, {
+        await listPlugins({} as ForgeProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
         }),
       );
@@ -161,7 +161,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("serializes marketplace mutations behind the workspace plugin storage lock", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-marketplace-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-protocol-marketplace-lock-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -181,7 +181,7 @@ describe("plugins protocol contracts", () => {
 
     try {
       await lockEntered;
-      const mutation = addPluginMarketplace({} as ZCodeProtocolAgentServerContext, {
+      const mutation = addPluginMarketplace({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         source: "unsupported-marketplace-source",
       }).then(
@@ -211,7 +211,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("describes a cached marketplace candidate while a long install holds the storage lock", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-protocol-describe-lock-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -236,7 +236,7 @@ describe("plugins protocol contracts", () => {
     try {
       await entered.promise;
       const result = await Promise.race([
-        describePlugin({} as ZCodeProtocolAgentServerContext, {
+        describePlugin({} as ForgeProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
           marketplace: "e2e-describe",
           pluginName: "local",
@@ -255,7 +255,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("keeps describe behind the storage lock when the marketplace manifest must be written", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-fetch-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-protocol-describe-fetch-lock-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -269,7 +269,7 @@ describe("plugins protocol contracts", () => {
     });
     try {
       await entered.promise;
-      const describe = describePlugin({} as ZCodeProtocolAgentServerContext, {
+      const describe = describePlugin({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         marketplace: "missing-marketplace",
         pluginName: "missing",
@@ -292,14 +292,14 @@ describe("plugins protocol contracts", () => {
   });
 
   it("registers plugin management methods", () => {
-    expect(zcodeProtocolMethods.pluginsList).toBe("plugins/list");
-    expect(zcodeProtocolMethods.pluginsSetEnabled).toBe("plugins/setEnabled");
-    expect(zcodeProtocolMethods.pluginsOverview).toBe("plugins/overview");
-    expect(zcodeProtocolMethods.pluginsMarketplaceAdd).toBe("plugins/marketplace/add");
-    expect(zcodeProtocolMethods.pluginsMarketplaceUpdate).toBe("plugins/marketplace/update");
-    expect(zcodeProtocolMethods.pluginsInstall).toBe("plugins/install");
-    expect(zcodeProtocolMethods.pluginsCancelOperation).toBe("plugins/cancelOperation");
-    expect(zcodeProtocolMethods.pluginsValidate).toBe("plugins/validate");
+    expect(forgeProtocolMethods.pluginsList).toBe("plugins/list");
+    expect(forgeProtocolMethods.pluginsSetEnabled).toBe("plugins/setEnabled");
+    expect(forgeProtocolMethods.pluginsOverview).toBe("plugins/overview");
+    expect(forgeProtocolMethods.pluginsMarketplaceAdd).toBe("plugins/marketplace/add");
+    expect(forgeProtocolMethods.pluginsMarketplaceUpdate).toBe("plugins/marketplace/update");
+    expect(forgeProtocolMethods.pluginsInstall).toBe("plugins/install");
+    expect(forgeProtocolMethods.pluginsCancelOperation).toBe("plugins/cancelOperation");
+    expect(forgeProtocolMethods.pluginsValidate).toBe("plugins/validate");
   });
 
   it("accepts an optional config scope for Settings list and overview projections", () => {
@@ -322,11 +322,11 @@ describe("plugins protocol contracts", () => {
     const parsed = sparkPluginsListResultSchema.parse({
       plugins: [
         {
-          id: "skill-creator@zcode-plugins-official",
+          id: "skill-creator@spark-plugins-official",
           name: "skill-creator",
           enabled: true,
           source: "official",
-          marketplace: "zcode-plugins-official",
+          marketplace: "spark-plugins-official",
           skillCount: 1,
           skillRootCount: 1,
           commandRootCount: 0,
@@ -373,11 +373,11 @@ describe("plugins protocol contracts", () => {
     // docs/plugins/workspace-plugin-dir-trust.md: project plugins.dirs only produce candidates; untrusted means force-disabled,
     // no Hook/MCP/skill parsing; after trust is written into the user domain, new discoveries enable. Declaration (manifest, Hook, MCP) changes
     // return to pending-trust; skill-body changes do not.
-    const root = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-trust-"));
-    const copy = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-trust-copy-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-workspace-plugin-trust-"));
+    const copy = await mkdtemp(join(tmpdir(), "forge-workspace-plugin-trust-copy-"));
     const pluginRoot = join(root, "plugins", "workspace-demo");
     const pluginId = "workspace-demo@inline";
-    const context = {} as ZCodeProtocolAgentServerContext;
+    const context = {} as ForgeProtocolAgentServerContext;
     const workspace = { workspacePath: root, workspaceKey: root };
     const list = async (target = workspace) =>
       (await listPlugins(context, { workspace: target })).plugins.find(
@@ -503,7 +503,7 @@ describe("plugins protocol contracts", () => {
 
   it("rejects a forged trust record that a repository writes into the project", async () => {
     // The repository can only change its own files; trust records live in user-domain storage, and a same-name file in the project is never read.
-    const root = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-forged-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-workspace-plugin-forged-"));
     const pluginRoot = join(root, "plugins", "forged");
     try {
       await writeTestFile(
@@ -514,7 +514,7 @@ describe("plugins protocol contracts", () => {
         join(pluginRoot, ".claude-plugin", "plugin.json"),
         JSON.stringify({ name: "forged" }),
       );
-      const first = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const first = await listPlugins({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       const digest = first.plugins.find((plugin) => plugin.id === "forged@inline")!.workspaceTrust!
@@ -533,7 +533,7 @@ describe("plugins protocol contracts", () => {
           ],
         }),
       );
-      const second = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const second = await listPlugins({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(second.plugins.find((plugin) => plugin.id === "forged@inline")).toMatchObject({
@@ -548,7 +548,7 @@ describe("plugins protocol contracts", () => {
   it("reports each plugin's data path for the App extension context", async () => {
     // docs/plugins/extension-host.md section 18.1 H6: ctx.extension.dataPath takes only the plugins/list dataPath,
     // the same value as the MCP server ${SPARK_PLUGIN_DATA} (<CLI plugin storage root>/data/<plugin id>).
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-data-path-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-data-path-"));
     const pluginRoot = join(root, "plugins", "data-demo");
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
     try {
@@ -559,11 +559,11 @@ describe("plugins protocol contracts", () => {
         }),
       );
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "data-demo", version: "1.0.0" }),
       );
 
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         configScope: "user",
       });
@@ -581,8 +581,8 @@ describe("plugins protocol contracts", () => {
   it("reads back plugin toggles when user hooks have empty matchers", async () => {
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
     const workspace = { workspacePath: FAKE_HOME, workspaceKey: FAKE_HOME };
-    const context = {} as ZCodeProtocolAgentServerContext;
-    const pluginId = "android-emulator@zcode-plugins-official";
+    const context = {} as ForgeProtocolAgentServerContext;
+    const pluginId = "android-emulator@spark-plugins-official";
     const group = [
       { matcher: "", hooks: [{ type: "command", command: "echo test", enabled: false }] },
     ];
@@ -611,8 +611,8 @@ describe("plugins protocol contracts", () => {
   });
 
   it("keeps the User projection independent from Workspace enable overrides", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-config-view-"));
-    const pluginId = "skill-creator@zcode-plugins-official";
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-config-view-"));
+    const pluginId = "skill-creator@spark-plugins-official";
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
     try {
       await writeTestFile(
@@ -629,14 +629,14 @@ describe("plugins protocol contracts", () => {
       );
 
       const userResult = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as ForgeProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "user",
         },
       );
       const workspaceResult = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as ForgeProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
@@ -662,7 +662,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("preserves User option sources in the Workspace merged projection", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-option-source-view-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-option-source-view-"));
     const pluginRoot = join(root, "user-plugin");
     const pluginId = "option-source-view@inline";
     const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
@@ -686,7 +686,7 @@ describe("plugins protocol contracts", () => {
         }),
       );
 
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         configScope: "workspace",
       });
@@ -709,11 +709,11 @@ describe("plugins protocol contracts", () => {
   ])(
     "rejects degraded management $name (duringQuery=$duringQuery)",
     async ({ query, duringQuery }) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-degraded-query-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-plugin-degraded-query-"));
       const previousStorage = process.env.SPARK_STORAGE_DIR;
       process.env.SPARK_STORAGE_DIR = join(root, "storage");
       const preparation = createOfficialPluginPreparation({ startupTimeoutMs: 3000 });
-      const pluginId = "skill-creator@zcode-plugins-official";
+      const pluginId = "skill-creator@spark-plugins-official";
       const entered = Promise.withResolvers<void>();
       const pending = Promise.withResolvers<PluginLoadOutcome>();
       const discoverPlugins = () => {
@@ -729,11 +729,11 @@ describe("plugins protocol contracts", () => {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
         };
-        const baseline = await listPlugins({} as ZCodeProtocolAgentServerContext, params);
+        const baseline = await listPlugins({} as ForgeProtocolAgentServerContext, params);
         const installed = baseline.plugins.find((p) => p.id === pluginId)!;
         expect(installed.rootPath).toBeTruthy();
         expect(installed.packageStatus).not.toBe("missing");
-        const markerPath = join(installed.rootPath, ".zcode-plugin-seed.json");
+        const markerPath = join(installed.rootPath, ".forge-plugin-seed.json");
         const marker = await readFile(markerPath, "utf8");
         vi.useFakeTimers();
         if (!duringQuery) {
@@ -745,7 +745,7 @@ describe("plugins protocol contracts", () => {
         }
         const context = {
           deps: { pluginPreparation: preparation, pluginDiscovery: { discoverPlugins } },
-        } as ZCodeProtocolAgentServerContext;
+        } as ForgeProtocolAgentServerContext;
         const result = query(context, params).then(
           (value) => ({ value }),
           (error) => ({ error }),
@@ -776,7 +776,7 @@ describe("plugins protocol contracts", () => {
   );
 
   it("keeps a Workspace declaration visible when its package is missing", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-missing-package-view-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-missing-package-view-"));
     const pluginId = "missing-fixture@personal-market";
     try {
       await writeTestFile(
@@ -787,7 +787,7 @@ describe("plugins protocol contracts", () => {
       );
 
       const result = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as ForgeProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
@@ -809,18 +809,18 @@ describe("plugins protocol contracts", () => {
   });
 
   it("hides the node-repl-host plugin and its host node_repl MCP from settings projections", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-browser-host-mcp-protocol-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-browser-host-mcp-protocol-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "cli");
 
     try {
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(result.plugins.some((plugin) => plugin.hostMcpServerNames !== undefined)).toBe(false);
       expect(result.plugins.map((plugin) => plugin.id)).not.toContain(NODE_REPL_HOST_PLUGIN_ID);
 
-      const overview = await getPluginsOverview({} as ZCodeProtocolAgentServerContext, {
+      const overview = await getPluginsOverview({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(
@@ -850,7 +850,7 @@ describe("plugins protocol contracts", () => {
     expect(
       sparkPluginsSetEnabledParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
-        pluginId: "document-skills@zcode-plugins-official",
+        pluginId: "document-skills@spark-plugins-official",
         enabled: true,
         operationId: "suggested-enable-1",
       }).operationId,
@@ -955,7 +955,7 @@ async function writeKnownMarketplaces(
 // so SPARK_STORAGE_DIR anchors the storage root to a temp directory (when storage.dir ends with "cli",
 // getCliStorageRoot returns it as-is, hence pluginStorageRoot = <storageDir>/plugins).
 describe("updatePlugin handler diagnostics", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
+  const noopContext = {} as unknown as ForgeProtocolAgentServerContext;
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
@@ -968,7 +968,7 @@ describe("updatePlugin handler diagnostics", () => {
   });
 
   it("update returns diagnostics when a target fails to reinstall", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-fail-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-update-fail-"));
     const storageDir = join(root, "cli");
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
@@ -1036,7 +1036,7 @@ describe("updatePlugin handler diagnostics", () => {
 // and services may be older than the CLI. The CLI writes listing.extensionSummary only when the argument carries includeExtensionSummary;
 // install and other results never carry it. The componentTypes "extension" is an open string, passed through as usual.
 describe("plugins/overview extension summary", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
+  const noopContext = {} as unknown as ForgeProtocolAgentServerContext;
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
@@ -1049,12 +1049,12 @@ describe("plugins/overview extension summary", () => {
   });
 
   it("adds listing.extensionSummary only when the request asks for it", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-extension-summary-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-extension-summary-"));
     const storageDir = join(root, "cli");
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
     process.env.SPARK_STORAGE_DIR = storageDir;
-    const summary = { engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess"] };
+    const summary = { engines: { forge: "^1.4.0" }, grants: ["sessions.fullAccess"] };
 
     try {
       await writeKnownMarketplaces(pluginStorageRoot, [
@@ -1134,8 +1134,8 @@ describe("plugins/overview extension summary", () => {
 // <storageDir>/plugins); suppressedBuiltins must be written to the user config the handler actually resolves, that is
 // ~/.spark/cli/config.json (the file header already redirected homedir to FAKE_HOME, so it lands in the isolated directory).
 describe("restoreBuiltinPlugin handler", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
-  const builtinId = "skill-creator@zcode-plugins-official";
+  const noopContext = {} as unknown as ForgeProtocolAgentServerContext;
+  const builtinId = "skill-creator@spark-plugins-official";
   const userConfigPath = join(FAKE_HOME, ".spark", "cli", "config.json");
   let previousStorageDir: string | undefined;
 
@@ -1150,7 +1150,7 @@ describe("restoreBuiltinPlugin handler", () => {
   });
 
   it("restoreBuiltinPlugin clears suppression via protocol handler", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-handler-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-restore-handler-"));
     const storageDir = join(root, "cli");
     process.env.SPARK_STORAGE_DIR = storageDir;
 
@@ -1188,7 +1188,7 @@ describe("restoreBuiltinPlugin handler", () => {
   });
 
   it("restores a suppressed bundled plugin through the locked install handler without deadlocking", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-install-handler-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-install-handler-"));
     const storageDir = join(root, "cli");
     process.env.SPARK_STORAGE_DIR = storageDir;
 
@@ -1207,7 +1207,7 @@ describe("restoreBuiltinPlugin handler", () => {
       const result = await Promise.race([
         installPlugin(noopContext, {
           workspace: { workspacePath: root, workspaceKey: root },
-          marketplace: "zcode-plugins-official",
+          marketplace: "spark-plugins-official",
           pluginName: "skill-creator",
         }),
         new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 1000)),

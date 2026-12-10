@@ -27,7 +27,7 @@ vi.mock("../src/plugins/helpers.js", async (importOriginal) => {
   return { ...actual, writePluginTextIfChanged: vi.fn(actual.writePluginTextIfChanged) };
 });
 
-describe("ZCode official marketplace partitions", () => {
+describe("Forge official marketplace partitions", () => {
   const cleanups: string[] = [];
 
   afterEach(async () => {
@@ -63,7 +63,7 @@ describe("ZCode official marketplace partitions", () => {
     const bundled = writeBundledOfficialMarketplacePartition({
       storageRoot,
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "bundled", version: "1" }],
       },
     });
@@ -71,7 +71,7 @@ describe("ZCode official marketplace partitions", () => {
     const cdn = writeCdnOfficialMarketplacePartition({
       storageRoot,
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "cdn", version: "2" }],
       },
     });
@@ -84,7 +84,7 @@ describe("ZCode official marketplace partitions", () => {
     }
     const manifest = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
         "utf8",
       ),
     );
@@ -116,28 +116,28 @@ describe("ZCode official marketplace partitions", () => {
   });
 
   async function makeStorageRoot(): Promise<string> {
-    const storageRoot = await mkdtemp(join(tmpdir(), "zcode-official-marketplace-"));
+    const storageRoot = await mkdtemp(join(tmpdir(), "forge-official-marketplace-"));
     cleanups.push(storageRoot);
     return storageRoot;
   }
 
-  it("drops retired plugins (zcode-site) frozen in the CDN shard from the merged manifest", async () => {
+  it("drops retired plugins (forge-site) frozen in the CDN shard from the merged manifest", async () => {
     const storageRoot = await makeStorageRoot();
 
     await writeBundledOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "pdf", source: "filesystem", version: "1.0.0" }],
         version: 1,
       },
       storageRoot,
     });
-    // The CDN shards of old installs still freeze the retired zcode-site line.
+    // The CDN shards of old installs still freeze the retired forge-site line.
     await writeCdnOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [
-          { name: "zcode-site", source: "cdn", version: "1.0.0" },
+          { name: "forge-site", source: "cdn", version: "1.0.0" },
           { name: "documents", source: "cdn", version: "1.0.0" },
         ],
         version: 1,
@@ -147,21 +147,21 @@ describe("ZCode official marketplace partitions", () => {
 
     const merged = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { plugins: Array<{ name: string }> };
     expect(merged.plugins.map((plugin) => plugin.name)).toEqual(["documents", "pdf"]);
   });
 
-  it("drops retired plugins (zcode-site) frozen in a stale bundled shard", async () => {
+  it("drops retired plugins (forge-site) frozen in a stale bundled shard", async () => {
     const storageRoot = await makeStorageRoot();
 
     await writeBundledOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [
-          { name: "zcode-site", source: "filesystem", version: "1.0.0" },
+          { name: "forge-site", source: "filesystem", version: "1.0.0" },
           { name: "pdf", source: "filesystem", version: "1.0.0" },
         ],
         version: 1,
@@ -171,7 +171,7 @@ describe("ZCode official marketplace partitions", () => {
 
     const merged = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { plugins: Array<{ name: string }> };
@@ -183,7 +183,7 @@ describe("ZCode official marketplace partitions", () => {
 
     await writeBundledOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [
           { name: "shared", source: "filesystem", version: "1.0.0" },
           { name: "bundled-only", source: "filesystem", version: "1.0.0" },
@@ -194,7 +194,7 @@ describe("ZCode official marketplace partitions", () => {
     });
     await writeCdnOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         featured: ["remote"],
         plugins: [
           { name: "shared", source: { source: "url", type: "zip" }, version: "9.0.0" },
@@ -206,11 +206,11 @@ describe("ZCode official marketplace partitions", () => {
 
     const merged = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { featured?: string[]; name: string; plugins: Array<Record<string, unknown>> };
-    expect(merged.name).toBe("zcode-plugins-official");
+    expect(merged.name).toBe("spark-plugins-official");
     expect(merged.featured).toEqual(["remote"]);
     expect(merged.plugins.map((plugin) => plugin.name)).toEqual([
       "shared",
@@ -228,14 +228,14 @@ describe("ZCode official marketplace partitions", () => {
 
     await writeCdnOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "remote", source: { source: "url", type: "zip" } }],
       },
       storageRoot,
     });
     await writeBundledOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "bundled-v2", source: "sea", version: "2.0.0" }],
         version: 1,
       },
@@ -244,7 +244,7 @@ describe("ZCode official marketplace partitions", () => {
 
     const merged = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { plugins: Array<{ name: string }> };
@@ -254,14 +254,14 @@ describe("ZCode official marketplace partitions", () => {
   it("does not rewrite unchanged official marketplace files", async () => {
     const storageRoot = await makeStorageRoot();
     const bundledManifest = {
-      name: "zcode-plugins-official",
+      name: "spark-plugins-official",
       plugins: [{ name: "bundled", source: "filesystem", version: "1.0.0" }],
     };
     const cdnManifest = {
-      name: "zcode-plugins-official",
+      name: "spark-plugins-official",
       plugins: [{ name: "remote", source: { source: "url", type: "zip" } }],
     };
-    const marketplaceRoot = join(storageRoot, "marketplaces", "zcode-plugins-official");
+    const marketplaceRoot = join(storageRoot, "marketplaces", "spark-plugins-official");
 
     await writeBundledOfficialMarketplacePartition({
       manifest: bundledManifest,
@@ -299,17 +299,17 @@ describe("ZCode official marketplace partitions", () => {
     await expect(
       (async () =>
         await writeCdnOfficialMarketplacePartition({
-          manifest: { name: "zcode-plugins", plugins: [] },
+          manifest: { name: "forge-plugins", plugins: [] },
           storageRoot,
         }))(),
-    ).rejects.toThrow("Official marketplace manifest must be named zcode-plugins-official");
+    ).rejects.toThrow("Official marketplace manifest must be named spark-plugins-official");
   });
 
   it("refreshes the registered official source and returns the merged plugin count", async () => {
     const storageRoot = await makeStorageRoot();
     await writeBundledOfficialMarketplacePartition({
       manifest: {
-        name: "zcode-plugins-official",
+        name: "spark-plugins-official",
         plugins: [{ name: "bundled", source: "filesystem" }],
       },
       storageRoot,
@@ -319,7 +319,7 @@ describe("ZCode official marketplace partitions", () => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
         JSON.stringify({
-          name: "zcode-plugins-official",
+          name: "spark-plugins-official",
           plugins: [{ name: "remote", source: { source: "url", type: "zip" } }],
         }),
       );
@@ -335,9 +335,9 @@ describe("ZCode official marketplace partitions", () => {
           version: 1,
           marketplaces: [
             {
-              id: "zcode-plugins-official",
+              id: "spark-plugins-official",
               source: { source: "url", url: `http://127.0.0.1:${address.port}/marketplace.json` },
-              name: "zcode-plugins-official",
+              name: "spark-plugins-official",
               addedAt: "2026-01-01T00:00:00.000Z",
               pluginCount: 1,
             },
@@ -346,17 +346,17 @@ describe("ZCode official marketplace partitions", () => {
       );
 
       const [updated] = await updateMarketplace({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         storageRoot,
       });
       expect(updated).toMatchObject({
-        id: "zcode-plugins-official",
+        id: "spark-plugins-official",
         pluginCount: 2,
       });
 
       const merged = JSON.parse(
         await readFile(
-          join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+          join(storageRoot, "marketplaces", "spark-plugins-official", "marketplace.json"),
           "utf8",
         ),
       ) as { plugins: Array<{ name: string }> };
@@ -368,23 +368,23 @@ describe("ZCode official marketplace partitions", () => {
     }
   });
 
-  it("drops retired plugin records (zcode-site) when normalizing installed_plugins.json", () => {
+  it("drops retired plugin records (forge-site) when normalizing installed_plugins.json", () => {
     const state = normalizeInstalledPluginsState({
       version: 1,
       plugins: [
         {
-          id: "zcode-site@zcode-plugins-official",
-          name: "zcode-site",
-          marketplace: "zcode-plugins-official",
+          id: "forge-site@spark-plugins-official",
+          name: "forge-site",
+          marketplace: "spark-plugins-official",
           version: "1.0.0",
-          installPath: "/cache/zcode-site",
+          installPath: "/cache/forge-site",
           installedAt: "2026-01-01T00:00:00.000Z",
           scope: "user",
         },
         {
-          id: "pdf@zcode-plugins-official",
+          id: "pdf@spark-plugins-official",
           name: "pdf",
-          marketplace: "zcode-plugins-official",
+          marketplace: "spark-plugins-official",
           version: "1.0.0",
           installPath: "/cache/pdf",
           installedAt: "2026-01-01T00:00:00.000Z",
@@ -392,6 +392,6 @@ describe("ZCode official marketplace partitions", () => {
         },
       ],
     });
-    expect(state.plugins.map((plugin) => plugin.id)).toEqual(["pdf@zcode-plugins-official"]);
+    expect(state.plugins.map((plugin) => plugin.id)).toEqual(["pdf@spark-plugins-official"]);
   });
 });

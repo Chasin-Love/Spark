@@ -319,7 +319,7 @@ describe("EventReducer", () => {
           contextWindow: 1_000_000,
         }),
         createSessionEvent(SessionEventType.ModelComplete, sessionId, {
-          content: "你好！我是 zcode-agent。",
+          content: "你好！我是 forge-agent。",
           querySource: "main_turn",
           stopReason: "stop",
           usage: {

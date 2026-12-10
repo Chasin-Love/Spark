@@ -205,12 +205,12 @@ export function listOwnedSessionTrees(
 }
 
 const ARTIFACT_URI_SCHEME = "spark-artifact://";
-// LEGACY COMPAT: sessions saved before the scheme rename carry `zcode-artifact://` references (same length, offsets unchanged).
+// LEGACY COMPAT: sessions saved before the scheme rename carry `forge-artifact://` references (same length, offsets unchanged).
 // The reference scans below match both schemes (LEGACY COMPAT for rows written before the rename).
-const ARTIFACT_URI_SESSION = /(?:spark|zcode)-artifact:\/\/([^/"\\\s]+)\//g;
+const ARTIFACT_URI_SESSION = /(?:spark|forge)-artifact:\/\/([^/"\\\s]+)\//g;
 
 /**
- * Each target session -> other undeleted sessions that still reference its attachments (\`zcode-artifact://<target>/...\`).
+ * Each target session -> other undeleted sessions that still reference its attachments (\`forge-artifact://<target>/...\`).
  * Fork, rollback and workflow transcripts copy parts by value, and the URI still points to the attachment directory of the source session; judged by part content,
  * not relying on fork lineage, so any copy path is covered. Called only on full deletion, and one full table scan is acceptable.
  */
@@ -479,7 +479,7 @@ function artifactReferenceQueries(): string[] {
   ] as const;
   const queries: string[] = sources.map(
     ([table, id, data]) =>
-      `select t.${id} as session_id,t.${data} as body,s.title from ${table} t join session s on s.id=t.${id} where s.time_deleted is null and (instr(t.${data}, 'spark-artifact://')>0 or instr(t.${data}, 'zcode-artifact://')>0)`,
+      `select t.${id} as session_id,t.${data} as body,s.title from ${table} t join session s on s.id=t.${id} where s.time_deleted is null and (instr(t.${data}, 'spark-artifact://')>0 or instr(t.${data}, 'forge-artifact://')>0)`,
   );
   // Artifacts in the workflow journal do not necessarily enter message parts, and must be checked along the run's session ownership.
   for (const [table, owner, columns] of [
@@ -493,7 +493,7 @@ function artifactReferenceQueries(): string[] {
   ] as const) {
     const body = columns.map((column) => `coalesce(t.${column},'')`).join(" || ' ' || ");
     queries.push(
-      `select s.id as session_id,${body} as body,s.title from ${table} t ${owner ? `join ${owner} r on r.id=t.run_id` : ""} join session s on s.id=${owner ? "r" : "t"}.parent_session_id where s.time_deleted is null and (instr(${body},'spark-artifact://')>0 or instr(${body},'zcode-artifact://')>0)`,
+      `select s.id as session_id,${body} as body,s.title from ${table} t ${owner ? `join ${owner} r on r.id=t.run_id` : ""} join session s on s.id=${owner ? "r" : "t"}.parent_session_id where s.time_deleted is null and (instr(${body},'spark-artifact://')>0 or instr(${body},'forge-artifact://')>0)`,
     );
   }
   return queries;
@@ -512,7 +512,7 @@ export function inspectSessionDeletion(
 /**
  * The deletion pre-check of a batch of roots, with results in the input order, exactly consistent with calling inspectSessionDeletion one by one on the same data.
  *
- * Reason for the fix: the original implementation ran, for each root, 13 full-table scans of \`instr(body,'zcode-artifact://')\`,
+ * Reason for the fix: the original implementation ran, for each root, 13 full-table scans of \`instr(body,'forge-artifact://')\`,
  * plus full-table reads of fork and runtime presence; the pre-check of 259 archived sessions scanned whole tables thousands of times, synchronous SQLite
  * blocked the Agent event loop, the dialog stayed at "Checking 0/N", and other sessions became laggy too.
  * The fix: the fork, presence and reference SQL run only once for the whole batch, and hits are attributed to their own roots by the referenced session;
@@ -583,7 +583,7 @@ export function inspectSessionDeletions(
         title: string;
       }>;
       for (const row of rows) {
-        for (const match of row.body.matchAll(/(?:spark|zcode)-artifact:\/\/([^/"\\\s]+)\/([^"\\\s/?#]+)/g)) {
+        for (const match of row.body.matchAll(/(?:spark|forge)-artifact:\/\/([^/"\\\s]+)\/([^"\\\s/?#]+)/g)) {
           const sessionId = decodeURIComponent(match[1]!) as SessionId;
           const artifactId = decodeURIComponent(match[2]!);
           for (const state of scanOwners.get(sessionId) ?? []) {

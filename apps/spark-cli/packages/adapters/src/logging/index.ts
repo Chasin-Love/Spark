@@ -241,7 +241,7 @@ export function createNodeLoggerFactory(options: NodeLoggerFactoryOptions = {}):
         logDir,
         logger:
           scheduleOptions.logger ??
-          create("zcode", {
+          create("forge", {
             module: "adapters.logging",
           }),
       });

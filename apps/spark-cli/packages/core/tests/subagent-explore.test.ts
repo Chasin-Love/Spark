@@ -105,7 +105,7 @@ describe("Explore subagent", () => {
     async (withFailedUsage) => {
       const sessionId = createSessionId("parent-usage");
       const traceId = createTraceId();
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-usage-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-usage-"));
       const normalUsage = { inputTokens: 3, outputTokens: 1, totalTokens: 4 };
       const port = createExploreSubagentPort({
         outputRootDir,
@@ -166,7 +166,7 @@ describe("Explore subagent", () => {
   );
 
   it("fails a foreground run after the child runner stays inactive", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-inactive-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-inactive-"));
     const emittedEvents: any[] = [];
     const port = createExploreSubagentPort({
       createAgentId: () => "agent_inactive",
@@ -223,7 +223,7 @@ describe("Explore subagent", () => {
   });
 
   it("fails a foreground run when the child stays inactive before session ready", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-pre-ready-inactive-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-pre-ready-inactive-"));
     const emittedEvents: SessionEvent[] = [];
     const childStarted = createDeferred<void>();
     const port = createExploreSubagentPort({
@@ -277,7 +277,7 @@ describe("Explore subagent", () => {
   });
 
   it("stops waiting when the parent aborts while the child runner is unresponsive", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-abort-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-abort-"));
     const abortController = new AbortController();
     const emittedEvents: any[] = [];
     const port = createExploreSubagentPort({
@@ -340,7 +340,7 @@ describe("Explore subagent", () => {
   });
 
   it("stops waiting when the parent aborts before the child session is ready", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-pre-ready-abort-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-pre-ready-abort-"));
     const abortController = new AbortController();
     const emittedEvents: SessionEvent[] = [];
     const childStarted = createDeferred<void>();
@@ -1604,10 +1604,10 @@ describe("Explore subagent", () => {
         subagents: {
           profiles: [
             {
-              name: "zcode-reviewer",
+              name: "forge-reviewer",
               description: "用中文检查实现边界和风险。",
               source: "project",
-              systemPrompt: "你是 zcode-reviewer，只输出中文结论。",
+              systemPrompt: "你是 forge-reviewer，只输出中文结论。",
               tools: ["Read"],
               disallowedTools: ["Bash"],
               model: "main",
@@ -1635,7 +1635,7 @@ describe("Explore subagent", () => {
                       input: {
                         description: "检查实现边界",
                         prompt: "检查 subagent 与 main agent 的边界。",
-                        subagent_type: "ZCode Reviewer",
+                        subagent_type: "Forge Reviewer",
                       },
                     },
                   ],
@@ -1677,14 +1677,14 @@ describe("Explore subagent", () => {
 
     expect(result.response).toBe("父 agent 采纳了自定义 agent 的结论。");
     expect(parentFirstRequestText).toContain("Available agent types for the Agent tool:");
-    expect(parentFirstRequestText).toContain("zcode-reviewer");
+    expect(parentFirstRequestText).toContain("forge-reviewer");
     expect(parentAgentToolDescription).toContain(
       "Available agent types are listed in <system-reminder> messages in the conversation.",
     );
     expect(parentFirstRequestText).toContain(
-      "- zcode-reviewer: 用中文检查实现边界和风险。 (Tools: Read)",
+      "- forge-reviewer: 用中文检查实现边界和风险。 (Tools: Read)",
     );
-    expect(childRequestText).toContain("你是 zcode-reviewer，只输出中文结论。");
+    expect(childRequestText).toContain("你是 forge-reviewer，只输出中文结论。");
     expect(childRequestText).not.toContain("READ-ONLY MODE");
     expect(childToolNames).toContain("Read");
     expect(childToolNames).not.toContain("Bash");
@@ -3188,7 +3188,7 @@ describe("Explore subagent", () => {
     async (_label, leftoverInput, alwaysBackground) => {
       const sessionId = createSessionId("runtime-background-explore-join");
       const eventStore = createTestSessionEventStore();
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-output-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-output-"));
       const parentRequests: any[] = [];
       const childRequests: any[] = [];
       let releaseChild!: () => void;
@@ -3573,7 +3573,7 @@ describe("Explore subagent", () => {
   it("can SendMessage to a running background local_agent", async () => {
     const sessionId = createSessionId("runtime-background-local-agent-send-message");
     const eventStore = createTestSessionEventStore();
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-output-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-output-"));
     const parentRequests: any[] = [];
     const childRequests: any[] = [];
     let capturedAgentId = "";
@@ -4417,7 +4417,7 @@ describe("Explore subagent", () => {
         },
         modelContextBudgetStrategy: "legacy",
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-compact-budget-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-compact-budget-")),
           profiles: [
             {
               name: "compact-reviewer",
@@ -5073,7 +5073,7 @@ function skillMetadata(name: string, path: string): SkillLoadOutcome["skills"][n
     rootPath: "/skills",
     safeToAutoLoad: true,
     scope: "project",
-    source: "zcode",
+    source: "forge",
   };
 }
 
@@ -5081,7 +5081,7 @@ describe("session-owned subagent shutdown", () => {
   it.each(["foreground", "background", "auto-background", "resume", "startup"])(
     "closes %s admission and waits for actual child cleanup",
     async (mode) => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-owned-agent-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-owned-agent-"));
       const ready = createDeferred<void>();
       const cancelled = createDeferred<void>();
       const cleanup = createDeferred<void>();
@@ -5146,7 +5146,7 @@ describe("session-owned subagent shutdown", () => {
     },
   );
   it("closing one owner leaves an independent background agent running", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-owner-isolation-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-owner-isolation-"));
     const signals: AbortSignal[] = [];
     const makeOwner = () =>
       createExploreSubagentPort({

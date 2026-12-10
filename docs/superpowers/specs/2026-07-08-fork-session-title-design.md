@@ -49,7 +49,7 @@ parent title → CLI regex generates child title → session store → sessions-
    - The event must be appended by the current child runtime itself, avoiding parent runtime events landing on the parent publisher by mistake.
 
 2. Keep the fork parent relation in the bootstrap live record.
-   - `ZCodeProtocolSessionRecord` gains an optional `parentSessionId`.
+   - `ForgeProtocolSessionRecord` gains an optional `parentSessionId`.
    - `createRecord` initializes the field from `params.parentSessionId`.
    - Fork record creation passes `parentSessionId: fork.parentSessionId`.
    - Resuming an old conversation backfills from the session store's `parentID`.

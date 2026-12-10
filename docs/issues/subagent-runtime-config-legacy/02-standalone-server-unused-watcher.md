@@ -11,7 +11,7 @@ Status: needs-triage
 
 - Only `desktop-attached-remote` is skipped: `packages/services/src/node.ts:2337`.
 - The Server Host uses `standalone-server`: `packages/services/src/node.ts:3242`.
-- Whether the CLI reads the Host snapshot: `packages/services/src/spark-agent/zcodeAgentService.ts:2510-2515` (false for remote identity).
+- Whether the CLI reads the Host snapshot: `packages/services/src/spark-agent/forgeAgentService.ts:2510-2515` (false for remote identity).
 - Remote identity prefix: `packages/shared/src/remote-workspace-identity.ts:25`.
 
 ## Impact

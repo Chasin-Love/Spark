@@ -15,5 +15,5 @@ Global pinned and timeline views must show tasks from local and remote workspace
 ## Constraints
 
 - Remote workspace task queries must pass `workspaceIdentity`; `workspacePath` alone is not enough for isolation.
-- The UI layer never calls repos directly; all task reads/writes go through the owning workspace's `zcodeTaskService`.
+- The UI layer never calls repos directly; all task reads/writes go through the owning workspace's `forgeTaskService`.
 - A failed remote supplementary read only logs a warn and a store error; it does not block workspace restore.

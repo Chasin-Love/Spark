@@ -81,7 +81,7 @@ async function load(options: SkillCatalogSourceOptions & { homeDirectory: string
 
 async function installPlugin(name: string) {
   const plugin = join(fixture.root, "installed", name);
-  await writeJson(join(plugin, ".zcode-plugin", "plugin.json"), { name });
+  await writeJson(join(plugin, ".forge-plugin", "plugin.json"), { name });
   await writeSkill(join(plugin, "skills", "demo"), "demo");
   await writeJson(join(fixture.plugins, "installed_plugins.json"), {
     version: 1,
@@ -138,13 +138,13 @@ it("reuses plugin names across reloads but follows a plugin renamed in place", a
   await rm(dirname(decoy), { recursive: true });
 
   // The same path renamed: the plugin-name cache is shared across rereads; after the pluginId in the key changes, it must be re-read.
-  await writeJson(join(plugin, ".zcode-plugin", "plugin.json"), { name: "renamed" });
+  await writeJson(join(plugin, ".forge-plugin", "plugin.json"), { name: "renamed" });
   expect(names((await loader.load()).outcome)).toEqual(["renamed:demo"]);
 });
 
 it("finds an installed plugin without installPath in its cache directory, like startup", async () => {
   const cached = join(fixture.plugins, "cache", "test", "example", "1.0.0");
-  await writeJson(join(cached, ".zcode-plugin", "plugin.json"), { name: "example" });
+  await writeJson(join(cached, ".forge-plugin", "plugin.json"), { name: "example" });
   await writeSkill(join(cached, "skills", "demo"), "demo");
   await writeJson(join(fixture.plugins, "installed_plugins.json"), {
     version: 1,

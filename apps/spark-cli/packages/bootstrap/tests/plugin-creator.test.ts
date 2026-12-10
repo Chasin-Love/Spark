@@ -20,7 +20,7 @@ describe("bundled Plugin Creator", () => {
       listing: { displayName_i18n: { "zh-CN": "Plugin Creator" } },
     });
     const root = fileURLToPath(new URL("../../plugin-creator-plugin/", import.meta.url));
-    const manifest = JSON.parse(await readFile(join(root, ".zcode-plugin/plugin.json"), "utf8"));
+    const manifest = JSON.parse(await readFile(join(root, ".forge-plugin/plugin.json"), "utf8"));
     expect(manifest.version).toBe(definition?.version);
     for (const path of definition?.requiredSeedPaths ?? []) await access(join(root, path));
     const skill = await readFile(join(root, "skills/plugin-creator/SKILL.md"), "utf8");

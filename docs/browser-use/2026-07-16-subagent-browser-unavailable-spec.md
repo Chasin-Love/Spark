@@ -20,7 +20,7 @@ must be owned by **the current conversation (the parent session)**.
 - core `Agent` subagents: `taskType: "subagent_child"`, `runtimeScope: "subagent"`; the subject of this document.
 - dynamic workflow (dwf) subagents: `taskType: "workflow_child"`; they still use tabs of their own child session, closed together with the tabs
   when the run is disposed. See "Subagent sessions" in `apps/spark-cli/packages/dynamic-workflow/docs/execution-engine.md`
-  and contract 4 of `docs/zcode-protocol-model-backed-control-requests.md`.
+  and contract 4 of `docs/forge-protocol-model-backed-control-requests.md`.
 
 ## Target Semantics
 

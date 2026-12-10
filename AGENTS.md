@@ -53,14 +53,14 @@ The test entry point is whatever the target package's current `package.json` and
 ## UI and platform boundaries
 
 - Follow `DESIGN.md`, reuse existing components, and take care of layout, interaction, themes and internationalization on both desktop and mobile Web.
-- Components reach services through `packages/ui/src/hooks/`; platform operations go through `IPlatformService` (`packages/shared/src/platform.ts`) and do not call `window.zcode` directly.
+- Components reach services through `packages/ui/src/hooks/`; platform operations go through `IPlatformService` (`packages/shared/src/platform.ts`) and do not call `window.forge` directly.
 - Handle differences between Desktop, Web, local and remote environments through dependency injection, and cover Windows, macOS and Linux.
 - Zustand state lives in `packages/ui/src/store/`. For fields synced by broadcast, such as theme and language, prevent feedback loops; local UI state must not be mistaken for server facts.
 - Files in hooks that contain JSX use `.tsx`.
 
 ## Process, protocol and remote control
 
-- The Desktop app talks to the Agent over stdio. When the protocol changes, update `packages/shared/src/zcode-protocol/index.ts` too, with strict types and runtime validation.
+- The Desktop app talks to the Agent over stdio. When the protocol changes, update `packages/shared/src/forge-protocol/index.ts` too, with strict types and runtime validation.
 - Main handles windows, native operations, process scheduling and message forwarding. It does not hold task/session business state.
 - Each window uses one window-scoped Local Host; local workspaces share that Host. Remote workspaces are managed by the connection registry inside the window; no separate Desktop Remote Host is created.
 - Mobile remote control connects to the existing Host attachment of the desktop and reuses the session runtime; no separate Agent, Local Host or remote session is started for the phone.
@@ -78,7 +78,7 @@ The test entry point is whatever the target package's current `package.json` and
 
 ## Logging
 
-- The UI uses `packages/ui/src/logger.ts` and does not use `console.log` or `window.zcode?.log` directly.
+- The UI uses `packages/ui/src/logger.ts` and does not use `console.log` or `window.forge?.log` directly.
 - Agent/session/runtime services log with `createServiceLogger(scope)` (`packages/services/src/logger/serviceLogger.ts`).
 - `debug` is for high-frequency diagnostics such as raw protocol data, streaming chunks and per-item tool updates, and is not written to disk in production.
 - `info` is for production-safe events such as process and session lifecycle, permission results and one-time initialization.

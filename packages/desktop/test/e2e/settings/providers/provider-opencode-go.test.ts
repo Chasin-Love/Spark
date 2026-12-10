@@ -28,7 +28,7 @@ describe("Todo149 OpenCode Go 模板创建", () => {
     this.timeout(150_000);
     const builtinPath =
       process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE?.trim() ||
-      resolve(process.cwd(), "../../config/provider/zcode-builtin.json");
+      resolve(process.cwd(), "../../config/provider/forge-builtin.json");
     const release = decodeSparkBuiltinRelease(JSON.parse(await readFile(builtinPath, "utf8")));
     const repository = new NodePersonalProviderConfigRepository({
       filePath: getE2EAppDataPaths().configFile,

@@ -5,7 +5,7 @@ import { compileModelOptionMap } from "../../model-option-map/src/compiler";
 
 // Local models (Ollama on localhost) that nobody has described get an optional "disabled" thinking level.
 // "disabled" sends reasoning_effort "none" (verified on Ollama); "enabled" sends nothing extra, so nothing changes by default.
-for (const file of ["zcode-builtin.json", "zcode-builtin.test.json"]) {
+for (const file of ["forge-builtin.json", "forge-builtin.test.json"]) {
   describe(`local thinking-off rule in ${file}`, () => {
     const d = JSON.parse(readFileSync(resolve(__dirname, "../../../config/provider", file), "utf8"));
     const rule = d.config.modelConfigRules.providerSiteRules.find((r: any) => /localhost/.test(r.baseUrlMatch));

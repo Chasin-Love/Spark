@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SESSION_TASK_TYPES } from "@spark/contracts";
-import { isTaskListSessionType } from "../src/zcode-protocol-v4/task-list-session-membership.js";
+import { isTaskListSessionType } from "../src/forge-protocol-v4/task-list-session-membership.js";
 
 describe("task-list session membership", () => {
   it("只把主任务类型投影进 sessions-index", () => {

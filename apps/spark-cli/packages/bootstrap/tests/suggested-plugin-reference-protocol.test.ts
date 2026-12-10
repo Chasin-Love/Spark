@@ -23,13 +23,13 @@ import {
   sparkPluginOperationProgressNotificationSchema,
   sparkPluginsResolveSuggestedReferenceParamsSchema,
   sparkPluginsResolveSuggestedReferenceResultSchema,
-  zcodeProtocolNotifications,
+  forgeProtocolNotifications,
 } from "@spark/shared";
 import type { PluginReferenceCatalogEntry } from "@spark/contracts";
-import { resolveSuggestedPluginReference } from "../src/zcode-protocol/plugin-reference-catalog.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { resolveSuggestedPluginReference } from "../src/forge-protocol/plugin-reference-catalog.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
-const STABLE_ID = "document-skills@zcode-plugins-official";
+const STABLE_ID = "document-skills@spark-plugins-official";
 const WORKSPACE = { workspacePath: "/workspace", workspaceKey: "ssh://host/workspace" };
 const DESKTOP_BOUNDARY = {
   operationId: "suggested-test",
@@ -38,8 +38,8 @@ const DESKTOP_BOUNDARY = {
 };
 const notify = vi.fn();
 
-function protocolContext(): ZCodeProtocolAgentServerContext {
-  return { notify } as unknown as ZCodeProtocolAgentServerContext;
+function protocolContext(): ForgeProtocolAgentServerContext {
+  return { notify } as unknown as ForgeProtocolAgentServerContext;
 }
 
 function catalogEntry(
@@ -48,7 +48,7 @@ function catalogEntry(
   return {
     pluginId: STABLE_ID,
     name: "document-skills",
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     enabled: true,
     conflictingPluginIds: [],
     skillQualifiedNames: ["document-skills:pdf"],
@@ -63,7 +63,7 @@ function overviewCandidate(overrides: Record<string, unknown> = {}) {
   return {
     id: STABLE_ID,
     name: "document-skills",
-    marketplace: "zcode-plugins-official",
+    marketplace: "spark-plugins-official",
     installed: false,
     listing: { displayName: "Document skills" },
     ...overrides,
@@ -157,7 +157,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       sparkPluginsResolveSuggestedReferenceResultSchema.parse({
         stableId: STABLE_ID,
         status: "ready",
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         pluginName: "document-skills",
         sourceTrust: "official",
         icon: "https://cdn.example/plugin.svg",
@@ -208,7 +208,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       expect(result).toMatchObject({
         stableId: STABLE_ID,
         status,
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         pluginName: "document-skills",
         sourceTrust: "official",
         icon: "https://cdn.example/document-skills.svg",
@@ -218,7 +218,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     },
   );
 
-  it("refreshes only zcode-plugins-official before exposing a missing candidate", async () => {
+  it("refreshes only spark-plugins-official before exposing a missing candidate", async () => {
     mocks.getSparkPluginsOverview.mockReturnValue({
       availablePlugins: [
         overviewCandidate({ listing: { icon: "https://cdn.example/document-skills.svg" } }),
@@ -240,7 +240,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     expect(mocks.updateSparkPluginMarketplace).toHaveBeenCalledOnce();
     expect(mocks.updateSparkPluginMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         workingDirectory: "/workspace",
       }),
     );
@@ -251,7 +251,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     expect(result).toMatchObject({
       stableId: STABLE_ID,
       status: "missing",
-      marketplace: "zcode-plugins-official",
+      marketplace: "spark-plugins-official",
       pluginName: "document-skills",
       sourceTrust: "official",
       icon: "https://cdn.example/document-skills.svg",
@@ -275,7 +275,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith({
-        method: zcodeProtocolNotifications.pluginOperationProgress,
+        method: forgeProtocolNotifications.pluginOperationProgress,
         params: { operationId: "suggested-progress", state: "refreshing" },
       });
     });
@@ -291,7 +291,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
         {
           code: "plugin_archive_fetch_failed",
           message: "offline",
-          pluginId: "zcode-plugins-official",
+          pluginId: "spark-plugins-official",
           severity: "error",
         },
       ],

@@ -5,7 +5,7 @@ import { isSparkCuaToolName } from "@/lib/cuaPermissionAction.js";
 import { joinFilePath } from "@/lib/path.js";
 import { readRawToolCallFileSummaries } from "@/ToolCallBlocks/fileSummaries.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
-import type { ConversationRow, SubagentRow, ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, SubagentRow, ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import { isShellToolCallAwaitingCommand } from "@/lib/exploreToolCall.js";
 import {
   isConversationReasoningRowVisible,

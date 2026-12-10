@@ -58,7 +58,7 @@ class HeldFullReadFileSystem extends MemoryFileSystem {
 
 function createFixture(returnOrder: ReturnOrder) {
   const sessionId = createSessionId(`read-state-snapshot-order-${returnOrder}`);
-  const workingDirectory = resolve("/tmp/zcode-read-state-snapshot-order");
+  const workingDirectory = resolve("/tmp/forge-read-state-snapshot-order");
   const file = resolve(workingDirectory, "notes.txt");
   const store = {
     ...createRecordingMessageStore(),

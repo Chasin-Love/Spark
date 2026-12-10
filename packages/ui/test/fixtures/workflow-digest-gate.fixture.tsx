@@ -2,7 +2,7 @@ import "@/styles.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { IPlatformService } from "@spark/shared";
-import type { ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";

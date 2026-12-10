@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { INERT_ENDPOINT_ORIGIN, gateVendorOrigin } from "../src/zcodeEndpoint.js";
+import { INERT_ENDPOINT_ORIGIN, gateVendorOrigin } from "../src/forgeEndpoint.js";
 
 const reader = readFileSync(
   join(__dirname, "../../services/src/model-provider/legacySparkConfigProviderReader.ts"),

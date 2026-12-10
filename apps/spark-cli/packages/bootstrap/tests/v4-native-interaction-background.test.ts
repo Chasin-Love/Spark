@@ -5,13 +5,13 @@
 // - broker race: the v4 answer arriving first -> the dangling reverse RPC cancelled, the mapped result returned; the RPC arriving first -> registration revoked;
 //   the permission allowAlways mapping must carry permissionUpdates (persisted rules never lost).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   WORKFLOW_ARTIFACT_LIMITS,
   WORKFLOW_RUN_EVENTS_PAGE_LIMITS,
   WORKFLOW_WORKSPACE_LIMITS,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   DynamicWorkflowRunArtifact,
   DynamicWorkflowRunArtifactItem,
@@ -24,17 +24,17 @@ import type {
   DynamicWorkflowRunWorkspaceNodeResult,
 } from "@spark/contracts";
 import { SessionEventType } from "@spark/contracts";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/v4-gateway.js";
-import { V4CapabilityUnsupportedError } from "../src/zcode-protocol-v4/commands/handlers/interaction-background.js";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
-import { createProtocolInteractionBroker } from "../src/zcode-protocol/interaction-broker.js";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import { ConversationV4Gateway } from "../src/forge-protocol-v4/v4-gateway.js";
+import { V4CapabilityUnsupportedError } from "../src/forge-protocol-v4/commands/handlers/interaction-background.js";
+import { V4InteractionRegistry } from "../src/forge-protocol-v4/interaction-registry.js";
+import { createProtocolInteractionBroker } from "../src/forge-protocol/interaction-broker.js";
 import { PERMISSION_DENIED_BY_USER_CONTENT } from "../src/permission-options.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 function envelope(type: string, payload: unknown): CommandEnvelope {
   return {
@@ -877,7 +877,7 @@ function makeBrokerContext(options?: {
     },
     requestClient,
     v4Interactions: registry,
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
   return {
     broker: createProtocolInteractionBroker(context),
     registry,

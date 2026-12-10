@@ -46,7 +46,7 @@ afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 async function credentialFile(content?: string) {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-credential-diagnostics-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-credential-diagnostics-"));
   dirs.push(dir);
   const file = join(dir, "credentials.json");
   if (content !== undefined) await writeFile(file, content);
@@ -72,13 +72,13 @@ describe("system credential key failure diagnostics", () => {
   it("reports a Credential Manager write failure with the Windows error number", async () => {
     // Same as the incident: 3.17.2 left v1 credentials, and the first migration after upgrade needs to create a system key.
     const v1 = createLegacyCredentialCipher({}).encrypt("legacy-login");
-    const file = await credentialFile(JSON.stringify({ zcodejwttoken: v1 }));
+    const file = await credentialFile(JSON.stringify({ forgejwttoken: v1 }));
     backend.set = async () => {
       throw windowsWriteFailure();
     };
     const cipher = createSystemCredentialCipher({ filePath: file, env: {} });
 
-    const error = await failureOf(migrateCredentialRecord({ zcodejwttoken: v1 }, cipher));
+    const error = await failureOf(migrateCredentialRecord({ forgejwttoken: v1 }, cipher));
 
     expect(error.code).toBe("CREDENTIAL_SECURE_STORAGE_UNAVAILABLE");
     expect(error.diagnostic).toEqual({ stage: "create", osCode: 8 });

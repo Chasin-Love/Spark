@@ -26,6 +26,6 @@ describe("visualize skill text matches the gated CSP", () => {
   it("the allowed-origins line no longer names the vendor host", () => {
     const line = vizSkill.split("\n").find((l) => l.includes("The CSP allows only")) ?? "";
     expect(line).toContain("fonts.bunny.net");
-    expect(line).not.toContain("zcode.z.ai");
+    expect(line).not.toContain("forge.z.ai");
   });
 });

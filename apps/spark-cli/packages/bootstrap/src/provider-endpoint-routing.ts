@@ -72,7 +72,7 @@ export function resolveProcessProviderEndpointRoutingPort(
     logger: options.logger.child({
       module: "adapters.model.provider_endpoint_routing",
     }),
-    readSparkJwt: () => credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken),
+    readSparkJwt: () => credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken),
     sourceHeaders: () =>
       createProviderEndpointRoutingSourceHeaders({
         appVersion: options.appVersion,
@@ -96,7 +96,7 @@ export function createDefaultProviderEndpointRoutingPort(
     workingDirectory: options.workingDirectory,
   });
   const loggerFactory = options.loggerFactory ?? createNodeLoggerFactory({ env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("forge").child({
     module: "bootstrap.provider_endpoint_routing",
   });
   return resolveProcessProviderEndpointRoutingPort({

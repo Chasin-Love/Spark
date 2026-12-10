@@ -25,7 +25,7 @@ This Todo contains the three confirmed changes below; do not casually change oth
 
 ## 2. GLM-5.3-Flash: Enable PDF by Default on All Integrations
 
-Modify `config/provider/zcode-builtin.json`:
+Modify `config/provider/forge-builtin.json`:
 
 1. Add `supportsPdf: true` to `config.properties.inputFormat` in the existing GLM-5.3-Flash general `modelRules` member, alongside the existing image and video capabilities.
 2. Delete the dedicated rule in the existing `modelApiRules` that only enables PDF for GLM-5.3-Flash on `anthropic-messages`, keeping no duplicate declaration.
@@ -121,6 +121,6 @@ Three items implemented: builtin revision 20→21, the Flash general PDF declara
 ### Implementation Evidence and Re-review
 
 - Tests red first: non-Messages Flash PDF, plan template Turbo and the three kinds of plan vision badges: 5 failures total; after the fix, 96 unit tests in 6 files passed. The real Node Built-in Source/ordered rules covered three formats, official/third-party, prefix-suffix/case; normal personal overrides and manual-provider-model all keep PDF=false. Standard API Turbo was already default false; the test draft's wrong assumption was corrected, not changed to true.
-- Two browser cases passed: 390 Chinese light / 1200 English dark, each checking personal/team account/manual plan Key, the settings page and the real ModelConfigSelect menu both hiding GLM-5.3 vision and keeping Flash. Underlying supportsImage still true; upload/encode/request code untouched. Screenshots `/tmp/zcode-provider-settings-batch/vision-*.png`.
+- Two browser cases passed: 390 Chinese light / 1200 English dark, each checking personal/team account/manual plan Key, the settings page and the real ModelConfigSelect menu both hiding GLM-5.3 vision and keeping Flash. Underlying supportsImage still true; upload/encode/request code untouched. Screenshots `/tmp/forge-provider-settings-batch/vision-*.png`.
 - Root typecheck, lint (0 errors / 41 warnings), architecture (0 violations) passed. Review against old rules: GLM-4.7/GLM-5.3 capabilities and Account exact rules, name lists all unchanged; the model select item's supportsVisionInput is only for badge consumption, not part of attachment execution validation.
 - Browser verification is of an isolated shared component, not the real phone Host/Electron full chain; no real PDF service was requested, no online config released. The Chinese-font limitation follows this batch's record; overall final review still pending.

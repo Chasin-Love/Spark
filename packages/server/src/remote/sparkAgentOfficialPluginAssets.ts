@@ -15,7 +15,7 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
   "restore-legacy-sessions-plugin",
   "skill-creator-plugin",
   "plugin-creator-plugin",
-  "zcode-guide-plugin",
+  "forge-guide-plugin",
   "visualize-plugin",
   "design-plugin",
 ] as const;
@@ -24,7 +24,7 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS = [
   ".mcp.json",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker; keep copying it so old remotes keep working.
-  ".zcode-plugin",
+  ".forge-plugin",
   "README.md",
   // dev-mode remote plugin copying uses its own allowlist; missing agents would silently lose sub-agents on the remote only.
   "agents",

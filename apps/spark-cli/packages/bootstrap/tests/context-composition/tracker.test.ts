@@ -1,11 +1,11 @@
 // The revision-number tracker (spec section 4 class 4): apps/spark-cli/docs/design/v2/model/context-composition.md section 3.4.
 import { describe, expect, it } from "vitest";
-import { V4_NOTIFICATIONS } from "@spark/shared/zcode-protocol-v4";
+import { V4_NOTIFICATIONS } from "@spark/shared/forge-protocol-v4";
 import {
   ContextCompositionRevisionTracker,
   getContextCompositionTracker,
   subscribeSessionContextComposition,
-} from "../../src/zcode-protocol/context-composition/index.js";
+} from "../../src/forge-protocol/context-composition/index.js";
 
 const flushMicrotasks = () => new Promise<void>((resolve) => setImmediate(resolve));
 

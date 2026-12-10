@@ -9,7 +9,7 @@ import {
   resolveRuntimeSparkEndpointOrigin,
   resolveZaiOAuthClientId,
   resolveZaiOAuthOrigin,
-} from "../shared/src/zcodeEndpoint.js";
+} from "../shared/src/forgeEndpoint.js";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
@@ -61,8 +61,8 @@ export default defineConfig(({ mode }) => {
         },
         // The read-only timeline's protocol subpath is also the admission declaration guarded by shareBuildBoundary.
         {
-          find: "@spark/shared/zcode-protocol-v4",
-          replacement: resolve(REPO_ROOT, "packages/shared/src/zcode-protocol-v4/index.ts"),
+          find: "@spark/shared/forge-protocol-v4",
+          replacement: resolve(REPO_ROOT, "packages/shared/src/forge-protocol-v4/index.ts"),
         },
         // Bugfix: after test-ids switched to subpath-only imports, share-closure files like reasoning.tsx and ToolSummaryRow.tsx
         // reference it; the image has no dependency link for packages/ui, so without a registered alias the Docker build failed to resolve.

@@ -1,6 +1,6 @@
 import type { DesignPageSignals } from "./contract.js";
 
-// Reads design-draft signals: the data-zcode-design marker, CSS variable names declared in :root / html rules, data-variant schemes, section.slide.
+// Reads design-draft signals: the data-forge-design marker, CSS variable names declared in :root / html rules, data-variant schemes, section.slide.
 // The host uses them to decide whether the design tools auto-appear; the runtime's read-info uses them too, keeping both consistent.
 // Injected into the page via `.toString()`; the function body may only use parameters and page globals.
 
@@ -35,7 +35,7 @@ export function readDesignPageSignals(maxCount: number): DesignPageSignals {
     if (variants.length >= maxCount) break;
   }
   return {
-    isDesignDocument: document.documentElement.hasAttribute("data-zcode-design"),
+    isDesignDocument: document.documentElement.hasAttribute("data-forge-design"),
     cssVariableNames,
     variants,
     slideCount: document.querySelectorAll("section.slide").length,

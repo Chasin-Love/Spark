@@ -10,7 +10,7 @@ The product install location is fixed as:
 ${SPARK_HOME:-$HOME/.spark}/computer-use/Spark Computer Use.app
 ```
 
-The internal `ZCode Preview` shares tasks, config and credentials in `SPARK_HOME` with the production version, but uses an independent Helper
+The internal `Forge Preview` shares tasks, config and credentials in `SPARK_HOME` with the production version, but uses an independent Helper
 version directory, avoiding two different App versions overwriting each other or triggering downgrade protection when using CUA in turn:
 
 ```text
@@ -18,7 +18,7 @@ ${SPARK_HOME:-$HOME/.spark}/computer-use/preview/Spark Computer Use.app
 ```
 
 This path is injected by the desktop Host as `SPARK_CUA_HELPER_INSTALL_VARIANT=preview`, changing only the CUA runtime component location,
-not the business data root. Both Helper bundles keep the signing identity `dev.zcode.cua-helper`, so the macOS
+not the business data root. Both Helper bundles keep the signing identity `dev.forge.cua-helper`, so the macOS
 Accessibility / Screen Recording authorization subject still shows as the same `Spark Computer Use`.
 
 ## Install source
@@ -46,7 +46,7 @@ The following overrides belong only to explicit local development mode and must 
 The installer must validate in a staging directory before replacing an existing Helper. The product embedded source binds by build ID, signature, bundle id,
 architecture and Gatekeeper, not relying on the runtime version constant once wrongly resolved to `0.0.0`; the local download source still checks the version:
 
-- `Info.plist`'s `CFBundleIdentifier` must be `dev.zcode.cua-helper`.
+- `Info.plist`'s `CFBundleIdentifier` must be `dev.forge.cua-helper`.
 - The local download source's `CFBundleShortVersionString` or `CFBundleVersion` must equal the expected version.
 - `Contents/MacOS/<CFBundleExecutable>` must contain the current target arch.
 - `codesign --verify --deep --strict` must pass.
@@ -89,13 +89,13 @@ This mode does not auto-download the Helper, avoiding silently replacing a missi
 overwriting a signed artifact with a dev one. It can only prove the local App/Helper/socket/token flow runs, not a stable
 TCC identity or release deliverability.
 
-When jointly verifying unpublished zcode-cua source, first run `pnpm build` in the producer repo, then pass both build chains
+When jointly verifying unpublished forge-cua source, first run `pnpm build` in the producer repo, then pass both build chains
 the same absolute directory:
 
 ```bash
-SPARK_CUA_HELPER_RUNTIME_PACKAGE_DIR=/absolute/path/to/zcode-cua \
+SPARK_CUA_HELPER_RUNTIME_PACKAGE_DIR=/absolute/path/to/forge-cua \
   pnpm build:cua-helper -- --version <version>
-SPARK_CUA_RUNTIME_PACKAGE_DIR=/absolute/path/to/zcode-cua \
+SPARK_CUA_RUNTIME_PACKAGE_DIR=/absolute/path/to/forge-cua \
   pnpm --filter @spark/cli build
 ```
 
@@ -110,7 +110,7 @@ staging. Both use the same promotion after validation passes:
 1. The existing Helper is renamed to a same-directory backup.
 2. The staging Helper is renamed to the final path.
 3. On promotion failure, the backup is rolled back.
-4. On success, the backup and temp directories are deleted, and `.zcode-cua-helper-meta.json` is written.
+4. On success, the backup and temp directories are deleted, and `.forge-cua-helper-meta.json` is written.
 
 This flow avoids cross-volume `rename` and ensures no unvalidated Helper lands on the product path.
 

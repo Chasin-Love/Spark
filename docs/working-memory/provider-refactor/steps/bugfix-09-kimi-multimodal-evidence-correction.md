@@ -14,7 +14,7 @@ The Built-in Config got these models' capabilities wrong:
 | `kimi-k2.7-code` | Image=false, Video=false | the Kimi official FAQ clearly supports Text, Image, Video | true / true  |
 | `k3-256k`        | Image=true, Video=true   | the Kimi Code model table clearly says Image only         | true / false |
 
-`packages/provider-node/test/zcode-builtin-integrity.test.ts` also asserted the first two wrong values, letting the wrong config pass tests reliably.
+`packages/provider-node/test/forge-builtin-integrity.test.ts` also asserted the first two wrong values, letting the wrong config pass tests reliably.
 
 ## Root cause
 

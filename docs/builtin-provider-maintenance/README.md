@@ -27,7 +27,7 @@ This directory independently provides the background, concepts, rules, rationale
 
 ## Fact boundaries
 
-- **Config facts**: `config/provider/zcode-builtin.json` is the formal edit source; test config is derived by scripts. The Schema, Resolver and Adapter define what can actually be expressed and executed.
+- **Config facts**: `config/provider/forge-builtin.json` is the formal edit source; test config is derived by scripts. The Schema, Resolver and Adapter define what can actually be expressed and executed.
 - **Maintenance decisions**: this directory records the intake scope, priorities, default on/off and operating rules; additions within the confirmed scope proceed directly; existing adjustments/deletions are discussed first; approaches beyond the current protocol capability are kept as candidates.
 - **Validation facts**: config in the repo, official docs, an account that can call, and a shipped client are four different things. None substitutes for another.
 - **History and present**: [Current state](./current-state.md) records this baseline and known differences; [Configuration spec](./configuration.md) explains the current rules and trade-offs. When an old list or historical todo conflicts with the code, re-verify; never auto-restore old config.

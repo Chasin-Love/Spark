@@ -1148,9 +1148,9 @@
           eventDescription: "When a new task starts",
           name: "Load workspace context",
           handler: "Command",
-          command: ".zcode/hooks/session-start.sh",
+          command: ".forge/hooks/session-start.sh",
           timeout: "30 seconds",
-          source: ".zcode/config.json",
+          source: ".forge/config.json",
           trusted: false,
           once: false,
           enabled: true,
@@ -1162,9 +1162,9 @@
           eventDescription: "Before tool execution",
           name: "Check high-risk commands",
           handler: "Command",
-          command: ".zcode/hooks/pre-tool-use.sh",
+          command: ".forge/hooks/pre-tool-use.sh",
           timeout: "10 seconds",
-          source: ".zcode/config.json",
+          source: ".forge/config.json",
           trusted: false,
           once: false,
           enabled: true,
@@ -1176,9 +1176,9 @@
           eventDescription: "After tool execution",
           name: "Record tool execution results",
           handler: "Command",
-          command: ".zcode/hooks/post-tool-use.sh",
+          command: ".forge/hooks/post-tool-use.sh",
           timeout: "10 seconds",
-          source: ".zcode/config.json",
+          source: ".forge/config.json",
           trusted: false,
           once: false,
           enabled: true,
@@ -1473,8 +1473,8 @@
       byId("simulateChangeButton").addEventListener("click", () => {
         const changed = hooks[0];
         changed.command = changed.command.includes("--strict")
-          ? ".zcode/hooks/session-start.sh"
-          : ".zcode/hooks/session-start.sh --strict";
+          ? ".forge/hooks/session-start.sh"
+          : ".forge/hooks/session-start.sh --strict";
         changed.trusted = false;
         changed.once = false;
         changed.enabled = true;

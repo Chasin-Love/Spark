@@ -8,7 +8,7 @@ import {
   readWorkflowRunStopReason,
   type WorkflowRunStopReason,
 } from "@/components/workflow-graph/run-status-presentation.js";
-import type { WorkflowRunActor, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunActor, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { workflowRunConcurrencyEventLine } from "@/app-shell/workflowRunThrottle.js";
 
 /** The raw-text cap for unknown event kinds: the event log never pours a whole journal entry into the DOM. */

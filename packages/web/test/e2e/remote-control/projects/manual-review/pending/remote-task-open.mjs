@@ -6,7 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { ServiceChannels } from "@spark/shared";
-import { V4_WIRE_PROTOCOL_VERSION } from "@spark/shared/zcode-protocol-v4";
+import { V4_WIRE_PROTOCOL_VERSION } from "@spark/shared/forge-protocol-v4";
 import { Emitter } from "../../../../../../../rpc/src/index.ts";
 import { taskSnapshotFrame } from "./remote-task-open.fixture.mjs";
 import { createDeviceSwitchDesktopBridge } from "./remote-device-switch.helpers.mjs";
@@ -122,7 +122,7 @@ try {
           };
           const frames = new Emitter();
           send(socket, {
-            zcode_type: "workspace-bridge-ready",
+            forge_type: "workspace-bridge-ready",
             requestId: request.requestId,
             bridgeSessionId: request.bridgeSessionId,
             bridgeGeneration: request.bridgeGeneration,
@@ -202,7 +202,7 @@ try {
             socket.send(JSON.stringify({ type: "pair_status_ack", pair_status: "matched" }));
           const payload = message.payload;
           if (!payload) return;
-          if (payload.zcode_type === "rpc-frame" || payload.zcode_type === "rpc-frame-ack") {
+          if (payload.forge_type === "rpc-frame" || payload.forge_type === "rpc-frame-ack") {
             bridges.get(payload.bridgeSessionId)?.acceptPayload(payload);
             return;
           }
@@ -216,25 +216,25 @@ try {
               updatedAt: 1,
             },
           };
-          if (payload.zcode_type === "bootstrap-request")
+          if (payload.forge_type === "bootstrap-request")
             send(socket, {
-              zcode_type: "bootstrap-response",
+              forge_type: "bootstrap-response",
               requestId: payload.requestId,
               success: true,
               result,
             });
-          if (payload.zcode_type === "workspace-list-request")
+          if (payload.forge_type === "workspace-list-request")
             send(socket, {
-              zcode_type: "workspace-list-response",
+              forge_type: "workspace-list-response",
               requestId: payload.requestId,
               success: true,
               result,
             });
-          if (payload.zcode_type === "mobile-view-state-update") {
+          if (payload.forge_type === "mobile-view-state-update") {
             traffic.views.push(payload);
-            send(socket, { zcode_type: "mobile-view-state-updated", requestId: payload.requestId });
+            send(socket, { forge_type: "mobile-view-state-updated", requestId: payload.requestId });
           }
-          if (payload.zcode_type === "workspace-bridge-open") {
+          if (payload.forge_type === "workspace-bridge-open") {
             traffic.opens.push(payload);
             if (payload.workspaceKey === identity) {
               // Test the proactive release of the response and assert the waiting phase; do not use timers to fake timing.
@@ -242,7 +242,7 @@ try {
                 if (failNext) {
                   failNext = false;
                   send(socket, {
-                    zcode_type: "workspace-bridge-error",
+                    forge_type: "workspace-bridge-error",
                     requestId: payload.requestId,
                     bridgeSessionId: payload.bridgeSessionId,
                     bridgeGeneration: payload.bridgeGeneration,
@@ -262,7 +262,7 @@ try {
         const local = page.locator('[data-project-name="E2E_MRO01_LOCAL"]');
         const remote = page.locator('[data-project-name="E2E_MRO01_REMOTE"]');
         const onboarding = page.getByTestId("onboarding-page");
-        const welcome = page.getByRole("dialog", { name: /欢迎使用 ZCode|Welcome to ZCode/ });
+        const welcome = page.getByRole("dialog", { name: /欢迎使用 Forge|Welcome to Forge/ });
         await local.or(onboarding).or(welcome).first().waitFor();
         if (await onboarding.isVisible())
           await onboarding.getByRole("button", { name: /退出引导|Exit onboarding/ }).click();
@@ -344,7 +344,7 @@ try {
         assert.equal(traffic.opens.length, opensBefore);
 
         const back = chat.getByRole("button", { name: /^(返回任务首页|Back to task home)$/u });
-        await page.waitForFunction(() => history.state?.zcodeMobilePage === "chat");
+        await page.waitForFunction(() => history.state?.forgeMobilePage === "chat");
         const chatHistoryLength = await page.evaluate(() => history.length);
         await back.click();
         await home.waitFor();
@@ -362,7 +362,7 @@ try {
         const { currentIndex } = await cdp.send("Page.getNavigationHistory");
         assert.equal(currentIndex, 0);
         await page.evaluate(() => history.replaceState({ ...history.state, e2eMarker: true }, ""));
-        assert.equal(await page.evaluate(() => history.state?.zcodeMobilePage), "chat");
+        assert.equal(await page.evaluate(() => history.state?.forgeMobilePage), "chat");
         const chatUrl = page.url();
         await back.click();
         await home.waitFor();

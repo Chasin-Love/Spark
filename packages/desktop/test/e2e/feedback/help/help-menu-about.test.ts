@@ -106,7 +106,7 @@ async function assertLogExport(label: string, pendingLabel: string) {
       { timeout: 30_000, timeoutMsg: "点击导出日志后未生成归档并请求系统定位" },
     );
     const archivePath = String(reveal.mock.calls[0]?.[0]);
-    expect(archivePath).toMatch(/zcode-logs-[^/\\]+\.zip$/);
+    expect(archivePath).toMatch(/forge-logs-[^/\\]+\.zip$/);
     const archive = await readFile(archivePath);
     expect(archive.subarray(0, 4).toString("hex")).toBe("504b0304");
     await browser.waitUntil(
@@ -133,7 +133,7 @@ async function assertAboutWindow() {
           );
           return (
             typeof title === "string" &&
-            title.includes("ZCode") &&
+            title.includes("Forge") &&
             title.includes(electron.app.getVersion())
           );
         }),
@@ -196,13 +196,13 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
       "Copy device MID",
       "Resource manager",
       ...(production ? ["Check for updates"] : []),
-      "About ZCode",
+      "About Forge",
     ]);
     expect(await $$('[role="menu"] [role="separator"]')).toHaveLength(1);
-    await browser.saveScreenshot(join(tmpdir(), "zcode-help-export-en-light.png"));
+    await browser.saveScreenshot(join(tmpdir(), "forge-help-export-en-light.png"));
     await assertLogExport("Export logs", "Exporting logs...");
     await openMenu();
-    await $('[role="menuitem"]*=About ZCode').click();
+    await $('[role="menuitem"]*=About Forge').click();
     await assertAboutWindow();
   });
 
@@ -253,14 +253,14 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
     expect(await browser.electron.execute((electron) => electron.app.isPackaged)).toBe(false);
     await browser.execute(() => {
       const target = window as unknown as {
-        zcode: {
+        forge: {
           onUpdateCheckResult(callback: (payload: UpdateCheckResultPayload) => void): () => void;
         };
         __helpUpdateResult?: UpdateCheckResultPayload;
         __helpUpdateDispose?: () => void;
       };
       target.__helpUpdateResult = undefined;
-      target.__helpUpdateDispose = target.zcode.onUpdateCheckResult((payload) => {
+      target.__helpUpdateDispose = target.forge.onUpdateCheckResult((payload) => {
         target.__helpUpdateResult = payload;
       });
     });
@@ -309,13 +309,13 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
       "复制设备 MID",
       "资源管理器",
       ...(production ? ["检查更新"] : []),
-      "关于 ZCode",
+      "关于 Forge",
     ]);
     expect(await $$('[role="menu"] [role="separator"]')).toHaveLength(1);
-    await browser.saveScreenshot(join(tmpdir(), "zcode-help-export-zh-dark.png"));
+    await browser.saveScreenshot(join(tmpdir(), "forge-help-export-zh-dark.png"));
     await assertLogExport("导出日志", "正在导出日志中");
     await openMenu();
-    await $('[role="menuitem"]*=关于 ZCode').click();
+    await $('[role="menuitem"]*=关于 Forge').click();
     await assertAboutWindow();
   });
 });

@@ -17,7 +17,7 @@ import {
   sanitizeTelemetryEventDetail,
   sanitizeToolErrorCode,
 } from "@spark/shared";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 
 describe("message 首响时序与独立通知", () => {
   const engines: ConversationTelemetryEngine[] = [];
@@ -633,7 +633,7 @@ describe("工具失败原因码 agent_step.error_code", () => {
     }
     // An errorCode hard-coded in the fact normalizer (such as USER_INTERRUPT for a turn stopped by the user) must likewise be recognized.
     const factCodes = [
-      ...cliSource("bootstrap/src/zcode-protocol-v4/conversation-telemetry-facts.ts").matchAll(
+      ...cliSource("bootstrap/src/forge-protocol-v4/conversation-telemetry-facts.ts").matchAll(
         /errorCode: "([A-Z_]+)"/gu,
       ),
     ].map((m) => m[1]!);
@@ -875,7 +875,7 @@ describe("Workflow run 结果 workflow_run_result", () => {
     const reasons = [...WORKFLOW_RUN_STOP_REASONS].sort();
     const statuses = [...WORKFLOW_RUN_RESULT_STATUSES].sort();
 
-    const schema = read("packages/shared/src/zcode-protocol-v4/telemetry.ts");
+    const schema = read("packages/shared/src/forge-protocol-v4/telemetry.ts");
     const schemaBlock =
       /const workflowLifecycleFactSchema = z([\s\S]*?)\.strict\(\);/u.exec(schema)?.[1] ?? "";
     expect(literals(/stopReason: z\.enum\(\[([^\]]*)\]\)/u.exec(schemaBlock)?.[1] ?? "")).toEqual(
@@ -886,7 +886,7 @@ describe("Workflow run 结果 workflow_run_result", () => {
     );
 
     const cli = read(
-      "apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/conversation-telemetry-workflow-facts.ts",
+      "apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/conversation-telemetry-workflow-facts.ts",
     );
     expect(literals(/type WorkflowRunStopReason = ([^;]*);/u.exec(cli)?.[1] ?? "")).toEqual(
       reasons,

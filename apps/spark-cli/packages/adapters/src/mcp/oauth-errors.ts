@@ -8,8 +8,8 @@ import { InsufficientScopeError, SdkErrorCode, UnauthorizedError } from "@modelc
  * auth seam (\`Symbol.for("mcp.authSeamEscape")\`), and \`markAuthSeamEscape()\`
  * is identity-preserving, so our brand passes through the SDK to the orchestration layer unchanged.
  */
-const INTERACTIVE_REQUIRED_BRAND = Symbol.for("zcode.mcp.oauth.interactiveAuthorizationRequired");
-const TEMPORARY_REFRESH_FAILURE_BRAND = Symbol.for("zcode.mcp.oauth.temporaryRefreshFailure");
+const INTERACTIVE_REQUIRED_BRAND = Symbol.for("forge.mcp.oauth.interactiveAuthorizationRequired");
+const TEMPORARY_REFRESH_FAILURE_BRAND = Symbol.for("forge.mcp.oauth.temporaryRefreshFailure");
 
 export const MCP_OAUTH_INTERACTIVE_REQUIRED_ERROR_CODE = "MCP_OAUTH_INTERACTIVE_REQUIRED";
 export const MCP_OAUTH_TEMPORARY_REFRESH_FAILURE_ERROR_CODE =

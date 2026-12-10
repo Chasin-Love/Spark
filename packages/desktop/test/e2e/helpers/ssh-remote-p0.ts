@@ -825,7 +825,7 @@ export function readRemoteTabSnapshot(
       };
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState?: () => {
               activeWorkspaceIdentity?: string | null;
               activeWorkspacePath?: string | null;
@@ -833,7 +833,7 @@ export function readRemoteTabSnapshot(
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__forgeTabStoreE2E;
       const state = store?.getState?.();
       const candidates =
         state?.tabs?.filter((candidate) =>
@@ -887,7 +887,7 @@ export async function waitForSSHConversation(
           };
           const store = (
             window as Window & {
-              __zcodeTabStoreE2E?: {
+              __forgeTabStoreE2E?: {
                 getState?: () => {
                   activeWorkspaceIdentity?: string | null;
                   activeWorkspacePath?: string | null;
@@ -895,7 +895,7 @@ export async function waitForSSHConversation(
                 };
               };
             }
-          ).__zcodeTabStoreE2E;
+          ).__forgeTabStoreE2E;
           const state = store?.getState?.();
           // In a dual target scenario, the first-connected device also automatically opens its own device-level
           // conversation (path also ~/.spark/workspace/default) when the form is submitted. Matching only by path would

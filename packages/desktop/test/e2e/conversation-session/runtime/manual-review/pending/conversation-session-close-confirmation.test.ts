@@ -18,9 +18,9 @@ async function readActivity() {
   return browser.execute(async () => {
     const bridge = (
       window as unknown as {
-        zcode: { getDesktopSessionActivity(): Promise<{ runningAgentSessionCount: number }> };
+        forge: { getDesktopSessionActivity(): Promise<{ runningAgentSessionCount: number }> };
       }
-    ).zcode;
+    ).forge;
     return bridge.getDesktopSessionActivity();
   });
 }

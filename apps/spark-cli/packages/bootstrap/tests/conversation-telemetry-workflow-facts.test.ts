@@ -3,7 +3,7 @@
 // the parent session tool_internal nested usage still never leaves; the wf dimension of the turn payload passes through.
 import { describe, expect, it } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
+import { ConversationTelemetryFactNormalizer } from "../src/forge-protocol-v4/conversation-telemetry-facts.js";
 
 function event(
   type: SessionEvent["type"],

@@ -54,9 +54,9 @@ describe("Markdown preview selection", () => {
       (paneTestId, inputTestId) => {
         const input = document.querySelector(
           `[data-testid="${paneTestId}"] [data-testid="${inputTestId}"]`,
-        ) as HTMLElement & { __zcodeLexicalInputE2E?: { setText: (text: string) => void } };
-        if (!input?.__zcodeLexicalInputE2E) throw new Error("Composer bridge missing");
-        input.__zcodeLexicalInputE2E.setText("E2E_MARKDOWN_DRAFT_KEEP");
+        ) as HTMLElement & { __forgeLexicalInputE2E?: { setText: (text: string) => void } };
+        if (!input?.__forgeLexicalInputE2E) throw new Error("Composer bridge missing");
+        input.__forgeLexicalInputE2E.setText("E2E_MARKDOWN_DRAFT_KEEP");
       },
       paneId,
       TID_V4_COMPOSER_INPUT,
@@ -115,11 +115,11 @@ describe("Markdown preview selection", () => {
       (paneTestId, inputTestId) => {
         const pane = document.querySelector(`[data-testid="${paneTestId}"]`)!;
         const input = pane.querySelector(`[data-testid="${inputTestId}"]`) as HTMLElement & {
-          __zcodeLexicalInputE2E?: { getText: () => string };
+          __forgeLexicalInputE2E?: { getText: () => string };
         };
         return {
           session: pane.getAttribute("data-session-id"),
-          text: input.__zcodeLexicalInputE2E?.getText(),
+          text: input.__forgeLexicalInputE2E?.getText(),
         };
       },
       paneId,
@@ -195,8 +195,8 @@ describe("Markdown preview selection", () => {
       (paneTestId, inputTestId) => {
         const input = document.querySelector(
           `[data-testid="${paneTestId}"] [data-testid="${inputTestId}"]`,
-        ) as HTMLElement & { __zcodeLexicalInputE2E: { setText: (text: string) => void } };
-        input.__zcodeLexicalInputE2E.setText("E2E_MARKDOWN_MAIN_KEEP");
+        ) as HTMLElement & { __forgeLexicalInputE2E: { setText: (text: string) => void } };
+        input.__forgeLexicalInputE2E.setText("E2E_MARKDOWN_MAIN_KEEP");
       },
       paneId,
       TID_V4_COMPOSER_INPUT,
@@ -225,13 +225,13 @@ describe("Markdown preview selection", () => {
     const sideState = await browser.execute((inputTestId) => {
       const pane = document.querySelector('[data-testid^="v4-session-pane-selection-side-chat:"]')!;
       const input = pane.querySelector(`[data-testid="${inputTestId}"]`) as HTMLElement & {
-        __zcodeLexicalInputE2E?: { getText: () => string };
+        __forgeLexicalInputE2E?: { getText: () => string };
       };
       const main = document.querySelector('[data-testid="v4-session-pane-workspace-main"]')!;
       const mainInput = main.querySelector(`[data-testid="${inputTestId}"]`) as typeof input;
       return {
-        sideText: input.__zcodeLexicalInputE2E?.getText(),
-        mainText: mainInput.__zcodeLexicalInputE2E?.getText(),
+        sideText: input.__forgeLexicalInputE2E?.getText(),
+        mainText: mainInput.__forgeLexicalInputE2E?.getText(),
         distinct: pane.getAttribute("data-session-id") !== main.getAttribute("data-session-id"),
       };
     }, TID_V4_COMPOSER_INPUT);

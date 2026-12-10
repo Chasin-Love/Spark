@@ -5,7 +5,7 @@ import type {
   SparkAgentRuntimeLifecycleEvent,
   SparkAgentWorkspaceTarget,
 } from "@spark/services";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 
 export interface TaskActivityTracker extends IDisposable {
   readonly onDidChangeRunningTaskCount: Event<number>;

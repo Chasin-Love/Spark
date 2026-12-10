@@ -44,7 +44,7 @@ function buildBigModelAuthorizeUrl(origin: string | undefined): string {
 
 export function createWebZaiOAuthConfig(env: WebImportMetaEnv = {}): WebZaiOAuthConfig {
   const devOrigin = env.VITE_DEV_ORIGIN?.trim().replace(/\/$/, "");
-  const zcodeEndpointUrls = buildSparkEndpointUrls(
+  const forgeEndpointUrls = buildSparkEndpointUrls(
     env.VITE_SPARK_BASE_URL?.trim() ||
       env.VITE_SPARK_ENDPOINT_ORIGIN?.trim() ||
       DEFAULT_SPARK_ENDPOINT_ORIGIN,
@@ -58,9 +58,9 @@ export function createWebZaiOAuthConfig(env: WebImportMetaEnv = {}): WebZaiOAuth
     clientId: env.VITE_ZAI_OAUTH_CLIENT_ID?.trim() || "client_P8X5CMWmlaRO9gyO-KSqtg",
     bigmodelAuthorizeUrl: buildBigModelAuthorizeUrl(env.VITE_BIGMODEL_OAUTH_ORIGIN),
     // BigModel uses appId instead of client_id, and the default value is the "spark" the desktop already uses.
-    bigmodelAppId: env.VITE_BIGMODEL_OAUTH_APP_ID?.trim() || "zcode",
-    redirectUri: zcodeEndpointUrls.webRemoteCallbackUrl,
-    shareRedirectUri: zcodeEndpointUrls.webShareCallbackUrl,
+    bigmodelAppId: env.VITE_BIGMODEL_OAUTH_APP_ID?.trim() || "forge",
+    redirectUri: forgeEndpointUrls.webRemoteCallbackUrl,
+    shareRedirectUri: forgeEndpointUrls.webShareCallbackUrl,
     ...(devOrigin ? { devOrigin } : {}),
     allowDevReturnToRedirect: env.VITE_WEB_REMOTE_ALLOW_DEV_RETURN_TO === "true",
   };

@@ -639,7 +639,7 @@ UI v4 virtual projection
        - part(id, message_id, session_id, time_created, time_updated, data JSON, sequence)
        - session_entry(...)
 
-App metadata store: ~/Library/Application Support/ai.z.zcode/zcode.db
+App metadata store: ~/Library/Application Support/ai.z.forge/forge.db
   - sessions / workspaces / follow_up_queue / session_notifications
   - 不存完整 transcript
 
@@ -714,7 +714,7 @@ timeline 类型分布：
 本文不要求把所有 resolver 字段都直接变成数据库列。正确分层应是：
 
 1. `~/.spark/cli/db/db.sqlite` 的 `session/message/part/session_entry` 是 conversation transcript 的权威事实源。
-2. app `zcode.db` 只存 app 元数据、通知、renderer-local queue，不作为 transcript 顺序源。
+2. app `forge.db` 只存 app 元数据、通知、renderer-local queue，不作为 transcript 顺序源。
 3. `tasks-index.sqlite` 只存任务列表、搜索、分组，不作为 transcript 顺序源。
 4. 新写入 `message` / `part` 必须通过统一 repository，保证 `sequence` 非空且同 session / message 内稳定单调。
 5. 新写入 timeline part 时必须记录 anchor 和 semantic fields，例如 `anchorMessageId`、`anchorTurnId`、`lifecycleKey`、`visibility`、`timelineType`。

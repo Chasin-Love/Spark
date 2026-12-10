@@ -1,5 +1,5 @@
 /**
- * The zcode-server ASR stand-in for voice input E2E (protocol: zcode-server docs/asr.md).
+ * The forge-server ASR stand-in for voice input E2E (protocol: forge-server docs/asr.md).
  *
  * Implements only the `POST /api/v1/asr/tickets` and `WS /api/v1/asr/realtime` the Composer voice input uses,
  * with behavior controlled by `scenario`; other spark / account requests return 404.

@@ -83,7 +83,7 @@ describe("CR 桌面崩溃重启", () => {
         inRenderer(
           url,
           () =>
-            document.body.classList.contains("zcode-startup-ready") &&
+            document.body.classList.contains("forge-startup-ready") &&
             !document.getElementById("loading"),
         ),
       );

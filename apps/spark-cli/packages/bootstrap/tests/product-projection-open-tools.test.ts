@@ -13,8 +13,8 @@ import {
   type ConversationDelta,
   type ConversationSnapshot,
   type ToolCallRow,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 const SESSION_ID = "open-tool-index-session";
 

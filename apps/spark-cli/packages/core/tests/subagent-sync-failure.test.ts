@@ -123,7 +123,7 @@ async function runPortChild(
 ) {
   const port = createExploreSubagentPort({
     createAgentId: () => agentId,
-    outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-sync-failure-")),
+    outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-sync-failure-")),
     async emitParentEvent() {},
     runExploreAgent,
     ...options,

@@ -57,7 +57,7 @@ interface ArtifactPublishDeps {
   readonly artifactStore?: ToolArtifactStorePort;
   /**
    * The session scope of store writes = this-run **parent session**. Paired with `artifactStore`:
-   * every store write is accounted per session (`zcode-artifact://<session>/<id>`), and without a session id
+   * every store write is accounted per session (`forge-artifact://<session>/<id>`), and without a session id
    * no record readable back later can be written. Both present means the publish capability is assembled; either missing means
    * `ArtifactStoreUnavailable` (a missing store is "this assembly has no storage", a missing id is a wiring error - to the
    * script both are the same thing: this publish cannot be done, and it must be loud).

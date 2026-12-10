@@ -19,7 +19,7 @@ export async function deployRemoteAgentWrapper(params: {
 }): Promise<void> {
   const remoteWrapperTempPath = `${params.remoteWrapperPath}.new`;
   if (isWslBackend(params.backend)) {
-    const localTempPath = join(tmpdir(), `zcode-agent-wrapper-${process.pid}-${Date.now()}.sh`);
+    const localTempPath = join(tmpdir(), `forge-agent-wrapper-${process.pid}-${Date.now()}.sh`);
     try {
       // history: WSLBackend once started via `wsl.exe -- bash -lc <command>`, and the default shell pre-expanded
       // `$HOME`, `$runtime_root`, `$@` in multi-line shell arguments, producing a broken `exec "/node" ...` wrapper,

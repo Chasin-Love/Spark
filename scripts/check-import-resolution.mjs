@@ -3,7 +3,7 @@
 // Verifies that EVERY import specifier in every ts/tsx/mts/cts source file
 // resolves to a real package or file, repo-wide, without running tsc.
 // This is the repo-wide UI-import gate that runs where full `tsc` cannot
-// (sandbox OOM). It would have caught the 7az43 @zcode/shared miss.
+// (sandbox OOM). It would have caught the 7az43 @forge/shared miss.
 //
 // Handles: relative paths (with .js->.ts style swaps and /index), tsconfig
 // compilerOptions.paths aliases (with relative "extends" and baseUrl),
@@ -41,7 +41,7 @@ const EXCLUDE_TREES = [
 // Dated exceptions with proven cause, each pending a user decision
 // (warn-never-block rule). Each entry: {file, reason}.
 const EXCEPTIONS = [
-  // 7az43: leftover of the external zcode-cli history merge. Both import
+  // 7az43: leftover of the external forge-cli history merge. Both import
   // "react-test-renderer" (declared nowhere) and a fixture
   // "../../../../../.." that resolves above the repo root; the fixture does
   // not exist anywhere in the tree. Present in NO upstream tree. They are in
@@ -85,9 +85,9 @@ const FALLBACK_ALIASES = [
 
 // Wire names that are identifiers, never renamed (standing rule).
 // "@spark-dev/plugin-api" is our plugin-API types package (packages/plugin-api).
-// LEGACY COMPAT: "@zcode-dev/plugin-api" is the previous published name; plugins built
+// LEGACY COMPAT: "@forge-dev/plugin-api" is the previous published name; plugins built
 // against it keep working because the two are byte-identical types.
-const ALLOWED_EXTERNAL = new Set(["@spark-dev/plugin-api", "@zcode-dev/plugin-api"]);
+const ALLOWED_EXTERNAL = new Set(["@spark-dev/plugin-api", "@forge-dev/plugin-api"]);
 const ALLOWED_PREFIX = ["node:", "virtual:", "astro:"];
 
 const NODE_BUILTINS = new Set([

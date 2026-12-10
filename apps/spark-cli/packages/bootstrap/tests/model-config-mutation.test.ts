@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SparkApp } from "../src/app/types.js";
-import { runSessionModelConfigMutation } from "../src/zcode-protocol-v4/model-config-mutation.js";
+import { runSessionModelConfigMutation } from "../src/forge-protocol-v4/model-config-mutation.js";
 
 describe("session model config mutation coordinator", () => {
   it("serializes registry fallback and explicit model mutations by session App identity", async () => {

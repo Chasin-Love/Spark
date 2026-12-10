@@ -58,7 +58,7 @@ import {
   workflowRunsStateSchema,
   type WorkflowRunProgressEnvelope,
   type WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   holeSiteId,
   InMemoryJournalStore,
@@ -1424,7 +1424,7 @@ describe("dynamic workflow run service — 本 run 的子代理模型", () => {
     // the predecessor subagent ran on the pin; AmendWorkflow carried `subagent_model` to switch models, run-launched recorded the new selection,
     // the confirmation window said "Subagents run on Z", yet the driver still built sessions by the pin - every resumed subagent with live work
     // ran on the wrong model. Omitted means inherit, an explicit value means replace: the pin only guards the implicit default when no run selection exists.
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-model-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-model-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -2110,7 +2110,7 @@ describe("dynamic workflow run service — 产物存储的接线", () => {
           writes.push(request);
           return {
             id: "artifact-1",
-            uri: "zcode-artifact://harness/artifact-1",
+            uri: "forge-artifact://harness/artifact-1",
             bytes: Buffer.byteLength(request.content, "utf8"),
             contentType: request.contentType ?? "text/plain",
             createdAt: new Date(0),
@@ -2191,7 +2191,7 @@ describe("dynamic workflow run service — 用户面产物的读面", () => {
       store: {
         writeToolResultArtifact: async (request) => {
           next += 1;
-          const uri = `zcode-artifact://harness/artifact-${next}`;
+          const uri = `forge-artifact://harness/artifact-${next}`;
           bytesByUri.set(uri, new TextEncoder().encode(request.content));
           return {
             id: `artifact-${next}`,
@@ -2332,7 +2332,7 @@ describe("dynamic workflow run service — 用户面产物的读面", () => {
     const textOnly: ToolArtifactStorePort = {
       writeToolResultArtifact: async (request) => ({
         id: "a1",
-        uri: "zcode-artifact://harness/a1",
+        uri: "forge-artifact://harness/a1",
         bytes: Buffer.byteLength(request.content, "utf8"),
         contentType: request.contentType ?? "text/plain",
         createdAt: new Date(0),
@@ -2433,7 +2433,7 @@ describe("dynamic workflow run service — actor sessions", () => {
    * walks the real database: actor messages really persist, and the boundary must equal the length counted by the same access face.
    */
   it("接上会话存储后，ask 节点带上消息数边界（service → launch → driver 的透传）", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-boundary-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-boundary-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     try {
       const harness = makeHarness({ sessionStore: store as never });
@@ -3529,7 +3529,7 @@ describe("dynamic workflow run service — 孤儿 run 收敛", () => {
   // running forever" bug. This case therefore walks the real sqlite session store, the production
   // resolveDynamicWorkflowJournalStore path.
   it("真实 sqlite journal 上收敛生效，且只碰本会话", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-sweep-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-sweep-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     try {
       const journal = resolveDynamicWorkflowJournalStore(store as never);
@@ -3584,7 +3584,7 @@ let otherCwd = "";
 let introspectCwdRoot = "";
 
 beforeAll(async () => {
-  introspectCwdRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-cwd-"));
+  introspectCwdRoot = await mkdtemp(join(tmpdir(), "forge-dwf-cwd-"));
   projectCwd = join(introspectCwdRoot, "project");
   otherCwd = join(introspectCwdRoot, "other");
   await mkdir(projectCwd, { recursive: true });
@@ -3606,7 +3606,7 @@ afterAll(async () => {
 async function withSqliteJournal(
   run: (journal: JournalStorePort & DwfRunIntrospectionQueries) => Promise<void>,
 ): Promise<void> {
-  const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-introspect-"));
+  const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-introspect-"));
   const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
   try {
     const journal = resolveDynamicWorkflowJournalStore(store as never);
@@ -4157,7 +4157,7 @@ describe("dynamic workflow run service — getRunDetail 组合", () => {
     return {
       writeToolResultArtifact: async (request) => ({
         id: "artifact-1",
-        uri: "zcode-artifact://harness/artifact-1",
+        uri: "forge-artifact://harness/artifact-1",
         bytes: Buffer.byteLength(request.content, "utf8"),
         contentType: request.contentType ?? "text/plain",
         createdAt: new Date(0),
@@ -5088,7 +5088,7 @@ describe("dynamic workflow run service — replayProgressForSession（冷回放�
         next += 1;
         return {
           id: `artifact-${next}`,
-          uri: `zcode-artifact://replay/artifact-${next}`,
+          uri: `forge-artifact://replay/artifact-${next}`,
           bytes: Buffer.byteLength(request.content, "utf8"),
           contentType: request.contentType ?? "text/plain",
           createdAt: new Date(0),
@@ -5748,7 +5748,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
   // tool (executor -> resolveInput -> getScript -> prepareApproval -> handler) wired to the real run service.
   // An amend that changes only the concurrency bound runs the predecessor byte-verbatim script, so every question hits the cache: zero turns, yet the bound becomes the new value.
   it("AmendWorkflow 省略 script：工具经 getScript 沿用前驱脚本，全部命中缓存、只换上界", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-keep-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-keep-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -5845,7 +5845,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
   // an amend run starts from an empty table, and a cache hit emits no node-queued - a hit settlement must name the subagent itself, otherwise on the GUI
   // a subagent whose asks all hit shows "pending", and opening it shows "not started" (user report 2026-09-22).
   it("修订 run 的缓存命中归到子代理名下，transcript 指向前驱里真有消息的那条会话；分歧后换回本 run 的", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-attrib-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-attrib-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -5947,7 +5947,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
   });
 
   it("前缀零派发命中、分歧点起 live、边界与 lineage 落库", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -6113,7 +6113,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
   }
 
   it("前驱在飞的 ask 被同一条指令续上：新会话以前驱**整段**转录开场", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-inflight-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-inflight-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     const script = amendScript("second question");
@@ -6179,7 +6179,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
    * of this instruction anymore. The new session continues only up to the question-one boundary; the in-flight stretch is discarded - the behavior before this feature.
    */
   it("修订改掉了在飞的那条指令：不接续，新会话只到完结前缀的边界", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-inflight-miss-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-inflight-miss-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -6229,7 +6229,7 @@ describe("dynamic workflow run service — amend-resume 的温启动", () => {
    * When the gate times out it does **not** keep treating it as silent: the continuation is cancelled and the completed prefix imports as usual - the behavior before this feature.
    */
   it("前驱会话到点仍在被写 → 不接续，完结前缀照旧导入", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-inflight-noisy-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-inflight-noisy-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     const script = amendScript("second question");
@@ -6294,7 +6294,7 @@ describe("dynamic workflow run service — 脚本读到的 run 身份", () => {
 
   it("新 run 无前驱；amend 得新 id 并指向前驱；resume 沿用 id 与前驱", async () => {
     // amend reads the predecessor message boundary, so sessions truly persist (same as the "prefix zero-dispatch hit" case).
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-run-identity-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-run-identity-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     try {
       await runIdentityLifecycle(store);
@@ -6356,7 +6356,7 @@ describe("dynamic workflow run service — 用量沿 lineage 累计", () => {
     // docs/dynamic-workflow/launch.md "The AmendWorkflow tool": the tokens on the completion card and the detail page are
     // the cost of the **whole lineage**. A real session store: hits must copy message boundaries, and the precheck requires every completed ask to have a boundary;
     // chained amends (runB as the next predecessor) rest entirely on this.
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-lineage-tokens-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-lineage-tokens-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -6466,7 +6466,7 @@ describe("dynamic workflow run service — 用量沿 lineage 累计", () => {
   it("间隙读面（dwf_run 行藏起来）报继承值而不是 0", async () => {
     // The gap = registry has the entry, the journal has no row yet (hidden-read simulation, see hideRunsFromReads). An amend run reporting
     // 0 here would say "this lineage cost nothing", while its starting point was fixed at the amend moment.
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-lineage-gap-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-lineage-gap-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     try {
       const real = resolveDynamicWorkflowJournalStore(store as never) as JournalStorePort &
@@ -6541,7 +6541,7 @@ describe("dynamic workflow run service — amend-resume 的崩溃后重建", () 
     // apps/spark-cli/packages/dynamic-workflow/docs/execution-engine.md "Amend-resume": in runB, alpha diverges to live and hangs; the process dies.
     // Going live does not itself close the gate - alpha wrote not one byte, so the workspace beta reads is the one the predecessor left. After resume rebuilds the import table,
     // beta hits as usual. (This case once asserted the opposite: back then "any ask live closes the gate" used the clock in place of dependencies.)
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-resume-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-resume-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -6634,7 +6634,7 @@ describe("dynamic workflow run service — amend-resume 的崩溃后重建", () 
     // resume honors only that event; beta therefore re-runs live - the workspace it reads may already have been changed by alpha.
     // (The tool fails in this fixture due to fakeFileSystemPort, no matter: ToolCallStarted is emitted before the handler,
     //   and what this chain verifies is exactly "the call happened".)
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-resume-write-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-resume-write-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -6742,7 +6742,7 @@ describe("dynamic workflow run service — amend-resume 的崩溃后重建", () 
   });
 
   it("前驱被清理 → resume 仍成功，未消费的导入降级为 live 重跑", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-amend-lost-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-amend-lost-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {
@@ -7448,7 +7448,7 @@ describe("dynamic workflow run service · 出生阶段（phaseName）", () => {
   });
 
   it("resume 时 cached 的 node-settled 带回与前一世相同的出生阶段", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-birth-phase-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-birth-phase-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const journal = new SweepableJournalStore();
     try {

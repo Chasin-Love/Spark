@@ -17,7 +17,7 @@ This plugin helps the Agent do design: it turns a request into an HTML design dr
 - “用 design-system/harbor.md 检查 原型/pricing.html。”
 - "Make a new-product poster for this coffee shop." (needs the image-generation plugin)
 
-设计稿写入工作区（默认 `原型/` 目录）后，回复里会出现 HTML 预览卡；在桌面端本地工作区点击即可在内置浏览器侧栏查看，切换尺寸、缩放、选中元素加入对话。设计稿能从 `file://` 直接打开，并带 `data-zcode-design` 标记；宿主没有设计模式时，在任意浏览器里打开，在对话里用文字描述修改。
+设计稿写入工作区（默认 `原型/` 目录）后，回复里会出现 HTML 预览卡；在桌面端本地工作区点击即可在内置浏览器侧栏查看，切换尺寸、缩放、选中元素加入对话。设计稿能从 `file://` 直接打开，并带 `data-forge-design` 标记；宿主没有设计模式时，在任意浏览器里打开，在对话里用文字描述修改。
 
 ## Design system
 

@@ -23,7 +23,7 @@ import { readDesignPageSignals } from "./pageSignals.js";
 // The page can forge return values and events, so shapes are validated here and every string and array is capped; the content can at worst become
 // context the user can see and delete.
 
-const RUNTIME_GLOBAL = "window.__zcodeDesignRuntime";
+const RUNTIME_GLOBAL = "window.__forgeDesignRuntime";
 const MISSING_REPLY = JSON.stringify({ ok: false, reason: "missing" });
 
 /** Installs (or reuses the same-version) runtime; the result is DesignRuntimeReply<DesignPageInfo>. For bridgeKey see pageRuntime. */

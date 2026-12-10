@@ -15,7 +15,7 @@ function shouldHideInvalidToolCallFromProduct(toolName, metadata) {
   );
 }
 
-// frozen:apps/spark-cli/packages/bootstrap/src/zcode-protocol/model-mapper.ts
+// frozen:apps/spark-cli/packages/bootstrap/src/forge-protocol/model-mapper.ts
 function modelRefFromInternal(input) {
   return {
     modelId: String(input.modelId ?? input.modelID),
@@ -24,7 +24,7 @@ function modelRefFromInternal(input) {
   };
 }
 
-// apps/spark-cli/packages/bootstrap/src/zcode-protocol/message-mapper.ts
+// apps/spark-cli/packages/bootstrap/src/forge-protocol/message-mapper.ts
 function mapMessageWithParts(message) {
   return {
     info:

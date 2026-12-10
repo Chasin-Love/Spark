@@ -94,7 +94,7 @@ export function buildPromptCompletionUsageFallback(
   }
 
   // Bugfix: task_complete.usage is the token count of this turn's prompt, not a snapshot of the context window.
-  // Only a provider that has never received a positive usage_update treats it as a weak fallback, so it does not overwrite the real context used of zcode-cli/GLM.
+  // Only a provider that has never received a positive usage_update treats it as a weak fallback, so it does not overwrite the real context used of forge-cli/GLM.
   return {
     ...currentUsage,
     size: contextWindow,

@@ -164,7 +164,7 @@ export function isAmendWorkflowOwnedPredecessor(predecessor: unknown): boolean {
 export const AmendWorkflowInputSchema = AmendWorkflowModelInputSchema.extend({
   predecessor: AmendWorkflowPredecessorSchema.optional(),
   /**
-   * The body-line to file-line offset, nonzero only when a `path` file carries a `/* zcode-workflow` block. Same posture as `predecessor`:
+   * The body-line to file-line offset, nonzero only when a `path` file carries a `/* forge-workflow` block. Same posture as `predecessor`:
    * a parse result, not a fillable parameter; the model JSON schema does not list it.
    */
   script_line_offset: z.number().int().nonnegative().optional(),

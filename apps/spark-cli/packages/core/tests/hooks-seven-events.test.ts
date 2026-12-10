@@ -20,7 +20,7 @@ const sessionId = createSessionId("hooks-seven-events");
 const turnId = createTurnId("hooks-seven-events-turn");
 const traceContext = createRootTraceContext({ sessionId, turnId });
 const base = {
-  agentName: "zcode",
+  agentName: "forge",
   cwd: "/workspace",
   mode: "build" as const,
   sessionId,

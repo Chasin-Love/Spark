@@ -8,12 +8,12 @@ BG25's product timing is fine. The failure happens before the child Bash tool re
 
 ## Path contract
 
-`.e2e-home` stays the isolated HOME of the whole test process; case temp files uniformly go under `.zcode-e2e/<case>` inside the Agent's real execution workspace `ZCodeProject`. Runtime logs have confirmed the child's `workingDirectory` points here, not at the conversation backing workspace:
+`.e2e-home` stays the isolated HOME of the whole test process; case temp files uniformly go under `.forge-e2e/<case>` inside the Agent's real execution workspace `ForgeProject`. Runtime logs have confirmed the child's `workingDirectory` points here, not at the conversation backing workspace:
 
 ```text
 .e2e-home/
 └── SparkProject/                    Agent workspace cwd
-    └── .zcode-e2e/
+    └── .forge-e2e/
         ├── shared/
         └── <case>/                  case-owned runtime files
 ```
@@ -21,14 +21,14 @@ BG25's product timing is fine. The failure happens before the child Bash tool re
 The same file is exposed in two representations per consumer:
 
 ```text
-Node/spec/tool input: <native-or-portable absolute workspace>/.zcode-e2e/<case>/file
-Bash command:         .zcode-e2e/<case>/file
+Node/spec/tool input: <native-or-portable absolute workspace>/.forge-e2e/<case>/file
+Bash command:         .forge-e2e/<case>/file
 ```
 
 - Node file APIs use the native absolute path.
 - Provider tool inputs like Read/Write/Edit/Glob/Grep use forward-slash normalized absolute paths; the Windows file API accepts `C:/...`, so fixtures never deal with JSON backslash escaping.
 - Bash starts from the workspace cwd, using platform-agnostic POSIX relative paths, avoiding Windows drive, Git Bash mount and space-containing TEMP directory conversions.
-- Each case cleans up its own directory; shared read-only inputs go in `.zcode-e2e/shared`.
+- Each case cleans up its own directory; shared read-only inputs go in `.forge-e2e/shared`.
 
 ## Replay fixture variables
 

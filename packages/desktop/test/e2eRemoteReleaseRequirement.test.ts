@@ -19,7 +19,7 @@ async function writeSource(path: string, text: string) {
 }
 
 beforeEach(async () => {
-  desktopDir = await mkdtemp(join(tmpdir(), "zcode-remote-release-requirement-"));
+  desktopDir = await mkdtemp(join(tmpdir(), "forge-remote-release-requirement-"));
   await writeSource("test/e2e/helpers/ssh-remote-p0.ts", "export const ssh = 1;\n");
   await writeSource(
     "test/e2e/helpers/ssh-remote-lifecycle.ts",
@@ -153,7 +153,7 @@ describe("assertRemoteReleaseStaged", () => {
   it("skips the check for packaged apps, which never read mock-cdn", () => {
     expect(() =>
       assertRemoteReleaseStaged("CASE-1", {
-        SPARK_E2E_PACKAGED_APP_PATH: "/Applications/ZCode.app",
+        SPARK_E2E_PACKAGED_APP_PATH: "/Applications/Forge.app",
       }),
     ).not.toThrow();
   });

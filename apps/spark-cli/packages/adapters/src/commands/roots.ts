@@ -15,7 +15,7 @@ export interface CustomCommandRootResolutionOptions {
   extraRoots?: string[];
   extraResolvedRoots?: CustomCommandRoot[];
   homeDirectory?: string;
-  includeZcodeCommands?: boolean;
+  includeForgeCommands?: boolean;
 }
 
 export async function resolveDefaultCustomCommandRoots(
@@ -24,7 +24,7 @@ export async function resolveDefaultCustomCommandRoots(
 ): Promise<CustomCommandRoot[]> {
   const resolvedWorkingDirectory = resolve(workingDirectory);
   const roots: CustomCommandRoot[] = [];
-  const includeZcode = options.includeZcodeCommands ?? true;
+  const includeForge = options.includeForgeCommands ?? true;
   const home = options.homeDirectory ?? homedir();
   let priority = 0;
   const nextPriority = () => {
@@ -37,19 +37,19 @@ export async function resolveDefaultCustomCommandRoots(
       root(
         resolveConfiguredRoot(extraRoot, resolvedWorkingDirectory, home),
         "project",
-        "zcode",
+        "forge",
         nextPriority(),
       ),
     );
   }
 
-  if (includeZcode) {
+  if (includeForge) {
     roots.push(...commandRootsForBase(home, "user", nextPriority));
   }
 
   const projectDirectories = await resolveProjectDirectories(resolvedWorkingDirectory);
   for (const directory of projectDirectories) {
-    if (includeZcode) {
+    if (includeForge) {
       roots.push(...commandRootsForBase(directory, "project", nextPriority));
     }
   }
@@ -112,7 +112,7 @@ function commandRootsForBase(
   // Merge rather than fallback: being compatible requires \`.agents\` commands and native \`.spark\` commands to be visible at the same time.
   // \`.spark\` of the same level is scanned first, and when command names are the same it is still "first come, first served".
   return [
-    root(join(baseDirectory, SPARK_DIR, COMMANDS_DIR), scope, "zcode", nextPriority()),
+    root(join(baseDirectory, SPARK_DIR, COMMANDS_DIR), scope, "forge", nextPriority()),
     root(join(baseDirectory, AGENTS_DIR, COMMANDS_DIR), scope, "agents", nextPriority()),
   ];
 }

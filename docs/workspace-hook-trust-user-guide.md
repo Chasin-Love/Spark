@@ -69,7 +69,7 @@ fields and the like are all judged corrupt and fail closed - every consumer (Set
 reaches the same conclusion for the same file, no `trusted_persistent` is shown under corrupt, and all Hooks are
 skipped by the soft gate as untrusted.
 
-`zcode hooks trust status` explicitly returns
+`forge hooks trust status` explicitly returns
 `reasonCode: workspace_hooks_trust_store_corrupt` (not `pending_trust`) for a corrupt store, and `grant` /
 `revoke` are rejected until it is repaired. On first read the corrupt file is renamed to
 `workspace-hook-trust-v1.json.corrupt-<timestamp>`; recovery: restore the file from backup, or after confirming

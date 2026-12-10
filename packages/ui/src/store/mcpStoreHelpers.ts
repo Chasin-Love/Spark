@@ -88,7 +88,7 @@ function toIdKey(value: string): string {
 }
 
 export function makeServerId(source: McpSource, name: string, projectPath?: string, directorySource?: NonNullable<NativeMcpServerRecord["location"]>["source"]): string {
-  const sourceKey = source === "sparkagentmcp" && directorySource && directorySource !== "zcode"
+  const sourceKey = source === "sparkagentmcp" && directorySource && directorySource !== "forge"
     ? `${source}-${directorySource}`
     : source;
   return `${sourceKey}-${toIdKey(toScopeKey(projectPath))}-${toIdKey(name)}`;
@@ -170,7 +170,7 @@ export function getServerPriority(server: SparkMcpServer): number {
   return 0;
 }
 
-/** LEGACY COMPAT: server ids written before the source rename start with `zcodeagentmcp`; map them to the new prefix on read. */
+/** LEGACY COMPAT: server ids written before the source rename start with `forgeagentmcp`; map them to the new prefix on read. */
 export function migrateLegacyMcpSourceId(id: string): string {
-  return id.startsWith("zcodeagentmcp") ? `sparkagentmcp${id.slice("zcodeagentmcp".length)}` : id;
+  return id.startsWith("forgeagentmcp") ? `sparkagentmcp${id.slice("forgeagentmcp".length)}` : id;
 }

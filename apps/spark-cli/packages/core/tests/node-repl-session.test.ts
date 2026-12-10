@@ -55,7 +55,7 @@ describe("NodeReplSession", () => {
           { type: "text", text: '{"image_ref":"frame-1"}' },
         ],
         structuredContent: { state_id: "state-1" },
-        _meta: { "zcode-cua": "official" },
+        _meta: { "forge-cua": "official" },
       });
       console.log("model diagnostics only");
     `);
@@ -67,7 +67,7 @@ describe("NodeReplSession", () => {
           { type: "text", text: '{"image_ref":"frame-1"}' },
         ],
         structuredContent: { state_id: "state-1" },
-        _meta: { "zcode-cua": "official" },
+        _meta: { "forge-cua": "official" },
       },
     ]);
     s.dispose();

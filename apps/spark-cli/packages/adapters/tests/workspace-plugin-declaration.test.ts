@@ -9,9 +9,9 @@ let workspace: string;
 let plugin: string;
 
 beforeEach(async () => {
-  workspace = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-declaration-"));
+  workspace = await mkdtemp(join(tmpdir(), "forge-workspace-plugin-declaration-"));
   plugin = join(workspace, "plugins", "demo");
-  await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
   await mkdir(join(plugin, "mcp"), { recursive: true });
 });
 afterEach(() => rm(workspace, { recursive: true, force: true }));
@@ -24,7 +24,7 @@ async function digest(): Promise<string | undefined> {
 it("covers MCP declaration files referenced through nested arrays", async () => {
   // !3742 CR-01: MCP loading recursively expands nested arrays; the digest once looked at only one level, so changes to nested referenced files did not return to pending-trust.
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "demo", mcpServers: [["./mcp/servers.json"]] }),
   );
   await writeFile(
@@ -42,7 +42,7 @@ it("covers MCP declaration files referenced through nested arrays", async () => 
 it("keeps the digest independent of the process locale", async () => {
   // !3742 SG-03: files are sorted by code point; do not rely on the language rules of localeCompare.
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "demo", mcpServers: ["./mcp/B.json", "./mcp/a.json"] }),
   );
   await writeFile(join(plugin, "mcp", "B.json"), "{}");
@@ -65,7 +65,7 @@ it("covers hook-called scripts inside the plugin root (#41/R553)", async () => {
   await mkdir(join(plugin, "hooks"), { recursive: true });
   await mkdir(join(plugin, "scripts"), { recursive: true });
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "demo" }),
   );
   await writeFile(
@@ -83,7 +83,7 @@ it("covers hook-called scripts inside the plugin root (#41/R553)", async () => {
 it("covers hook commands inlined in the manifest (#41/R553)", async () => {
   await mkdir(join(plugin, "scripts"), { recursive: true });
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({
       name: "demo",
       hooks: [{ event: "session-start", command: "./scripts/inline.sh" }],

@@ -75,7 +75,7 @@ async function httpsProxyFixture(handler: http.RequestListener) {
   ]);
   certificate.sign(forge.pki.privateKeyFromPem(privateKey), forge.md.sha256.create());
   const cert = forge.pki.certificateToPem(certificate);
-  const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-abort-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-mcp-abort-"));
   const certPath = join(directory, "ca.pem");
   await writeFile(certPath, cert);
   const upstream = https.createServer({ cert, key: privateKey }, handler);

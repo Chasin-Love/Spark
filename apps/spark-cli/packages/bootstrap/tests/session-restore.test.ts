@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { restoreSessionsWith } from "../src/zcode-protocol/session-data/restore.js";
-import { v4SessionRestoreParamsSchema } from "@spark/shared/zcode-protocol-v4";
+import { restoreSessionsWith } from "../src/forge-protocol/session-data/restore.js";
+import { v4SessionRestoreParamsSchema } from "@spark/shared/forge-protocol-v4";
 
 // Spark item 23. Invented ids are TEST DATA.
 describe("restoreSessionsWith", () => {

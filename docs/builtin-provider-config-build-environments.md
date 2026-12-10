@@ -10,8 +10,8 @@ Explicit environment variables win; when unset, read the repo's existing .env en
 
 | Product environment | Repo source file |
 | ---------- | --------------------------------------- |
-| production | config/provider/zcode-builtin.json      |
-| test       | config/provider/zcode-builtin.test.json |
+| production | config/provider/forge-builtin.json      |
+| test       | config/provider/forge-builtin.test.json |
 
 Both are complete Releases. The production file is the only edit source; the test file is
 generated and committed by `pnpm provider:config:sync-test`, its revision tracking the production file.
@@ -26,9 +26,9 @@ Against `staging_backup@790884b1ce`, convert only the following model addresses 
 | ---------------------------------------------- | ------------------------------------------------------ |
 | https://api.z.ai/api/anthropic                 | https://api.z.ai/api/anthropic                 |
 | https://open.bigmodel.cn/api/anthropic         | https://open.bigmodel.cn/api/anthropic                  |
-| https://zcode.z.ai/api/v1/zcode-plan/anthropic | https://zcode.z.ai/api/v1/zcode-plan/anthropic |
-| https://zcode.z.ai/api/v1/off-peak/anthropic   | https://zcode.z.ai/api/v1/off-peak/anthropic   |
-| https://zcode.z.ai/api/v1/highspeed/anthropic  | https://zcode.z.ai/api/v1/highspeed/anthropic  |
+| https://forge.z.ai/api/v1/forge-plan/anthropic | https://forge.z.ai/api/v1/forge-plan/anthropic |
+| https://forge.z.ai/api/v1/off-peak/anthropic   | https://forge.z.ai/api/v1/off-peak/anthropic   |
+| https://forge.z.ai/api/v1/highspeed/anthropic  | https://forge.z.ai/api/v1/highspeed/anthropic  |
 
 - Regenerate from the complete production config each time; no incremental edits to the old test config; no second copy of model capabilities maintained.
 - Manual templates, third-party addresses, key-management links and similar fields are kept verbatim; an unrecognized new account address fails loudly, requiring the mapping to be filled in, never silently hitting production.
@@ -44,7 +44,7 @@ Edit production JSON → sync script (account URL mapping + derived site rules) 
                   Original dual-environment packaging flow
 ```
 
-Signature admission additionally adds the exact hostnames `api.z.ai` and `zcode.z.ai` to the existing Adapter;
+Signature admission additionally adds the exact hostnames `api.z.ai` and `forge.z.ai` to the existing Adapter;
 `bigmodel.cn` is already covered by the existing `*.bigmodel.cn`. It does not expand to all of `*.z.ai`,
 nor change other consumers of the public Family classification tool. Unrelated to the product-environment switch; judged solely by actual URL.
 The unsigned exceptions for account Start/Off-Peak take priority over the domain; personal/team and explicit plan keys keep using the original entry.
@@ -65,8 +65,8 @@ Desktop / CLI / SEA resources     HTTP / Remote / Server CLI embedded constants
           Original Built-in Source / Registry
 ```
 
-Desktop resources stay `resources/config/provider/zcode-builtin.json`; CLI is
-`dist/provider/zcode-builtin.json`; the SEA key stays `zcode-provider/zcode-builtin.json`.
+Desktop resources stay `resources/config/provider/forge-builtin.json`; CLI is
+`dist/provider/forge-builtin.json`; the SEA key stays `forge-provider/forge-builtin.json`.
 Server keeps the original JSON compile-time constants. Dev-mode Desktop locates the repo source files from the same compile environment.
 Explicit config-path injection priority is unchanged.
 

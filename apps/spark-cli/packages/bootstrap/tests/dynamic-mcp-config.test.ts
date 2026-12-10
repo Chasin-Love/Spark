@@ -99,9 +99,9 @@ it("produces the same first snapshot as the startup configuration path", async (
       [inline, "inline-example"],
       [installed, "installed-example"],
     ] as const) {
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
       await writeFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name, mcpServers: { demo: { command: "node", args: ["server.js"] } } }),
       );
     }

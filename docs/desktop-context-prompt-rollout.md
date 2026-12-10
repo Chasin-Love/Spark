@@ -27,16 +27,16 @@ desktop main 进程
 Host 子进程（Local Host / Remote Host）
   └ services/node.ts:614-621 顶层 const 只读一次 env → desktopContextPromptEnabled
         ▼
-  └ resolveZCodeAgentPresentationSurface({...})  ← 只在 Host 启动时算一次
+  └ resolveForgeAgentPresentationSurface({...})  ← 只在 Host 启动时算一次
         ▼
   └ SparkAgentProcessManager.presentationSurface（Host 生命周期内冻结）
         ▼
   └ spawn CLI: --surface desktop | （缺省）--surface terminal
         ▼
 Agent 子进程（CLI）
-  └ run.ts:192 normalizePresentationSurface → "zcode_desktop" | "terminal"
-  └ zcode-protocol-entrypoint.ts:31 runtimeConfig.presentationSurface（进程内冻结）
-  └ context/builder.ts:114 仅当 "zcode_desktop" 注入 desktop context section
+  └ run.ts:192 normalizePresentationSurface → "forge_desktop" | "terminal"
+  └ forge-protocol-entrypoint.ts:31 runtimeConfig.presentationSurface（进程内冻结）
+  └ context/builder.ts:114 仅当 "forge_desktop" 注入 desktop context section
 ```
 
 **Two freeze points** determine that a running Host / Agent does not re-evaluate the rollout. Only a **newly forked Host** reads the

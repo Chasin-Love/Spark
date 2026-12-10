@@ -186,7 +186,7 @@ async function installSubmissionBridgeProbe(page: Page) {
       if (
         commandMarker &&
         !accepted &&
-        payload?.zcode_type === "rpc-frame" &&
+        payload?.forge_type === "rpc-frame" &&
         payload.fragmentCount === 1
       ) {
         const reader = new BufferReader(VSBuffer.wrap(Buffer.from(payload.dataBase64, "base64")));
@@ -206,7 +206,7 @@ async function installSubmissionBridgeProbe(page: Page) {
                   JSON.stringify({
                     type: "data",
                     payload: {
-                      zcode_type: "bridge-degraded",
+                      forge_type: "bridge-degraded",
                       bridgeSessionId: payload.bridgeSessionId,
                       reason: "rpc-transport-fault",
                     },
@@ -222,12 +222,12 @@ async function installSubmissionBridgeProbe(page: Page) {
       // While holding frames also hold its replay and subsequent old bridge data, so the fixture itself does not create missing pieces or let the original request slip through.
       if (
         held &&
-        payload?.zcode_type === "rpc-frame" &&
+        payload?.forge_type === "rpc-frame" &&
         payload.bridgeSessionId === held.bridgeId &&
         payload.messageSeq >= held.sequence
       )
         return;
-      if (armed && !held && payload?.zcode_type === "rpc-frame" && payload.fragmentCount === 1) {
+      if (armed && !held && payload?.forge_type === "rpc-frame" && payload.fragmentCount === 1) {
         const header = deserialize(
           new BufferReader(VSBuffer.wrap(Buffer.from(payload.dataBase64, "base64"))),
         ) as unknown[];
@@ -242,7 +242,7 @@ async function installSubmissionBridgeProbe(page: Page) {
                 JSON.stringify({
                   type: "data",
                   payload: {
-                    zcode_type: "bridge-degraded",
+                    forge_type: "bridge-degraded",
                     bridgeSessionId: payload.bridgeSessionId,
                     reason: "rpc-transport-fault",
                   },
@@ -259,7 +259,7 @@ async function installSubmissionBridgeProbe(page: Page) {
       // MRS06 lets the real submit through and holds back only that generation's downlink; the model request is independent evidence of remote acceptance.
       if (
         accepted &&
-        payload?.zcode_type === "rpc-frame" &&
+        payload?.forge_type === "rpc-frame" &&
         payload.bridgeSessionId === accepted.bridgeId
       ) {
         if (payload.fragmentCount === 1) {
@@ -270,7 +270,7 @@ async function installSubmissionBridgeProbe(page: Page) {
         }
         return;
       }
-      if (payload?.zcode_type === "workspace-bridge-ready") bridgeId = payload.bridgeSessionId;
+      if (payload?.forge_type === "workspace-bridge-ready") bridgeId = payload.bridgeSessionId;
       route.send(message);
     });
   });
@@ -825,7 +825,7 @@ PY`,
       });
       facts.sourceReconnectFailure = {
         text: (await mobileText(mobile)).slice(0, 3000),
-        historyPage: await mobile.evaluate(() => window.history.state?.zcodeMobilePage ?? null),
+        historyPage: await mobile.evaluate(() => window.history.state?.forgeMobilePage ?? null),
       };
       throw error;
     });

@@ -12,7 +12,7 @@ This directory mixes two kinds of docs:
   only reflect their state at the time.
 
 For product semantics read [Conversation Product Protocol](../conversation-product-protocol.md) first; for the system overview read
-[Spark Protocol](../zcode-protocol.md) and [Message Flow](../architecture/message-flow.md) first.
+[Spark Protocol](../forge-protocol.md) and [Message Flow](../architecture/message-flow.md) first.
 
 ## Current topology
 
@@ -30,7 +30,7 @@ Host connection scope
   |-- runtime generation / stale subscription cleanup
   `-- no conversation reducer or second queue
           |
-          | @spark/shared/zcode-protocol-v4 over stdio
+          | @spark/shared/forge-protocol-v4 over stdio
           v
 Spark CLI
   |-- transcript + session metadata + goal facts
@@ -63,13 +63,13 @@ projection.
 
 | Layer | Entry point |
 | --- | --- |
-| V4 schema | `packages/shared/src/zcode-protocol-v4/` |
+| V4 schema | `packages/shared/src/forge-protocol-v4/` |
 | UI transport/store | `packages/ui/src/v4/agentConversationTransport.ts`、`conversationProjectionStore.ts`、`sessionDataLayer.ts` |
 | UI pane/commands | `packages/ui/src/v4/SessionPane.tsx`、`ConversationComposer.tsx` |
-| Host/service route | `packages/services/src/spark-agent/zcodeAgentConnectionScope.ts`、`zcodeAgentService.ts` |
-| CLI gateway | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts` |
+| Host/service route | `packages/services/src/spark-agent/forgeAgentConnectionScope.ts`、`forgeAgentService.ts` |
+| CLI gateway | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/v4-gateway.ts` |
 | CLI projection | `product-projection.ts`、`sessions-index-projection.ts` |
-| CLI commands | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/` |
+| CLI commands | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/` |
 
 ## Doc index
 

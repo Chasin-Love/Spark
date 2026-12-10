@@ -47,7 +47,7 @@ and finally run types, lint, architecture, the affected unit tests and local HTT
 
 ## Message contract
 
-The notification is assembled by CI scripts as a Feishu Card 2.0 and sent through zcode-internal's generic Feishu notification service:
+The notification is assembled by CI scripts as a Feishu Card 2.0 and sent through forge-internal's generic Feishu notification service:
 
 ```
 POST <SPARK_FEISHU_NOTIFY_BASE_URL>/api/v1/feishu/messages

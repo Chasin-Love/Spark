@@ -10,7 +10,7 @@ export const TOOL_JSON_SCHEMA_VERSION = "https://json-schema.org/draft/2020-12/s
 // A temporary marker on anyOf / allOf branches, valued undefined. zod merges branches holding only type into `type: [...]`;
 // with this key a branch is no longer "type only", and the `anyOf: [{type}, {type: "null"}]` shape is preserved;
 // zod does one JSON serialization at generation end, and undefined-valued keys disappear with it.
-const KEEP_BRANCH_KEY = "x-zcode-keep-branch";
+const KEEP_BRANCH_KEY = "x-forge-keep-branch";
 
 type ZodNode = z.core.$ZodType;
 type JsonNode = Record<string, unknown>;

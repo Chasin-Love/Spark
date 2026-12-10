@@ -9,5 +9,5 @@ export default {
       { find: "@", replacement: resolve(import.meta.dirname, "packages/ui/src") },
     ],
   },
-  test: { testTimeout: 60000, include: [process.env.VT_FILES || "apps/spark-cli/packages/bootstrap/src/zcode-protocol/ai-comment-watch.test.ts"] },
+  test: { testTimeout: 60000, include: [process.env.VT_FILES || "apps/spark-cli/packages/bootstrap/src/forge-protocol/ai-comment-watch.test.ts"] },
 };

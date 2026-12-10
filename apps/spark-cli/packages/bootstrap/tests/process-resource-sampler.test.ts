@@ -1,4 +1,4 @@
-import { zcodeProcessResourceSampleSchema } from "@spark/shared";
+import { forgeProcessResourceSampleSchema } from "@spark/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   SPARK_PROCESS_RESOURCE_SAMPLE_INTERVAL_MS,
@@ -67,7 +67,7 @@ describe("createSparkProcessResourceSampler", () => {
     });
     expect(onSample.mock.calls[0]?.[1]).toBe(memoryUsage);
     // The CLI is the producer of protocol samples: a sample must pass the protocol schema directly, otherwise the services side drops it wholesale.
-    expect(() => zcodeProcessResourceSampleSchema.parse(onSample.mock.calls[0]?.[0])).not.toThrow();
+    expect(() => forgeProcessResourceSampleSchema.parse(onSample.mock.calls[0]?.[0])).not.toThrow();
   });
 
   it("随机 instanceToken 在采样期间保持不变，且只含 URL 安全字符", () => {

@@ -49,7 +49,7 @@ import { getToastMessages, waitForToastContaining } from "#e2e/helpers/conversat
 // Spec: docs/chat/composer-voice-input.md. The microphone is provided by wdio appArgs' Chromium fake device (a continuous sine tone).
 
 type LexicalInputE2EElement = HTMLElement & {
-  __zcodeLexicalInputE2E?: {
+  __forgeLexicalInputE2E?: {
     getText: () => string;
     focus: () => void;
     setText: (text: string) => void;
@@ -96,7 +96,7 @@ async function waitForVoiceState(state: string, timeoutMsg: string) {
 async function editorText(): Promise<string> {
   return browser.execute((id) => {
     const root = document.querySelector<LexicalInputE2EElement>(`[data-testid="${id}"]`);
-    return root?.__zcodeLexicalInputE2E?.getText() ?? "";
+    return root?.__forgeLexicalInputE2E?.getText() ?? "";
   }, TID_V4_COMPOSER_INPUT);
 }
 
@@ -106,7 +106,7 @@ async function resetEditor() {
     (id, text) => {
       const bridge = document.querySelector<LexicalInputE2EElement>(
         `[data-testid="${id}"]`,
-      )?.__zcodeLexicalInputE2E;
+      )?.__forgeLexicalInputE2E;
       bridge?.setText(text);
       bridge?.focus();
     },

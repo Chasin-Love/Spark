@@ -245,8 +245,8 @@ async function callAccountTool(name: string, args: Record<string, unknown>): Pro
   );
   const raw = await evaluateInViewPage<string>(
     pane.sandbox!,
-    `window.zcode.ready()
-      .then(() => window.zcode.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)}))
+    `window.forge.ready()
+      .then(() => window.forge.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)}))
       .then((result) => JSON.stringify(result))`,
   );
   if (!raw) throw new Error(`the account view did not answer the ${name} tool call`);

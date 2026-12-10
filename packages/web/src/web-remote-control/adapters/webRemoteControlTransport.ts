@@ -211,7 +211,7 @@ export class WebRemoteControlTerminalTransport {
       };
     }
     // during suspension, only confirm reliable frames already received, avoiding the peer's 45-second deadline misjudging; new business sends still wait for paired.
-    const retainedAck = payload.zcode_type === "rpc-frame-ack" && this.canContinueRetainedRpc();
+    const retainedAck = payload.forge_type === "rpc-frame-ack" && this.canContinueRetainedRpc();
     if (this.state !== "paired" && !retainedAck) {
       return { kind: "unavailable" };
     }
@@ -356,7 +356,7 @@ export class WebRemoteControlTerminalTransport {
     this.emitDiagnostic({ type: "pair-status", pairStatus: status, state: this.state });
     if (webRemoteControlV2PairState(status) === "waiting_terminal") {
       if (this.wasPaired) {
-        // Bugfix: zcode-remote-hub's waiting is a legitimate pairing state meaning the current device is not in the hub,
+        // Bugfix: forge-remote-hub's waiting is a legitimate pairing state meaning the current device is not in the hub,
         // not a signal of a broken terminal WS. When an already-paired state degrades to waiting, keep the same phone-side WS
         // and continue lightweight queries, avoiding amplifying a brief desktop reconnect into repeatedly kicking the old phone connection.
         this.clearReconnectTimer();
@@ -561,7 +561,7 @@ export class WebRemoteControlTerminalTransport {
 
   private enterWaitingForDeviceAfterRelayError(message: string): void {
     this.pairedSocket = undefined;
-    // Bugfix: zcode-remote-hub returns only INTERNAL when a forwarded data frame finds no device on an authenticated connection,
+    // Bugfix: forge-remote-hub returns only INTERNAL when a forwarded data frame finds no device on an authenticated connection,
     // without closing the current terminal WS. Keep the phone-side WS here, degrade to waiting and keep querying pairing state,
     // avoiding amplifying "desktop briefly absent" into repeated phone reconnects.
     this.options.onError(new Error(message));

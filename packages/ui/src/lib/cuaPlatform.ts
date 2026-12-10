@@ -1,7 +1,7 @@
 import type { IPlatformService } from "@spark/shared";
 
 // Only macOS has TCC permissions, authorization guidance and Helper state polling; a Windows local desktop reuses only the
-// zcode-cua plugin master switch and reads neither TCC nor Helper state. Linux, plain Web and phone remote control show no computer-control settings.
+// forge-cua plugin master switch and reads neither TCC nor Helper state. Linux, plain Web and phone remote control show no computer-control settings.
 // So the permission dialog, the precheck and the Helper state polling must all first judge that the local side is a macOS desktop.
 // Judged by navigator.userAgent, with iOS explicitly excluded (the iPhone/iPad UA contains the Macintosh substring).
 //

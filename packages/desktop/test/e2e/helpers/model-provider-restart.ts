@@ -38,11 +38,11 @@ async function currentComposerRecentKey(): Promise<string> {
     // A first draft may have no navigation cache yet; read the current draft owner directly, never using an old workspace key or guessing the project.
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__forgeSessionStoreE2E?.getState().workspaces[workspacePath];
     if (!state) throw new Error(`当前工作区草稿状态未就绪: ${workspacePath}`);
     return `spark-composer-recent:v2:${JSON.stringify(["desktop", "local", state.draftProjectId ?? null])}`;
   }, paths.workspace);
@@ -87,7 +87,7 @@ export async function readBigModelConnectionSelection(): Promise<
 }
 
 /**
- * Fix reason: wdio's default login identity is zcode-e2e-user and the onboarding record belongs only to it; after the seeded BigModel OAuth
+ * Fix reason: wdio's default login identity is forge-e2e-user and the onboarding record belongs only to it; after the seeded BigModel OAuth
  * switches to bigmodel-e2e-user, the product pops the career onboarding late, after the workspace is ready, judging by "the new identity has not answered onboarding",
  * covering the Provider/model menus (Windows CI's HS-E2E, I29, SIP, R95C all stopped at the onboarding page).
  * These cases do not verify onboarding, so when seeding the identity, also write this identity's "onboarding closed" eligibility decision, equivalent to a real user
@@ -101,7 +101,7 @@ async function seedOnboardingDismissedFor(userId: string) {
   );
   const record = onboardingRecordFileSchema.parse({
     version: 2,
-    deviceMid: typeof current.deviceMid === "string" ? current.deviceMid : "zcode-e2e-device",
+    deviceMid: typeof current.deviceMid === "string" ? current.deviceMid : "forge-e2e-device",
     entries,
     decisions: [
       ...decisions,
@@ -167,7 +167,7 @@ async function hasOnboardingIdentityRecord(userId: string): Promise<boolean> {
 /** Fill in the login JWT for E2E that needs Highspeed gateway auth. */
 export async function seedHighspeedLoginCredential() {
   await writeJsonPatch(CREDENTIALS_FILE, {
-    zcodejwttoken: "e2e-highspeed-zcode-jwt",
+    forgejwttoken: "e2e-highspeed-forge-jwt",
   });
 }
 
@@ -187,7 +187,7 @@ export async function seedBigModelStartPlanCredential() {
       id: BIGMODEL_E2E_USER_ID,
       username: "bigmodel-e2e-user",
     }),
-    zcodejwttoken: "e2e-bigmodel-start-plan-jwt",
+    forgejwttoken: "e2e-bigmodel-start-plan-jwt",
   });
 }
 
@@ -317,7 +317,7 @@ export async function waitForLastSelectedAgentConfig(params: {
   } catch {
     const storedAgentPreferences = await browser.execute(() =>
       Object.fromEntries(
-        Object.entries(window.localStorage).filter(([key]) => key.startsWith("zcode-last-agent-")),
+        Object.entries(window.localStorage).filter(([key]) => key.startsWith("forge-last-agent-")),
       ),
     );
     throw new Error(

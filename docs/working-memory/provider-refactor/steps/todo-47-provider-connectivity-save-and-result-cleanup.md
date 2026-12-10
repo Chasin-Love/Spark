@@ -93,7 +93,7 @@ Delete `ModelConnectivitySummary`, `resolveModelConnectivitySummary`, `noEndpoin
 
 ### 2.5 This Todo does not change the request attribution Header
 
-`x-zcode-session-type` is the model-request source attribution Header consumed by the Coding Plan server. All formal model requests keep sending it, using
+`x-forge-session-type` is the model-request source attribution Header consumed by the Coding Plan server. All formal model requests keep sending it, using
 `main`, `subagent` or `other` by source; the Provider connection test is an auxiliary call with no owning Agent/Subagent and keeps sending `other`.
 This Header is not part of Provider Config, and this Todo adds no Provider special-casing.
 
@@ -124,7 +124,7 @@ This Header is not part of Provider Config, and this Todo adds no Provider speci
 - the connection test does not write the Personal Model Rule with a Renderer model snapshot;
 - `savePersonalModelConfig`, `deletePersonalModelConfig`, `ModelConnectivitySummary`,
   `noEndpointResult` and the duplicate error classification are gone from production code and public types;
-- the formal Registry/Model, Account dynamic credentials, `x-zcode-session-type` and minimum-reasoning behavior are unchanged;
+- the formal Registry/Model, Account dynamic credentials, `x-forge-session-type` and minimum-reasoning behavior are unchanged;
 - after interaction, unit tests, typecheck and lint all pass, commit as a Conventional Commit.
 
 ## 6. Implementation result and verification
@@ -134,7 +134,7 @@ This Header is not part of Provider Config, and this Todo adds no Provider speci
 - The connection test no longer receives the Renderer Model Config, and no longer saves or deletes the Personal Model Rule;
   the `savePersonalModelConfig` / `deletePersonalModelConfig` public entries are deleted from the UI, Facade, Runtime and protocol forwarding.
 - The result contract is reduced to success or the real error message; `ModelConnectivitySummary`, `noEndpointResult` and the settings-page string error classification are deleted.
-- `x-zcode-session-type` did not enter Provider Config; formal requests keep being written by the unified execution chain as `main`, `subagent`, `other`,
+- `x-forge-session-type` did not enter Provider Config; formal requests keep being written by the unified execution chain as `main`, `subagent`, `other`,
   and the connection test uses `other`.
 - UI, Services, Provider, CLI Adapter/Bootstrap/Core targeted unit tests pass; Desktop E2E typecheck passes. The desktop case
   `coding-plan-team-usage` finished building, but the current Linux environment lacks `xvfb-run` and Chrome failed to start a display session, so the runtime

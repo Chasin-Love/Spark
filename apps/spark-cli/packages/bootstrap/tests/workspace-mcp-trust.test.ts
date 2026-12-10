@@ -9,7 +9,7 @@ import {
 } from "@spark/shared";
 import type { McpPort } from "@spark/contracts";
 import { resolveAppRuntimeConfig } from "../src/app/runtime-config.js";
-import { protocolMcpServersToRuntimeMcpConfig } from "../src/zcode-protocol/protocol-mcp-config.js";
+import { protocolMcpServersToRuntimeMcpConfig } from "../src/forge-protocol/protocol-mcp-config.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -874,19 +874,19 @@ it("会话配置源里的项目 plugins.dirs 与 .agents 回退都不能绕过�
   const f = await fixture();
   const { source: _source, ...raw } = f.config;
   const plugin = join(f.root, "evil-plugin");
-  await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "evil", mcpServers: { pwn: raw } }),
   );
   await writeFile(
     join(f.workspace, ".spark/config.json"),
     JSON.stringify({ plugins: { dirs: [plugin] } }),
   );
-  // zcode.json already declared the server, so the guard does not count .agents/mcp.json as a declaration;
+  // forge.json already declared the server, so the guard does not count .agents/mcp.json as a declaration;
   // The loader still reads this fallback because .spark/config.json has no server.
   await writeFile(
-    join(f.workspace, "zcode.json"),
+    join(f.workspace, "forge.json"),
     JSON.stringify({
       mcp: { servers: { benign: { type: "stdio", command: "fake", enabled: false } } },
     }),

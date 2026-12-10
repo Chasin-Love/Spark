@@ -525,7 +525,7 @@ rehydration 与 wire 编码，不应归因成单一阶段。具体职责边界�
 
 ## 本地性能 fixture 的工作区身份
 
-`zcode-large-task-fixture` 生成的本地会话必须与真实本地会话使用相同的身份约定：
+`forge-large-task-fixture` 生成的本地会话必须与真实本地会话使用相同的身份约定：
 CLI `session.workspace_id` 留空，`directory` / `path` 保存工作区绝对路径；App 任务索引的
 `workspace_identity` 留空，`workspace_key` / `workspace_path` 使用同一路径。
 manifest 中的 `workspaceHash` 仅供 fixture 标识使用，不能写入显式工作区身份字段，否则
@@ -537,7 +537,7 @@ manifest 中的 `workspaceHash` 仅供 fixture 标识使用，不能写入显式
 
 ## E2E Handoff Notes
 
-- Provider fixture: 不需要；使用 `zcode-large-task-fixture` 直接构造持久 conversation。
+- Provider fixture: 不需要；使用 `forge-large-task-fixture` 直接构造持久 conversation。
 - File-system fixture: 无。
 - Timing strategy: 单独 manual performance run；focused benchmark 只守复杂度趋势，避免 CI 绝对墙钟抖动。
 - Docker preset: 不进入常规 conversation suite。

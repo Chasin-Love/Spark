@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // the vendor switch. resolveRuntimeSparkEndpointOrigin() applies SPARK_ALLOW_VENDOR_ENDPOINTS
 // and returns the inert loopback origin when the switch is off; the clamp that follows exists
 // to stop a generic backend override from hijacking update publication, but if it rewrites the
-// inert origin back to the vendor origin, a packaged build phones zcode.z.ai for update
+// inert origin back to the vendor origin, a packaged build phones forge.z.ai for update
 // manifests even with the vendor switch off. The inert origin must pass through unchanged.
 describe("auto-updater packaged clamp preserves the vendor gate", () => {
   const src = readFileSync(

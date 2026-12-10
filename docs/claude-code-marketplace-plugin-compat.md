@@ -52,7 +52,7 @@ Spark 需要最大努力兼容 Claude Code Marketplace 插件，但不能把 Cla
 
 `marketplace` 和 `source` 是两条不同的轴，不能混用：
 
-- `marketplace` 表示插件身份所属的市场，例如 `zcode-plugins-official`、
+- `marketplace` 表示插件身份所属的市场，例如 `spark-plugins-official`、
   `claude-plugins-official`、`inline` 或自定义 marketplace id。
 - `source` 表示当前本地加载位置/来源，例如 `official`、`inline`、`cache`。
 
@@ -79,7 +79,7 @@ marketplace id，例如 `claude-plugins-official`。
     {marketplace}/marketplace.json
   cache/
     {marketplace}/{plugin}/{version}/
-      .zcode-plugin/plugin.json
+      .forge-plugin/plugin.json
       .claude-plugin/plugin.json
       .mcp.json
       skills/
@@ -91,7 +91,7 @@ marketplace id，例如 `claude-plugins-official`。
 `cache` 是可替换安装产物，`data` 是插件持久数据。卸载插件时默认移除安装
 产物，不删除 `data`；只有显式 purge 才删除 `data`。
 
-Spark 自己的 `zcode-plugins-official` 是唯一官方市场：随安装包 seed 的内置目录分片与
+Spark 自己的 `spark-plugins-official` 是唯一官方市场：随安装包 seed 的内置目录分片与
 官方 CDN source 下发的目录分片按插件名合并为同一个 marketplace manifest，冲突时
 CDN 市场条目优先。Claude 官方 `claude-plugins-official` 只内置 marketplace source，
 第一次展示、安装或校验时按需刷新 catalog；刷新失败必须返回诊断并保留插件管理页可用，
@@ -180,7 +180,7 @@ diagnostic-only 能力做可见诊断。
 
 ## 协议接口
 
-新增方法必须在 `packages/shared/src/zcode-protocol/index.ts` 提供 Zod runtime
+新增方法必须在 `packages/shared/src/forge-protocol/index.ts` 提供 Zod runtime
 schema，并在 desktop / web / mobile 复用同一协议边界。
 
 - `plugins/overview`
@@ -239,7 +239,7 @@ Bugfix 约束：`plugins/describe` 的 MCP 与 hook 枚举口径必须对齐真�
 - `command` / `args`：执行命令及参数。
 - `timeoutMs` / `timeout`、`async`、`shell`、`statusMessage`：原始 hook 配置中
   Spark 已识别的运行参数。
-- `sourcePath`：明细来自 `.claude-plugin/plugin.json`、`.zcode-plugin/plugin.json`
+- `sourcePath`：明细来自 `.claude-plugin/plugin.json`、`.forge-plugin/plugin.json`
   还是 `hooks/hooks.json`。
 - `runnable`：当前 runtime 是否会把该 hook 注入执行。目前所有插件都为 `true`，
   包括第三方 marketplace；逐插件信任实现后在 `canRunPluginHooks` 收回。

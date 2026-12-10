@@ -6,7 +6,7 @@ import engineeringTestFiles from "./scripts/engineering-test-files.json";
 export default defineConfig({
   // Tests pin the event-reporting endpoint, so the telemetry reporting chain is verifiable in unit tests; real builds are decided by scripts/build-time-config.mjs.
   define: {
-    __SPARK_TELEMETRY_REPORT_ENDPOINT__: JSON.stringify("https://zcode.z.ai/api/v1/event/report"),
+    __SPARK_TELEMETRY_REPORT_ENDPOINT__: JSON.stringify("https://forge.z.ai/api/v1/event/report"),
   },
   resolve: {
     alias: {

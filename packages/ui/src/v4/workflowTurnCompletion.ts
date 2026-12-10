@@ -1,4 +1,4 @@
-import type { TurnHeaderRow, WorkflowNotificationMeta } from "@spark/shared/zcode-protocol-v4";
+import type { TurnHeaderRow, WorkflowNotificationMeta } from "@spark/shared/forge-protocol-v4";
 import type { WorkflowRunCardSummary } from "@/ToolCallBlocks/fileSummaryTypes.js";
 
 /**

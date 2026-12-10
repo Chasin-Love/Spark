@@ -184,7 +184,7 @@ describe("Automations 空首页 Figma 布局 E2E", () => {
     assertTemplateGrid(layout.scheduledGrid, "Scheduled task template", 4);
 
     if (process.env.SPARK_E2E_VISUAL_CAPTURE === "1") {
-      await browser.saveScreenshot(join(tmpdir(), "zcode-automations-home-4798-2443.png"));
+      await browser.saveScreenshot(join(tmpdir(), "forge-automations-home-4798-2443.png"));
     }
   });
 });

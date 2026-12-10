@@ -11,7 +11,7 @@
 
 import type { DynamicWorkflowRunPhaseView } from "@spark/contracts";
 import type { NodeRecord } from "@spark/dynamic-workflow";
-import type { WorkflowRunNode, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunNode, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { instanceKey, type RosterEventIndex } from "./dynamic-workflow-run-roster-events.js";
 import { NODE_ROW_RUNNING } from "./dynamic-workflow-run-roster-subagents.js";
 

@@ -85,7 +85,7 @@ function wrapWebSocket(ws: WebSocket): ISocket {
 }
 
 const log = (...args: unknown[]) =>
-  console.log(formatLogPrefix("zcode-server:http", process.pid), ...args);
+  console.log(formatLogPrefix("forge-server:http", process.pid), ...args);
 
 function setupChannelServer(
   ws: WebSocket,
@@ -162,7 +162,7 @@ function readTrimmedEnv(name: string): string | undefined {
 
 export function resolveHttpServerId(options: HttpServerOptions = {}): string {
   return (
-    options.serverId?.trim() || readTrimmedEnv("SPARK_SERVER_ID") || hostname() || "zcode-server"
+    options.serverId?.trim() || readTrimmedEnv("SPARK_SERVER_ID") || hostname() || "forge-server"
   );
 }
 
@@ -202,7 +202,7 @@ function createServerInfo(options: HttpServerOptions): ServerRemoteInfo {
   });
 }
 
-// B5: renamed from zcode_lite_token; existing sessions are logged out once (approved).
+// B5: renamed from forge_lite_token; existing sessions are logged out once (approved).
 const sparkLiteTokenCookieName = "spark_lite_token";
 
 const staticMimeTypes: Record<string, string> = {
@@ -424,7 +424,7 @@ export function createHttpServer(
         rawBody = { payload: rawBodyText };
       }
     }
-    const webhookSecret = c.req.header("x-zcode-bot-secret");
+    const webhookSecret = c.req.header("x-forge-bot-secret");
     const botId = c.req.param("botId");
     const result = await botsService.handleProviderCallbackResponse(provider, {
       ...(typeof rawBody === "object" && rawBody !== null ? rawBody : { payload: rawBody }),

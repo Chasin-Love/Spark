@@ -230,7 +230,7 @@ This Model / startup policy / full tool catalog of the scope / original entries
 - The interface capability check for an explicit native/local runs before sending; the override does not spread to auxiliary calls that originally did not inherit the flag.
 - The preparation result contains the search context used by the executor, generates or returns no new announcement, and writes no history, DB or global state.
   The request projections of Compact/Memory/Goal are not written back to Main.
-- The session capability tag used for statistics (`x-zcode-session-features`) has two recording points, and the preparation step itself is unchanged:
+- The session capability tag used for statistics (`x-forge-session-features`) has two recording points, and the preparation step itself is unchanged:
   - Mode tags `tool_search_native` / `tool_search_local`: recorded by the caller `turn-loop` after preparation and before the model call, by the
     effective mode of `prepared.toolSearch`, covering only main loop requests, and carried by this very request.
   - `tool_search_called`: recorded by tool result settlement after ToolSearch executes successfully, appearing from the next model request.

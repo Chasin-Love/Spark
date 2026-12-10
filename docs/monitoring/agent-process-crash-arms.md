@@ -179,7 +179,7 @@ util.inspect 打印的对象属性行（例如 HTTP 响应头 `server: 'ESA',`�
 - 禁止上传 `workspacePath`、`workspaceIdentity`、command、args、环境变量、
   session/task id 或模型输入输出。
 - 凭据遮盖规则只有一份：`redactAgentDiagnosticSecrets`（`@spark/shared/agent-crash-diagnostic`）。
-  services 逐行收集 stderr 时（`zcodeAgentProcessManager.ts` 的 `redactAgentDiagnostic`）和
+  services 逐行收集 stderr 时（`forgeAgentProcessManager.ts` 的 `redactAgentDiagnostic`）和
   desktop main 上报前（`sanitizeAgentCrashDetail`）都调用它，不各自维护正则。曾经两层各一套、
   services 先做赋值替换，把 `Authorization: Bearer <token>` 的 `Bearer` 换掉后，main 认不出 token，
   token 随 `error_stack` 上报。规则对已处理过的文本幂等，两层串联与只跑一层结果相同。
@@ -235,7 +235,7 @@ stderr 的异步 EPIPE 会再次触发边界并循环写坏管道。现在 stder
 
 ```text
 CLI 异常边界（errorId 唯一事实源）
-  → stderr 单行 [zcode-process-exception] JSON v1
+  → stderr 单行 [forge-process-exception] JSON v1
   → ProcessManager 校验 / 脱敏 / 绑定当前 runtime_instance_id
   → RuntimeProcessLifecycleReporter.onException
   → Host IPC agent-process-exception（运行时 schema 校验）

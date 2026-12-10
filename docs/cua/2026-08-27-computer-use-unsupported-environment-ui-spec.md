@@ -27,7 +27,7 @@ Phone Web remote control          follows the Web capability rollout, never star
 1. The settings page is still gated by the rollout switch on whether to show the Computer Use nav item. With the rollout on, Linux desktop shows the entry too.
 2. The settings page in an unsupported environment shows an info card explaining that Computer Use does not yet support SSH, Linux and other current environments; the plugin master switch, the input-box entry switch and permission actions are hidden.
 3. The plugin list adds a read-only "电脑控制" row in the user scope, showing the "当前环境不可用" badge and the reason; the row does not count toward installed/built-in totals, opens no details, and shows no enable/disable, update or uninstall actions.
-4. Plugin search matches that hint row by "电脑控制", "Computer Use", "zcode-cua" and "cua".
+4. Plugin search matches that hint row by "电脑控制", "Computer Use", "forge-cua" and "cua".
 
 ## Data and implementation constraints
 

@@ -2,7 +2,7 @@
 // dwf subagent Browser Use: one end-to-end cell with real createSparkApp + real run service;
 // ============================================================
 // contract in apps/spark-cli/packages/dynamic-workflow/docs/execution-engine.md "Subagent sessions" and
-// docs/zcode-protocol-model-backed-control-requests.md contract 4.
+// docs/forge-protocol-model-backed-control-requests.md contract 4.
 //
 // Bug root cause (2026-09-30, run dwfrun-becabf58): the actor `mcp__node_repl__js` arrived at the protocol broker with its own
 // `sess_dwf-…`; `requireSession` recognizes only client sessions, and every `agent.browsers.*` failed with
@@ -10,7 +10,7 @@
 // actor factory, and run dispose truly closes the actor Browser session.
 //
 // In production the node_repl MCP process hands the actor session_id verbatim to the process-level broker instance via the broker socket
-// (`server.browserControlPort` of zcode-protocol-entrypoint.ts); here the actor canned model directly calls
+// (`server.browserControlPort` of forge-protocol-entrypoint.ts); here the actor canned model directly calls
 // the second broker instance on the same context to stand in for that hop - the socket only validates tokens and forwards, never touching sessions.
 
 import { mkdtemp, rm } from "node:fs/promises";
@@ -20,8 +20,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
 import { ESCALATE_TOOL_NAME, type ModelRequest, type ModelResult } from "@spark/contracts";
 import { saveSavedWorkflow } from "@spark/core";
-import { createProtocolBrowserControlBroker } from "../src/zcode-protocol/browser-control-broker.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { createProtocolBrowserControlBroker } from "../src/forge-protocol/browser-control-broker.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 import { createRegistryBackedTestApp as createSparkApp } from "./helpers/registry-backed-test-app.js";
 
 const WORKFLOW_NAME = "browse";
@@ -57,7 +57,7 @@ describe("dwf 子代理的 Browser Use（真 app 装配）", () => {
   let sessionStore: Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-dwf-actor-browser-"));
+    root = await mkdtemp(join(tmpdir(), "forge-dwf-actor-browser-"));
     sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
   });
 
@@ -106,7 +106,7 @@ describe("dwf 子代理的 Browser Use（真 app 装配）", () => {
     const context = {
       requestClient,
       sessions,
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as ForgeProtocolAgentServerContext;
     // Two instances on one context: the app runtime port (handed to createSparkApp), and the process-level node_repl broker one.
     const appPort = createProtocolBrowserControlBroker(context);
     const nodeReplPort = createProtocolBrowserControlBroker(context);

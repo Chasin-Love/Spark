@@ -8,7 +8,7 @@ in every App business telemetry event sent to `/api/v1/event/report`.
 
 ## Callback protocol
 
-The unified callback `zcode://oauth/callback` supports:
+The unified callback `forge://oauth/callback` supports:
 
 - `channel_id`
 - `utm_source`

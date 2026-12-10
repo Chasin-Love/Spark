@@ -11,7 +11,7 @@ import { openProjectFileTree } from "#e2e/helpers/project-sidebar";
 
 // PIC-01/02/05: only file preview and the native clipboard are verified; no model call and no session state change.
 const IMAGE_DIR = join(DEFAULT_WORKSPACE, "E2E_IMAGE_COPY");
-const SCREENSHOTS = process.env.E2E_IMAGE_COPY_SCREENSHOTS ?? join(tmpdir(), "zcode-image-copy");
+const SCREENSHOTS = process.env.E2E_IMAGE_COPY_SCREENSHOTS ?? join(tmpdir(), "forge-image-copy");
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440">
 <rect width="720" height="440" fill="white"/>
 <g stroke="#334155" stroke-width="3" fill="none"><circle cx="135" cy="210" r="74"/>

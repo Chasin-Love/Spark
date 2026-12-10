@@ -55,7 +55,7 @@ Not fixed. The relevant files are unchanged on the fix line; `f208b09e8b` (WSL l
 
 ## To Collect
 
-After restart, the old project's sidebar state and click result; screenshots of the sidebar row, the wizard, and the settings-page device card; inside WSL `ls -l ~/.spark/server/bin/zcode; cat ~/.spark/server/current.json`.
+After restart, the old project's sidebar state and click result; screenshots of the sidebar row, the wizard, and the settings-page device card; inside WSL `ls -l ~/.spark/server/bin/forge; cat ~/.spark/server/current.json`.
 
 ## Verification Requirements
 

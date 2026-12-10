@@ -31,7 +31,7 @@ const execGit = promisify(execFile);
 const TEST_TIMEOUT_MS = 180_000;
 // E2E's SPARK_DATA_BASE_DIR is DEFAULT_WORKSPACE's parent directory; the managed root is derived by the same rule as the Host.
 const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".spark", "worktrees");
-const BASELINE_FILE = join(".zcode-e2e", "managed-worktree", "baseline.md");
+const BASELINE_FILE = join(".forge-e2e", "managed-worktree", "baseline.md");
 const WORKTREE_MENU_ACTION = "worktrees";
 
 async function git(cwd: string, ...args: string[]): Promise<string> {
@@ -42,8 +42,8 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 async function prepareSourceRepository(): Promise<string> {
   await mkdir(dirname(join(DEFAULT_WORKSPACE, BASELINE_FILE)), { recursive: true });
   await execGit("git", ["init", "-q", "-b", "main"], { cwd: DEFAULT_WORKSPACE });
-  await git(DEFAULT_WORKSPACE, "config", "user.email", "zcode-e2e@example.invalid");
-  await git(DEFAULT_WORKSPACE, "config", "user.name", "ZCode E2E");
+  await git(DEFAULT_WORKSPACE, "config", "user.email", "forge-e2e@example.invalid");
+  await git(DEFAULT_WORKSPACE, "config", "user.name", "Forge E2E");
   await writeFile(join(DEFAULT_WORKSPACE, BASELINE_FILE), "baseline\n", "utf8");
   await git(DEFAULT_WORKSPACE, "add", BASELINE_FILE);
   await git(DEFAULT_WORKSPACE, "commit", "-qm", "test: managed worktree baseline");

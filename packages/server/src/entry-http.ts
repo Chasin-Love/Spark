@@ -10,7 +10,7 @@ import {
 import { createHttpServer, resolveHttpServerId } from "./http.js";
 
 async function main(): Promise<void> {
-  const zcodeBuiltinProviderConfigFilePath = await materializeBundledSparkBuiltinProviderConfig({
+  const forgeBuiltinProviderConfigFilePath = await materializeBundledSparkBuiltinProviderConfig({
     environmentConfigRoot: getAppConfigDir(),
     content: readBundledSparkBuiltinProviderConfig(),
   });
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
     await createServerHostServices({
       topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),
       sourceServerId: serverId,
-      zcodeBuiltinProviderConfigFilePath,
+      forgeBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: Boolean(authToken),
     });
 
@@ -43,6 +43,6 @@ async function main(): Promise<void> {
 }
 
 void main().catch((error: unknown) => {
-  console.error("[zcode-server:http] startup failed", error);
+  console.error("[forge-server:http] startup failed", error);
   process.exitCode = 1;
 });

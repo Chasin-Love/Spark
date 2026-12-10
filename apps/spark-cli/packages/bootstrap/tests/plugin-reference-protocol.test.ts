@@ -14,22 +14,22 @@ vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
   const { mkdtempSync } = await import("node:fs");
   const { join: joinPath } = await import("node:path");
-  const fakeHome = mkdtempSync(joinPath(actual.tmpdir(), "zcode-plugin-reference-home-"));
+  const fakeHome = mkdtempSync(joinPath(actual.tmpdir(), "forge-plugin-reference-home-"));
   (globalThis as { __pluginReferenceFakeHome?: string }).__pluginReferenceFakeHome = fakeHome;
   return { ...actual, homedir: () => fakeHome };
 });
 
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkPluginsReferenceCatalogParamsSchema,
   sparkPluginsReferenceCatalogResultSchema,
 } from "@spark/shared";
 import type { PluginReferenceCatalog } from "@spark/contracts";
-import { getPluginReferenceCatalog } from "../src/zcode-protocol/plugin-reference-catalog.js";
+import { getPluginReferenceCatalog } from "../src/forge-protocol/plugin-reference-catalog.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  ForgeProtocolAgentServerContext,
+  ForgeProtocolSessionRecord,
+} from "../src/forge-protocol/server-types.js";
 
 afterAll(async () => {
   const fakeHome = (globalThis as { __pluginReferenceFakeHome?: string }).__pluginReferenceFakeHome;
@@ -54,20 +54,20 @@ const SESSION_CATALOG: PluginReferenceCatalog = {
   ],
 };
 
-function contextWithSession(sessionId: string): ZCodeProtocolAgentServerContext {
+function contextWithSession(sessionId: string): ForgeProtocolAgentServerContext {
   const record = {
     app: {
       getPluginReferenceCatalog: () => SESSION_CATALOG,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as ForgeProtocolSessionRecord;
   return {
     sessions: new Map([[sessionId, record]]),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 describe("plugins/referenceCatalog protocol", () => {
   it("registers the protocol method and schemas", () => {
-    expect(zcodeProtocolMethods.pluginsReferenceCatalog).toBe("plugins/referenceCatalog");
+    expect(forgeProtocolMethods.pluginsReferenceCatalog).toBe("plugins/referenceCatalog");
     expect(() =>
       sparkPluginsReferenceCatalogParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
@@ -140,11 +140,11 @@ describe("plugins/referenceCatalog protocol", () => {
   });
 
   it("serves the live workspace catalog when no sessionId is provided (draft picker)", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-reference-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-plugin-reference-workspace-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "cli");
     try {
-      const result = await getPluginReferenceCatalog({} as ZCodeProtocolAgentServerContext, {
+      const result = await getPluginReferenceCatalog({} as ForgeProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(result.authority).toBe("workspace");
@@ -153,39 +153,39 @@ describe("plugins/referenceCatalog protocol", () => {
       for (const entry of result.plugins) {
         expect(entry.pluginId).toBe(`${entry.name}@${entry.marketplace}`);
       }
-      const zcodeGuide = result.plugins.find(
-        (entry) => entry.pluginId === "zcode-guide@zcode-plugins-official",
+      const forgeGuide = result.plugins.find(
+        (entry) => entry.pluginId === "forge-guide@spark-plugins-official",
       );
       // Vendor master switch: with SPARK_ALLOW_VENDOR_ENDPOINTS unset the icon URL is the inert address.
-      expect(zcodeGuide?.icon).toBe(
+      expect(forgeGuide?.icon).toBe(
         process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-          ? "https://cdn-zcode.z.ai/zcode/official-plugin/assets/zcode-guide/icon.png"
-          : "http://127.0.0.1:9/zcode/official-plugin/assets/zcode-guide/icon.png",
+          ? "https://cdn-forge.z.ai/forge/official-plugin/assets/forge-guide/icon.png"
+          : "http://127.0.0.1:9/forge/official-plugin/assets/forge-guide/icon.png",
       );
       // The builtin seed listing localized display name enters the catalog through the display-only channel,
       // for Picker Chinese search/display (Chinese search of plugin @ references).
-      expect(zcodeGuide?.category).toBeUndefined();
+      expect(forgeGuide?.category).toBeUndefined();
       const enriched = await getPluginReferenceCatalog(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as ForgeProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
         },
         true,
       );
-      expect(enriched.plugins.find((x) => x.pluginId === zcodeGuide?.pluginId)?.category).toBe(
+      expect(enriched.plugins.find((x) => x.pluginId === forgeGuide?.pluginId)?.category).toBe(
         "utilities",
       );
       expect(enriched.plugins.map((x) => x.pluginId)).toEqual(
         result.plugins.map((x) => x.pluginId),
       );
       expect(() => sparkPluginsReferenceCatalogResultSchema.parse(enriched)).not.toThrow();
-      expect(zcodeGuide?.displayName).toBe("Spark Guide");
-      expect(zcodeGuide?.displayNameI18n?.["zh-CN"]).toBe("Spark Guide");
-      expect(zcodeGuide?.description).toEqual(expect.any(String));
-      expect(zcodeGuide?.descriptionI18n?.["zh-CN"]).toEqual(expect.any(String));
+      expect(forgeGuide?.displayName).toBe("Spark Guide");
+      expect(forgeGuide?.displayNameI18n?.["zh-CN"]).toBe("Spark Guide");
+      expect(forgeGuide?.description).toEqual(expect.any(String));
+      expect(forgeGuide?.descriptionI18n?.["zh-CN"]).toEqual(expect.any(String));
       expect(
-        enriched.plugins.find((x) => x.pluginId === zcodeGuide?.pluginId)?.descriptionI18n,
-      ).toEqual(zcodeGuide?.descriptionI18n);
+        enriched.plugins.find((x) => x.pluginId === forgeGuide?.pluginId)?.descriptionI18n,
+      ).toEqual(forgeGuide?.descriptionI18n);
     } finally {
       if (previousStorageDir === undefined) delete process.env.SPARK_STORAGE_DIR;
       else process.env.SPARK_STORAGE_DIR = previousStorageDir;

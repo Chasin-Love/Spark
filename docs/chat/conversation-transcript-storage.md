@@ -318,9 +318,9 @@ legacy compaction/session_entry/text metadata fallback 先保留，直到 UI 完
 | rows/repositories | `apps/spark-cli/packages/adapters/src/storage/session-store/rows.ts`、`repositories/messages.ts` |
 | contracts | `apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts` |
 | runtime writes | `apps/spark-cli/packages/core/src/runtime/methods/message-persistence.ts`、`compact-persistence.ts`、`session-fork.ts`、`events.ts`、model set path |
-| protocol | `packages/shared/src/zcode-protocol/index.ts`、`apps/spark-cli/packages/bootstrap/src/zcode-protocol/message-mapper.ts` |
-| shared read compatibility | `packages/shared/src/zcode-session-visible-content.ts`、`packages/shared/src/zcodePersistedMessageMerge.ts` |
-| V4 transcript hydration | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`、`product-projection.ts` |
+| protocol | `packages/shared/src/forge-protocol/index.ts`、`apps/spark-cli/packages/bootstrap/src/forge-protocol/message-mapper.ts` |
+| shared read compatibility | `packages/shared/src/forge-session-visible-content.ts`、`packages/shared/src/forgePersistedMessageMerge.ts` |
+| V4 transcript hydration | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`、`product-projection.ts` |
 | UI projection | `packages/ui/src/v4/conversationProjectionStore.ts`、`packages/ui/src/v4/sessionDataLayer.ts` |
 
 ## CLI / 数据层实施轨迹

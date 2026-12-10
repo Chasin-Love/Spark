@@ -57,13 +57,13 @@ Add a restricted skills sync service, instead of exposing generic file writes:
 - Local-side capability: enumerate syncable local user-level skills, and generate a restricted archive for the selected skills. The enumeration logic must cover `~/.spark/skills` and `~/.agents/skills`, and reuse the local user-level dedup semantics, including grouping directories and directory symlinks.
 - Remote-side capability: receive the archive, import it into the remote `~/.spark/skills`, and skip when a same-named directory exists.
 
-It is suggested to add `ISkillSyncService`, registered with the local host and the remote zcode-server services. The renderer accesses it through the existing service routing:
+It is suggested to add `ISkillSyncService`, registered with the local host and the remote forge-server services. The renderer accesses it through the existing service routing:
 
 - Local candidate read: use `useBaseWorkspaceServices()` to get the local base services.
 - Remote status and import: use the remote services of the current SSH workspace, relying on `remoteSessionId` / `workspaceIdentity` resolution, and do not fall back to the local service.
 - When the desktop renderer merges the remote workspace services, `skillSyncService` must be overridden with the remote service just like `skillsService`; otherwise the settings page / header entry would write the import result back to the local `~/.spark/skills` while the UI still shows remote sync success.
 - When the desktop host's `init-remote` exposes the remote connection services directly, it must also register the remote `skillSyncService`; otherwise a renderer request on the `skill-sync` channel would wait for registration on the host side and fail with `Channel name 'skill-sync' timed out after 1000ms`.
-- The remote `zcode-server.cjs` version number may match the local one while the bundle content is still an old development package; the SSH connection deploy check must probe whether the deployed server bundle contains the `skill-sync` channel, and refresh the main server when it is missing.
+- The remote `forge-server.cjs` version number may match the local one while the bundle content is still an old development package; the SSH connection deploy check must probe whether the deployed server bundle contains the `skill-sync` channel, and refresh the main server when it is missing.
 
 Suggested service methods:
 

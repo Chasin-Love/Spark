@@ -5,21 +5,21 @@ import { pathToFileURL } from "node:url";
 
 const rootPackageJson = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../../package.json"), "utf8"),
-) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
+) as { version: string; forgeCompatibility?: { minCompatibleVersion?: string } };
 const minCompatibleVersion =
-  rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version;
+  rootPackageJson.forgeCompatibility?.minCompatibleVersion ?? rootPackageJson.version;
 
 // tsup 配置自身会被打包，构建工具需保留原始文件位置，不能被内联后重定位。
 const { loadBuiltinProviderConfig } = await import(
   pathToFileURL(resolve(import.meta.dirname, "../../scripts/builtin-provider-config.mjs")).href
 );
 
-const { content: zcodeBuiltinProviderConfigJson } = await loadBuiltinProviderConfig();
+const { content: forgeBuiltinProviderConfigJson } = await loadBuiltinProviderConfig();
 
 export const SERVER_CLI_DEFINES = {
-  __ZCODE_VERSION__: JSON.stringify(rootPackageJson.version),
-  __ZCODE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
-  __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(zcodeBuiltinProviderConfigJson),
+  __FORGE_VERSION__: JSON.stringify(rootPackageJson.version),
+  __FORGE_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
+  __FORGE_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(forgeBuiltinProviderConfigJson),
 };
 
 export default defineConfig({
@@ -36,7 +36,7 @@ export default defineConfig({
   sourcemap: true,
   splitting: false,
   banner: {
-    js: 'import { fileURLToPath as __zcodeFileURLToPath } from "node:url"; import { dirname as __zcodeDirname } from "node:path"; const __filename = __zcodeFileURLToPath(import.meta.url); const __dirname = __zcodeDirname(__filename);',
+    js: 'import { fileURLToPath as __forgeFileURLToPath } from "node:url"; import { dirname as __forgeDirname } from "node:path"; const __filename = __forgeFileURLToPath(import.meta.url); const __dirname = __forgeDirname(__filename);',
   },
   noExternal: ["@spark/shared", "@spark/rpc", "@spark/services"],
   define: SERVER_CLI_DEFINES,

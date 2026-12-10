@@ -4,7 +4,7 @@
 // snapshots shared nothing between them; the SessionPane closure chain also retained hundreds of historical snapshots, so the same 200KB
 // tool inputText was stored in the heap more than a hundred times. Here at the UI store layer the parts that are "deeply equal by value" are swapped back to
 // old references, reusing only identity and not changing semantics, so it does not go into the apply of @spark/shared (the client apply adds no semantic branches).
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== "object") return false;

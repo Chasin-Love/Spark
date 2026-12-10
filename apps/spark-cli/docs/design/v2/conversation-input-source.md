@@ -4,7 +4,7 @@ A user message can carry a structured source `source`. The UI uses it to show "F
 The default means the user typed it personally. The source is a fact written by a trusted caller; the CLI does not infer it from the body text and does not let the model set it.
 
 This document is the CLI's full contract for the source. The protocol shape is in
-`packages/shared/src/zcode-protocol-v4/input-intent.ts`（`conversationInputSourceSchema`），
+`packages/shared/src/forge-protocol-v4/input-intent.ts`（`conversationInputSourceSchema`），
 The CLI internal shape is in `packages/contracts/src/interfaces/session.port.ts` (`TurnInputSourceMetadata`),
 and the two must be consistent.
 

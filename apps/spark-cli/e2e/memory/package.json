@@ -1,5 +1,5 @@
 {
-  "name": "zcode-memory-e2e",
+  "name": "forge-memory-e2e",
   "private": true,
   "type": "module",
   "scripts": {

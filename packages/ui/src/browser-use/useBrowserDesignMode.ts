@@ -51,7 +51,7 @@ export interface DesignChipTarget {
 
 function isLocalPage(url: string): boolean {
   try {
-    // Local HTML appears in the webview as a zcode-html:// preview address; restore it to the source file:// before judging
+    // Local HTML appears in the webview as a forge-html:// preview address; restore it to the source file:// before judging
     const { hostname, protocol } = new URL(browserPreviewSourceUrl(url));
     return (
       protocol === "file:" ||
@@ -65,7 +65,7 @@ function isLocalPage(url: string): boolean {
 }
 
 /**
- * The condition for the design tools to appear automatically: the page carries `data-zcode-design`; or it is a local page (file:// / localhost) with
+ * The condition for the design tools to appear automatically: the page carries `data-forge-design`; or it is a local page (file:// / localhost) with
  * :root CSS variables, data-variant schemes or section.slide. Many ordinary websites also declare :root variables, so these items are checked only on local pages.
  */
 export function shouldAutoShowDesignTools(signals: DesignPageSignals, pageUrl: string): boolean {

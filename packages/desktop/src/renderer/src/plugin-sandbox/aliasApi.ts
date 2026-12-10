@@ -12,7 +12,7 @@ import type {
 } from "@modelcontextprotocol/ext-apps";
 import type { McpAppsDownloadFileItem } from "@spark/shared/mcp-apps";
 
-/** The public shape of `window.zcode` / `window.openai`; the implementation lives in aliasRuntime / openaiAlias, and both sides depend only on this. */
+/** The public shape of `window.forge` / `window.openai`; the implementation lives in aliasRuntime / openaiAlias, and both sides depend only on this. */
 export interface SparkAliasApi {
   readonly toolInput: Record<string, unknown> | null;
   readonly toolOutput: unknown;
@@ -35,7 +35,7 @@ export interface SparkAliasApi {
   listResources(input?: { cursor?: string }): Promise<ListResourcesResult>;
   listResourceTemplates(input?: { cursor?: string }): Promise<ListResourceTemplatesResult>;
   /**
-   * Subscribe to resource changes (a Spark extension; the host announces `experimental["zcode/resourceSubscribe"]`; the server must declare resources.subscribe).
+   * Subscribe to resource changes (a Spark extension; the host announces `experimental["forge/resourceSubscribe"]`; the server must declare resources.subscribe).
    * Changes carry only the uri and the page calls readResource itself; the host auto-unsubscribes when the sandbox is destroyed.
    */
   subscribeResource(uri: string): Promise<void>;
@@ -50,7 +50,7 @@ export interface SparkAliasApi {
   /** UI state: the initial value comes down with the handshake via a hostContext extension key; readable locally right after setWidgetState. */
   readonly widgetState: unknown;
   /**
-   * The Spark extension `ui/set-widget-state` (the host announces `experimental["zcode/widgetState"]`): host-memory kept, valid within the session,
+   * The Spark extension `ui/set-widget-state` (the host announces `experimental["forge/widgetState"]`): host-memory kept, valid within the session,
    * no cross-process restore promised; rejects -32601 when the host lacks it. To give the model information, use updateModelContext.
    */
   setWidgetState(widgetState: unknown): Promise<void>;

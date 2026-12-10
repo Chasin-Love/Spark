@@ -8,7 +8,7 @@ import type {
 import {
   persistHighspeedMetrics,
   persistHighspeedTiming,
-} from "../src/zcode-protocol-v4/highspeed-metrics-persistence.js";
+} from "../src/forge-protocol-v4/highspeed-metrics-persistence.js";
 
 function userInfo(): MessageInfo {
   const highspeed = {

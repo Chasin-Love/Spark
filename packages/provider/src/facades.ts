@@ -218,8 +218,8 @@ export class ProviderSettingsFacade {
     const snapshot = requireSnapshot(this.#source);
     return createProviderSettingsView({
       revision: snapshot.registry.revision,
-      zcodeBuiltinProviders: snapshot.config.zcodeBuiltinProviders,
-      zcodeBuiltinProviderTemplates: snapshot.config.zcodeBuiltinProviderTemplates,
+      forgeBuiltinProviders: snapshot.config.forgeBuiltinProviders,
+      forgeBuiltinProviderTemplates: snapshot.config.forgeBuiltinProviderTemplates,
       personalProviders: snapshot.config.personalProviders,
       personalModels: snapshot.config.personalModels,
       resolution: snapshot.resolution,
@@ -604,8 +604,8 @@ function requireEffectiveProvider(
 
 function createProviderSettingsView(input: {
   revision: number;
-  zcodeBuiltinProviders: ProviderRegistryServiceSnapshot["config"]["zcodeBuiltinProviders"];
-  zcodeBuiltinProviderTemplates: ProviderRegistryServiceSnapshot["config"]["zcodeBuiltinProviderTemplates"];
+  forgeBuiltinProviders: ProviderRegistryServiceSnapshot["config"]["forgeBuiltinProviders"];
+  forgeBuiltinProviderTemplates: ProviderRegistryServiceSnapshot["config"]["forgeBuiltinProviderTemplates"];
   personalProviders: ProviderRegistryServiceSnapshot["config"]["personalProviders"];
   personalModels: ProviderRegistryServiceSnapshot["config"]["personalModels"];
   resolution: ProviderConfigResolution;
@@ -668,7 +668,7 @@ function createProviderSettingsView(input: {
   return Object.freeze({
     revision: input.revision,
     providerTemplates: Object.freeze(
-      (input.zcodeBuiltinProviderTemplates ?? ProviderTemplateMap.empty())
+      (input.forgeBuiltinProviderTemplates ?? ProviderTemplateMap.empty())
         .entries()
         .map(([templateId, template]) =>
           Object.freeze({

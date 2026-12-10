@@ -6,7 +6,7 @@
 >
 > Source: reverse implementation review after Todo 21/23 were completed
 >
-> Related tasks: [`Todo 21`](./todo-21-zcode-builtin-config-ownership-and-model-activation-order.md),
+> Related tasks: [`Todo 21`](./todo-21-forge-builtin-config-ownership-and-model-activation-order.md),
 > [`Todo 23`](./todo-23-provider-refactor-decision-gap-closure.md)、
 > [`Bugfix 02`](./bugfix-02-provider-reorder-drop-flicker.md)
 

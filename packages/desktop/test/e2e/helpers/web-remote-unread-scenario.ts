@@ -347,14 +347,14 @@ export function createMobileUnreadScenario() {
       const promoted: UnreadTaskAddress = await page.evaluate((taskId) => {
         const tabs = (
           window as Window & {
-            __zcodeTabStoreE2E?: {
+            __forgeTabStoreE2E?: {
               getState(): {
                 activeWorkspacePath: string | null;
                 activeWorkspaceIdentity?: string | null;
               };
             };
           }
-        ).__zcodeTabStoreE2E?.getState();
+        ).__forgeTabStoreE2E?.getState();
         if (!tabs?.activeWorkspacePath) throw new Error("MRO03 promoted workspace missing");
         return {
           taskId,

@@ -55,7 +55,7 @@ export type ContextInjectionTarget = "system" | "meta_user";
 
 export type ContextCacheHint = "stable" | "dynamic";
 
-export type PresentationSurface = "terminal" | "zcode_desktop";
+export type PresentationSurface = "terminal" | "forge_desktop";
 
 // -----------------------------------------------
 // Context Section

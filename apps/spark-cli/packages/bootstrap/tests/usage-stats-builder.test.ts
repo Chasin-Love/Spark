@@ -3,7 +3,7 @@ import type { AppUsageQueryResult } from "@spark/contracts";
 import {
   buildAppUsageSnapshot,
   resolveTzOffsetMs,
-} from "../src/zcode-protocol/usage-stats-builder.js";
+} from "../src/forge-protocol/usage-stats-builder.js";
 
 const DAY = 86_400_000;
 

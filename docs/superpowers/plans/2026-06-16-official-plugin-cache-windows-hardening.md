@@ -16,8 +16,8 @@
 
 - `apps/spark-cli/packages/bootstrap/src/app/bundled-plugins.ts` 的 `seedBundledOfficialPlugins()` 会把官方插件先写到 `${targetRoot}.tmp-${process.pid}-${Date.now()}`，再通过 `replaceSeedRoot()` 删除正式版本目录并 `renameSync(tmp, targetRoot)`。
 - 当前 `replaceSeedRoot()` 只把 `EEXIST` / `ENOTEMPTY` 当成有限竞争重试，且 `rmSync(targetRoot)`、catch 里的 `rmSync(temporaryRoot)` 没有统一的有界重试/退避。Windows 上文件句柄、MCP 子进程、Defender/EDR 扫描都可能让目录删除或 rename 暂时失败。
-- `apps/spark-cli/packages/bootstrap/src/app/official-plugin-runtime.ts` 的 `writeTextFileAtomically()` 对 `.zcode-plugin/plugin.json` 的重写也是裸 `renameSync`，带 MCP server 的官方插件更容易碰到 Windows manifest 句柄竞争。
-- `apps/spark-cli/packages/adapters/src/plugins/index.ts` 的 `scanOfficialCache()` 会把 `cache/zcode-plugins-official/<plugin>/` 下所有目录都当作版本候选，没有过滤 `0.1.0.tmp-*` 或 `0.1.0.seed-lock`。
+- `apps/spark-cli/packages/bootstrap/src/app/official-plugin-runtime.ts` 的 `writeTextFileAtomically()` 对 `.forge-plugin/plugin.json` 的重写也是裸 `renameSync`，带 MCP server 的官方插件更容易碰到 Windows manifest 句柄竞争。
+- `apps/spark-cli/packages/adapters/src/plugins/index.ts` 的 `scanOfficialCache()` 会把 `cache/spark-plugins-official/<plugin>/` 下所有目录都当作版本候选，没有过滤 `0.1.0.tmp-*` 或 `0.1.0.seed-lock`。
 
 修复判定标准：
 
@@ -35,7 +35,7 @@
   - seed 前清理陈旧工作目录，并用版本级 seed lock 串行化同一插件版本的替换。
   - 获取 lock 后重新检查 `isSeedCurrent()`，避免并发进程等待期间重复 seed。
 - 修改：`apps/spark-cli/packages/bootstrap/src/app/official-plugin-runtime.ts`
-  - 使用辅助模块的 `writeTextFileAtomicallyWithRetry()` 重写 `.zcode-plugin/plugin.json`。
+  - 使用辅助模块的 `writeTextFileAtomicallyWithRetry()` 重写 `.forge-plugin/plugin.json`。
 - 修改：`apps/spark-cli/packages/adapters/src/plugins/index.ts`
   - `scanOfficialCache()` 过滤官方插件缓存工作目录，避免把 `*.tmp-*` / `*.seed-lock` 当成插件版本目录。
 - 新增测试：`apps/spark-cli/packages/bootstrap/tests/official-plugin-cache-fs.test.ts`
@@ -61,9 +61,9 @@
 
 ```ts
   it("ignores official cache work directories left by interrupted seed attempts", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-official-cache-workdirs-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-official-cache-workdirs-"));
     const storageRoot = join(dir, "plugins");
-    const cacheRoot = join(storageRoot, "cache", "zcode-plugins-official", "document-skills");
+    const cacheRoot = join(storageRoot, "cache", "spark-plugins-official", "document-skills");
     const temporaryVersionRoot = join(cacheRoot, "0.1.0.tmp-1234-1700000000000");
     const lockRoot = join(cacheRoot, "0.1.0.seed-lock");
 
@@ -106,7 +106,7 @@
 pnpm --dir apps/spark-cli --filter @spark/adapters exec vitest run tests/plugins.test.ts
 ```
 
-预期（实现前）：失败（FAIL）。失败点应是 `outcome.plugins` 包含 `document-skills@zcode-plugins-official`，或 diagnostics 包含 lock 目录缺少 manifest 的错误。
+预期（实现前）：失败（FAIL）。失败点应是 `outcome.plugins` 包含 `document-skills@spark-plugins-official`，或 diagnostics 包含 lock 目录缺少 manifest 的错误。
 
 - [ ] **步骤 3：在发现流程扫描端过滤工作目录**
 
@@ -196,7 +196,7 @@ describe("official plugin cache fs helpers", () => {
   });
 
   it("removes stale official plugin tmp and lock directories but keeps active tmp", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-official-plugin-cache-fs-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-official-plugin-cache-fs-"));
     const pluginDir = join(dir, "document-skills");
     const staleTmp = join(pluginDir, "0.1.0.tmp-111-1700000000000");
     const freshTmp = join(pluginDir, "0.1.0.tmp-222-1700000001000");
@@ -226,7 +226,7 @@ describe("official plugin cache fs helpers", () => {
   });
 
   it("takes over a stale seed lock and releases it after the action", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-official-plugin-seed-lock-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-official-plugin-seed-lock-"));
     const targetRoot = join(dir, "document-skills", "0.1.0");
     const lockRoot = `${targetRoot}.seed-lock`;
     const oldDate = new Date(Date.now() - 10 * 60_000);
@@ -482,17 +482,17 @@ pnpm --dir apps/spark-cli --filter @spark/bootstrap exec vitest run tests/offici
 import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 ```
 
-在 `describe("ZCode plugins", () => { ... })` 内追加：
+在 `describe("Forge plugins", () => { ... })` 内追加：
 
 ```ts
   it("cleans stale official plugin seed work directories before reseeding", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-stale-plugin-tmp-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-bootstrap-stale-plugin-tmp-"));
     const entryRoot = join(root, "resources", "glm");
     const pluginStorageRoot = join(root, "plugins");
     const staleTmpRoot = join(
       pluginStorageRoot,
       "cache",
-      "zcode-plugins-official",
+      "spark-plugins-official",
       "document-skills",
       "0.1.0.tmp-1234-1700000000000",
     );
@@ -501,16 +501,16 @@ import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from "node:fs/p
     const oldDate = new Date(Date.now() - 10 * 60_000);
 
     try {
-      await writeTestFile(join(entryRoot, "zcode.cjs"), "");
+      await writeTestFile(join(entryRoot, "forge.cjs"), "");
       await writePackagedPluginFixture(entryRoot, "document-skills-plugin", "document-skills");
-      await writeTestFile(join(staleTmpRoot, ".zcode-plugin", "plugin.json"), "{}");
+      await writeTestFile(join(staleTmpRoot, ".forge-plugin", "plugin.json"), "{}");
       await utimes(staleTmpRoot, oldDate, oldDate);
 
-      process.argv[1] = join(entryRoot, "zcode.cjs");
+      process.argv[1] = join(entryRoot, "forge.cjs");
       resolveOfficialPluginRoots({ storageRoot: pluginStorageRoot });
 
       expect(existsSync(staleTmpRoot)).toBe(false);
-      expect(existsSync(join(targetRoot, ".zcode-plugin", "plugin.json"))).toBe(true);
+      expect(existsSync(join(targetRoot, ".forge-plugin", "plugin.json"))).toBe(true);
       expect(existsSync(join(targetRoot, "skills", "demo", "SKILL.md"))).toBe(true);
     } finally {
       process.argv[1] = originalEntrypoint;
@@ -685,7 +685,7 @@ pnpm --dir apps/spark-cli --filter @spark/bootstrap exec vitest run tests/plugin
 
 ```ts
   it("writes text files atomically without leaving temporary files on success", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-official-plugin-atomic-write-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-official-plugin-atomic-write-"));
     const filePath = join(dir, "plugin.json");
 
     try {
@@ -766,7 +766,7 @@ pnpm --dir apps/spark-cli --filter @spark/bootstrap exec vitest run tests/plugin
 
 Windows 桌面端启动时，内置官方插件会 seed 到：
 
-`~/.spark/cli/plugins/cache/zcode-plugins-official/<plugin>/<version>/`
+`~/.spark/cli/plugins/cache/spark-plugins-official/<plugin>/<version>/`
 
 事故日志显示 `document-skills@0.1.0` 附近有大量 `0.1.0.tmp-*` 残留，并伴随 `ENOTEMPTY` 与 `EPERM` rename 失败。
 

@@ -21,7 +21,7 @@ describe("MCP stdio environment", () => {
   });
 
   it("preserves an existing PATH when another executable node is already available", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-mcp-node-path-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-mcp-node-path-"));
     const nodePath = join(root, "node");
     try {
       await writeFile(nodePath, "#!/bin/sh\nexit 0\n");
@@ -37,14 +37,14 @@ describe("MCP stdio environment", () => {
 
   it("normalizes Windows separators and case before adding the running node directory", () => {
     const env = prependRunningNodeDirectory(
-      { Path: "C:\\ZCode\\Node;C:\\Windows\\System32" },
+      { Path: "C:\\Forge\\Node;C:\\Windows\\System32" },
       {
-        execPath: "c:/zcode/node/node.exe",
+        execPath: "c:/forge/node/node.exe",
         isExecutable: () => false,
         platform: "win32",
       },
     );
 
-    expect(env).toEqual({ Path: "C:\\ZCode\\Node;C:\\Windows\\System32" });
+    expect(env).toEqual({ Path: "C:\\Forge\\Node;C:\\Windows\\System32" });
   });
 });

@@ -329,7 +329,7 @@ export const MemoTaskItem = memo(function TaskListItem({
       // Reason: this row can both copy to split view and move to a project; allowing only copy would make the browser refuse the project's move/drop.
       event.dataTransfer.effectAllowed = "copyMove";
       const payload = {
-        kind: "zcode/session" as const,
+        kind: "forge/session" as const,
         workspacePath,
         ...(task.workspaceIdentity?.trim() ? { workspaceIdentity: task.workspaceIdentity } : {}),
         ...(remoteSessionId ? { remoteSessionId } : {}),

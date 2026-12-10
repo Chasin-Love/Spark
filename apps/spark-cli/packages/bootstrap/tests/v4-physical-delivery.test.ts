@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ConversationTopicFrame } from "@spark/shared/zcode-protocol-v4";
-import { measureTopicNotificationEnvelopeBytes } from "@spark/shared/zcode-protocol-v4";
-import { emitReservedTopicFrame } from "../src/zcode-protocol-v4/v4-gateway.js";
-import type { TopicFrameReservation } from "../src/zcode-protocol-v4/topic-frame-reservation.js";
+import type { ConversationTopicFrame } from "@spark/shared/forge-protocol-v4";
+import { measureTopicNotificationEnvelopeBytes } from "@spark/shared/forge-protocol-v4";
+import { emitReservedTopicFrame } from "../src/forge-protocol-v4/v4-gateway.js";
+import type { TopicFrameReservation } from "../src/forge-protocol-v4/topic-frame-reservation.js";
 
 function frame(text = ""): ConversationTopicFrame {
   return {

@@ -98,7 +98,7 @@ not generate `extra_body` or `chat_template_kwargs` for these levels.
 
 ## Level Display
 
-`bootstrap/src/zcode-protocol/session-mapper.ts` maps each capability level
+`bootstrap/src/forge-protocol/session-mapper.ts` maps each capability level
 string straight to `{ value: level, label: level }`. The displayed labels are
 therefore literally `max` / `high` / `nothink`, consistent with existing levels
 (`enabled`/`disabled`, `low`/`high`). No new i18n surface is introduced in the

@@ -1,5 +1,5 @@
 /**
- * Hidden subcommand `__zcode-dwf-child <entry path>`: the sandboxed child-process entry of dynamic workflow.
+ * Hidden subcommand `__forge-dwf-child <entry path>`: the sandboxed child-process entry of dynamic workflow.
  *
  * Reason for existence: the SEA single-file binary **does not interpret Node CLI flags** - the harness-default
  * `node --max-old-space-size=… <entry>` flags would land verbatim in the CLI strict parseArgs, and the child errors out

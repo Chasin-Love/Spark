@@ -2,16 +2,16 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** converge the provider-visible system prompt assembly of Spark subagent child requests to the unified ordinary-subagent shape, while keeping `system[0] = "You are ZCode, an interactive coding agent"`; the agent-specific body of Explore/general-purpose takes only the single frozen text in tests as its baseline.
+**Goal:** converge the provider-visible system prompt assembly of Spark subagent child requests to the unified ordinary-subagent shape, while keeping `system[0] = "You are Forge, an interactive coding agent"`; the agent-specific body of Explore/general-purpose takes only the single frozen text in tests as its baseline.
 
-**Architecture:** add a subagent-specific context builder that directly generates the child runtime's `ContextBuildResult`, avoiding running the main-thread `ContextBuilder` first and then overwriting system messages. Explore, general-purpose and custom agents all go through `ZCode prefix + agent-specific prompt + common Notes + env/model context`, where the Explore/general-purpose agent-specific prompt body uses only the single frozen text; common Notes and env/model context follow the fixed `agentPrompt + common Notes + env/model context` segmentation, but the env/model context data source, fallback and formatting preferentially reuse the current main runtime/context builder logic.
+**Architecture:** add a subagent-specific context builder that directly generates the child runtime's `ContextBuildResult`, avoiding running the main-thread `ContextBuilder` first and then overwriting system messages. Explore, general-purpose and custom agents all go through `Forge prefix + agent-specific prompt + common Notes + env/model context`, where the Explore/general-purpose agent-specific prompt body uses only the single frozen text; common Notes and env/model context follow the fixed `agentPrompt + common Notes + env/model context` segmentation, but the env/model context data source, fallback and formatting preferentially reuse the current main runtime/context builder logic.
 
 **Tech Stack:** TypeScript, Vitest, `AgentRuntime`, `MessageHistoryImpl`, provider-visible request capture through mocked `modelAdapter`.
 
 ## Global Constraints
 
 - This plan only handles subagent provider-visible prompt assembly; it does not modify the parent-side `Agent` tool schema/description, child `tools[]` schema, `SendMessage`, background notification, teammate, worktree isolation, or fork/repl hydration.
-- `system[0]` must keep the existing Spark product prefix: `You are ZCode, an interactive coding agent`.
+- `system[0]` must keep the existing Spark product prefix: `You are Forge, an interactive coding agent`.
 - Hard requirement: the agent-specific prompt body of Explore and general-purpose uses only one frozen text (governed by the exact assertions of `subagent-explore.test.ts` / `subagent-prompt-assembly.test.ts`); no text variants by model, provider or channel, and no mixing in historical versions or Spark temporary experiment-branch text.
 - The punctuation, line breaks and operational wording of the Explore/general-purpose body are all provider-visible acceptance content; apart from Spark product-name replacement and Spark's current tool-name differences, do not make "close enough" rewrites.
 - Apart from `system[0]`, the ordinary subagent system body is organized in a fixed structure: agent-specific prompt, common subagent Notes, env/model context; the env/model context field values, fallback, shell display, git repo detection and model-name formatting follow the current main runtime/context builder logic.
@@ -893,7 +893,7 @@ The Explore/general-purpose agent-specific body uses only one frozen text. Durin
 
 Current child system message order:
 
-1. `You are ZCode, an interactive coding agent`
+1. `You are Forge, an interactive coding agent`
 2. agent-specific prompt（Explore / general-purpose / custom profile body）
 3. common subagent Notes (cwd reset, absolute paths, no emoji, no colon before tool calls, do not write report/summary/findings/analysis `.md`)
 4. env/model context（working directory、git repo、platform、shell、OS version、model name）

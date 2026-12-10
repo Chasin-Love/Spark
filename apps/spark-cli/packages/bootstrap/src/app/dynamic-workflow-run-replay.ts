@@ -17,7 +17,7 @@ import type {
   RunEvent,
   StoredEvent,
 } from "@spark/dynamic-workflow";
-import { WORKFLOW_RUNS_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { WORKFLOW_RUNS_LIMITS } from "@spark/shared/forge-protocol-v4";
 import { coldCompiledHoles } from "./dynamic-workflow-run-holes.js";
 import { toProgressPayload } from "./dynamic-workflow-run-launch.js";
 import { TERMINAL_RUN_STATUSES } from "./dynamic-workflow-run-observation.js";

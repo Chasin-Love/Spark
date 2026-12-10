@@ -67,7 +67,7 @@ The intended end state is:
   - Passes the effective shell descriptor to Bash execution.
 - Modify: `apps/spark-cli/packages/core/src/tool/executor/types.ts`, `apps/spark-cli/packages/core/src/tool/executor/call-runner.ts`, `apps/spark-cli/packages/core/src/tool/executor/impl.ts`
   - Thread the descriptor through the execution boundary.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
   - Converts protocol shell selection changes into runtime shell selection updates and model notices.
 - Tests:
   - `apps/spark-cli/packages/adapters/tests/exec.test.ts`
@@ -77,7 +77,7 @@ The intended end state is:
   - `apps/spark-cli/packages/core/tests/runtime-trace.test.ts`
   - `apps/spark-cli/packages/core/tests/subagent-explore.test.ts`
   - `apps/spark-cli/packages/core/tests/bash-handler.test.ts`
-  - `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+  - `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
   - `apps/spark-cli/packages/bootstrap/tests/session-persistence.test.ts`
 
 ---
@@ -394,9 +394,9 @@ Expected: source classification passes.
 - Modify: `apps/spark-cli/packages/core/src/runtime/types.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/internal-methods.ts`
 - Modify: `apps/spark-cli/packages/core/src/runtime/methods/config.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
 - Test: `apps/spark-cli/packages/core/tests/runtime-trace.test.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Interfaces:**
 - Consumes: `ExecutionShellSelection`
@@ -487,7 +487,7 @@ Run:
 
 ```bash
 pnpm --filter @spark/core exec vitest run tests/runtime-trace.test.ts
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts
 ```
 
 Expected: shell update is model-visible through an added mid-conversation system notice and does not refresh the context prefix.
@@ -713,7 +713,7 @@ Run:
 ```bash
 pnpm --filter @spark/adapters exec vitest run tests/exec.test.ts tests/fs-context.test.ts
 pnpm --filter @spark/core exec vitest run tests/system-reminder-source.test.ts tests/context-builder.test.ts tests/runtime-trace.test.ts tests/subagent-explore.test.ts tests/bash-handler.test.ts
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts tests/session-persistence.test.ts
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts tests/session-persistence.test.ts
 ```
 
 Expected: all focused tests pass.

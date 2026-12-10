@@ -203,7 +203,7 @@ export function tryCreateProviderBusinessModelErrorFromMetadata(
     return undefined;
   }
 
-  // The adapter occasionally persists a zcode-plan business error as an empty finish + zero usage, and core would throw suspicious empty first.
+  // The adapter occasionally persists a forge-plan business error as an empty finish + zero usage, and core would throw suspicious empty first.
   // Recover providerCode (e.g. 3007) from providerMetadata before the anomaly guard, so the UI can hit the business-error copy.
   return createCoreError(CoreErrorType.ModelError, failure.message, {
     context: {

@@ -43,7 +43,7 @@ export class MobileRpcFrameGate {
     const payload = parseWebRemoteControlRpcTransportPayload(
       (JSON.parse(String(message)) as { payload?: unknown }).payload,
     );
-    if (payload?.zcode_type !== "rpc-frame") {
+    if (payload?.forge_type !== "rpc-frame") {
       this.send(message);
       return;
     }

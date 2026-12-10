@@ -1,5 +1,5 @@
 import { memo, useCallback, useState, useSyncExternalStore } from "react";
-import type { WorkspaceMcpAdmissionSnapshotState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkspaceMcpAdmissionSnapshotState } from "@spark/shared/forge-protocol-v4";
 import { getWorkspaceKey } from "@/lib/workspaceKey.js";
 import {
   TID_V4_WORKSPACE_MCP_PENDING_TRIGGER,

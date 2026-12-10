@@ -97,7 +97,7 @@ The App/UI layer needs to recognize both the current `Task` and historical Spark
 Core implementation locations:
 
 - `packages/shared/src/tool-identity.ts`
-- `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
+- `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
 - `packages/ui/src/v4/toolCallRowAdapter.ts`
 - `packages/ui/src/ToolCallBlocks.tsx`
 - `packages/ui/src/lib/toolIdentity.ts`

@@ -13,8 +13,8 @@ export const PLUGIN_CDN_ZIP_OFFLINE_LAST_UPDATED = "2099-01-01T00:00:00.000Z";
 // Ancient times make the "entering the store page refreshes the official market" case necessarily fall outside the throttle window (and pluginCount>0,
 // ensuring it takes the throttle path rather than the "never loaded" path).
 export const PLUGIN_STORE_AUTO_REFRESH_STALE_LAST_UPDATED = "2000-01-01T00:00:00.000Z";
-export const PLUGIN_CDN_ZIP_MARKETPLACE_ID = "zcode-plugins-official";
-export const PLUGIN_CDN_ZIP_MARKETPLACE_NAME = "ZCode Official Plugins";
+export const PLUGIN_CDN_ZIP_MARKETPLACE_ID = "spark-plugins-official";
+export const PLUGIN_CDN_ZIP_MARKETPLACE_NAME = "Forge Official Plugins";
 export const PLUGIN_CDN_ZIP_NAME = "e2e-cdn-zip-plugin";
 export const PLUGIN_CDN_ZIP_ID = `${PLUGIN_CDN_ZIP_NAME}@${PLUGIN_CDN_ZIP_MARKETPLACE_ID}`;
 export const PLUGIN_CDN_ZIP_VERSION = "7.8.9";
@@ -140,7 +140,7 @@ export function seedPluginCdnZipMarketplaceFixture(input: {
           source: "url",
           url: input.localCatalog
             ? `${input.server.baseUrl}/marketplace.json`
-            : "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+            : "https://cdn-forge.z.ai/forge/official-plugin/marketplace.json",
         },
         name: PLUGIN_CDN_ZIP_MARKETPLACE_NAME,
         description: manifest.description,

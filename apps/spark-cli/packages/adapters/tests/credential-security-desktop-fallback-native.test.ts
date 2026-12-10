@@ -48,7 +48,7 @@ describe("Desktop reset when the native system store cannot be opened", () => {
     backend.constructorError = new Error(
       "Platform failure: DBus error: org.freedesktop.secrets was not provided by any .service files",
     );
-    const dir = await mkdtemp(join(tmpdir(), "zcode-desktop-native-open-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-desktop-native-open-"));
     dirs.push(dir);
     const file = join(dir, "credentials.json");
     await writeFile(join(dir, "credential-source"), "os\n");
@@ -59,7 +59,7 @@ describe("Desktop reset when the native system store cannot be opened", () => {
     });
     const reset = new Promise<CredentialStoreResetEvent>((resolve) => resetWaiters.push(resolve));
 
-    const failure = await errorOf(store.save("zcodejwttoken", "after-reset"));
+    const failure = await errorOf(store.save("forgejwttoken", "after-reset"));
     expect(failure).toMatchObject({
       code: "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
       diagnostic: { stage: "read" },
@@ -67,8 +67,8 @@ describe("Desktop reset when the native system store cannot be opened", () => {
     expect(await reset).toMatchObject({ status: "reset", diagnostic: { stage: "read" } });
 
     // After the reset the directory is unbound, and a failure to create the entry object again goes to the private-file fallback.
-    await store.save("zcodejwttoken", "after-reset");
-    expect(JSON.parse(await readFile(file, "utf8")).zcodejwttoken).toMatch(/^enc:v2:env:/);
-    expect(await store.load("zcodejwttoken")).toBe("after-reset");
+    await store.save("forgejwttoken", "after-reset");
+    expect(JSON.parse(await readFile(file, "utf8")).forgejwttoken).toMatch(/^enc:v2:env:/);
+    expect(await store.load("forgejwttoken")).toBe("after-reset");
   });
 });

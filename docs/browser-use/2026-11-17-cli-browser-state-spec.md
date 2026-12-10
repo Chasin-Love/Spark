@@ -109,7 +109,7 @@ spark --browser-use=headless --no-browser-state --prompt "..."
   未知字段警告（§5.2）、文件权限警告（§5.3）。三类提示在所有入口都写 stderr，同时写日志。
   TUI 使用 alternate screen，这些提示在会话中看不到，退出后才出现在终端里；本规格不为此给 TUI
   新增启动通知通道。
-- `zcode app-server` 拒绝这两个参数，和 `--browser-use` 的作用域规则一致；Desktop、Web Remote
+- `forge app-server` 拒绝这两个参数，和 `--browser-use` 的作用域规则一致；Desktop、Web Remote
   不受影响。
 - 不新增环境变量，不新增配置文件键。
 - `--no-browser` 仍然只表示 OAuth 登录时不打开浏览器，和本功能无关。
@@ -261,7 +261,7 @@ S 中的 cookie 和 storage 变化
 | BST-009 | 未知字段、权限 0644                                                                                          | 警告列出字段路径和权限建议；不阻止启动                                                                                         | schema unit + CLI unit                         |
 | BST-010 | 本地 HTTP fixture：`/echo` 返回请求的 Cookie 头，页面读取 localStorage；运行时生成指向 fixture origin 的文件 | 经过 `mcp__node_repl__js` → browser-client → broker → port → Chromium，cookie 和 localStorage 都生效；未带文件的运行看不到它们 | `test:browser-headless` real Chromium E2E      |
 | BST-011 | 同一 TUI 两个 session                                                                                        | 都有登录态，tab 互不可见                                                                                                       | adapter integration                            |
-| BST-012 | 真实网站：用户导出登录态后，用实现后的 `zcode --browser-use=headless --browser-state` 打开需要登录的页面     | 页面停在目标页，不跳转登录页                                                                                                   | 人工验收记录（§10 的实验已用同等启动方式通过） |
+| BST-012 | 真实网站：用户导出登录态后，用实现后的 `forge --browser-use=headless --browser-state` 打开需要登录的页面     | 页面停在目标页，不跳转登录页                                                                                                   | 人工验收记录（§10 的实验已用同等启动方式通过） |
 
 ## 10. 待验证风险
 

@@ -1,5 +1,5 @@
 import type { AppSettings } from "@spark/shared";
-import type { InputRouting, SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { InputRouting, SessionConfigState } from "@spark/shared/forge-protocol-v4";
 
 export function resolveAppFollowupMode(
   settings: AppSettings | null | undefined,

@@ -7,7 +7,7 @@ local and remote scopes are uniformly hosted by that window's single Window Host
 ```text
 Workspace Window
   └─ Window Host (single PID)
-      ├─ LocalSource -> local workspaceKey -> local zcode-cli
+      ├─ LocalSource -> local workspaceKey -> local forge-cli
       └─ RemoteConnectionRegistry
           ├─ shared SSH connection (remoteHostKey)
           │  ├─ remoteSessionId A -> ssh workspaceKey A

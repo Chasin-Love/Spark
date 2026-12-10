@@ -40,9 +40,9 @@ contracts instead of being performed by ad hoc string replacement.
   when `.agents` compatibility is enabled.
 - `/help` and TUI slash suggestions list custom commands with their
   description, source, and argument hint.
-- `zcode commands list` lists discoverable custom commands without starting a
+- `forge commands list` lists discoverable custom commands without starting a
   model turn.
-- Headless `zcode --prompt "/review"` and Spark app-server prompt commands can invoke custom
+- Headless `forge --prompt "/review"` and Spark app-server prompt commands can invoke custom
   commands that do not require terminal-only interaction.
 - Built-in commands always win over custom commands with the same name. A
   custom `/help`, `/model`, `/skill`, etc. is ignored and reported as a
@@ -148,7 +148,7 @@ Plugin command roots are specified by [`plugin-compat.md`](plugin-compat.md).
 They are projected as `source: "plugin"` roots and otherwise use this same
 markdown command format.
 
-No `ZCODE_*` environment variable is introduced for this feature. If a future
+No `FORGE_*` environment variable is introduced for this feature. If a future
 environment override is needed, it must be specified separately with precedence,
 error behavior, and tests.
 
@@ -182,7 +182,7 @@ interface CustomCommandPort {
 
 The adapter returns structured diagnostics for scan failures, invalid names,
 duplicate names, invalid frontmatter, and oversized files. Diagnostics are
-surfaced by `zcode commands list --verbose`, `doctor` verbose output, and debug
+surfaced by `forge commands list --verbose`, `doctor` verbose output, and debug
 logs.
 
 ## Invocation Flow
@@ -299,7 +299,7 @@ TUI:
 - Suggestions merge built-ins and custom commands.
 - Built-ins sort before custom commands; custom commands sort by name.
 - Rows show `/name`, `argument-hint`, short description, and a source suffix
-  such as `project/zcode` or `user/claude`.
+  such as `project/forge` or `user/claude`.
 - Tab completion inserts `/name ` for custom commands.
 - If discovery fails, suggestions still show built-ins and `/commands` can show
   diagnostics.
@@ -330,9 +330,9 @@ Spark app-server:
 
 CLI:
 
-- `zcode commands list`: human list of custom commands.
-- `zcode commands list --json`: structured metadata and diagnostics.
-- `zcode commands inspect <name>`: show resolved metadata and file path; body is
+- `forge commands list`: human list of custom commands.
+- `forge commands list --json`: structured metadata and diagnostics.
+- `forge commands inspect <name>`: show resolved metadata and file path; body is
   shown only with `--verbose`.
 
 ## Observability
@@ -366,16 +366,16 @@ Minimum test coverage:
   and are never executed during resolution; argument text is not rewritten.
 - `allowed-tools` is scoped to one command invocation and respects deny rules.
 - TUI suggestions include custom commands and argument hints.
-- `zcode --prompt "/custom args"` expands and submits a normal runtime turn.
+- `forge --prompt "/custom args"` expands and submits a normal runtime turn.
 - Spark app-server advertises only noninteractive-compatible custom commands.
-- Command diagnostics are available in `zcode commands list --json`.
+- Command diagnostics are available in `forge commands list --json`.
 
 ## Implementation Phases
 
 P0:
 
 - Add contracts, config shape, and Node adapter discovery/loading.
-- Add `zcode commands list` and `inspect`.
+- Add `forge commands list` and `inspect`.
 - Add command-center lookup, prompt expansion, TUI suggestions, and headless
   invocation.
 - Add Spark app-server advertisement for compatible custom prompt commands.

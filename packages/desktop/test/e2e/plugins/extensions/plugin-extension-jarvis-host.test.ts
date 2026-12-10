@@ -88,9 +88,9 @@ async function readActiveWorkspacePath(): Promise<string | null> {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __forgeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath ?? null,
+      ).__forgeTabStoreE2E?.getState().activeWorkspacePath ?? null,
   );
 }
 
@@ -186,7 +186,7 @@ async function waitForNavBadge(
 }
 
 /**
- * Call a view tool inside the view page (the page calls via window.zcode, the same path as plugin pages).
+ * Call a view tool inside the view page (the page calls via window.forge, the same path as plugin pages).
  * When wait is false, do not wait for the result: grants.request returns only after the dialog closes.
  */
 async function callViewTool(
@@ -195,7 +195,7 @@ async function callViewTool(
   args: unknown,
   wait = true,
 ): Promise<void> {
-  const call = `window.zcode.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)})`;
+  const call = `window.forge.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)})`;
   await evaluateInViewPage(sandboxId, wait ? `${call}.then(() => true)` : `(void ${call}, true)`);
 }
 
@@ -502,14 +502,14 @@ describe("PLM-EXT-JARVISHOST Jarvis 要的宿主能力", () => {
     const workspace = await browser.execute(() => {
       const tabs = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity: string | null;
             };
           };
         }
-      ).__zcodeTabStoreE2E!.getState();
+      ).__forgeTabStoreE2E!.getState();
       return { path: tabs.activeWorkspacePath!, identity: tabs.activeWorkspaceIdentity };
     });
     const created = await callHandoffHost<{ session: { sessionId: string } }>(
@@ -867,7 +867,7 @@ describe("PLM-EXT-JARVISHOST Jarvis 要的宿主能力", () => {
 
     // (j) H12 + full access: after the manifest is changed to request sessions.fullAccess and the 「重新加载扩展」 ("Reload extension") command runs, it returns to pending grant; the view asks the host
     // via grants.request to pop the grant dialog, whose body writes full access as its own row; the level returned after confirming includes full access.
-    const manifestPath = join(fixtureHome(), PLUGIN, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(fixtureHome(), PLUGIN, ".forge-plugin", "plugin.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
       extension: { grants: string[] };
     };

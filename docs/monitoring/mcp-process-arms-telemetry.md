@@ -22,7 +22,7 @@ HTTP/SSE MCP has no local OS subprocess, sends no process start/crash or resourc
 ## Safe identifiers
 
 - `mcp_source`: three classes by runtime distribution channel: MCP declared by built-in host MCP and the Spark Official Marketplace
-  (`zcode-plugins-official`, including Builtin Plugin and CDN Plugin) is uniformly
+  (`spark-plugins-official`, including Builtin Plugin and CDN Plugin) is uniformly
   `builtin`; MCP declared by Personal Source / Inline Plugin is `plugin`; ordinary MCP config from the user, project, etc. is
   `custom`. The Plugin runtime namespace only expresses the tool namespace, and the distribution channel cannot be inferred from
   `plugin:<pluginName>:<serverName>` alone; the Plugin loader must attach runtime-only provenance after public config validation, and the public config schema does not accept that field.
@@ -169,13 +169,13 @@ The current environment has no codegraph tool; traced to depth 2 by exact symbol
 | ------------------------------------- | ------------------------------------------------ | ----- | ------------------------- |
 | `createMcpAdapterConnectionPool`      | protocol entrypoint -> session lease             | 2     | process tracker owner     |
 | `NodeMcpAdapter.openServerConnection` | pool adapter -> stdio transport                  | 2     | start/crash/PID authority |
-| `createZCodeProcessResourceSampler`   | protocol notification -> service -> Host -> main | 2     | forwarding pattern        |
+| `createForgeProcessResourceSampler`   | protocol notification -> service -> Host -> main | 2     | forwarding pattern        |
 
 ### Graph Drift / Delta
 
 - the feature graph's `capability.data-observability` has registered this spec, `createMcpTelemetryTracker`
   and `reportMcpTelemetryToArms` as two code seeds, see
-  `.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml`。
+  `.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml`。
 - Three lifecycle event kinds are currently kept; CPU / memory sampling and resource attributes follow the all-process spec.
   Suspected orphans over 60 seconds are kept only as tracker-internal facts.
 

@@ -16,7 +16,7 @@ The menu has two groups with no group titles; only desktop places one separator 
 
 The first group, top to bottom:
 
-1. Product docs: opens `https://zcode.z.ai/docs`.
+1. Product docs: opens `https://forge.z.ai/docs`.
 2. User community: goes through `IPlatformService.openCommunity()`.
 3. Report a problem: opens the built-in feedback form, keeping `type=bug`, `module=其它`, `includeLogs=true` and the screenshot behavior.
 4. Request a feature: opens the standalone feature-request dialog, keeping `type=feature` and `includeLogs=false`.

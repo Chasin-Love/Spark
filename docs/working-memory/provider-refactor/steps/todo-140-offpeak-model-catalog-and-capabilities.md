@@ -21,8 +21,8 @@ This adjusts the capability config itself, never adding a frontend badge-hiding 
 
 - Both off-peak plans' `builtinModelIds` are currently Flash, 5.2, Turbo, each with matching enabled rules, missing 5.3. The list and its rules must be settled together.
 - GLM-5.3's generic rule already disables image/video, and Flash's dedicated rule enables image/video/PDF; prefer reusing existing rules, never copying the whole plain API config, never adding redundant same-value overrides.
-- The off-peak site `https://zcode.z.ai/api/v1/off-peak/anthropic` currently has both search and MCS on; only search turns off, MCS stays.
-- The main edit is `config/provider/zcode-builtin.json`, incrementing the revision off the latest baseline at implementation time to avoid clobbering parallel config updates. Sync the related config spec and tests.
+- The off-peak site `https://forge.z.ai/api/v1/off-peak/anthropic` currently has both search and MCS on; only search turns off, MCS stays.
+- The main edit is `config/provider/forge-builtin.json`, incrementing the revision off the latest baseline at implementation time to avoid clobbering parallel config updates. Sync the related config spec and tests.
 
 ## Boundaries not changed
 

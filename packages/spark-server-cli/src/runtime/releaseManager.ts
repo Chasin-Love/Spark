@@ -180,9 +180,9 @@ export class ReleaseManager {
       });
       if (!raw.includes("enc:v2:")) return;
       const metadata = await readFile(join(manifest.releaseDir, "runtime", "package.json"), "utf8")
-        .then((value) => JSON.parse(value) as { zcodeCredentialFormat?: unknown })
+        .then((value) => JSON.parse(value) as { forgeCredentialFormat?: unknown })
         .catch(() => null);
-      if (metadata?.zcodeCredentialFormat === SERVER_CREDENTIAL_FORMAT) return;
+      if (metadata?.forgeCredentialFormat === SERVER_CREDENTIAL_FORMAT) return;
       // the old version treated unknown ciphertext as a token and cleared the account after a 401. Keep the scene and refuse to degrade instead.
       throw Object.assign(
         new Error(

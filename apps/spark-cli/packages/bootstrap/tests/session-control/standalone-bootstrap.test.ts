@@ -24,7 +24,7 @@ afterEach(async () => {
 
 describe("standalone session tools bootstrap", () => {
   it("only registers CLI tools at explicit standalone startup and reaches the real root manager", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-bootstrap-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-bootstrap-"));
     const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
     cleanups.push(async () => {
       store.close();
@@ -88,7 +88,7 @@ describe("standalone session tools bootstrap", () => {
   it.each([true, false])(
     "does not grant target write access to persisted history (resume=%s)",
     async (resume) => {
-      const cwd = await mkdtemp(join(tmpdir(), "zcode-control-resume-scope-"));
+      const cwd = await mkdtemp(join(tmpdir(), "forge-control-resume-scope-"));
       const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
       cleanups.push(async () => {
         store.close();
@@ -172,7 +172,7 @@ describe("standalone session tools bootstrap", () => {
   );
 
   it("creates a real independent root in build mode from a yolo actor and interrupts it on owner close", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-root-life-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-root-life-"));
     const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
     cleanups.push(async () => {
       store.close();
@@ -261,7 +261,7 @@ describe("standalone session tools bootstrap", () => {
   it.each(["allow", "deny"] as const)(
     "routes a background root approval to the launcher broker (%s)",
     async (decision) => {
-      const cwd = await mkdtemp(join(tmpdir(), "zcode-control-root-approval-"));
+      const cwd = await mkdtemp(join(tmpdir(), "forge-control-root-approval-"));
       const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
       cleanups.push(async () => {
         store.close();
@@ -362,7 +362,7 @@ describe("standalone session tools bootstrap", () => {
 
   // SCT08: while the background root awaits approval, the launcher wait only sees needs_attention and cannot answer for it; after the user answers, the background root continues.
   it("reports needs_attention to the actor while the user has not answered", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-root-attention-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-root-attention-"));
     const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
     cleanups.push(async () => {
       store.close();
@@ -505,7 +505,7 @@ describe("standalone session tools bootstrap", () => {
 
   // Spec 0.5: when the user switches the main session or the process exits, the owner closes background roots, and waiting questions must be cancelled, never left hanging.
   it("cancels a pending background approval when the owner closes", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-root-approval-close-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-root-approval-close-"));
     const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
     cleanups.push(async () => {
       store.close();
@@ -585,7 +585,7 @@ describe("standalone session tools bootstrap", () => {
   });
 
   it("closing a rejected background root does not dispose the actor model adapter", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-close-isolation-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-close-isolation-"));
     cleanups.push(async () => rm(cwd, { recursive: true, force: true }));
     let calls = 0;
     const root = await createRegistryBackedTestApp({
@@ -633,7 +633,7 @@ describe("standalone session tools bootstrap", () => {
   });
 
   it("leaves an ordinary embedded runtime without either surface", async () => {
-    const cwd = await mkdtemp(join(tmpdir(), "zcode-control-embedded-"));
+    const cwd = await mkdtemp(join(tmpdir(), "forge-control-embedded-"));
     cleanups.push(async () => rm(cwd, { recursive: true, force: true }));
     const root = await createRegistryBackedTestApp({
       skipUserConfig: true,

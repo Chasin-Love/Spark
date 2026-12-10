@@ -4,7 +4,7 @@
 
 **Goal:** fix the problem where, in desktop local and remote workspaces, when a subagent profile binds a provider the main session has never used, the CLI child runtime cannot find the provider config.
 
-**Architecture:** the fix semantics are "any agent runtime that will execute a subagent must own the complete app provider registry before the turn". The implementation splits into two chains: for local desktop, `zcodeAgentService` injects the full registry of `providerRegistrySource` into the current CLI workspace inside the service; remote workspaces keep the existing `remoteWorkspaceProviderSync` dedicated chain, not mixing local behavior into remote replayable semantics. The subagent is not responsible for provider injection and keeps reusing the parent runtime's `modelAdapter`.
+**Architecture:** the fix semantics are "any agent runtime that will execute a subagent must own the complete app provider registry before the turn". The implementation splits into two chains: for local desktop, `forgeAgentService` injects the full registry of `providerRegistrySource` into the current CLI workspace inside the service; remote workspaces keep the existing `remoteWorkspaceProviderSync` dedicated chain, not mixing local behavior into remote replayable semantics. The subagent is not responsible for provider injection and keeps reusing the parent runtime's `modelAdapter`.
 
 **Tech Stack:** TypeScript, `@spark/protocol`, Spark Services, React/UI remote sync guard tests, Vitest, Spark Desktop WDIO E2E.
 
@@ -38,8 +38,8 @@ A single `runtimeModel` can only override the current main session's model, not 
 
 Adopt **agent apply watermark + local service synchronizer + existing remote sync guard**:
 
-1. **Agent apply boundary:** record `providerRegistryGeneratedAt` at the `workspace/updateProviderRegistry` apply boundary in `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`. If the incoming registry's `generatedAt` is earlier than the currently applied registry, return the current catalog without overwriting the provider map.
-2. **Local desktop:** add a local provider registry synchronizer inside `packages/services/src/spark-agent/zcodeAgentService.ts`. It only works when `providerRegistrySource` exists; a remote attached host has no such source, so it naturally never takes the local branch.
+1. **Agent apply boundary:** record `providerRegistryGeneratedAt` at the `workspace/updateProviderRegistry` apply boundary in `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`. If the incoming registry's `generatedAt` is earlier than the currently applied registry, return the current catalog without overwriting the provider map.
+2. **Local desktop:** add a local provider registry synchronizer inside `packages/services/src/spark-agent/forgeAgentService.ts`. It only works when `providerRegistrySource` exists; a remote attached host has no such source, so it naturally never takes the local branch.
 3. **Local create/resume/read:** before `createSession`, `resumeSession`, `readSession` and `readWorkspaceState` send protocol requests, ensure the current CLI client has applied the complete provider registry.
 4. **Local provider changes:** extend the existing `providerRegistrySource.onDidChangeProviderRegistry` subscription. For local active workspaces in `activeClientsByWorkspaceKey`, first push the complete `workspace/updateProviderRegistry`, then update existing sessions' runtimeModel.
 5. **Remote workspace:** keep `syncAppGlobalStateToRemoteWorkspace` / `syncWorkspaceModelProvidersToAgent` as-is. Remote subagent scenarios keep being served by the existing remote preflight delivering the complete registry before prepare/create/resume/send; because remote goes through the same agent protocol apply boundary, stale-registry protection covers remote too.
@@ -56,17 +56,17 @@ Adopt **agent apply watermark + local service synchronizer + existing remote syn
 
 ## File Map
 
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
   - Add the service-internal provider registry sync state and helper.
   - Sync the complete registry before local create/resume/read/readWorkspaceState.
   - Hot-push the complete registry to active local clients on the provider registry changed event.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
   - At the `workspace/updateProviderRegistry` apply boundary, use `providerRegistryGeneratedAt` to ignore stale snapshots.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts`
   - Record the current registry snapshot's `generatedAt` watermark on the workspace model catalog record.
-- Modify: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
   - Add an agent apply-boundary unit test: apply a new `generatedAt` registry first, then send an old `generatedAt` registry; the old snapshot must not overwrite the current provider catalog.
-- Modify: `packages/services/test/zcodeAgentService.providerRegistry.test.ts`
+- Modify: `packages/services/test/forgeAgentService.providerRegistry.test.ts`
   - Add a red-green unit test for syncing the complete registry before local session/create.
   - Add a unit test for hot-pushing the registry to active workspaces after a provider change.
   - Add a provider registry sync concurrency-timing unit test: after an old in-flight finishes, a new `generatedAt` registry is still delivered; after a new registry is applied, an old `generatedAt` event is ignored.
@@ -76,7 +76,7 @@ Adopt **agent apply watermark + local service synchronizer + existing remote syn
   - Do not change the implementation; only prove through existing tests that the remote dedicated chain is unbroken.
 - Read/Guard: `packages/ui/test/remoteWorkspaceProviderSync.test.ts`
   - Run the existing remote sync tests.
-- Read/Guard: `packages/ui/test/zcodeSessionPromptControl.test.ts`
+- Read/Guard: `packages/ui/test/forgeSessionPromptControl.test.ts`
   - Run the existing create/resume/send remote preflight ordering tests.
 - Modify after E2E green: `docs/testing/conversation-session-e2e-coverage-matrix.md`
   - Only after the E2E passes, change I14 from `failing` to `covered`.
@@ -136,16 +136,16 @@ If the E2E already passes before code changes, inspect recent commits and update
 ## Phase 1: Add Local Provider Registry Sync Tests
 
 **Files:**
-- Modify: `packages/services/test/zcodeAgentService.providerRegistry.test.ts`
+- Modify: `packages/services/test/forgeAgentService.providerRegistry.test.ts`
 
 **Interfaces:**
-- Consumes: `createZCodeAgentService({ providerRegistrySource })`.
-- Consumes: `zcodeProtocolMethods.workspaceUpdateProviderRegistry`.
+- Consumes: `createForgeAgentService({ providerRegistrySource })`.
+- Consumes: `forgeProtocolMethods.workspaceUpdateProviderRegistry`.
 - Produces: tests that require full registry sync before local session/create and after local provider registry changes.
 
 - [ ] **Step 1: Add test for session/create preflight**
 
-Add this test to `describe("createZCodeAgentService provider registry", ...)`:
+Add this test to `describe("createForgeAgentService provider registry", ...)`:
 
 ```ts
 it("syncs the full local provider registry before session/create", async () => {
@@ -171,7 +171,7 @@ it("syncs the full local provider registry before session/create", async () => {
     throw new Error(`Unexpected method ${method}`);
   });
   vi.resetModules();
-  vi.doMock("../src/spark-agent/zcodeAgentProcessManager.js", () => ({
+  vi.doMock("../src/spark-agent/forgeAgentProcessManager.js", () => ({
     SparkAgentProcessManager: class {
       async getClient() {
         return {
@@ -185,10 +185,10 @@ it("syncs the full local provider registry before session/create", async () => {
       disposeAll() {}
     },
   }));
-  const { createZCodeAgentService } = await import(
-    "../src/spark-agent/zcodeAgentService.js"
+  const { createForgeAgentService } = await import(
+    "../src/spark-agent/forgeAgentService.js"
   );
-  const service = createZCodeAgentService({
+  const service = createForgeAgentService({
     providerRegistrySource: {
       async getProviderRegistrySnapshot() {
         return {
@@ -300,7 +300,7 @@ it("pushes changed local provider registry to active workspace clients", async (
     throw new Error(`Unexpected method ${method}`);
   });
   vi.resetModules();
-  vi.doMock("../src/spark-agent/zcodeAgentProcessManager.js", () => ({
+  vi.doMock("../src/spark-agent/forgeAgentProcessManager.js", () => ({
     SparkAgentProcessManager: class {
       async getClient() {
         return {
@@ -340,10 +340,10 @@ it("pushes changed local provider registry to active workspace clients", async (
     revision: "sha256:registry-2",
   };
   const providerRegistrySource = createProviderRegistryChangeSource(initial);
-  const { createZCodeAgentService } = await import(
-    "../src/spark-agent/zcodeAgentService.js"
+  const { createForgeAgentService } = await import(
+    "../src/spark-agent/forgeAgentService.js"
   );
-  const service = createZCodeAgentService({
+  const service = createForgeAgentService({
     providerRegistrySource: providerRegistrySource.source,
   });
 
@@ -382,7 +382,7 @@ and return the callback as an `Event<ModelProviderRegistryChangedEvent>` using t
 Run:
 
 ```bash
-pnpm exec vitest run packages/services/test/zcodeAgentService.providerRegistry.test.ts
+pnpm exec vitest run packages/services/test/forgeAgentService.providerRegistry.test.ts
 ```
 
 Expected before implementation: the new tests fail because `session/create` currently happens before `workspace/updateProviderRegistry`, and registry change does not hot-push full workspace registry.
@@ -392,18 +392,18 @@ Expected before implementation: the new tests fail because `session/create` curr
 ## Phase 2: Implement Agent Apply Waterline and Local Service Synchronizer
 
 **Files:**
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
 
 **Interfaces:**
-- Consumes: `providerRegistrySource?: ZCodeProviderRegistrySource`.
-- Consumes: `ZCodeProtocolClient.request(zcodeProtocolMethods.workspaceUpdateProviderRegistry, ...)`.
+- Consumes: `providerRegistrySource?: ForgeProviderRegistrySource`.
+- Consumes: `ForgeProtocolClient.request(forgeProtocolMethods.workspaceUpdateProviderRegistry, ...)`.
 - Produces: agent-side stale snapshot guard plus private helpers that sync complete provider registry to local active CLI clients without touching remote helper code.
 
 - [ ] **Step 1: Add agent-side registry generatedAt waterline**
 
-In `ZCodeProtocolWorkspaceModelCatalogRecord`, add:
+In `ForgeProtocolWorkspaceModelCatalogRecord`, add:
 
 ```ts
   providerRegistryGeneratedAt?: number;
@@ -427,7 +427,7 @@ Add a Chinese bugfix comment at the stale guard explaining:
 
 - [ ] **Step 2: Add workspace sync state**
 
-Near existing maps in `createZCodeAgentService`, add:
+Near existing maps in `createForgeAgentService`, add:
 
 ```ts
   const providerRegistrySyncByWorkspaceKey = new Map<
@@ -541,7 +541,7 @@ Do not change this method's external contract.
 ## Phase 3: Wire Local Sync Into Session Read/Create/Resume
 
 **Files:**
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
 
 **Interfaces:**
 - Consumes: `ensureLocalProviderRegistrySynced(...)`.
@@ -611,7 +611,7 @@ Do not add this to `respondProviderRuntimeHeaders`. Do not add a blanket sync to
 Run:
 
 ```bash
-pnpm exec vitest run packages/services/test/zcodeAgentService.providerRegistry.test.ts
+pnpm exec vitest run packages/services/test/forgeAgentService.providerRegistry.test.ts
 ```
 
 Expected: PASS.
@@ -621,8 +621,8 @@ Expected: PASS.
 ## Phase 4: Hot Push Local Provider Registry Changes
 
 **Files:**
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
-- Test: `packages/services/test/zcodeAgentService.providerRegistry.test.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
+- Test: `packages/services/test/forgeAgentService.providerRegistry.test.ts`
 
 **Interfaces:**
 - Consumes: `providerRegistrySource.onDidChangeProviderRegistry`.
@@ -733,7 +733,7 @@ Pick one style and keep tests aligned. Prefer `Promise.allSettled` if the produc
 Run:
 
 ```bash
-pnpm exec vitest run packages/services/test/zcodeAgentService.providerRegistry.test.ts
+pnpm exec vitest run packages/services/test/forgeAgentService.providerRegistry.test.ts
 ```
 
 Expected: PASS.
@@ -745,8 +745,8 @@ Expected: PASS.
 **Files:**
 - Read/Guard: `packages/ui/src/lib/remoteWorkspaceProviderSync.ts`
 - Read/Guard: `packages/ui/test/remoteWorkspaceProviderSync.test.ts`
-- Read/Guard: `packages/ui/test/zcodeSessionPromptControl.test.ts`
-- Read/Guard: `packages/ui/src/lib/zcodeSessionPromptControl.ts`
+- Read/Guard: `packages/ui/test/forgeSessionPromptControl.test.ts`
+- Read/Guard: `packages/ui/src/lib/forgeSessionPromptControl.ts`
 
 **Interfaces:**
 - Consumes: existing remote provider registry preflight.
@@ -779,7 +779,7 @@ Expected: PASS.
 Run:
 
 ```bash
-pnpm exec vitest run packages/ui/test/zcodeSessionPromptControl.test.ts
+pnpm exec vitest run packages/ui/test/forgeSessionPromptControl.test.ts
 ```
 
 Expected: PASS, including tests that verify remote/replayable create/resume/send call `syncAppGlobalStateBeforeRemoteSession` before agent commands.
@@ -789,7 +789,7 @@ Expected: PASS, including tests that verify remote/replayable create/resume/send
 Run:
 
 ```bash
-git diff -- packages/ui/src/lib/remoteWorkspaceProviderSync.ts packages/ui/src/lib/zcodeSessionPromptControl.ts
+git diff -- packages/ui/src/lib/remoteWorkspaceProviderSync.ts packages/ui/src/lib/forgeSessionPromptControl.ts
 ```
 
 Expected:
@@ -923,8 +923,8 @@ git diff --stat
 Expected changed files:
 
 ```text
-packages/services/src/spark-agent/zcodeAgentService.ts
-packages/services/test/zcodeAgentService.providerRegistry.test.ts
+packages/services/src/spark-agent/forgeAgentService.ts
+packages/services/test/forgeAgentService.providerRegistry.test.ts
 docs/testing/conversation-session-e2e-coverage-matrix.md
 ```
 
@@ -936,8 +936,8 @@ Run:
 
 ```bash
 git add \
-  packages/services/src/spark-agent/zcodeAgentService.ts \
-  packages/services/test/zcodeAgentService.providerRegistry.test.ts \
+  packages/services/src/spark-agent/forgeAgentService.ts \
+  packages/services/test/forgeAgentService.providerRegistry.test.ts \
   docs/testing/conversation-session-e2e-coverage-matrix.md
 git commit -m "fix(desktop): sync provider registry before local agent sessions"
 ```
@@ -962,7 +962,7 @@ Omit `docs/testing/conversation-session-e2e-coverage-matrix.md` from `git add` i
 
 If local provider registry sync introduces startup latency or repeated protocol calls:
 
-1. Revert only `packages/services/src/spark-agent/zcodeAgentService.ts`.
+1. Revert only `packages/services/src/spark-agent/forgeAgentService.ts`.
 2. Keep the failing E2E and tests as evidence.
-3. Re-run `packages/services/test/zcodeAgentService.providerRegistry.test.ts` to confirm the red local sync expectation returns.
+3. Re-run `packages/services/test/forgeAgentService.providerRegistry.test.ts` to confirm the red local sync expectation returns.
 4. Reconsider a narrower public `workspace/prepareProviderRegistry` protocol call, but keep remote helper untouched unless remote evidence requires a separate fix.

@@ -27,8 +27,8 @@ Optional environment variables:
 
 - `PORT` (default `3850`)
 - `SPARK_INTRANET_PROBE_PATH` (default `/api/intranet/probe`)
-- `SPARK_INTRANET_PROBE_MARKER` (default `zcode-intranet`)
-- `SPARK_INTRANET_PROBE_TOKEN` (optional; when configured, clients must carry `x-zcode-intranet-token`)
+- `SPARK_INTRANET_PROBE_MARKER` (default `forge-intranet`)
+- `SPARK_INTRANET_PROBE_TOKEN` (optional; when configured, clients must carry `x-forge-intranet-token`)
 
 ## Client side
 
@@ -40,7 +40,7 @@ const result = await services.systemService.probeIntranet({
     {
       kind: "service",
       url: "http://10.0.0.100:3850/api/intranet/probe",
-      expectedMarker: "zcode-intranet",
+      expectedMarker: "forge-intranet",
       // token: "optional",
     },
   ],

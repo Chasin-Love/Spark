@@ -6,7 +6,7 @@ Belongs to: [01 triage record](01-ticket-triage.md). Ticket: ZCT-211306601393531
 
 ## Symptom
 
-A Windows user connecting to an SSH device got `Timed out after 8018ms waiting for the ZCode file lock` 4 times at about 8s each, with the UI showing "connection timeout" and the stage label stuck at probe. In the same session `setting.update` also timed out on the lock at 8s, and `getSnapshot` took about 8s twice. The previous session connected on the same path in 136ms.
+A Windows user connecting to an SSH device got `Timed out after 8018ms waiting for the Forge file lock` 4 times at about 8s each, with the UI showing "connection timeout" and the stage label stuck at probe. In the same session `setting.update` also timed out on the lock at 8s, and `getSnapshot` took about 8s twice. The previous session connected on the same path in 136ms.
 
 ## Confirmed failure mechanism
 
@@ -55,4 +55,4 @@ echo $env:HOME
 
 If the PID is not the current Spark or started later than createdAt → H1; if the PID equals the current Main/Host and createdAt is later than this launch → H2. Also ask whether restarting Spark recovers it.
 
-Temporary workaround: fully quit Spark from the tray, confirm no ZCode.exe remains, delete the `setting.json.lock` directory, then start again. <!-- spark-brand-keep: incident record: machine ran the old build -->
+Temporary workaround: fully quit Spark from the tray, confirm no Forge.exe remains, delete the `setting.json.lock` directory, then start again. <!-- spark-brand-keep: incident record: machine ran the old build -->

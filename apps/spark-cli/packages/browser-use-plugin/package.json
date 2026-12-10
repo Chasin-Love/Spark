@@ -3,7 +3,7 @@
   "name": "@spark/browser-use-plugin",
   "version": "0.5.2",
   "private": true,
-  "description": "Browser Use skill and client runtime published as an official ZCode built-in plugin; the node_repl MCP server is provided by @spark/node-repl-host.",
+  "description": "Browser Use skill and client runtime published as an official Forge built-in plugin; the node_repl MCP server is provided by @spark/node-repl-host.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/mcp/server.js",

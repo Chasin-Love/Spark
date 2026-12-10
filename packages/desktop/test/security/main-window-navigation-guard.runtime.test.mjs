@@ -1,4 +1,4 @@
-// Runtime acceptance: the top-level navigation guard for windows mounting window.zcode (ZP-20261105-19 / ZP-20261110-03).
+// Runtime acceptance: the top-level navigation guard for windows mounting window.forge (ZP-20261105-19 / ZP-20261110-03).
 // Extract the production guardWindowNavigation and isAppOriginMainWindowUrl from desktopWindowChrome.ts (without copying the decision logic),
 // and verify two independent windows in real Electron: external navigation is intercepted, navigation within the app render entry stays usable.
 // This script does not construct a full createBrowserWindow or the update-state window; the wiring of both is confirmed by typecheck, grep and code review.
@@ -105,8 +105,8 @@ app.whenReady().then(async () => {
 `;
 }
 
-test("挂载 window.zcode 的主窗口与更新状态窗口都拦截外部顶层导航，应用入口可用", { timeout: 120000 }, async () => {
-  const base = await mkdtemp(join(tmpdir(), "zcode-nav-guard-"));
+test("挂载 window.forge 的主窗口与更新状态窗口都拦截外部顶层导航，应用入口可用", { timeout: 120000 }, async () => {
+  const base = await mkdtemp(join(tmpdir(), "forge-nav-guard-"));
   const appDir = join(base, "app");
   const mainDir = join(appDir, "main");
   const rendererDir = join(appDir, "renderer");

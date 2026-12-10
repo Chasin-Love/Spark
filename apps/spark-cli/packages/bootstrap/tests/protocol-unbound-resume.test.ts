@@ -10,7 +10,7 @@ import {
   SESSION_ENTRY_MODEL_SELECTION,
 } from "@spark/contracts";
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkSessionForkResultSchema,
   sparkSessionStateSnapshotSchema,
 } from "@spark/shared";
@@ -19,8 +19,8 @@ import {
   conversationTopic,
   routedTopicWireFrameSchema,
   conversationTopicFrameSchema,
-} from "@spark/shared/zcode-protocol-v4";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
 import {
   createRegistryBackedTestApp,
   createTestProviderRegistry,
@@ -36,7 +36,7 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
     const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
     // Unbound creation must explicitly use an empty candidate; the shared test helper additionally seeds a default model.
     let registry = new ProviderRegistry([]);
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       cwd: process.cwd(),
       sessionStore: store,
       createSparkApp: async (options) => {
@@ -55,7 +55,7 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
       if (answerReplyLanguageRequest(server, message)) return;
       if (
         "id" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
       ) {
         void server.handleMessage({
           id: message.id,
@@ -102,7 +102,7 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
       const importedId = createSessionId("unbound-import-create");
       const imported = await server.handleMessage({
         id: "import",
-        method: zcodeProtocolMethods.sessionCreate,
+        method: forgeProtocolMethods.sessionCreate,
         params: {
           sessionId: importedId,
           workspace: { workspacePath: process.cwd(), workspaceKey: process.cwd() },
@@ -162,7 +162,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
       }));
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         cwd: process.cwd(),
         sessionStore: store,
         createSparkApp: async (options) => {
@@ -182,7 +182,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         if (answerReplyLanguageRequest(server, message)) return;
         if (
           "id" in message &&
-          message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+          message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
         )
           void server.handleMessage({
             id: message.id,
@@ -319,7 +319,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         });
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
       const legacyProviderResolveRequests: unknown[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         cwd: process.cwd(),
         sessionStore: store,
         createSparkApp: async (options) => {
@@ -340,7 +340,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
       server.setNotificationSink((message) => {
         if (answerReplyLanguageRequest(server, message)) return;
         if (!("id" in message)) return;
-        if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+        if (message.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
           void server.handleMessage({
             id: message.id,
             result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -383,7 +383,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         // A successful subscription does not make other read entries safe: an unbound session must still produce a strict protocol snapshot.
         const read = await server.handleMessage({
           id: "read-unbound",
-          method: zcodeProtocolMethods.sessionRead,
+          method: forgeProtocolMethods.sessionRead,
           params: { sessionId: sessionID },
         });
         expect(read).toHaveProperty("result");
@@ -403,7 +403,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         ).toEqual(expectedStored);
         const forked = await server.handleMessage({
           id: "fork-unbound",
-          method: zcodeProtocolMethods.sessionFork,
+          method: forgeProtocolMethods.sessionFork,
           params: { sessionId: sessionID, target: { kind: "message", messageId: messageID } },
         });
         expect(forked, JSON.stringify(forked)).toHaveProperty("result");

@@ -59,7 +59,7 @@ const SIBLING_PROMPT = "E2E_SSH_NEW_PROJECT_SIDEBAR_SIBLING";
 const SIBLING_REPLY = "SSH_NEW_PROJECT_SIBLING_DONE";
 const NAVIGATION_PROMPT = "E2E_SSH_NEW_PROJECT_SIDEBAR_NAVIGATION";
 const NAVIGATION_REPLY = "SSH_NEW_PROJECT_NAVIGATION_DONE";
-const OUTPUT_PATH = ".zcode-e2e/ssh-new-project-sidebar/output.txt";
+const OUTPUT_PATH = ".forge-e2e/ssh-new-project-sidebar/output.txt";
 interface SidebarState {
   exists: boolean;
   running: boolean;
@@ -100,7 +100,7 @@ async function waitForSidebarState(taskId: string, expected: Omit<SidebarState, 
   } catch (cause) {
     const navigation = await browser.execute(() => {
       const target = window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             activeTabId?: string;
             activeWorkspaceIdentity?: string;
@@ -113,15 +113,15 @@ async function waitForSidebarState(taskId: string, expected: Omit<SidebarState, 
             }>;
           };
         };
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): {
             workspaces?: Record<string, { activeTaskId?: string }>;
             taskNavHistory?: unknown;
           };
         };
       };
-      const tabs = target.__zcodeTabStoreE2E?.getState();
-      const state = target.__zcodeSessionStoreE2E?.getState();
+      const tabs = target.__forgeTabStoreE2E?.getState();
+      const state = target.__forgeSessionStoreE2E?.getState();
       const tab = tabs?.tabs?.find((item) => item.id === tabs.activeTabId);
       return {
         activeTab: tab
@@ -331,11 +331,11 @@ describe(`${CASE_MARKER}: 新建远程项目首次任务的侧栏实时状态`, 
     ).not.toBe(tab.workspaceIdentity);
     const cachedTask = await browser.execute((identity) => {
       const target = window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __forgeSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { activeTaskId: string | null }> };
         };
       };
-      return target.__zcodeSessionStoreE2E?.getState().workspaces[identity]?.activeTaskId;
+      return target.__forgeSessionStoreE2E?.getState().workspaces[identity]?.activeTaskId;
     }, tab.workspaceIdentity);
     expect(cachedTask).toBe(taskId);
     await holdProjectUnread(taskId, tab.workspaceIdentity);

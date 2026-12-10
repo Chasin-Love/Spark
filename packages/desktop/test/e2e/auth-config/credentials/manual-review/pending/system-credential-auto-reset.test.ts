@@ -11,7 +11,7 @@ import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 const KEY = "bot:e2e:auto-reset";
 const OLD_VALUE = "E2E_AUTO_RESET_OLD_SYNTHETIC_VALUE";
 const NEW_VALUE = "E2E_AUTO_RESET_NEW_SYNTHETIC_VALUE";
-const SERVICE = "ZCode Credential Encryption";
+const SERVICE = "Forge Credential Encryption";
 const SHELL_SELECTOR = `[data-testid="${TID_LOGIN_TRIGGER}"], [data-testid="onboarding-page"], [data-testid="oauth-login-button"]`;
 
 type HostResult = { ok: true; value: string | null } | { ok: false; message: string };

@@ -24,8 +24,8 @@
 
 **Files:**
 
-- Modify: `packages/shared/src/zcode-protocol-v4/transport.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/conversation-topic-publisher.ts`
+- Modify: `packages/shared/src/forge-protocol-v4/transport.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/conversation-topic-publisher.ts`
 - Test: `apps/spark-cli/packages/bootstrap/tests/conversation-topic-publisher.test.ts`
 - Modify fixtures that construct `V4ConversationRowsRangeResult` in affected tests.
 

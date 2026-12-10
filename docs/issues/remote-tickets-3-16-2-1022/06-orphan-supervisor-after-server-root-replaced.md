@@ -29,9 +29,9 @@ ensureDaemon prints "registered…" → readFile run/ingress-token → file does
 
 ## Unproven
 
-Whether the user deleted or moved `~/.spark` / `~/.spark/server`. The G sample "daemon ready 1h18m earlier → later `bin/zcode` gone, requiring reinstall" is strong circumstantial evidence; this ticket has no earlier connection records and no app logs (the day's main log did not make the package, inferred over 8 MiB).
+Whether the user deleted or moved `~/.spark` / `~/.spark/server`. The G sample "daemon ready 1h18m earlier → later `bin/forge` gone, requiring reinstall" is strong circumstantial evidence; this ticket has no earlier connection records and no app logs (the day's main log did not make the package, inferred over 8 MiB).
 
-Ruled out: ready before the token finished writing, stale status + PID reuse (the token is still there and the symptom is a handshake failure), different HOME/ZCODE\_\* in the unit (ExecStart explicitly carries `--server-root`), HOME polluted by startup output (sanitized replay would leave residue). EACCES is very unlikely.
+Ruled out: ready before the token finished writing, stale status + PID reuse (the token is still there and the symptom is a handshake failure), different HOME/FORGE\_\* in the unit (ExecStart explicitly carries `--server-root`), HOME polluted by startup output (sanitized replay would leave residue). EACCES is very unlikely.
 
 ## Design flaw and decision needed
 
@@ -58,7 +58,7 @@ Earlier commits: `62ba0eecd3` only changed the reuse copy to `Reusing running So
 ls -la --time-style=full-iso ~/.spark/server/run
 P=$(sed -n 's/^[[:space:]]*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' ~/.spark/server/run/status.json | head -n1)
 readlink /proc/$P/exe; ps -o pid,ppid,lstart,args -p "$P"
-systemctl --user show -p ActiveEnterTimestamp,MainPID 'com.zhipu.zcode.server.*'
+systemctl --user show -p ActiveEnterTimestamp,MainPID 'com.zhipu.forge.server.*'
 ```
 
-`run/` containing only status.json, exe showing `(deleted)`, and the unit starting before `run/` was created → this mechanism holds. Temporary recovery: `systemctl --user restart 'com.zhipu.zcode.server.*'`, then reconnect.
+`run/` containing only status.json, exe showing `(deleted)`, and the unit starting before `run/` was created → this mechanism holds. Temporary recovery: `systemctl --user restart 'com.zhipu.forge.server.*'`, then reconnect.

@@ -366,14 +366,14 @@ no model identity or Git details. The run's additional directories
 resumed) follow the repository bullet as ` - Additional working directories:`
 with one `  - <path>` line per path, in configured order; an empty list emits
 nothing. Ordinary subagents do not inherit the list. When the run is shown in
-Spark Desktop (presentation surface `zcode_desktop`, and the context builder
+Spark Desktop (presentation surface `forge_desktop`, and the context builder
 adds the `desktop_context` section: not with a custom system prompt, for a
 workflow actor or for a subagent), the environment carries the Spark Desktop
 part. Its snapshot records `desktopContext: true`; when the host supplies a Gen
 UI output directory, the session's directory follows as
 ` - Visualization directory for this session: <path>`; otherwise the bullet is
 absent. After the last bullet, the full block adds a blank line and the Spark
-Desktop Context text (`docs/desktop/zcode-desktop-context.md`), whose Gen UI
+Desktop Context text (`docs/desktop/forge-desktop-context.md`), whose Gen UI
 paragraph has two forms: with a directory and without one. Surface, rollout
 switch, Gen UI availability and the directory are process or session facts, so
 the system prompt holds none of them; a prompt snapshot can stay unchanged
@@ -596,7 +596,7 @@ or without one; older metadata has no `desktopContext` and counts as none. A
 changed form is added after the bullets, with a blank line between: the whole
 Spark Desktop Context text in the new form or, when the run is no longer shown
 in Spark Desktop,
-`The ZCode Desktop Context above no longer applies: this session is not shown in ZCode Desktop.`
+`The Forge Desktop Context above no longer applies: this session is not shown in Forge Desktop.`
 When only the Desktop part changed, the update is that text alone, without the
 `# Environment update` heading. A fork that changes only the directory keeps
 the form. Returning to an earlier directory

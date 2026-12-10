@@ -70,7 +70,7 @@ describe("AI SDK tool result media projection", () => {
     const note = "Action dispatched. (settled state below)";
     const state = "state_id=state-action mode=full\nACTION_STATE";
     const outcome = JSON.stringify({
-      schema_version: "zcode-cua-action-outcome-v1",
+      schema_version: "forge-cua-action-outcome-v1",
       state_sync_status: "synced",
       post_state_id: "state-action",
       state_available: true,

@@ -8,7 +8,7 @@
 
 ## 1. Background
 
-The project config `<workspace>/.spark/config.json` (as well as `zcode.json` and an explicit `projectConfigPath`) can use
+The project config `<workspace>/.spark/config.json` (as well as `forge.json` and an explicit `projectConfigPath`) can use
 `plugins.dirs` to declare directory plugins distributed with the repo. The 2026-10 security fix (`fix(plugins): block workspace plugin
 directories`), to close the attack chain of "opening a repo executes plugin Hooks and starts plugin MCPs", directly dropped the project
 `plugins.dirs` at read time. As a result teams could no longer distribute plugins through the repo, and the settings page's "Project" view could not see these plugins.
@@ -73,7 +73,7 @@ user-domain record workspace-plugin-trust-v1.json ── Trust identity + plugin
 
 ## 5. Protocol and Multi-Device
 
-- `ZCodePluginInfo.workspaceTrust`：`{ state: "pending" | "trusted", pluginRoot, declarationDigest }`，
+- `ForgePluginInfo.workspaceTrust`：`{ state: "pending" | "trusted", pluginRoot, declarationDigest }`，
   only project-directory plugins have it.
 - `plugins/workspaceTrust`: parameters `{ workspace, pluginRoot, declarationDigest, trusted }`, result
   `{ accepted, reasonCode? }`. On trust it re-reads the project config and plugin declarations inside the file lock; the digest must match what the settings page saw,

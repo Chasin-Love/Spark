@@ -19,8 +19,8 @@ import type {
   ConversationTopicFrame,
   SessionSummary,
   SessionsIndexTopicFrame,
-} from "@spark/shared/zcode-protocol-v4";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ConversationV4Gateway } from "../src/forge-protocol-v4/index.js";
 
 type AnyFrame = ConversationTopicFrame | SessionsIndexTopicFrame;
 

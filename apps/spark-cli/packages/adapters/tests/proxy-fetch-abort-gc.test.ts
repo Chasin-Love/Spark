@@ -18,7 +18,7 @@ setFlagsFromString("--expose-gc");
 const collectGarbage = runInNewContext("gc") as () => void;
 
 it("closes a long-lived response stream when the caller aborts after garbage collection", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-proxy-fetch-gc-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-proxy-fetch-gc-"));
   const certPath = join(directory, "ca.pem");
   const serverClosed = Promise.withResolvers<void>();
   const server = http.createServer((_request, response) => {

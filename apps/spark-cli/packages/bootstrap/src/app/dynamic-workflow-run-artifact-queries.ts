@@ -8,7 +8,7 @@
 import type { DwfArtifactItem, DwfRunIntrospectionQueries } from "@spark/adapters/storage";
 import type { DynamicWorkflowRunArtifactItem } from "@spark/contracts";
 import type { JournalStorePort, NodeRecord } from "@spark/dynamic-workflow";
-import { WORKFLOW_ARTIFACT_LIMITS } from "@spark/shared/zcode-protocol-v4";
+import { WORKFLOW_ARTIFACT_LIMITS } from "@spark/shared/forge-protocol-v4";
 
 /**
  * A journal carrying the artifact read face. The **sole source** of the signature is the adapters {@link DwfRunIntrospectionQueries}

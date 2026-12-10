@@ -7,7 +7,7 @@ import {
   type WorkspaceHookAdmissionUpdatedPayload,
 } from "@spark/contracts";
 import type { WorkspaceHookRuntimeAdmissionPort, WorkspaceHookTrustCoordinator } from "@spark/core";
-import type { WorkspaceHookReviewRequestPayload } from "@spark/shared/zcode-protocol-v4";
+import type { WorkspaceHookReviewRequestPayload } from "@spark/shared/forge-protocol-v4";
 
 export type WorkspaceHookReviewLifecycleEvent =
   | {

@@ -53,7 +53,7 @@ CLI adapters 27 项、bootstrap 9 项通过。该证据不包含真实套餐调�
 
 - Spec：`packages/desktop/test/e2e/auth-config/login/manual-review/pending/start-plan-cn-unlinked-login.test.ts`；Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/start-plan-cn-unlinked-login.json`；共用夹具 `helpers/start-plan-cn-unlinked-fixture.ts`。
 - 场景：隔离凭据中种入 `zai_cn` 会话（Spark 主体、共享 JWT、上游 OAuth token），没有 `oauth:linked_bigmodel`，设置中没有 `providerFamilyDomain` 与连接选择。账号控制面对该 JWT 的 profile 返回成功但无 `bigmodel` 块，Start balance 返回有效体验套餐与 GLM-5.3 额度。
-- 断言：重启后进入工作区而不是登录页；`getAccountAvailability()` 为 `zai_cn`、`families=[]`；BigModel Start 为 `available` 且 `current=true`，Z.ai Start 与 BigModel 个人套餐仍是 `not-connected`；balance 请求带 `Bearer <ZCode JWT>`，任何请求都不带中国区上游 token；以静态 Start 访问约束查询额度不返回 `not_authenticated`；设置页智谱分组只有 `coding-plan:account:bigmodel-start-plan` 一个 Start 入口，详情没有登录按钮；Composer 可选中 BigModel Start 的 GLM-5.3。Z.ai／BigModel 付费入口按原规则保留显示。
+- 断言：重启后进入工作区而不是登录页；`getAccountAvailability()` 为 `zai_cn`、`families=[]`；BigModel Start 为 `available` 且 `current=true`，Z.ai Start 与 BigModel 个人套餐仍是 `not-connected`；balance 请求带 `Bearer <Forge JWT>`，任何请求都不带中国区上游 token；以静态 Start 访问约束查询额度不返回 `not_authenticated`；设置页智谱分组只有 `coding-plan:account:bigmodel-start-plan` 一个 Start 入口，详情没有登录按钮；Composer 可选中 BigModel Start 的 GLM-5.3。Z.ai／BigModel 付费入口按原规则保留显示。
 - 运行：manual-review 默认 capture 需要真实模型入口，本例不调用模型，使用显式 replay（`E2E_PROVIDER_REPLAY_FIXTURE_PATH=…/fixtures/upstream/common.json`）。
 - 修复前：`desktop-e2e-20261112040909770-p15292-545632c973882447` 失败于 BigModel Start `unavailable / not-connected / current=false`，与用户实机现象一致；同次诊断记录启动后 `providerFamilyDomain=null`、登录页不可见（WelcomeScreen 发现已有用户会立即关闭，启动门禁不阻塞本例）。
 - 修复后：`desktop-e2e-20261112041617361-p38763-b2a2a9d673e78588` 1/1 通过，截图 `start-plan-cn-unlinked/cn-unlinked-start-plan-settings.png`；最终源码重新构建后 `desktop-e2e-20261112043445266-p33381-9adacb7b4564b51f` 1/1 通过。
@@ -62,7 +62,7 @@ CLI adapters 27 项、bootstrap 9 项通过。该证据不包含真实套餐调�
 
 ## AUTH-CN-STALE-DOMAIN：国内关联账号纠正登录前跳过写入的 Z.ai 运行域（pending）
 
-- 规则：[登录方案](../zcode-login-rework.md)“当前账号用不了、且没有保存过连接选择的 `providerFamilyDomain`”一条。
+- 规则：[登录方案](../forge-login-rework.md)“当前账号用不了、且没有保存过连接选择的 `providerFamilyDomain`”一条。
 - Spec：`packages/desktop/test/e2e/auth-config/login/manual-review/pending/cn-login-stale-provider-family-domain.test.ts`；Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/cn-login-stale-provider-family-domain.json`。用例名加入升级 mock 的构建期映射，使购买页 origin 指向本地 mock。
 - 场景：隔离凭据种入 `zai_cn` 会话（共享 JWT）和已关联的 BigModel 材料；设置为 `providerFamilyDomain=zai`（模拟登录前在 API Key 页“跳过”选了 Z.ai），已保存 `bigmodel` 个人套餐选择。账号控制面切到无订阅场景，头像菜单没有可用套餐，只能按 family 回退。
 - CSD-01 断言：重启恢复后 `providerFamilyDomain` 变为 `bigmodel`，已保存的 BigModel 选择不变；BigModel 个人套餐与 BigModel Start 的 Account State 均为 `current=true`；头像菜单“升级”打开的购买页请求带 `provider=bigmodel`，没有 `provider=zai` 请求。
@@ -196,7 +196,7 @@ JWT 仍按现有明确专项保留，不因为存在账号 mock 就默认注入�
 
 - 本 case 不触发 provider 请求，manifest 使用 `providerRequestPolicy: "none"` 和空 `requests`。
 - 本 case 的输入 fixture 是 WDIO 冷启动 seed：`~/.spark/v2/credentials.json`。
-- 需要清理的 key 包含 `oauth:active_provider`、Z.ai/BigModel access token、refresh token、user info，以及旧 `zcodejwttoken`。
+- 需要清理的 key 包含 `oauth:active_provider`、Z.ai/BigModel access token、refresh token、user info，以及旧 `forgejwttoken`。
 
 ### 转正说明
 
@@ -246,7 +246,7 @@ desktop local 使用隔离 HOME 冷启动；CLI session DB 与 App tasks-index �
 | AUTH-02-C | 未配置时发送按钮被 UI admission 禁用            | 输入文本后按钮仍禁用，composer 原文保留，pending command ledger 为空                                                                                              |
 | AUTH-02-D | 未配置时历史可见且可读                          | 预置 interactive CLI session 的侧栏 row、用户正文与助手正文均可见，证明真实 sessions-index/conversation topic 已工作                                              |
 | AUTH-02-E | 未配置时没有 deferred draft/retry               | service/UI focused tests 断言 `provider_not_ready` 保持 idle 且投影 banner                                                                                        |
-| AUTH-02-F | 未配置时目标 workspace 只读 Agent 数为 1        | 资源管理器快照按 `ZCodeProject` workspace tag 断言为 1；系统 conversation sibling 不计入，只允许 sessions-index/history 读取，不产生 session create/model command |
+| AUTH-02-F | 未配置时目标 workspace 只读 Agent 数为 1        | 资源管理器快照按 `ForgeProject` workspace tag 断言为 1；系统 conversation sibling 不计入，只允许 sessions-index/history 读取，不产生 session create/model command |
 | AUTH-02-G | 保存 provider 后仍复用目标 workspace 唯一 Agent | 资源管理器对同一 workspace 的 Agent 行数保持 1，稳定窗口后二次断言仍为 1，read→write 不重复启动                                                                   |
 | AUTH-02-H | 配置后模型水合、草稿保留且恢复可发送            | 模型 trigger 指向新 Personal Provider 实例及非空模型；banner 消失，原文保留，发送按钮启用                                                                         |
 
@@ -289,7 +289,7 @@ Docker 准入不执行：该 auth/config case 不依赖 provider replay，也不
 
 ### 测试场景
 
-desktop local 使用隔离 HOME 冷启动；`credentials.json` 预置一份完整 Z.ai OAuth 缓存会话，以及一枚 `exp` 明确早于当前时间的 `zcodejwttoken`。Local Host 恢复缓存会话时必须先清理失效认证事实，再通知 renderer 显示“登录已过期”提示；用户点击“重新登录”后直接进入现有 Welcome 登录页，不经过主动退出确认或 App relaunch。
+desktop local 使用隔离 HOME 冷启动；`credentials.json` 预置一份完整 Z.ai OAuth 缓存会话，以及一枚 `exp` 明确早于当前时间的 `forgejwttoken`。Local Host 恢复缓存会话时必须先清理失效认证事实，再通知 renderer 显示“登录已过期”提示；用户点击“重新登录”后直接进入现有 Welcome 登录页，不经过主动退出确认或 App relaunch。
 
 本 case 只验证 desktop local 的冷启动恢复和 UI 交互，不触发真实 OAuth callback、token refresh、provider/model 请求，也不修改 remote workspace、手机 `/remote` 或 task/session realtime 状态。
 
@@ -331,7 +331,7 @@ Welcome 展示 Z.ai + BigModel 登录入口
 - manifest 使用 `providerRequestPolicy: "none"`、`noProviderRequests: true` 和空 `requests`。
 - 输入 fixture 是 WDIO 在 App 启动前写入隔离 HOME 的 `~/.spark/v2/credentials.json`。
 - JWT 只包含测试用 header/payload/signature；payload 的 `exp` 固定在过去，不依赖签名有效性。
-- 需要清理的 key 包含 `oauth:active_provider`、Z.ai access token、refresh token、user info 和 `zcodejwttoken`。
+- 需要清理的 key 包含 `oauth:active_provider`、Z.ai access token、refresh token、user info 和 `forgejwttoken`。
 - 当前位于 `manual-review/pending`；人工确认可视交互后才能移动到正式路径并更新本节状态。
 
 ### 自动运行结论
@@ -368,7 +368,7 @@ Welcome 展示 Z.ai + BigModel 登录入口
 ### 测试场景
 
 desktop local 使用隔离 HOME 冷启动并恢复一份有效 OAuth 会话。进入工作区后，测试通过 Electron 网络 mock
-让后续 Spark 控制面请求返回普通 HTTP 401；请求携带的 Authorization 与本地 `zcodejwttoken` 相同，
+让后续 Spark 控制面请求返回普通 HTTP 401；请求携带的 Authorization 与本地 `forgejwttoken` 相同，
 因此必须触发 Host 的统一 logout，而不是展示普通网络错误。测试断言凭据在提示确认前已清理，用户确认后
 调用现有 `RelaunchApp`，避免真实退出测试进程。
 
@@ -405,7 +405,7 @@ Renderer 显示“登录已过期”
 | AUTH-JWT-401-A | 运行中 401 能显示登录过期提示  | 证明请求出口观察和 Host 广播链路实际工作              |
 | AUTH-JWT-401-B | 确认前 OAuth/JWT 凭据已清理    | 证明提示框不会阻塞认证事实清理                        |
 | AUTH-JWT-401-C | 确认后调用 `RelaunchApp`       | 证明提示动作复用现有重启流程                          |
-| AUTH-JWT-401-D | 普通 401 mock 不依赖专用响应头 | 证明兼容当前没有 `X-ZCode-JWT-Invalid` 响应头的服务端 |
+| AUTH-JWT-401-D | 普通 401 mock 不依赖专用响应头 | 证明兼容当前没有 `X-Forge-JWT-Invalid` 响应头的服务端 |
 
 ### Fixture 合同
 
@@ -762,12 +762,12 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 - Spec：`packages/desktop/test/e2e/remote-control/connection/web-remote-control-startup-restore.test.ts`。
   Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/web-remote-control-startup-restore.json`。
 - 前置：复用 AUTH-08 的 loopback V2 relay 与合成登录。隔离 HOME 只恢复默认 workspace
-  `ZCodeProject`；上次启用目标写成未打开的 `ZCodeProject-previous`，对应“在 A 开启远控，切到 B 后
+  `ForgeProject`；上次启用目标写成未打开的 `ForgeProject-previous`，对应“在 A 开启远控，切到 B 后
   退出，重启后窗口里只有 B”。
 - 操作：冷启动；等待远控入口可见；在弹窗中停止远控；退出并重新启动 Electron。
 - 断言：
-  - 冷启动后 Main 进入 `running`，状态目标是 `ZCodeProject`，不带任务；relay 上有在线设备；
-    setting.json 的上次启用目标改为 `ZCodeProject`。
+  - 冷启动后 Main 进入 `running`，状态目标是 `ForgeProject`，不带任务；relay 上有在线设备；
+    setting.json 的上次启用目标改为 `ForgeProject`。
   - 停止后 Main 为 `idle`，上次启用目标被清除，relay 上没有在线设备。
   - 重启并等待远控入口可见后，Main 保持 `idle`，relay 上没有在线设备。
 - 证据：E2E 产物内 `remote-startup-restore.json`。`providerRequestPolicy: none`，不产生模型请求。
@@ -1005,7 +1005,7 @@ Web最终本地22/22通过，产物 `.tmp/regional-login-e2e/results.json`；Glo
 
 本机时钟偏差补充（2026-11-13）：fixture 的 init 响应 `data` 带 `server_time`，新增场景 `clock-skew` 把页面 `Date.now` 前移 394 秒。修复前页面在 init 后显示"授权流程未完成，请重新登录"，授权弹窗未跳转即关闭；修复后按 `expires_at − server_time` 计算剩余寿命，登录完成并写入会话。全量 23/23 通过（`.tmp/regional-login-e2e/results.json`，Chrome，本地 vite）；将页面改为忽略 `server_time` 后 `clock-skew` 失败，授权弹窗未跳转。规则见[本机时钟偏差](../oauth/desktop-oauth-polling.md#本机时钟偏差)。
 
-同页授权补充（2026-11-16）：区域登录由弹窗改为同页跳转，规则见[同页授权](../zcode-login-rework.md#同页授权2026-11-16)。组合矩阵改为断言当前页跳到合成授权站、不打开新页面、`redirect_uri` 为 Web 回调地址（远控保留 `app_version`，分享为 `/cn/share/callback`）；回调页把 code/state 交给合成后端 `callback/{provider}` 后 flow 才 ready，登录后回到发起页原地址。边界场景改写 `cancel`（init 返回前取消，不跳转、不残留 pending）、`superseded`（跳转期间其他标签登录，旧回调不调用后端、不覆盖）、`foreign-subject`、`clock-skew`，新增 `no-popup`（`window.open` 返回 `null` 仍完成登录）、`other-tab-callback`（回调落在同源新标签）、`unknown-state`（不调用后端）、`expired-retry`（过期不调用后端，“重新登录”回到原地址）。全量 27/27 通过（`.tmp/regional-login-e2e/results.json`，Chrome，本地 vite）。把源码还原为弹窗实现后 `no-popup` 失败，页面停在登录页。同目录 `remote-login-v2.mjs` 与 `share-oauth-callback.mjs` 仍按 3.17 双按钮与旧 token 兑换编写，3.18 改版时已与代码不一致，本次未改。
+同页授权补充（2026-11-16）：区域登录由弹窗改为同页跳转，规则见[同页授权](../forge-login-rework.md#同页授权2026-11-16)。组合矩阵改为断言当前页跳到合成授权站、不打开新页面、`redirect_uri` 为 Web 回调地址（远控保留 `app_version`，分享为 `/cn/share/callback`）；回调页把 code/state 交给合成后端 `callback/{provider}` 后 flow 才 ready，登录后回到发起页原地址。边界场景改写 `cancel`（init 返回前取消，不跳转、不残留 pending）、`superseded`（跳转期间其他标签登录，旧回调不调用后端、不覆盖）、`foreign-subject`、`clock-skew`，新增 `no-popup`（`window.open` 返回 `null` 仍完成登录）、`other-tab-callback`（回调落在同源新标签）、`unknown-state`（不调用后端）、`expired-retry`（过期不调用后端，“重新登录”回到原地址）。全量 27/27 通过（`.tmp/regional-login-e2e/results.json`，Chrome，本地 vite）。把源码还原为弹窗实现后 `no-popup` 失败，页面停在登录页。同目录 `remote-login-v2.mjs` 与 `share-oauth-callback.mjs` 仍按 3.17 双按钮与旧 token 兑换编写，3.18 改版时已与代码不一致，本次未改。
 
 独立分享入口补充（2026-11-16）：生产分享页由 `packages/web-share` 提供，上一条只验证了完整 Web 入口。新增两个场景：
 

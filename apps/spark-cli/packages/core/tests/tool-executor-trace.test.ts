@@ -52,7 +52,7 @@ describe("ToolExecutor trace propagation", () => {
         context.recordSkillTelemetryMetadata?.({
           name: "pptx",
           qualifiedName: "document-skills:pptx",
-          pluginId: "document-skills@zcode-plugins-official",
+          pluginId: "document-skills@spark-plugins-official",
           source: "plugin",
         });
         throw new Error("post hook failed");
@@ -77,7 +77,7 @@ describe("ToolExecutor trace propagation", () => {
       skillMetadata: {
         name: "pptx",
         qualifiedName: "document-skills:pptx",
-        pluginId: "document-skills@zcode-plugins-official",
+        pluginId: "document-skills@spark-plugins-official",
         source: "plugin",
       },
     });
@@ -420,7 +420,7 @@ describe("ToolExecutor trace propagation", () => {
     const registry = createToolRegistry();
     const backend = {
       kind: "internal-cli" as const,
-      command: "zcode",
+      command: "forge",
       args: ["__internal-search"],
     };
     let capturedContext: ToolExecutionContext | undefined;
@@ -1365,7 +1365,7 @@ describe("ToolExecutor trace propagation", () => {
                     '"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start "${CLAUDE_PROJECT_DIR}" "${CLAUDE_SESSION_ID}"',
                   plugin: {
                     dataPath: "/tmp/plugin-data",
-                    id: "superpowers@zcode-plugins-official",
+                    id: "superpowers@spark-plugins-official",
                     name: "superpowers",
                     rootPath: "/tmp/superpowers",
                   },
@@ -1407,7 +1407,7 @@ describe("ToolExecutor trace propagation", () => {
       CLAUDE_PROJECT_DIR: "/workspace",
       CLAUDE_SESSION_ID: sessionId,
       SPARK_PLUGIN_DATA: "/tmp/plugin-data",
-      SPARK_PLUGIN_ID: "superpowers@zcode-plugins-official",
+      SPARK_PLUGIN_ID: "superpowers@spark-plugins-official",
       SPARK_PLUGIN_ROOT: "/tmp/superpowers",
       SPARK_PROJECT_DIR: "/workspace",
       SPARK_SESSION_ID: sessionId,
@@ -2619,7 +2619,7 @@ describe("ToolExecutor trace propagation", () => {
       type: "text" as const,
       text: JSON.stringify({
         action_receipt: {
-          schema_version: "zcode-cua-action-receipt-v1",
+          schema_version: "forge-cua-action-receipt-v1",
           action_sent: true,
           dispatch_status: "accepted",
           retry_action: false,
@@ -2680,7 +2680,7 @@ describe("ToolExecutor trace propagation", () => {
     );
 
     expect(result.success).toBe(true);
-    expect(result.serialization?.content).toContain("zcode-cua-action-receipt-v1");
+    expect(result.serialization?.content).toContain("forge-cua-action-receipt-v1");
     expect(result.serialization?.content).not.toContain("hook-context");
     expect(result.serialization?.truncated).toBe(false);
     expect(result.hookAdditionalContexts).toEqual([
@@ -2700,7 +2700,7 @@ describe("ToolExecutor trace propagation", () => {
       type: "text" as const,
       text: JSON.stringify({
         action_receipt: {
-          schema_version: "zcode-cua-action-receipt-v1",
+          schema_version: "forge-cua-action-receipt-v1",
           action_sent: true,
           dispatch_status: "accepted",
           retry_action: false,
@@ -3431,7 +3431,7 @@ class RecordingArtifactStore implements ToolArtifactStorePort {
 
   async writeToolResultArtifact(request: ToolArtifactWriteRequest) {
     this.requests.push(request);
-    const uri = "zcode-artifact://test/artifact-1";
+    const uri = "forge-artifact://test/artifact-1";
     this.contents.set(uri, {
       content: request.content,
       contentType: request.contentType ?? "application/json",

@@ -21,7 +21,7 @@ import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-
 // An old version reading an "unrecognized key" and the current version reading a "key that only a newer version has" follow the same schema behavior (zod strips by default),
 // so here a key that only a "future version" has is written to represent the old version's view, while confirming that known keys (including this key) take effect as they are.
 
-const FUTURE_ONLY_KEY = "zcodeE2EFutureOnlySettingFromNewerBuild";
+const FUTURE_ONLY_KEY = "forgeE2EFutureOnlySettingFromNewerBuild";
 const certificateSelector =
   '[role="switch"][aria-label="忽略证书校验"], [role="switch"][aria-label="Ignore certificate errors"]';
 const htmlClickSelector =

@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Change tests before implementation; every task must observe RED before completing GREEN.
-- Modify only the local Windows source Helper path in `C:\Users\dev\zcode-cua` and the fact documents in `C:\Users\dev\z-code`; do not start or modify SSH, WSL, Docker, remote workspace, or mobile `/remote`.
+- Modify only the local Windows source Helper path in `C:\Users\dev\forge-cua` and the fact documents in `C:\Users\dev\z-code`; do not start or modify SSH, WSL, Docker, remote workspace, or mobile `/remote`.
 - The Windows clipboard must use Win32 `CF_UNICODETEXT`; PowerShell, shell, external commands, and Electron clipboard fallbacks are forbidden.
 - The additive ABI is fixed as `readClipboardTextAsync(): Promise<NativeClipboardReadOutcome>` and `writeClipboardTextAsync(text): Promise<NativeClipboardWriteOutcome>`; if either export is missing, `supportsClipboard=false` must hold for Windows.
 - `ElectronAutomationAdapter.readClipboardText` returns `string | Promise<string>`; `writeClipboardText` returns `void | Promise<void>`; the macOS/Linux synchronous system surface stays compatible.
@@ -25,14 +25,14 @@
 - Tool names, tiers, annotations, broker methods, and the 30-tool manifest are unchanged.
 - Live smoke is off by default; without an explicit opt-in it must exit with exit code 2 before starting the Helper or reading/modifying the clipboard.
 - Live smoke only restores the original plain text; it cannot restore extra formats like HTML or images replaced by the test write; a restore failure must exit non-zero with a clear note that the clipboard may still hold the test value.
-- `zcode-cua` must run focused tests, native rebuild, typecheck, lint, build, and the full test suite; `z-code` must run Windows source Helper integration, the CUA focused suite, the official plugin test, typecheck, and lint.
+- `forge-cua` must run focused tests, native rebuild, typecheck, lint, build, and the full test suite; `z-code` must run Windows source Helper integration, the CUA focused suite, the official plugin test, typecheck, and lint.
 - The current Windows repo-wide `pnpm test:unit:affected` in `z-code` has a recorded non-CUA baseline; it must still run and be recorded item by item, and a non-zero result must not be relabeled a pass.
 
 ---
 
 ## File Structure
 
-### `C:\Users\dev\zcode-cua`
+### `C:\Users\dev\forge-cua`
 
 - Modify: `src/broker/server/nativeAxSource.ts` — the broker-neutral raw addon clipboard outcome and additive ABI.
 - Modify: `src/native/types.ts` — the Windows raw addon's public clipboard outcome and export types.
@@ -98,11 +98,11 @@ malformed outcome     internal          addon ABI untrusted; fail closed
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\test\windows-native-clipboard-adapter.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nativeAxSource.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\native\types.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\electronNativeBackendTypes.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nodeAutomationAdapter.ts`
+- Create: `C:\Users\dev\forge-cua\test\windows-native-clipboard-adapter.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nativeAxSource.ts`
+- Modify: `C:\Users\dev\forge-cua\src\native\types.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\electronNativeBackendTypes.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nodeAutomationAdapter.ts`
 
 **Interfaces:**
 
@@ -288,7 +288,7 @@ it("fails closed on malformed native outcomes", async () => {
 Run:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/windows-native-clipboard-adapter.test.ts
 ```
 
@@ -467,7 +467,7 @@ Add a Chinese root-cause comment above the pair gate: the old single-export/part
 Run:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/windows-native-clipboard-adapter.test.ts test/broker/windowsSystemSurface.test.ts
 pnpm typecheck
 ```
@@ -487,8 +487,8 @@ git commit -m "feat(windows): add native clipboard adapter contract"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\test\windows-capability-truthfulness.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\electronNativeBackend.ts`
+- Modify: `C:\Users\dev\forge-cua\test\windows-capability-truthfulness.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\electronNativeBackend.ts`
 
 **Interfaces:**
 
@@ -521,7 +521,7 @@ it("awaits native clipboard read/write and advertises the complete pair", async 
       writeClipboardText,
     },
     brokerInfo: {
-      bundle_id: "dev.zcode.cua.helper",
+      bundle_id: "dev.forge.cua.helper",
       display_name: "Spark Computer Use",
       permission_mode: "product",
       version: "0.0.0-test",
@@ -552,7 +552,7 @@ Retain the existing test proving `supportsClipboard=false` rejects before adapte
 - [ ] **Step 2: Run the focused test and verify RED**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/windows-capability-truthfulness.test.ts
 ```
 
@@ -588,7 +588,7 @@ Keep capability derivation `adapter.supportsClipboard !== false` unchanged; Task
 - [ ] **Step 4: Run broker, tool-surface and type gates**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/windows-capability-truthfulness.test.ts test/windows-native-clipboard-adapter.test.ts test/annotations.test.ts test/broker/types.brokerMethods.test.ts test/broker/types.readOnlyMethods.test.ts
 pnpm typecheck
 ```
@@ -608,8 +608,8 @@ git commit -m "feat(windows): await native clipboard operations"
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\test\native\windows-clipboard.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\native\ax_win.cc`
+- Create: `C:\Users\dev\forge-cua\test\native\windows-clipboard.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\native\ax_win.cc`
 
 **Interfaces:**
 
@@ -694,7 +694,7 @@ describeIfNative("compiled Windows clipboard ABI", () => {
 - [ ] **Step 2: Run source test and verify RED**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/native/windows-clipboard.test.ts
 ```
 
@@ -1096,7 +1096,7 @@ Add Chinese comments explaining:
 - [ ] **Step 6: Rebuild and verify source plus compiled ABI**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm rebuild:native
 pnpm exec vitest run test/native/windows-clipboard.test.ts test/windows-native-clipboard-adapter.test.ts test/windows-capability-truthfulness.test.ts
 pnpm typecheck
@@ -1117,9 +1117,9 @@ git commit -m "feat(windows): implement native text clipboard"
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\scripts\windows-clipboard-live-smoke.mjs`
-- Create: `C:\Users\dev\zcode-cua\test\windows-clipboard-live-smoke.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\package.json`
+- Create: `C:\Users\dev\forge-cua\scripts\windows-clipboard-live-smoke.mjs`
+- Create: `C:\Users\dev\forge-cua\test\windows-clipboard-live-smoke.test.ts`
+- Modify: `C:\Users\dev\forge-cua\package.json`
 
 **Interfaces:**
 
@@ -1170,7 +1170,7 @@ describe("Windows clipboard live smoke guard", () => {
 - [ ] **Step 2: Run the focused test and verify RED**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm exec vitest run test/windows-clipboard-live-smoke.test.ts
 ```
 
@@ -1215,7 +1215,7 @@ try {
   }
   summary.originalRead = true;
 
-  const marker = `zcode-cua-clipboard-smoke-${randomBytes(16).toString("hex")}`;
+  const marker = `forge-cua-clipboard-smoke-${randomBytes(16).toString("hex")}`;
   failureStage = "write-marker";
   await client.call("write_clipboard", { text: marker });
   markerWritten = true;
@@ -1266,7 +1266,7 @@ Add to `package.json`:
 - [ ] **Step 4: Verify the default path cannot touch the clipboard**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 Remove-Item Env:SPARK_CUA_WINDOWS_CLIPBOARD_LIVE -ErrorAction SilentlyContinue
 pnpm exec vitest run test/windows-clipboard-live-smoke.test.ts
 pnpm smoke:windows:clipboard
@@ -1279,7 +1279,7 @@ Expected: Vitest exits 0; direct smoke exits 2 before Helper startup and prints 
 Warn the user immediately before this step that pure-text replacement drops any existing non-text clipboard formats. Then run:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm build
 $env:SPARK_CUA_WINDOWS_CLIPBOARD_LIVE='1'
 pnpm smoke:windows:clipboard
@@ -1301,7 +1301,7 @@ git commit -m "test(windows): add clipboard live smoke"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\docs\platforms.md`
+- Modify: `C:\Users\dev\forge-cua\docs\platforms.md`
 - Modify: `C:\Users\dev\z-code\docs\cua\windows-source-development.md`
 
 **Interfaces:**
@@ -1309,7 +1309,7 @@ git commit -m "test(windows): add clipboard live smoke"
 - Consumes: verified outcomes from Tasks 1–4.
 - Produces: current facts for developers and future product closure.
 
-- [ ] **Step 1: Update `zcode-cua/docs/platforms.md`**
+- [ ] **Step 1: Update `forge-cua/docs/platforms.md`**
 
 Move native clipboard out of "未实现能力" (unimplemented capabilities). Record:
 
@@ -1328,7 +1328,7 @@ Document outcome mapping, no shell/Electron fallback, pure-text replacement sema
 Add source build and live verification:
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm rebuild:native
 pnpm build
 $env:SPARK_CUA_WINDOWS_CLIPBOARD_LIVE='1'
@@ -1353,7 +1353,7 @@ Add the actual machine/date/build/test results from Task 4 without recording tex
 Run:
 
 ```powershell
-rg -n "clipboard|CF_UNICODETEXT|PowerShell|WGC|UIA worker|remote|smoke:windows:clipboard" C:\Users\dev\zcode-cua\docs\platforms.md C:\Users\dev\z-code\docs\cua\windows-source-development.md
+rg -n "clipboard|CF_UNICODETEXT|PowerShell|WGC|UIA worker|remote|smoke:windows:clipboard" C:\Users\dev\forge-cua\docs\platforms.md C:\Users\dev\z-code\docs\cua\windows-source-development.md
 ```
 
 Expected: native clipboard is described as implemented only for Windows source Helper; WGC/UIA worker/product packaging remain pending; no remote claim is broadened.
@@ -1361,7 +1361,7 @@ Expected: native clipboard is described as implemented only for Windows source H
 - [ ] **Step 4: Commit docs in their owning repositories**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 git add docs/platforms.md
 git commit -m "docs(windows): record native clipboard support"
 
@@ -1376,7 +1376,7 @@ git commit -m "docs(cua): record Windows clipboard source flow"
 
 **Files:**
 
-- Modify by generator: `C:\Users\dev\zcode-cua\dist\**`
+- Modify by generator: `C:\Users\dev\forge-cua\dist\**`
 - Verify only: both worktrees and all files from Tasks 1–5.
 
 **Interfaces:**
@@ -1384,10 +1384,10 @@ git commit -m "docs(cua): record Windows clipboard source flow"
 - Consumes: all prior task commits.
 - Produces: shippable source-development artifacts plus an evidence-backed gate report.
 
-- [ ] **Step 1: Run all `zcode-cua` focused gates**
+- [ ] **Step 1: Run all `forge-cua` focused gates**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm rebuild:native
 pnpm exec vitest run test/windows-native-clipboard-adapter.test.ts test/windows-capability-truthfulness.test.ts test/native/windows-clipboard.test.ts test/windows-clipboard-live-smoke.test.ts test/broker/windowsSystemSurface.test.ts test/annotations.test.ts test/broker/types.brokerMethods.test.ts test/broker/types.readOnlyMethods.test.ts
 pnpm typecheck
@@ -1396,10 +1396,10 @@ pnpm lint
 
 Expected: all commands exit 0; lint may print only the already-known warning baseline, with zero errors.
 
-- [ ] **Step 2: Build and run the full `zcode-cua` suite**
+- [ ] **Step 2: Build and run the full `forge-cua` suite**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm build
 pnpm test
 ```
@@ -1410,7 +1410,7 @@ Expected: exit 0. Record the exact passed, skipped, and pending counts from this
 
 ```powershell
 cd C:\Users\dev\z-code
-$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'
+$env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'
 pnpm exec vitest run packages/services/test/windowsCuaDevHelper.integration.test.ts
 pnpm exec vitest run packages/services/test/cua
 pnpm --filter @spark/cua-plugin test
@@ -1433,7 +1433,7 @@ Expected: capture exact exit code and failing file/test names. Any CUA, Helper l
 - [ ] **Step 5: Check generated changes and process hygiene**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 git status --short
 git diff --check
 
@@ -1443,17 +1443,17 @@ git diff --check
 
 Get-CimInstance Win32_Process |
   Where-Object {
-    $_.CommandLine -match 'windows-helper\.js|__zcode-plugin-host'
+    $_.CommandLine -match 'windows-helper\.js|__forge-plugin-host'
   } |
   Select-Object ProcessId, ParentProcessId, Name
 ```
 
-Expected: `git diff --check` exits 0; only generated `zcode-cua/dist/**` changes remain; no orphan Helper/plugin-host process remains. Do not terminate unrelated user processes.
+Expected: `git diff --check` exits 0; only generated `forge-cua/dist/**` changes remain; no orphan Helper/plugin-host process remains. Do not terminate unrelated user processes.
 
 - [ ] **Step 6: Commit generated artifacts**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 git add dist
 git commit -m "build(windows): regenerate clipboard artifacts"
 ```
@@ -1461,7 +1461,7 @@ git commit -m "build(windows): regenerate clipboard artifacts"
 - [ ] **Step 7: Final clean-tree and commit audit**
 
 ```powershell
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 git status --short --branch
 git log -5 --oneline
 

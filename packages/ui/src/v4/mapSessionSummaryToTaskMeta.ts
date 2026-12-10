@@ -3,7 +3,7 @@
 // Note: summary.sessionEnded has the semantics of "successful turn closed" (true on completedSuccess), and is not a deletion;
 // session.removed only removes the live detail, and persistent row deletion is still decided by the tasks-index row/tombstone.
 import type { TraceId, SparkProvider, SparkTaskMeta } from "@spark/shared";
-import type { SessionSummary } from "@spark/shared/zcode-protocol-v4";
+import type { SessionSummary } from "@spark/shared/forge-protocol-v4";
 import {
   attachTaskListRowActivity,
   type TaskListMetaWithActivity,

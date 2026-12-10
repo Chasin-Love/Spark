@@ -33,7 +33,7 @@ The current `freat/shell-fix` already has quite a few correct capabilities, but 
 - `apps/spark-cli/packages/core/src/runtime/methods/resume.ts` reads the snapshot, falls back, and inserts the drift reminder directly.
 - `apps/spark-cli/packages/core/src/runtime/methods/events.ts` persists the snapshot directly.
 - `apps/spark-cli/packages/bootstrap/src/app/create-app.ts` maintains a local `bashShellSelectionPrepared`, duplicating the runtime-internal selection state.
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts` resolves and passes the shell candidate in create/resume/send and more.
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts` resolves and passes the shell candidate in create/resume/send and more.
 
 This forces later maintainers to understand seven places of logic at once: protocol, bootstrap, runtime config, context, resume, persistence, and executor, making it easy to keep missing entries like `/goal`, workflow, steer, deferred draft, and resume.
 
@@ -127,7 +127,7 @@ runtime.initializeSessionShellEnvironmentIfNeeded(candidate)
   - Remove local `bashShellSelectionPrepared`; runtime owner decides if initialization is needed.
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/types.ts`
   - Keep `bashShellSelection` as boundary candidate; add optional app-level `platform` if bootstrap default resolution must preserve protocol test/platform injection.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
   - Keep protocol setting-to-selection resolver, but only pass candidate to user execution boundary/send.
 - Modify: `docs/runtime-tools/bash-effective-shell-snapshot.md`
   - Update spec to name `session-shell-environment.ts` as single owner.
@@ -135,7 +135,7 @@ runtime.initializeSessionShellEnvironmentIfNeeded(candidate)
 - Test: `apps/spark-cli/packages/core/tests/runtime-persistence.test.ts`
 - Test: `apps/spark-cli/packages/core/tests/subagent-explore.test.ts`
 - Test: `apps/spark-cli/packages/core/tests/bash-handler.test.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 ---
 
@@ -728,8 +728,8 @@ Expected: tests cover restored snapshot, stale snapshot fallback, legacy session
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/workflow-methods.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/workflow-facade.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/script-workflow-methods.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Interfaces:**
 - Consumes: `runtime.initializeSessionShellEnvironmentIfNeeded(candidate)`
@@ -737,13 +737,13 @@ Expected: tests cover restored snapshot, stale snapshot fallback, legacy session
 
 - [ ] **Step 1: Add app-level platform injection for default shell resolution**
 
-In `apps/spark-cli/packages/bootstrap/src/app/types.ts`, add to `ZCodeAppOptions`:
+In `apps/spark-cli/packages/bootstrap/src/app/types.ts`, add to `ForgeAppOptions`:
 
 ```ts
 platform?: NodeJS.Platform | string;
 ```
 
-In `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`, pass protocol platform through when creating app options:
+In `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`, pass protocol platform through when creating app options:
 
 ```ts
 platform: context.deps.platform,
@@ -822,7 +822,7 @@ Do not pass shell selection through `session/create` for non-resume draft creati
 
 - [ ] **Step 6: Update protocol tests**
 
-In `zcode-protocol.test.ts`, assert:
+In `forge-protocol.test.ts`, assert:
 
 - deferred `session/create` does not initialize shell selection
 - first `session/send` initializes shell selection from current setting candidate
@@ -837,7 +837,7 @@ Use existing test helpers around lines where `recordShellInitialization()` is al
 Run:
 
 ```bash
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts
 ```
 
 Expected: protocol tests pass.
@@ -1079,7 +1079,7 @@ Expected: all selected core tests pass.
 Run:
 
 ```bash
-pnpm --filter @spark/bootstrap exec vitest run tests/zcode-protocol.test.ts
+pnpm --filter @spark/bootstrap exec vitest run tests/forge-protocol.test.ts
 ```
 
 Expected: protocol shell initialization, deferred draft, resume, and send tests pass.

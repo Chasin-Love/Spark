@@ -12,7 +12,7 @@
 // Structure: the lifecycle converges in the pure controller startDraftSessionPrewarm (unit-testable, no React dependency),
 // and useDraftSessionPrewarm only does effect wiring and exposes the owner-scoped binding.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { CommandAck, CommandType, SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, CommandType, SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 
 type DispatchCommand = (

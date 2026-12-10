@@ -442,7 +442,7 @@ Content:
 - Do not compact midway through a streaming delta.
 - Do not stuff all memory files into every provider request.
 - Do not let compact automatically write long-term memory.
-- Do not add `ZCODE_` environment variables.
+- Do not add `FORGE_` environment variables.
 - Do not merge and launch the memory write path and read path all at once.
 
 ## 5. Risks

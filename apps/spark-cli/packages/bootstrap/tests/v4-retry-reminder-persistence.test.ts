@@ -8,18 +8,18 @@ import {
   type Model,
   type ModelRequest,
 } from "@spark/contracts";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../core/src/runtime/internal.js";
 import { createTestAgentRuntime } from "../../core/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../core/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../core/tests/test-event-store.js";
 import type { SparkApp } from "../src/app/types.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 const PREFIX = "PRESERVED_PREFIX_INPUT";
 const INPUT = "ORIGINAL_RETRY_INPUT";

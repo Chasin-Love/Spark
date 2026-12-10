@@ -105,7 +105,7 @@ export function createPluginUiResourceSubscriptions(
           ...(request?.cursor ? { cursor: request.cursor } : {}),
         })) as unknown as ListResourceTemplatesResult;
       };
-      // resources/subscribe is a Spark extension (announcing experimental["zcode/resourceSubscribe"]), and spec methods use the two-argument form.
+      // resources/subscribe is a Spark extension (announcing experimental["forge/resourceSubscribe"]), and spec methods use the two-argument form.
       bridge.setRequestHandler("resources/subscribe", async (request) => {
         await subscribe(request.params.uri);
         return {};

@@ -58,7 +58,7 @@ function pageHtml(): string {
     { length: SLIDE_COUNT },
     (_, index) => `<section class="slide" id="s${index + 1}"><h2>Slide ${index + 1}</h2></section>`,
   ).join("");
-  return `<!doctype html><html data-zcode-design><head><title>${PAGE_TITLE}</title>
+  return `<!doctype html><html data-forge-design><head><title>${PAGE_TITLE}</title>
 <link rel="stylesheet" href="style.css"></head><body><h1 id="title">E2E_PAGE_TOOLS</h1>${slides}</body></html>`;
 }
 
@@ -72,12 +72,12 @@ describe("BU-E2E-023：内置浏览器设备预设、导出、file:// 自动刷�
   let saveDialog: ElectronMock;
 
   before(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "zcode-e2e-design-page-"));
+    tempDir = await mkdtemp(join(tmpdir(), "forge-e2e-design-page-"));
     await writeFile(join(tempDir, "index.html"), pageHtml(), "utf8");
     await writeFile(join(tempDir, "style.css"), styleCss("rgb(255, 0, 0)"), "utf8");
     await writeFile(join(tempDir, "unrelated.txt"), "v1", "utf8");
-    // Local HTML is loaded through the zcode-html:// preview protocol, and the guest's address is not file://
-    pagePrefix = "zcode-html://";
+    // Local HTML is loaded through the forge-html:// preview protocol, and the guest's address is not file://
+    pagePrefix = "forge-html://";
     site = await startFixtureServer((_request, response) => {
       response.setHeader("content-type", "text/html; charset=utf-8");
       response.end(`<!doctype html><title>${SITE_TITLE}</title><p>site</p>`);
@@ -193,7 +193,7 @@ describe("BU-E2E-023：内置浏览器设备预设、导出、file:// 自动刷�
       pagePrefix,
       `(() => { const frame = document.createElement("iframe");
         frame.srcdoc = ${JSON.stringify(
-          `<script>parent.postMessage({ __zcodeDesign: 1, events: [{ type: "slide-changed", index: 1, count: ${SLIDE_COUNT} }] }, "*");</script>`,
+          `<script>parent.postMessage({ __forgeDesign: 1, events: [{ type: "slide-changed", index: 1, count: ${SLIDE_COUNT} }] }, "*");</script>`,
         )};
         document.body.appendChild(frame); return true; })()`,
     );
@@ -394,7 +394,7 @@ async function postSlideChanged(index: number, padding?: string): Promise<void> 
   };
   await guestEval(
     pagePrefix,
-    `window.postMessage({ __zcodeDesign: 1, events: [${JSON.stringify(event)}] }, "*"); true`,
+    `window.postMessage({ __forgeDesign: 1, events: [${JSON.stringify(event)}] }, "*"); true`,
   );
   if (padding) {
     await browser.pause(2_000);

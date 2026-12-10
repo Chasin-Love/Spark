@@ -5,7 +5,7 @@
   "skills": "skills",
   "extension": {
     "engines": {
-      "zcode": "^1.4.0"
+      "forge": "^1.4.0"
     }
   }
 }

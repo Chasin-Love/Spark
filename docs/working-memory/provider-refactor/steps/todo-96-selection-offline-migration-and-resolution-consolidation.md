@@ -42,7 +42,7 @@ Evidence of the read-only investigation: pure functions/in-memory SQLite and an 
 
 1. Keep the model ID as is; carry over only the determinable reasoning level from a genuinely old format. A level must not be deleted or defaulted because the current config does not support it.
 2. Migration must not read the current account connection, login identity, entitlement, Registry, Selection View or model candidates; reading old records and the static identity mapping is allowed.
-3. Cancel the migration entry's dependency on the full `ZCodeAccountAccess`; static conversion does not wait for login, network, remote connectivity or Provider initialization.
+3. Cancel the migration entry's dependency on the full `ForgeAccountAccess`; static conversion does not wait for login, network, remote connectivity or Provider initialization.
 4. Keep format validation. Illegal JSON and wrong field types are not a "temporarily unavailable model", and this item must not loosen parsing to swallow all of them.
 5. An existing current field wins, an explicit clear is not revived, and a bad new value is not repaired from the old field next to it. An explicit old `builtin:*` identity is still recognized by the established upgrade boundary even when stored in a structured field.
 6. Migration is idempotent, keeping the established rollback boundary of old files/fields and the existing CAS/transaction protection; history messages are not rewritten in bulk, and no continuous dual write of old and new is maintained.

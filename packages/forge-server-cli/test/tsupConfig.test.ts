@@ -13,7 +13,7 @@ import { loadBuiltinProviderConfig } from "../../../scripts/builtin-provider-con
 describe("server cli tsup config", () => {
   it("embeds the selected environment's Built-in config used by Server Core", async () => {
     const expected = await loadBuiltinProviderConfig();
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
+    expect(JSON.parse(SERVER_CLI_DEFINES.__FORGE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
       expected.content,
     );
   });
@@ -21,13 +21,13 @@ describe("server cli tsup config", () => {
   it("embeds the product version and the Source Server compatibility floor", () => {
     const rootPackageJson = JSON.parse(
       readFileSync(resolve(import.meta.dirname, "../../../package.json"), "utf8"),
-    ) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
+    ) as { version: string; forgeCompatibility?: { minCompatibleVersion?: string } };
 
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_VERSION__)).toBe(rootPackageJson.version);
+    expect(JSON.parse(SERVER_CLI_DEFINES.__FORGE_VERSION__)).toBe(rootPackageJson.version);
     // 缺少这个 define 时 shared 的 SPARK_MIN_COMPATIBLE_VERSION 会回退为产品版本，
     // Desktop 与远端 Server 的兼容性判定就失去了独立的下限。
-    expect(JSON.parse(SERVER_CLI_DEFINES.__ZCODE_MIN_COMPATIBLE_VERSION__)).toBe(
-      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+    expect(JSON.parse(SERVER_CLI_DEFINES.__FORGE_MIN_COMPATIBLE_VERSION__)).toBe(
+      rootPackageJson.forgeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
     );
   });
 });
@@ -41,7 +41,7 @@ describe("real ESM Server bundle", () => {
   let runtimeDir = "";
 
   beforeAll(async () => {
-    runtimeDir = await mkdtemp(join(tmpdir(), "zcode-server-bundle-"));
+    runtimeDir = await mkdtemp(join(tmpdir(), "forge-server-bundle-"));
     await execFileAsync(process.execPath, [tsupCli, "--out-dir", runtimeDir, "--silent"], {
       cwd: packageRoot,
       timeout: 25_000,
@@ -72,7 +72,7 @@ describe("real ESM Server bundle", () => {
       },
     );
     expect(JSON.parse(stdout)).toEqual({
-      product: "zcode-server",
+      product: "forge-server",
       version: expect.any(String),
     });
   });

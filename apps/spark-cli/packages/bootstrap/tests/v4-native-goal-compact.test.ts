@@ -2,12 +2,12 @@
 // verifying the state-machine barrier ported from old server-operations compactSession/goalSession stays faithful at the native layer:
 // compact dedup idempotency, active /goal enqueue, repeated set converging to replace, and the lock lifecycle of goal continuation.
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   return {

@@ -219,7 +219,7 @@ const hasProject= db.prepare('PRAGMA table_info(tasks)').all().some(row=>row.nam
 const result={injected,tasks:db.prepare('SELECT task_id,workspace_key,'+(hasProject?'project_id':'NULL AS project_id')+' FROM tasks').all(),projects:tables.has('projects')?db.prepare('SELECT project_id,name FROM projects WHERE deleted=0').all():[],roots:tables.has('project_roots')?db.prepare('SELECT project_id,root_path FROM project_roots').all():[],aliases:tables.has('workspace_alias')?db.prepare('SELECT * FROM workspace_alias').all():[],ledgers:tables.has('workspace_migration_ledger')?db.prepare('SELECT * FROM workspace_migration_ledger').all():[],conflicts:tables.has('workspace_migration_conflicts')?db.prepare('SELECT task_id,source_key,canonical_key FROM workspace_migration_conflicts').all():[]};
 db.close();process.stdout.write(JSON.stringify(result));\n`,
   );
-  const remoteRoot = "/home/" + config.username + "/r3-workspace-a/.zcode-e2e/history-fixture";
+  const remoteRoot = "/home/" + config.username + "/r3-workspace-a/.forge-e2e/history-fixture";
   expect((await runSSHCommand(config, `mkdir -p '${remoteRoot}'`)).code).toBe(0);
   await uploadSSHFixtureFile(config, script, `${remoteRoot}/history-store.mjs`);
   // The conflict must be injected after the old program stops and before the current program starts; the old main chain has no Server runtime and must not run the migration early.
@@ -346,14 +346,14 @@ async function selectMigratedTask(taskId: string, facts: Record<string, unknown>
       after: await browser.execute(() => {
         const state = (
           window as Window & {
-            __zcodeTabStoreE2E?: {
+            __forgeTabStoreE2E?: {
               getState(): {
                 activeWorkspaceIdentity?: string | null;
                 tabs?: Array<{ workspaceIdentity?: string; remoteSessionId?: string }>;
               };
             };
           }
-        ).__zcodeTabStoreE2E?.getState();
+        ).__forgeTabStoreE2E?.getState();
         return {
           activeIdentity: state?.activeWorkspaceIdentity,
           tabs: state?.tabs?.map((tab) => ({

@@ -68,7 +68,7 @@ The harness refuses to burn billed model calls into a wall. It blocks (exit 0,
 - **screen locked** — `CGSSessionScreenIsLocked == true`. Behind the loginwindow
   shield AX returns `-25211` and AppleEvents time out (`-1712`); no app is
   actuable. (This is the same blocker documented in the MEMORY note
-  `zcode-cua-m09-unlocked-console-verify`: locked-screen live runs are
+  `forge-cua-m09-unlocked-console-verify`: locked-screen live runs are
   `infra_fail`, not real failures.)
 - **Accessibility not trusted** — `AXIsProcessTrusted() == false` for the python
   executable running the server. `get_app_state` fail-closes with

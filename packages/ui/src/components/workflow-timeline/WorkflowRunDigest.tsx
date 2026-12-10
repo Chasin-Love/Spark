@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { TID_CHAT_WORKFLOW_RUN_DIGEST } from "@spark/shared";
 import { testId } from "@spark/shared/test-ids";
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";

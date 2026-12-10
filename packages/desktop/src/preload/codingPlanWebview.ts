@@ -6,15 +6,15 @@ import {
 } from "@spark/shared";
 
 // The Coding Plan official-site page preload:
-// - mounts window.zcodeBridge in the site page's main world, exposing three capabilities:
+// - mounts window.forgeBridge in the site page's main world, exposing three capabilities:
 //   1) notifyPurchaseComplete: notifies the host renderer via sendToHost after purchase completes;
 //   2) getLang / onLangChange: reads the App's current locale and subscribes to runtime switches;
 //   3) getReportContext: reads the purchase-source context the App injects;
 //   4) openExternal: opens external links in the system default browser. <a target="_blank"> in the webview
 //      is routed by setWindowOpenHandler to an internal Browser tab by default, but the site wants
 //      external links like terms/management to open the system browser directly, so the site script intercepts them and forwards through this method.
-// - getLang reads the main world's window.__zcodeLang__ (injected by the App via executeJavaScript);
-//   onLangChange listens for the zcode-coding-plan-lang-change CustomEvent in the main world
+// - getLang reads the main world's window.__forgeLang__ (injected by the App via executeJavaScript);
+//   onLangChange listens for the forge-coding-plan-lang-change CustomEvent in the main world
 //   (likewise dispatched by the App via executeJavaScript on locale changes).
 //   Because the whole bridge mounts on the main world through contextBridge.executeInMainWorld,
 //   sharing one window with page scripts, events get through.
@@ -25,11 +25,11 @@ import {
 // Injection timing: when Electron's webview will-attach-webview hook judges by params.src that this is the site purchase page,
 // it switches webPreferences.preload to this file (see desktopWindowChrome.ts).
 
-const PUBLIC_BRIDGE_KEY = "zcodeBridge";
-const NATIVE_BRIDGE_KEY = "__zcodeCodingPlanWebviewNativeBridge__";
-const LANG_VAR = "__zcodeLang__";
-const LANG_CHANGE_EVENT = "zcode-coding-plan-lang-change";
-const REPORT_CONTEXT_VAR = "__zcodeReportContext__";
+const PUBLIC_BRIDGE_KEY = "forgeBridge";
+const NATIVE_BRIDGE_KEY = "__forgeCodingPlanWebviewNativeBridge__";
+const LANG_VAR = "__forgeLang__";
+const LANG_CHANGE_EVENT = "forge-coding-plan-lang-change";
+const REPORT_CONTEXT_VAR = "__forgeReportContext__";
 
 function isTrustedCodingPlanBridgeLocation(): boolean {
   try {
@@ -45,7 +45,7 @@ function isTrustedCodingPlanBridgeLocation(): boolean {
     if (!url.pathname.includes("coding-plan")) return false;
     if (url.searchParams.get("embedded") === "app") return true;
     // The PayPal return page itself carries no embedded=app, but returnTo points back to the embedded purchase page;
-    // after paying successfully, that page still needs zcodeBridge.notifyPurchaseComplete to tell the App to refresh model settings.
+    // after paying successfully, that page still needs forgeBridge.notifyPurchaseComplete to tell the App to refresh model settings.
     if (!url.pathname.endsWith("/coding-plan/payment/callback")) return false;
     const returnTo = url.searchParams.get("returnTo");
     if (!returnTo) return false;
@@ -134,7 +134,7 @@ if (isTrustedCodingPlanBridgeLocation()) {
           return value as CodingPlanReportContext;
         },
         // Subscribe to App locale runtime changes, returning an unsubscribe function.
-        // On App locale changes, the zcode-coding-plan-lang-change event is dispatched via executeJavaScript.
+        // On App locale changes, the forge-coding-plan-lang-change event is dispatched via executeJavaScript.
         onLangChange(callback: (locale: "zh-CN" | "en-US") => void) {
           const handler = (event: Event) => {
             const detail = (event as CustomEvent<{ locale?: unknown }>).detail;

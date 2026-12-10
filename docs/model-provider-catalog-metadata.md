@@ -3,7 +3,7 @@
 > Historical doc: the approach described here was first superseded by the OpenCode config transition, then by the Provider Refactor.
 > The current authoritative design lives in `docs/working-memory/provider-refactor/design/`;
 > `docs/model-provider-opencode-config.md` is likewise kept only as a historical migration record. This doc describes the superseded
-> `models_catalog_china_llm_zcode_2026-06-03.json` and `model-providers.v2.json`
+> `models_catalog_china_llm_forge_2026-06-03.json` and `model-providers.v2.json`
 > approach, kept only as historical background.
 
 ## Scope
@@ -15,7 +15,7 @@ This feature brings the development-stage China LLM catalog, provider display or
 `modelProviderService.getCatalogProviders(sourceId)` uniformly returns in-app catalog models:
 
 - `models-dev`: converted from the models.dev schema into the unified catalog.
-- `china-llm-zcode-dev`: reads `models_catalog_china_llm_zcode_2026-06-03.json` at the repo root.
+- `china-llm-forge-dev`: reads `models_catalog_china_llm_forge_2026-06-03.json` at the repo root.
 
 The China LLM catalog's `endpoints.baseURL + endpoints.paths[kind]` is the full request URL. Before being written into the agent registry it is normalized to the API base URL the runtime SDK needs, so the OpenAI compatible SDK never generates a duplicate path when appending `/chat/completions`.
 
@@ -25,7 +25,7 @@ In the historical approach, user provider config persisted to a standalone v2 fi
 
 ```json
 {
-  "schemaVersion": "zcode.model-providers.v2",
+  "schemaVersion": "forge.model-providers.v2",
   "providers": []
 }
 ```

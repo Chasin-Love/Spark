@@ -3,7 +3,7 @@
 // ============================================================
 // The labels answer 'which capabilities this session used', add-only and never removed: compact, rewind and cold recovery do not revoke them. The runtime's
 // sessionFeatures is the single source of truth; instrumentation goes only through recordSessionFeature, outbound requests are snapshotted by the runtime model handle
-// on every call, and the adapter writes them as `x-zcode-session-features`.
+// on every call, and the adapter writes them as `x-forge-session-features`.
 //
 // State lives on the runtime field, not config: a workflow child actor expands its parent runtime's entire config,
 // and putting it in config would hand the parent session's labels to the child session.

@@ -239,7 +239,7 @@ it("does not wake a sealed subagent runtime for background Bash completion", asy
     {
       mode: "yolo",
       taskType: "subagent_child",
-      workingDirectory: "/tmp/zcode-sealed-subagent-bg-bash",
+      workingDirectory: "/tmp/forge-sealed-subagent-bg-bash",
     },
     {
       ...mcsCapableModelConnectionDeps(),
@@ -579,7 +579,7 @@ it("cancels subagent background Bash after the subagent max runtime", async () =
         mode: "yolo",
         taskType: "subagent_child",
         subagents: { backgroundBashMaxMs: 10 },
-        workingDirectory: "/tmp/zcode-subagent-bash-timeout",
+        workingDirectory: "/tmp/forge-subagent-bash-timeout",
       },
       {
         ...mcsCapableModelConnectionDeps(),
@@ -759,7 +759,7 @@ it("cancels running subagent background Bash tasks when the subagent turn is can
   const cancelled: string[] = [];
   const runtime = new AgentRuntime(
     createSessionId("subagent-background-bash-cancel-cleanup"),
-    { mode: "yolo", taskType: "subagent_child", workingDirectory: "/tmp/zcode-child-cancel" },
+    { mode: "yolo", taskType: "subagent_child", workingDirectory: "/tmp/forge-child-cancel" },
     {
       ...mcsCapableModelConnectionDeps(),
       eventStore: createTestSessionEventStore(),

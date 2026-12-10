@@ -86,7 +86,7 @@ export function collectBuildMetadata() {
   return {
     appVersion: normalizeVersion(rootPackageJson.version),
     minCompatibleVersion: normalizeVersion(
-      rootPackageJson.zcodeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
+      rootPackageJson.forgeCompatibility?.minCompatibleVersion ?? rootPackageJson.version,
     ),
     buildCommitId: resolveCommitId(),
     buildTime: new Date().toISOString(),

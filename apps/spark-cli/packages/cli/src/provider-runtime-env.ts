@@ -15,7 +15,7 @@ import {
 import { resolveRuntimeSparkEndpointOrigin, SPARK_VERSION } from "@spark/shared";
 import type { CliEnv } from "./env.js";
 
-export const SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "zcode-provider/zcode-builtin.json";
+export const SEA_SPARK_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "forge-provider/forge-builtin.json";
 
 export function createCliProviderRefreshReporter(
   stderr: Pick<NodeJS.WriteStream, "write"> = process.stderr,
@@ -152,8 +152,8 @@ async function resolveBundledSparkBuiltinProviderConfig(input: {
   // A global bin can be a symlink; bundled config must be located relative to the real entry.
   const entryDirectory = dirname(realpathSync(resolve(entrypoint)));
   const candidates = [
-    join(entryDirectory, "provider", "zcode-builtin.json"),
-    resolve(entryDirectory, "../../../../../config/provider/zcode-builtin.json"),
+    join(entryDirectory, "provider", "forge-builtin.json"),
+    resolve(entryDirectory, "../../../../../config/provider/forge-builtin.json"),
   ];
   const candidate = candidates.find((filePath) => existsSync(filePath));
   if (candidate) return candidate;

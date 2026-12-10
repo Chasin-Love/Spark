@@ -106,7 +106,7 @@ describe(`${MARKER}: Supervisor 写状态前失败时连接错误带出原因`, 
 
     // The lock is held by a live process with a matching identity, so the connection must fail; the original first sentence is kept, and the parentheses carry the Supervisor's lock-failure summary.
     expect(connectError).toBeDefined();
-    expect(rawError).toContain("supervisor: Another ZCode Server instance is already running");
+    expect(rawError).toContain("supervisor: Another Forge Server instance is already running");
     if (serviceMode) {
       // OS service: every new Supervisor exits when taking the lock, systemd restarts per Restart=on-failure until it gives up, and the CLI waits out the full budget.
       expect(rawError).toMatch(/^Timed out waiting for Server ready \(/);
@@ -115,7 +115,7 @@ describe(`${MARKER}: Supervisor 写状态前失败时连接错误带出原因`, 
     } else {
       // detached fallback: the Supervisor forked by the CLI exits early, and the original "; check …status.json" is replaced by the failure summary.
       expect(rawError).toMatch(
-        /^ZCode Server daemon exited before ready \(code=1 signal=none\) \(/,
+        /^Forge Server daemon exited before ready \(code=1 signal=none\) \(/,
       );
       expect(rawError).not.toContain("service:");
       expect(failure?.code).toBe("remote-connection-unknown");

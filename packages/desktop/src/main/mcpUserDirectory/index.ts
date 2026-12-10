@@ -38,7 +38,7 @@ interface DirectoryMcpDescriptor {
 
 const SPARK_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
   source: "sparkagentmcp",
-  directorySource: "zcode",
+  directorySource: "forge",
   userConfigDirSegments: [".spark", "cli"],
   workspaceConfigDirSegments: [".spark"],
   fileName: "config.json",
@@ -346,14 +346,14 @@ async function readDirectoryServersFromPreferredSources(
   scope: Exclude<McpScope, "common">,
   workspacePath?: string,
 ): Promise<NativeMcpServerRecord[]> {
-  const zcodeServers = await readDirectoryServersFromFile(
+  const forgeServers = await readDirectoryServersFromFile(
     SPARK_MCP_DESCRIPTOR,
     scope,
     workspacePath,
   );
   // `.spark` is the strong-priority source; as long as an MCP server is read from it, the same scope's `.agents` no longer participates.
-  if (zcodeServers.length > 0) {
-    return zcodeServers;
+  if (forgeServers.length > 0) {
+    return forgeServers;
   }
   return readDirectoryServersFromFile(AGENTS_MCP_DESCRIPTOR, scope, workspacePath);
 }

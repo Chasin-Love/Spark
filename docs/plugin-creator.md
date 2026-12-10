@@ -4,7 +4,7 @@
 
 2026-09-16: The plugin marketplace and plugin management User views share one "Add" menu with only two items, "Create Plugin" and "Add Plugin Marketplace"; no skill recording offered. The Workspace config view shows no marketplace write entry, and the empty-state "Browse Plugins" keeps its original behavior.
 
-Creating a plugin only opens a new task draft, prefilled with the official `plugin-creator@zcode-plugins-official`-provided `plugin-creator` Skill canonical reference and one trailing space. No auto-send, no model switch, no plugin install or enable. Uses the standard Root new-task orchestration and its draft persistence.
+Creating a plugin only opens a new task draft, prefilled with the official `plugin-creator@spark-plugins-official`-provided `plugin-creator` Skill canonical reference and one trailing space. No auto-send, no model switch, no plugin install or enable. Uses the standard Root new-task orchestration and its draft persistence.
 
 ```text
 Click create -> resolve Root new-task goal -> this workspace's skillsService.list
@@ -48,7 +48,7 @@ A standalone built-in content plugin `plugin-creator`, version 0.1.1, enabled by
 
 The Skill is organized as scaffold -> optional components -> validate -> install/update; the body routes to scripts and references. The scaffold uses the Node standard library with async IO, defaults to `<cwd>/plugins/<slug>`, normalizes names to lowercase hyphenated, and keeps directory name consistent with the manifest. Existing files refuse overwrite by default; explicit force updates selected files; marketplace-unrelated fields and entry order are preserved. Components only declare actually generated paths.
 
-Generates Spark `.zcode-plugin/plugin.json`; the marketplace listing carries display name and i18n. 2026-09-17 convergence: by default deliver source code, a test marketplace manifest and manual add/install/update/try guidance, with the user completing marketplace and install operations in the UI. Ordinary desktop users do not need to install CLI or Node; those with an existing dev runtime may use the helper scripts, without one they use file tools to prepare source and JSON. Check structure, asset paths and placeholders; only when a usable dev CLI already exists, additionally run `zcode plugins validate`, and when it was not run, do not claim protocol validation passed.
+Generates Spark `.forge-plugin/plugin.json`; the marketplace listing carries display name and i18n. 2026-09-17 convergence: by default deliver source code, a test marketplace manifest and manual add/install/update/try guidance, with the user completing marketplace and install operations in the UI. Ordinary desktop users do not need to install CLI or Node; those with an existing dev runtime may use the helper scripts, without one they use file tools to prepare source and JSON. Check structure, asset paths and placeholders; only when a usable dev CLI already exists, additionally run `forge plugins validate`, and when it was not run, do not claim protocol validation passed.
 
 ## Local Dev Marketplace Loop
 
@@ -88,7 +88,7 @@ Acceptance of the current instructions: without a global CLI/Node it can deliver
 | creator-dev-workflow   | Actual CLI create, register, install, version update | available/installed ID and version consistent; install directory separated from source; content updates take effect and explicit disables kept |
 | creator-manual-handoff | No CLI/Node, first add, existing plugin update, cancel/failure | Real directories and UI steps given; no auto register/install; no fabricated install references; incomplete states explicit |
 
-UI/draft owners: management and store components own display/entry, Root owns the new task, the Composer draft store owns prefill facts; Skill/Plugin content follows target host discovery. The shared menu, prefill builder and both searches are must-inspect, runtime is invariant-only. Codegraph was used for old-workspace locating; the implementation workspace has no index, read current source per the located files. The architecture gate's ui/zcode-cli is currently unmanaged, so gate passing cannot substitute semantic checks.
+UI/draft owners: management and store components own display/entry, Root owns the new task, the Composer draft store owns prefill facts; Skill/Plugin content follows target host discovery. The shared menu, prefill builder and both searches are must-inspect, runtime is invariant-only. Codegraph was used for old-workspace locating; the implementation workspace has no index, read current source per the located files. The architecture gate's ui/forge-cli is currently unmanaged, so gate passing cannot substitute semantic checks.
 
 The corresponding E2E stays in plugins/manual-review/pending, to be graduated separately after manual review; desktop wide Chinese light and narrow English dark cover display, remote-control identity covered by targeted unit tests; when real phone/SSH was not run it must be listed as pending verification.
 
@@ -114,4 +114,4 @@ The following are verification records of the earlier helper/CLI and UI implemen
 
 ## Plugin Creator Icon
 
-The official `plugin-creator@zcode-plugins-official` uses the local `packages/ui/src/assets/plugin-icons/plugin-creator.png` on store cards, installed strips, details and management lists: a blue gradient rounded building block with a white plus sign, transparent background, continuing the existing document plugin icon style. Old images in existing caches are overridden by this official identity's local icon; same-named plugins from other marketplaces keep their own listing icons.
+The official `plugin-creator@spark-plugins-official` uses the local `packages/ui/src/assets/plugin-icons/plugin-creator.png` on store cards, installed strips, details and management lists: a blue gradient rounded building block with a white plus sign, transparent background, continuing the existing document plugin icon style. Old images in existing caches are overridden by this official identity's local icon; same-named plugins from other marketplaces keep their own listing icons.

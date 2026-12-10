@@ -1,6 +1,6 @@
 import { FlaskConical } from "lucide-react";
 import { useCallback, useMemo } from "react";
-import type { ToolCallEvalWorkflowSnippetDisplay } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallEvalWorkflowSnippetDisplay } from "@spark/shared/forge-protocol-v4";
 import {
   CodeBlock,
   CodeBlockHeader,

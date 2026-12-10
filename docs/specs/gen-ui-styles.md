@@ -39,7 +39,7 @@ App styles.css → Gen UI dedicated variable mapping → existing HostContext �
 standalone export: the same visualize.css → light/dark defaults
 ```
 
-Font sizes/corners use the MCP standard variables; dedicated colors use the `zcode/genUiStyles` HostContext extension,
+Font sizes/corners use the MCP standard variables; dedicated colors use the `forge/genUiStyles` HostContext extension,
 validated by the shared schema as Gen UI CSS variable keys and string values. The standard variable object of the SDK is a strict
 enum and allows no custom keys. New variables live only in the Gen UI projection. Theme/font switching reuses the existing
 root-attribute observation and HostContext paths, adding no cache, timer or state source. The size protocol,

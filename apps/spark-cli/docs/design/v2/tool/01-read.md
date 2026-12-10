@@ -317,7 +317,7 @@ budget special fallback inside the Read handler, and the shared request media po
 - `ReadTool` is responsible for the schema, permissions and tool result serialization.
 - `FileReadService` is responsible for type recognition, range reads, the content budget and read cache updates.
 - File system I/O must go through `FileSystemPort`.
-- `FileSystemPort` may be implemented by a local Node adapter or a remote/ZCode protocol client adapter; the Read tool must not import `fs/promises` directly.
+- `FileSystemPort` may be implemented by a local Node adapter or a remote/Forge protocol client adapter; the Read tool must not import `fs/promises` directly.
 - PDF, image and notebook handling should be replaceable adapters, so the core tool does not depend directly on a specific library.
 - `readFileState` has one entry per file, recording `path`, `mtime`, `content`, `offset`, `limit` and whether it is a partial view; each Read overwrites the old record of the same file (rules in `17-read-file-state-resume.md`).
 - Every read and cache hit must carry a `traceId`, to ease replay and audit.

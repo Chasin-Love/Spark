@@ -12,7 +12,7 @@ import type {
 } from "./index.js";
 
 /**
- * The capability labels the session has used; the adapter writes them into the attribution header `x-zcode-session-features`
+ * The capability labels the session has used; the adapter writes them into the attribution header `x-forge-session-features`
  * （docs/design/v2/model/session-features-header.md）。
  * Vocabulary append-only, never renamed; deprecated labels keep their constants, names are never reused. Values must be lowercase snake_case.
  */

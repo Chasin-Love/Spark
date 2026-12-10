@@ -90,7 +90,7 @@ import { useModelSelectionServiceView } from "@/hooks/useModelSelectionView.js";
 import { useRootProviderSettingsSnapshot } from "@/root/useRootProviderSettingsSnapshot.js";
 import { useWebRemoteControlAuthSync } from "@/web-remote-control/app/useWebRemoteControlAuthSync.js";
 import { useRootOAuthEffects } from "@/root/useRootOAuthEffects.js";
-import { consumeZcodeJwtInvalidRestartMarker } from "@/root/zcodeJwtInvalidRestartMarker.js";
+import { consumeForgeJwtInvalidRestartMarker } from "@/root/forgeJwtInvalidRestartMarker.js";
 import { useDesktopNativeThemeSync } from "@/root/useDesktopNativeThemeSync.js";
 import { useRootPlatformEffects } from "@/root/useRootPlatformEffects.js";
 import { useRootWorkspaceActions } from "@/root/useRootWorkspaceActions.js";
@@ -311,7 +311,7 @@ function RootInner({
   // the automatic reasons (nothing configured at startup, expired session, after logout) are dropped, so the app always opens to the workspace.
   const [welcomeScreenOpenReason, setWelcomeScreenOpenReasonRaw] =
     useState<WelcomeScreenOpenReason | null>(() => {
-      consumeZcodeJwtInvalidRestartMarker();
+      consumeForgeJwtInvalidRestartMarker();
       return null;
     });
   const setWelcomeScreenOpenReason = useCallback(

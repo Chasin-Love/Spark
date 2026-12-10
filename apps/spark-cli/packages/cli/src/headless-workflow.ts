@@ -58,7 +58,7 @@ export const createHeadlessPermissionBroker = (): NonNullable<
 /**
  * The `type` of a dwf progress line in stream-json.
  *
- * Deliberately **not** in `sparkSessionEventTypeSchema` (`shared/src/zcode-protocol/index.ts`):
+ * Deliberately **not** in `sparkSessionEventTypeSchema` (`shared/src/forge-protocol/index.ts`):
  * that is a closed `z.enum` feeding the discriminated union of `sparkSessionEventSchema`; adding a value would make the
  * v3 app-server declare an event on the type surface that it never emits. stream-json is a CLI-private output format,
  * not bound by the strict protocol schema.

@@ -1,4 +1,4 @@
-import type { WorkflowRunProgressEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunProgressEnvelope } from "@spark/shared/forge-protocol-v4";
 import type { ModelSelection, SparkModelOption } from "@spark/shared";
 import type {
   CollaborationMode,

@@ -163,28 +163,28 @@ export function createAgentTraceSampler(ratio = AGENT_TRACE_SAMPLE_RATIO): Sampl
 
 export function metricViews(): ViewOptions[] {
   return [
-    histogramView("zcode.agent.turn.duration", [1, 5, 10, 30, 60, 300, 600]),
-    histogramView("zcode.model.*.duration", [0.25, 1, 2, 5, 10, 30, 60, 120]),
+    histogramView("forge.agent.turn.duration", [1, 5, 10, 30, 60, 300, 600]),
+    histogramView("forge.model.*.duration", [0.25, 1, 2, 5, 10, 30, 60, 120]),
     histogramView(
-      "zcode.context.compaction.duration",
+      "forge.context.compaction.duration",
       [0.01, 0.05, 0.1, 0.5, 1, 5, 30, 120, 300, 600],
     ),
     histogramView(
-      "zcode.detached.operation.duration",
+      "forge.detached.operation.duration",
       [0.01, 0.05, 0.1, 0.5, 1, 5, 30, 120, 300, 600],
     ),
-    histogramView("zcode.agent.step.duration", [0.01, 0.05, 0.1, 0.5, 1, 5, 30, 120, 300, 600]),
-    histogramView("zcode.tool.execution.duration", [0.01, 0.1, 0.5, 1, 5, 30, 120, 300]),
+    histogramView("forge.agent.step.duration", [0.01, 0.05, 0.1, 0.5, 1, 5, 30, 120, 300, 600]),
+    histogramView("forge.tool.execution.duration", [0.01, 0.1, 0.5, 1, 5, 30, 120, 300]),
     histogramView(
-      "zcode.command.execution.duration",
+      "forge.command.execution.duration",
       [0.01, 0.05, 0.1, 0.5, 1, 5, 30, 120, 300, 600],
     ),
-    histogramView("zcode.*.time_to_first_*", [0.25, 0.5, 1, 2, 5, 10, 30, 60]),
-    histogramView("zcode.model.call.attempts", [1, 2, 3, 5, 8]),
-    cardinalityView("zcode.model.attempt.tokens"),
-    cardinalityView("zcode.model.attempt.stream_stall.count"),
-    cardinalityView("zcode.telemetry.creation_drop.count"),
-    cardinalityView("zcode.telemetry.abandoned.count"),
+    histogramView("forge.*.time_to_first_*", [0.25, 0.5, 1, 2, 5, 10, 30, 60]),
+    histogramView("forge.model.call.attempts", [1, 2, 3, 5, 8]),
+    cardinalityView("forge.model.attempt.tokens"),
+    cardinalityView("forge.model.attempt.stream_stall.count"),
+    cardinalityView("forge.telemetry.creation_drop.count"),
+    cardinalityView("forge.telemetry.abandoned.count"),
   ];
 }
 
@@ -244,15 +244,15 @@ function telemetryResourceAttributes(
       : undefined,
     "service.name": resource.serviceName,
     "service.version": resource.cliVersion,
-    "zcode.build.commit_id": resource.buildCommitId,
-    "zcode.device.installation_id": options.includeInstallationId
+    "forge.build.commit_id": resource.buildCommitId,
+    "forge.device.installation_id": options.includeInstallationId
       ? resource.installationId
       : undefined,
-    "zcode.product.version": resource.productVersion,
-    "zcode.runtime.distribution": resource.runtimeDistribution,
-    "zcode.runtime.surface": resource.runtimeSurface,
-    "zcode.telemetry.schema_owner": "cli",
-    "zcode.telemetry.schema_version": TELEMETRY_SCHEMA_VERSION,
+    "forge.product.version": resource.productVersion,
+    "forge.runtime.distribution": resource.runtimeDistribution,
+    "forge.runtime.surface": resource.runtimeSurface,
+    "forge.telemetry.schema_owner": "cli",
+    "forge.telemetry.schema_version": TELEMETRY_SCHEMA_VERSION,
   });
 }
 

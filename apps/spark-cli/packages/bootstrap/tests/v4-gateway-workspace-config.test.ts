@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 import type {
   WorkspaceConfigState,
   WorkspaceConfigTopicFrame,
-} from "@spark/shared/zcode-protocol-v4";
-import { workspaceConfigTopic } from "@spark/shared/zcode-protocol-v4";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { workspaceConfigTopic } from "@spark/shared/forge-protocol-v4";
+import { ConversationV4Gateway } from "../src/forge-protocol-v4/index.js";
 
 const configA: WorkspaceConfigState = {
   configOptions: [

@@ -192,7 +192,7 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "settings.shortcuts.title",
     groupId: "basics",
   },
-  // Workspace search scope (.zcodeignore): basic workspace behavior config for all users, placed at the end of basic settings.
+  // Workspace search scope (.forgeignore): basic workspace behavior config for all users, placed at the end of basic settings.
   {
     id: "workspaceFileSearch",
     icon: FileSearch,

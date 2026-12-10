@@ -225,17 +225,17 @@ import type {
 
 ### Step 1.5 — renderer platform impl（`main.tsx`）：转发到 preload（紧挨 `browserViewSetBounds`）
 
-在 renderer 构造 platform 对象处（`browserViewSetBounds` 转发的同一对象，`packages/desktop/src/renderer/main.tsx`）追加，桥接全局名沿用 `browserViewSetBounds` 用的同一个（下例以 `window.zcodePlatform` 表示，改成本文件里 `browserViewSetBounds` 实际引用的那个全局）：
+在 renderer 构造 platform 对象处（`browserViewSetBounds` 转发的同一对象，`packages/desktop/src/renderer/main.tsx`）追加，桥接全局名沿用 `browserViewSetBounds` 用的同一个（下例以 `window.forgePlatform` 表示，改成本文件里 `browserViewSetBounds` 实际引用的那个全局）：
 
 ```ts
   browserViewNavigate: (payload) =>
-    window.zcodePlatform.browserViewNavigate(payload),
-  browserViewGoBack: (payload) => window.zcodePlatform.browserViewGoBack(payload),
+    window.forgePlatform.browserViewNavigate(payload),
+  browserViewGoBack: (payload) => window.forgePlatform.browserViewGoBack(payload),
   browserViewGoForward: (payload) =>
-    window.zcodePlatform.browserViewGoForward(payload),
-  browserViewReload: (payload) => window.zcodePlatform.browserViewReload(payload),
+    window.forgePlatform.browserViewGoForward(payload),
+  browserViewReload: (payload) => window.forgePlatform.browserViewReload(payload),
   browserViewOpenDevTools: (payload) =>
-    window.zcodePlatform.browserViewOpenDevTools(payload),
+    window.forgePlatform.browserViewOpenDevTools(payload),
 ```
 
 ### Step 1.6 — main：`ipcMain.handle` 导航 handler（紧挨 `BrowserViewSetBounds` handler）
@@ -525,7 +525,7 @@ renderer platform impl（`main.tsx`）转发：
 
 ```ts
   onBrowserViewState: (listener) =>
-    window.zcodePlatform.onBrowserViewState(listener),
+    window.forgePlatform.onBrowserViewState(listener),
 ```
 
 **verify（Task 2 整体）**：

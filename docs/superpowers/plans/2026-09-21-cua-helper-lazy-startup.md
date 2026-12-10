@@ -22,7 +22,7 @@
 - 禁止整文件跑 oxfmt（`fmt:check` 基线本身红；只格式化自己新增的行）。
 - 不考虑 Linux；darwin/win32 之外平台行为维持现状。
 
-**zcode-cua 仓库（producer，worktree：`/Users/dev/.codex/worktrees/cua-refactor/zcode-cua`）**
+**forge-cua 仓库（producer，worktree：`/Users/dev/.codex/worktrees/cua-refactor/forge-cua`）**
 
 - 提交必须带 lore trailers：标题 + 叙事段落 + `Confidence:` + `Scope-risk:` + `Tested:`/`Not-tested:`；本地预检
   `python3 scripts/validate_lore_commit.py --range origin/main..HEAD`。缺任一项 `commit_lore_review` 红，且挂掉会让
@@ -30,7 +30,7 @@
 - `dist/` 是 git-tracked 且就是包本体：改 src 必须同一 commit 重建 dist。重建前确认 `node_modules`
   不是软链（worktree 常软链到主克隆；是则 `rm node_modules` 摘链后 `corepack pnpm install --frozen-lockfile`）。
 - producer pin 只能用脚本改：`pnpm --filter @spark/cua-plugin bump:producer <完整40位sha>`（在 z-code 仓库跑；
-  producer worktree 场景先 `export SPARK_CUA_REPO=/Users/dev/.codex/worktrees/cua-refactor/zcode-cua`）。
+  producer worktree 场景先 `export SPARK_CUA_REPO=/Users/dev/.codex/worktrees/cua-refactor/forge-cua`）。
   手改 `pnpm-workspace.yaml` 的 SHA 会被 `check-cua-baseline.mjs` 拒绝；pin 目标必须已推到远端。**必须全 sha**（短前缀会造混合 sha）。
 - 两仓库都提交后立刻 push（并发会话 amend 吞 commit 的历史教训；pin 只信远端 ref）。
 
@@ -53,7 +53,7 @@
 | `packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts` | Modify | 各任务对应测试收敛 |
 | `packages/services/test/agentProxyEnv.test.ts` | Verify-only | 其源码文本守卫锚定 `resolveSpawnEnv: async (`，不得破坏 |
 
-**zcode-cua 仓库**
+**forge-cua 仓库**
 
 | 文件 | 动作 | 职责 |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ git push -u origin feat/cua-helper-lazy-startup
 
 ### Task 3: producer——win32 fork 分支 + 删预热（MR2-producer）
 
-**仓库：** `/Users/dev/.codex/worktrees/cua-refactor/zcode-cua`，**新建分支** `feat/win-lazy-fork`（基于 origin/main，浅克隆先 `git fetch --deepen=300`）。
+**仓库：** `/Users/dev/.codex/worktrees/cua-refactor/forge-cua`，**新建分支** `feat/win-lazy-fork`（基于 origin/main，浅克隆先 `git fetch --deepen=300`）。
 
 **Files:**
 - Modify: `src/tools/computer-use-runtime.ts`
@@ -244,13 +244,13 @@ function makeForkSpy() {
 describe("ensureStandaloneHelperLaunched win32 fork", () => {
   it("no-ops without a recipe env", async () => {
     const { fork, calls } = makeForkSpy();
-    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\zcode-cua-x", {}, { fork });
+    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\forge-cua-x", {}, { fork });
     expect(calls()).toHaveLength(0);
   });
 
   it("no-ops on invalid recipe JSON", async () => {
     const { fork, calls } = makeForkSpy();
-    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\zcode-cua-x", {
+    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\forge-cua-x", {
       [SPARK_CUA_WIN_HELPER_RECIPE_ENV]: "{not-json",
     }, { fork });
     expect(calls()).toHaveLength(0);
@@ -258,7 +258,7 @@ describe("ensureStandaloneHelperLaunched win32 fork", () => {
 
   it("forks with the stable pipe, host pid and addon env", async () => {
     const { fork, calls } = makeForkSpy();
-    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\zcode-cua-x", {
+    await __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\forge-cua-x", {
       [SPARK_CUA_WIN_HELPER_RECIPE_ENV]: JSON.stringify(RECIPE),
     }, { fork });
     expect(calls()).toHaveLength(1);
@@ -267,7 +267,7 @@ describe("ensureStandaloneHelperLaunched win32 fork", () => {
     expect(argv).toEqual([
       RECIPE.entryPath,
       "--socket",
-      "\\\\.\\pipe\\zcode-cua-x",
+      "\\\\.\\pipe\\forge-cua-x",
       "--parent-pid",
       "4242",
     ]);
@@ -284,7 +284,7 @@ describe("ensureStandaloneHelperLaunched win32 fork", () => {
   it("swallows fork failures so the warmup retry reports the real error", async () => {
     const fork = vi.fn(() => { throw new Error("EBUSY"); }) as never;
     await expect(
-      __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\zcode-cua-x", {
+      __testing.ensureStandaloneHelperLaunched("\\\\.\\pipe\\forge-cua-x", {
         [SPARK_CUA_WIN_HELPER_RECIPE_ENV]: JSON.stringify(RECIPE),
       }, { fork }),
     ).resolves.toBeUndefined();
@@ -406,8 +406,8 @@ rm node_modules && corepack pnpm install --frozen-lockfile
 node -e "console.log(Object.keys(require('./package.json').scripts))"   # 确认构建脚本名（预期含 build）
 corepack pnpm run build   # 用上一步确认的实际脚本名，产出 dist/
 python3 scripts/validate_lore_commit.py --range origin/main..HEAD
-git -C /Users/dev/.codex/worktrees/cua-refactor/zcode-cua add src test dist
-git -C /Users/dev/.codex/worktrees/cua-refactor/zcode-cua commit -m "$(cat <<'EOF'
+git -C /Users/dev/.codex/worktrees/cua-refactor/forge-cua add src test dist
+git -C /Users/dev/.codex/worktrees/cua-refactor/forge-cua commit -m "$(cat <<'EOF'
 feat(lazy-start): fork the Windows helper on first broker use
 
 Agent spawn no longer acquires the managed helper on win32; the SDK forks
@@ -424,7 +424,7 @@ Scope-risk: moderate
 Tested: pnpm vitest run (win-fork + dev-helper-refresh + resolver suites)
 EOF
 )"
-git -C /Users/dev/.codex/worktrees/cua-refactor/zcode-cua push -u origin feat/win-lazy-fork
+git -C /Users/dev/.codex/worktrees/cua-refactor/forge-cua push -u origin feat/win-lazy-fork
 ```
 
 （若 dist 重建含既有尾空格导致 `--check-diff` 报红：那是 main 上既有基线，非本次引入——如实区分，不要为过门改无关文件。）
@@ -631,7 +631,7 @@ Task 1 改后，把 helper 选择与后续消费整体删除（不再有过渡�
 - [ ] **Step 4: 跑测试与受影响面**
 
 Run: `pnpm vitest run packages/services/test/agentProxyEnv.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts`
-Expected: agentProxyEnv PASS；cuaPermissionBrokerProductAgentEnv 中直接测 spawn 注入旧路径的 case（如 "injects the Helper broker socket, token and plugin authority…"、"marks zcode-cua unavailable…" 系列）预期转红——这些属 Task 8 收敛范围，**本步骤允许既有红**，但必须逐条确认红因是「被测路径已删除」，记录清单，不得有其他红。
+Expected: agentProxyEnv PASS；cuaPermissionBrokerProductAgentEnv 中直接测 spawn 注入旧路径的 case（如 "injects the Helper broker socket, token and plugin authority…"、"marks forge-cua unavailable…" 系列）预期转红——这些属 Task 8 收敛范围，**本步骤允许既有红**，但必须逐条确认红因是「被测路径已删除」，记录清单，不得有其他红。
 
 - [ ] **Step 5: typecheck/lint**
 
@@ -759,13 +759,13 @@ EOF
 
 - [ ] **Step 1: 确认 producer 分支已 push**
 
-Run: `git -C /Users/dev/.codex/worktrees/cua-refactor/zcode-cua ls-remote origin feat/win-lazy-fork`
+Run: `git -C /Users/dev/.codex/worktrees/cua-refactor/forge-cua ls-remote origin feat/win-lazy-fork`
 Expected: 输出远端 ref 与完整 sha（Task 3 已 push）。
 
 - [ ] **Step 2: 原子 bump（完整 40 位 sha）**
 
 ```bash
-export SPARK_CUA_REPO=/Users/dev/.codex/worktrees/cua-refactor/zcode-cua
+export SPARK_CUA_REPO=/Users/dev/.codex/worktrees/cua-refactor/forge-cua
 pnpm --filter @spark/cua-plugin bump:producer <上一步的完整40位sha>
 ```
 
@@ -783,7 +783,7 @@ pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint && pnpm architectu
 git add apps/spark-cli/packages/spark-cua-plugin/upstream.json pnpm-workspace.yaml pnpm-lock.yaml
 # 以 bump 脚本实际改动的文件清单为准（git status 逐个确认，只提交脚本产物）
 git commit -m "$(cat <<'EOF'
-chore(cua): bump zcode-cua producer for win32 lazy fork
+chore(cua): bump forge-cua producer for win32 lazy fork
 
 Why:
 - 懒启动 win32 分支的 SDK fork 能力与 warmHelper 删除都在 producer
@@ -899,4 +899,4 @@ git commit -m "docs(cua): mark lazy startup spec implemented for mac"
 git push
 ```
 
-MR 创建由用户决定（走 zcode-mr 流程时另起）。
+MR 创建由用户决定（走 forge-mr 流程时另起）。

@@ -11,7 +11,7 @@ The native Helper, frame registry, kill switch, input hold and `possibly_sent` a
 pnpm dev:desktop
   |
   +-- stage Browser node_repl runtime (the only MCP server)
-  +-- stage zcode-cua SDK/docs/skill (no mcpServers entry)
+  +-- stage forge-cua SDK/docs/skill (no mcpServers entry)
   `-- build Agent bundle and filesystem seed
           |
           v

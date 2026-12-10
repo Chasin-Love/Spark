@@ -151,14 +151,14 @@ for (const [width, locale, theme] of [
       // With config arrived first and the marketplace catalog still in flight, the empty state must not flash either.
       assert.equal(await page.getByTestId("side-pane-ui-empty").count(), 0);
       assert.equal(await page.getByTestId("side-pane-ui-loading").count(), 1);
-      const loadingArtifacts = join(tmpdir(), "zcode-side-pane-plugin-menu");
+      const loadingArtifacts = join(tmpdir(), "forge-side-pane-plugin-menu");
       await mkdir(loadingArtifacts, { recursive: true });
       await page.screenshot({ path: join(loadingArtifacts, `loading-${width}-${theme}.png`) });
       catalogGate.resolve();
       await page.locator(launcherItems).first().waitFor();
       assert.equal(await page.locator(launcherItems).count(), 2);
       assert.equal(await page.getByTestId("side-pane-plugin-market").count(), 1);
-      const artifacts = join(tmpdir(), "zcode-side-pane-plugin-menu");
+      const artifacts = join(tmpdir(), "forge-side-pane-plugin-menu");
       await mkdir(artifacts, { recursive: true });
       // Empty-state start page compared with the prototype: horizontal rows, short divider, UI plugin area.
       await page.screenshot({ path: join(artifacts, `launcher-${width}-${locale}-${theme}.png`) });
@@ -348,7 +348,7 @@ if (process.env.SPARK_UI_RECOMMENDATIONS_LIVE_CONFIG_URL) {
       assert.equal(envelope.code, 0);
       const entries = envelope.data.configs.uiPluginRecommendations;
       assert.ok(entries.length > 0);
-      assert.ok(entries.every((entry) => entry.pluginId.endsWith("@zcode-plugins-official")));
+      assert.ok(entries.every((entry) => entry.pluginId.endsWith("@spark-plugins-official")));
       await page.route("**/client-config", (route) => route.fulfill({ json: envelope }));
       await page.route("**/catalog", (route) =>
         route.fulfill({
@@ -374,7 +374,7 @@ if (process.env.SPARK_UI_RECOMMENDATIONS_LIVE_CONFIG_URL) {
       await page.locator(launcherItems).first().waitFor();
       assert.equal(await page.locator(launcherItems).count(), entries.length);
       await page.screenshot({
-        path: join(tmpdir(), "zcode-side-pane-plugin-menu", "staging-recommendations.png"),
+        path: join(tmpdir(), "forge-side-pane-plugin-menu", "staging-recommendations.png"),
       });
       await page.locator(launcherItems).first().click();
       await page.waitForFunction(
@@ -599,7 +599,7 @@ for (const [width, locale, theme] of [
           await item(1).click();
           await assertProgress(1);
           assert.equal(attempts.length, 2);
-          const artifacts = join(tmpdir(), "zcode-side-pane-plugin-menu");
+          const artifacts = join(tmpdir(), "forge-side-pane-plugin-menu");
           await mkdir(artifacts, { recursive: true });
           await page.screenshot({
             path: join(artifacts, `progress-${operation}-${existing}-${width}-${theme}.png`),
@@ -714,7 +714,7 @@ for (const [width, locale, theme] of [
         );
         assert.equal(await item(0).isDisabled(), true);
         assert.equal(await item(0).getByTestId("side-pane-plugin-progress").count(), 1);
-        const artifacts = join(tmpdir(), "zcode-side-pane-plugin-menu");
+        const artifacts = join(tmpdir(), "forge-side-pane-plugin-menu");
         await mkdir(artifacts, { recursive: true });
         await page.screenshot({
           path: join(artifacts, `concurrent-${existing}-${width}-${theme}.png`),
@@ -751,7 +751,7 @@ for (const [width, locale, theme] of [
       ...surfaces[0],
       id: name,
       pluginName: name,
-      pluginId: `${name}@${name === "personal" ? "example" : "zcode-plugins-official"}`,
+      pluginId: `${name}@${name === "personal" ? "example" : "spark-plugins-official"}`,
       title: { en: name, "zh-CN": name },
     }));
     const snapshot = catalog(entries);
@@ -803,7 +803,7 @@ for (const [width, locale, theme] of [
       const badgeBox = await badge.boundingBox();
       const descriptionBox = await description.boundingBox();
       assert.ok(badgeBox.x + badgeBox.width <= descriptionBox.x);
-      const artifacts = join(tmpdir(), "zcode-side-pane-plugin-menu");
+      const artifacts = join(tmpdir(), "forge-side-pane-plugin-menu");
       await mkdir(artifacts, { recursive: true });
       await page.screenshot({ path: join(artifacts, `community-${width}-${locale}-${theme}.png`) });
     } finally {

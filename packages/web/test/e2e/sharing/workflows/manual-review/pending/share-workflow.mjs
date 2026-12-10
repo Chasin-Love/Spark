@@ -164,7 +164,7 @@ try {
         await page.getByTestId("workflow-run-summary-line").waitFor();
         assert.ok(await page.getByText("调研工作流", { exact: false }).count());
         assert.equal(await page.locator('[data-testid="workflow-card-resume"]').count(), 0);
-        assert.equal(await page.locator('a[href^="file:"],a[href^="zcode:"]').count(), 0);
+        assert.equal(await page.locator('a[href^="file:"],a[href^="forge:"]').count(), 0);
         assert.equal(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           true,

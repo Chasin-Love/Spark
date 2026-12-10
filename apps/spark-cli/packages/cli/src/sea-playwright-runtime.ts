@@ -24,7 +24,7 @@ interface SeaPlaywrightManifest {
   version: 1;
 }
 
-const ASSET_PREFIX = "zcode-playwright-runtime/";
+const ASSET_PREFIX = "forge-playwright-runtime/";
 const MANIFEST_ASSET_KEY = `${ASSET_PREFIX}manifest.json`;
 const MARKER_FILE = "playwright-manifest.json";
 const PACKAGE_JSON_PATH = "node_modules/playwright-core/package.json";
@@ -36,7 +36,7 @@ export async function loadCliPlaywrightChromium(): Promise<PlaywrightChromiumMod
   }
 
   const runtimeDirectory = await ensureSeaPlaywrightRuntime(sea);
-  const require = createRequire(join(runtimeDirectory, "zcode-playwright-loader.cjs"));
+  const require = createRequire(join(runtimeDirectory, "forge-playwright-loader.cjs"));
   return require("playwright-core") as PlaywrightChromiumModule;
 }
 
@@ -119,19 +119,19 @@ function assertSafeRuntimePath(filePath: string): void {
 function cacheBaseDirectory(): string {
   const home = homedir();
   if (platform() === "darwin" && home) {
-    return join(home, "Library", "Caches", "zcode", "sea-assets");
+    return join(home, "Library", "Caches", "forge", "sea-assets");
   }
   if (platform() === "win32") {
     return join(
       process.env.LOCALAPPDATA ?? join(home || tmpdir(), "AppData", "Local"),
-      "zcode",
+      "forge",
       "Cache",
       "sea-assets",
     );
   }
   return join(
     process.env.XDG_CACHE_HOME ?? join(home || tmpdir(), ".cache"),
-    "zcode",
+    "forge",
     "sea-assets",
   );
 }

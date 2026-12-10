@@ -22,12 +22,12 @@ import {
 
 const SPARK_DATA_BASE_DIR_ENV_KEY = "SPARK_DATA_BASE_DIR";
 const ZAI_PROVIDER_ID = "zai";
-const WRITE_PROBE_VALUE = "zcode-credential-write-probe";
+const WRITE_PROBE_VALUE = "forge-credential-write-probe";
 // LEGACY COMPAT: credentials written before the key rename may still live under the old
-// `zcodejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
+// `forgejwttoken` name. Reads fall back to the legacy name; writing or deleting the new name
 // also removes the legacy entry, so the old name is never written again.
 const LEGACY_CREDENTIAL_KEY_ALIASES: Readonly<Record<string, string>> = {
-  sparkjwttoken: "zcodejwttoken",
+  sparkjwttoken: "forgejwttoken",
 };
 const resolveWithLegacyAlias = (raw: Record<string, string>, key: string): string | undefined => {
   const value = raw[key];
@@ -55,7 +55,7 @@ export const SHARED_SPARK_CREDENTIAL_KEYS = {
   zaiAccessToken: "oauth:zai:access_token",
   zaiRefreshToken: "oauth:zai:refresh_token",
   zaiUserInfo: "oauth:zai:user_info",
-  zcodeJwtToken: "sparkjwttoken",
+  forgeJwtToken: "sparkjwttoken",
 } as const;
 
 export interface SharedSparkCredentialStoreOptions {
@@ -200,7 +200,7 @@ export function createSharedSparkCredentialStore(
         if (
           entries.some(
             ([key]) =>
-              key === "sparkjwttoken" || key === "zcodejwttoken" || key.startsWith("oauth:"),
+              key === "sparkjwttoken" || key === "forgejwttoken" || key.startsWith("oauth:"),
           )
         )
           raw[OAUTH_SESSION_REVISION_KEY] = await cipher.encrypt(randomUUID());
@@ -217,7 +217,7 @@ export function createSharedSparkCredentialStore(
     const provider = activeRaw === undefined ? null : await cipher.decrypt(activeRaw);
     const keys = [
       SHARED_SPARK_CREDENTIAL_KEYS.activeProvider,
-      SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken,
+      SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken,
       OAUTH_SESSION_REVISION_KEY,
       ...(provider
         ? [
@@ -261,7 +261,7 @@ export function createSharedSparkCredentialStore(
           ...(expected[SHARED_SPARK_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
             ? {
                 [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: null,
-                [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: null,
+                [SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken]: null,
                 [SHARED_SPARK_CREDENTIAL_KEYS.linkedBigModel]: null,
               }
             : {}),
@@ -409,7 +409,7 @@ export function createSharedSparkCredentialStore(
           ),
           [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
           [SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
-          [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
+          [SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken]: payload.jwtToken,
           [SHARED_SPARK_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
         },
         { expected: snapshot, assertCurrent },

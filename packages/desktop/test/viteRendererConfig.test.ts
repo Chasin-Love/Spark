@@ -33,7 +33,7 @@ describe("desktop renderer Vite dependency aliases", () => {
   const isWindows = process.platform === "win32";
 
   (isWindows ? it.skip : it)(
-    "injects the selected ZCode endpoint origin into renderer env",
+    "injects the selected Forge endpoint origin into renderer env",
     async () => {
       vi.stubEnv("SPARK_ENV", "test");
       vi.stubEnv("SPARK_BASE_URL", "");
@@ -53,8 +53,8 @@ describe("desktop renderer Vite dependency aliases", () => {
       );
 
       expect(result?.config.define).toMatchObject({
-        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
-        "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
+        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://forge.z.ai"),
+        "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://forge.z.ai"),
         __SPARK_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(false),
       });
     },

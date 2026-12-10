@@ -11,7 +11,7 @@ const exec = promisify(execFile);
 const root = resolve(import.meta.dirname, "../..");
 
 async function withLintFixture(run) {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-session-control-boundary-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-session-control-boundary-"));
   try {
     const { config } = ts.parseConfigFileTextToJson(
       ".oxlintrc.json",
@@ -43,7 +43,7 @@ test("会话控制核心拒绝环境 IO 与宿主实现依赖", async () => {
       "electron",
       "react",
       "@spark/services",
-      "@spark/shared/zcode-protocol-v4",
+      "@spark/shared/forge-protocol-v4",
       "@spark/core",
       "../../../../services/src/node.js",
     ]) {

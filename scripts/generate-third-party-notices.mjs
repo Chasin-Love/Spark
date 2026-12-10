@@ -79,7 +79,7 @@ export async function generateThirdPartyNotices(root = repositoryRoot) {
       // Fix: a centralized NOTICE cannot replace Apache 4(b)'s in-file modification statements, and regeneration must not erase that obligation.
       if (!files.some((entry) => entry.file === file))
         throw new Error(`Modified source outside copied roots: ${file}`);
-      if (!(await readFile(join(root, file), "utf8")).includes("Modified by ZCode:"))
+      if (!(await readFile(join(root, file), "utf8")).includes("Modified by Forge:"))
         throw new Error(`Missing file-local modification notice: ${file}`);
     }
     copiedInventory.push({ ...record, files });
@@ -147,7 +147,7 @@ export async function generateThirdPartyNotices(root = repositoryRoot) {
     "## Modified npm packages",
     ...patches.map(
       (item) =>
-        `- ${item.package}: modified by ZCode; the changes are recorded in ${item.file} in the source repository.`,
+        `- ${item.package}: modified by Forge; the changes are recorded in ${item.file} in the source repository.`,
     ),
     "## License and NOTICE texts",
   ];

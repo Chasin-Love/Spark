@@ -6,17 +6,17 @@ import { describe, expect, it, vi } from "vitest";
 import {
   sparkMcpListResultSchema,
   sparkMcpListParamsSchema,
-  zcodeProtocolMethods,
-  zcodeProtocolSessionMethodContracts,
+  forgeProtocolMethods,
+  forgeProtocolSessionMethodContracts,
 } from "@spark/shared";
-import { listMcpServers } from "../src/zcode-protocol/mcp.js";
+import { listMcpServers } from "../src/forge-protocol/mcp.js";
 import { createMcpAdapter } from "@spark/adapters/mcp";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 
 describe("mcp protocol contracts", () => {
   it("registers mcp/list", () => {
-    expect(zcodeProtocolMethods.mcpList).toBe("mcp/list");
-    expect(zcodeProtocolSessionMethodContracts[zcodeProtocolMethods.mcpList]).toBeDefined();
+    expect(forgeProtocolMethods.mcpList).toBe("mcp/list");
+    expect(forgeProtocolSessionMethodContracts[forgeProtocolMethods.mcpList]).toBeDefined();
   });
 
   it("parses an MCP status snapshot", () => {
@@ -84,7 +84,7 @@ describe("mcp protocol contracts", () => {
           headers: [],
           oauth: {
             type: "client_credentials",
-            clientId: "zcode-client",
+            clientId: "forge-client",
             clientSecret: "secret",
             scope: "mcp:tools",
           },
@@ -96,7 +96,7 @@ describe("mcp protocol contracts", () => {
       name: "protected",
       oauth: {
         type: "client_credentials",
-        clientId: "zcode-client",
+        clientId: "forge-client",
       },
     });
   });
@@ -115,7 +115,7 @@ describe("mcp protocol contracts", () => {
           headers: [],
           oauth: {
             type: "authorization_code",
-            clientName: "ZCode",
+            clientName: "Forge",
             redirectPath: "/oauth/callback/mcp/figma",
             scope: "mcp:connect",
           },
@@ -127,7 +127,7 @@ describe("mcp protocol contracts", () => {
       name: "figma",
       oauth: {
         type: "authorization_code",
-        clientName: "ZCode",
+        clientName: "Forge",
         redirectPath: "/oauth/callback/mcp/figma",
         scope: "mcp:connect",
       },
@@ -141,7 +141,7 @@ describe("mcp/list connection revalidation", () => {
   it.each([undefined, "404"])(
     "projects internal diagnostics out of strict status responses: %s",
     async (errorCode) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-mcp-status-projection-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-mcp-status-projection-"));
       const adapter = createMcpAdapter();
       await adapter.connectServer("disabled", { type: "stdio", command: "node", enabled: false });
       const statuses = await adapter.status();
@@ -158,7 +158,7 @@ describe("mcp/list connection revalidation", () => {
             disconnectServer: async () => undefined,
           },
         },
-      } as unknown as ZCodeProtocolAgentServerContext;
+      } as unknown as ForgeProtocolAgentServerContext;
       try {
         for (const mode of ["connect", "status"] as const) {
           const result = await listMcpServers(context, {
@@ -203,7 +203,7 @@ describe("mcp/list connection revalidation", () => {
   );
 
   it("asks the pool to revalidate on the default connect mode and skips it for status mode", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-mcp-list-revalidate-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-mcp-list-revalidate-"));
     const previousStorageDir = process.env.SPARK_STORAGE_DIR;
     process.env.SPARK_STORAGE_DIR = join(root, "cli");
     const connectConfiguredServers = vi.fn(async () => ({ statuses: {}, tools: [] }));
@@ -219,7 +219,7 @@ describe("mcp/list connection revalidation", () => {
     } as unknown as McpPort;
     const context = {
       deps: { env: process.env, mcpPort },
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as ForgeProtocolAgentServerContext;
     const params = {
       mcpServers: [],
       workspace: { workspaceKey: root, workspacePath: root },
@@ -243,8 +243,8 @@ describe("mcp/list connection revalidation", () => {
   });
 });
 
-import { convertToSparkAgentMcpServer, zcodeProtocolMcpServerSchema } from "@spark/shared";
-import { protocolMcpServersToRuntimeMcpConfig } from "../src/zcode-protocol/protocol-mcp-config.js";
+import { convertToSparkAgentMcpServer, forgeProtocolMcpServerSchema } from "@spark/shared";
+import { protocolMcpServersToRuntimeMcpConfig } from "../src/forge-protocol/protocol-mcp-config.js";
 
 it("preserves workspace provenance and cwd from Host DTO to runtime; rejects arbitrary runtime source", () => {
   const dto = convertToSparkAgentMcpServer(
@@ -252,13 +252,13 @@ it("preserves workspace provenance and cwd from Host DTO to runtime; rejects arb
     { type: "stdio", command: "node", cwd: "tools", args: ["server.mjs"], env: { TEST: "1" } },
     "workspace",
   );
-  const parsed = zcodeProtocolMcpServerSchema.parse(dto);
+  const parsed = forgeProtocolMcpServerSchema.parse(dto);
   expect(protocolMcpServersToRuntimeMcpConfig([parsed])?.servers.probe).toMatchObject({
     source: { kind: "workspace" },
     cwd: "tools",
     env: { TEST: "1" },
   });
-  expect(zcodeProtocolMcpServerSchema.safeParse({ ...dto, source: { kind: "user" } }).success).toBe(
+  expect(forgeProtocolMcpServerSchema.safeParse({ ...dto, source: { kind: "user" } }).success).toBe(
     false,
   );
 });

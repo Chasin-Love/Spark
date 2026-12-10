@@ -47,14 +47,14 @@ The community segment consumes real catalog data; the empty state shows only whe
 
 ### Classification semantics
 
-- The official marketplace is the distribution channel and keeps using `zcode-plugins-official`; it holds both official and community plugins.
+- The official marketplace is the distribution channel and keeps using `spark-plugins-official`; it holds both official and community plugins.
 - Official / community expresses maintenance ownership. Plugins maintained by external teams, partners, and the community are community; officially maintained plugins that use third-party services still belong to official, and must never be auto-classified by service brand or author string.
 - `category` keeps expressing the purpose classification, e.g. developer tools, productivity; UI capability is a separate independent dimension and occupies neither the purpose classification nor the maintenance-ownership field.
 - The personal segment keeps meaning marketplaces and local sources the user added themselves. A personal source declaring itself official or community does not move it into Spark's public / community segments.
 
 ### Plugin repo changes
 
-1. In `zcode-plugins`, officially maintained plugins stay in `plugins/<name>`; newly taken-in external plugins go to `external_plugins/<name>`. Directory ownership is the single source of truth for intake classification; no second hand-maintained classification list.
+1. In `forge-plugins`, officially maintained plugins stay in `plugins/<name>`; newly taken-in external plugins go to `external_plugins/<name>`. Directory ownership is the single source of truth for intake classification; no second hand-maintained classification list.
 2. External submissions adding a plugin must use the external directory; fixes to existing official plugins do not change their ownership. Update the contribution guide, submission template, and the existing external-PR intake validation to check the directory, the registered entry, and the purpose classification at intake.
 3. The validator, packager, incremental publishing, and their tests cover both plugin roots, and keep rejecting path traversal, symlinks, and unregistered directories. The existing review and publishing chain is reused.
 4. The publisher generates each entry's `publisherType: "official" | "community"` from directory ownership, then turns `source` into a CDN ZIP address. The client consumes the published field and does not rely on the source directory path, which has already been rewritten.
@@ -185,7 +185,7 @@ The default UI recommendations are delivered by `GET /api/v1/client/configs`'s
 ```yaml
 - key: uiPluginRecommendations
   value:
-    - pluginId: example@zcode-plugins-official
+    - pluginId: example@spark-plugins-official
       surfaceId: panel
 ```
 

@@ -6,7 +6,7 @@ This file supplements the [root rules](../../AGENTS.md), covering components, pa
 
 - Read [DESIGN.md](../../DESIGN.md) before changing the interface, and follow its rules for color, hierarchy, sizing, fonts, corner radius, component reuse, responsiveness, theming, and i18n. For the plugin store also read [CONTEXT.md](../../CONTEXT.md).
 - Check both desktop and mobile Web; visual verification uses the current light/dark themes defined by DESIGN and considers different language lengths.
-- Platform operations go through \`usePlatform()\` / \`IPlatformService\`, never calling \`window.zcode\` directly. Platform implementations are isolated by injection: Desktop entry [desktopPlatform.ts](../desktop/src/renderer/src/desktopPlatform.ts), Web entry [main.tsx](../web/src/main.tsx).
+- Platform operations go through \`usePlatform()\` / \`IPlatformService\`, never calling \`window.forge\` directly. Platform implementations are isolated by injection: Desktop entry [desktopPlatform.ts](../desktop/src/renderer/src/desktopPlatform.ts), Web entry [main.tsx](../web/src/main.tsx).
 
 ## Services and state
 
@@ -18,6 +18,6 @@ This file supplements the [root rules](../../AGENTS.md), covering components, pa
 
 ## Debugging and verification
 
-- Logs uniformly use [src/logger.ts](src/logger.ts), which writes both console and a local file; do not use \`console.log\` or \`window.zcode.log\` directly.
+- Logs uniformly use [src/logger.ts](src/logger.ts), which writes both console and a local file; do not use \`console.log\` or \`window.forge.log\` directly.
 - Locate interaction bugs with logs or browser/CDP execution evidence; keep the Chinese comments explaining non-obvious root causes.
 - Interaction changes maintain E2E per the root verification matrix; pure visual changes get desktop/phone and theme verification per the matrix. The existing React skill may be used per task for relevant React problems; it need not be loaded for pure doc changes.

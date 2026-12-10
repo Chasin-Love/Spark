@@ -4,7 +4,7 @@
 
 I32–I34 of `conversation-session-model-provider-selected-key-migration.test.ts`
 only verify the local `modelProviderFamilySelectedKeys` startup migration, but the default WDIO fixture writes
-`oauth:active_provider=zai`, a Z.AI access token, and `zcodejwttoken`. After app reload this triggers
+`oauth:active_provider=zai`, a Z.AI access token, and `forgejwttoken`. After app reload this triggers
 OAuth restore refresh, using the fake `e2e-oauth-token` to call the real Z.AI provider, API Key, and entitlement endpoints.
 
 This fix makes I32–I34 fully independent of external networks while keeping the real app reload and local settings migration
@@ -16,7 +16,7 @@ Add an explicit startup credential policy for the selectedKey migration spec:
 
 - Keep the fake `auth_token`, compatible with generic E2E helper chains that still read the legacy token.
 - Do not write `oauth:active_provider`.
-- Do not write `oauth:zai:access_token`, OAuth user info, or `zcodejwttoken`.
+- Do not write `oauth:zai:access_token`, OAuth user info, or `forgejwttoken`.
 - Keep using the existing fake settings, model provider, and replay fixtures.
 
 The credential selection logic is extracted into a side-effect-free pure function called by WDIO `seedE2EStartupState()`. A unit test directly asserts

@@ -7,7 +7,7 @@ export interface FetchSparkBuiltinRemoteReleaseOptions {
   readonly appVersion: string;
   readonly platform: string;
   readonly signal?: AbortSignal;
-  readonly resolveZcodeJwtToken?: SparkJwtTokenResolver;
+  readonly resolveForgeJwtToken?: SparkJwtTokenResolver;
   readonly reuseUrl?: string;
 }
 
@@ -20,7 +20,7 @@ export async function fetchSparkBuiltinRemoteRelease(
     appVersion: options.appVersion,
     platform: options.platform,
     signal: options.signal,
-    resolveZcodeJwtToken: options.resolveZcodeJwtToken,
+    resolveForgeJwtToken: options.resolveForgeJwtToken,
     request: (url, init) => options.apiClient.request(url, init),
     ...(options.reuseUrl ? { reuseUrl: options.reuseUrl } : {}),
   });

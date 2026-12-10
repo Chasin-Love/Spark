@@ -13,8 +13,8 @@
 ## Environment
 
 - Dev machine: macOS arm64, Docker 29.4 (OrbStack).
-- Path A: `node harness/remote/run-local-docker.mjs <spec...>`. Container image `zcode-remote-ssh:test`, and `uname -m` is `aarch64`.
-  The old-glibc case uses `zcode-remote-ssh:glibc227` (ubuntu 18.04, glibc 2.27).
+- Path A: `node harness/remote/run-local-docker.mjs <spec...>`. Container image `forge-remote-ssh:test`, and `uname -m` is `aarch64`.
+  The old-glibc case uses `forge-remote-ssh:glibc227` (ubuntu 18.04, glibc 2.27).
 - Local UI and AUTH cases use `node scripts/run-windows-e2e-shards.mjs --spec <spec>`, which is the entry of `pnpm test:e2e`.
 - Artifacts: `packages/desktop/.e2e-artifacts/<runId>/summary.json`.
 - In the evidence that a change takes effect, the "failed before the change" part reuses the repro runIds recorded in each commit, and this round only reran the post-change version.
@@ -45,7 +45,7 @@
 
 ### Release cleanup probe (`0bab7b0298f`)
 
-Run `zcode update --from-archive` as `dev` in a manual container: an offline update A→B→C, start the daemon on C, then update online to D, and finally reinstall D.
+Run `forge update --from-archive` as `dev` in a manual container: an offline update A→B→C, start the daemon on C, then update online to D, and finally reinstall D.
 
 - After the fix (3.17.1 package): after each update `releases/` keeps only current and previous. Reinstalling the same release does not clean up. After the online handoff the daemon is still `ready`.
 - Before the fix (3.16.3 package): the same flow, and `releases/` grows to 4.
@@ -85,7 +85,7 @@ Each item was first traced to its cause from the failure artifacts before any ch
    - Cause: the wide match `E2E_R3_MOBILE_` of r3-mobile also hit the `E2E_R3_MOBILE_PERMISSION_*` requests, and in the same run R3A-MOB-01 and R3A-MOB-04 both failed.
    - Change: exclude the permission marker in the two wide matches of title/main. After the change the two specs passed 3/3 in the same run.
 4. **RDUX-16 did not recognize the container name of the local runner** (`conversation-session-remote-install-progress.test.ts`)
-   - Cause: the container name regex missed `zcode-local-remote-`, and the first assertion of the case failed.
+   - Cause: the container name regex missed `forge-local-remote-`, and the first assertion of the case failed.
    - Change: add this prefix. It passed after the change.
 5. **RDUX15 had three unstable points** (`conversation-session-background-connection.test.ts`, `wdio.conf.ts`)
    - Cause 1: after clicking "新建任务" (New task) on a project row, the mouse stayed and triggered the project hover card, which covered the project selector of the composer and intercepted the click.

@@ -24,7 +24,7 @@ MCP 设置页需要展示当前配置中各 server 的状态。旧方案在设�
 
 ## 数据流
 
-1. UI MCP 设置页加载本地配置后，请求 `zcodeAgentService.listMcpServerStatuses(...)`，并传入当前 workspace 下 enabled 的 Spark Agent MCP 列表。
+1. UI MCP 设置页加载本地配置后，请求 `forgeAgentService.listMcpServerStatuses(...)`，并传入当前 workspace 下 enabled 的 Spark Agent MCP 列表。
 2. service 通过 `getMcpStatusClient()` 使用 `mcpStatusProcessManager`（`lane: "mcp-status"`，独立于 plugin 管理的 `pluginProcessManager`）客户端发送 `mcp/list`。新版 agent 接收 `mcpServers`；旧版 strict agent 若拒绝该可选字段，service 会去掉字段重试一次。
 3. control-plane CLI 进程内按请求 workspace 读取 plugin 配置；若请求携带 `mcpServers`，本地 Spark Agent MCP 状态以这批显式输入为准，否则回退到 agent 自己 `createConfig()` 读取的 `mcp.servers`。
 4. CLI handler 对可信配置调用进程内 `mcpPort.connectConfiguredServers(...)` 刷新本地 records；project untrusted MCP 从连接输入中剔除。显式 `mcpServers` 与 session create/resume 使用同一个 protocol-to-runtime 转换 helper，保持 timeout/env/header 等字段一致。
@@ -57,7 +57,7 @@ Host 的路由拒绝日志只保留 lane、阶段、错误码和请求关联信�
 
 ## UI 合并规则
 
-- 合并仅作用于 `source === "zcodeagentmcp"` 的本地 MCP 行。
+- 合并仅作用于 `source === "forgeagentmcp"` 的本地 MCP 行。
 - 合并使用当前行的 `name`，但不得用 name 覆盖 plugin-managed 只读行。
 - 设置页发往 `mcp/list` 的 `mcpServers` 来自当前 UI store 的 enabled Spark Agent MCP，必须带 workspaceIdentity/workspacePath 的当前输入一起发送，不能复用其他 workspace 的缓存。
 - 请求必须带 epoch 或等价版本保护，迟到的批量结果不能覆盖用户在请求期间编辑产生的 `changed`，也不能覆盖更新的手动检查结果。
@@ -75,7 +75,7 @@ Host 的路由拒绝日志只保留 lane、阶段、错误码和请求关联信�
 
 2026-09-06 合并恢复：此前插件 UI 已恢复，但服务层的独立 lane 被遗漏。本次按原控制面边界
 接回 manager、请求归零事件与空闲回收，不恢复旧 Provider Store。子进程隔离专项 4/4、
-完整 `zcodeAgentService` 单测 45/45 通过；这不是设置页真实交互验收的替代。
+完整 `forgeAgentService` 单测 45/45 通过；这不是设置页真实交互验收的替代。
 
 - 初次打开 MCP 设置页只触发一次 `mcp/list`，不在 UI 层逐个自动检查。
 - `mcp/list` 会在 `mcp-status` lane CLI 进程内刷新可信 MCP 的 live status，配置正确但不可达应显示 failed/error，可连接应显示 connected 和工具数。

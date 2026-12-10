@@ -275,7 +275,7 @@ describe("ContextBuilder meta user context", () => {
   it("keeps the Spark Desktop Context as a runtime-announced section outside the system prompt", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
       envInfo: {
         cwd: "/workspace",
         platform: "darwin",
@@ -424,7 +424,7 @@ describe("ContextBuilder meta user context", () => {
   it("uses customSystemPrompt as a custom prompt without default system sections", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
       customSystemPrompt: "You are concise for this task.",
       envInfo: {
         cwd: "/workspace",
@@ -691,7 +691,7 @@ describe("ContextBuilder meta user context", () => {
         isGitRepository: true,
         gitBranch: "feature/alignment",
         gitMainBranch: "main",
-        gitUser: "ZCode Tester <tester@example.com>",
+        gitUser: "Forge Tester <tester@example.com>",
         gitStatus: "dirty",
         gitStatusLines: [" M package.json"],
         recentCommits: ["abc123 test commit"],
@@ -734,7 +734,7 @@ describe("ContextBuilder meta user context", () => {
     expect(sessionContext).toContain("This is the git status at the start of the conversation");
     expect(sessionContext).toContain("Current branch: feature/alignment");
     expect(sessionContext).toContain("Main branch (you will usually use this for PRs): main");
-    expect(sessionContext).toContain("Git user: ZCode Tester <tester@example.com>");
+    expect(sessionContext).toContain("Git user: Forge Tester <tester@example.com>");
     expect(sessionContext).toContain("Status:\n M package.json");
     expect(sessionContext).toContain("Recent commits:\nabc123 test commit");
   });
@@ -1207,7 +1207,7 @@ describe("ContextBuilder meta user context", () => {
             directory: "/workspace/.spark/skills/demo",
             rootPath: "/workspace/.spark/skills",
             scope: "project",
-            source: "zcode",
+            source: "forge",
             safeToAutoLoad: true,
             frontmatterKeys: [],
             policy: { allowImplicitInvocation: true },
@@ -1254,7 +1254,7 @@ describe("ContextBuilder meta user context", () => {
       },
       agentProfiles: [
         {
-          name: "zcode-reviewer",
+          name: "forge-reviewer",
           description: "检查实现边界。",
           source: "user",
           systemPrompt: "只输出中文。",
@@ -1272,7 +1272,7 @@ describe("ContextBuilder meta user context", () => {
       "subagents" as ContextMetaUserAttachmentSource,
     );
     expect(providerContextText).not.toContain("Available agent types");
-    expect(providerContextText).not.toContain("zcode-reviewer");
+    expect(providerContextText).not.toContain("forge-reviewer");
   });
 
   it("lists additional working directories after the repository bullet", () => {
@@ -1330,7 +1330,7 @@ describe("ContextBuilder meta user context", () => {
       isGitRepository: true,
       gitBranch: "main",
       gitMainBranch: "main",
-      gitUser: "ZCode Tester <tester@example.com>",
+      gitUser: "Forge Tester <tester@example.com>",
       gitStatus: "clean",
       gitStatusLines: [],
       recentCommits: ["abc123 test commit"],
@@ -1518,7 +1518,7 @@ describe("ContextBuilder meta user context", () => {
           directory: "/workspace/.spark/skills/demo",
           rootPath: "/workspace/.spark/skills",
           scope: "project",
-          source: "zcode",
+          source: "forge",
           safeToAutoLoad: true,
           frontmatterKeys: [],
           policy: { allowImplicitInvocation: true },
@@ -1582,7 +1582,7 @@ describe("context builder — workflow actor identity", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
       envInfo,
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
       guidanceToolNames: ["Skill", "Read"],
       workflowActor: { name: "reviewer", persona: "You are a strict reviewer." },
     }).build();

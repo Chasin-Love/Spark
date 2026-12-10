@@ -1,0 +1,10 @@
+{
+  "name": "visualize",
+  "version": "0.1.2",
+  "description": "Create interactive explanations, charts and design previews in Forge conversations.",
+  "author": {
+    "name": "Forge"
+  },
+  "license": "Apache-2.0",
+  "skills": "skills"
+}

@@ -233,7 +233,7 @@ tracer 的结果见上文。小包候选的入口目标是 `.cmd`，不能证明
 | ----------------------------------- | --------------------------------------------- |
 | Node `execFile` 按名字调用          | 8 个参数一致                                  |
 | Python `subprocess.run` 列表参数    | 8 个参数一致                                  |
-| Python `shutil.which`               | 找到 `zcode-probe.EXE`                        |
+| Python `shutil.which`               | 找到 `forge-probe.EXE`                        |
 | cross-spawn（MCP stdio 的启动方式） | 8 个参数一致                                  |
 | Git Bash                            | 8 个参数一致；`command -v` 找到入口；退出码 7 |
 | cmd                                 | 8 个参数一致；退出码 7                        |
@@ -253,7 +253,7 @@ tracer 的结果见上文。小包候选的入口目标是 `.cmd`，不能证明
 此前失败：
 
 - tracer 第 1 批（`desktop-e2e-20261102155314571-p10412-da020f5e7bd6d043`）：预装进程报“缺少 Windows 入口 shim”。根因是 Main 只按 `import.meta.dirname` 推算 shim 路径，桌面 E2E 从 `.e2e-cache/<run>/app` 运行 Main 时找不到。已按 Agent 二进制的做法增加 `process.cwd()` 候选。缺 shim 时拒绝写入口、不退回 `.cmd`，符合规格。
-- tracer 第 2 批（`desktop-e2e-20261102160537496-p21132-d4d0388d42694a37`）：qpdf 通过；libreoffice 运行检查报 `spawn …\check-XXXXXX\zcode-soffice.exe ENOENT`。该路径正好 260 个字符，超过 `MAX_PATH`；qpdf 同类路径 244 个字符。原因是 worktree 路径加上带 runId 的 E2E 数据目录。把 `SPARK_E2E_HOME_DIR` 指向用户目录下的短路径后通过。属于环境问题，产品未改。
+- tracer 第 2 批（`desktop-e2e-20261102160537496-p21132-d4d0388d42694a37`）：qpdf 通过；libreoffice 运行检查报 `spawn …\check-XXXXXX\forge-soffice.exe ENOENT`。该路径正好 260 个字符，超过 `MAX_PATH`；qpdf 同类路径 244 个字符。原因是 worktree 路径加上带 runId 的 E2E 数据目录。把 `SPARK_E2E_HOME_DIR` 指向用户目录下的短路径后通过。属于环境问题，产品未改。
 - agent-switch 第 1 批（`desktop-e2e-20261102162635798-p24068-0d8a561fc6220916`）：夹具断言期望 `bin\qpdf`，实际 `bin\qpdf.exe`。已改为按入口路径辅助函数比较。
 
 **rebase 后回归**（2026-11-03）：origin 新增 4 个提交后，把本地 2 个提交 rebase 到 `ba579a05ee` 上。只有 README“运行检查”一条有文本冲突，保留 shim 的主句，再加上 origin 新增的两个子项。之后：

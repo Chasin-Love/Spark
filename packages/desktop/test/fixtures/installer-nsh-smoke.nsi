@@ -1,7 +1,7 @@
 Unicode true
-Name "ZCode installer.nsh smoke"
+Name "Forge installer.nsh smoke"
 OutFile "${OUTPUT_FILE}"
-InstallDir "$TEMP\zcode-installer-nsh-smoke"
+InstallDir "$TEMP\forge-installer-nsh-smoke"
 RequestExecutionLevel user
 SilentInstall silent
 
@@ -14,9 +14,9 @@ SilentInstall silent
   !include "StrContains.nsh"
 !endif
 
-!define APP_DESCRIPTION "ZCode NSIS smoke fixture"
-!define APP_FILENAME "ZCode"
-!define APP_ID "dev.zcode.installer-nsh-smoke"
+!define APP_DESCRIPTION "Forge NSIS smoke fixture"
+!define APP_FILENAME "Forge"
+!define APP_ID "dev.forge.installer-nsh-smoke"
 !define UNINSTALL_REGISTRY_KEY "Software\\SparkInstallerSmoke\\{7C2A992D-72BB-4F8C-8DF0-0EA8A7B1F1C3}"
 ; This fixture invokes the cleanup macro from a normal section; electron-builder's real uninstaller uses un.*.
 !ifdef BUILD_UNINSTALLER
@@ -57,8 +57,8 @@ Var keepShortcuts
 
 Section
   SetOutPath "$INSTDIR"
-  File /oname=ZCode.exe "${FIXTURE_EXE}"
-  StrCpy $appExe "$INSTDIR\ZCode.exe"
+  File /oname=Forge.exe "${FIXTURE_EXE}"
+  StrCpy $appExe "$INSTDIR\Forge.exe"
   StrCpy $launchLink "$INSTDIR\stale-target.exe"
   StrCpy $newStartMenuLink "$INSTDIR\start-menu.lnk"
   StrCpy $newDesktopLink "$INSTDIR\desktop.lnk"

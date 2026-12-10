@@ -6,10 +6,10 @@ import { toZhOrEnLocale, type Locale } from "@spark/shared";
 
 const WORKFLOW_NAME = "Open in Spark.workflow";
 // Batch 5 (B9): legacy name kept ONLY to find and clean up installs written by older
-// versions; the workflow's bundle id (dev.zcode.app.finder-open-workflow) stays unchanged -
+// versions; the workflow's bundle id (dev.forge.app.finder-open-workflow) stays unchanged -
 // renaming it would make macOS re-ask the Finder automation permission (Group A6 keep).
-const LEGACY_WORKFLOW_NAME = "Open in ZCode.workflow";
-const WORKFLOW_BUNDLE_ID = "dev.zcode.app.finder-open-workflow";
+const LEGACY_WORKFLOW_NAME = "Open in Forge.workflow";
+const WORKFLOW_BUNDLE_ID = "dev.forge.app.finder-open-workflow";
 const WORKFLOW_VERSION = "5";
 // The Finder services menu only ships Chinese and English; other UI languages use English.
 const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {

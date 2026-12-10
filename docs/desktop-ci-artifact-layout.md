@@ -17,10 +17,10 @@ Desktop CI writes Electron installers into a shared directory first, then later 
   linux-x64/
   linux-arm64/
   source-server-release.json
-  zcode-server-linux-x64.tar.gz
-  zcode-server-linux-arm64.tar.gz
-  zcode-server-darwin-x64.tar.gz
-  zcode-server-darwin-arm64.tar.gz
+  forge-server-linux-x64.tar.gz
+  forge-server-linux-arm64.tar.gz
+  forge-server-darwin-x64.tar.gz
+  forge-server-darwin-arm64.tar.gz
 ```
 
 Each `<platform>-<arch>/` subdirectory holds only that platform-arch's installers, blockmaps, `latest*.yml` and its own `manifest.json`. The Source Server descriptor/archive stays in the release root, uploaded alongside by `release:upload:macos:arm64`.
@@ -39,4 +39,4 @@ Each `<platform>-<arch>/` subdirectory holds only that platform-arch's installer
 - Each platform build job may only write installers, blockmaps, `latest*.yml` and `manifest.json` into its platform-arch directory.
 - When reusing the shared directory, the build job must clean historical installer copies in the root, but must not delete this round's Source Server descriptor/archive.
 - The upload job's `SOURCE_DIR` must point at the platform-arch subdirectory.
-- The remote assets upload only reads `source-server-release.json` and `zcode-server-*.tar.gz` under the release root.
+- The remote assets upload only reads `source-server-release.json` and `forge-server-*.tar.gz` under the release root.

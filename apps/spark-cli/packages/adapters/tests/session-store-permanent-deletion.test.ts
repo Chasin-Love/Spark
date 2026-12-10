@@ -211,14 +211,14 @@ describe("永久删除存储", () => {
   });
 });
 
-/** Counts only reference-scan SQL (the 13 containing zcode-artifact://); other prepare calls pass through verbatim. */
+/** Counts only reference-scan SQL (the 13 containing forge-artifact://); other prepare calls pass through verbatim. */
 function countingReferenceScans(db: DatabaseSync) {
   const counter = { scans: 0 };
   const proxy = new Proxy(db, {
     get(target, property) {
       if (property === "prepare")
         return (sql: string) => {
-          if (sql.includes("zcode-artifact://")) counter.scans++;
+          if (sql.includes("forge-artifact://")) counter.scans++;
           return target.prepare(sql);
         };
       const value = Reflect.get(target, property, target) as unknown;
@@ -279,15 +279,15 @@ describe("批量删除预检", () => {
       await session("d");
       await session("kept");
       // The artifact of a is referenced by b in the same batch: from the view of a, b is outside the tree and must count as an external reference.
-      part("b", "zcode-artifact://a/shared");
+      part("b", "forge-artifact://a/shared");
       // References within the same tree are deleted with the root, not counted as external references.
-      part("a-child", "zcode-artifact://a/private");
+      part("a-child", "forge-artifact://a/private");
       // The artifact of b is referenced by an attached session of a; the fork also references a.
-      part("a-child", "zcode-artifact://b/report");
-      part("a-fork", "zcode-artifact://a/shared");
+      part("a-child", "forge-artifact://b/report");
+      part("a-fork", "forge-artifact://a/shared");
       // The artifact of c only appears in the workflow journal of a retained session.
       db.exec(`INSERT INTO dwf_run(id,parent_session_id,caps_max_concurrency,status,time_created,time_updated) VALUES('run','kept',1,'completed',1,1);
-        INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('run',1,'artifact','{"uri":"zcode-artifact://c/chart"}',1);`);
+        INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('run',1,'artifact','{"uri":"forge-artifact://c/chart"}',1);`);
       // d has already entered deletion: retained attachments in the receipt must appear in references even without a referencing party.
       const fresh = await store.inspectSessionDeletion("d" as SessionId);
       await store.beginSessionDeletion("d" as SessionId, fresh.revision, "op", [
@@ -346,7 +346,7 @@ describe("批量删除预检", () => {
     try {
       await session("a");
       await session("b");
-      part("b", "zcode-artifact://a/lost");
+      part("b", "forge-artifact://a/lost");
       const counted = countingReferenceScans(db);
       const skipped = inspectSessionDeletions(
         counted.db,
@@ -386,7 +386,7 @@ describe("批量删除预检", () => {
       }
       // Each session references the artifact of the next session, forming a cross-root reference chain.
       for (let index = 0; index < 300; index++)
-        part(ids[index]!, `zcode-artifact://${ids[(index + 1) % 300]}/file-${index}`);
+        part(ids[index]!, `forge-artifact://${ids[(index + 1) % 300]}/file-${index}`);
       const counted = countingReferenceScans(db);
       let started = performance.now();
       const single = ids.map(

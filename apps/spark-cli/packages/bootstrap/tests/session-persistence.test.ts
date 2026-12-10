@@ -29,7 +29,7 @@ import {
   serializeSparkBuiltinRelease,
 } from "@spark/provider-node";
 import { ModelConfigRules, ProviderConfigMap, ProviderTemplateMap } from "@spark/provider";
-import { zcodeStorageStartupStateSchema } from "@spark/shared";
+import { forgeStorageStartupStateSchema } from "@spark/shared";
 import {
   LogLevel,
   SESSION_ENTRY_MODEL_SELECTION,
@@ -47,9 +47,9 @@ import {
   type TargetChangedPayload,
   type WorkflowRunSnapshot,
 } from "@spark/contracts";
-import { resolveLatestSession, runZCodeProtocolAgent } from "../src/index.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+import { resolveLatestSession, runForgeProtocolAgent } from "../src/index.js";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
+import { synthesizeEventsFromMessages } from "../src/forge-protocol-v4/transcript-hydration.js";
 import {
   createRegistryBackedTestApp as createSparkApp,
   createTestProviderRegistry,
@@ -61,7 +61,7 @@ describe("session persistence", () => {
   it.each([undefined, "cli-default"] as const)(
     "defers a pre-first-prompt model switch to the first persistence (modelSelectionMode=%s)",
     async (modelSelectionMode) => {
-      const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-deferred-selection-"));
+      const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-deferred-selection-"));
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
       const sessionId = createSessionId("bootstrap-deferred-selection");
       const selectionLogs: Array<[string, unknown]> = [];
@@ -204,7 +204,7 @@ describe("session persistence", () => {
   });
 
   it("primes image and cold-rebuilds image and video paths from durable artifacts", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-prompt-image-cache-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-prompt-image-cache-"));
     const artifactRootDir = join(tempRoot, "artifacts");
     const imageCacheRootDir = join(tempRoot, "image-cache");
     const videoCacheRootDir = join(tempRoot, "video-cache");
@@ -238,8 +238,8 @@ describe("session persistence", () => {
         mime: "video/mp4",
       });
 
-      expect(imageAttachment.ref).toMatch(/^zcode-artifact:\/\//u);
-      expect(videoAttachment.ref).toMatch(/^zcode-artifact:\/\//u);
+      expect(imageAttachment.ref).toMatch(/^forge-artifact:\/\//u);
+      expect(videoAttachment.ref).toMatch(/^forge-artifact:\/\//u);
       await vi.waitFor(() => expect(primeSpy).toHaveBeenCalledTimes(2));
       expect(primeSpy).toHaveBeenNthCalledWith(1, {
         bytes,
@@ -291,7 +291,7 @@ describe("session persistence", () => {
   });
 
   it("previews the exact persisted media artifact before a mutable original path", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-media-preview-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-sent-media-preview-"));
     const originalPath = join(tempRoot, "same.mov");
     const artifactStore = createNodeToolArtifactStore({
       imageCacheRootDir: join(tempRoot, "image-cache"),
@@ -440,7 +440,7 @@ describe("session persistence", () => {
   });
 
   it("stats uploaded attachments by their bytes, not the stored data URL length", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-attachment-stat-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-attachment-stat-"));
     const artifactStore = createNodeToolArtifactStore({
       imageCacheRootDir: join(tempRoot, "image-cache"),
       rootDir: join(tempRoot, "artifacts"),
@@ -511,7 +511,7 @@ describe("session persistence", () => {
       for (const [attachmentIndex, attachment] of attachments.entries()) {
         await expect(
           app.statPromptAttachment?.({
-            ref: "zcode-artifact://unused",
+            ref: "forge-artifact://unused",
             mime: "image/png",
             messageId,
             attachmentIndex,
@@ -529,7 +529,7 @@ describe("session persistence", () => {
   });
 
   it("returns an authorized metadata-only local video path without reading the file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-local-ref-preview-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-sent-local-ref-preview-"));
     const originalPath = join(tempRoot, "oversized.mp4");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const sessionId = createSessionId("sent-local-ref-preview");
@@ -605,7 +605,7 @@ describe("session persistence", () => {
   });
 
   it("filters skills disabled through skills path config during app startup", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-disable-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-skill-disable-"));
     const configPath = join(tempRoot, "config.json");
     const enabledSkillPath = join(
       tempRoot,
@@ -790,7 +790,7 @@ describe("session persistence", () => {
   });
 
   it("persists UI locale changes through the app facade", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-locale-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-locale-"));
     const configPath = join(tempRoot, "config.json");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const requests: string[][] = [];
@@ -847,7 +847,7 @@ describe("session persistence", () => {
   });
 
   it("persists session.version from the injected app version", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-session-version-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-session-version-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("bootstrap-session-version");
@@ -930,7 +930,7 @@ describe("session persistence", () => {
   });
 
   it("emits an idempotent target_changed clear event when no goal exists", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-idempotent-goal-clear-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-idempotent-goal-clear-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -984,7 +984,7 @@ describe("session persistence", () => {
   });
 
   it("persists a newly set goal objective as the visible user prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-visible-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-goal-visible-prompt-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -1114,7 +1114,7 @@ describe("session persistence", () => {
   });
 
   it("reads the Bash shell setting when a goal-only first input starts the session", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-goal-shell-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const hostSelection: ExecutionShellSelection = {
@@ -1166,7 +1166,7 @@ describe("session persistence", () => {
   });
 
   it("persists replacement goal objective as real user prompt without state reminders", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-replace-hidden-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-goal-replace-hidden-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -1252,7 +1252,7 @@ describe("session persistence", () => {
   });
 
   it("persists model-only goal state change reminders for goal lifecycle changes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-state-reminders-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-goal-state-reminders-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
 
@@ -1325,7 +1325,7 @@ describe("session persistence", () => {
   });
 
   it("uses the current model for new expert workflow child sessions after a model switch", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-model-switch-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-workflow-model-switch-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const requestModels: string[] = [];
@@ -1398,7 +1398,7 @@ describe("session persistence", () => {
   });
 
   it("initializes the Bash shell before direct expert workflow child sessions", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-workflow-shell-"));
     const configPath = join(tempRoot, "config.json");
     const shellDir = join(tempRoot, "bin");
     const zshPath = join(shellDir, "zsh");
@@ -1477,7 +1477,7 @@ describe("session persistence", () => {
   });
 
   it("reads built-in expert workflow snapshots without requiring an external expert definition file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-builtin-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-workflow-builtin-"));
     const workflowStore = createNodeWorkflowStore({
       rootDir: join(tempRoot, "cli", "workflows"),
     });
@@ -1561,7 +1561,7 @@ describe("session persistence", () => {
   });
 
   it("opens the default session store from the configured db path", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-session-db-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-session-db-"));
     const dbPath = join(tempRoot, "db", "db.sqlite");
 
     try {
@@ -1580,7 +1580,7 @@ describe("session persistence", () => {
   });
 
   it("blocks app startup on database migration before resolving model config", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-migration-gate-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-migration-gate-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     db.exec(`
@@ -1612,8 +1612,8 @@ describe("session persistence", () => {
     }
   });
 
-  it("blocks ZCode Protocol startup on database migration before protocol connection", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-migration-gate-"));
+  it("blocks Forge Protocol startup on database migration before protocol connection", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-protocol-migration-gate-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     db.exec(`
@@ -1632,7 +1632,7 @@ describe("session persistence", () => {
 
     try {
       await expect(
-        runZCodeProtocolAgent({
+        runForgeProtocolAgent({
           env: {
             ...providerEnv,
             SPARK_SESSION_DB_PATH: dbPath,
@@ -1650,15 +1650,15 @@ describe("session persistence", () => {
     }
   });
 
-  it("schedules log retention cleanup after ZCode Protocol startup completes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-log-retention-"));
+  it("schedules log retention cleanup after Forge Protocol startup completes", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-protocol-log-retention-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const output = createMemoryWritable();
     const input = createClosableReadable();
     const providerEnv = await createProtocolProviderEnv(tempRoot);
 
     try {
-      await runZCodeProtocolAgent({
+      await runForgeProtocolAgent({
         env: {
           ...providerEnv,
           SPARK_LOG_DIR: join(tempRoot, "log"),
@@ -1671,7 +1671,7 @@ describe("session persistence", () => {
 
       const logEntries = await readLogEntries(join(tempRoot, "log"));
       const startupCompletedIndex = logEntries.findIndex(
-        (entry) => entry.event === "zcode_protocol.startup.completed",
+        (entry) => entry.event === "forge_protocol.startup.completed",
       );
       const retentionScheduledIndex = logEntries.findIndex(
         (entry) => entry.event === "log.retention.cleanup.scheduled",
@@ -1685,8 +1685,8 @@ describe("session persistence", () => {
     }
   });
 
-  it("routes AI SDK warnings away from ZCode Protocol stdout", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-ai-sdk-warning-"));
+  it("routes AI SDK warnings away from Forge Protocol stdout", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-protocol-ai-sdk-warning-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const logDir = join(tempRoot, "log");
     const output = createMemoryWritable();
@@ -1694,7 +1694,7 @@ describe("session persistence", () => {
     const providerEnv = await createProtocolProviderEnv(tempRoot);
 
     try {
-      await runZCodeProtocolAgent({
+      await runForgeProtocolAgent({
         env: {
           ...providerEnv,
           SPARK_LOG_DIR: logDir,
@@ -1724,7 +1724,7 @@ describe("session persistence", () => {
   });
 
   it("loads project AGENTS.md into the default prompt context", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-instructions-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-instructions-"));
     const workspace = join(tempRoot, "workspace");
     const nestedCwd = join(workspace, "packages", "app");
     const dbPath = join(tempRoot, "session.sqlite");
@@ -1794,7 +1794,7 @@ describe("session persistence", () => {
   });
 
   it("wires oversized tool results into the default artifact store", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-artifacts-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-bootstrap-artifacts-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -1920,7 +1920,7 @@ describe("session persistence", () => {
   });
 
   it("registers submitPrompt live event handlers only for the active turn", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-submit-live-events-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-submit-live-events-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const logDir = join(tempRoot, "log");
     const responses = [
@@ -1994,7 +1994,7 @@ describe("session persistence", () => {
   });
 
   it("keeps builtin prompt command text visible while sending the expanded runtime prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-init-visible-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-builtin-init-visible-prompt-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     let capturedMessages: Array<{ content: string; role: string }> = [];
@@ -2057,7 +2057,7 @@ describe("session persistence", () => {
   });
 
   it("keeps sendInput(auto) queued until the command layer promotes it", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-send-input-steer-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-send-input-steer-"));
     const modelStarted = deferred();
     const finishFirstModel = deferred();
     const liveEventTypes: string[] = [];
@@ -2130,7 +2130,7 @@ describe("session persistence", () => {
   });
 
   it("records accepted prompt and steered input history through the app contract", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-input-history-app-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-input-history-app-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const modelStarted = deferred();
     const finishFirstModel = deferred();
@@ -2187,7 +2187,7 @@ describe("session persistence", () => {
       const storedPromptHistory = await store.recallPreviousInputHistory({
         projectID: testProjectIdFromDirectory(tempRoot),
       });
-      expect(storedPromptHistory?.attachments?.[0]?.content).toMatch(/^zcode-artifact:\/\//);
+      expect(storedPromptHistory?.attachments?.[0]?.content).toMatch(/^forge-artifact:\/\//);
       expect(storedPromptHistory?.attachments?.[0]?.content).not.toContain("base64");
 
       await app.sendInput("queued through app", { delivery: "auto" });
@@ -2206,8 +2206,8 @@ describe("session persistence", () => {
   it.each(["same-project", "other-project", "cli-override"] as const)(
     "restores project-scoped mode from local settings: %s",
     async (scenario) => {
-      const tempRoot = await mkdtemp(join(tmpdir(), "zcode-project-mode-local-setting-"));
-      const otherRoot = await mkdtemp(join(tmpdir(), "zcode-project-mode-other-"));
+      const tempRoot = await mkdtemp(join(tmpdir(), "forge-project-mode-local-setting-"));
+      const otherRoot = await mkdtemp(join(tmpdir(), "forge-project-mode-other-"));
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
       const options = {
         // Operator config not read; each scenario creates only a writer and a reader, avoiding accumulating multiple active Apps within one budget.
@@ -2255,7 +2255,7 @@ describe("session persistence", () => {
   );
 
   it("keeps a headless invocation mode when resuming a session with persisted checkpoints", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-headless-resume-mode-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-headless-resume-mode-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const sessionId = createSessionId("headless-resume-mode");
     const firstFile = join(tempRoot, "step1.txt");
@@ -2329,7 +2329,7 @@ describe("session persistence", () => {
   });
 
   it("initializes the Bash shell before direct app prompt submission", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-direct-shell-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-direct-shell-snapshot-"));
     const shellDir = join(tempRoot, "bin");
     const zshPath = join(shellDir, "zsh");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
@@ -2380,7 +2380,7 @@ describe("session persistence", () => {
   });
 
   it("uses the latest Bash shell on a direct app resume and announces the change", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-direct-resume-shell-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-direct-resume-shell-snapshot-"));
     const oldShellDir = join(tempRoot, "old-bin");
     const newShellDir = join(tempRoot, "new-bin");
     const oldZshPath = join(oldShellDir, "zsh");
@@ -2482,7 +2482,7 @@ describe("session persistence", () => {
   });
 
   it("projects persisted user and assistant transcript rows for resume UIs", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-resume-transcript-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-resume-transcript-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("resume-transcript");
@@ -2559,7 +2559,7 @@ describe("session persistence", () => {
   });
 
   it("preserves the original git snapshot across resume so later repository changes do not rewrite the announced context", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-resume-git-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-resume-git-snapshot-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("resume-git-snapshot");
@@ -2576,7 +2576,7 @@ describe("session persistence", () => {
       isGitRepository: true,
       gitBranch: "feature/original",
       gitMainBranch: "main",
-      gitUser: "ZCode Tester <tester@example.com>",
+      gitUser: "Forge Tester <tester@example.com>",
       gitStatus: "dirty",
       gitStatusLines: [" M first.ts"],
       recentCommits: ["abc123 first commit"],
@@ -2679,7 +2679,7 @@ interface AiSdkWarningGlobal {
 }
 
 async function createProtocolProviderEnv(root: string): Promise<Record<string, string>> {
-  const sparkBuiltinFilePath = join(root, "zcode-builtin.json");
+  const sparkBuiltinFilePath = join(root, "forge-builtin.json");
   const personalFilePath = join(root, "provider-personal.json");
   // Build the startup fixture with the formal encoder, avoiding an old config structure failing the case before the tested boundary.
   const emptyBuiltinRelease = serializeSparkBuiltinRelease({
@@ -2711,7 +2711,7 @@ function readStorageStartupStates(output: string) {
     .map((line) => {
       const message = JSON.parse(line);
       expect(message.method).toBe("startup/storageState");
-      return zcodeStorageStartupStateSchema.parse(message.params);
+      return forgeStorageStartupStateSchema.parse(message.params);
     });
 }
 

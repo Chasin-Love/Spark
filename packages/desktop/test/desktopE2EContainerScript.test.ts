@@ -117,7 +117,7 @@ describe("desktop E2E container presets", () => {
 
 // Use a fake docker to record arguments, verifying the upstream vendor config that the container script passes through to the container; take the last docker run (the earlier one is the driver prefetch).
 function runContainerScriptWithFakeDocker(env: Record<string, string>) {
-  const dir = mkdtempSync(join(tmpdir(), "zcode-e2e-container-"));
+  const dir = mkdtempSync(join(tmpdir(), "forge-e2e-container-"));
   try {
     const binDir = join(dir, "bin");
     mkdirSync(binDir);

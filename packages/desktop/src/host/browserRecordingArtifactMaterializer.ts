@@ -54,7 +54,7 @@ export async function materializeBrowserRecordingArtifact(input: {
 
   const targetPath = resolveWorkspaceRecordingPath(input.workspacePath, input.outputPath);
   await mkdir(dirname(targetPath), { recursive: true });
-  const stagingPath = `${targetPath}.zcode-recording-${randomUUID()}.tmp`;
+  const stagingPath = `${targetPath}.forge-recording-${randomUUID()}.tmp`;
   try {
     await copyFile(input.localPath, stagingPath);
     // Windows cannot atomically overwrite an existing file with rename; remove the explicit target WebM first, then commit the staging file.

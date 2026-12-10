@@ -20,8 +20,8 @@ import { getPlaywrightInjectedScriptSource } from "./playwrightInjectedScriptSou
 
 type LocatorAction = Extract<BrowserPlaywrightAction, { name: "locator" }>;
 
-const PLAYWRIGHT_WORLD_NAME = "zcode-playwright-locator";
-const PLAYWRIGHT_GLOBAL = "__zcodePlaywrightInjected";
+const PLAYWRIGHT_WORLD_NAME = "forge-playwright-locator";
+const PLAYWRIGHT_GLOBAL = "__forgePlaywrightInjected";
 const POLL_INTERVAL_MS = 50;
 // A responsive page may keep both desktop and mobile DOMs. Throwing a generic error on the host
 // side merely because the match count exceeds 1 would miss the single visible element and lose the candidate details Playwright provides.

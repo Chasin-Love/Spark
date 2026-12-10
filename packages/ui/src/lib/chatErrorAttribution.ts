@@ -15,7 +15,7 @@ import {
   resolveStableTransportCodeAttribution,
   resolveTrustedProviderCodeFailureReason,
 } from "@/lib/chatErrorAttributionEvidence.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 
 const UNKNOWN_FAILURE_REASON = "unknown";
 

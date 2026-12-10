@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PersistentCommandIndex } from "../src/zcode-protocol-v4/persistent-command-index.js";
+import { PersistentCommandIndex } from "../src/forge-protocol-v4/persistent-command-index.js";
 
 const ack = (commandId: string, revisionAtDecision = 0) => ({
   commandId,

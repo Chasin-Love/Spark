@@ -23,7 +23,7 @@
 - Modify: `apps/spark-cli/packages/bootstrap/tests/v4-cold-resume.test.ts`
 
 **Interfaces:**
-- Consumes: `AgentRuntime.resumeFromStore()`, `ZCodeProtocolAgentServer` v4 cold subscribe, sessions-index subscribe.
+- Consumes: `AgentRuntime.resumeFromStore()`, `ForgeProtocolAgentServer` v4 cold subscribe, sessions-index subscribe.
 - Produces: failing tests proving persisted fork title must become a runtime event and live sessions-index summaries must include `parentSessionId`.
 
 - [x] **Step 1: Write the failing core resume test**
@@ -55,17 +55,17 @@ Expected before implementation: failure because `resumedSummary.parentSessionId`
 ### Task 2: Preserve Parent Session Identity in Live Index Meta
 
 **Files:**
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts`
 
 **Interfaces:**
 - Consumes: `params.parentSessionId` from create/fork record params and persisted `session.parentID` from resume.
-- Produces: `ZCodeProtocolSessionRecord.parentSessionId?: string` and `getSessionIndexMeta(...).parentSessionId`.
+- Produces: `ForgeProtocolSessionRecord.parentSessionId?: string` and `getSessionIndexMeta(...).parentSessionId`.
 
 - [x] **Step 1: Implement record parent propagation**
 
-Add `parentSessionId?: string` to `ZCodeProtocolSessionRecord`. In `createRecord`, set it when `params.parentSessionId` exists. In `resumeSession`, after loading persisted session, set `record.parentSessionId = String(session.parentID)` when present. In `forkSession`, pass `parentSessionId: fork.parentSessionId` into `createRecord`.
+Add `parentSessionId?: string` to `ForgeProtocolSessionRecord`. In `createRecord`, set it when `params.parentSessionId` exists. In `resumeSession`, after loading persisted session, set `record.parentSessionId = String(session.parentID)` when present. In `forkSession`, pass `parentSessionId: fork.parentSessionId` into `createRecord`.
 
 - [x] **Step 2: Expose parent through v4 bridge**
 
@@ -147,7 +147,7 @@ Expected: exit code 0 for both.
 Run:
 
 ```bash
-git diff -- docs/superpowers/specs/2026-07-08-fork-session-title-design.md docs/superpowers/plans/2026-07-08-fork-session-title.md apps/spark-cli/packages/core/tests/runtime-persistence.test.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts apps/spark-cli/packages/bootstrap/tests/v4-cold-resume.test.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts
+git diff -- docs/superpowers/specs/2026-07-08-fork-session-title-design.md docs/superpowers/plans/2026-07-08-fork-session-title.md apps/spark-cli/packages/core/tests/runtime-persistence.test.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts apps/spark-cli/packages/bootstrap/tests/v4-cold-resume.test.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts
 ```
 
 Expected: only scoped fork title / parent meta changes.
@@ -157,6 +157,6 @@ Expected: only scoped fork title / parent meta changes.
 Run:
 
 ```bash
-git add docs/superpowers/specs/2026-07-08-fork-session-title-design.md docs/superpowers/plans/2026-07-08-fork-session-title.md apps/spark-cli/packages/core/tests/runtime-persistence.test.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts apps/spark-cli/packages/bootstrap/tests/v4-cold-resume.test.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-types.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts
+git add docs/superpowers/specs/2026-07-08-fork-session-title-design.md docs/superpowers/plans/2026-07-08-fork-session-title.md apps/spark-cli/packages/core/tests/runtime-persistence.test.ts apps/spark-cli/packages/core/src/runtime/methods/resume.ts apps/spark-cli/packages/bootstrap/tests/v4-cold-resume.test.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-types.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts
 git commit -m "fix(v4): preserve fork session titles"
 ```

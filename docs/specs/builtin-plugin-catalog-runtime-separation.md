@@ -22,7 +22,7 @@ Review: Fable's read-only adversarial review passed, concluding "the direction h
 3. seed currently deletes `cache/<official>/<name>/<version>` for suppressed plugins and skips materialization.
 4. For uninstalled plugins, `plugins/describe` depends on the Marketplace entry and source root; a `filesystem/sea` entry currently reads only from `cachePath` or the computed cache directory.
 5. The UI re-projects suppressed built-in plugins as `restorable=true`, but the details page still calls `plugins/describe` because `info` is missing, and so gets `plugin_not_found` or cache missing.
-6. The official built-in shard and the CDN shard are already merged under the same `zcode-plugins-official` identity; ADR-0001 requires listings to belong to Catalog, not to install state.
+6. The official built-in shard and the CDN shard are already merged under the same `spark-plugins-official` identity; ADR-0001 requires listings to belong to Catalog, not to install state.
 
 ### 1.2 Inference
 
@@ -33,7 +33,7 @@ Review: Fable's read-only adversarial review passed, concluding "the direction h
 ### 1.3 Unknown / explicitly deferred
 
 - There is a low-probability lost-update window between the current config read-modify-write and the plugin storage lock; this round does not expand into a cross-process lock refactor and records it as a follow-up task.
-- The underlying projection of `ZCodeAvailablePluginSummary.installed` for active built-in plugins can still be false; this round guarantees Marketplace behavior via a UI join, and the protocol-field fix is handled separately.
+- The underlying projection of `ForgeAvailablePluginSummary.installed` for active built-in plugins can still be false; this round guarantees Marketplace behavior via a UI join, and the protocol-field fix is handled separately.
 
 ## 2. Product Contract
 
@@ -120,7 +120,7 @@ Reading details after uninstall must be a read-only operation: it must not clear
 | View uninstalled builtin detail | `PluginStoreDetailView` | same detail + `plugins/describe` cache | `describeCache` keyed by stable plugin ID | Catalog/cache readable; no runtime `info` required | read-only `plugins/describe` | Agent Catalog + immutable cache | No session/clientMode change | `suppressedBuiltins`, enable/options, data |
 | Uninstall builtin | detail/card/manage menu + confirm dialog | `usePluginUninstall`, management store | operation state in plugin management store | explicit confirmation; builtin is uninstallable | `plugins/uninstall` | user config + data cleanup; Catalog untouched | Desktop local lifecycle only | Marketplace source removal semantics |
 | Restore builtin | Install button on restorable item | `handleInstall`, `restoreBuiltin` | operation state + refreshed overview | `item.restorable === true` | `plugins/restoreBuiltin` | suppression removed; seed self-heals missing cache | Desktop local lifecycle only | ordinary installed record |
-| View installed detail | detail/manage | `ZCodePluginInfo` runtime projection | `item.info` | runtime info available | no mutation for read | discovery outcome | unchanged | catalog-only detail fallback |
+| View installed detail | detail/manage | `ForgePluginInfo` runtime projection | `item.info` | runtime info available | no mutation for read | discovery outcome | unchanged | catalog-only detail fallback |
 
 ## 5. Shared And Divergent Behavior
 
@@ -257,7 +257,7 @@ Add `capability.plugin-catalog-runtime-separation` with code seeds for bundled s
 | Feature spec / dossier | this file | complete before code |
 | Existing lifecycle case catalog | `docs/plugin-management-lifecycle-case-catalog.md` | update PLM-LC-006 + add PLM-LC-014/015/016 |
 | Coverage matrix | `docs/testing/plugin-management-lifecycle-e2e-coverage-matrix.md` | add/update rows |
-| Feature graph | `.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml` | add confirmed capability and edges |
+| Feature graph | `.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml` | add confirmed capability and edges |
 | Formal proof | `packages/formal-proof` | not applicable; no conversation state-space change |
 | E2E handoff | plugin manual-review pending specs | planned after focused tests; no formal promotion in this task |
 

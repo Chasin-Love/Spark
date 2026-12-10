@@ -6,7 +6,7 @@ import { join, relative, resolve, sep } from "node:path";
 // The skill pack bundled with the CLI (apps/spark-cli/packages/bundled-skills). It is not an official plugin: not in the marketplace directory,
 // no version identity; at runtime it is unpacked to `<cli storage>/bundled-skills/<hash>/` by content hash
 // (bootstrap/src/app/bundled-skills.ts). The manifest shape here corresponds verbatim with the reader there.
-export const seaBundledSkillAssetPrefix = "zcode-bundled-skills/";
+export const seaBundledSkillAssetPrefix = "forge-bundled-skills/";
 export const seaBundledSkillManifestAssetKey = `${seaBundledSkillAssetPrefix}manifest.json`;
 export const bundledSkillPackRootPath = join("packages", "bundled-skills");
 export const bundledSkillPackSkillsDirectory = "skills";

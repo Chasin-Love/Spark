@@ -36,18 +36,18 @@ import {
   withOfficialPluginSeedLock,
 } from "./official-plugin-seed-lock.js";
 
-const SEA_PLUGIN_ASSET_PREFIX = "zcode-official-plugins/";
+const SEA_PLUGIN_ASSET_PREFIX = "forge-official-plugins/";
 const SEA_PLUGIN_MANIFEST_ASSET_KEY = `${SEA_PLUGIN_ASSET_PREFIX}manifest.json`;
 const SEED_MARKER_FILE = ".spark-plugin-seed.json";
 // LEGACY COMPAT: seed caches written before the marker rename still carry the old marker file.
-const LEGACY_SEED_MARKER_FILE = ".zcode-plugin-seed.json";
+const LEGACY_SEED_MARKER_FILE = ".forge-plugin-seed.json";
 const SEED_LOCK_TOTAL_BUDGET_MS = 15_000;
 
 const includedTopLevelPaths = new Set([
   ".mcp.json",
   ".spark-plugin",
   // LEGACY COMPAT: pre-rename plugin trees still carry this marker; keep copying it so old layouts keep working.
-  ".zcode-plugin",
+  ".forge-plugin",
   "README.md",
   // After an official content plugin added agents, the filesystem seed top-level allowlist was not synced, and the directory was silently trimmed.
   "agents",
@@ -315,7 +315,7 @@ async function prepareBundledOfficialPlugins(
           signal?.throwIfAborted();
           const manifestFile = plugin.files.find(
             // LEGACY COMPAT: bundles built before the marker rename list the old manifest path.
-            (file) => file.path === ".spark-plugin/plugin.json" || file.path === ".zcode-plugin/plugin.json",
+            (file) => file.path === ".spark-plugin/plugin.json" || file.path === ".forge-plugin/plugin.json",
           );
           if (!manifestFile)
             throw new Error(`Bundled plugin manifest is missing: ${plugin.definition.name}`);
@@ -547,7 +547,7 @@ async function resolveFilesystemSeedSource(
       files: [
         await (async () => {
           // LEGACY COMPAT: source trees from before the marker rename still carry the old directory.
-          for (const marker of [".spark-plugin", ".zcode-plugin"]) {
+          for (const marker of [".spark-plugin", ".forge-plugin"]) {
             const sourcePath = join(rootPath, marker, "plugin.json");
             if (await pathExists(sourcePath)) return { path: `${marker}/plugin.json`, sourcePath };
           }
@@ -607,7 +607,7 @@ async function resolveFilesystemPluginRoot(
       signal.throwIfAborted();
       const rootPath = resolve(baseDir, relativePath);
       // LEGACY COMPAT: plugin roots from before the marker rename still carry the old directory.
-      for (const marker of [".spark-plugin", ".zcode-plugin"]) {
+      for (const marker of [".spark-plugin", ".forge-plugin"]) {
         if (await pathExists(join(rootPath, marker, "plugin.json"))) return rootPath;
       }
     }
@@ -672,7 +672,7 @@ async function readSeedPluginDescription(
 ): Promise<string | undefined> {
   // LEGACY COMPAT: bundles built before the marker rename list the old manifest path.
   const manifestFile = plugin.files.find(
-    (file) => file.path === ".spark-plugin/plugin.json" || file.path === ".zcode-plugin/plugin.json",
+    (file) => file.path === ".spark-plugin/plugin.json" || file.path === ".forge-plugin/plugin.json",
   );
   if (!manifestFile) return undefined;
   try {
@@ -727,7 +727,7 @@ async function isSeedUsable(
   try {
     // LEGACY COMPAT: seed caches written before the marker rename still carry the old directory.
     let manifestRaw: string | undefined;
-    for (const marker of [".spark-plugin", ".zcode-plugin"]) {
+    for (const marker of [".spark-plugin", ".forge-plugin"]) {
       try {
         manifestRaw = await readFile(join(targetRoot, marker, "plugin.json"), "utf8");
         break;

@@ -42,7 +42,7 @@ function batchTails(request: ModelRequest): Array<Array<Pick<Message, "role" | "
 
 describe.each([true, false])("tool hook context after the tool batch (MCS=%s)", (mcs) => {
   it("keeps raw tool results and sends one context per hook after the batch, live and after resume", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-tool-hook-context-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-tool-hook-context-"));
     const dbPath = join(root, "session.sqlite");
     const sessionId = createSessionId(`tool-hook-context-${mcs}`);
     let store = await createSqliteSessionStore({ dbPath });

@@ -15,7 +15,7 @@ export function resolveRpcLogLevel(message: string, ...args: unknown[]): RpcLogL
   // When a workspace binds for the first time, the provider registry syncs after the runtime identity query;
   // this explicit error-coded failure is a startup handshake state, not a service degradation, avoiding one warn per workspace.
   if (
-    message.includes("zcode-session.getWorkspaceRuntimeIdentity FAIL") &&
+    message.includes("forge-session.getWorkspaceRuntimeIdentity FAIL") &&
     args.some(
       (arg) =>
         typeof arg === "object" &&

@@ -2,7 +2,7 @@ import type {
   ConversationRow,
   ConversationRowsPartition,
   ToolCallRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { resolvePluginUiLogicalScope } from "./pluginUiLogicalScope.js";
 
 /** : plugin cards of the latest few turns are expanded by default, and earlier ones go into the collapsed area by default. */

@@ -180,7 +180,7 @@ user/browser       settings lease         Session lease A/B        OAuth Provide
 Real logs (fields minimized, no URLs, codes or tokens included):
 
 ```text
-~/.spark/cli/log/zcode-2026-08-11.jsonl
+~/.spark/cli/log/forge-2026-08-11.jsonl
 
 3779  11:25:53.335Z authorization.required connection=9df9... callback=54723
 3781  11:25:53.627Z authorization.required connection=06c8... callback=54726 session=yes
@@ -341,7 +341,7 @@ The user-specified `~/.spark/db` does not exist on this machine; the actual SQLi
 ### 5.5 Runtime timeline
 
 ```text
-~/.spark/cli/log/zcode-2026-08-12.jsonl
+~/.spark/cli/log/forge-2026-08-12.jsonl
 
 1816  08:54:49.770Z  Exa connected, tools=2
 1899  09:00:13.958Z  Exa authorization.required, callback=61820
@@ -424,12 +424,12 @@ So a second authorization triggered by Session startup definitely hits 15 second
 
 The settings page `mcp/list` background connection does not pass `oauthAuthorizationTimeoutMs`:
 
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/mcp.ts:81-105`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/mcp.ts:81-105`
 
 That connection usually uses the 5-minute default. The logs contain session-less connections that timed out only after about `300xxx ms`, for example:
 
 ```text
-~/.spark/cli/log/zcode-2026-08-11.jsonl:1920
+~/.spark/cli/log/forge-2026-08-11.jsonl:1920
 durationMs=300864
 error=MCP server plugin:exa:exa OAuth authorization timed out
 ```
@@ -441,8 +441,8 @@ But the protocol entrypoint issues different leases to the settings page and Ses
 
 See:
 
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts:101-115`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts:126-133`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-entrypoint.ts:101-115`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-entrypoint.ts:126-133`
 
 The connection pool's default isolation is `session`, and the connection key uses `leaseId` for non-workspace-isolated servers:
 
@@ -470,7 +470,7 @@ The pending connection reuse at `index.ts:153-168` only holds within the same ad
 ### 6.3 2026-08-13 concurrent runtime evidence
 
 ```text
-~/.spark/cli/log/zcode-2026-08-13.jsonl
+~/.spark/cli/log/forge-2026-08-13.jsonl
 
 6657  08:25:15.711Z required
       connection=461a95... session=yes callback=58676 state=17f0...
@@ -601,7 +601,7 @@ Both requests enter the login page first; the anonymous responses exposed neithe
 - cannot rule out Exa correctly allowing loopback port variation per RFC 8252;
 - the generic SSR error on the logged-in page still needs a Network trace or Exa logs to confirm.
 
-The page still shows `Authorize ZCode plugin:exa:exa`, meaning it at least obtained the client display info; this lowers the probability of "client_id completely nonexistent", but cannot rule out an incomplete client state, abnormal team binding or abnormal authorization records.
+The page still shows `Authorize Forge plugin:exa:exa`, meaning it at least obtained the client display info; this lowers the probability of "client_id completely nonexistent", but cannot rule out an incomplete client state, abnormal team binding or abnormal authorization records.
 
 ### 7.3 Other candidate inducements
 

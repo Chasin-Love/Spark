@@ -29,7 +29,7 @@ const DIGEST_A = "a".repeat(64);
 const DEAD_PID = 999_999_999; // Far beyond the typical pid limit; the probability the process does not exist approaches 1
 
 async function root(): Promise<string> {
-  const value = await mkdtemp(join(tmpdir(), "zcode-hook-store-lock-"));
+  const value = await mkdtemp(join(tmpdir(), "forge-hook-store-lock-"));
   roots.push(value);
   return value;
 }

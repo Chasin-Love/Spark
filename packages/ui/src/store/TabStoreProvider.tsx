@@ -10,7 +10,7 @@ import { createTabStore, type TabStore, type TabStoreState } from "./tabStore.js
 
 declare global {
   interface Window {
-    __zcodeTabStoreE2E?: TabStore;
+    __forgeTabStoreE2E?: TabStore;
   }
 }
 
@@ -33,10 +33,10 @@ export function TabStoreProvider({ children }: { children: ReactNode }) {
     // A V4 draft has no taskId; if E2E looks up the workspace by activeTaskId=null,
     // with multiple workspaces it would hit an arbitrary draft bucket. Expose the current window's navigation store only in the E2E build, for the helper
     // to read the current draft exactly by workspaceIdentity?.trim() || workspacePath.
-    window.__zcodeTabStoreE2E = store;
+    window.__forgeTabStoreE2E = store;
     return () => {
-      if (window.__zcodeTabStoreE2E === store) {
-        delete window.__zcodeTabStoreE2E;
+      if (window.__forgeTabStoreE2E === store) {
+        delete window.__forgeTabStoreE2E;
       }
     };
   }, []);

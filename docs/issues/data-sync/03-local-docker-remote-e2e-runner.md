@@ -7,8 +7,8 @@ Status: done
 **What to build:** On their own machine (currently mainly an Apple Silicon Mac, Linux also supported), a developer completes these 3 steps with one command, with no dedicated Linux server, VPN, Xvfb, or code sync needed:
 
 1. **Build the Linux remote packages**: run `SPARK_ENV=test pnpm prepare:remote-assets:linux`, building only `linux-x64` and `linux-arm64`. See [Bootstrap commands](../../bootstrap.md) for usage.
-2. **Create a Linux container simulating a remote machine**: reuse the existing `zcode-remote-ssh` image (sshd + `dev` user), bind the port to `127.0.0.1` only, set a random password.
-3. **Run the E2E**: start wdio locally on the given spec. Electron connects to the container over SSH, installs the matching-arch Linux package into the container, and executes operations against the real remote zcode-server; cases assert by reading files inside the container via docker exec.
+2. **Create a Linux container simulating a remote machine**: reuse the existing `forge-remote-ssh` image (sshd + `dev` user), bind the port to `127.0.0.1` only, set a random password.
+3. **Run the E2E**: start wdio locally on the given spec. Electron connects to the container over SSH, installs the matching-arch Linux package into the container, and executes operations against the real remote forge-server; cases assert by reading files inside the container via docker exec.
 
 The container is deleted when the run ends, and also on failure or interruption. All data-sync E2E runs through it.
 
@@ -19,10 +19,10 @@ Dev machine (local)
  ├─ ① SPARK_ENV=test pnpm prepare:remote-assets:linux
  │     └─ mock-cdn/releases/<version>/: descriptor (listing only the two Linux targets) + linux-x64 and linux-arm64 packages
  │        + runner build credential (SPARK_ENV=test, source fingerprint)
- ├─ ② docker: create Linux container zcode-remote-ssh:test (architecture follows the Docker host, linux/arm64 on Apple Silicon)
+ ├─ ② docker: create Linux container forge-remote-ssh:test (architecture follows the Docker host, linux/arm64 on Apple Silicon)
  └─ ③ wdio --spec (declares only Linux targets needed)
         ├─ Electron (SPARK_ENV=test, running natively on this machine, no Xvfb on non-Linux systems)
-        │    └─ SSH ──▶ 127.0.0.1:<fixed port for this run> ──▶ container: install Linux package, start remote zcode-server
+        │    └─ SSH ──▶ 127.0.0.1:<fixed port for this run> ──▶ container: install Linux package, start remote forge-server
         └─ assertions ── docker exec ──▶ /home/dev/.spark inside the container
 End / failure / interruption → delete container
 ```

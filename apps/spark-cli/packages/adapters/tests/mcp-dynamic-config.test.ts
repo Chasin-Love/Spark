@@ -21,9 +21,9 @@ it.each(["config", "legacy"])(
     const legacy = join(root, ".mcp.json");
     const plugin = join(root, "plugin");
     try {
-      await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
       await writeFile(
-        join(plugin, ".zcode-plugin", "plugin.json"),
+        join(plugin, ".forge-plugin", "plugin.json"),
         JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
       );
       const loader = createMcpConfigurationLoader({
@@ -110,9 +110,9 @@ it("reloads an installed plugin on each install record commit and removes it on 
   const plugins = join(root, "plugins");
   const plugin = join(root, "plugin");
   await mkdir(plugins);
-  await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: "example", mcpServers: "./.mcp.json" }),
   );
   await writeFile(
@@ -176,7 +176,7 @@ it("reloads an installed plugin on each install record commit and removes it on 
       JSON.stringify({ mcpServers: { demo: { command: "node", args: ["declared.js"] } } }),
     );
     await writeFile(
-      join(plugin, ".zcode-plugin", "plugin.json"),
+      join(plugin, ".forge-plugin", "plugin.json"),
       JSON.stringify({ name: "example", mcpServers: "./extra.json" }),
     );
     await commit("2026-01-02T00:00:00Z");
@@ -203,9 +203,9 @@ it("reloads an installed plugin on each install record commit and removes it on 
 it("keeps an explicit server map and retains a malformed install inventory", async () => {
   const root = await mkdtemp(join(tmpdir(), "mcp-explicit-"));
   const config = join(root, "config.json");
-  const manifest = join(root, "plugin", ".zcode-plugin", "plugin.json");
+  const manifest = join(root, "plugin", ".forge-plugin", "plugin.json");
   const inventory = join(root, "installed_plugins.json");
-  await mkdir(join(root, "plugin", ".zcode-plugin"), { recursive: true });
+  await mkdir(join(root, "plugin", ".forge-plugin"), { recursive: true });
   await writeFile(
     manifest,
     JSON.stringify({ name: "example", mcpServers: { demo: { command: "node" } } }),
@@ -320,9 +320,9 @@ it("does not reuse a plugin result after its installation path is replaced", asy
   });
   await writeFile(config, JSON.stringify({ plugins: { enabledPlugins: { [pluginId]: true } } }));
   for (const version of ["v1", "v2"]) {
-    await mkdir(join(root, version, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(root, version, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(root, version, ".zcode-plugin", "plugin.json"),
+      join(root, version, ".forge-plugin", "plugin.json"),
       JSON.stringify({
         name: "example",
         mcpServers: {
@@ -354,9 +354,9 @@ it("isolates malformed plugin server and installation entries", async () => {
   const plugin = join(root, "plugin");
   const config = join(root, "config.json");
   try {
-    await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(plugin, ".zcode-plugin", "plugin.json"),
+      join(plugin, ".forge-plugin", "plugin.json"),
       JSON.stringify({
         name: "example",
         mcpServers: { good: { command: "node" }, bad: { command: 42 } },
@@ -396,7 +396,7 @@ it("isolates malformed plugin server and installation entries", async () => {
     ]);
     // A valid empty declaration must converge, never falling back to the old plugin directory again.
     await writeFile(
-      join(plugin, ".zcode-plugin", "plugin.json"),
+      join(plugin, ".forge-plugin", "plugin.json"),
       JSON.stringify({ name: "example", mcpServers: {} }),
     );
     expect((await accept(loader)).configuration.servers).toEqual({});
@@ -481,8 +481,8 @@ it("reads only the committed plugin generation during an atomic activation", asy
   try {
     const manifest = (command: string) =>
       JSON.stringify({ name: "example", mcpServers: { demo: { command } } });
-    await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
-    await writeFile(join(plugin, ".zcode-plugin", "plugin.json"), manifest("old"));
+    await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
+    await writeFile(join(plugin, ".forge-plugin", "plugin.json"), manifest("old"));
     const record = {
       id: "example@test",
       name: "example",
@@ -509,8 +509,8 @@ it("reads only the committed plugin generation during an atomic activation", asy
       targetPath: plugin,
       authorityPath: authority,
       prepare: async (path) => {
-        await mkdir(join(path, ".zcode-plugin"), { recursive: true });
-        await writeFile(join(path, ".zcode-plugin", "plugin.json"), manifest("new"));
+        await mkdir(join(path, ".forge-plugin"), { recursive: true });
+        await writeFile(join(path, ".forge-plugin", "plugin.json"), manifest("new"));
       },
     });
     expect((await accept(loader)).configuration).toEqual(stable);
@@ -543,9 +543,9 @@ it.each(["directory", "isolation"])("prepares each plugin independently (%s)", a
   const root = await mkdtemp(join(tmpdir(), "mcp-plugin-preparation-"));
   const config = join(root, "config.json");
   const plugin = join(root, "plugin");
-  const manifest = join(plugin, ".zcode-plugin", "plugin.json");
+  const manifest = join(plugin, ".forge-plugin", "plugin.json");
   try {
-    await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
     await writeFile(
       manifest,
       JSON.stringify({
@@ -609,8 +609,8 @@ it("holds stable execution paths during standalone activation and observes its c
   let activation: Awaited<ReturnType<typeof activateDirectoryAtomically>> | undefined;
   let source: Awaited<ReturnType<typeof createDynamicMcpConfigSource>> | undefined;
   try {
-    await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
-    await writeFile(join(plugin, ".zcode-plugin", "plugin.json"), manifest("old"));
+    await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
+    await writeFile(join(plugin, ".forge-plugin", "plugin.json"), manifest("old"));
     const settings = { plugins: { dirs: [plugin] }, mcp: { servers: {} } };
     await writeFile(config, JSON.stringify(settings));
     source = await createDynamicMcpConfigSource({
@@ -624,8 +624,8 @@ it("holds stable execution paths during standalone activation and observes its c
     activation = await activateDirectoryAtomically({
       targetPath: plugin,
       prepare: async (path) => {
-        await mkdir(join(path, ".zcode-plugin"), { recursive: true });
-        await writeFile(join(path, ".zcode-plugin", "plugin.json"), manifest("new"));
+        await mkdir(join(path, ".forge-plugin"), { recursive: true });
+        await writeFile(join(path, ".forge-plugin", "plugin.json"), manifest("new"));
       },
     });
     const unrelated = Promise.withResolvers<void>();
@@ -662,9 +662,9 @@ it("does not retain a disabled plugin during activation and restores only the ro
   const plugin = join(root, "plugin");
   let activation: Awaited<ReturnType<typeof activateDirectoryAtomically>> | undefined;
   try {
-    await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(plugin, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(plugin, ".zcode-plugin", "plugin.json"),
+      join(plugin, ".forge-plugin", "plugin.json"),
       JSON.stringify({ name: "example", mcpServers: { demo: { command: "old" } } }),
     );
     const settings = { plugins: { dirs: [plugin] } };
@@ -680,9 +680,9 @@ it("does not retain a disabled plugin during activation and restores only the ro
     activation = await activateDirectoryAtomically({
       targetPath: plugin,
       prepare: async (path) => {
-        await mkdir(join(path, ".zcode-plugin"), { recursive: true });
+        await mkdir(join(path, ".forge-plugin"), { recursive: true });
         await writeFile(
-          join(path, ".zcode-plugin", "plugin.json"),
+          join(path, ".forge-plugin", "plugin.json"),
           JSON.stringify({ name: "example", mcpServers: { demo: { command: "new" } } }),
         );
       },

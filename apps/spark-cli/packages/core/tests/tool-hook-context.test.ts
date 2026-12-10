@@ -498,7 +498,7 @@ async function runBashWithHooks(
   command: (root: string) => string,
   extraInput: Record<string, unknown> = {},
 ) {
-  const root = await mkdtemp(join(tmpdir(), "zcode-hook-error-result-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-hook-error-result-"));
   await writeFile(join(root, "sample.txt"), "AUDIT_SAMPLE first line\n");
   const executionPort = new NodeExecutionAdapter({ outputRootDir: root });
   const fixture = createExecutorFixture(sessionName);
@@ -717,7 +717,7 @@ function createHookArtifactStore(writeError?: Error) {
         createdAt: new Date(),
         id: `hook-${requests.length}`,
         path: `/artifacts/hook-${requests.length}.txt`,
-        uri: `zcode-artifact://test/hook-${requests.length}`,
+        uri: `forge-artifact://test/hook-${requests.length}`,
       };
     },
     async readToolResultArtifact() {

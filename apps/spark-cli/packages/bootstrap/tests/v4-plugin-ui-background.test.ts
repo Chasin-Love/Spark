@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/index.js";
+import { ConversationV4Gateway } from "../src/forge-protocol-v4/index.js";
 
 const ui = { pluginId: "editor@example", resourceUri: "ui://editor", surface: "editor" };
 function events(success = true, isError = false): SessionEvent[] {

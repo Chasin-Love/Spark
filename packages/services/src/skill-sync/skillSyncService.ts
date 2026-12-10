@@ -33,7 +33,7 @@ export function resolveUserHomeDir(): string {
   return process.env.HOME?.trim() || process.env.USERPROFILE?.trim() || homedir();
 }
 
-export function getUserZcodeSkillRoot(): string {
+export function getUserForgeSkillRoot(): string {
   return join(resolveUserHomeDir(), ".spark", "skills");
 }
 
@@ -47,14 +47,14 @@ function getUserAgentsSkillRoot(): string {
  */
 export async function collectUserSkillCandidates(): Promise<UserSkillCandidate[]> {
   const seenSkillRealpaths = new Set<string>();
-  const userZcodeSkillRoot = getUserZcodeSkillRoot();
-  const rawZcodeCandidates = await collectUserSkillCandidatesInRoot(userZcodeSkillRoot);
-  const forgeDirectoryNames = await collectCoveredSkillDirectoryNamesInRoot(userZcodeSkillRoot);
+  const userForgeSkillRoot = getUserForgeSkillRoot();
+  const rawForgeCandidates = await collectUserSkillCandidatesInRoot(userForgeSkillRoot);
+  const forgeDirectoryNames = await collectCoveredSkillDirectoryNamesInRoot(userForgeSkillRoot);
   const forgeSkillNameKeys = new Set(
-    rawZcodeCandidates.map((candidate) => normalizeSkillNameKey(candidate.name)),
+    rawForgeCandidates.map((candidate) => normalizeSkillNameKey(candidate.name)),
   );
   const forgeCandidates = await dedupeCandidatesByCanonicalSkillPath(
-    rawZcodeCandidates,
+    rawForgeCandidates,
     seenSkillRealpaths,
   );
   const agentsCandidates = await dedupeCandidatesByCanonicalSkillPath(

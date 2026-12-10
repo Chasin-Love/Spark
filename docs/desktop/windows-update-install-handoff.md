@@ -19,7 +19,7 @@ update-downloaded
   -> 实时扫描仍引用随包资源的 runtime，并对匹配进程执行 taskkill
   -> electron-updater.quitAndInstall()
   -> NSIS CHECK_APP_RUNNING 做现有的安装目录进程检查
-  -> 解析旧安装目录后，在备份前再次检查同目录 ZCode.exe 残留并确认退出 <!-- spark-brand-keep: old install dir ZCode.exe is historical-accurate; upgrade source -->
+  -> 解析旧安装目录后，在备份前再次检查同目录 Forge.exe 残留并确认退出 <!-- spark-brand-keep: old install dir Forge.exe is historical-accurate; upgrade source -->
   -> NSIS 读取旧安装目录 manifest 并按所有权备份
   -> 运行旧卸载器清理旧版本
   -> 完成页直接启动新安装目录下的 Spark.exe
@@ -27,7 +27,7 @@ update-downloaded
 
 Main 进程不能在调用 `quitAndInstall()` 前按整个安装目录杀进程，因为 renderer、GPU
 和当前 main 自身也从该目录运行。Main 只负责自己拥有的 host/agent/runtime；安装器启动后
-按旧安装目录收口 ZCode.exe 进程，包括独立存活的 Crashpad handler。只按进程名匹配不安全， <!-- spark-brand-keep: old install dir ZCode.exe is historical-accurate; upgrade source -->
+按旧安装目录收口 Forge.exe 进程，包括独立存活的 Crashpad handler。只按进程名匹配不安全， <!-- spark-brand-keep: old install dir Forge.exe is historical-accurate; upgrade source -->
 安装器随包的原生 helper 必须先以查询权限读取完整映像路径，仅对目标目录的进程申请终止权限，
 并在用于终止和等待的同一句柄上重新核对路径，避免 PID 复用或其他目录的同名进程权限不足误阻断更新。
 结束后再枚举确认无残留。若候选路径无法查询、目标进程无法结束或复查失败，安装器停止旧版本清理并记录阶段、
@@ -94,7 +94,7 @@ Main 进程不能在调用 `quitAndInstall()` 前按整个安装目录杀进程�
 - 快捷方式名称或菜单目录确需迁移时，继续由 electron-builder 内建流程执行重命名、AUMID
   写入与 `SHChangeNotify`；不得在其通知 Shell 之后再静默修改 `.lnk`。
 - assisted installer 完成页不得依赖可能由旧版本保留下来的 `.lnk`，必须直接启动
-  `$INSTDIR\ZCode.exe`。
+  `$INSTDIR\Forge.exe`。
 - `config.json.lock` 属于服务层跨进程原子写锁，不属于 Electron 更新器。等待者自身的等待
   时长只能决定何时返回超时，不能作为当前锁 stale 的证据；PID 仍存活的 owner 不允许被
   运行期等待者强制接管，正常并发写入必须保持串行。
@@ -139,7 +139,7 @@ Main 进程不能在调用 `quitAndInstall()` 前按整个安装目录杀进程�
 
 - Windows 覆盖更新：本地/Remote Host 正常退出、Host 需要强制退出、随包 runtime 子进程
   残留，以及 PowerShell 查询进程不得匹配自身。
-- NSIS 安装目录进程检查：孤儿 Crashpad handler 在旧 ZCode.exe 仍加载时必须被找到并退出； <!-- spark-brand-keep: old install dir ZCode.exe is historical-accurate; upgrade source -->
+- NSIS 安装目录进程检查：孤儿 Crashpad handler 在旧 Forge.exe 仍加载时必须被找到并退出； <!-- spark-brand-keep: old install dir Forge.exe is historical-accurate; upgrade source -->
   其他安装目录的同名进程不得被结束；查询/结束/复查异常时安装器不得开始旧卸载清理。
 - Windows 注册表：安装成功后安装信息键和卸载项的 `InstallLocation` 均指向实际安装目录。
 - 快捷方式：开始菜单/桌面快捷方式目标正确、目标失效或被用户删除；只允许修复失效 `.lnk`。

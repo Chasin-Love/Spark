@@ -18,7 +18,7 @@ import {
 import type {
   ConversationTopicFrame,
   TopicFrameDeliveryKind,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 /** The Renderer exclusively owns the total click clock; the first output is not judged by ACK or side-channel telemetry. */
 export class LocalTtftObserver {

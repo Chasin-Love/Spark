@@ -13,10 +13,10 @@ describe("share page download link stays behind the vendor master switch", () =>
       expect(resolveShareDownloadUrl({ VITE_SPARK_ALLOW_VENDOR_ENDPOINTS: v })).toBe("");
   });
   it("RISK DOCUMENTED: with VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1 the vendor home page is the link", () => {
-    expect(resolveShareDownloadUrl({ VITE_SPARK_ALLOW_VENDOR_ENDPOINTS: " 1 " })).toBe("https://zcode.z.ai");
+    expect(resolveShareDownloadUrl({ VITE_SPARK_ALLOW_VENDOR_ENDPOINTS: " 1 " })).toBe("https://forge.z.ai");
   });
   it("the page no longer hard-codes the vendor host", () => {
-    expect(page).not.toMatch(/https:\/\/zcode\.z\.ai/);
+    expect(page).not.toMatch(/https:\/\/forge\.z\.ai/);
     expect(page).toContain("resolveShareDownloadUrl(import.meta.env)");
   });
   it("with no URL the download link is hidden and the not-found link falls back to /", () => {

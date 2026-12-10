@@ -20,10 +20,10 @@ export function isPluginHostInvocation(argv: readonly string[]): boolean {
   return argv[0] === SPARK_PLUGIN_HOST_COMMAND;
 }
 
-// __zcode-plugin-host runs the MCP server (server.js) of the official plugin in the agent child process.
+// __forge-plugin-host runs the MCP server (server.js) of the official plugin in the agent child process.
 // applyCliRuntimeEnvSanitization of the CLI entry main.ts first strips the broker token from process.env into
 // an in-process capture; so this is the last host boundary for restoring the bearer token. The capture itself only proves some
-// Agent process once received Helper credentials; it cannot prove the server currently passed in is the official zcode-cua:
+// Agent process once received Helper credentials; it cannot prove the server currently passed in is the official forge-cua:
 // restoring the token to any server path merely because a capture exists would let a third-party/replaced plugin obtain the TCC
 // capability of the CUA broker. The plugin id authoritatively written by the resolver, the complete captured credential set,
 // and the canonical broker socket must all be verified; any mismatch rejects before import, avoiding exposing the token after loading an untrusted module.

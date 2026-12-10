@@ -6,7 +6,7 @@
 
 **架构：** 不把内置 subagent 变成可编辑 custom agent，而是在现有 subagent state 上增加一层 built-in model override。Settings 只开放内置 agent 的模型选择，runtime 启动时读取同一份 state 并注入 built-in profile；`Explore` 的工具面必须和最终 child model 使用同一个 effective model 计算。
 
-**技术栈：** TypeScript、React、Vitest、Zod/JSON Schema tool contract、现有 subagents service、现有 zcode-cli runtime/bootstrap。
+**技术栈：** TypeScript、React、Vitest、Zod/JSON Schema tool contract、现有 subagents service、现有 forge-cli runtime/bootstrap。
 
 ## 本轮执行边界
 
@@ -529,11 +529,11 @@ subagents: {
 
 - [ ] **Step 1：写失败测试**
 
-在 `apps/spark-cli/packages/bootstrap/tests/subagents.test.ts` 的 `describe("loadZCodeAgentProfiles", ...)` 中加入：
+在 `apps/spark-cli/packages/bootstrap/tests/subagents.test.ts` 的 `describe("loadForgeAgentProfiles", ...)` 中加入：
 
 ```ts
 it("loads built-in model overrides from shared subagent state", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-subagents-built-in-model-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-subagents-built-in-model-"));
   const storageRoot = join(root, "home");
   const workingDirectory = join(root, "workspace");
   try {
@@ -550,7 +550,7 @@ it("loads built-in model overrides from shared subagent state", async () => {
       "utf8",
     );
 
-    const result = loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+    const result = loadForgeAgentProfiles({ storageRoot, workingDirectory });
 
     expect(result.builtInModelOverrides).toEqual({
       "general-purpose": "custom:custom-openai:gpt-5.4",
@@ -581,7 +581,7 @@ import type { BuiltInSubagentModelOverrides } from "@spark/shared";
 扩展 result：
 
 ```ts
-interface LoadZCodeAgentProfilesResult {
+interface LoadForgeAgentProfilesResult {
   builtInModelOverrides: BuiltInSubagentModelOverrides;
   diagnostics: AgentProfileParseDiagnostic[];
   profiles: AgentProfile[];
@@ -655,7 +655,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 在 `apps/spark-cli/packages/bootstrap/src/app/create-app.ts` 中保留 loader outcome：
 
 ```ts
-const sparkSubagentProfileOutcome = loadZCodeAgentProfiles({
+const sparkSubagentProfileOutcome = loadForgeAgentProfiles({
   logger,
   storageRoot,
   workingDirectory,
@@ -1409,7 +1409,7 @@ function BuiltInModelControl({
   onChange: (agent: AgentSummary, model: string) => void;
   onManageModels?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useForgeIntl();
   const defaultValue = getBuiltInDefaultModelValue(agent);
   const defaultLabel = intl.formatMessage({ id: "settings.subagents.model.builtInDefault" });
   const groups = createBuiltInSubagentModelSelectGroups(defaultLabel, defaultValue, modelSelectGroups);

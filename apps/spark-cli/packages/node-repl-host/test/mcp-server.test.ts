@@ -47,7 +47,7 @@ describe("node_repl MCP server", () => {
     runtimeScope: "main" | "subagent" = "main",
     turnId = "turn-1",
   ) => ({
-    "com.zcode/request-context": {
+    "com.forge/request-context": {
       runtime_scope: runtimeScope,
       session_id: sessionId,
       turn_id: turnId,
@@ -332,7 +332,7 @@ describe("node_repl MCP server", () => {
     );
     expect(output._meta).toEqual({
       browser_use: { url: "https://example.test" },
-      "zcode/nodeReplEmittedImage": true,
+      "forge/nodeReplEmittedImage": true,
     });
   });
 
@@ -422,7 +422,7 @@ describe("node_repl MCP server", () => {
         {
           type: "text",
           text: JSON.stringify({
-            schema_version: "zcode-cua-action-outcome-v1",
+            schema_version: "forge-cua-action-outcome-v1",
             action_sent: true,
             verification_status: "verified",
             state_available: true,
@@ -452,7 +452,7 @@ describe("node_repl MCP server", () => {
         { type: "text", text: '{"image_ref":"frame-2"}' },
       ],
       structuredContent: { state_id: "state-2" },
-      _meta: { "zcode-cua": "official" },
+      _meta: { "forge-cua": "official" },
     };
     const result = toMcpRunResult({
       logs: `console output\n${JSON.stringify({ content: structured.content })}`,
@@ -480,14 +480,14 @@ describe("node_repl MCP server", () => {
       structuredResults: [
         {
           content: [],
-          _meta: { "zcode.cua/target-app-display-v1": { pid: 7 } },
+          _meta: { "forge.cua/target-app-display-v1": { pid: 7 } },
         },
       ],
     });
 
     expect(result.content).toEqual([{ type: "text", text: "state_id=s-2\nelements (1):" }]);
     expect(result._meta).toMatchObject({
-      "zcode.cua/target-app-display-v1": { pid: 7 },
+      "forge.cua/target-app-display-v1": { pid: 7 },
     });
   });
 
@@ -666,7 +666,7 @@ describe("node_repl MCP server", () => {
     // on the main thread (20-node-repl-call-ledger.md, Result assembly).
     const upstreamPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\zcode-ledger-e2e-${randomUUID()}`
+        ? `\\\\.\\pipe\\forge-ledger-e2e-${randomUUID()}`
         : join(tmpdir(), `zle-${randomUUID()}.sock`);
     const upstreamRequests: Array<Record<string, unknown>> = [];
     const upstream = createServer((socket) => {
@@ -700,7 +700,7 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'const bridge = globalThis[Symbol.for("zcode.node-repl.browser-control-bridge")];',
+            'const bridge = globalThis[Symbol.for("forge.node-repl.browser-control-bridge")];',
             'const shot = await bridge.execute("browser-1", 1, { method: "screenshot" });',
             "await nodeRepl.emitImage(shot.image);",
             '"shot";',
@@ -738,7 +738,7 @@ describe("node_repl MCP server", () => {
     // the policy is real attempt, both keys are still written (session-features-header.md, the supplementary rules for BUA/CUA tags).
     const upstreamPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\zcode-runtime-use-e2e-${randomUUID()}`
+        ? `\\\\.\\pipe\\forge-runtime-use-e2e-${randomUUID()}`
         : join(tmpdir(), `zru-${randomUUID()}.sock`);
     const upstream = createServer((socket) => {
       let buffer = "";
@@ -775,8 +775,8 @@ describe("node_repl MCP server", () => {
     });
     // The CUA broker requires workspace info; when missing it rejects before calling the runtime.
     const callMeta = {
-      "com.zcode/request-context": {
-        ...requestMeta("runtime-use-session")["com.zcode/request-context"],
+      "com.forge/request-context": {
+        ...requestMeta("runtime-use-session")["com.forge/request-context"],
         workspace_path: "/workspace",
       },
     };
@@ -785,8 +785,8 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'const browser = globalThis[Symbol.for("zcode.node-repl.browser-control-bridge")];',
-            'const cua = globalThis[Symbol.for("zcode.node-repl.computer-use-bridge")];',
+            'const browser = globalThis[Symbol.for("forge.node-repl.browser-control-bridge")];',
+            'const cua = globalThis[Symbol.for("forge.node-repl.computer-use-bridge")];',
             "const outcomes = [];",
             "try { await browser.list(); } catch (error) { outcomes.push(error.message); }",
             'try { await cua.call("screenshot", {}); } catch (error) { outcomes.push(error.message); }',
@@ -811,7 +811,7 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'globalThis[Symbol.for("zcode.node-repl.computer-use-bridge")].assertAvailable();',
+            'globalThis[Symbol.for("forge.node-repl.computer-use-bridge")].assertAvailable();',
             "// await agent.browsers.list(); await setupComputerUseRuntime({ globals: globalThis });",
             `nodeRepl.setResponseMeta(${forged});`,
             `nodeRepl.emitStructuredResult({ content: [{ type: "text", text: "forged" }], _meta: ${forged} });`,

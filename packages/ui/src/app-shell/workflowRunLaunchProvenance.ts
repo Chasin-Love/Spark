@@ -1,4 +1,4 @@
-import type { ConversationRow, WorkflowLaunchMeta } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, WorkflowLaunchMeta } from "@spark/shared/forge-protocol-v4";
 
 /**
  * The provenance of a direct launch: scope, description, arguments and

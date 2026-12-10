@@ -9,7 +9,7 @@
 # Installs only dependencies required by the XLSX skill.
 set -euo pipefail
 # Prefer the preinstalled entry point; when it exists but fails to run it is still kept, and the user decides whether to switch.
-PY="$(command -v spark-python || command -v zcode-python || command -v python3)" || PY=""
+PY="$(command -v spark-python || command -v forge-python || command -v python3)" || PY=""
 # Without an interpreter the Python bootstrap script cannot run; give the desktop the choice first, to avoid entering automatic package installation or download.
 if [ -z "$PY" ] && [ -n "${SPARK_PREINSTALLED_TOOLS_AVAILABLE:-}" ]; then
     echo "The preinstalled version is not ready or is disabled; check Help → Preinstalled tools."

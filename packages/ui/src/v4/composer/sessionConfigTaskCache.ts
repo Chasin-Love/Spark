@@ -1,5 +1,5 @@
 import type { SparkConfigOption } from "@spark/shared";
-import type { SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import { parseModelPickerValue } from "@/lib/sparkSessionProjection.js";
 
 function resolveModelDisplayValue(

@@ -43,14 +43,14 @@ async function repeatPrepare() {
   const result = await browser.executeAsync((done: (error: string | null) => void) => {
     const api = (
       window as typeof window & {
-        zcode: {
+        forge: {
           executePreinstalledToolsCommand(command: {
             type: "prepare";
             toolId: string;
           }): Promise<void>;
         };
       }
-    ).zcode;
+    ).forge;
     void Promise.all(
       Array.from({ length: 4 }, () =>
         api.executePreinstalledToolsCommand({ type: "prepare", toolId: "libreoffice" }),
@@ -187,14 +187,14 @@ describe("预装工具完整控制（待审核）", () => {
     await browser.execute(async () => {
       const api = (
         window as typeof window & {
-          zcode: {
+          forge: {
             executePreinstalledToolsCommand(command: {
               type: "cancel" | "prepare";
               toolId: string;
             }): Promise<void>;
           };
         }
-      ).zcode;
+      ).forge;
       await Promise.all([
         api.executePreinstalledToolsCommand({ type: "cancel", toolId: "libreoffice" }),
         api.executePreinstalledToolsCommand({ type: "prepare", toolId: "libreoffice" }),
@@ -270,14 +270,14 @@ describe("预装工具完整控制（待审核）", () => {
     await browser.execute(async () => {
       await (
         window as typeof window & {
-          zcode: {
+          forge: {
             executePreinstalledToolsCommand(command: {
               type: "cancel";
               toolId: string;
             }): Promise<void>;
           };
         }
-      ).zcode.executePreinstalledToolsCommand({ type: "cancel", toolId: "libreoffice" });
+      ).forge.executePreinstalledToolsCommand({ type: "cancel", toolId: "libreoffice" });
     });
     await waitStatus("ready");
     const record = JSON.parse(await readFile(recordPath, "utf8"));

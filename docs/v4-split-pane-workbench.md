@@ -24,7 +24,7 @@ window renderer                          host / 远程 host                  CLI
   pane(B/s3) ─┘   Map<endpointKey+workspaceKey,
   pane(R/s4) ─┐       { transport, SessionDataLayer, refCount, keepWarm }>
               │        │
-              │        ├─ 本地 scope ──→ base services.zcodeAgentService ──→ base local host
+              │        ├─ 本地 scope ──→ base services.forgeAgentService ──→ base local host
               │        │                   └─ processesByWorkspaceKey ┬─→ agent(A)  conversation/s1,s2
               │        │                      （每 workspace 一个 CLI）└─→ agent(B)  conversation/s3
               │        └─ 远程 scope ──→ sessionsById[remoteSessionId].services ──→ remote host ──→ agent(R)  conversation/s4
@@ -62,8 +62,8 @@ ratio = first 占比，clamp [0.25, 0.75]（沿用一期 splitRatio 语义，每
 
 ### Persistence v2 and migration
 
-- Key `zcode-v4-pane-layout:v2`: the whole tree + `panes` bindings (scope + sessionId) + `focusedPaneId`. `restoredUnvalidated` is not persisted; on restore it is added for any non-empty sessionId.
-- Compatible read of v1 (`zcode-v4-pane-layout:v1`, single-value splitPane): v1 stored only `workspaceKey`, so it migrates to `split(row){ main, split }` (scope.workspacePath = workspaceKey) only when it is a trusted local path (`/...` or `X:\...`), otherwise it is dropped back to a single pane. Corrupt data is dropped wholesale back to the initial layout (keeping phase 1's sanitize philosophy, no partial rescue).
+- Key `forge-v4-pane-layout:v2`: the whole tree + `panes` bindings (scope + sessionId) + `focusedPaneId`. `restoredUnvalidated` is not persisted; on restore it is added for any non-empty sessionId.
+- Compatible read of v1 (`forge-v4-pane-layout:v1`, single-value splitPane): v1 stored only `workspaceKey`, so it migrates to `split(row){ main, split }` (scope.workspacePath = workspaceKey) only when it is a trusted local path (`/...` or `X:\...`), otherwise it is dropped back to a single pane. Corrupt data is dropped wholesale back to the initial layout (keeping phase 1's sanitize philosophy, no partial rescue).
 
 ## Connection layer: workspaceConnectionRegistry
 
@@ -126,7 +126,7 @@ Protocol extension path (additive then, existing fields unchanged): the `createS
 
 | # | Touchpoint | Change |
 | --- | --- | --- |
-| 1 | `packages/ui/src/v4/paneLayoutStore.ts` | Rewrite as v2: binary split tree + `panes: Record<paneId, PaneBinding>` + persistence v2 (`zcode-v4-pane-layout:v2`) and v1 migration; delete the `splitPaneForWorkspace` visibility rule. A new pane id is the largest `pane-<n>` sequence number in the tree + 1 (v1 migration keeps the `split` id) |
+| 1 | `packages/ui/src/v4/paneLayoutStore.ts` | Rewrite as v2: binary split tree + `panes: Record<paneId, PaneBinding>` + persistence v2 (`forge-v4-pane-layout:v2`) and v1 migration; delete the `splitPaneForWorkspace` visibility rule. A new pane id is the largest `pane-<n>` sequence number in the tree + 1 (v1 migration keeps the `split` id) |
 | 2 | `packages/ui/test/v4PaneLayoutStore.test.ts` | Rewrite the unit tests: tree operations/cap/collapse/v1 migration/focus fallback/persistence round trip |
 | 3 | `packages/ui/src/v4/workspaceConnectionRegistry.ts` (new) | Reference count + 30s keep-warm + agentService generation invalidation; pattern follows `sessionsIndexRegistry.ts` |
 | 4 | `packages/ui/src/v4/V4ConversationContext.tsx` | Add `V4PaneConversationProvider` (registry lease + pane-level `ServiceProvider` wrapper + `isShellWorkspace` uses context services); the original `V4ConversationProvider` is kept for the phone `V4ChatPane` |
@@ -136,10 +136,10 @@ Protocol extension path (additive then, existing fields unchanged): the `createS
 | 8 | `packages/ui/src/v4/workbenchSessionPlacement.ts` / `V4WorkspaceChatArea.tsx` / `app-shell/WorkspaceShellLayout.tsx` | Dragging, right-click split and plain click share the placement resolver/executor; entries provide only intent, side, anchor and the full workspace scope, and are disabled when leaves hit the cap and the target has no existing ownership |
 | 9 | subagent child details | Already moved to the workspace right-side tabs and no longer enter the split-pane workbench; ordinary session "Open in split screen" is unchanged |
 | 10 | `packages/ui/src/v4/index.ts` | Update the export surface (replace old and new transition functions/types) |
-| 11 | `apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts` | `createSessionRecord`'s `workspaceId` is resolved through the remote identity counterpart (the `buildRemoteWorkspaceIdentity` family), with unit tests added; a prerequisite for a draft in a remote pane creating its session on first send |
+| 11 | `apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts` | `createSessionRecord`'s `workspaceId` is resolved through the remote identity counterpart (the `buildRemoteWorkspaceIdentity` family), with unit tests added; a prerequisite for a draft in a remote pane creating its session on first send |
 | 12 | the three historical `conversation-session-v4-split*.test.ts` | Deleted on 2026-07-13 because the explicit buttons went offline; regression coverage of the Task list drag entry still needs maintenance |
 
-Surfaces left untouched: `tabStore` (and its ~46 `activeTabId` consumers), the `splitPaneEntryContext` gate semantics, the phone `/remote` `V4ChatPane` chain, the `zcode-protocol-v4` schema, and the host/services layer (the `processesByWorkspaceKey` bucketing is ready).
+Surfaces left untouched: `tabStore` (and its ~46 `activeTabId` consumers), the `splitPaneEntryContext` gate semantics, the phone `/remote` `V4ChatPane` chain, the `forge-protocol-v4` schema, and the host/services layer (the `processesByWorkspaceKey` bucketing is ready).
 
 Key facts verified (can be relied on directly when implementing):
 

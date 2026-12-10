@@ -44,7 +44,7 @@ containing at the same time:
 - the user's Personal overrides of standard Provider order, model members and model attributes.
 
 So the old Coding Plan duplicate names in the screenshots are migration leftovers, not the current Official Config creating another same-name Provider. The current
-`config/provider/zcode-builtin.json` Provider labels were checked unique; Z.ai / BigModel's API, Individual, Team, Start and
+`config/provider/forge-builtin.json` Provider labels were checked unique; Z.ai / BigModel's API, Individual, Team, Start and
 Idle Plan use different names. The Personal Config cleanup done to continue dogfooding kept a timestamped backup and is restorable.
 
 ## 4. Pending Decision: Team Plan Valid but Account Provider / Benefits Display Unusable

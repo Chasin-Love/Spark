@@ -191,8 +191,8 @@ function readV4ComposerSnapshot(): Promise<{ focused: boolean; text: string | nu
   return browser.execute((inputTestId) => {
     const element = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
     const bridge = (
-      element as (HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } }) | null
-    )?.__zcodeLexicalInputE2E;
+      element as (HTMLElement & { __forgeLexicalInputE2E?: { getText: () => string } }) | null
+    )?.__forgeLexicalInputE2E;
     return {
       focused: Boolean(
         element && document.activeElement && element.contains(document.activeElement),
@@ -209,8 +209,8 @@ async function focusEmptyV4Composer(timeout = 10000) {
       await browser.execute((inputTestId) => {
         const element = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
         (
-          element as (HTMLElement & { __zcodeLexicalInputE2E?: { focus: () => void } }) | null
-        )?.__zcodeLexicalInputE2E?.focus();
+          element as (HTMLElement & { __forgeLexicalInputE2E?: { focus: () => void } }) | null
+        )?.__forgeLexicalInputE2E?.focus();
       }, TID_V4_COMPOSER_INPUT);
       latest = await readV4ComposerSnapshot();
       return latest.focused && latest.text === "";

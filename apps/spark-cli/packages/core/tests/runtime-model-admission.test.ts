@@ -43,7 +43,7 @@ function modelFactoryWithWebSearch(requests: SeenRequest[]) {
           providerMetadata: undefined,
           text: "",
           toolCalls: [
-            { id: "call_websearch", input: { query: "latest zcode" }, name: "WebSearch" },
+            { id: "call_websearch", input: { query: "latest forge" }, name: "WebSearch" },
           ],
           usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
         };

@@ -41,7 +41,7 @@ export interface ConnectionFlowControl {
 export type MessagePortFlowState = "saturated" | "drained";
 
 export interface MessagePortFlowControl {
-  __zcodeRpcControl: "connection-flow-v1";
+  __forgeRpcControl: "connection-flow-v1";
   state: MessagePortFlowState;
 }
 
@@ -52,7 +52,7 @@ function isMessagePortFlowControl(value: unknown): value is MessagePortFlowContr
   const record = value as Record<string, unknown>;
   return (
     // A binary payload can be millions of bytes; check the control marker first rather than enumerating byte by byte to rule out a regular message.
-    record.__zcodeRpcControl === "connection-flow-v1" &&
+    record.__forgeRpcControl === "connection-flow-v1" &&
     (record.state === "saturated" || record.state === "drained") &&
     Object.keys(record).length === 2
   );
@@ -386,7 +386,7 @@ export class MessagePortProtocol implements IMessagePassingProtocol {
   }
 
   sendFlowState(state: MessagePortFlowState): void {
-    this.port.postMessage({ __zcodeRpcControl: "connection-flow-v1", state });
+    this.port.postMessage({ __forgeRpcControl: "connection-flow-v1", state });
   }
 
   disconnect(): void {

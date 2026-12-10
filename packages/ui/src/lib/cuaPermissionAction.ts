@@ -8,7 +8,7 @@ export function isSparkCuaToolName(value: string | null | undefined): boolean {
   const normalized = normalizeToolName(value);
   // The server key segment is computer-use. feat: mcp__computer-use__*;
   // main v3.5.3's plugin MCP naming convention adds a namespace for a plugin server:
-  // mcp__plugin_zcode-cua_computer-use__* (after normalization the server segment is preceded by a single-hyphen cua-computer-use,
+  // mcp__plugin_forge-cua_computer-use__* (after normalization the server segment is preceded by a single-hyphen cua-computer-use,
   // not a double hyphen). Both shapes contain the "computer-use" string — matched with includes for compatibility, otherwise main's namespace
   // prefix would make cua tool recognition fail and the ToolCallBlock degrade into fallback rendering. "computer-use" is specific enough
   // (only the cua server uses this key; android-emulator/browser-use and the like are never misjudged).

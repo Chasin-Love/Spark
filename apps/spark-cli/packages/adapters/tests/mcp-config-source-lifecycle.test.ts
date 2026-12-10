@@ -32,7 +32,7 @@ vi.mock("node:fs/promises", async (original) => ({
       }
       return state.config;
     }
-    if (path === "/new-plugin/.zcode-plugin/plugin.json")
+    if (path === "/new-plugin/.forge-plugin/plugin.json")
       return JSON.stringify({ name: "test", mcpServers: { service: { command: "node" } } });
     throw Object.assign(new Error("missing"), { code: "ENOENT" });
   },
@@ -76,7 +76,7 @@ it("rereads newly declared files under an existing watched directory after cover
   state.entered = Promise.withResolvers<void>();
   state.release = Promise.withResolvers<void>();
   state.config = JSON.stringify({ plugins: { dirs: ["/workspace/plugin"] } });
-  const manifest = "/workspace/plugin/.zcode-plugin/plugin.json";
+  const manifest = "/workspace/plugin/.forge-plugin/plugin.json";
   const oldFile = "/workspace/plugin/old.json";
   const newFile = "/workspace/plugin/new.json";
   state.files.set(manifest, JSON.stringify({ name: "example", mcpServers: "old.json" }));
@@ -124,7 +124,7 @@ it("publishes private workspace options on save and falls back to user options o
     JSON.stringify({ plugins: { options: { "example@inline": { label: "repository" } } } }),
   );
   state.files.set(
-    "/workspace/plugin/.zcode-plugin/plugin.json",
+    "/workspace/plugin/.forge-plugin/plugin.json",
     JSON.stringify({
       name: "example",
       userConfig: { label: { type: "string" } },

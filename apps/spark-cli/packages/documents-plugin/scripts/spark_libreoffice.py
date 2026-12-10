@@ -61,7 +61,7 @@ async def _settle(task):
 
 
 def _copy_profile(env):
-    root = Path(tempfile.mkdtemp(prefix='zcode-libreoffice-', dir=env.get('TMPDIR') or env.get('TEMP')))
+    root = Path(tempfile.mkdtemp(prefix='forge-libreoffice-', dir=env.get('TMPDIR') or env.get('TEMP')))
     try:
         shutil.copytree(PROFILE_TEMPLATE, root / 'profile')
         return root / 'profile'
@@ -291,8 +291,8 @@ async def run_libreoffice(
     managed_error = None
     reason = '未就绪或已关闭'
     # The Windows entry is a shim (spark-soffice.exe), found via PATHEXT; other platforms use an sh script.
-    # Fall back to the pre-rename zcode-soffice entry: existing installs keep it until the entry rewrite runs.
-    entry = await asyncio.to_thread(shutil.which, 'spark-soffice', path=env.get('PATH', '')) or await asyncio.to_thread(shutil.which, 'zcode-soffice', path=env.get('PATH', ''))
+    # Fall back to the pre-rename forge-soffice entry: existing installs keep it until the entry rewrite runs.
+    entry = await asyncio.to_thread(shutil.which, 'spark-soffice', path=env.get('PATH', '')) or await asyncio.to_thread(shutil.which, 'forge-soffice', path=env.get('PATH', ''))
     if entry:
         try:
             executable = Path(entry)

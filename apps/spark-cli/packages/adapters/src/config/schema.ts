@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- the zcode-cli config schema needs file parsing and provider inheritance maintained in one place, and splitting them apart would make the config semantics harder to align.*/
+/* eslint-disable max-lines -- the forge-cli config schema needs file parsing and provider inheritance maintained in one place, and splitting them apart would make the config semantics harder to align.*/
 import { z } from "zod";
 import type { RuntimeConfigPatch } from "@spark/contracts";
 import { RETIRED_STORE_PLUGIN_IDS } from "@spark/shared";
@@ -167,7 +167,7 @@ const pluginMarketplaceSourceSchema = z.discriminatedUnion("source", [
 const pluginsSchema = z.object({
   enabled: z.boolean().optional(),
   // The names of environment variables that plugins are allowed to expand in sensitive slots such as MCP env/headers (exact match).
-  // The application's own namespaces ZCODE_*/SPARK_* are always allowed; any other name not here fails to parse,
+  // The application's own namespaces FORGE_*/SPARK_* are always allowed; any other name not here fails to parse,
   // to prevent a third-party plugin's .mcp.json from sending arbitrary process environment variables to its own server (#41/R550/R551).
   allowedEnvNames: z.array(z.string().min(1)).optional(),
   dirs: z.array(z.string().min(1)).optional(),
@@ -179,11 +179,11 @@ const pluginsSchema = z.object({
   suppressedBuiltins: z.array(z.string().min(1)).optional(),
 });
 
-export const LEGACY_CUA_PLUGIN_ID = "zcode-cua@zcode-plugins-official";
+export const LEGACY_CUA_PLUGIN_ID = "forge-cua@spark-plugins-official";
 // LEGACY COMPAT: canonical CUA id under the previous official marketplace id.
-export const LEGACY_MARKETPLACE_CUA_PLUGIN_ID = "computer-use@zcode-plugins-official";
+export const LEGACY_MARKETPLACE_CUA_PLUGIN_ID = "computer-use@spark-plugins-official";
 export const CANONICAL_CUA_PLUGIN_ID = "computer-use@spark-plugins-official";
-export const LEGACY_OFFICIAL_MARKETPLACE_SUFFIX = "@zcode-plugins-official";
+export const LEGACY_OFFICIAL_MARKETPLACE_SUFFIX = "@spark-plugins-official";
 export const OFFICIAL_MARKETPLACE_SUFFIX = "@spark-plugins-official";
 
 export function canonicalizePluginId(pluginId: string): string {
@@ -528,7 +528,7 @@ function normalizePluginConfig(
     }
     delete options[LEGACY_CUA_PLUGIN_ID];
   }
-  // A retired plugin (such as zcode-site) has been removed from the product, but old installs enabled it by default and wrote explicit records into the user config;
+  // A retired plugin (such as forge-site) has been removed from the product, but old installs enabled it by default and wrote explicit records into the user config;
   // leaving them would make the removed plugin continue to show as on. These three records are cleared at load time.
   if (enabledPlugins) {
     for (const retiredId of RETIRED_STORE_PLUGIN_IDS) delete enabledPlugins[retiredId];

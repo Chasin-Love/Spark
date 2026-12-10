@@ -56,7 +56,7 @@ Goal: make `subagentsService.list()` scan the `agents/` directory of installed p
   - The `AgentSummary.source` type is already `"user" | "plugin"` (`packages/shared/src/subagents-types.ts:3`).
   - The `AgentsListResult.pluginAgents` field already exists (same file `:28`).
 - **The only gap**: nobody scans the plugin package's `agents/` directory and populates `pluginAgents`.
-- **The project style is "each copies its own"**: `skillsService` and `commandsService` each copied an identical set of plugin discovery helpers (`PluginRootCandidate`, `readPluginConfigFromConfig`, `resolvePluginStorageRoot`, `scanOfficialPluginCacheRoots`, `readPluginManifest`/`findPluginManifestPath`, `parsePathList`, `resolveInside`, `DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS`, the `ZCODE_*_MARKETPLACE` constants), **and only `readInstalledPluginRoots` (`packages/services/src/plugins/installedPluginRoots.ts`) is a shared module**. Agents follow suit: copy the same discovery logic inside `subagentsService.ts`, swapping the component directory from `skills`/`commands` to `agents`.
+- **The project style is "each copies its own"**: `skillsService` and `commandsService` each copied an identical set of plugin discovery helpers (`PluginRootCandidate`, `readPluginConfigFromConfig`, `resolvePluginStorageRoot`, `scanOfficialPluginCacheRoots`, `readPluginManifest`/`findPluginManifestPath`, `parsePathList`, `resolveInside`, `DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS`, the `FORGE_*_MARKETPLACE` constants), **and only `readInstalledPluginRoots` (`packages/services/src/plugins/installedPluginRoots.ts`) is a shared module**. Agents follow suit: copy the same discovery logic inside `subagentsService.ts`, swapping the component directory from `skills`/`commands` to `agents`.
 - `subagentsService.ts` already has reusable agent parsing primitives: `collectAgentMarkdownPaths(rootPath)` (supports the three layouts `<name>.md`, `<name>/agent.md`, `<name>/index.md`) and `readAgentFrontmatter(content)` (parses name/description/color/model/tools/systemPrompt, compatible with CRLF and Chinese colons).
 
 ## Approach
@@ -70,7 +70,7 @@ Change only one source file + tests.
 - `readCliConfigFile()`, `readPluginConfigFromConfig(config)` -- read the plugin config from the CLI config (`enabled`, `dirs`, `storageDir`, `enabledPlugins`).
 - `resolvePluginStorageRoot(storageDir)`, `resolveConfigPath(path)` -- resolve the plugin storage root.
 - `scanOfficialPluginCacheRoots(pluginStorageRoot)` -- scan the `<plugin>/<version>` directories under the official marketplace cache.
-- `readPluginManifest(rootPath)` / `findPluginManifestPath(rootPath)` -- compatible with the three manifests `.zcode-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, falling back by the same priority; the manifest must yield the `name` and `agents` fields.
+- `readPluginManifest(rootPath)` / `findPluginManifestPath(rootPath)` -- compatible with the three manifests `.forge-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, falling back by the same priority; the manifest must yield the `name` and `agents` fields.
 - `parsePathList(value)`, `resolveInside(rootPath, rawPath)` -- parse the manifest's `agents` field into a path list and prevent directory escape (an absolute path or `..` going out of bounds returns `null`).
 - The constants `DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS`, `SPARK_OFFICIAL_PLUGIN_MARKETPLACE`, `SPARK_INLINE_PLUGIN_MARKETPLACE`.
 - Reuse the existing shared module `readInstalledPluginRoots(pluginStorageRoot)` (reads `installed_plugins.json`).
@@ -106,7 +106,7 @@ Change only one source file + tests.
 
 ### 2. `packages/services/test/subagentsService.test.ts`
 
-Refer to the fixture style of `packages/services/test/skillsService.test.ts` (use a temporary HOME, write `installed_plugins.json`, write `.zcode-plugin/plugin.json` or `.claude-plugin/plugin.json`):
+Refer to the fixture style of `packages/services/test/skillsService.test.ts` (use a temporary HOME, write `installed_plugins.json`, write `.forge-plugin/plugin.json` or `.claude-plugin/plugin.json`):
 
 - **Discover an installed plugin's agent**: build an installed plugin carrying `agents/foo.md` (with frontmatter) + `installed_plugins.json`, assert `list().pluginAgents` contains that agent, with `source === "plugin"`, `path` pointing at that file, and `name`/`description` from the frontmatter.
 - **Resource/runtime projection separation**: assert `list().agents` contains both the canonical name and the unique bare name, while

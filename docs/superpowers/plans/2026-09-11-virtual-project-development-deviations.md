@@ -363,7 +363,7 @@
 
 ### U05：环境证据有边界
 
-- 基线新鲜度：首次远端 fetch 返回 HTTP 504，当时只确认本地 `--no-fetch` 通过；最终重新执行正常检查已通过（`/tmp/zcode-project-freshness-final.log`），当前分支无 upstream，落后 origin/main 6 个提交，低于 50 的阈值。
+- 基线新鲜度：首次远端 fetch 返回 HTTP 504，当时只确认本地 `--no-fetch` 通过；最终重新执行正常检查已通过（`/tmp/forge-project-freshness-final.log`），当前分支无 upstream，落后 origin/main 6 个提交，低于 50 的阈值。
 - 影响面：CodeGraph 无工作区索引，使用定向检索与 dep:refs；未执行 CodeGraph 影响面扫描。
 - CLI 测试：部分 bootstrap 引用 adapter 的构建产物，改源码后必须先重建对应包，不能把旧 dist 的结果当作新实现证据。
 - 工作区：预先存在的未跟踪 `packages/remote-desktop/` 不属于本次任务，未纳入本次重构。
@@ -417,7 +417,7 @@ D52/D54 GUI 回写：run `desktop-e2e-20260910230731227-p71459-4419b0f2ce0a071f`
 
 ### D56：Bot state 整份写回会丢失并发绑定
 
-- 证据校正：首轮回归误用了相同授权用户，第二个 Bot 被鉴权拒绝，该结果不能证明丢更新。改为不同合法用户并断言两次 /status 都成功；隔离恢复旧 writer 的对照运行 `/tmp/zcode-bot-state-race-confirmed-red.log` 只留下 webhook-2，确认整份快照写回丢失 webhook-1。对照后已恢复新实现。旧内存测试桩共享对象引用会掩盖该竞态。
+- 证据校正：首轮回归误用了相同授权用户，第二个 Bot 被鉴权拒绝，该结果不能证明丢更新。改为不同合法用户并断言两次 /status 都成功；隔离恢复旧 writer 的对照运行 `/tmp/forge-bot-state-race-confirmed-red.log` 只留下 webhook-2，确认整份快照写回丢失 webhook-1。对照后已恢复新实现。旧内存测试桩共享对象引用会掩盖该竞态。
 - 处理：Repo 单文件锁覆盖单 context 读改写；初始化 CAS、命令更新和 provider cursor 共用此入口，命令不覆盖独立 cursor 字段。删除也不再写回整份旧 state。
 - 状态：回归已先失败，修复验证中。
 
@@ -439,7 +439,7 @@ D55/D56 验证回写：项目候选、绑定、任务归属与真实双 Repo 并
 
 ### D59：Bot legacy canonical 未映射稳定 Host，绑定只比较项目 ID
 
-- 证据：新增回归三例失败：SSH canonical 被误当持库 host，项目被交接为 NULL；入口移除重加后旧 prepare 结果仍写入 context；已固化的 legacy identity 离开入口后不能按 host 路由。见 /tmp/zcode-bot-legacy-admission-red.log。
+- 证据：新增回归三例失败：SSH canonical 被误当持库 host，项目被交接为 NULL；入口移除重加后旧 prepare 结果仍写入 context；已固化的 legacy identity 离开入口后不能按 host 路由。见 /tmp/forge-bot-legacy-admission-red.log。
 - 处理：首次交接借入口解析稳定 hostId，保留原 canonical/cwd；后续传递已固化 hostId，不再依赖入口反推。稳定 server identity 与 hostId 冲突拒绝。绑定前后同时验证 membershipId 与入口 ID。
 - 状态：先红后修复，验证中。
 
@@ -461,13 +461,13 @@ D58–D60 验证回写：Bot/侧栏/footer 14 文件 193 例通过；typecheck 5
 
 ### D62：导航请求在 Host 返回目录后过早移出 pending
 
-- 证据：新 main 回归中，目录已返回但首次 Provider 配置同步尚未结束；关闭窗口后再回成功配置响应，导航仍返回 success。`/tmp/zcode-mobile-project-window-close-red.log` 为 38 pass / 1 fail。此前 Host 退出用例本来就通过，不能当作此问题的失败证据。
+- 证据：新 main 回归中，目录已返回但首次 Provider 配置同步尚未结束；关闭窗口后再回成功配置响应，导航仍返回 success。`/tmp/forge-mobile-project-window-close-red.log` 为 38 pass / 1 fail。此前 Host 退出用例本来就通过，不能当作此问题的失败证据。
 - 处理：请求保留到完整 admission/初次配置同步结束；关窗、取消、Host 退出、shutdown 均结束 pending。迟到结果只能交付给仍持有相同请求与 scope 的调用方，不建立第二份任务状态。
-- 状态：先红后修复，main/Registry/应用模块/协议 132 个测试通过（`/tmp/zcode-mobile-project-admission-green.log`）。后续 main bridge/协议 94 个测试、Root 草稿 14 个测试通过；Host、main、Web、Root 已接入，真实手机 E2E 仍待执行。
+- 状态：先红后修复，main/Registry/应用模块/协议 132 个测试通过（`/tmp/forge-mobile-project-admission-green.log`）。后续 main bridge/协议 94 个测试、Root 草稿 14 个测试通过；Host、main、Web、Root 已接入，真实手机 E2E 仍待执行。
 
 ### D63：旧手机 bridge 没有项目意图与导航去重
 
-- 证据：新增协议与 main 测试先出现 5 fail / 89 pass（`/tmp/zcode-mobile-project-manager-red.log`）；Root 交接 2 fail / 5 pass（`/tmp/zcode-mobile-project-draft-red.log`），旧协议剥掉项目字段、Root 在原 scope 准备草稿。
+- 证据：新增协议与 main 测试先出现 5 fail / 89 pass（`/tmp/forge-mobile-project-manager-red.log`）；Root 交接 2 fail / 5 pass（`/tmp/forge-mobile-project-draft-red.log`），旧协议剥掉项目字段、Root 在原 scope 准备草稿。
 - 处理：严格项目意图只带 projectId/hostId；同一 bridge transport identity 复用整个 admission promise，新导航使旧请求失效，取消只命中对应 requestId。新 Root 先初始化项目/provider/输入再放开 bootstrap；手机旧 peer 缺 admission 时显式拒绝，不能隐式建立另一套 runtime。
 - 验证：main/协议 94 pass，Root 与导航 14 pass。完整 typecheck 首轮发现 currentWorkspaceKey 可空与 randomUUID 默认参数推导过窄两项类型错误，已按契约修正，待复跑；手机 GUI 尚未完成。
 
@@ -475,7 +475,7 @@ D58–D60 验证回写：Bot/侧栏/footer 14 文件 193 例通过；typecheck 5
 
 - 证据：WorkspaceShellLayout 的窄屏分支挂载 WebRemoteControlMobileShell，后者直接渲染 WebRemoteControlMobileTaskHome；新 ProjectSidebar 的手机单测只验证单独组件，没有验证真实窄屏入口。旧首页仍拥有分组/排序/model 与列表请求，不能把此前结果当作全手机项目覆盖。
 - 处理：先补 spec 6.0.3，窄屏与桌面共用同一侧栏渲染入口；手机 shell 只拥有 home/chat 导航和弹层，删除旧首页及仅供它使用的派生逻辑。静态引用扫描后再删除。
-- 状态：实际窄屏 Shell 挂载回归先失败后通过；Shell/共用 sidebar 44 个测试通过（`/tmp/zcode-mobile-project-home-green.log`），旧手机首页、model 与旧模型专用测试已删除。第 28 轮 VP13 草稿 GUI 通过；既有任务扩展仍待通过，见 D67/D68。
+- 状态：实际窄屏 Shell 挂载回归先失败后通过；Shell/共用 sidebar 44 个测试通过（`/tmp/forge-mobile-project-home-green.log`），旧手机首页、model 与旧模型专用测试已删除。第 28 轮 VP13 草稿 GUI 通过；既有任务扩展仍待通过，见 D67/D68。
 
 ### D65：dep:refs 对本次 alias 消费出现漏报
 
@@ -484,9 +484,9 @@ D58–D60 验证回写：Bot/侧栏/footer 14 文件 193 例通过；typecheck 5
 
 ### D66：手机目录 scope 的 join 与失效边界遗漏
 
-- 证据：手机主路径 E2E 通过后继续检查交叉生命周期，新增 3 个回归全部失败（`/tmp/zcode-mobile-project-join-red.log`，3 fail / 97 pass）：第二个导航提前绕过首次 Provider 同步、桌面采用手机 scope 漏记连接成功、Source replacement 后旧 bridge retry 仍返回已失效 descriptor。
+- 证据：手机主路径 E2E 通过后继续检查交叉生命周期，新增 3 个回归全部失败（`/tmp/forge-mobile-project-join-red.log`，3 fail / 97 pass）：第二个导航提前绕过首次 Provider 同步、桌面采用手机 scope 漏记连接成功、Source replacement 后旧 bridge retry 仍返回已失效 descriptor。
 - 处理：join 共享同一配置屏障与 pending owner 校验；桌面沿原 renderer-ready 提交；去重不能覆盖已有 bridge invalidation。
-- 状态：修复后 100 个 main 回归通过（`/tmp/zcode-mobile-project-join-green.log`）。Source lifecycle 证据来自本组独立测试，不能以 VP13 主路径通过代替。
+- 状态：修复后 100 个 main 回归通过（`/tmp/forge-mobile-project-join-green.log`）。Source lifecycle 证据来自本组独立测试，不能以 VP13 主路径通过代替。
 
 本轮验证补记：完整 typecheck 第 67 轮通过；组合单测 234 pass，D66 新增回归后的 main 单测 100 pass；architecture 第 57 轮 baseline 0 / new 0；lint 第 22 轮退出 0，仍有未清理 warnings。VP13 本地手机 GUI 1 pass，使用当前仓库 Web :5173、实际 external relay、隔离 HOME，未发送用户消息，未声明真实远端或调度执行覆盖。
 
@@ -500,7 +500,7 @@ D58–D60 验证回写：Bot/侧栏/footer 14 文件 193 例通过；typecheck 5
 
 - 证据：第 29 轮运行 `desktop-e2e-20260911010438954-p14956-f84ac66c1ea4d4d2` 在 120 秒超时。Desktop 进入 waiting_terminal，Web 控制台出现 `External relay terminal socket error`，没有进入项目导航。此前第 28 轮相同真实 relay 的草稿导航通过。
 - 处理：补充阶段标记及脱敏的 WebSocket origin/open/close 诊断后再复跑；不能据此判定 D67 正确或错误，也不能把网络问题直接归因于产品实现。
-- 状态：第 30 轮确认超时发生在 mobile relay admission，且 loopback 接收器清理遮盖原始异常。独立 Chromium 对两个 relay origin 均能握手，不能归为外网不可用。清理修正并增加 CDP 后，第 31 轮直接通过，握手 origin 为 `wss://zcode.z.ai`。前两轮配对失败的根因未确定，不以一次通过声称消除网络/开发服务间歇问题。
+- 状态：第 30 轮确认超时发生在 mobile relay admission，且 loopback 接收器清理遮盖原始异常。独立 Chromium 对两个 relay origin 均能握手，不能归为外网不可用。清理修正并增加 CDP 后，第 31 轮直接通过，握手 origin 为 `wss://forge.z.ai`。前两轮配对失败的根因未确定，不以一次通过声称消除网络/开发服务间歇问题。
 
 ### D69：Composer 仍沿旧 workspace/sessions-index 候选链路
 
@@ -643,7 +643,7 @@ VP18 测试设施说明：runtime lifecycle 在公共接口上是可选能力，
 
 ### D91：手机回归被外部 relay 的 TLS 证书校验拒绝
 
-- 证据：第 52 轮 CDP 在 `wss://zcode.z.ai` 握手收到 `net::ERR_CERT_AUTHORITY_INVALID`，VP13 停在 mobile relay admission；截图为“无法连接中转服务”，尚未进入项目或会话导航。与 D68 早前不明原因配对失败区分记录。
+- 证据：第 52 轮 CDP 在 `wss://forge.z.ai` 握手收到 `net::ERR_CERT_AUTHORITY_INVALID`，VP13 停在 mobile relay admission；截图为“无法连接中转服务”，尚未进入项目或会话导航。与 D68 早前不明原因配对失败区分记录。
 - 处理：保留 TLS 校验，不修改产品连接/恢复行为；独立核对证书连接并重跑手机代表用例，未通过前不得宣称这一轮完整通过。curl HTTPS 成功，独立 Chrome HTTPS 返回 200，证书签发者为本机 Proxyman CA；未更改用户代理、证书信任或 TLS 校验。HTTPS 成功不代表此前 WSS 证书异常已经消除。
 
 - D91 复验：第 54 轮手机单独运行仍在相同 relay TLS 握手失败；独立 Chrome 的无配对 WSS 探针没有成功建立应用握手，不能作为手机回归通过。第 48 轮既有手机完整交互通过记录保留，最后两轮失败不得覆盖或改写为通过。
@@ -740,7 +740,7 @@ D101 最终验证：第二轮 `desktop-e2e-20260911051449253-p26668-5ffc16408305
 
 最终复核：简化 pin 在途状态后，相关单测为 16 文件 / 73 项全通过，root typecheck 再次通过。重新构建后的列表 E2E `desktop-e2e-20260911054637517-p44337-88f4615fa4853a48` 3/3 通过，包含取消置顶后仍可见、折叠未读、偏好重载及更新后的 1200/390 明暗主题截图。结合主文件 11/11，桌面共 14 个用例通过；手机 AUTH_FAILED 与真实 SSH/WSL 同步未验收的限制保留。
 
-架构收口记录：变更模块为 project-sidebar（UI）、remote-projects（adapter 契约及只读投影）与既有 Host 装配。CLI/Host 保持原单写者；UI 只拥有偏好、展示目标和在途意图。命令路径沿用 windowController/zcodeTaskService、归档 UI 清理及远端同步 dialogs，desktop continuous / mobile replayable 不改。最终门禁 baseline/new/violations 全部 0；本轮 TypeScript 含测试新增 2085 行、删除 391 行，净增 1694 行。44 个本任务文件格式及暂存 diff 检查通过；工作区原有 ProjectNode 间距修改未纳入本次提交。
+架构收口记录：变更模块为 project-sidebar（UI）、remote-projects（adapter 契约及只读投影）与既有 Host 装配。CLI/Host 保持原单写者；UI 只拥有偏好、展示目标和在途意图。命令路径沿用 windowController/forgeTaskService、归档 UI 清理及远端同步 dialogs，desktop continuous / mobile replayable 不改。最终门禁 baseline/new/violations 全部 0；本轮 TypeScript 含测试新增 2085 行、删除 391 行，净增 1694 行。44 个本任务文件格式及暂存 diff 检查通过；工作区原有 ProjectNode 间距修改未纳入本次提交。
 
 ### D103 首次迁移丢失旧设置的项目顺序
 
@@ -754,9 +754,9 @@ D101 最终验证：第二轮 `desktop-e2e-20260911051449253-p26668-5ffc16408305
 
 ### D104 本机需要恢复旧输入后由用户重测首次迁移
 
-只读审计确认：本机 position 仍是旧迁移结果，前几项为 default、DEMO、SparkProject；保留的 9 月 10 日历史设置中 test-2、z-m、ios-demo、zcode-v4-ios 在当前库分别排第 22、29、18、30。当前 setting.json 已从错误顺序反向派生，不能当作升级前输入。用户明确要求不手改排序，并接受回退部分近期数据，改为恢复旧备份后自行启动验收。
+只读审计确认：本机 position 仍是旧迁移结果，前几项为 default、DEMO、SparkProject；保留的 9 月 10 日历史设置中 test-2、z-m、ios-demo、forge-v4-ios 在当前库分别排第 22、29、18、30。当前 setting.json 已从错误顺序反向派生，不能当作升级前输入。用户明确要求不手改排序，并接受回退部分近期数据，改为恢复旧备份后自行启动验收。
 
-可用完整快照为 `~/.spark/backup/session-projects-20260909-141705/`：旧任务索引有 4078 行，无 projects 表、无 schema_migration；旧设置的前五个项目为 z-m、ios-demo、test-2、zcode-v4-ios、ios-demo-2。回撤前索引有 4111 行（新增 33、旧行无缺失），共同任务中 1 个标题、1518 个归档标记、17 个未读值不同。原始副本完整性和外键检查通过。现存两个 tasks_index 自动表级备份均为零行，不能用于本机恢复。
+可用完整快照为 `~/.spark/backup/session-projects-20260909-141705/`：旧任务索引有 4078 行，无 projects 表、无 schema_migration；旧设置的前五个项目为 z-m、ios-demo、test-2、forge-v4-ios、ios-demo-2。回撤前索引有 4111 行（新增 33、旧行无缺失），共同任务中 1 个标题、1518 个归档标记、17 个未读值不同。原始副本完整性和外键检查通过。现存两个 tasks_index 自动表级备份均为零行，不能用于本机恢复。
 
 CLI 旧快照额外发现 `0019_dwf_journal` checksum 与当前库不同，并含另一分支的 `0020_dwf_run_result`；此次只重测 app 项目迁移，因此保留当前 CLI 正文库，不回退其 schema、不修改 checksum。当前 CLI 有 5076 个 session，旧快照 5054 个；本次没有覆盖正文。
 
@@ -789,11 +789,11 @@ CLI 旧快照额外发现 `0019_dwf_journal` checksum 与当前库不同，并�
 
 用户报告 `sess_c9fe3101-8917-4968-9bcc-62452a655837` 未读点清不掉、列表为 `1111` 而详情为“新建任务”。只读 SQLite、Renderer React props 与当日日志得到：
 
-- CLI session.title 和 Host tasks.cli_title 均为 `1111`，标题未丢失。Renderer 当前实际打开的是同目录另一条 `sess_92389c86-7b37-4966-9114-1a38617bbb0a`，其 `resolvedActiveTaskMeta=null`；15:01:49.795 的 `zcode-session.readSession` 报 `Session is not active`，随后 15:01:50.945 V4 conversation subscription 成功。头部仍依赖旧 workspace/query-cache 元数据，未消费项目树的新投影；轻量 snapshot 失败被 catch 置 null，正文订阅成功不会重新触发这次标题读取，最终显示默认标题。
+- CLI session.title 和 Host tasks.cli_title 均为 `1111`，标题未丢失。Renderer 当前实际打开的是同目录另一条 `sess_92389c86-7b37-4966-9114-1a38617bbb0a`，其 `resolvedActiveTaskMeta=null`；15:01:49.795 的 `forge-session.readSession` 报 `Session is not active`，随后 15:01:50.945 V4 conversation subscription 成功。头部仍依赖旧 workspace/query-cache 元数据，未消费项目树的新投影；轻量 snapshot 失败被 catch 置 null，正文订阅成功不会重新触发这次标题读取，最终显示默认标题。
 - 设置为自动归档开启、保留 7 天。当前打开的 `sess_92389…` 已是 `unread_at=NULL, archived=1`；`sess_c9fe…` 则仍为未读、未归档。日志中 15:01:19–49 连续打开多条不同 ID 的同名历史任务，每次 setTaskUnread 成功，未见显式 archiveTask 调用。项目 Provider 的内存行与数据库上述值一致，排除本次是旧 JSON unread 残留或界面缓存未刷新。
 - 链路为：点击旧任务 -> CAS 清未读 -> 项目树刷新 -> readTree 执行 archiveInactive -> 刚已读的 28 天前 completed 任务符合 7 天归档条件 -> 同名下一条未读任务补位。Host 的 activeTaskRefs 仅包含非终态任务，并不包含“正在查看的已完成任务”。因此用户感知为原位置蓝点一直不消失，右侧还停在已经归档的任务；是否保护当前查看任务需要在自动归档交互合同中明确，不能用恢复旧未读缓存来解决。
 
-定位文件：`packages/services/src/project/index.ts` 的 readTree/autoArchive、`packages/services/src/spark-agent/zcodeTaskIndexSyncer.ts` 的 activeTaskRefs、`packages/ui/src/hooks/useWorkspaceActiveTaskState.ts` 与 `useActiveTaskSnapshotMeta.ts`。本轮未修改实现或用户数据库。
+定位文件：`packages/services/src/project/index.ts` 的 readTree/autoArchive、`packages/services/src/spark-agent/forgeTaskIndexSyncer.ts` 的 activeTaskRefs、`packages/ui/src/hooks/useWorkspaceActiveTaskState.ts` 与 `useActiveTaskSnapshotMeta.ts`。本轮未修改实现或用户数据库。
 
 ### 归档管理实施记录
 
@@ -816,7 +816,7 @@ CLI 旧快照额外发现 `0019_dwf_journal` checksum 与当前库不同，并�
 
 开发中额外发现：仅以 service 对象 + workspaceKey + taskId 判定标题请求资格，无法覆盖 attachment 重建但复用 service 的情形。先补失败单测，再将 remoteSessionId 加入读取身份；同任务刷新乱序与切任务首帧清理均已覆盖。
 
-运行证据：首次隔离 E2E 在 15:35:09.849 完成 getTaskMeta（0.6ms），15:35:12.339 才完成 V4 subscribe（2484.8ms），真实历史正文及 E2E_AMT_COLD_TITLE 正常显示；没有标题 readSession 请求。首次第二项失败为测试使用了不存在的 sidebar-settings ID，改为公共 TID_TASK_SETTINGS_BUTTON 后桌面两项均通过。全部 fixture 写入 zcode-active-task-e2e-* 隔离 HOME，未修改用户数据库。最终验证与产物见 AMT coverage matrix。
+运行证据：首次隔离 E2E 在 15:35:09.849 完成 getTaskMeta（0.6ms），15:35:12.339 才完成 V4 subscribe（2484.8ms），真实历史正文及 E2E_AMT_COLD_TITLE 正常显示；没有标题 readSession 请求。首次第二项失败为测试使用了不存在的 sidebar-settings ID，改为公共 TID_TASK_SETTINGS_BUTTON 后桌面两项均通过。全部 fixture 写入 forge-active-task-e2e-* 隔离 HOME，未修改用户数据库。最终验证与产物见 AMT coverage matrix。
 
 
 ### 用户追加要求恢复 CLI 原始库（2026-09-11）

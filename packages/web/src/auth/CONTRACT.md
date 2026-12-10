@@ -7,4 +7,4 @@ This module owns the Web OAuth completion flow, browser credential storage, and 
 - The primary identity accepts only the server-side canonical user_id; business tokens are not saved, and profile fields do not derive identity.
 - Same-origin auth changes emit events; consumers judge by current JWT and revision whether requests and connections must be dropped.
 - Historically valid credentials stay read-compatible; without Web Locks, reading and logout still work, with no unsafe degradation to multi-tab non-atomic commits.
-- Server protocol, spec, and acceptance scope: docs/zcode-login-rework.md; real legal authorization is completed by the user.
+- Server protocol, spec, and acceptance scope: docs/forge-login-rework.md; real legal authorization is completed by the user.

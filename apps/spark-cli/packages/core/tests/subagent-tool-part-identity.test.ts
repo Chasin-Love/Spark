@@ -22,7 +22,7 @@ async function runParentAgentCall(
   subagents: { autoBackgroundMs?: number } = {},
 ) {
   const sessionId = createSessionId(`runtime-agent-part-identity-${crypto.randomUUID()}`);
-  const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-part-identity-"));
+  const outputRootDir = await mkdtemp(join(tmpdir(), "forge-agent-part-identity-"));
   const eventStore = createTestSessionEventStore();
   const sessionStore = createRecordingSubagentSessionStore();
   const parentTurnDone = Promise.withResolvers<void>();

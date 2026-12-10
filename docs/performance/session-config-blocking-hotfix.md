@@ -8,7 +8,7 @@ Baseline: `origin/hotfix/3.12.2`, `5f7d77dac3`. This record describes only this 
 | --- | --- |
 | Intent / capability | Chat creation and cold restore do not depend on optional remote config; the OffPeak tool is admitted at actual call time |
 | Layer / mode | validation, recovery, runtime defaults; implementation-handoff |
-| Primary seeds | createZCodeAgentService、getModelContextBudgetStrategy、AgentRuntime、getAutoCompactThreshold |
+| Primary seeds | createForgeAgentService、getModelContextBudgetStrategy、AgentRuntime、getAutoCompactThreshold |
 | Not included | draft duplicate creation, MCP startup, the config network failure itself, page gray release, quota/billing algorithm |
 
 ## UI Surface Matrix

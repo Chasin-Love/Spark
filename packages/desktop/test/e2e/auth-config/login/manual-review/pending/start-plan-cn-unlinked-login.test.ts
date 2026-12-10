@@ -45,7 +45,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
     await clearAppData();
   });
 
-  it("CNS-01: 只显示 BigModel 的 Start，用 ZCode JWT 查询并可选择 Start 模型", async function () {
+  it("CNS-01: 只显示 BigModel 的 Start，用 Forge JWT 查询并可选择 Start 模型", async function () {
     this.timeout(240_000);
     const upstream = process.env.SPARK_E2E_CODING_PLAN_MOCK_URL;
     if (!upstream) throw new Error("Missing isolated account control plane");
@@ -67,7 +67,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
           string
         >;
         for (const key of Object.keys(credentials)) {
-          if (key.startsWith("oauth:") || key === "zcodejwttoken") delete credentials[key];
+          if (key.startsWith("oauth:") || key === "forgejwttoken") delete credentials[key];
         }
         Object.assign(credentials, buildCnUnlinkedSessionCredentials());
         await writeFile(credentialsFile, JSON.stringify(credentials), "utf8");
@@ -145,7 +145,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
     expect(
       requests.some(
         (request) =>
-          request.path === "/api/v1/zcode-plan/billing/balance" &&
+          request.path === "/api/v1/forge-plan/billing/balance" &&
           request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_SPARK_JWT}`,
       ),
     ).toBe(true);

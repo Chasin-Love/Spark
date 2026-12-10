@@ -1,6 +1,6 @@
 // The input prediction sidecar's pure functions and orchestration shell (docs/web-remote-control/mobile-input-prediction.md).
 import { describe, expect, it, vi } from "vitest";
-import { v4ConversationInputPredictionResultSchema } from "@spark/shared/zcode-protocol-v4";
+import { v4ConversationInputPredictionResultSchema } from "@spark/shared/forge-protocol-v4";
 import {
   INPUT_PREDICTION_QUERY_SOURCE,
   buildInputPredictionContext,

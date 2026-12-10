@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { resolveLocalizedText } from "@spark/shared";
-import type { PluginInstallRequestPayload } from "@spark/shared/zcode-protocol-v4";
+import type { PluginInstallRequestPayload } from "@spark/shared/forge-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import { PluginIcon } from "@/components/PluginIcon.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";

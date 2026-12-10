@@ -82,12 +82,12 @@ function applyProxyEnv(
     return;
   }
 
-  const zcodeProxy = normalizeProxyValue(
+  const forgeProxy = normalizeProxyValue(
     getFirstEnvValue(sourceEnv, [SPARK_HTTP_PROXY_ENV_KEY], platform),
   );
-  if (zcodeProxy) {
+  if (forgeProxy) {
     for (const key of ALL_PROXY_KEYS) {
-      setEnvKey(env, key, zcodeProxy, platform);
+      setEnvKey(env, key, forgeProxy, platform);
     }
     return;
   }

@@ -645,7 +645,7 @@ describe("SaveWorkflow — `script_path`", () => {
     const saved = readFileSync(output.path, "utf8");
     expect(saved).toBe(serializeSavedWorkflow({ description: "new words" }, body));
     // The block appears only once: the one in the draft was dropped, and not stacked behind the new block.
-    expect(saved.split("/* zcode-workflow")).toHaveLength(2);
+    expect(saved.split("/* forge-workflow")).toHaveLength(2);
   });
 
   it("refuses a call that gives both sources, and one that gives neither", async () => {

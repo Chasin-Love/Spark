@@ -7,7 +7,7 @@ import {
   type SessionEvent,
 } from "@spark/contracts";
 import { uuidv7 } from "@spark/shared";
-import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
+import { ConversationTelemetryFactNormalizer } from "../src/forge-protocol-v4/conversation-telemetry-facts.js";
 
 import {
   TestAiSdkModelAdapter,

@@ -5,12 +5,12 @@ import type {
   PlanState,
   RunningSubagentSummary,
   WorkflowRunState,
-} from "@spark/shared/zcode-protocol-v4";
-import type { SessionWorkflowPhaseSummary } from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
+import type { SessionWorkflowPhaseSummary } from "@spark/shared/forge-protocol-v4";
 import {
   deriveSessionWorkflowPhases,
   workflowRunStepCounts,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 export interface ConversationStatusPanelGitModel {
   branchName: string | null;

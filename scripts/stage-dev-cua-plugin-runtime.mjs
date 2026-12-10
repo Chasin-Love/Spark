@@ -16,7 +16,7 @@ export function stageDevCuaPluginRuntime({
   // The open-source placeholder package provides no Computer Use native capability and ships no Sharp: nothing is staged without a real producer.
   if (!isRealComputerUseProducerInstalled({ desktopPackageRoot })) return [];
 
-  const manifestPath = resolve(pluginRoot, ".zcode-plugin", "plugin.json");
+  const manifestPath = resolve(pluginRoot, ".forge-plugin", "plugin.json");
   if (!existsSync(manifestPath)) {
     throw new Error(
       `[stage-dev-cua-plugin-runtime] CUA plugin manifest is missing: ${manifestPath}`,

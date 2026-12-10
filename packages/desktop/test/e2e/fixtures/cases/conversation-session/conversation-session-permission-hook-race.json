@@ -8,7 +8,7 @@
   ],
   "fileFixtures": [
     {
-      "path": ".zcode-e2e/conversation-session-permission-hook-race/write-output.txt",
+      "path": ".forge-e2e/conversation-session-permission-hook-race/write-output.txt",
       "source": "created-by-provider-tool",
       "description": "spec 创建父目录，fixture 驱动 Write 工具在用户批准胜出后创建目标文件。"
     },

@@ -47,7 +47,7 @@ The current implementation has two pieces of the capability, but they never clos
   - Compact requests stay text-only; the capability projection may be reused, but media-free is ultimately guaranteed by `maxMediaBytes: 0`.
 - Modify: `apps/spark-cli/packages/contracts/src/model/catalog.ts`
   - Extends the catalog override/capability PDF input capability fields.
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
   - If the UI or remote protocol needs to show/pass the PDF capability, adds optional schema fields.
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/model-selection.ts`
   - Adds `resolveRuntimeModelInputCapabilities`, resolving the current model's media capability tri-state.
@@ -55,7 +55,7 @@ The current implementation has two pieces of the capability, but they never clos
   - Injects the current main model's media capability at runtime init.
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/session-facade.ts`
   - Refreshes the runtime media capability in sync at `setModel`.
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
   - Refreshes the media capability in sync when a provider catalog hot update affects the current model.
 - Modify: `apps/spark-cli/packages/bootstrap/src/model-config.ts`
   - Carries the model media capability index when creating the AI SDK registry config.
@@ -263,7 +263,7 @@ The current implementation has two pieces of the capability, but they never clos
       {
         mode: "plan",
         modelInputMediaCapabilities: { supportsImages: false },
-        workingDirectory: "/tmp/zcode-runtime-media-capability-text-only",
+        workingDirectory: "/tmp/forge-runtime-media-capability-text-only",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -297,7 +297,7 @@ The current implementation has two pieces of the capability, but they never clos
       {
         mode: "plan",
         modelInputMediaCapabilities: {},
-        workingDirectory: "/tmp/zcode-runtime-media-capability-unknown",
+        workingDirectory: "/tmp/forge-runtime-media-capability-unknown",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -393,11 +393,11 @@ The current implementation has two pieces of the capability, but they never clos
 
 **Files:**
 - Modify: `apps/spark-cli/packages/contracts/src/model/catalog.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/model-selection.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/runtime-config.ts`
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/session-facade.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
 - Test: `apps/spark-cli/packages/bootstrap/tests/model-selection.test.ts`
 - Test: `apps/spark-cli/packages/bootstrap/tests/runtime-config.test.ts`
 
@@ -466,7 +466,7 @@ The current implementation has two pieces of the capability, but they never clos
 
 - [ ] **Step 4: Extend protocol schema only as optional metadata**
 
-  In `packages/shared/src/zcode-protocol/index.ts`, add optional `supportsPdf: z.boolean().optional()` next to existing `supportsImages` fields if model list consumers need to surface it. This must stay optional for backward compatibility.
+  In `packages/shared/src/forge-protocol/index.ts`, add optional `supportsPdf: z.boolean().optional()` next to existing `supportsImages` fields if model list consumers need to surface it. This must stay optional for backward compatibility.
 
 - [ ] **Step 5: Implement tri-state resolver**
 

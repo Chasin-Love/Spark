@@ -189,11 +189,11 @@ describe("模型请求默认 Header：Bootstrap → Adapter → 真实 SDK", () 
         } else await model.generateText(requestInput);
         expect(requests).toHaveLength(1);
         const headers = requests[0]!.headers;
-        expect(headers.get("user-agent")).toContain(`ZCode/${CLIENT_VERSION}`);
-        expect(headers.get("x-zcode-app-version")).toBe(CLIENT_VERSION);
+        expect(headers.get("user-agent")).toContain(`Forge/${CLIENT_VERSION}`);
+        expect(headers.get("x-forge-app-version")).toBe(CLIENT_VERSION);
         expect(headers.get("x-title")).toBe("Z Code@electron");
-        expect(headers.get("http-referer")).toBe("https://zcode.z.ai");
-        expect(headers.get("x-zcode-agent")).toBe("glm");
+        expect(headers.get("http-referer")).toBe("https://forge.z.ai");
+        expect(headers.get("x-forge-agent")).toBe("glm");
         expect(headers.get("x-release-channel")).toBe("production");
         for (const key of [
           "x-client-language",
@@ -236,7 +236,7 @@ describe("模型请求默认 Header：Bootstrap → Adapter → 真实 SDK", () 
     await model.generateText(requestInput);
     expect(requests[0]!.headers.get("x-title")).toBe("User Title");
     expect(requests[0]!.headers.get("user-agent")).toMatch(/^Custom\/1(?: |$)/);
-    expect(requests[0]!.headers.get("user-agent")).not.toContain("ZCode/");
+    expect(requests[0]!.headers.get("user-agent")).not.toContain("Forge/");
     expect(requests[0]!.headers.get("x-openrouter-title")).toBe("User Router");
     expect(requests[0]!.headers.get("http-referer")).toBe("https://user.example.test");
     expect(headers["x-title"]).toBe("User Title");
@@ -261,9 +261,9 @@ describe("模型请求默认 Header：Bootstrap → Adapter → 真实 SDK", () 
     const { model, requests } = createFixture(options);
     await model.generateText(requestInput);
     expect(requests[0]!.headers.get("user-agent")).toContain(
-      `ZCode/${options.expected ?? "unknown"}`,
+      `Forge/${options.expected ?? "unknown"}`,
     );
-    expect(requests[0]!.headers.get("x-zcode-app-version")).toBe(options.expected ?? null);
+    expect(requests[0]!.headers.get("x-forge-app-version")).toBe(options.expected ?? null);
     expect(requests[0]!.headers.get("x-title")).toBe(`Z Code@${options.sourceTitle}`);
   });
 
@@ -305,13 +305,13 @@ describe("模型请求默认 Header：Bootstrap → Adapter → 真实 SDK", () 
       ),
     );
     expect(requests).toHaveLength(1);
-    expect(requests[0]!.headers.get("x-zcode-app-version")).toBe(CLIENT_VERSION);
+    expect(requests[0]!.headers.get("x-forge-app-version")).toBe(CLIENT_VERSION);
     // The title purpose does not change host-session classification; the two Headers express attribution and purpose respectively.
-    expect(requests[0]!.headers.get("x-zcode-session-type")).toBe("main");
-    expect(requests[0]!.headers.get("x-zcode-query-source")).toBe("session_title");
+    expect(requests[0]!.headers.get("x-forge-session-type")).toBe("main");
+    expect(requests[0]!.headers.get("x-forge-query-source")).toBe("session_title");
     // Existing request attribution strips the internal sess_ prefix; this does not change the session identity format the server sees.
     expect(requests[0]!.headers.get("x-session-id")).toBe("header-title-session");
-    expect(requests[0]!.headers.get("x-zcode-trace-id")).toBeTruthy();
+    expect(requests[0]!.headers.get("x-forge-trace-id")).toBeTruthy();
     expect(JSON.stringify(await requests[0]!.json())).toContain(
       "This is a title-generation task, not a conversation.",
     );

@@ -63,7 +63,7 @@ When the user actively picks a model or initializes fresh, completeNewModelSelec
 
 - UI：packages/ui/src/settings/model-provider-section/ProviderCardSections.tsx。
 - Resolution/projection: useModelConfigResolution.ts, useProviderModelDraft.ts, ProviderModelDraftState.ts (regression only, no lifecycle change).
-- Builtin: the first Model rule and the three generic Model + API maps in config/provider/zcode-builtin.json.
+- Builtin: the first Model rule and the three generic Model + API maps in config/provider/forge-builtin.json.
 - Rule order: packages/provider/src/config/schema.ts, model-config.ts (kept as-is).
 
 ## Verification record

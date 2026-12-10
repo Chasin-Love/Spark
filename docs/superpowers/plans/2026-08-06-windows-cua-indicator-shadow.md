@@ -174,8 +174,8 @@ git commit -m "fix(cua): render natural Windows indicator shadow"
 Stop the current `@spark/desktop dev:local-cli` process tree, then start the hidden dev process with these environment variables:
 
 ```powershell
-$env:SPARK_CUA_DEV_ROOT = "C:\Users\dev\zcode-cua"
+$env:SPARK_CUA_DEV_ROOT = "C:\Users\dev\forge-cua"
 pnpm --filter @spark/desktop dev:local-cli
 ```
 
-Expected: Electron main, desktop Host, `zcode.cjs app-server --stdio` and `C:\Users\dev\zcode-cua\dist\windows-helper.js` all present.
+Expected: Electron main, desktop Host, `forge.cjs app-server --stdio` and `C:\Users\dev\forge-cua\dist\windows-helper.js` all present.

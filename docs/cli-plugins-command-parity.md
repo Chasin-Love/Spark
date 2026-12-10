@@ -1,4 +1,4 @@
-# CLI `zcode plugins` Subcommands
+# CLI `forge plugins` Subcommands
 
 > Status: phase one MR1 (subcommand surface). Phase two MR2 will add `--plugin-dir` session-level plugin loading.
 
@@ -7,21 +7,21 @@
 The outer layer wants to evaluate plugins automatically in Docker containers in headless mode (built-in + the full spark official marketplace, real models).
 Evaluation orchestration, task design, scoring, and credential injection all live in the outer layer; the CLI core only needs to guarantee that "the image can install all the plugins,
 each run can select plugins, and results are machine-readable". The stream-json event surface and the headless permission mode (yolo by default) are already sufficient;
-this round only adds the `zcode plugins` subcommand tree; the commands support plugin install, enable/disable, update, and query, and the acceptance scripts use the public command contract.
+this round only adds the `forge plugins` subcommand tree; the commands support plugin install, enable/disable, update, and query, and the acceptance scripts use the public command contract.
 
 ## Command Surface
 
 | Subcommand | Behavior | Landing point |
 |---|---|---|
-| `list [--json] [--available]` | Lists loaded plugins (built-in + installed); `--available` appends the marketplace catalog | `listZCodePlugins` / `getZCodePluginsOverview` |
-| `install <plugin>[@marketplace] [-s <scope>]` | A bare name installs only when it uniquely matches across all marketplaces; multiple same-name hits error and require `@marketplace` | `installZCodeMarketplacePlugin` |
-| `uninstall <plugin> [-s <scope>] [--keep-data] [--force]` | `--keep-data` only deletes the install cache and keeps `data/<plugin-id>`; non-TTY without `--force` refuses to run | `uninstallZCodeMarketplacePlugin` (new `keepData`) |
-| `enable <plugin> [-s <scope>]` / `disable [plugin] [-a\|--all] [-s <scope>]` | `--all` disables currently enabled plugins one by one; `--all` cannot be combined with a plugin name or `--scope` | `setZCodePluginEnabled` |
-| `update <plugin> [-s <scope>]` | Refreshes the owning marketplace catalog first, then reinstalls the same entry; keeps installedAt and user switches | new `updateZCodeMarketplacePlugin` |
-| `validate <path>` | Read-only validation of a local plugin directory / plugin.json / marketplace directory / marketplace.json | new `validateZCodePluginPath` → adapters `validateLocalPluginPath` |
-| `marketplace add <source> [--scope] [--sparse <path>]` | `--sparse` is repeatable, effective only for git/github sources (reuses the existing `sparsePaths`) | `addZCodePluginMarketplace` (new `sparsePaths`) |
-| `marketplace list [--json]` / `remove <name>` / `update [name]` | List, remove, refresh known marketplaces | `getZCodePluginsOverview` / `removeZCodePluginMarketplace` / `updateZCodePluginMarketplace` |
-| Alias `zcode plugin ...` | Singular-form alias, same behavior as `zcode plugins` | `run.ts` |
+| `list [--json] [--available]` | Lists loaded plugins (built-in + installed); `--available` appends the marketplace catalog | `listForgePlugins` / `getForgePluginsOverview` |
+| `install <plugin>[@marketplace] [-s <scope>]` | A bare name installs only when it uniquely matches across all marketplaces; multiple same-name hits error and require `@marketplace` | `installForgeMarketplacePlugin` |
+| `uninstall <plugin> [-s <scope>] [--keep-data] [--force]` | `--keep-data` only deletes the install cache and keeps `data/<plugin-id>`; non-TTY without `--force` refuses to run | `uninstallForgeMarketplacePlugin` (new `keepData`) |
+| `enable <plugin> [-s <scope>]` / `disable [plugin] [-a\|--all] [-s <scope>]` | `--all` disables currently enabled plugins one by one; `--all` cannot be combined with a plugin name or `--scope` | `setForgePluginEnabled` |
+| `update <plugin> [-s <scope>]` | Refreshes the owning marketplace catalog first, then reinstalls the same entry; keeps installedAt and user switches | new `updateForgeMarketplacePlugin` |
+| `validate <path>` | Read-only validation of a local plugin directory / plugin.json / marketplace directory / marketplace.json | new `validateForgePluginPath` → adapters `validateLocalPluginPath` |
+| `marketplace add <source> [--scope] [--sparse <path>]` | `--sparse` is repeatable, effective only for git/github sources (reuses the existing `sparsePaths`) | `addForgePluginMarketplace` (new `sparsePaths`) |
+| `marketplace list [--json]` / `remove <name>` / `update [name]` | List, remove, refresh known marketplaces | `getForgePluginsOverview` / `removeForgePluginMarketplace` / `updateForgePluginMarketplace` |
+| Alias `forge plugin ...` | Singular-form alias, same behavior as `forge plugins` | `run.ts` |
 
 ## JSON Output Contract
 
@@ -71,7 +71,7 @@ spark --prompt "<task>" --output-format stream-json
 - Unit tests: `apps/spark-cli/packages/cli/tests/plugins-command.test.ts` (subcommand routing, scope mapping,
   `--all` mutual exclusion, `--keep-data` passthrough, JSON shape, the `plugin` alias, and flag collection).
 - Real smoke (2026-09-14, isolated `HOME`/`SPARK_DATA_BASE_DIR`/`SPARK_STORAGE_DIR`, ZAPI GLM-5.3-Highspeed):
-  `marketplace list` → `marketplace update zcode-plugins-official` (8 → 27 entries) → `list --available --json`
+  `marketplace list` → `marketplace update spark-plugins-official` (8 → 27 entries) → `list --available --json`
   → `install lark-cli` → `plugin disable --all` → `enable lark-cli` → `update lark-cli`（already up to date）
   → `--prompt` asks to load lark-cli's setup skill; `tool.updated` appears in stream-json with `toolName: "Skill"`,
   `skill: "lark-cli:setup"`, and the turn completes normally → after `uninstall lark-cli --keep-data --force`, `data/lark-cli@…` remains,

@@ -104,7 +104,7 @@ realBrowserTest(
           "await tab.setViewportSize({ width: 375, height: 667 });",
           "const before = await tab.playwright.domSnapshot();",
           "const nameInput = tab.playwright.getByLabel('Name');",
-          "await nameInput.fill('ZCode');",
+          "await nameInput.fill('Forge');",
           "await tab.playwright.getByRole('button', { name: 'Submit' }).click();",
           "({",
           "  beforeHasForm: before.includes('Name') && before.includes('Submit'),",
@@ -122,8 +122,8 @@ realBrowserTest(
     const output = textContent(interaction);
     expect(interaction.isError).not.toBe(true);
     expect(output).toContain('"beforeHasForm": true');
-    expect(output).toContain('"inputValue": "ZCode"');
-    expect(output).toContain('"status": "Submitted ZCode"');
+    expect(output).toContain('"inputValue": "Forge"');
+    expect(output).toContain('"status": "Submitted Forge"');
     expect(output).toMatch(/"viewport":\s*\{\s*"width": 375,\s*"height": 667/u);
     expect(output).toMatch(/"actualViewport":\s*\{\s*"width": 375,\s*"height": 667/u);
     expect(output).toMatch(/"tabs":\s*\[[\s\S]*"viewport":\s*\{\s*"width": 375,\s*"height": 667/u);
@@ -136,7 +136,7 @@ realBrowserTest(
 realBrowserTest(
   "injects storage state through MCP js and the managed CDP backend",
   async () => {
-    const stateDirectory = await mkdtemp(join(tmpdir(), "zcode-browser-state-e2e-"));
+    const stateDirectory = await mkdtemp(join(tmpdir(), "forge-browser-state-e2e-"));
     try {
       fixtureServer = createServer((_request, response) => {
         response.setHeader("content-type", "text/html; charset=utf-8");
@@ -236,7 +236,7 @@ function browserRuntimeSetupLines(): string[] {
 
 function requestMeta(turnId: string) {
   return {
-    "com.zcode/request-context": {
+    "com.forge/request-context": {
       runtime_scope: "main" as const,
       session_id: "headless-e2e-session",
       turn_id: turnId,

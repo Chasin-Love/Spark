@@ -60,7 +60,7 @@ The fix changes only the **retention policy**: no interface changes, no change t
 
 - `append` becomes an in-place `push`, removing the O(n) copy; `getEvents` keeps returning a copy (callers have the `[...events]` habit, not worth the risk).
 - `getLatestSequenceNumber` becomes an independent monotonic counter `latestSeqBySession`.
-- `eventStore.deleteSession(sessionId)` is called when a session record is released: on `session/close`, on creation failure, on idle deactivation and on process exit - four paths (`bootstrap/src/zcode-protocol/server.ts` / `session-residency.ts`).
+- `eventStore.deleteSession(sessionId)` is called when a session record is released: on `session/close`, on creation failure, on idle deactivation and on process exit - four paths (`bootstrap/src/forge-protocol/server.ts` / `session-residency.ts`).
 - `v4-bridge.ts:1506`'s `sourceEventSeq` and `server-operations.ts:800`'s `getProtocolEventSeq` switch to the counter / `lastSeq` (behavior-equivalent now, changed first to pave the way for Phase 2).
 - Acceptance: all existing tests green; `eventRows` returns to zero after session close.
 
@@ -92,14 +92,14 @@ Cap transient events within a single turn too (guarding against one runaway turn
 
 ### bootstrap integration (existing + new)
 
-- Must-run existing: `zcode-protocol.test.ts` (including its 5 `model.streaming` replay/seq assertions), `v4-gateway*.test.ts`, `v4-cold-resume.test.ts`, `cold-event-merge.test.ts`, `transcript-hydration.test.ts`, `product-projection*.test.ts`, `session-resident-pool.test.ts`.
+- Must-run existing: `forge-protocol.test.ts` (including its 5 `model.streaming` replay/seq assertions), `v4-gateway*.test.ts`, `v4-cold-resume.test.ts`, `cold-event-merge.test.ts`, `transcript-hydration.test.ts`, `product-projection*.test.ts`, `session-resident-pool.test.ts`.
 - New:
   1. while a turn is in progress, `session/subscribe afterSeq` still replays the current turn's deltas;
   2. after two consecutive turns, replay contains only messages and low-frequency events, with protocolSeq contiguous and gapless;
   3. after eviction, the cold-resume `sourceEventSeq` equals the latest seq and gap backfill is correct;
   4. raw seq arriving out of order (N+1 before N) still drains correctly after eviction;
   5. after eviction, rewind / fork / checkpoint results are byte-identical to unbounded mode (both modes run the same script and compare).
-- Baseline known-unrelated failures: `v4-gateway.test.ts` "old revision retry", `zcode-protocol.test.ts` "three kinds of v4 subscribe response"; confirm their status on a clean baseline before fixing, to avoid misjudgment.
+- Baseline known-unrelated failures: `v4-gateway.test.ts` "old revision retry", `forge-protocol.test.ts` "three kinds of v4 subscribe response"; confirm their status on a clean baseline before fixing, to avoid misjudgment.
 
 ### Memory regression (new)
 
@@ -113,7 +113,7 @@ Cap transient events within a single turn too (guarding against one runaway turn
 
 ## 5. How to keep the other modules' changes testable
 
-1. **Dependency injection instead of hardcoded construction**: `server-operations.ts:3493` and `:2883` call `createInMemorySessionEventStore()` directly. Add `context.deps.createSessionEventStore?(sessionId)` (`ZCodeProtocolAgentDependencies` in `server-types.ts`), defaulting to the turn-window store; tests can inject a spy store to assert append / delete calls, or inject the unbounded store for A/B comparison. `create-app.ts:558` already has the `options.eventStore` opening; reuse it.
+1. **Dependency injection instead of hardcoded construction**: `server-operations.ts:3493` and `:2883` call `createInMemorySessionEventStore()` directly. Add `context.deps.createSessionEventStore?(sessionId)` (`ForgeProtocolAgentDependencies` in `server-types.ts`), defaulting to the turn-window store; tests can inject a spy store to assert append / delete calls, or inject the unbounded store for A/B comparison. `create-app.ts:558` already has the `options.eventStore` opening; reuse it.
 2. **Policy separated from the container**: the eviction rule is a pure state machine with no IO, unit-tested exhaustively; the store only "calls the policy and maintains the Map". Future rule changes touch neither the store nor any consumer.
 3. **One Port contract test**: `describeSessionEventStoreContract` lives in `adapters/tests`; the existing handwritten stand-in `core/tests/test-event-store.ts` (same O(n) copy as the production implementation) is deleted, and core's 40 tests switch to the real store, eliminating the "stand-in drifting from production behavior" class of false greens.
 4. **Single-source constant**: `TRANSIENT_SESSION_EVENT_TYPES` is exported from contracts, and the store, the spec and `readStreamingDeltaBatchableEvent` (`server-operations.ts:382`) reference the same set; a new event type changes one place, and a test asserts the set matches the reducer's ignore set.
@@ -131,4 +131,4 @@ Cap transient events within a single turn too (guarding against one runaway turn
 ## 7. Points that need your decision
 
 - Whether one-turn-lagged eviction is acceptable (cost: one completed turn's deltas always stay in memory; benefit: no dependence on persistence timing).
-- Whether desktop replayable / the bots side anywhere depends on legacy `session/events` replaying a completed turn's `model.streaming` to render historical text (before implementing, check the `ModelComplete` mapping in `session-mapper.ts` and the consumer at `packages/services/src/spark-agent/zcodeAgentService.ts:5640`).
+- Whether desktop replayable / the bots side anywhere depends on legacy `session/events` replaying a completed turn's `model.streaming` to render historical text (before implementing, check the `ModelComplete` mapping in `session-mapper.ts` and the consumer at `packages/services/src/spark-agent/forgeAgentService.ts:5640`).

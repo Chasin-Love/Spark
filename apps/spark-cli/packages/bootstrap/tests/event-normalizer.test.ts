@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EventId, SessionEvent, SessionId, TraceId, TurnId } from "@spark/contracts";
 import { SessionEventType } from "@spark/contracts";
-import { normalizeConversationEvent } from "../src/zcode-protocol-v4/event-normalizer.js";
+import { normalizeConversationEvent } from "../src/forge-protocol-v4/event-normalizer.js";
 
 function event(
   type: SessionEvent["type"],

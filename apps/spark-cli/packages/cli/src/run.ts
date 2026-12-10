@@ -174,7 +174,7 @@ const normalizeBrowserUse = (value: string | undefined): GlobalOptions["browserU
 
 const normalizePresentationSurface = (value: string | undefined): PresentationSurface => {
   if (value === undefined || value.toLowerCase() === "terminal") return "terminal";
-  if (value.toLowerCase() === "desktop") return "zcode_desktop";
+  if (value.toLowerCase() === "desktop") return "forge_desktop";
   throw new Error(`Unsupported --surface value: ${value}. Supported surfaces: terminal, desktop.`);
 };
 
@@ -259,7 +259,7 @@ const runDoctor = (ctx: RunContext, options: GlobalOptions, workingDirectory: st
   return 0;
 };
 
-const runZCodeProtocolCommand = async (
+const runForgeProtocolCommand = async (
   ctx: RunContext,
   options: GlobalOptions,
   deps: RunDependencies,
@@ -290,7 +290,7 @@ const runZCodeProtocolCommand = async (
     }
 
     const runProtocolAgent =
-      deps.runZCodeProtocolAgent ?? (await loadBootstrapModule()).runZCodeProtocolAgent;
+      deps.runForgeProtocolAgent ?? (await loadBootstrapModule()).runForgeProtocolAgent;
     await runProtocolAgent({
       lifecycle: deps.protocolLifecycle,
       cwd: workingDirectory,
@@ -603,7 +603,7 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
     env,
     logger:
       deps.logger ??
-      createNodeLoggerFactory({ env }).createLogger("zcode").child({ module: "cli" }),
+      createNodeLoggerFactory({ env }).createLogger("forge").child({ module: "cli" }),
     loadDotenv: (dotenvOptions = {}) => {
       const dotenvResult = (deps.loadDotenv ?? loadCliDotenv)(dotenvOptions);
       applyCliRuntimeEnvSanitization(dotenvOptions.env ?? env);
@@ -682,7 +682,7 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
       return 0;
     case "agent-server":
     case "app-server":
-      return await runZCodeProtocolCommand(
+      return await runForgeProtocolCommand(
         ctx,
         options,
         commandDeps,

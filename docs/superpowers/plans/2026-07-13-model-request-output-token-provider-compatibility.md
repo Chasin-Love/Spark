@@ -121,7 +121,7 @@ const effectiveMaxOutputTokens = Math.min(modelLimit ?? globalCap, globalCap);
 pnpm exec vitest run packages/services/test/modelProviderService.test.ts
 ```
 
-- [x] 从 `readZCodeConfigProviders` 移除 `maxOutputTokens` catalog override 白名单；删除仅服务于该覆盖行为的类型、常量和条件分支，使 `applyCatalogModelMetadata` 对该字段恢复 fill-only。
+- [x] 从 `readForgeConfigProviders` 移除 `maxOutputTokens` catalog override 白名单；删除仅服务于该覆盖行为的类型、常量和条件分支，使 `applyCatalogModelMetadata` 对该字段恢复 fill-only。
 - [x] 保持旧 `model-providers.json` 迁移路径和其他 metadata 补缺逻辑不变。
 - [x] 重跑目标 service 测试并确认通过。
 

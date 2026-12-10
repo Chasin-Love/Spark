@@ -1,4 +1,4 @@
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import type { PluginUiRowDisposition } from "./pluginUiInstancePolicy.js";
 
 /** The verdict provided by the render layer by toolCallId: the derived result + the user's manual pin / collapse. */

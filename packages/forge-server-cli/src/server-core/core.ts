@@ -7,13 +7,13 @@ import {
 import {
   createServerHostServices,
   disposeServiceResourcesAndWait,
-  materializeZCodeBuiltinProviderConfig,
+  materializeForgeBuiltinProviderConfig,
   getAppConfigDir,
   getCredentialsFilePath,
   SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   createTopicResourcePeers,
 } from "@spark/services/node";
-import { IZCodeAgentService } from "@spark/services";
+import { IForgeAgentService } from "@spark/services";
 import { SPARK_APP_VERSION_ENV, SPARK_VERSION } from "@spark/shared";
 import { createCoreHttpServer } from "./http.js";
 import { createIngressToken } from "./ingressToken.js";
@@ -27,7 +27,7 @@ import {
 } from "../contracts.js";
 import { resolveServerLayout } from "../runtime/paths.js";
 
-declare const __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
+declare const __FORGE_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
 
 export async function runServerCore(generation: number): Promise<void> {
   // Bug 原因：Agent 的模型请求头从 SPARK_APP_VERSION 读 App 版本，缺失时回退到 CLI 包版本
@@ -56,25 +56,25 @@ export async function runServerCore(generation: number): Promise<void> {
     delete process.env[SPARK_CREDENTIALS_FILE_ENV];
   }
   const topicResourcePeers = createTopicResourcePeers();
-  const explicitZCodeBuiltinProviderConfigFilePath =
+  const explicitForgeBuiltinProviderConfigFilePath =
     process.env[SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
   // Built-in Config 物化到所属 Environment 配置根（~/.spark/v2）而不是 release 自带的 runtime 目录：
   // release 目录是不可变的，同一 releaseId 重装时 assertExistingReleaseMatches 会重算整棵树的
   // 内容哈希，多出的物化文件会让校验失败。
-  const zcodeBuiltinProviderConfigFilePath = explicitZCodeBuiltinProviderConfigFilePath
-    ? explicitZCodeBuiltinProviderConfigFilePath
-    : typeof __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
-      ? await materializeZCodeBuiltinProviderConfig({
+  const forgeBuiltinProviderConfigFilePath = explicitForgeBuiltinProviderConfigFilePath
+    ? explicitForgeBuiltinProviderConfigFilePath
+    : typeof __FORGE_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
+      ? await materializeForgeBuiltinProviderConfig({
           environmentConfigRoot: getAppConfigDir(),
-          content: __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__,
+          content: __FORGE_BUILTIN_PROVIDER_CONFIG_JSON__,
         })
       : undefined;
-  if (!zcodeBuiltinProviderConfigFilePath) {
+  if (!forgeBuiltinProviderConfigFilePath) {
     throw new Error(
       `This build has no embedded Built-in Provider Config, and ${SPARK_BUILTIN_PROVIDER_CONFIG_FILE_ENV} is not set`,
     );
   }
-  const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "zcode-server";
+  const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "forge-server";
   // 旧 Supervisor 会自行回滚，候选 Core 在 owner 换代前必须保持旧格式可读。
   const legacyUpdateOwner =
     process.env[SERVER_CREDENTIAL_FORMAT_ENV] !== String(SERVER_CREDENTIAL_FORMAT);
@@ -84,12 +84,12 @@ export async function runServerCore(generation: number): Promise<void> {
   const { services, workspaceIdentityMapper, migrationFailedPathCount } =
     await createServerHostServices({
       sourceServerId,
-      zcodeBuiltinProviderConfigFilePath,
+      forgeBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: true,
       credentialCipherProvider,
       topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),
     });
-  const taskActivityTracker = createTaskActivityTracker(services.getOptional(IZCodeAgentService));
+  const taskActivityTracker = createTaskActivityTracker(services.getOptional(IForgeAgentService));
   const ingressToken = await createIngressToken(layout);
   const http = await createCoreHttpServer(services, {
     serverId: sourceServerId,

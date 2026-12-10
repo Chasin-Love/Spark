@@ -61,7 +61,7 @@ Kept: saved selections, raw values, validity checks, Provider/model identity, th
 
 ## Implementation Entries and Acceptance
 
-Main entries: `packages/ui/src/chat-input-toolbar/thoughtLevelOptions.ts`, `ThoughtLevelCycleControl.tsx`, the Chinese/English locales; check the V4 composer and other pages reusing the control. For config projection see `packages/ui/src/lib/modelThoughtOption.ts`, `zcodeSessionProjection.ts`.
+Main entries: `packages/ui/src/chat-input-toolbar/thoughtLevelOptions.ts`, `ThoughtLevelCycleControl.tsx`, the Chinese/English locales; check the V4 composer and other pages reusing the control. For config projection see `packages/ui/src/lib/modelThoughtOption.ts`, `forgeSessionProjection.ts`.
 
 - [x] First update the existing thought-level control spec, checking the shared-control callers in session, scheduled/idle tasks, Subagent and Repo Wiki; add TL-01/02 acceptance entries.
 - [x] First add expectation tests, then change the implementation: verify the final mapping item by item in Chinese and English; when minimal and low appear together their copy differs; ultra shows correctly; all off aliases unify to Off/关闭.

@@ -4,7 +4,7 @@ import { access, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs
 import { fileURLToPath } from "node:url";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { Readable, Writable } from "node:stream";
-import { isPublicZCodeErrorCode, SPARK_VERSION } from "@spark/shared";
+import { isPublicForgeErrorCode, SPARK_VERSION } from "@spark/shared";
 import { prepareServerCredentialFile } from "@spark/shared/credential-security";
 import { SourceServerWorkspaceAliasRepo } from "@spark/services/node";
 import {
@@ -125,8 +125,8 @@ export async function runServerCli(
     const command = parsed.argv[0];
     if (command === "version" || command === "--version") {
       // Bug 原因：Server --version 过去落入 legacy delegate，实际输出取决于旁边的 Agent
-      // zcode.cjs，Desktop probe 无法稳定判断 Server compatibility。
-      stdout(io, json ? { product: "zcode-server", version: SPARK_VERSION } : SPARK_VERSION);
+      // forge.cjs，Desktop probe 无法稳定判断 Server compatibility。
+      stdout(io, json ? { product: "forge-server", version: SPARK_VERSION } : SPARK_VERSION);
       return 0;
     }
     const proxyStdioRequested =
@@ -253,7 +253,7 @@ export async function runServerCli(
         error && typeof error === "object"
           ? (error as { code?: unknown; retryable?: unknown })
           : null;
-      const publicCode = isPublicZCodeErrorCode(structured?.code) ? structured.code : undefined;
+      const publicCode = isPublicForgeErrorCode(structured?.code) ? structured.code : undefined;
       stdout(io, {
         ok: false,
         ...(publicCode ? { code: publicCode } : {}),
@@ -715,7 +715,7 @@ async function finishUninstall(
     "uninstalled.json",
     "update-transaction.json",
     "node",
-    "zcode-server.cjs",
+    "forge-server.cjs",
     "agents",
     "build",
     "tools",
@@ -909,7 +909,7 @@ async function readControlStatus(
 async function delegateLegacyCli(argv: readonly string[], io: CliIO): Promise<number> {
   const candidate =
     process.env.SPARK_LEGACY_CLI_ENTRY?.trim() ||
-    join(dirname(fileURLToPath(import.meta.url)), "zcode.cjs");
+    join(dirname(fileURLToPath(import.meta.url)), "forge.cjs");
   try {
     await access(candidate);
   } catch {

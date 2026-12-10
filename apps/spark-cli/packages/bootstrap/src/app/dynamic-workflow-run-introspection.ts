@@ -17,7 +17,7 @@ import type {
   DynamicWorkflowRunPort,
 } from "@spark/contracts";
 import { NON_REPORT_NODE_KINDS, type JournalStorePort } from "@spark/dynamic-workflow";
-import { reduceWorkflowRunsState, type WorkflowRunsState } from "@spark/shared/zcode-protocol-v4";
+import { reduceWorkflowRunsState, type WorkflowRunsState } from "@spark/shared/forge-protocol-v4";
 import type { DynamicWorkflowIntrospectableJournal } from "./dynamic-workflow-run-journal.js";
 import {
   readRunModelBindings,

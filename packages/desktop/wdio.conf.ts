@@ -299,7 +299,7 @@ const E2E_APP_PROVIDER_CONFIG_FILE = resolve(E2E_APP_CONFIG_DIR, "provider_confi
 // specs override it in startOffPeakE2EMock with a case-local file that carries the mock endpoint.
 const E2E_DEFAULT_SPARK_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   REPO_ROOT,
-  "config/provider/zcode-builtin.json",
+  "config/provider/forge-builtin.json",
 );
 const INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE =
   process.env.SPARK_BUILTIN_PROVIDER_CONFIG_FILE?.trim();
@@ -466,9 +466,9 @@ const codingPlanDefaultDataPlaneResponse = createCodingPlanDataPlaneResponse(nul
 const E2E_AUTH_PROVIDER_ID = "zai";
 const E2E_AUTH_TOKEN = "e2e-oauth-token";
 const E2E_USER_PROFILE = {
-  displayName: "ZCode E2E",
-  id: "zcode-e2e-user",
-  username: "zcode-e2e-user",
+  displayName: "Forge E2E",
+  id: "forge-e2e-user",
+  username: "forge-e2e-user",
 };
 const GLM_HIGHSPEED_E2E_PROVIDER_ID = "e2e-glmhighspeed";
 const GLM_HIGHSPEED_E2E_MODEL = "glm-5.1-highspeed";
@@ -698,11 +698,11 @@ process.env.USERPROFILE = E2E_HOME_DIR;
 process.env.SPARK_E2E_HOME_DIR = E2E_HOME_DIR;
 process.env.SPARK_E2E_RUN_ID = E2E_RUN_ID;
 process.env.SPARK_DATA_BASE_DIR = E2E_HOME_DIR;
-process.env.SPARK_DESKTOP_APPLICATION_NAME = "ZCode E2E";
+process.env.SPARK_DESKTOP_APPLICATION_NAME = "Forge E2E";
 process.env.SPARK_DESKTOP_HOME_DIR = E2E_HOME_DIR;
 process.env.SPARK_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA = "1";
 // Fix reason: a shell launched from the Spark client carries the app's own environment (SPARK_ENV=production,
-// SPARK_BASE_URL=https://zcode.z.ai). onPrepare's agent build reads them and bakes them into the artifact,
+// SPARK_BASE_URL=https://forge.z.ai). onPrepare's agent build reads them and bakes them into the artifact,
 // making E2E hit the production domain, ignore the endpoint in settings, and the fixture mock server receive no requests.
 // Normalization for the desktop package is done inside ensure-e2e-desktop-build; here we keep the WDIO-side build chain consistent.
 process.env.SPARK_ENV = "test";
@@ -1041,7 +1041,7 @@ function prepareDesktopAppBuild() {
     console.log(`[e2e] using packaged app: ${E2E_PACKAGED_APP_BINARY_PATH}`);
     return;
   }
-  // Bug root cause: on Windows the Agent CLI can only start through zcode-runtime-host.exe, while the build:no-runtime-assets
+  // Bug root cause: on Windows the Agent CLI can only start through forge-runtime-host.exe, while the build:no-runtime-assets
   // below does not produce it, so every Windows CI case reports runtime host missing /
   // empty slash directory. A reused build (SPARK_E2E_SKIP_BUILD) must also be checked, since the artifact is not protected by the out stamp.
   ensureWindowsRuntimeHost();
@@ -1283,14 +1283,14 @@ function prepareSparkAgentServer(): boolean {
     // it would concurrently overwrite the same dist directory. Even when skipping, the entry is still validated, so old or missing artifacts do not start silently.
     console.log("[e2e] SPARK_E2E_SKIP_AGENT_BUILD=1, skipping agent build");
     if (!existsSync(SPARK_CLI_ENTRYPOINT)) {
-      throw new Error(`ZCode CLI entrypoint not found: ${SPARK_CLI_ENTRYPOINT}`);
+      throw new Error(`Forge CLI entrypoint not found: ${SPARK_CLI_ENTRYPOINT}`);
     }
     configureSparkAgentServerEnv();
     return false;
   }
 
-  // Bugfix: e2e was still looking for the old native zcode-agent binary outside the repo, and calling the deleted
-  // `build:agent-exe`. The desktop now uniformly exposes the Spark Protocol through zcode-cli's app-server JS bundle,
+  // Bugfix: e2e was still looking for the old native forge-agent binary outside the repo, and calling the deleted
+  // `build:agent-exe`. The desktop now uniformly exposes the Spark Protocol through forge-cli's app-server JS bundle,
   // so this reuses the build script of the official dev entry, after which the bundled resolver
   // selects the validated bundle, keeping storage-preparation capability and the official desktop startup contract.
   execFileSync(process.execPath, [BUILD_DESKTOP_AGENT_SCRIPT], {
@@ -1300,7 +1300,7 @@ function prepareSparkAgentServer(): boolean {
   });
 
   if (!existsSync(SPARK_CLI_ENTRYPOINT)) {
-    throw new Error(`ZCode CLI entrypoint not found: ${SPARK_CLI_ENTRYPOINT}`);
+    throw new Error(`Forge CLI entrypoint not found: ${SPARK_CLI_ENTRYPOINT}`);
   }
 
   configureSparkAgentServerEnv();
@@ -1753,7 +1753,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
       writeJson(response, {
         code: 0,
         data: {
-          authorize_url: `https://bigmodel.cn/login?appId=zcode&redirect=${encodeURIComponent("https://zcode.z.ai/api/v1/oauth/cli/callback/bigmodel")}&state=${SUBAGENT_CODING_PLAN_OAUTH_STATE}`,
+          authorize_url: `https://bigmodel.cn/login?appId=forge&redirect=${encodeURIComponent("https://forge.z.ai/api/v1/oauth/cli/callback/bigmodel")}&state=${SUBAGENT_CODING_PLAN_OAUTH_STATE}`,
           expires_at: Math.floor(Date.now() / 1000) + 300,
           flow_id: SUBAGENT_CODING_PLAN_OAUTH_FLOW_ID,
           poll_interval_sec: 30,
@@ -1843,7 +1843,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
       writeJson(response, {
         code: 0,
         data: {
-          token: "e2e-subagent-login-zcode-jwt",
+          token: "e2e-subagent-login-forge-jwt",
           bigmodel: {
             access_token: "e2e-subagent-login-bigmodel-token",
             refresh_token: "e2e-subagent-login-bigmodel-refresh-token",
@@ -1883,7 +1883,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
 
     if (
       faultMode === "startBalanceFailure" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/forge-plan/billing/balance"
     ) {
       writeJson(response, { code: 429, msg: "Too many requests" }, 429);
       return;
@@ -1892,7 +1892,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       providerResponsive &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/forge-plan/billing/balance"
     ) {
       writeJson(
         response,
@@ -1906,7 +1906,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       caseMode === SUBAGENT_CODING_PLAN_LOGIN_CATALOG_STALE_MODE &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/forge-plan/billing/balance"
     ) {
       writeJson(response, {
         code: 0,
@@ -1920,7 +1920,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       caseMode === "model-provider-plan-surface" &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/forge-plan/billing/balance"
     ) {
       // The plan cross cases need a definite Start Plan entitlement; ordinary Coding Plan cases are still judged by
       // their own subscription interface, and Start entitlements must not leak into other specs.
@@ -2187,7 +2187,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
           {
             apiKey: personal ? "personal-ak" : "team-ak",
             keyType: personal ? 1 : 2,
-            name: personal ? "zcode-api-key" : "zcode-team-api-key",
+            name: personal ? "forge-api-key" : "forge-team-api-key",
           },
         ],
       });
@@ -2202,7 +2202,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     ) {
       // Project auth has changed to short-lived Tokens; a missing issuance response would make the model catalog be judged unavailable before tool requests.
       const body = await readRequestJson<{ clientType?: string }>(request);
-      if (body.clientType !== "zcode" || !request.headers.authorization?.startsWith("Bearer ")) {
+      if (body.clientType !== "forge" || !request.headers.authorization?.startsWith("Bearer ")) {
         writeJson(response, { code: 400, msg: "invalid_token_request" }, 400);
         return;
       }
@@ -2929,7 +2929,7 @@ async function materializeOffPeakMockSparkBuiltinProviderConfig(
   port: number,
   modelId: string,
 ): Promise<void> {
-  const sourcePath = resolve(REPO_ROOT, "config/provider/zcode-builtin.json");
+  const sourcePath = resolve(REPO_ROOT, "config/provider/forge-builtin.json");
   const document = JSON.parse(await readFile(sourcePath, "utf8")) as {
     config?: {
       providerConfigRules?: {
@@ -2950,7 +2950,7 @@ async function materializeOffPeakMockSparkBuiltinProviderConfig(
       (rule) => rule.providerId === providerId,
     )?.config;
     if (!offPeakProvider?.api) {
-      throw new Error(`ZCode Built-in Config 缺少 ${providerId}.api`);
+      throw new Error(`Forge Built-in Config 缺少 ${providerId}.api`);
     }
     offPeakProvider.api.baseUrl = `http://127.0.0.1:${port}/api/v1/off-peak/anthropic`;
     // The single-model allowlist of the original off-peak fixture should migrate to the current Built-in input, and must not keep depending on the retired
@@ -3097,7 +3097,7 @@ async function armCurrentElectronAppQuit(stage: string) {
     const result = (await browser.electron.execute((electron) => {
       const currentAppPid = process.pid;
       const appName = electron.app.getName();
-      if (appName !== "ZCode E2E") {
+      if (appName !== "Forge E2E") {
         return {
           appName,
           appPid: currentAppPid,
@@ -3386,13 +3386,13 @@ async function inspectE2ERendererBridgePreflight(): Promise<E2ERendererBridgePre
         (requiredBridgeMethods, requiredStateMethods) => {
           const bridge = (
             window as typeof window & {
-              __zcodeSessionStoreE2E?: Record<string, unknown> & {
+              __forgeSessionStoreE2E?: Record<string, unknown> & {
                 getState?: () => Record<string, unknown>;
                 setState?: (...args: unknown[]) => unknown;
                 subscribe?: (...args: unknown[]) => unknown;
               };
             }
-          ).__zcodeSessionStoreE2E;
+          ).__forgeSessionStoreE2E;
           const bridgeMethods = Object.fromEntries(
             requiredBridgeMethods.map((method) => [method, typeof bridge?.[method] === "function"]),
           ) as Record<string, boolean>;
@@ -3773,8 +3773,8 @@ function seedE2EGitCommitDialogWorkspace(specs: string[] = []) {
   writeFileSync(resolve(workspacePath, "README.md"), "Git commit dialog E2E workspace\n", "utf-8");
   runGitE2ECommand(workspacePath, ["init"]);
   runGitE2ECommand(workspacePath, ["checkout", "-B", "main"]);
-  runGitE2ECommand(workspacePath, ["config", "user.name", "ZCode E2E"]);
-  runGitE2ECommand(workspacePath, ["config", "user.email", "zcode-e2e@example.com"]);
+  runGitE2ECommand(workspacePath, ["config", "user.name", "Forge E2E"]);
+  runGitE2ECommand(workspacePath, ["config", "user.email", "forge-e2e@example.com"]);
   runGitE2ECommand(workspacePath, ["add", "README.md"]);
   runGitE2ECommand(workspacePath, ["commit", "-m", "chore: seed git commit dialog e2e"]);
   runGitE2ECommand(workspacePath, ["branch", "e2e-target"]);
@@ -3945,7 +3945,7 @@ function seedE2EStartupState(specs: string[] = []) {
                         ? "e2e-bigmodel-oauth-token"
                         : E2E_AUTH_TOKEN,
                       [`oauth:${authProviderId}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-                      zcodejwttoken: E2E_AUTH_TOKEN,
+                      forgejwttoken: E2E_AUTH_TOKEN,
                     },
                   }),
       null,
@@ -3997,7 +3997,7 @@ async function seedE2EGitReviewEntryWorkspace(specs: string[] = []) {
   if (!usesGitReviewEntryFixture(specs)) return;
 
   const workspacePath = resolve(E2E_HOME_DIR, "SparkProject");
-  const caseRoot = resolve(workspacePath, ".zcode-e2e/conversation-session-git-review-entry");
+  const caseRoot = resolve(workspacePath, ".forge-e2e/conversation-session-git-review-entry");
   await mkdir(caseRoot, { recursive: true });
   await runGitReviewEntryCommand(workspacePath, ["init"]);
   await runGitReviewEntryCommand(workspacePath, ["checkout", "-B", "main"]);
@@ -4030,7 +4030,7 @@ function createCorruptOAuthCredentialSeed(authProviderId: string): Record<string
           ? { user_id: "e2e-user", name: "Fixture User" }
           : { id: "e2e-user", username: "Fixture User", displayName: "Fixture User" },
       ),
-      zcodejwttoken: "e2e-valid-opaque-jwt",
+      forgejwttoken: "e2e-valid-opaque-jwt",
       "bot:e2e:credential": "e2e-independent-bot-token",
     };
   }
@@ -4044,7 +4044,7 @@ function createCorruptOAuthCredentialSeed(authProviderId: string): Record<string
     [`oauth:${BIGMODEL_PROVIDER_ID}:access_token`]: "stale-bigmodel-access-token",
     [`oauth:${BIGMODEL_PROVIDER_ID}:refresh_token`]: "stale-bigmodel-refresh-token",
     [`oauth:${BIGMODEL_PROVIDER_ID}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-    zcodejwttoken: "stale-zcode-jwt-token",
+    forgejwttoken: "stale-forge-jwt-token",
     "bot:e2e:credential": "e2e-independent-bot-token",
   };
 }
@@ -4057,7 +4057,7 @@ function createExpiredJwtOAuthCredentialSeed(authProviderId: string): Record<str
     [`oauth:${authProviderId}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
     // Bug regression fixture: exp=1 is clearly earlier than any test run time; the client only parses exp,
     // and does not verify the signature of this local test JWT.
-    zcodejwttoken: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjF9.e2e",
+    forgejwttoken: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjF9.e2e",
   };
 }
 
@@ -5193,7 +5193,7 @@ export const config: WebdriverIO.Config = {
     USERPROFILE: E2E_HOME_DIR,
     SPARK_CREDENTIAL_SECRET:
       resolveE2ECredentialSecret(configuredE2ESpecs, process.env.SPARK_CREDENTIAL_SECRET) ?? "",
-    // PLM-LC-010 uses a non-ZCODE_ prefix to verify the plugin MCP's Claude-compatible env expansion.
+    // PLM-LC-010 uses a non-FORGE_ prefix to verify the plugin MCP's Claude-compatible env expansion.
     // The value is only for the fixture to hash-compare; neither tool results nor screenshots may echo the original value.
     E2E_PLUGIN_RUNTIME_SECRET: "e2e-plugin-runtime-secret-fixture-20260718",
     VITE_SPARK_E2E_STORE_BRIDGE: "1",
@@ -5202,7 +5202,7 @@ export const config: WebdriverIO.Config = {
     SPARK_DATA_BASE_DIR: E2E_HOME_DIR,
     SPARK_BUILTIN_PROVIDER_CONFIG_FILE:
       INITIAL_SPARK_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_SPARK_BUILTIN_PROVIDER_CONFIG_FILE,
-    SPARK_DESKTOP_APPLICATION_NAME: "ZCode E2E",
+    SPARK_DESKTOP_APPLICATION_NAME: "Forge E2E",
     SPARK_DESKTOP_HOME_DIR: E2E_HOME_DIR,
     SPARK_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA: "1",
     SPARK_DISABLE_FIXED_REMOTE_DEBUGGING_PORT: "1",

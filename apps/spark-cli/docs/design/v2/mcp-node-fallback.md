@@ -132,7 +132,7 @@ On POSIX only the exact key `PATH` is used.
 - npm is **not** a pnpm dependency. The repo uses `node-linker=hoisted`, so an `npm` package would
   link `npm`/`npx` into the root `node_modules/.bin` and shadow every developer's own npm.
 - Packaging: `prepare:agent-bundle` downloads the registry tarball, checks its sha512, caches it in
-  `node_modules/.cache/zcode-bundled-npm/`, and copies the package into
+  `node_modules/.cache/forge-bundled-npm/`, and copies the package into
   `bundled-agents/<platform>/glm/node-runtime/npm` (resources `glm/node-runtime/npm` in the app).
   The top-level `docs/` and `man/` directories are left out (`npm help` is not supported). License
   files of npm and of its bundled dependencies stay in the copied tree.

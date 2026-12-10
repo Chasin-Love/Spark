@@ -14,8 +14,8 @@
       "targetSha256": "5fe15ce6b7b8893eb01bf23de4efa5b5209fca00202a35b3cbedf381d04fcf39"
     },
     {
-      "source": "plugins/documents/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
-      "target": "apps/spark-cli/packages/documents-plugin/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+      "source": "plugins/documents/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
+      "target": "apps/spark-cli/packages/documents-plugin/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "a602176fc6fa96235a22e097246c41761824519b",
@@ -62,8 +62,8 @@
       "targetSha256": "481bba1c7f990a44e7ccb168d9485126f5430c67b4dd1db30edcd9d182cec27a"
     },
     {
-      "source": "plugins/documents/scripts/zcode_libreoffice.py",
-      "target": "apps/spark-cli/packages/documents-plugin/scripts/zcode_libreoffice.py",
+      "source": "plugins/documents/scripts/forge_libreoffice.py",
+      "target": "apps/spark-cli/packages/documents-plugin/scripts/forge_libreoffice.py",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "fbcec76c9ba5f86688774517dbbee3ab770a276c",
@@ -158,8 +158,8 @@
       "targetSha256": "5fe15ce6b7b8893eb01bf23de4efa5b5209fca00202a35b3cbedf381d04fcf39"
     },
     {
-      "source": "plugins/pdf/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
-      "target": "apps/spark-cli/packages/pdf-plugin/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+      "source": "plugins/pdf/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
+      "target": "apps/spark-cli/packages/pdf-plugin/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "a602176fc6fa96235a22e097246c41761824519b",
@@ -206,8 +206,8 @@
       "targetSha256": "481bba1c7f990a44e7ccb168d9485126f5430c67b4dd1db30edcd9d182cec27a"
     },
     {
-      "source": "plugins/pdf/scripts/zcode_libreoffice.py",
-      "target": "apps/spark-cli/packages/pdf-plugin/scripts/zcode_libreoffice.py",
+      "source": "plugins/pdf/scripts/forge_libreoffice.py",
+      "target": "apps/spark-cli/packages/pdf-plugin/scripts/forge_libreoffice.py",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "fbcec76c9ba5f86688774517dbbee3ab770a276c",
@@ -294,8 +294,8 @@
       "targetSha256": "5fe15ce6b7b8893eb01bf23de4efa5b5209fca00202a35b3cbedf381d04fcf39"
     },
     {
-      "source": "plugins/presentations/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
-      "target": "apps/spark-cli/packages/presentations-plugin/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+      "source": "plugins/presentations/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
+      "target": "apps/spark-cli/packages/presentations-plugin/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "a602176fc6fa96235a22e097246c41761824519b",
@@ -342,8 +342,8 @@
       "targetSha256": "481bba1c7f990a44e7ccb168d9485126f5430c67b4dd1db30edcd9d182cec27a"
     },
     {
-      "source": "plugins/presentations/scripts/zcode_libreoffice.py",
-      "target": "apps/spark-cli/packages/presentations-plugin/scripts/zcode_libreoffice.py",
+      "source": "plugins/presentations/scripts/forge_libreoffice.py",
+      "target": "apps/spark-cli/packages/presentations-plugin/scripts/forge_libreoffice.py",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "fbcec76c9ba5f86688774517dbbee3ab770a276c",
@@ -382,8 +382,8 @@
       "targetSha256": "5fe15ce6b7b8893eb01bf23de4efa5b5209fca00202a35b3cbedf381d04fcf39"
     },
     {
-      "source": "plugins/spreadsheets/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
-      "target": "apps/spark-cli/packages/spreadsheets-plugin/scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+      "source": "plugins/spreadsheets/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
+      "target": "apps/spark-cli/packages/spreadsheets-plugin/scripts/libreoffice-profile/user/basic/Standard/Forge.xba",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "a602176fc6fa96235a22e097246c41761824519b",
@@ -430,8 +430,8 @@
       "targetSha256": "481bba1c7f990a44e7ccb168d9485126f5430c67b4dd1db30edcd9d182cec27a"
     },
     {
-      "source": "plugins/spreadsheets/scripts/zcode_libreoffice.py",
-      "target": "apps/spark-cli/packages/spreadsheets-plugin/scripts/zcode_libreoffice.py",
+      "source": "plugins/spreadsheets/scripts/forge_libreoffice.py",
+      "target": "apps/spark-cli/packages/spreadsheets-plugin/scripts/forge_libreoffice.py",
       "strategy": "source-blob",
       "mode": "100644",
       "sourceBlob": "fbcec76c9ba5f86688774517dbbee3ab770a276c",

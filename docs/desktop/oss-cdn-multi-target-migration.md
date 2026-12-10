@@ -9,9 +9,9 @@ The current repo version is already `3.1.2`, so the CDN/OSS migration bridge ver
 The migration switch happens only through CI environment variables:
 
 ```bash
-CDN_DOMAIN=cdn-zcode.z.ai,cdn.zcode-ai.com,cdn.codegeex.cn
+CDN_DOMAIN=cdn-forge.z.ai,cdn.forge-ai.com,cdn.codegeex.cn
 OSS_BUCKET=new-bucket,old-bucket-a,old-bucket-b
-OSS_PATH_PREFIX=zcode/electron/releases
+OSS_PATH_PREFIX=forge/electron/releases
 OSS_CONFIG_FILE=/etc/ossutil/new,/etc/ossutil/old-a,/etc/ossutil/old-b
 ```
 
@@ -34,19 +34,19 @@ R3 Source Server versions add no new legacy manifest/components; this retention 
 Configure three target groups:
 
 ```bash
-CDN_DOMAIN=cdn-zcode.z.ai,cdn.zcode-ai.com,cdn.codegeex.cn
+CDN_DOMAIN=cdn-forge.z.ai,cdn.forge-ai.com,cdn.codegeex.cn
 OSS_BUCKET=new-bucket,old-bucket-a,old-bucket-b
 OSS_CONFIG_FILE=/etc/ossutil/new,/etc/ossutil/old-a,/etc/ossutil/old-b
 ```
 
-CI uploads `3.1.3`'s complete artifacts to all three OSS/CDN groups, and after publish succeeds overwrites all three stable feeds. The old `3.1.2` client keeps upgrading from the old feed to `3.1.3`; the upgraded `3.1.3` client has the primary domain `cdn-zcode.z.ai` built in and uses the new CDN from then on.
+CI uploads `3.1.3`'s complete artifacts to all three OSS/CDN groups, and after publish succeeds overwrites all three stable feeds. The old `3.1.2` client keeps upgrading from the old feed to `3.1.3`; the upgraded `3.1.3` client has the primary domain `cdn-forge.z.ai` built in and uses the new CDN from then on.
 
 ### 3.1.4 cutover
 
 Configure a single target group:
 
 ```bash
-CDN_DOMAIN=cdn-zcode.z.ai
+CDN_DOMAIN=cdn-forge.z.ai
 OSS_BUCKET=new-bucket
 OSS_CONFIG_FILE=/etc/ossutil/new
 ```

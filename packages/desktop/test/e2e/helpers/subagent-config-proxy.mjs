@@ -20,7 +20,7 @@ if (process.argv.includes("app-server") && process.argv.includes("--stdio")) {
   const root = process.env.SPARK_E2E_ARTIFACT_DIR;
   const control = join(root, "subagent-config-control.json");
   const log = join(root, `subagent-config-rpc-${child.pid}.jsonl`);
-  // Fix reason: on Windows the CLI is created in a Job by a native helper exclusive to each CLI (zcode-runtime-host.exe),
+  // Fix reason: on Windows the CLI is created in a Job by a native helper exclusive to each CLI (forge-runtime-host.exe),
   // so process.ppid is the helper, not Host, and the "two CLIs belong to the same Host" assertion would false-positive. When the parent is that helper,
   // walk up one more level (the helper is started directly by Host); other platforms and non-helper parents keep process.ppid.
   const hostPid =
@@ -37,7 +37,7 @@ if (process.argv.includes("app-server") && process.argv.includes("--stdio")) {
             (error, stdout) => {
               const [name, parentPid] = String(stdout).trim().split("|");
               resolveHostPid(
-                !error && name?.toLowerCase() === "zcode-runtime-host.exe" && Number(parentPid) > 0
+                !error && name?.toLowerCase() === "forge-runtime-host.exe" && Number(parentPid) > 0
                   ? Number(parentPid)
                   : process.ppid,
               );

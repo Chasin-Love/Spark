@@ -18,7 +18,7 @@ type ExperimentalIncludeWithResponseBody = {
   responseBody?: boolean;
 };
 
-/** zcode-plan business codes often appear only in the finish chunk's response.body; the streaming path must enable it explicitly.*/
+/** forge-plan business codes often appear only in the finish chunk's response.body; the streaming path must enable it explicitly.*/
 export function shouldIncludeStreamResponseBody(resolved: ResolvedAiSdkModel): boolean {
   return (
     resolved.providerKind === "openai-compatible" && resolved.accountAccess?.mode === "start-plan"
@@ -159,7 +159,7 @@ export function createStreamTextOptions(input: {
     // The AI SDK swallows metadata events like Anthropic message_start; compact needs
     // raw events observed inside the adapter to end an SSE retry precisely, and raw chunks never reach Core/UI.
     includeRawChunks: input.request.preserveProviderStreamBoundaries ? true : undefined,
-    // zcode-plan business codes may appear only in the trailing body of a streaming response, so responseBody is kept for error classification to read.
+    // forge-plan business codes may appear only in the trailing body of a streaming response, so responseBody is kept for error classification to read.
     experimental_include: createStreamExperimentalInclude(input),
   }) as AiSdkStreamTextOptions;
 }

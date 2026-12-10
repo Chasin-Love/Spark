@@ -88,11 +88,11 @@ interface Copy {
   unavailableTitle: string;
   unavailableDescription: string;
   retry: string;
-  continueInZCode: string;
+  continueInForge: string;
   switchToDarkTheme: string;
   switchToLightTheme: string;
   continueHelp: string;
-  downloadZCode: string;
+  downloadForge: string;
   retryOpen: string;
   /** artifact count; {count} placeholder. Chinese has no plural; English inflects singular/plural. */
   artifactCountOne: string;
@@ -138,11 +138,11 @@ const COPY: Record<ConversationShareLandingLocale, Copy> = {
     unavailableTitle: "Share unavailable",
     unavailableDescription: "This account is not allowed to view the share, or it no longer exists.",
     retry: "Try again",
-    continueInZCode: "Continue in Spark",
+    continueInForge: "Continue in Spark",
     switchToDarkTheme: "Switch to dark theme",
     switchToLightTheme: "Switch to light theme",
     continueHelp: "If Spark did not open, download the app or try opening it again.",
-    downloadZCode: "Download Spark",
+    downloadForge: "Download Spark",
     artifactCountOne: "{count} artifact",
     artifactCountOther: "{count} artifacts",
     retryOpen: "Try again",
@@ -186,11 +186,11 @@ const COPY: Record<ConversationShareLandingLocale, Copy> = {
     unavailableDescription:
       "This account is not allowed to view the share, or it no longer exists.",
     retry: "Try again",
-    continueInZCode: "Continue in Spark",
+    continueInForge: "Continue in Spark",
     switchToDarkTheme: "Switch to dark theme",
     switchToLightTheme: "Switch to light theme",
     continueHelp: "If Spark did not open, download the app or try opening it again.",
-    downloadZCode: "Download Spark",
+    downloadForge: "Download Spark",
     artifactCountOne: "{count} artifact",
     artifactCountOther: "{count} artifacts",
     retryOpen: "Try again",
@@ -527,12 +527,12 @@ export function ConversationShareLandingPage({
                             : SHARE_CONTINUE_LINK_CLASS
                         }
                         href={importLink}
-                        aria-label={copy.continueInZCode}
-                        title={copy.continueInZCode}
+                        aria-label={copy.continueInForge}
+                        title={copy.continueInForge}
                         onClick={handleContinue}
                       >
                         <span className={headerView.continueCompact ? "sr-only" : "truncate"}>
-                          {copy.continueInZCode}
+                          {copy.continueInForge}
                         </span>
                         <ArrowUpRightIcon
                           className={
@@ -557,7 +557,7 @@ export function ConversationShareLandingPage({
                     </span>
                     {importLink ? (
                       <span className={SHARE_CONTINUE_MEASURE_CLASS}>
-                        <span>{copy.continueInZCode}</span>
+                        <span>{copy.continueInForge}</span>
                         <ArrowUpRightIcon
                           className="size-4 shrink-0 sm:size-5"
                           aria-hidden="true"
@@ -629,7 +629,7 @@ export function ConversationShareLandingPage({
               </a>
               {SPARK_DOWNLOAD_URL ? (
                 <a className="text-brand underline underline-offset-2" href={SPARK_DOWNLOAD_URL}>
-                  {copy.downloadZCode}
+                  {copy.downloadForge}
                 </a>
               ) : null}
             </div>
@@ -656,7 +656,7 @@ export function ConversationShareLandingPage({
                 href={importLink}
                 onClick={handleContinue}
               >
-                <span className="truncate">{copy.continueInZCode}</span>
+                <span className="truncate">{copy.continueInForge}</span>
                 <ArrowUpRightIcon className="size-4 shrink-0 sm:size-5" aria-hidden="true" />
               </a>
             </div>

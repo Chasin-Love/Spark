@@ -6,7 +6,7 @@
 
 ## 1. Background and decisions
 
-The four document plugins are builtin plugins shipped with the app (`zcode-plugins-official`), with plugin IDs `<name>@zcode-plugins-official`. If the plugin repo's CDN catalog publishes same-named entries, the merged catalog shows the CDN entry, but at runtime discovery the builtin copy loads first, a marketplace install with the same ID is ignored as a duplicate, and builtin plugins do not participate in marketplace updates. So the viewer panels cannot be published separately from the plugin repo; they must ship with a builtin plugin upgrade.
+The four document plugins are builtin plugins shipped with the app (`spark-plugins-official`), with plugin IDs `<name>@spark-plugins-official`. If the plugin repo's CDN catalog publishes same-named entries, the merged catalog shows the CDN entry, but at runtime discovery the builtin copy loads first, a marketplace install with the same ID is ignored as a duplicate, and builtin plugins do not participate in marketplace updates. So the viewer panels cannot be published separately from the plugin repo; they must ship with a builtin plugin upgrade.
 
 Decisions:
 
@@ -21,7 +21,7 @@ Decisions:
 apps/spark-cli/packages/<name>-plugin/package.json  -- office.title / office.kinds
                 | pnpm --filter @spark/<name>-plugin build
                 v
-office-runtime/scripts/build.mjs (plugin name taken from .zcode-plugin/plugin.json)
+office-runtime/scripts/build.mjs (plugin name taken from .forge-plugin/plugin.json)
                 v
 <name>-plugin/dist/
   server.mjs                 MCP server, fully bundled by esbuild, reads no node_modules at runtime
@@ -44,9 +44,9 @@ The single definition of artifact paths is office-runtime `contract.ts`'s `OFFIC
 | `cli/scripts/sea-official-plugin-assets.mjs`          | Version 0.2.1 (pdf 0.2.2); `requiresRuntime: true`, `requiredRuntimePaths` are the panel artifacts                       |
 | `desktop/scripts/prepare-agent-node-bundle.mjs`       | `requiresRuntime: true`, `runtimeBuildScript` points at the office-runtime build script                                  |
 | `scripts/build-desktop-agent-cli.mjs`                 | The dev pipeline builds the four plugins and verifies `dist/server.mjs`                                                  |
-| `server/src/remote/zcodeAgentOfficialPluginAssets.ts` | The remote required assets gain the viewer skill and the panel artifacts                                                 |
+| `server/src/remote/forgeAgentOfficialPluginAssets.ts` | The remote required assets gain the viewer skill and the panel artifacts                                                 |
 | `docker/plugin-eval/Dockerfile`                       | The evaluation image builds the four plugins before staging                                                              |
-| Each plugin's `package.json` / `.zcode-plugin/plugin.json` | Version 0.2.1 (pdf 0.2.2); the MCP server declares `"isolation": "workspace"` (§8)                                   |
+| Each plugin's `package.json` / `.forge-plugin/plugin.json` | Version 0.2.1 (pdf 0.2.2); the MCP server declares `"isolation": "workspace"` (§8)                                   |
 
 When a `requiredSeedPaths` entry is missing, seed only rejects that plugin and falls back to a usable old cache, without affecting other plugins; so a dev environment that has not built these will see the four plugins stuck on an old cache or missing, rather than all plugins failing.
 
@@ -103,18 +103,18 @@ PDF font (unembedded) -- name (decoded from GBK / Big5 / Shift-JIS / EUC-KR) + p
         v
 Script sc | tc | jp | kr (default sc) x typeface serif | sans | kai | fang (the Serif flag when the name is unrecognized)
         v
-canvas font = <pdf.js's original font chain (minus the trailing generic family)>, "zcode-cjk-<script>-<typeface>",
-              ["zcode-cjk-<script>-serif" (for kai / fang)], ["zcode-cjk-fallback"], <generic family>
+canvas font = <pdf.js's original font chain (minus the trailing generic family)>, "forge-cjk-<script>-<typeface>",
+              ["forge-cjk-<script>-serif" (for kai / fang)], ["forge-cjk-fallback"], <generic family>
 ```
 
-- `zcode-cjk-*` entries are `FontFace`s registered by the panel: their sources are `local()` lists of common same-class fonts on the three platforms (macOS Songti SC / PingFang / Kaiti SC…, Windows SimSun / Microsoft YaHei / KaiTi…, Linux Noto / Source Han / WenQuanYi…), and `unicode-range` covers only CJK characters and full-width punctuation, so Latin fallback is unchanged.
-- The panel loads all `zcode-cjk-*` before opening a document (`local()` lookups, no downloads). pdf.js's original font chain goes first: when the system really has the same-named font (such as SimSun on Windows), it is still used.
+- `forge-cjk-*` entries are `FontFace`s registered by the panel: their sources are `local()` lists of common same-class fonts on the three platforms (macOS Songti SC / PingFang / Kaiti SC…, Windows SimSun / Microsoft YaHei / KaiTi…, Linux Noto / Source Han / WenQuanYi…), and `unicode-range` covers only CJK characters and full-width punctuation, so Latin fallback is unchanged.
+- The panel loads all `forge-cjk-*` before opening a document (`local()` lookups, no downloads). pdf.js's original font chain goes first: when the system really has the same-named font (such as SimSun on Windows), it is still used.
 - This only affects fonts pdf.js marks as missing a font file (`missingFile`); Type 3 and embedded fonts are unchanged.
 - Implementation: at build time an esbuild plugin rewrites the one line in pdf.js's canvas `setFont` that computes the font chain (the build fails if the source line is not found), calling `pdfTypeface` from `ui/cjkFonts.ts`.
 
 ### 6.2 Builtin fallback font
 
-When the system has no CJK font at all (every `zcode-cjk-*` fails to load, common on minimal Linux), the panel loads the Noto Sans SC 400 shipped with the plugin (Fontsource 5.3.1, OFL-1.1, split by unicode-range into 97 slices, about 2.4 MiB, covering 99.5% of GB2312) before opening the first PDF, registered as `zcode-cjk-fallback`, placed before the generic family in the font chain. Canvas drawing does not wait for fonts, so the fallback font must be ready before the first draw, rather than loaded afterwards and redrawn. It loads at most once per panel lifetime; a machine with any system CJK font never loads it. Font files are read as `ui://pdf/assets/fonts/*.woff2` resources, with the manifest `ui://pdf/assets/cjk-fallback.json`; only the pdf plugin's build produces them.
+When the system has no CJK font at all (every `forge-cjk-*` fails to load, common on minimal Linux), the panel loads the Noto Sans SC 400 shipped with the plugin (Fontsource 5.3.1, OFL-1.1, split by unicode-range into 97 slices, about 2.4 MiB, covering 99.5% of GB2312) before opening the first PDF, registered as `forge-cjk-fallback`, placed before the generic family in the font chain. Canvas drawing does not wait for fonts, so the fallback font must be ready before the first draw, rather than loaded afterwards and redrawn. It loads at most once per panel lifetime; a machine with any system CJK font never loads it. Font files are read as `ui://pdf/assets/fonts/*.woff2` resources, with the manifest `ui://pdf/assets/cjk-fallback.json`; only the pdf plugin's build produces them.
 
 ### 6.3 Text extraction normalization
 
@@ -127,7 +127,7 @@ The panel resource whitelist now allows `pdfjs/wasm/*.wasm` (openjpeg decodes JP
 ### 6.5 Acceptance
 
 - Unit tests: font classification and font chain (`ui/cjkFonts.test.ts`), radical normalization (`src/domain/cjk.test.ts`), extraction and search on `fixtures/cjk.pdf` (`parse.test.ts`), resource whitelist (`src/adapters/assets.test.ts`).
-- pdf plugin `test:e2e`: open `docs/cjk.pdf`, assert the `zcode-cjk-*` fonts are loaded before drawing and that locating and find hit the normalized quote; on a separate page make every `local()` lookup fail, assert only `zcode-cjk-fallback` was registered, and keep a screenshot; `smoke` reads the wasm and fallback font resources.
+- pdf plugin `test:e2e`: open `docs/cjk.pdf`, assert the `forge-cjk-*` fonts are loaded before drawing and that locating and find hit the normalized quote; on a separate page make every `local()` lookup fail, assert only `forge-cjk-fallback` was registered, and keep a screenshot; `smoke` reads the wasm and fallback font resources.
 - Pending: manual verification on real Windows / Linux machines and in an environment with no CJK fonts.
 
 ## 7. Review closeout: privacy, views, and the import lifecycle
@@ -143,7 +143,7 @@ Each document plugin runs only one MCP server process per workspace, shared by a
 
 ### 8.1 Host
 
-- A plugin manifest's stdio / http MCP server may declare `"isolation": "workspace"`. Plugin MCP resolution (`adapters/src/plugins/mcp.ts`) passes this field through only for official marketplace (`zcode-plugins-official`) plugins; declarations from other plugins are ignored and keep session isolation (`docs/mcp-platform-boundary.md`).
+- A plugin manifest's stdio / http MCP server may declare `"isolation": "workspace"`. Plugin MCP resolution (`adapters/src/plugins/mcp.ts`) passes this field through only for official marketplace (`spark-plugins-official`) plugins; declarations from other plugins are ignored and keep session isolation (`docs/mcp-platform-boundary.md`).
 - The connection pool follows node_repl's sharing rules: keyed by server name + workspaceKey + resolved config (`adapters/src/mcp/pool.ts`); each session holds one lease, and after the last lease is released the server closes under the existing grace. Sessions with a different `${SPARK_PROJECT_DIR}` have different configs and still start their own.
 - Official plugin runtime manifest rewriting (`official-plugin-runtime.ts`) preserves `isolation`.
 - The four plugins bump version (0.2.1, pdf 0.2.2): the old `dist/server.mjs` in the same-version cache directory does not distinguish sessions and must not be shared under the new manifest.

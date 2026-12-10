@@ -6,7 +6,7 @@
 
 ## Goal
 
-Without changing the existing sequential overlay mechanism, reorganize the rule semantics of `zcode-builtin.json`. Clearly separate the model baseline, API Schema, Provider Site (a concrete Base URL), Provider Template and Provider instance, so site configuration is not mistakenly written as a generic model rule.
+Without changing the existing sequential overlay mechanism, reorganize the rule semantics of `forge-builtin.json`. Clearly separate the model baseline, API Schema, Provider Site (a concrete Base URL), Provider Template and Provider instance, so site configuration is not mistakenly written as a generic model rule.
 
 ## Fixed overlay order
 
@@ -37,7 +37,7 @@ Provides the protocol-level baseline: the reasoning map, output length field map
 
 Matches real service behavior by concrete site URL. It can override the protocol baseline before it, for example the reasoning map, search capability, PDF, JSON Schema, tool calls or extra request fields of one URL. It is not model membership or template enable/disable configuration.
 
-The rules in the current `zcode-builtin.json` that write Z.ai/BigModel Anthropic capabilities with `modelMatch: ".*"` + `apiMatch` + `baseURLMatch` should be reclassified and reorganized under Provider Site semantics.
+The rules in the current `forge-builtin.json` that write Z.ai/BigModel Anthropic capabilities with `modelMatch: ".*"` + `apiMatch` + `baseURLMatch` should be reclassified and reorganized under Provider Site semantics.
 
 ### templateId + modelId
 
@@ -161,10 +161,10 @@ Provider Site rules should stay simple, specific and readable; a proxy address d
 
 ## Implementation record (2026-09-04)
 
-- The serialized output of Built-in Model Config and the actual `config/provider/zcode-builtin.json` are split into `modelRules`, `modelApiRules`, `providerSiteRules`, `templateModelRules` and `providerModelRules`, and the Resolver still appends group by group in the agreed order, with no dynamic priority introduced.
+- The serialized output of Built-in Model Config and the actual `config/provider/forge-builtin.json` are split into `modelRules`, `modelApiRules`, `providerSiteRules`, `templateModelRules` and `providerModelRules`, and the Resolver still appends group by group in the agreed order, with no dynamic priority introduced.
 - The three kinds of Builtin match rules still reuse the same `match` Rule and `ModelConfigOverlay` internally; Personal no longer enters this generic match pipeline.
-- `parseZCodeBuiltinModelConfigRules` reads the new groups and merges them in the fixed order; the old `matchRules` read branch is kept only for development-time test Fixtures not yet synced, and the encoded output no longer generates the old field. The official builtin file no longer uses the old field.
-- `toZCodeBuiltinJSON` puts rules without API/URL conditions into `modelRules` by field presence, those with `apiMatch` into `modelApiRules`, and those with `baseURLMatch` into `providerSiteRules`.
+- `parseForgeBuiltinModelConfigRules` reads the new groups and merges them in the fixed order; the old `matchRules` read branch is kept only for development-time test Fixtures not yet synced, and the encoded output no longer generates the old field. The official builtin file no longer uses the old field.
+- `toForgeBuiltinJSON` puts rules without API/URL conditions into `modelRules` by field presence, those with `apiMatch` into `modelApiRules`, and those with `baseURLMatch` into `providerSiteRules`.
 - Added cross-layer order tests and an actual-file group completeness test, and passed the Provider/Provider Node/Runtime tests (54 tests before, 30 tests in this migration regression). `pnpm typecheck` passes, and `pnpm lint` passes (0 errors).
 
 This round did not change the consumer paths of Runtime, Adapter or Model Selection; they keep consuming the same `ModelConfigRules.resolve` result. The 134 existing Builtin rules were classified mechanically by field semantics, with rule content and in-group order unchanged. Personal config is converged separately to exact `provider-model` only, with no global match kept; the capability rule adjustments of 74/79 still close out with their own Todos.

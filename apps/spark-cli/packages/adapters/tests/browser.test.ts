@@ -45,7 +45,7 @@ describe("managed CDP browser adapter", () => {
     expect(descriptors[0]).toMatchObject({
       type: "cdp",
       name: "Spark Headless Chromium",
-      metadata: { headless: "true", launchMode: "managed", provider: "zcode-cli" },
+      metadata: { headless: "true", launchMode: "managed", provider: "forge-cli" },
     });
     expect(descriptors[0]?.id).toMatch(/^cdp:/u);
     expect(descriptors[0]?.apiSupportOverrides?.["BrowserUser.openTabs"]).toBe(false);
@@ -58,7 +58,7 @@ describe("managed CDP browser adapter", () => {
     expect(() => validateExplicitBrowserExecutable("relative/chromium")).toThrow(
       /must be absolute/u,
     );
-    expect(() => validateExplicitBrowserExecutable("/definitely/missing/zcode-chromium")).toThrow(
+    expect(() => validateExplicitBrowserExecutable("/definitely/missing/forge-chromium")).toThrow(
       /missing or not executable/u,
     );
     expect(validateExplicitBrowserExecutable(process.execPath)).toBe(process.execPath);
@@ -374,7 +374,7 @@ describe("managed CDP browser storage state injection", () => {
   let statePath: string;
 
   beforeEach(async () => {
-    directory = await mkdtemp(join(tmpdir(), "zcode-browser-inject-"));
+    directory = await mkdtemp(join(tmpdir(), "forge-browser-inject-"));
     statePath = join(directory, "state.json");
     await writeFile(statePath, JSON.stringify(STORAGE_STATE));
   });

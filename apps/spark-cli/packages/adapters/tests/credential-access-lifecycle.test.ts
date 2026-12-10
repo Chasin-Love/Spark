@@ -49,7 +49,7 @@ async function fixture() {
     },
   });
   const value = await cipher.encrypt("first-token");
-  await writeFile(filePath, JSON.stringify({ zcodejwttoken: value }));
+  await writeFile(filePath, JSON.stringify({ forgejwttoken: value }));
   return { filePath, cipher, value };
 }
 
@@ -221,7 +221,7 @@ describe("system credential access lifecycle", () => {
     backend.fail = true;
     for (let i = 0; i < 3; i++) {
       const store = createSharedSparkCredentialStore({ filePath, env: {} });
-      await expect(store.load("zcodejwttoken")).rejects.toHaveProperty(
+      await expect(store.load("forgejwttoken")).rejects.toHaveProperty(
         "code",
         "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
       );
@@ -232,19 +232,19 @@ describe("system credential access lifecycle", () => {
     ).rejects.toHaveProperty("code", "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE");
     expect(backend.reads).toBe(1);
     const { readFile } = await import("node:fs/promises");
-    expect(JSON.parse(await readFile(filePath, "utf8")).zcodejwttoken).toBe(value);
+    expect(JSON.parse(await readFile(filePath, "utf8")).forgejwttoken).toBe(value);
   });
 
   it("reads current tokens from disk while reusing only the system key", async () => {
     const { filePath, cipher } = await fixture();
     const first = createSharedSparkCredentialStore({ filePath, env: {} });
-    expect(await first.load("zcodejwttoken")).toBe("first-token");
+    expect(await first.load("forgejwttoken")).toBe("first-token");
     await writeFile(
       filePath,
-      JSON.stringify({ zcodejwttoken: await cipher.encrypt("replacement-token") }),
+      JSON.stringify({ forgejwttoken: await cipher.encrypt("replacement-token") }),
     );
     const second = createSharedSparkCredentialStore({ filePath, env: {} });
-    expect(await second.load("zcodejwttoken")).toBe("replacement-token");
+    expect(await second.load("forgejwttoken")).toBe("replacement-token");
     expect(backend.reads).toBe(1);
   });
 

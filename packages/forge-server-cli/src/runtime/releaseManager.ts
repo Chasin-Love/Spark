@@ -180,9 +180,9 @@ export class ReleaseManager {
       });
       if (!raw.includes("enc:v2:")) return;
       const metadata = await readFile(join(manifest.releaseDir, "runtime", "package.json"), "utf8")
-        .then((value) => JSON.parse(value) as { zcodeCredentialFormat?: unknown })
+        .then((value) => JSON.parse(value) as { forgeCredentialFormat?: unknown })
         .catch(() => null);
-      if (metadata?.zcodeCredentialFormat === SERVER_CREDENTIAL_FORMAT) return;
+      if (metadata?.forgeCredentialFormat === SERVER_CREDENTIAL_FORMAT) return;
       // 旧版把未知密文当成 token，会在 401 后清掉账号。宁可保留现场并拒绝降级。
       throw Object.assign(
         new Error(

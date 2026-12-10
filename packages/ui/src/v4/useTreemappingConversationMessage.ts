@@ -1,13 +1,13 @@
 // The data source of TreemappingPane is the v4 conversation projection rows.
 // Treemapping consumes only "the toolCalls of one assistant output turn + whether it is still streaming", and here the
 // ToolCallRows of the last assistant turn in the snapshot rows are adapted back to the old TaskChatMessage shape,
-// reusing the existing parsing rules of treemappingActivity, without reviving zcodeChatMessages.
+// reusing the existing parsing rules of treemappingActivity, without reviving forgeChatMessages.
 //
 // TreemappingPane hangs in the side pane (outside V4ConversationProvider), so it holds its own
 // SessionDataLayer; the pane is currently hidden from the sidebar by default (workspaceSidePane sanitize filters out the
 // treemapping tab), and this subscription is established only when the pane is really mounted.
 import { useEffect, useMemo, useState } from "react";
-import type { ConversationRow, ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import type { TaskChatMessage } from "@/lib/taskChatMessageTypes.js";
 import { useServices } from "@/hooks/useServices.js";
 import { createAgentConversationTransport } from "@/v4/agentConversationTransport.js";

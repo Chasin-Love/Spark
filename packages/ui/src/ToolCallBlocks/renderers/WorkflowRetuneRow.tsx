@@ -8,7 +8,7 @@
 // What is drawn is exactly the settings row the GUI "configure" action left (`WorkflowSettingsChangeRow`), word for word - the same thing should not read two ways
 // depending on who initiated it. The only difference is that it is **clickable**: the tool row is this model step's landing point, and the user gets back to that run from here.
 
-import type { WorkflowSettingsAmendMeta } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowSettingsAmendMeta } from "@spark/shared/forge-protocol-v4";
 import { WorkflowSettingsChangeRow } from "@/components/workflow-timeline/WorkflowSettingsChangeRow.js";
 
 /**

@@ -25,7 +25,7 @@ Non-goals (not in P0): real browsers (extension backend), multi-tab concurrency,
 ## 3. Layered architecture (4 process boundaries)
 
 ```
-AGENT (zcode-cli child process, stdio NDJSON Spark Protocol)
+AGENT (forge-cli child process, stdio NDJSON Spark Protocol)
   node_repl: one persistent vm.Context per session (sandbox === globalThis, kept across calls)
              + nodeRepl.write sink + dynamic import() + require
   browser-client library: setupBrowserRuntime({globals,execute}) → agent.browsers.*

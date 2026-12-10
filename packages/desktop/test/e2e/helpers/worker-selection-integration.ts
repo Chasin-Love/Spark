@@ -37,7 +37,7 @@ export async function createWorkerSelectionIntegration(
   const deliverySource = new MutableAccountProviderConfigSource();
   let deliveryPaused = false;
   const runtimePaths = {
-    sparkBuiltinFilePath: resolve("../../config/provider/zcode-builtin.json"),
+    sparkBuiltinFilePath: resolve("../../config/provider/forge-builtin.json"),
     personalFilePath: join(home, ".spark/v2/provider_config.json"),
   };
   // The standalone Host does not inherit Electron settings. Keep the built-in HTTPS endpoint,

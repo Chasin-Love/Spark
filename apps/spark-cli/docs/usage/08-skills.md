@@ -37,6 +37,6 @@ argument-hint: "[name]"
 Please say a greeting to $ARGUMENTS.
 ```
 
-After the plugin is loaded you can use `zcode --prompt "/hello reader"`. A custom command is expanded into an instruction that takes part in the model call, and should not be confused with the output of a locally returned command such as `/help`.
+After the plugin is loaded you can use `forge --prompt "/hello reader"`. A custom command is expanded into an instruction that takes part in the model call, and should not be confused with the output of a locally returned command such as `/help`.
 
 Batch tasks should pin the skill version and the enabled list. When a no-skill control group is needed, also check the user directory, the project directory and the plugin contributions, to avoid the development machine environment polluting the result.

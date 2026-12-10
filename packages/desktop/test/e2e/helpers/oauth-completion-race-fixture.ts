@@ -83,7 +83,7 @@ export async function prepareOAuthCompletionRaceFixture(
                   }
                 : {}),
               user: {
-                user_id: profileMode === "mismatch" ? "different-user" : "e2e-cn-zcode-user",
+                user_id: profileMode === "mismatch" ? "different-user" : "e2e-cn-forge-user",
                 name: "CN User",
               },
             },
@@ -237,8 +237,8 @@ export async function prepareOAuthCompletionRaceFixture(
             data: cnReady
               ? {
                   status: "ready",
-                  token: "e2e-cn-zcode-jwt",
-                  user: { user_id: "e2e-cn-zcode-user", name: "CN User" },
+                  token: "e2e-cn-forge-jwt",
+                  user: { user_id: "e2e-cn-forge-user", name: "CN User" },
                   zai: { user_id: "e2e-zai-user", access_token: "e30.eyJleHAiOjF9.signature" },
                   bigmodel: {
                     customer_id: "e2e-linked-customer",

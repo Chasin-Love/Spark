@@ -21,8 +21,8 @@ async function flattenArchiveRoot(extractDir: string): Promise<void> {
   const entries = await readdir(extractDir, { withFileTypes: true });
   // macOS tar may write extra `._*` PAX/resource-fork entries, and the single release-root identification must not fail
   // over these sidecar files, or a manifest.json-missing false alarm follows.
-  const rootEntries = entries.filter((entry) => entry.isDirectory() && entry.name.startsWith("zcode-server-"));
-  if (rootEntries.length > 1) throw new Error("Release archive contains multiple zcode-server roots");
+  const rootEntries = entries.filter((entry) => entry.isDirectory() && entry.name.startsWith("forge-server-"));
+  if (rootEntries.length > 1) throw new Error("Release archive contains multiple forge-server roots");
   const rootEntry = rootEntries[0];
   if (!rootEntry) return;
   const nested = join(extractDir, rootEntry.name);

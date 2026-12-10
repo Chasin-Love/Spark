@@ -338,7 +338,7 @@ test("真实 git push 在配置触发全量时继续推送，不执行工程测�
   const quote = (value) => `'${value.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
   await writeFile(
     join(root, ".git/hooks/pre-push"),
-    `#!/bin/sh\npre_push_stdin=$(cat)\nZCODE_PRE_PUSH_STDIN="$pre_push_stdin" ${quote(process.execPath)} ${quote(entry)} --scope push\n`,
+    `#!/bin/sh\npre_push_stdin=$(cat)\nFORGE_PRE_PUSH_STDIN="$pre_push_stdin" ${quote(process.execPath)} ${quote(entry)} --scope push\n`,
     { mode: 0o755 },
   );
   await write("vitest.setup.ts", "// changed shared setup\n");
@@ -408,7 +408,7 @@ test("真实 git push 消费任意显式基线，而不是 remote SHA", async (t
   const quote = (value) => `'${value.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
   await writeFile(
     join(root, ".git/hooks/pre-push"),
-    `#!/bin/sh\npre_push_stdin=$(cat)\nZCODE_PRE_PUSH_STDIN="$pre_push_stdin" ${quote(process.execPath)} ${quote(entry)} --scope push\n`,
+    `#!/bin/sh\npre_push_stdin=$(cat)\nFORGE_PRE_PUSH_STDIN="$pre_push_stdin" ${quote(process.execPath)} ${quote(entry)} --scope push\n`,
     { mode: 0o755 },
   );
   await write("vitest.setup.ts", "// setup changed on remote\n");

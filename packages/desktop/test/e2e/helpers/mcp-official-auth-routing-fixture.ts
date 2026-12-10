@@ -99,9 +99,9 @@ export async function prepareOfficialMcpAuthRoutingFixture(options: {
     const storageRoot = dirname(dirname(options.credentialsFile));
     const pluginId = `${OFFICIAL_AUTH_ROUTING_PLUGIN}@e2e-fixture`;
     const pluginRoot = join(storageRoot, "cli", "e2e-fixtures", OFFICIAL_AUTH_ROUTING_PLUGIN);
-    await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
     await writeFile(
-      join(pluginRoot, ".zcode-plugin", "plugin.json"),
+      join(pluginRoot, ".forge-plugin", "plugin.json"),
       JSON.stringify({
         name: OFFICIAL_AUTH_ROUTING_PLUGIN,
         version: "0.0.0",
@@ -110,7 +110,7 @@ export async function prepareOfficialMcpAuthRoutingFixture(options: {
             type: "http",
             url: `${baseUrl}/mcp`,
             protocolVersion: "legacy",
-            auth: { type: "zcode_official", provider: "jwt_token" },
+            auth: { type: "forge_official", provider: "jwt_token" },
           },
         },
       }),

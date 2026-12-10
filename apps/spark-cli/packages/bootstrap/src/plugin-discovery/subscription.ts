@@ -1,4 +1,4 @@
-import type { ConversationDelta, ConversationSnapshot } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationDelta, ConversationSnapshot } from "@spark/shared/forge-protocol-v4";
 
 type Pending = ConversationSnapshot["pendingInteractions"];
 

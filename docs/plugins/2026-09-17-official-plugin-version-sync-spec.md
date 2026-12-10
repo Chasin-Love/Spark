@@ -16,7 +16,7 @@ single plugin and cannot express ownership after the move.
 | --- | --- | --- | --- |
 | `@spark/browser-use-plugin` | 0.4.2 | 0.5.0 | The release unit's contents changed: the node_repl MCP server is no longer shipped by this plugin (`dist/mcp/server.js` left the seed manifest); the plugin now carries only skill, client runtime and docs. This is a change in what the artifact contains, not a defect fix, so minor. |
 | `@spark/node-repl-host` | 0.4.2 | 0.5.0 | The host contract itself changed: split out of Browser Use into an independent seed unit, with its tool surface adjusted alongside Computer Use's node_repl SDK rebuild. It inherited Browser Use's 0.4.2 at the split; this release climbs the same minor step to 0.5.0. |
-| `zcode-cua` / `@spark/cua-plugin` | 0.5.14 | 0.6.0 | The producer side is a breaking rebuild (`feat(cua)!`: tool surface, background input and observation surface restructured incompatibly); a patch number cannot let downstream distinguish old from new producer. |
+| `forge-cua` / `@spark/cua-plugin` | 0.5.14 | 0.6.0 | The producer side is a breaking rebuild (`feat(cua)!`: tool surface, background input and observation surface restructured incompatibly); a patch number cannot let downstream distinguish old from new producer. |
 
 node-repl-host and Browser Use sharing a number is **only a coincidence of common history**, not coupling: each bumps independently,
 and `NODE_REPL_SERVER_VERSION`'s comment records this in place.
@@ -26,7 +26,7 @@ and `NODE_REPL_SERVER_VERSION`'s comment records this in place.
 ### 2.1 Browser Use (four places, manually maintained)
 
 1. `apps/spark-cli/packages/browser-use-plugin/package.json`；
-2. `apps/spark-cli/packages/browser-use-plugin/.zcode-plugin/plugin.json`；
+2. `apps/spark-cli/packages/browser-use-plugin/.forge-plugin/plugin.json`；
 3. The `browser-use` entry in Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`;
 4. The `browser-use` entry in SEA `officialSeaPlugins`.
 
@@ -35,7 +35,7 @@ The former fifth place, `NODE_REPL_SERVER_VERSION`, no longer belongs to this pl
 ### 2.2 node-repl-host (five places, manually maintained)
 
 1. `apps/spark-cli/packages/node-repl-host/package.json`；
-2. `apps/spark-cli/packages/node-repl-host/.zcode-plugin/plugin.json`；
+2. `apps/spark-cli/packages/node-repl-host/.forge-plugin/plugin.json`；
 3. The `node-repl-host` entry in Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`;
 4. The `node-repl-host` entry in SEA `officialSeaPlugins`;
 5. `NODE_REPL_SERVER_VERSION` in `src/tool-contract.ts`, i.e. MCP `serverInfo.version`.
@@ -49,12 +49,12 @@ or there is no host to run whenever Browser Use or Computer Use is enabled.
 ### 2.3 Computer Use (machine-derived, **do not hand-edit**)
 
 CUA's version source of truth is the `version` of workspace package `packages/spark-cua/package.json` (since 2026-09
-CUA merged into the monorepo; the git SHA pin, `bump-zcode-cua-producer.mjs` and `upstream.json` were deleted, see
-`docs/cua/zcode-cua-monorepo-migration.md`). The records below are written back by `check-version-coherence.mjs`;
+CUA merged into the monorepo; the git SHA pin, `bump-forge-cua-producer.mjs` and `upstream.json` were deleted, see
+`docs/cua/forge-cua-monorepo-migration.md`). The records below are written back by `check-version-coherence.mjs`;
 hand-editing any one of them is judged drift by `--check`:
 
-- producer `plugin/.zcode-plugin/plugin.json`；
-- wrapper `package.json` and `.zcode-plugin/plugin.json`;
+- producer `plugin/.forge-plugin/plugin.json`；
+- wrapper `package.json` and `.forge-plugin/plugin.json`;
 - the `computer-use` entry in Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`;
 - each consumer (desktop / services / node-repl-host / core / adapters / wrapper) declaring its dependency on `@spark/cua`
   must use `workspace:*`.

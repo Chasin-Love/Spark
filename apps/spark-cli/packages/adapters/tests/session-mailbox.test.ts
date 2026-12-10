@@ -10,7 +10,7 @@ describe("NodeSessionMailboxAdapter", () => {
     "session_0123456789abcdef0123456789abcdef",
     "session_12345678-1234-4234-8234-123456789abc",
   ])("drains legacy mailbox %s without reading the sess_ directory", async (id) => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-mailbox-legacy-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-mailbox-legacy-"));
     const canonicalId = id.replace(/^session_/, "sess_");
     const envelope = {
       version: 1,
@@ -44,7 +44,7 @@ describe("NodeSessionMailboxAdapter", () => {
   });
 
   it("drains unread messages to read", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-mailbox-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-mailbox-"));
     const mailbox = createNodeSessionMailboxAdapter({ rootDir });
     const messageId = "mailbox-message-1";
     const unreadDir = join(rootDir, "sess_target", "unread");
@@ -85,7 +85,7 @@ describe("NodeSessionMailboxAdapter", () => {
   });
 
   it("rejects session ids that would escape the mailbox root", async () => {
-    const parentDir = await mkdtemp(join(tmpdir(), "zcode-mailbox-parent-"));
+    const parentDir = await mkdtemp(join(tmpdir(), "forge-mailbox-parent-"));
     const rootDir = join(parentDir, "mailbox", "root");
     const mailbox = createNodeSessionMailboxAdapter({ rootDir });
 

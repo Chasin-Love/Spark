@@ -108,7 +108,7 @@ export interface ToolMetadata {
     serverName: string;
     toolName: string;
     description?: string;
-    /** From an MCP server declaring zcode_official auth; used only to trust the structured identifiers in its results.*/
+    /** From an MCP server declaring forge_official auth; used only to trust the structured identifiers in its results.*/
     official?: boolean;
     /** The stable id of the plugin this server belongs to (`${name}@${marketplace}`); empty for non-plugin MCP.*/
     pluginId?: string;

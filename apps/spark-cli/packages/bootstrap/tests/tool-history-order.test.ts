@@ -29,7 +29,7 @@ describe("tool order through runtime and SQLite", () => {
   it.each(scenarios)(
     "preserves history and streaming behavior: %s",
     async (scenario) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-tool-order-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-tool-order-"));
       const dbPath = join(root, "session.sqlite");
       const sessionId = createSessionId("tool-order");
       // Merge adaptation: the SQLite store now opens asynchronously; wait for initialization before injecting the persistence failure.
@@ -240,7 +240,7 @@ describe("tool order through runtime and SQLite", () => {
     // openai-compatible emits tool_calls by index at stream end; when the latter call name arrives first, tool_input_start
     // (which allocates blockIndex) and tool_call (arrival order) disagree. live must execute and submit results by blockIndex,
     // same order as cold recovery, otherwise the request bytes differ after a restart.
-    const root = await mkdtemp(join(tmpdir(), "zcode-tool-order-arrival-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-tool-order-arrival-"));
     const dbPath = join(root, "session.sqlite");
     const sessionId = createSessionId("tool-order-arrival");
     let store = await createSqliteSessionStore({ dbPath });

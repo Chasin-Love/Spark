@@ -35,7 +35,7 @@ describe("BotsRepo", () => {
   let tempDir: string | null = null;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), "zcode-bots-repo-"));
+    tempDir = mkdtempSync(join(tmpdir(), "forge-bots-repo-"));
     setDataBaseDir(tempDir);
   });
 
@@ -331,7 +331,7 @@ describe("bot storage migration", () => {
       providers: [
         {
           id: "new-provider",
-          apiKey: "__zcode_cached_api_key_present__",
+          apiKey: "__forge_cached_api_key_present__",
         },
       ],
     });
@@ -357,7 +357,7 @@ Create `packages/services/src/bots/storageMigration.ts` with:
 import {
   decodeCustomModelValue,
   encodeCustomModelValue,
-  normalizeAgentProviderToZCodeAgent,
+  normalizeAgentProviderToForgeAgent,
   type BotsStateFile,
   type BotDraftOptions,
   type ModelProviderConfig,
@@ -366,7 +366,7 @@ import {
   type BotsModelCacheFile,
 } from "./modelCacheRepo.js";
 
-const BOT_MODEL_CACHE_API_KEY_PLACEHOLDER = "__zcode_cached_api_key_present__";
+const BOT_MODEL_CACHE_API_KEY_PLACEHOLDER = "__forge_cached_api_key_present__";
 
 export function migrateBotsModelCacheToV2(params: {
   legacyCache: BotsModelCacheFile;
@@ -600,7 +600,7 @@ await repo.write({
         gemini: "",
       },
       apiFormat: "openai-responses",
-      apiKey: "__zcode_cached_api_key_present__",
+      apiKey: "__forge_cached_api_key_present__",
       models: [
         createModelProviderModelConfig({
           id: "gpt-example",

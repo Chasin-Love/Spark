@@ -2,7 +2,7 @@ import { memo } from "react";
 import { SquareArrowRightEnter } from "lucide-react";
 
 import type { Locale } from "@spark/shared";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";

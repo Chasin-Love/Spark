@@ -1,4 +1,4 @@
-import type { ConversationRow, ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import type { WorkflowDraftPosition } from "@/ToolCallBlocks/shared.js";
 import {
   isPlainRecord,

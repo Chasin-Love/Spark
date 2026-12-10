@@ -18,15 +18,15 @@ Only `lastWorkspaceSession` is kept uniformly:
 [
   {
     "kind": "local",
-    "workspacePath": "/Users/dev/ZCodeProject/3DAutoSnake"
+    "workspacePath": "/Users/dev/ForgeProject/3DAutoSnake"
   },
   {
     "kind": "remote",
     "workspacePath": "/home/ubuntu",
-    "workspaceIdentity": "remote:docker:zcode-ssh-container:/home/ubuntu",
+    "workspaceIdentity": "remote:docker:forge-ssh-container:/home/ubuntu",
     "target": {
       "kind": "docker",
-      "container": "zcode-ssh-container"
+      "container": "forge-ssh-container"
     },
     "lastOpenedAt": 1776220448653,
     "lastConnectionStatus": "failed",

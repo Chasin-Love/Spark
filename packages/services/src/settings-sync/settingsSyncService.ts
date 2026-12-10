@@ -403,7 +403,7 @@ const SUPPORTED_MCP_AGENT_SOURCES: ExternalAgentMcpPathSource[] = [
 ];
 
 const SPARK_PLUGIN_MANIFEST_PATH = [".spark-plugin", "plugin.json"] as const;
-const ZCODE_PLUGIN_MANIFEST_PATH = [".forge-plugin", "plugin.json"] as const;
+const FORGE_PLUGIN_MANIFEST_PATH = [".forge-plugin", "plugin.json"] as const;
 const CLAUDE_PLUGIN_MANIFEST_PATH = [".claude-plugin", "plugin.json"] as const;
 const CODEX_PLUGIN_MANIFEST_PATH = [".codex-plugin", "plugin.json"] as const;
 const INLINE_PLUGIN_MARKETPLACE = "inline";
@@ -413,35 +413,35 @@ function resolveUserHomeDir(): string {
   return envHome && envHome.length > 0 ? envHome : homedir();
 }
 
-function getWorkspaceZcodeSkillRoot(workspacePath: string): string {
+function getWorkspaceForgeSkillRoot(workspacePath: string): string {
   return join(workspacePath, ".spark", "skills");
 }
 
-function getUserZcodeSkillRoot(): string {
+function getUserForgeSkillRoot(): string {
   return join(resolveUserHomeDir(), ".spark", "skills");
 }
 
-function getWorkspaceZcodeCommandRoot(workspacePath: string): string {
+function getWorkspaceForgeCommandRoot(workspacePath: string): string {
   return join(workspacePath, ".spark", "commands");
 }
 
-function getUserZcodeCommandRoot(): string {
+function getUserForgeCommandRoot(): string {
   return join(resolveUserHomeDir(), ".spark", "commands");
 }
 
-function getWorkspaceZcodePluginRoot(workspacePath: string): string {
+function getWorkspaceForgePluginRoot(workspacePath: string): string {
   return join(workspacePath, ".spark", "plugins");
 }
 
-function getUserZcodePluginRoot(): string {
+function getUserForgePluginRoot(): string {
   return join(resolveUserHomeDir(), ".spark", "plugins");
 }
 
-function getUserZcodeCliConfigPath(): string {
+function getUserForgeCliConfigPath(): string {
   return join(resolveUserHomeDir(), ".spark", "cli", "config.json");
 }
 
-function getWorkspaceZcodeConfigPath(workspacePath: string): string {
+function getWorkspaceForgeConfigPath(workspacePath: string): string {
   return join(workspacePath, ".spark", "config.json");
 }
 
@@ -449,7 +449,7 @@ function getClaudeUserAgentsFileSourcePath(): string {
   return join(resolveUserHomeDir(), ".claude", "CLAUDE.md");
 }
 
-function getUserZcodeAgentsFilePath(): string {
+function getUserForgeAgentsFilePath(): string {
   return join(resolveUserHomeDir(), ".spark", "AGENTS.md");
 }
 
@@ -458,9 +458,9 @@ function resolveTargetRootForScope(
   workspacePath: string | undefined,
 ): string | null {
   if (targetScope === "global") {
-    return getUserZcodeSkillRoot();
+    return getUserForgeSkillRoot();
   }
-  return workspacePath ? getWorkspaceZcodeSkillRoot(workspacePath) : null;
+  return workspacePath ? getWorkspaceForgeSkillRoot(workspacePath) : null;
 }
 
 function resolveCandidateTargetRoot(
@@ -469,9 +469,9 @@ function resolveCandidateTargetRoot(
 ): string | null {
   return sourceScope === "workspace"
     ? workspacePath
-      ? getWorkspaceZcodeSkillRoot(workspacePath)
+      ? getWorkspaceForgeSkillRoot(workspacePath)
       : null
-    : getUserZcodeSkillRoot();
+    : getUserForgeSkillRoot();
 }
 
 function resolveCommandTargetRootForScope(
@@ -479,9 +479,9 @@ function resolveCommandTargetRootForScope(
   workspacePath: string | undefined,
 ): string | null {
   if (targetScope === "global") {
-    return getUserZcodeCommandRoot();
+    return getUserForgeCommandRoot();
   }
-  return workspacePath ? getWorkspaceZcodeCommandRoot(workspacePath) : null;
+  return workspacePath ? getWorkspaceForgeCommandRoot(workspacePath) : null;
 }
 
 function resolveCommandCandidateTargetRoot(
@@ -490,9 +490,9 @@ function resolveCommandCandidateTargetRoot(
 ): string | null {
   return sourceScope === "workspace"
     ? workspacePath
-      ? getWorkspaceZcodeCommandRoot(workspacePath)
+      ? getWorkspaceForgeCommandRoot(workspacePath)
       : null
-    : getUserZcodeCommandRoot();
+    : getUserForgeCommandRoot();
 }
 
 function resolvePluginTargetRootForScope(
@@ -500,9 +500,9 @@ function resolvePluginTargetRootForScope(
   workspacePath: string | undefined,
 ): string | null {
   if (targetScope === "global") {
-    return getUserZcodePluginRoot();
+    return getUserForgePluginRoot();
   }
-  return workspacePath ? getWorkspaceZcodePluginRoot(workspacePath) : null;
+  return workspacePath ? getWorkspaceForgePluginRoot(workspacePath) : null;
 }
 
 function resolvePluginCandidateTargetRoot(
@@ -511,9 +511,9 @@ function resolvePluginCandidateTargetRoot(
 ): string | null {
   return sourceScope === "workspace"
     ? workspacePath
-      ? getWorkspaceZcodePluginRoot(workspacePath)
+      ? getWorkspaceForgePluginRoot(workspacePath)
       : null
-    : getUserZcodePluginRoot();
+    : getUserForgePluginRoot();
 }
 
 function resolvePluginConfigPathForScope(
@@ -521,9 +521,9 @@ function resolvePluginConfigPathForScope(
   workspacePath: string | undefined,
 ): string | null {
   if (targetScope === "global") {
-    return getUserZcodeCliConfigPath();
+    return getUserForgeCliConfigPath();
   }
-  return workspacePath ? getWorkspaceZcodeConfigPath(workspacePath) : null;
+  return workspacePath ? getWorkspaceForgeConfigPath(workspacePath) : null;
 }
 
 function resolveMcpConfigPathForScope(
@@ -531,9 +531,9 @@ function resolveMcpConfigPathForScope(
   workspacePath: string | undefined,
 ): string | null {
   if (targetScope === "global") {
-    return getUserZcodeCliConfigPath();
+    return getUserForgeCliConfigPath();
   }
-  return workspacePath ? getWorkspaceZcodeConfigPath(workspacePath) : null;
+  return workspacePath ? getWorkspaceForgeConfigPath(workspacePath) : null;
 }
 
 async function importSkillDirectory(
@@ -774,7 +774,7 @@ async function findPluginManifestPath(pluginPath: string): Promise<string | null
   if (await pathExists(sparkManifestPath)) {
     return sparkManifestPath;
   }
-  const forgeManifestPath = join(pluginPath, ...ZCODE_PLUGIN_MANIFEST_PATH);
+  const forgeManifestPath = join(pluginPath, ...FORGE_PLUGIN_MANIFEST_PATH);
   if (await pathExists(forgeManifestPath)) {
     return forgeManifestPath;
   }
@@ -1017,7 +1017,7 @@ function stripExternalMcpTimeoutFields(config: McpServerConfig): McpServerConfig
   return rest as McpServerConfig;
 }
 
-function readZcodeMcpServers(parsed: Record<string, unknown>): Record<string, McpServerConfig> {
+function readForgeMcpServers(parsed: Record<string, unknown>): Record<string, McpServerConfig> {
   if (!isRecord(parsed.mcp)) {
     return {};
   }
@@ -1092,7 +1092,7 @@ async function collectExistingMcpServerNameKeys(
   const targetConfigPath = resolveMcpConfigPathForScope(targetScope, workspacePath);
   if (targetConfigPath) {
     for (const name of Object.keys(
-      readZcodeMcpServers(await readJsonFileOrEmpty(targetConfigPath)),
+      readForgeMcpServers(await readJsonFileOrEmpty(targetConfigPath)),
     )) {
       nameKeys.add(normalizeMcpServerNameKey(name));
     }
@@ -1107,7 +1107,7 @@ async function collectExistingMcpServerNameKeys(
  * Fix: switch to updateJsonObjectFile -- on a corrupt file report an error without writing, re-read before writing, change only its own fields, and replace atomically.
  * The error is handed to the catch of importXxxForAgent, which marks the item failed in the existing way and shows it in the migration result.
  */
-async function addMcpServerToZcodeConfig(
+async function addMcpServerToForgeConfig(
   filePath: string,
   name: string,
   config: McpServerConfig,
@@ -1117,7 +1117,7 @@ async function addMcpServerToZcodeConfig(
     mcp: {
       ...(isRecord(current.mcp) ? current.mcp : {}),
       servers: {
-        ...readZcodeMcpServers(current),
+        ...readForgeMcpServers(current),
         [name]: config,
       },
     },
@@ -2148,7 +2148,7 @@ async function importMcpServersForAgent(
       continue;
     }
     try {
-      await addMcpServerToZcodeConfig(selectedConfigPath, candidate.name, candidate.config);
+      await addMcpServerToForgeConfig(selectedConfigPath, candidate.name, candidate.config);
       importedCount += 1;
       const existingNameKeys = existingNameKeysByTargetScope.get(selectedTargetScope);
       if (existingNameKeys) {
@@ -2218,7 +2218,7 @@ function shouldScanMcpServers(request: {
 async function getClaudeAgentsFileMigrationStatus(): Promise<SettingsSyncClaudeAgentsFileMigrationStatus> {
   const sourcePath = getClaudeUserAgentsFileSourcePath();
   const sourceExists = await pathExists(sourcePath);
-  const targetPath = getUserZcodeAgentsFilePath();
+  const targetPath = getUserForgeAgentsFilePath();
   const targetExists = await pathExists(targetPath);
 
   return {
@@ -2231,11 +2231,11 @@ async function getClaudeAgentsFileMigrationStatus(): Promise<SettingsSyncClaudeA
   };
 }
 
-async function copyClaudeAgentsFileToZcodeAgentsFile(params: {
+async function copyClaudeAgentsFileToForgeAgentsFile(params: {
   overwrite?: boolean;
 }): Promise<SettingsSyncClaudeAgentsFileCopyResult> {
   const sourcePath = getClaudeUserAgentsFileSourcePath();
-  const targetPath = getUserZcodeAgentsFilePath();
+  const targetPath = getUserForgeAgentsFilePath();
   const sourceExists = await pathExists(sourcePath);
   const targetExists = await pathExists(targetPath);
 
@@ -2288,10 +2288,10 @@ export function createSettingsSyncService(
       return getClaudeAgentsFileMigrationStatus();
     },
 
-    async copyClaudeAgentsFileToZcodeAgentsFile(
+    async copyClaudeAgentsFileToForgeAgentsFile(
       request = {},
     ): Promise<SettingsSyncClaudeAgentsFileCopyResult> {
-      const result = await copyClaudeAgentsFileToZcodeAgentsFile({
+      const result = await copyClaudeAgentsFileToForgeAgentsFile({
         overwrite: request.overwrite,
       });
       log.info("[settings-sync] Claude AGENTS.md migration completed", {

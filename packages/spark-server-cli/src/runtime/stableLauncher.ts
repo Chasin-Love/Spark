@@ -17,7 +17,7 @@ function stablePosixLauncher(bootstrap?: StableLauncherBootstrap): string {
   const fallback = bootstrap
     ? `exec ${quoteShell(bootstrap.command)} ${quoteShell(bootstrap.entry)} "$@"`
     : "echo \"No current Spark Server release\" >&2; exit 1";
-  // Bug cause: the remote invokes this script as "$HOME/.spark/server/bin/zcode", and on NAS-like environments $HOME goes through a symlink
+  // Bug cause: the remote invokes this script as "$HOME/.spark/server/bin/forge", and on NAS-like environments $HOME goes through a symlink
   // (/var/services/homes -> /volume1/homes). When update writes current.json, releaseDir is based on the realpath'd
   // canonical root, while this computed ROOT with logical cd/pwd, so the differing prefix misjudged a legal release as out of bounds. Switched to cd -P/pwd -P,
   // comparing the same physical path as the writer; an out-of-bounds releaseDir still fails closed.
@@ -65,7 +65,7 @@ export async function writeStableLauncher(
   bootstrap?: StableLauncherBootstrap,
 ): Promise<string> {
   await mkdir(layout.stableBinDir, { recursive: true, mode: 0o700 });
-  const launcherPath = join(layout.stableBinDir, platform === "win32" ? "zcode.cmd" : "zcode");
+  const launcherPath = join(layout.stableBinDir, platform === "win32" ? "forge.cmd" : "forge");
   const temporaryPath = `${launcherPath}.${process.pid}.${randomUUID()}.tmp`;
   await writeFile(
     temporaryPath,

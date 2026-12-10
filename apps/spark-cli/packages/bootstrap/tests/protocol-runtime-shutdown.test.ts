@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProtocolRuntimeResources } from "../src/zcode-protocol/runtime-resources.js";
-import { cleanupProtocolRuntime } from "../src/zcode-protocol/runtime-cleanup.js";
-import { acquireProtocolStartupResource } from "../src/zcode-protocol/startup-resource.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { ProtocolRuntimeResources } from "../src/forge-protocol/runtime-resources.js";
+import { cleanupProtocolRuntime } from "../src/forge-protocol/runtime-cleanup.js";
+import { acquireProtocolStartupResource } from "../src/forge-protocol/startup-resource.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 import type { Logger } from "@spark/contracts";
 import { createInMemorySessionEventStore } from "@spark/adapters/storage";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
 
 const telemetry = vi.hoisted(() => ({ shutdown: vi.fn(async () => {}) }));
 vi.mock("@spark/telemetry", async (importOriginal) => ({
@@ -35,7 +35,7 @@ describe("protocol runtime resource ownership", () => {
       const deleteSession = vi.spyOn(eventStore, "deleteSession");
       const notifications: unknown[] = [];
       let sessionId = "";
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         createSparkApp: (options) => {
           const app = createFakeApp(options, { close });
           sessionId = app.sessionId;
@@ -191,7 +191,7 @@ describe("session lifecycle shutdown reentry", () => {
   it("reserves the shutdown promise before synchronous abort listeners reenter", async () => {
     const { app } = fakeApp();
     const controller = new AbortController();
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: async () => app,
       cwd: "/workspace",
     });

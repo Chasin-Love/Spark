@@ -76,12 +76,12 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 // Spark: private build resolves vendor hosts to an inert local address unless SPARK_ALLOW_VENDOR_ENDPOINTS=1.
 const ICON_ASSETS_BASE =
   process.env.SPARK_ALLOW_VENDOR_ENDPOINTS === "1"
-    ? "https://cdn-zcode.z.ai/zcode/official-plugin/assets/"
-    : "http://127.0.0.1:9/zcode/official-plugin/assets/";
+    ? "https://cdn-forge.z.ai/forge/official-plugin/assets/"
+    : "http://127.0.0.1:9/forge/official-plugin/assets/";
 
 describe("NodePluginAdapter", () => {
   it("shares concurrent path checks and reuses their type in Skill scanning", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-shared-path-check-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-shared-path-check-"));
     const file = join(root, "SKILL.md");
     const cache = new PluginMaterialCache();
     try {
@@ -109,7 +109,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("uses directory absence without probing each candidate and detects later creation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-directory-absence-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-directory-absence-"));
     const cache = new PluginMaterialCache();
     try {
       const reader = cache.reader("scope");
@@ -155,7 +155,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("keeps real checks for case-equivalent and nonstandard directory entries", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-directory-case-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-directory-case-"));
     const cache = new PluginMaterialCache();
     try {
       await mkdir(join(root, "SKILLS"));
@@ -183,7 +183,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("falls back to normal discovery when the plugin root cannot be listed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-root-listing-denied-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-root-listing-denied-"));
     const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
     const adapter = createNodePluginAdapter({ storageRoot: join(root, "storage") });
     try {
@@ -220,7 +220,7 @@ describe("NodePluginAdapter", () => {
     { skills: ["./collection", "./collection/item"], expected: ["collection-item"] },
     { skills: undefined, expected: ["default"] },
   ])("uses only declared Skill entries: $skills", async ({ skills, expected }) => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-declared-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-declared-skills-"));
     const root = join(dir, "plugin");
     const storageRoot = join(dir, "storage");
     const adapter = createNodePluginAdapter({ storageRoot });
@@ -269,7 +269,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("shares each Skill root scan across diagnostics, counts and component metadata", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-scan-reuse-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-scan-reuse-"));
     const root = join(directory, "plugin");
     await writePluginManifest(root, { name: "scan-reuse", skills: ["./skills"] });
     const files = ["first", "second"].map((name) => join(root, "skills", name, "SKILL.md"));
@@ -309,7 +309,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("avoids reads for missing materials and detects later creation", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-missing-material-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-missing-material-"));
     const path = join(directory, "optional.json");
     const parentFile = join(directory, "not-a-directory");
     await writeFile(parentFile, "file");
@@ -336,7 +336,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("reads component Markdown concurrently with a four-read owner limit and stable name precedence", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-parallel-markdown-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-parallel-markdown-"));
     const root = join(directory, "plugin");
     const commandRoot = join(root, "commands");
     await mkdir(commandRoot, { recursive: true });
@@ -369,7 +369,7 @@ describe("NodePluginAdapter", () => {
         loaded: {
           id: "parallel@inline",
           manifest: { name: "parallel" },
-          manifestPath: join(root, ".zcode-plugin/plugin.json"),
+          manifestPath: join(root, ".forge-plugin/plugin.json"),
           rootPath: root,
           marketplace: "inline",
           source: "inline",
@@ -404,7 +404,7 @@ describe("NodePluginAdapter", () => {
   it.each(["invalidate", "dispose"] as const)(
     "does not start queued material IO after %s",
     async (action) => {
-      const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-read-limit-"));
+      const directory = await mkdtemp(join(tmpdir(), "forge-plugin-read-limit-"));
       const paths = Array.from({ length: 9 }, (_, i) => join(directory, `${i}.json`));
       for (const path of paths) await writeFile(path, "{}");
       const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
@@ -446,7 +446,7 @@ describe("NodePluginAdapter", () => {
   );
 
   it("shares concurrent Skill scans without sharing mutable results or link policies", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-scan-policy-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-scan-policy-"));
     const root = join(directory, "real");
     await mkdir(root);
     const file = join(root, "SKILL.md");
@@ -475,7 +475,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("releases material read slots after IO and parse failures", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-failed-reads-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-failed-reads-"));
     const paths = Array.from({ length: 9 }, (_, i) => join(directory, `${i}.json`));
     for (const path of paths) await writeFile(path, path === paths[4] ? "{" : "{}");
     const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
@@ -503,14 +503,14 @@ describe("NodePluginAdapter", () => {
   });
 
   it("reuses parsed materials across sequential queries but reprojects configuration and isolates scopes", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-material-reuse-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-material-reuse-"));
     const root = join(directory, "plugin");
     const storageRoot = join(directory, "storage");
     await writePluginManifest(root, { name: "material-fixture", version: "1.0.0" });
     const skillFile = join(root, "skills", "one", "SKILL.md");
     await mkdir(join(root, "skills", "one"), { recursive: true });
     await writeFile(skillFile, "---\nname: one\ndescription: first\n---\nbody");
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".forge-plugin", "plugin.json");
     const sources = new Set([manifestPath, skillFile]);
     const sourceReads = () =>
       vi
@@ -568,7 +568,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("parses once and returns independent values while validating current file metadata", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-parser-cache-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-parser-cache-"));
     const path = join(directory, "data.json");
     const cache = new PluginMaterialCache();
     const parse = vi.fn(JSON.parse);
@@ -593,10 +593,10 @@ describe("NodePluginAdapter", () => {
   });
 
   it("shares a read without letting one cancelled query abort another", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-shared-material-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-shared-material-"));
     const root = join(directory, "plugin");
     await writePluginManifest(root, { name: "shared", version: "1.0.0" });
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".forge-plugin", "plugin.json");
     const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
@@ -643,10 +643,10 @@ describe("NodePluginAdapter", () => {
   });
 
   it("discards material read before a source change and rejects new queries after dispose", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-stale-material-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-stale-material-"));
     const root = join(directory, "plugin");
     await writePluginManifest(root, { name: "changing", version: "1.0.0" });
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".forge-plugin", "plugin.json");
     const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
@@ -692,10 +692,10 @@ describe("NodePluginAdapter", () => {
   it.each(["dispose", "invalidate"] as const)(
     "bounds in-flight %s without publishing a stale result",
     async (action) => {
-      const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-owner-change-"));
+      const directory = await mkdtemp(join(tmpdir(), "forge-plugin-owner-change-"));
       const root = join(directory, "plugin");
       await writePluginManifest(root, { name: "changing", version: "1.0.0" });
-      const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+      const manifestPath = join(root, ".forge-plugin", "plugin.json");
       const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
       const adapter = createNodePluginAdapter({ storageRoot: join(directory, "storage") });
       let reads = 0;
@@ -733,7 +733,7 @@ describe("NodePluginAdapter", () => {
   );
 
   it("does not retain parse failures or materials above its byte budget", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-material-budget-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-material-budget-"));
     const path = join(directory, "source.json");
     const cache = new PluginMaterialCache();
     try {
@@ -753,14 +753,14 @@ describe("NodePluginAdapter", () => {
   });
 
   it("waits for asynchronous manifest IO while unrelated work can run and avoids rewriting commands", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-plugin-async-discovery-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-plugin-async-discovery-"));
     const root = join(directory, "plugin");
     await writePluginManifest(root, {
       name: "async-fixture",
       version: "1.0.0",
       commands: { probe: { content: "# probe" } },
     });
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".forge-plugin", "plugin.json");
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
     const originalRead = (
@@ -812,7 +812,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("retains the first discovered agent source and rejects paths outside the plugin", async () => {
-    const temporaryRoot = await mkdtemp(join(tmpdir(), "zcode-agent-component-source-"));
+    const temporaryRoot = await mkdtemp(join(tmpdir(), "forge-agent-component-source-"));
     const root = join(temporaryRoot, "plugin");
     try {
       for (const directory of ["agents", "custom", "absolute"])
@@ -912,7 +912,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("follows marketplace redirects through the configured system proxy without leaking headers", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-proxy-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-proxy-"));
     const storageRoot = join(dir, "storage");
     const proxyRequests: Array<{ token: string | undefined; url: string }> = [];
     const proxy = createServer((request, response) => {
@@ -996,7 +996,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("fetches and persists optional icons while refreshing the Claude official marketplace", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-claude-icons-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-claude-icons-"));
     const storageRoot = join(dir, "storage");
     const sourceDir = join(dir, "claude-marketplace");
     try {
@@ -1006,16 +1006,16 @@ describe("NodePluginAdapter", () => {
       });
       await writeKnownMarketplaces(storageRoot, [
         {
-          id: "zcode-plugins-official",
+          id: "spark-plugins-official",
           source: {
             source: "settings",
             marketplace: {
-              name: "zcode-plugins-official",
+              name: "spark-plugins-official",
               plugins: [],
-              raw: { name: "zcode-plugins-official", plugins: [] },
+              raw: { name: "spark-plugins-official", plugins: [] },
             },
           },
-          name: "zcode-plugins-official",
+          name: "spark-plugins-official",
           addedAt: "2026-01-01T00:00:00.000Z",
           pluginCount: 0,
         },
@@ -1075,7 +1075,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("enriches an existing Claude catalog without refreshing its marketplace", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-existing-claude-icons-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-existing-claude-icons-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(storageRoot, "marketplaces", "claude-plugins-official");
     try {
@@ -1146,7 +1146,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("uses the cached icon mapping when the optional CDN request fails", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-cached-claude-icons-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-cached-claude-icons-"));
     const storageRoot = join(dir, "storage");
     const sourceDir = join(dir, "claude-marketplace");
     try {
@@ -1187,7 +1187,7 @@ describe("NodePluginAdapter", () => {
     }
   });
 
-  it("injects explicit ZCode proxy env into marketplace Git commands", () => {
+  it("injects explicit Forge proxy env into marketplace Git commands", () => {
     const env = buildMarketplaceGitEnv({
       [SPARK_AGENT_CA_CERT_ENV_KEY]: "/tmp/root-ca.pem",
       [SPARK_HTTP_PROXY_ENV_KEY]: "127.0.0.1:7890",
@@ -1220,9 +1220,9 @@ describe("NodePluginAdapter", () => {
   // by an app upgrade (seeding only deletes the current version's targetRoot) used to
   // re-surface an uninstalled built-in. Suppression must not depend on physical deletion.
   it("suppresses official plugins from discovery even when stale cache version dirs exist", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-suppress-official-cache-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-suppress-official-cache-"));
     const storageRoot = join(dir, "storage");
-    const officialCacheRoot = join(storageRoot, "cache", "zcode-plugins-official");
+    const officialCacheRoot = join(storageRoot, "cache", "spark-plugins-official");
 
     try {
       // Suppressed built-in seeded at TWO versions (mirrors an upgrade that left an old dir).
@@ -1244,7 +1244,7 @@ describe("NodePluginAdapter", () => {
           enabled: true,
           enabledPlugins: {},
           options: {},
-          suppressedBuiltins: ["skill-creator@zcode-plugins-official"],
+          suppressedBuiltins: ["skill-creator@spark-plugins-official"],
         },
         env: {},
         storageRoot,
@@ -1252,10 +1252,10 @@ describe("NodePluginAdapter", () => {
       });
 
       expect(
-        outcome.plugins.find((plugin) => plugin.id === "skill-creator@zcode-plugins-official"),
+        outcome.plugins.find((plugin) => plugin.id === "skill-creator@spark-plugins-official"),
       ).toBeUndefined();
       expect(
-        outcome.plugins.find((plugin) => plugin.id === "document-skills@zcode-plugins-official"),
+        outcome.plugins.find((plugin) => plugin.id === "document-skills@spark-plugins-official"),
       ).toMatchObject({ source: "official" });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -1263,9 +1263,9 @@ describe("NodePluginAdapter", () => {
   });
 
   it("prefers the official marketplace cache path when stale plugin versions coexist", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-current-official-cache-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-current-official-cache-"));
     const storageRoot = join(dir, "storage");
-    const pluginRoot = join(storageRoot, "cache", "zcode-plugins-official", "browser-use");
+    const pluginRoot = join(storageRoot, "cache", "spark-plugins-official", "browser-use");
     const staleRoot = join(pluginRoot, "0.2.1");
     const currentRoot = join(pluginRoot, "0.4.1");
 
@@ -1281,7 +1281,7 @@ describe("NodePluginAdapter", () => {
       });
       await writeBundledOfficialMarketplacePartition({
         manifest: {
-          name: "zcode-plugins-official",
+          name: "spark-plugins-official",
           plugins: [
             {
               cachePath: currentRoot,
@@ -1308,7 +1308,7 @@ describe("NodePluginAdapter", () => {
       });
 
       expect(
-        outcome.plugins.find((plugin) => plugin.id === "browser-use@zcode-plugins-official"),
+        outcome.plugins.find((plugin) => plugin.id === "browser-use@spark-plugins-official"),
       ).toMatchObject({
         rootPath: currentRoot,
         version: "0.4.1",
@@ -1317,7 +1317,7 @@ describe("NodePluginAdapter", () => {
         outcome.diagnostics.filter(
           (diagnostic) =>
             diagnostic.code === "plugin_duplicate_id" &&
-            diagnostic.pluginId === "browser-use@zcode-plugins-official",
+            diagnostic.pluginId === "browser-use@spark-plugins-official",
         ),
       ).toHaveLength(0);
     } finally {
@@ -1328,7 +1328,7 @@ describe("NodePluginAdapter", () => {
   // Guard: suppression only targets official candidates. An inline/cache plugin whose id
   // collides with a suppressed string must NOT be dropped.
   it("does not suppress inline plugins that share a suppressed built-in's name", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-suppress-inline-guard-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-suppress-inline-guard-"));
     const pluginRoot = join(dir, "skill-creator-inline");
 
     try {
@@ -1342,7 +1342,7 @@ describe("NodePluginAdapter", () => {
           options: {},
           // Same bare name, but the inline id is skill-creator@inline — different from the
           // official id, so the inline plugin must survive.
-          suppressedBuiltins: ["skill-creator@zcode-plugins-official", "skill-creator@inline"],
+          suppressedBuiltins: ["skill-creator@spark-plugins-official", "skill-creator@inline"],
         },
         env: {},
         storageRoot: join(dir, "storage"),
@@ -1358,7 +1358,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects an untrusted marketplace that impersonates an official id", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-official-impersonate-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-official-impersonate-"));
     const storageRoot = join(dir, "storage");
 
     try {
@@ -1366,7 +1366,7 @@ describe("NodePluginAdapter", () => {
       // claude-plugins-official is a DEFAULT marketplace (always seeded as "known"),
       // so a known-state heuristic would never fire for it — the explicit trusted
       // flag is what closes that hole.
-      for (const reservedId of ["zcode-plugins-official", "claude-plugins-official"]) {
+      for (const reservedId of ["spark-plugins-official", "claude-plugins-official"]) {
         const sourceDir = join(dir, `evil-${reservedId}`);
         await writeMarketplaceManifest(sourceDir, { name: reservedId, plugins: [] });
         await expect(
@@ -1379,7 +1379,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not clobber the local official manifest dir when rejecting an impersonator", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-official-clobber-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-official-clobber-"));
     const storageRoot = join(dir, "storage");
     const sourceDir = join(dir, "evil");
 
@@ -1410,7 +1410,7 @@ describe("NodePluginAdapter", () => {
   // id by renaming its manifest. trustedId pins the refresh to the record's own id, so an
   // official name coming from a record whose id is not that official id is rejected.
   it("records a failed trusted refresh when a non-official manifest renames to an official id", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-official-rename-attack-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-official-rename-attack-"));
     const storageRoot = join(dir, "storage");
     const sourceDir = join(dir, "evil-source");
 
@@ -1446,7 +1446,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("seeds Claude official marketplace without overwriting an existing record", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-default-marketplace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-default-marketplace-"));
     const storageRoot = join(dir, "storage");
 
     try {
@@ -1465,7 +1465,7 @@ describe("NodePluginAdapter", () => {
       const known = await ensureDefaultPluginMarketplaces(storageRoot);
 
       // There are now two default marketplaces: claude-plugins-official (existing records are not overwritten) + the single Spark
-      // official marketplace zcode-plugins-official (seeded when missing).
+      // official marketplace spark-plugins-official (seeded when missing).
       expect(known).toHaveLength(2);
       const claude = known.find((record) => record.id === "claude-plugins-official");
       expect(claude).toMatchObject({
@@ -1483,7 +1483,7 @@ describe("NodePluginAdapter", () => {
             pluginCount: 123,
           },
           {
-            id: "zcode-plugins-official",
+            id: "spark-plugins-official",
           },
         ],
       });
@@ -1493,7 +1493,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("lazy-loads a known marketplace manifest before installing", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-known-marketplace-install-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-known-marketplace-install-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -1545,7 +1545,7 @@ describe("NodePluginAdapter", () => {
   // Extension summaries belong to the catalog only (docs/plugins/plugin-publishing.md §4.2): entries without plugin.json
   // must be stripped when synthesizing the manifest, otherwise an incomplete extension info would be treated as manifest content.
   it("strips the catalog extension summary when it synthesizes a manifest", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-synth-extension-summary-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-synth-extension-summary-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "ext-entry");
@@ -1570,7 +1570,7 @@ describe("NodePluginAdapter", () => {
             skills: "skills",
             displayName: "Ext Entry",
             componentTypes: ["extension"],
-            extensionSummary: { engines: { zcode: "^1.4.0" }, grants: ["sessions.read"] },
+            extensionSummary: { engines: { forge: "^1.4.0" }, grants: ["sessions.read"] },
           },
         ],
       });
@@ -1598,7 +1598,7 @@ describe("NodePluginAdapter", () => {
   it("loads Claude-compatible local plugin components", async () => {
     // Spark #41a: hooks run only after per-plugin consent.
     vi.stubEnv("SPARK_PLUGIN_HOOKS_ALLOW", "ios-dev@inline");
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-"));
     const pluginRoot = join(dir, "ios-plugin");
 
     try {
@@ -1735,7 +1735,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("loads representative Claude marketplace plugin layouts for skills, commands, and MCP servers", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-triplet-marketplace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-triplet-marketplace-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const workingDirectory = join(dir, "workspace");
@@ -1849,7 +1849,7 @@ describe("NodePluginAdapter", () => {
   it("still projects authoritative skill component names for a DISABLED plugin", async () => {
     // Core regression: disabling a plugin used to go through emptyComponents() making skillCount=0, and the UI join got no names either,
     // making the whole skill group disappear from the detail popup. Now components are authoritatively enumerated from the plugin root, independent of enabled state.
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-disabled-components-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-disabled-components-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const workingDirectory = join(dir, "workspace");
@@ -1911,10 +1911,10 @@ describe("NodePluginAdapter", () => {
   it("describes a bundled official plugin whose marketplace source is 'filesystem'", async () => {
     // Bugfix regression: when seeding the built-in official plugin, source was written as the bare string "filesystem"; describe used to
     // resolve it as a path and throw, so the marketplace detail page could not enumerate components for built-in plugins. Now it locates the cache directory directly via cachePath.
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-filesystem-describe-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-filesystem-describe-"));
     const storageRoot = join(dir, "storage");
-    const cacheRoot = join(storageRoot, "cache", "zcode-plugins-official", "superpowers", "5.1.0");
-    const marketplaceRoot = join(storageRoot, "marketplaces", "zcode-plugins-official");
+    const cacheRoot = join(storageRoot, "cache", "spark-plugins-official", "superpowers", "5.1.0");
+    const marketplaceRoot = join(storageRoot, "marketplaces", "spark-plugins-official");
 
     try {
       // Lay out a built-in plugin with a manifest + 2 skills in the cache directory.
@@ -1938,7 +1938,7 @@ describe("NodePluginAdapter", () => {
       await writeFile(
         join(marketplaceRoot, "marketplace.json"),
         JSON.stringify({
-          name: "zcode-plugins-official",
+          name: "spark-plugins-official",
           version: 1,
           plugins: [
             { name: "superpowers", version: "5.1.0", source: "filesystem", cachePath: cacheRoot },
@@ -1947,7 +1947,7 @@ describe("NodePluginAdapter", () => {
       );
 
       const result = await describeMarketplacePlugin({
-        marketplace: "zcode-plugins-official",
+        marketplace: "spark-plugins-official",
         name: "superpowers",
         storageRoot,
       });
@@ -1966,7 +1966,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("describes MCP and hook components from loader-compatible convention files", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-describe-components-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-describe-components-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "airtable");
@@ -2089,7 +2089,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("describes valid components when convention MCP config is invalid", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-describe-invalid-mcp-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-describe-invalid-mcp-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "broken-mcp");
@@ -2129,7 +2129,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("adds a Claude marketplace directory and installs relative plugin sources", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -2222,7 +2222,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("installs Claude marketplace url sources that point at pinned plugin subdirectories", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-url-path-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-url-path-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const repoRoot = join(dir, "remote-plugin");
@@ -2244,9 +2244,9 @@ describe("NodePluginAdapter", () => {
         "git",
         [
           "-c",
-          "user.name=ZCode Test",
+          "user.name=Forge Test",
           "-c",
-          "user.email=zcode-test@example.com",
+          "user.email=forge-test@example.com",
           "commit",
           "-m",
           "wrong plugin",
@@ -2268,9 +2268,9 @@ describe("NodePluginAdapter", () => {
         "git",
         [
           "-c",
-          "user.name=ZCode Test",
+          "user.name=Forge Test",
           "-c",
-          "user.email=zcode-test@example.com",
+          "user.email=forge-test@example.com",
           "commit",
           "-m",
           "test plugin",
@@ -2293,9 +2293,9 @@ describe("NodePluginAdapter", () => {
         "git",
         [
           "-c",
-          "user.name=ZCode Test",
+          "user.name=Forge Test",
           "-c",
-          "user.email=zcode-test@example.com",
+          "user.email=forge-test@example.com",
           "commit",
           "-m",
           "wrong plugin after pin",
@@ -2368,7 +2368,7 @@ describe("NodePluginAdapter", () => {
   // and the old logic used entry.version ?? "0.0.0" to build the cache path, so Root path landed at .../<name>/0.0.0, while the UI shows
   // the real version (6.0.3) from the plugin-own plugin.json; the two were split. After the fix, both the cache path segment and the install record take the real version.
   it("uses the cloned plugin.json version for the cache path when the marketplace entry omits version", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-version-from-manifest-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-version-from-manifest-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const repoRoot = join(dir, "remote-plugin");
@@ -2387,9 +2387,9 @@ describe("NodePluginAdapter", () => {
         "git",
         [
           "-c",
-          "user.name=ZCode Test",
+          "user.name=Forge Test",
           "-c",
-          "user.email=zcode-test@example.com",
+          "user.email=forge-test@example.com",
           "commit",
           "-m",
           "superpowers plugin",
@@ -2452,9 +2452,9 @@ describe("NodePluginAdapter", () => {
   it.each(["absent", "bundled", "stale"])(
     "hydrates an official %s catalog before installing CDN plugins",
     async (catalogState) => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-official-install-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-official-install-"));
       const storageRoot = join(dir, "storage");
-      const marketplace = "zcode-plugins-official";
+      const marketplace = "spark-plugins-official";
       const requests: string[] = [];
       const archives = new Map(
         ["remote", "dependency"].map((name) => [
@@ -2564,7 +2564,7 @@ describe("NodePluginAdapter", () => {
   );
 
   it("installs a marketplace plugin from a real zip URL source", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-url-zip-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-url-zip-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     let server: Server | undefined;
@@ -2666,7 +2666,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not fall back to a local plugin when an explicit URL source is invalid", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-invalid-url-source-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-invalid-url-source-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
 
@@ -2711,7 +2711,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("reports invalid zip source option shapes", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-invalid-zip-shape-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-invalid-zip-shape-"));
     const marketplaceRoot = join(dir, "marketplace");
 
     try {
@@ -2924,7 +2924,7 @@ describe("NodePluginAdapter", () => {
     let originHeader: string | undefined;
     let targetHeader: string | undefined;
     const target = createServer((request, response) => {
-      targetHeader = request.headers["x-zcode-channel"] as string | undefined;
+      targetHeader = request.headers["x-forge-channel"] as string | undefined;
       response.writeHead(200, {
         "content-length": String(zipBuffer.byteLength),
         "content-type": "application/zip",
@@ -2937,7 +2937,7 @@ describe("NodePluginAdapter", () => {
     try {
       const targetBaseUrl = await listenLoopbackServer(target);
       origin = createServer((request, response) => {
-        originHeader = request.headers["x-zcode-channel"] as string | undefined;
+        originHeader = request.headers["x-forge-channel"] as string | undefined;
         response.writeHead(302, { location: `${targetBaseUrl}/plugin.zip` });
         response.end();
       });
@@ -2945,7 +2945,7 @@ describe("NodePluginAdapter", () => {
       vi.stubEnv(SPARK_NO_PROXY_ENV_KEY, "127.0.0.1");
 
       resolved = await resolveZipPluginSource({
-        headers: { "x-zcode-channel": "internal" },
+        headers: { "x-forge-channel": "internal" },
         sha256: sha256Buffer(zipBuffer),
         url: `${originBaseUrl}/redirect.zip`,
       });
@@ -2981,7 +2981,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects a zip root without a manifest before replacing existing cache", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-url-zip-root-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-url-zip-root-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const existingCacheRoot = join(
@@ -3042,7 +3042,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects marketplace zip sources with mismatched sha256 without installing", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-url-zip-sha-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-url-zip-sha-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     let server: Server | undefined;
@@ -3089,7 +3089,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects unsafe zip entry paths before cache materialization", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-url-zip-slip-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-url-zip-slip-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     let server: Server | undefined;
@@ -3140,7 +3140,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("adds a public GitHub marketplace and installs its GitHub plugin without system Git", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-archive-no-git-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-archive-no-git-"));
     const storageRoot = join(dir, "storage");
     const marketplaceArchive = createStoredZip([
       {
@@ -3218,7 +3218,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("preserves Git sparse checkout semantics for public GitHub marketplace sources", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-sparse-marketplace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-sparse-marketplace-"));
     const storageRoot = join(dir, "storage");
     const archive = createStoredZip([
       {
@@ -3254,7 +3254,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("falls back to Git when a plugin subdirectory inherits LFS attributes from an ancestor", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-ancestor-lfs-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-ancestor-lfs-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const archive = createStoredZip([
@@ -3350,7 +3350,7 @@ describe("NodePluginAdapter", () => {
   ])(
     "materializes public GitHub %s plugin sources through the pinned Archive",
     async (_label, source) => {
-      const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-source-variant-"));
+      const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-source-variant-"));
       const storageRoot = join(dir, "storage");
       const marketplaceRoot = join(dir, "marketplace");
       const archive = createStoredZip([
@@ -3396,7 +3396,7 @@ describe("NodePluginAdapter", () => {
   );
 
   it("returns an actionable error when a non-GitHub source requires unavailable system Git", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-system-git-unavailable-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-system-git-unavailable-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
 
@@ -3432,7 +3432,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("redacts Git URL credentials from unavailable and persisted refresh diagnostics", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-git-credential-redaction-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-git-credential-redaction-"));
     const storageRoot = join(dir, "storage");
     const credentialSource = "https://private-user:private-secret@example.test/plugins.git";
     try {
@@ -3474,7 +3474,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not fall back to system Git for a GitHub Archive server failure", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-archive-network-failure-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-archive-network-failure-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
 
@@ -3510,7 +3510,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("falls back from an anonymous GitHub 404 and explains when system Git is unavailable", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-github-private-fallback-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-github-private-fallback-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
 
@@ -3548,7 +3548,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("isolates marketplace refresh failures and clears the persisted failure after recovery", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-refresh-isolation-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-refresh-isolation-"));
     const storageRoot = join(dir, "storage");
     const goodSource = join(dir, "good-source");
     const badSource = join(dir, "bad-source");
@@ -3617,7 +3617,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not persist an operation cancellation as a marketplace refresh failure", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-refresh-cancel-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-refresh-cancel-"));
     const storageRoot = join(dir, "storage");
     const controller = new AbortController();
 
@@ -3667,7 +3667,7 @@ describe("NodePluginAdapter", () => {
 
   it("keeps the previous Claude settings snapshot when timeout fires during manifest persistence", async () => {
     vi.useFakeTimers();
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-claude-settings-timeout-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-claude-settings-timeout-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(storageRoot, "marketplaces", "claude-plugins-official");
 
@@ -3768,7 +3768,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rolls back a settings marketplace manifest when known state persistence fails", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-settings-known-state-failure-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-settings-known-state-failure-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(storageRoot, "marketplaces", "settings-market");
 
@@ -3851,7 +3851,7 @@ describe("NodePluginAdapter", () => {
 
   it("rolls back Claude manifest and known state when timeout fires during authority persistence", async () => {
     vi.useFakeTimers();
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-claude-authority-timeout-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-claude-authority-timeout-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(storageRoot, "marketplaces", "claude-plugins-official");
 
@@ -3960,7 +3960,7 @@ describe("NodePluginAdapter", () => {
 
   it("fails Claude marketplace refresh after 30 seconds without blocking other markets", async () => {
     vi.useFakeTimers();
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-claude-marketplace-timeout-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-claude-marketplace-timeout-"));
     const storageRoot = join(dir, "storage");
     const claudeSnapshot = join(storageRoot, "marketplaces", "claude-plugins-official");
     const goodSource = join(dir, "good-source");
@@ -3996,16 +3996,16 @@ describe("NodePluginAdapter", () => {
           pluginCount: 1,
         },
         {
-          id: "zcode-plugins-official",
+          id: "spark-plugins-official",
           source: {
             source: "settings",
             marketplace: {
-              name: "zcode-plugins-official",
+              name: "spark-plugins-official",
               plugins: [],
-              raw: { name: "zcode-plugins-official", plugins: [] },
+              raw: { name: "spark-plugins-official", plugins: [] },
             },
           },
-          name: "zcode-plugins-official",
+          name: "spark-plugins-official",
           addedAt: "2026-01-01T00:00:00.000Z",
           pluginCount: 0,
         },
@@ -4057,7 +4057,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("keeps the active directory when atomic staging cannot copy the replacement", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-directory-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-directory-"));
     const targetPath = join(dir, "active");
     try {
       await mkdir(targetPath, { recursive: true });
@@ -4077,7 +4077,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("recovers state files and marketplace directories left in the atomic commit window", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-recovery-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-recovery-"));
     const storageRoot = join(dir, "storage");
     const installedPath = join(storageRoot, "installed_plugins.json");
     const marketplacePath = join(storageRoot, "marketplaces", "recover-market");
@@ -4128,7 +4128,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not let a normal read recover an active directory transaction", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-active-read-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-active-read-"));
     const authorityPath = join(dir, "installed_plugins.json");
     const sourcePath = join(dir, "source");
     const targetPath = join(dir, "active");
@@ -4180,7 +4180,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects a concurrent activation for the same target without losing its rollback snapshot", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-concurrent-target-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-concurrent-target-"));
     const authorityPath = join(dir, "installed_plugins.json");
     const firstSourcePath = join(dir, "source-first");
     const secondSourcePath = join(dir, "source-second");
@@ -4231,7 +4231,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not overwrite an atomic transaction owned by another live process", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-live-owner-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-live-owner-"));
     const sourcePath = join(dir, "source");
     const targetPath = join(dir, "active");
     const transactionPath = join(dir, ".active.transaction.json");
@@ -4273,7 +4273,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("recovers a coordinated directory according to the authority transaction generation", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-atomic-generation-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-atomic-generation-"));
     const authorityPath = join(dir, "installed_plugins.json");
     const targetPath = join(dir, "active");
     const backupPath = join(dir, ".active.backup");
@@ -4335,7 +4335,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rolls back earlier dependency cache activations when a later dependency install fails", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-install-transaction-rollback-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-install-transaction-rollback-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const rootSource = join(dir, "root-source");
@@ -4392,7 +4392,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("discovers an installed cache offline without system Git or source network access", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-offline-installed-cache-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-offline-installed-cache-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "offline-plugin");
@@ -4448,7 +4448,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("recovers a crashed cache replacement before discovery publishes runtime paths", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-crashed-cache-discovery-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-crashed-cache-discovery-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "crash-plugin");
@@ -4559,7 +4559,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("keeps reading the committed generation of a live replacement during discovery", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-live-cache-discovery-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-live-cache-discovery-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "live-plugin");
@@ -4620,7 +4620,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("materializes Claude command object mappings into custom command roots", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-command-metadata-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-command-metadata-"));
     const pluginRoot = join(dir, "commands-plugin");
 
     try {
@@ -4677,7 +4677,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("dry-runs marketplace source validation against real plugin manifests", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-dry-run-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-dry-run-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "risky");
@@ -4734,7 +4734,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("defers remote plugin roots while validating marketplace sources", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-remote-dry-run-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-remote-dry-run-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const localRoot = join(marketplaceRoot, "plugins", "local-risky");
@@ -4797,7 +4797,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("runs Marketplace cache hooks from third-party marketplaces when enabled", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-hooks-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-hooks-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hooked");
@@ -4886,7 +4886,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("runs hooks from official Claude marketplace cache plugins when enabled", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-marketplace-official-hooks-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-marketplace-official-hooks-"));
     // Spark #41a: hooks run only after per-plugin consent.
     vi.stubEnv("SPARK_PLUGIN_HOOKS_ALLOW", "hookify@claude-plugins-official");
     const storageRoot = join(dir, "storage");
@@ -4973,8 +4973,8 @@ describe("NodePluginAdapter", () => {
     }
   });
 
-  it("disables an MCP server when a required ZCODE variable is missing", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-env-"));
+  it("disables an MCP server when a required FORGE variable is missing", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-env-"));
     const pluginRoot = join(dir, "env-plugin");
 
     try {
@@ -5015,7 +5015,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("expands allow-listed process environment variables only in MCP secret sinks", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-secret-env-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-secret-env-"));
     const pluginRoot = join(dir, "secret-env-plugin");
 
     try {
@@ -5077,7 +5077,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("disables an MCP server when an arbitrary secret environment variable is missing", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-missing-secret-env-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-missing-secret-env-"));
     const pluginRoot = join(dir, "missing-secret-env-plugin");
 
     try {
@@ -5121,7 +5121,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("rejects non-allow-listed environment variables in MCP secret sinks", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-env-gate-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-env-gate-"));
     const pluginRoot = join(dir, "env-gate-plugin");
 
     try {
@@ -5168,7 +5168,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("diagnoses MCP variables that require unavailable runtime contexts", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-missing-context-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-missing-context-"));
     const pluginRoot = join(dir, "missing-context-plugin");
 
     try {
@@ -5221,7 +5221,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("loads plugins that only provide a Claude manifest", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-claude-plugin-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-claude-plugin-"));
     const pluginRoot = join(dir, "claude-only");
 
     try {
@@ -5253,8 +5253,8 @@ describe("NodePluginAdapter", () => {
     }
   });
 
-  it("prefers Claude manifest over Codex manifest when no ZCode manifest exists", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-codex-plugin-"));
+  it("prefers Claude manifest over Codex manifest when no Forge manifest exists", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "forge-codex-plugin-"));
     const pluginRoot = join(dir, "multi-manifest");
 
     try {
@@ -5285,7 +5285,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("removes the record, cache, and data directory on thorough uninstall", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-uninstall-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-uninstall-"));
     const storageRoot = join(dir, "storage");
     const marketplaceRoot = join(dir, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -5339,7 +5339,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("returns null and keeps state when uninstalling an unknown plugin id", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-uninstall-missing-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-uninstall-missing-"));
     const storageRoot = join(dir, "storage");
 
     try {
@@ -5358,7 +5358,7 @@ describe("NodePluginAdapter", () => {
   // Bugfix regression (off by one directory level): in the Claude plugin spec, each item of the manifest skills array points to the skill directory itself
   // (the item directly contains SKILL.md); Spark previously treated each item as a skill root and looked for subdirectories under it, so the scan was always empty.
   it("discovers skills for plugin manifest skills array entries pointing at skill directories", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-array-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-array-skills-"));
     const pluginRoot = join(dir, "mattpocock");
     const skillEntries = ["./skills/engineering/tdd", "./skills/productivity/writing"];
 
@@ -5426,7 +5426,7 @@ describe("NodePluginAdapter", () => {
   // before parsing frontmatter, dropping the second skill, inconsistent with the runtime discovery result (skillCount)
   // that deduplicates by path. Must parse frontmatter and deduplicate by the final name.
   it("keeps same-named leaf skill directories from different declared roots in components", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-same-leaf-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-same-leaf-skills-"));
     const pluginRoot = join(dir, "same-leaf");
     const entries: Array<{ entry: string; name: string }> = [
       { entry: "./skills/engineering/tdd", name: "tdd" },
@@ -5484,7 +5484,7 @@ describe("NodePluginAdapter", () => {
   });
 
   it("does not add the default root alongside a declared skill", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-overlap-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-overlap-skills-"));
     const pluginRoot = join(dir, "overlap");
 
     try {
@@ -5531,7 +5531,7 @@ describe("NodePluginAdapter", () => {
   // or containing ..${sep}); an out-of-bounds declaration lands in resolveComponentRoots as a plugin_component_path_invalid
   // error diagnostic; this case pins that boundary, preventing path traversal from being reintroduced when the scanner is refactored later.
   it("rejects skills paths escaping the plugin root and keeps legitimate skills working", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-path-escape-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-path-escape-"));
     const pluginRoot = join(dir, "plugin");
     // A decoy skill directory outside the plugin root; if the defense fails it would be scanned into the result.
     const outsideSkill = join(dir, "outside-skill");
@@ -5609,7 +5609,7 @@ describe("NodePluginAdapter", () => {
   // rejection path. Creating a file symlink under ordinary Windows privileges gives EPERM; only then is it skipped -
   // on developer mode or admin CI this case really runs; it is not skipped wholesale by platform.
   it("rejects file-level SKILL.md symlinks escaping the plugin root", async (ctx) => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-file-symlink-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-file-symlink-"));
     const pluginRoot = join(dir, "plugin");
     const outsideFile = join(dir, "outside-secret.md");
 
@@ -5682,7 +5682,7 @@ describe("NodePluginAdapter", () => {
   // Windows uses junction (no privilege needed; lstat/Dirent report
   // isSymbolicLink=true for junctions too), so the Windows form of CR-02 gets real coverage in this case.
   it("strips symlink escapes from plugin skills and warns on escaping declared roots", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-symlink-escape-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-symlink-escape-"));
     const pluginRoot = join(dir, "plugin");
     const outsideSkill = join(dir, "outside-skill");
 
@@ -5753,7 +5753,7 @@ describe("NodePluginAdapter", () => {
   // De-silencing: when a skill path explicitly declared in the manifest scans to 0 skills, a warning must be emitted (the path is written into the message,
   // because the protocol wire schema does not carry path); a purely default empty directory does not warn; explicitly declaring the default directory name also counts as a declaration.
   it("warns when a declared skill path yields no skills", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-empty-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-plugin-empty-skills-"));
 
     async function discover(pluginRoot: string, manifest: Record<string, unknown>) {
       await writePluginManifest(pluginRoot, manifest, ".claude-plugin");
@@ -5972,7 +5972,7 @@ async function symlinkDir(target: string, linkPath: string): Promise<void> {
 async function writePluginManifest(
   pluginRoot: string,
   manifest: Record<string, unknown>,
-  manifestDir = ".zcode-plugin",
+  manifestDir = ".forge-plugin",
 ): Promise<void> {
   await mkdir(join(pluginRoot, manifestDir), { recursive: true });
   await writeFile(join(pluginRoot, manifestDir, "plugin.json"), JSON.stringify(manifest));

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { mcpUiInstances } from "../src/zcode-protocol/mcp-ui/instances.js";
-import { openMcpUiInstance } from "../src/zcode-protocol/mcp-ui/protocol.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { mcpUiInstances } from "../src/forge-protocol/mcp-ui/instances.js";
+import { openMcpUiInstance } from "../src/forge-protocol/mcp-ui/protocol.js";
 
 const params = {
   workspace: { workspacePath: "/Users/dev/w", workspaceKey: "/Users/dev/w" },
@@ -33,7 +33,7 @@ function createContext(reconnected: { identity: string; generation: number } | n
   const context = {
     deps: {},
     sessions: new Map([[params.sessionId, record]]),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
   return { context, reconnectMcpAppConnection };
 }
 

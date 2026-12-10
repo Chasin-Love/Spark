@@ -109,7 +109,7 @@ async function seedCredentials(input: {
   legacyWithoutTimestamps?: boolean;
   secret: string;
 }): Promise<SeededCredentials> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-oauth-refresh-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-mcp-oauth-refresh-"));
   temporaryDirectories.push(directory);
   const credentialStore = createSharedSparkCredentialStore({
     env: { SPARK_CREDENTIAL_SECRET: input.secret },
@@ -364,7 +364,7 @@ describe("MCP OAuth refresh single-flight", () => {
     const authServer = await startFakeAuthorizationServer({
       respond: () => ({ status: 200, payload: {} }),
     });
-    const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-oauth-no-refresh-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-mcp-oauth-no-refresh-"));
     temporaryDirectories.push(directory);
     const credentialStore = createSharedSparkCredentialStore({
       env: { SPARK_CREDENTIAL_SECRET: "refresh-none-secret" },

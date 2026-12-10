@@ -29,7 +29,7 @@ Spark currently supports SSH and Docker remote connections. This document record
 ## Current release lifecycle
 
 WSL uses a window-scoped pooled Remote Host: logical workspace sessions in the same window with the same normalized distro/user
-share one Host, one `wsl.exe` server launcher and one `zcode-server`. Each session still keeps its own
+share one Host, one `wsl.exe` server launcher and one `forge-server`. Each session still keeps its own
 `remoteSessionId`, attachment and `workspaceKey`. Minimizing, hiding to the tray, renderer reload, and a phone `/remote`
 attachment disconnecting do not destroy the Host directly.
 
@@ -52,7 +52,7 @@ attachment disconnecting do not destroy the Host directly.
 ```
 
 The release process must not call `wsl --terminate` or `wsl --shutdown`. A WSL distro may still show Running, which is a distro-level
-running state and does not mean Spark's Host, `wsl.exe` or the remote `zcode-server` is still held. Any fallback may act only on
+running state and does not mean Spark's Host, `wsl.exe` or the remote `forge-server` is still held. Any fallback may act only on
 the child processes the current backend explicitly spawned, and must not scan by process name or terminate the user's other tasks in the same distro.
 
 Main's Remote Host set includes the WSL/SSH shared Host, the Docker/Server dedicated Host and the Bot remote runtime.
@@ -230,7 +230,7 @@ Currently SSH uses SFTP + exec fallback; WSL can:
 - Small files: `wsl.exe --exec cat` + stdin pipe
 - Large files: consider `wsl.exe cp` or writing directly to the `\\wsl$\Distro` path
 
-### 3. Deploying zcode-server
+### 3. Deploying forge-server
 
 Exactly the same as SSH:
 ```bash

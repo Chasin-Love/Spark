@@ -18,8 +18,8 @@ describe("Command Center 重名任务选中", () => {
         (row) => row.textContent,
       ),
       tabs: (
-        window as typeof window & { __zcodeTabStoreE2E?: { getState(): unknown } }
-      ).__zcodeTabStoreE2E?.getState(),
+        window as typeof window & { __forgeTabStoreE2E?: { getState(): unknown } }
+      ).__forgeTabStoreE2E?.getState(),
     }));
     await writeFile(
       join(process.env.SPARK_E2E_ARTIFACT_DIR!, "command-center-state.json"),
@@ -33,7 +33,7 @@ describe("Command Center 重名任务选中", () => {
     // Accept both the unified runner's and the old manual entry's isolated HOME; writing to the daily user directory is forbidden.
     if (
       !home ||
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-command-center-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-command-center-"))
     ) {
       throw new Error("需要隔离 E2E HOME");
     }

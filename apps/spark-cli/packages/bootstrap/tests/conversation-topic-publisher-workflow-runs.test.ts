@@ -17,7 +17,7 @@ import type {
   ConversationSnapshot,
   ConversationTopicFrame,
   WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   WORKFLOW_RUNS_LEGACY_LIMITS,
@@ -28,12 +28,12 @@ import {
   workflowRunNodeSchema,
   workflowRunSchema,
   workflowRunsStateSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   ConversationTopicPublisher,
   PROJECTION_TERMINAL_RESERVE_BYTES,
   ProductProjection,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/index.js";
 
 const RUN_ID = "dwfrun-1";
 

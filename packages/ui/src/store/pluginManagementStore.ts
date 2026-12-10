@@ -33,7 +33,7 @@ export interface PluginDescribeEntry {
   error?: string;
 }
 
-// The data source of the settings page "Plugin management": provided by zcode-cli via the thin IPluginManagementService service (list + enable/disable).
+// The data source of the settings page "Plugin management": provided by forge-cli via the thin IPluginManagementService service (list + enable/disable).
 // The UI no longer touches ISparkAgentService directly, and consumption of the legacy plugins/* protocol terms is consolidated in one place in the service implementation.
 // Unrelated to the retired marketplace pluginStore, so a separate slim store is created.
 export interface PluginManagementState {

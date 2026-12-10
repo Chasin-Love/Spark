@@ -6,7 +6,7 @@ export const WINDOWS_CUA_DEV_ROOT_ENV = "SPARK_CUA_DEV_ROOT";
  * The producer's position inside the workspace relative to the repo root. Windows runtime resolution requires DEV_ROOT to be a physical directory
  * (root must not be a symlink/junction), and packages/spark-cua is a real directory inside the checkout, satisfying that constraint.
  */
-export const WINDOWS_CUA_PRODUCER_SEGMENTS = ["packages", "zcode-cua"];
+export const WINDOWS_CUA_PRODUCER_SEGMENTS = ["packages", "forge-cua"];
 
 /**
  * The CUA runtime root that a standard dev start binds on Windows.
@@ -19,7 +19,7 @@ export const WINDOWS_CUA_PRODUCER_SEGMENTS = ["packages", "zcode-cua"];
  * SPARK_CUA_DEV_ROOT. This fills in the same principle macOS already had: bind by default to this checkout's workspace
  * producer (packages/spark-cua, same source as the product build).
  *
- * An explicit SPARK_CUA_DEV_ROOT from the developer (e.g. pointing at their own zcode-cua source checkout) is always respected
+ * An explicit SPARK_CUA_DEV_ROOT from the developer (e.g. pointing at their own forge-cua source checkout) is always respected
  * its value, never overriding it; this only fills the default and does not change the runtime side's existing boundary of "only honoring SPARK_CUA_DEV_ROOT".
  */
 export function resolveDevDesktopWindowsCuaEnv({ platform, repoRoot, env }) {

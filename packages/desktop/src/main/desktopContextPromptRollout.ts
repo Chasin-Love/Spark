@@ -89,14 +89,14 @@ export function createElectronDesktopContextPromptConfigFetcher(options: {
   resolveEndpointOrigin: () => Promise<string>;
   /** The current UI language; previously not sent, so X-Client-Language was fixed at unknown. */
   getClientLanguage: () => string;
-  resolveZcodeJwtToken?: SparkJwtTokenResolver;
+  resolveForgeJwtToken?: SparkJwtTokenResolver;
 }): (signal: AbortSignal) => Promise<unknown> {
   return async (signal) => {
     const { net } = await import("electron");
     const endpointOrigin = await options.resolveEndpointOrigin();
     // Vendor endpoints are off: make no request at all (no log noise, nothing leaves the machine).
     if (isInertEndpointOrigin(endpointOrigin)) throw new Error("vendor endpoints are off; client config not fetched");
-    const authorization = await resolveOptionalSparkAuthorization(options.resolveZcodeJwtToken);
+    const authorization = await resolveOptionalSparkAuthorization(options.resolveForgeJwtToken);
     signal.throwIfAborted();
     const url = new URL(`${buildSparkEndpointUrls(endpointOrigin).origin}/api/v1/client/configs`);
     url.searchParams.set("app_version", options.appVersion);

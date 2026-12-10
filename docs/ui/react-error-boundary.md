@@ -1,6 +1,6 @@
 # React Error Boundary
 
-`packages/ui/src/ErrorBoundary.tsx` now provides the shared `AppErrorBoundary`, wrapping `ZCodeIntlProvider` and `Root` uniformly from both the desktop and web renderer entries.
+`packages/ui/src/ErrorBoundary.tsx` now provides the shared `AppErrorBoundary`, wrapping `ForgeIntlProvider` and `Root` uniformly from both the desktop and web renderer entries.
 
 The purpose is simple:
 

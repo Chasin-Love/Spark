@@ -8,10 +8,10 @@ const EXPIRED_SESSION_CREDENTIAL_KEYS = [
   `oauth:${ZAI_PROVIDER_ID}:access_token`,
   `oauth:${ZAI_PROVIDER_ID}:refresh_token`,
   `oauth:${ZAI_PROVIDER_ID}:user_info`,
-  "zcodejwttoken",
+  "forgejwttoken",
 ] as const;
 
-describe("ZCode JWT 过期后重新认证", () => {
+describe("Forge JWT 过期后重新认证", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

@@ -46,7 +46,7 @@ import type {
   TimelineMarkerRow,
   ToolCallRow,
   UserInputRow,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { TID_V4_ROW, testId } from "@spark/shared/test-ids";
 import type { ModelSelectionView } from "@spark/services";
 import { resolveProviderLabel } from "@/lib/registryProviderView.js";
@@ -427,18 +427,18 @@ interface ArtifactOpenContextValue {
 const ArtifactOpenContext = createContext<ArtifactOpenContextValue | null>(null);
 
 // Spark: the new folder name is read first, the old one second (old imports keep opening).
-export const SHARE_DIR_NAMES = [".spark-share", ".zcode-share"] as const;
+export const SHARE_DIR_NAMES = [".spark-share", ".forge-share"] as const;
 
 export function resolveImportedArtifactPath(
   workspacePath: string,
   workspaceRelativePath: string | undefined,
 ): string | null {
-  // Trade-off: only the shape is validated here (the four segments .zcode-share/<dir>/shared-artifacts/<file>), and segment
+  // Trade-off: only the shape is validated here (the four segments .forge-share/<dir>/shared-artifacts/<file>), and segment
   // 2 is deliberately not cross-checked against the import record's shareId. The metadata is written by this side's import service itself (conversationShareService
   // uses sanitizeFileSegment(share_id) as the directory name when writing to disk), so it is self-consistent; comparing on the UI side would mean copying the
   // service layer's sanitize rules, and drift between the two would silently drop the open button for a legitimate import, while the gain is only guarding against
   // consistency noise such as "pointing to another share directory" -- the path is still restricted inside the workspace's
-  // .zcode-share/*/shared-artifacts/, with no out-of-scope read amplification.
+  // .forge-share/*/shared-artifacts/, with no out-of-scope read amplification.
   const normalizedPath = workspaceRelativePath?.trim();
   if (!normalizedPath || isAbsoluteFilePath(normalizedPath)) {
     return null;

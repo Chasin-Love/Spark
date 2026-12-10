@@ -38,8 +38,8 @@ import {
   createWorkflowChildSkillPort,
   type ScriptWorkflowAgentRuntimeDeps,
 } from "../src/app/script-workflow-child-runtime.js";
-import { createProtocolBrowserControlBroker } from "../src/zcode-protocol/browser-control-broker.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { createProtocolBrowserControlBroker } from "../src/forge-protocol/browser-control-broker.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
 import {
   parseWorkflowSubagentPermissionMode,
   workflowActorInteractionDescription,
@@ -68,7 +68,7 @@ describe("script workflow child runtime — actor transcript 直播通道", () =
   let forwarded: SessionEvent[];
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-transcript-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-transcript-"));
     parentStore = createInMemorySessionEventStore();
     sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
     forwarded = [];
@@ -418,7 +418,7 @@ describe("script workflow child runtime — 与父会话共享 model factory", (
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-model-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-model-"));
   });
 
   afterEach(async () => {
@@ -558,7 +558,7 @@ describe("script workflow child runtime — 与父会话共享 model factory", (
 });
 
 /**
- * Contract 2 of docs/zcode-protocol-model-backed-control-requests.md "Session routing of reverse requests and the termination guarantee".
+ * Contract 2 of docs/forge-protocol-model-backed-control-requests.md "Session routing of reverse requests and the termination guarantee".
  *
  * Bug root cause (2026-09-09): the actor outward interaction port used to be taken directly from `appOptions` / `deps.permissionBroker`,
  * so it asked the desktop with its own `sess_dwf-…`; the desktop `requireSession` threw, the response never went out,
@@ -575,7 +575,7 @@ describe("script workflow child runtime — 对外交互端口由父 runtime 铸
   let permissionRequests: Array<{ sessionId: string; origin?: unknown }>;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-routing-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-routing-"));
     refreshes = [];
     permissionRequests = [];
     parentRuntime = createTestAgentRuntime(parentSessionId, { workingDirectory: tempRoot }, {
@@ -715,7 +715,7 @@ describe("script workflow child runtime — 子代理经父 broker 请求权限�
   let firstToolCall: { id: string; name: string; input: Record<string, unknown> };
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-guarded-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-guarded-"));
     requests = [];
     modelRequests = [];
     firstToolCall = {
@@ -1038,7 +1038,7 @@ describe("script workflow child runtime — 子代理的 Browser Use", () => {
   let parentRuntime: AgentRuntime;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-browser-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-browser-"));
     parentRuntime = createTestAgentRuntime(
       parentSessionId,
       { workingDirectory: tempRoot },
@@ -1078,7 +1078,7 @@ describe("script workflow child runtime — 子代理的 Browser Use", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as ForgeProtocolAgentServerContext;
   }
 
   async function makeActorRuntime(
@@ -1211,7 +1211,7 @@ describe("script workflow child runtime — 子代理的技能清单", () => {
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-actor-skills-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-actor-skills-"));
   });
 
   afterEach(async () => {
@@ -1248,7 +1248,7 @@ describe("script workflow child runtime — 子代理的技能清单", () => {
             priority: 1_000,
             scope: "system",
             source: "plugin",
-            pluginId: "browser-use@zcode-plugins-official",
+            pluginId: "browser-use@spark-plugins-official",
           },
         ],
       }),

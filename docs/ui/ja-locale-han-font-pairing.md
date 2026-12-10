@@ -3,7 +3,7 @@
 ## Background
 
 The sans body font stack is `ui-sans-serif, system-ui, sans-serif`, and CJK Han glyphs are decided by `<html lang>`
-(written by `ZCodeIntlProvider` following the UI language). With the UI language Japanese, `lang="ja-JP"` gives Japanese Kanji the correct Japanese glyphs.
+(written by `ForgeIntlProvider` following the UI language). With the UI language Japanese, `lang="ja-JP"` gives Japanese Kanji the correct Japanese glyphs.
 
 ## Problem (fixed)
 
@@ -21,8 +21,8 @@ The `system-ui` fallback chain is system-decided, and fonts listed after it neve
 
 - Only takes effect under `:root:lang(ja)`; other UI languages keep the system default.
 - `@font-face` with `unicode-range` takes over only Han characters and CJK punctuation; Latin still uses SF, kana still uses the system Japanese font:
-  - `ZCode Han JP`: Hiragino Sans (W3 / W6), keeping Japanese Kanji in Japanese glyphs.
-  - `ZCode Han SC`: Hiragino Sans GB (W3 / W6), filling the simplified characters the Japanese font lacks.
+  - `Forge Han JP`: Hiragino Sans (W3 / W6), keeping Japanese Kanji in Japanese glyphs.
+  - `Forge Han SC`: Hiragino Sans GB (W3 / W6), filling the simplified characters the Japanese font lacks.
 - Both belong to the Hiragino family, with matching face sizes and weight tiers, so mixed text looks uniform.
 - Local elements explicitly tagged with another language inside the Japanese UI (a non-Japanese `lang`, e.g. the language picker's `lang="zh-CN"`
   「简体中文」) restore the default font stack, the browser picking glyphs by each element's own `lang`. The rule lives in `@layer base`,

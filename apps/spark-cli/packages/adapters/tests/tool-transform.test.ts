@@ -102,21 +102,21 @@ describe("model tool transforms", () => {
 
     expect(schema).toMatchObject({
       $defs: {
-        zcode_ref_0: {
+        forge_ref_0: {
           type: "object",
           properties: { vpcId: { type: "string" } },
           required: ["vpcId"],
         },
-        zcode_ref_1: {
+        forge_ref_1: {
           type: "object",
           properties: { name: { type: "string" } },
           required: ["name"],
         },
       },
       properties: {
-        vpc: { $ref: "#/$defs/zcode_ref_0" },
+        vpc: { $ref: "#/$defs/forge_ref_0" },
         triggers: {
-          items: { $ref: "#/$defs/zcode_ref_1" },
+          items: { $ref: "#/$defs/forge_ref_1" },
         },
       },
     });

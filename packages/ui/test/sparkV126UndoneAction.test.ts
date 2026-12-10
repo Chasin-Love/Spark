@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commandResultSchema } from "@spark/shared/zcode-protocol-v4";
+import { commandResultSchema } from "@spark/shared/forge-protocol-v4";
 import { useUndoneActionStore } from "@/store/undoneActionStore.js";
 import { rewoundUserPromptFromMessages } from "../../../apps/spark-cli/packages/core/src/runtime/helpers/file-rewind-chat-anchor.js";
 

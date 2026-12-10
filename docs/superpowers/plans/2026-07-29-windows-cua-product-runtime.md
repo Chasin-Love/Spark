@@ -23,8 +23,8 @@
 
 ## File Map
 
-- `C:/Users/dev/zcode-cua/package.json`: publishable Windows Helper entry/version contract.
-- `C:/Users/dev/zcode-cua/test/windows-package-artifacts.test.ts`: packable artifact regression.
+- `C:/Users/dev/forge-cua/package.json`: publishable Windows Helper entry/version contract.
+- `C:/Users/dev/forge-cua/test/windows-package-artifacts.test.ts`: packable artifact regression.
 - `packages/desktop/scripts/windows-cua-helper-assets.mjs`: staging, manifest, SHA-256 and PE helpers.
 - `packages/desktop/scripts/prepare-windows-cua-helper.mjs`: target-aware build entry.
 - `packages/desktop/test/windows-cua-helper-assets.test.ts`: pure asset/staging tests.
@@ -40,13 +40,13 @@
 - `packages/services/test/windowsCuaProductHelper.integration.test.ts`: staged product root ready/health/cleanup acceptance.
 - `docs/cua/windows-product-runtime.md`: current product behavior and evidence.
 
-### Task 1: Publishable zcode-cua Windows runtime contract
+### Task 1: Publishable forge-cua Windows runtime contract
 
 **Files:**
 
-- Modify: `C:/Users/dev/zcode-cua/package.json`
-- Create: `C:/Users/dev/zcode-cua/test/windows-package-artifacts.test.ts`
-- Regenerate: `C:/Users/dev/zcode-cua/dist/windows-helper.js`
+- Modify: `C:/Users/dev/forge-cua/package.json`
+- Create: `C:/Users/dev/forge-cua/test/windows-package-artifacts.test.ts`
+- Regenerate: `C:/Users/dev/forge-cua/dist/windows-helper.js`
 
 **Interfaces:**
 
@@ -138,7 +138,7 @@
 
   ```text
   pnpm exec vitest run packages/desktop/test/windows-cua-helper-assets.test.ts
-  $env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'; pnpm --filter @spark/desktop prepare:windows-cua-helper
+  $env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'; pnpm --filter @spark/desktop prepare:windows-cua-helper
   ```
 
   Expected: tests pass and staged manifest reports win32/x64, Electron 41.0.3,
@@ -283,7 +283,7 @@
   Run:
 
   ```text
-  $env:SPARK_CUA_DEV_ROOT='C:\Users\dev\zcode-cua'
+  $env:SPARK_CUA_DEV_ROOT='C:\Users\dev\forge-cua'
   $env:SPARK_SKIP_REMOTE_ASSETS='1'
   pnpm --filter @spark/desktop build
   pnpm --filter @spark/desktop exec electron-builder --win --x64 --dir
@@ -297,7 +297,7 @@
   Point the integration test at the unpacked `resources` directory and use the
   unpacked Spark executable as `process.execPath` injection. Then run the existing
   Windows screen-capture, pointer, clipboard and 30-tool live smokes from
-  `C:/Users/dev/zcode-cua`.
+  `C:/Users/dev/forge-cua`.
 
   Expected: all booleans true, pipe closed after stop, and no owned Helper child remains.
 

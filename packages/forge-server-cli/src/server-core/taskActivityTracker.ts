@@ -1,11 +1,11 @@
 import type { SourceServerRunningTask } from "@spark/shared";
 import { Emitter, type Event, type IDisposable } from "@spark/rpc";
 import type {
-  IZCodeAgentService,
-  ZCodeAgentRuntimeLifecycleEvent,
-  ZCodeAgentWorkspaceTarget,
+  IForgeAgentService,
+  ForgeAgentRuntimeLifecycleEvent,
+  ForgeAgentWorkspaceTarget,
 } from "@spark/services";
-import type { ConversationTelemetryInput } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationTelemetryInput } from "@spark/shared/forge-protocol-v4";
 
 export interface TaskActivityTracker extends IDisposable {
   readonly onDidChangeRunningTaskCount: Event<number>;
@@ -14,18 +14,18 @@ export interface TaskActivityTracker extends IDisposable {
 }
 
 type AgentActivitySource = Pick<
-  IZCodeAgentService,
+  IForgeAgentService,
   "onAgentRuntimeLifecycle" | "onDynamicConversationTelemetryFact"
 >;
 
 interface WorkspaceActivity {
-  target: ZCodeAgentWorkspaceTarget;
+  target: ForgeAgentWorkspaceTarget;
   activeSessionIds: Set<string>;
   runtimeIdentity: string;
   telemetry: IDisposable;
 }
 
-function workspaceKey(target: ZCodeAgentWorkspaceTarget): string {
+function workspaceKey(target: ForgeAgentWorkspaceTarget): string {
   return target.workspaceIdentity?.trim() || target.workspacePath;
 }
 
@@ -68,7 +68,7 @@ export function createTaskActivityTracker(
     publishCount();
   };
 
-  const acceptLifecycle = (event: ZCodeAgentRuntimeLifecycleEvent): void => {
+  const acceptLifecycle = (event: ForgeAgentRuntimeLifecycleEvent): void => {
     if (disposed) return;
     const key = event.workspaceKey || workspaceKey(event);
     if (event.state === "unavailable") {

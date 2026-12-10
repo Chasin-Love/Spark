@@ -41,7 +41,7 @@ let portHandler: ((event: PluginSandboxPortsEvent) => void) | undefined;
 let ready = Promise.withResolvers<void>();
 (window as any).harnessReady = ready.promise;
 window.addEventListener("message", (event) => {
-  if (event.data?.type !== "zcode:plugin-sandbox-ports" || event.ports.length !== 1) return;
+  if (event.data?.type !== "forge:plugin-sandbox-ports" || event.ports.length !== 1) return;
   portHandler?.({ ...event.data, port: event.ports[0] });
 });
 const plane = createPluginUiPagePlane({
@@ -135,7 +135,7 @@ async function start() {
     getHostCapabilities: () => ({
       serverTools: {},
       serverResources: {},
-      experimental: { "zcode/widgetState": {} },
+      experimental: { "forge/widgetState": {} },
     }),
     onUpdateWidgetState: async (value) => {
       setPluginUiWidgetState("fixture", value);

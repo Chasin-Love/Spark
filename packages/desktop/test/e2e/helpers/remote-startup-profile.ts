@@ -21,7 +21,7 @@ export async function seedRemoteOnboardingFixture(options: {
   // Keep the anonymous entry for a live account login to claim; do not forge a real account or bypass the service's claim rules.
   const record = onboardingRecordFileSchema.parse({
     version: 1,
-    deviceMid: "zcode-remote-e2e-device",
+    deviceMid: "forge-remote-e2e-device",
     entries: [options.userId, null].map((userId) => ({
       userId,
       occupation: "developer",

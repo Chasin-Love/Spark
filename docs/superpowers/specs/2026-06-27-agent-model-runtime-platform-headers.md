@@ -2,21 +2,21 @@
 
 ## Background
 
-Agent model requests already carry origin and request-attribution headers such as `User-Agent`, `X-ZCode-App-Version`, `X-Title`, `x-request-id`,
+Agent model requests already carry origin and request-attribution headers such as `User-Agent`, `X-Forge-App-Version`, `X-Title`, `x-request-id`,
 and `x-session-id`. When the backend investigates model requests, it also needs the operating system, CPU architecture, and system version of the
 machine hosting the agent runtime that initiated the request, to distinguish macOS, Windows, Linux, and runtime environments on
 remote workspaces.
 
 ## Goals
 
-- All zcode-cli agent model requests carry runtime-environment headers by default:
+- All forge-cli agent model requests carry runtime-environment headers by default:
   - `X-Platform`: `${process.platform}-${arch()}`
   - `X-Os-Category`: `macos` / `windows` / `linux`
   - `X-Os-Version`: `release()`
 - The header semantics identify the agent runtime machine that actually initiates the model request. Remote SSH / WSL / Docker workspaces
-  generate headers from the remote zcode-cli runtime, so they record the remote environment, not the local desktop or mobile `/remote`
+  generate headers from the remote forge-cli runtime, so they record the remote environment, not the local desktop or mobile `/remote`
   client environment.
-- Reuse the existing app-side header names; do not add `X-ZCode-OS` / `X-ZCode-Arch` / `X-ZCode-OS-Version`.
+- Reuse the existing app-side header names; do not add `X-Forge-OS` / `X-Forge-Arch` / `X-Forge-OS-Version`.
 - Header values must be printable ASCII only; when a safe value cannot be generated, omit the corresponding optional header so HTTP fetch
   does not fail before sending on an illegal header value.
 - A same-named header explicitly configured in provider config keeps overriding the default environment header.
@@ -24,14 +24,14 @@ remote workspaces.
 ## Non-goals
 
 - No changes to `@spark/protocol`; this environment information does not need to pass from app to agent.
-- No change to the request-level attribution semantics of `x-request-id`, `x-zcode-trace-id`, `x-session-id`, or `x-query-id`.
+- No change to the request-level attribution semantics of `x-request-id`, `x-forge-trace-id`, `x-session-id`, or `x-query-id`.
 - Mobile `/remote` device information is not written into agent model request headers.
 - No new environment variables or user-visible settings.
 
 ## Design
 
 Runtime-environment headers are constructed in `apps/spark-cli/packages/bootstrap/src/model-config.ts` during the provider
-default-header generation stage, alongside `User-Agent`, `X-ZCode-App-Version`, `X-Title`, and `X-ZCode-Agent`,
+default-header generation stage, alongside `User-Agent`, `X-Forge-App-Version`, `X-Title`, and `X-Forge-Agent`,
 at the same level.
 
 The merge order stays as-is:

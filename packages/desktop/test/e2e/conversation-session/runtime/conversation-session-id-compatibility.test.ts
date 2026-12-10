@@ -1,6 +1,6 @@
 import { projectSectionSelector } from "#e2e/helpers/project-sidebar";
 import { randomUUID } from "node:crypto";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
 import { admitCreateBeforeExit } from "#e2e/helpers/session-creation-resend";
 import { startE2ENetworkCaptureProxy } from "#e2e/helpers/network-capture-proxy";
 import { verifySessionCreationRetries } from "#e2e/helpers/session-creation-retries";
@@ -325,8 +325,8 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
             browser.execute(() =>
               Boolean(
                 (
-                  window as unknown as { __zcodeV4CommandAcksE2E?: Array<{ type: string }> }
-                ).__zcodeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
+                  window as unknown as { __forgeV4CommandAcksE2E?: Array<{ type: string }> }
+                ).__forgeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
               ),
             ),
           { timeout: 30000, timeoutMsg: "重发没有收到 createSession ACK" },
@@ -335,13 +335,13 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
           () =>
             (
               window as unknown as {
-                __zcodeV4CommandAcksE2E: Array<{
+                __forgeV4CommandAcksE2E: Array<{
                   type: string;
                   status: string;
                   reasonCode?: string;
                 }>;
               }
-            ).__zcodeV4CommandAcksE2E,
+            ).__forgeV4CommandAcksE2E,
         );
         facts[`resendAcks-${surface}`] = acks;
         expect(acks.filter((ack) => ack.type === "createSession").at(-1)?.status).toBe("accepted");
@@ -615,16 +615,16 @@ async function resendOnMobile(command: CommandEnvelope): Promise<string> {
     await resend.tap();
     await page.waitForFunction(() =>
       (
-        window as unknown as { __zcodeV4CommandAcksE2E?: Array<{ type: string }> }
-      ).__zcodeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
+        window as unknown as { __forgeV4CommandAcksE2E?: Array<{ type: string }> }
+      ).__forgeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
     );
     const acks = await page.evaluate(
       () =>
         (
           window as unknown as {
-            __zcodeV4CommandAcksE2E: Array<{ type: string; status: string; reasonCode?: string }>;
+            __forgeV4CommandAcksE2E: Array<{ type: string; status: string; reasonCode?: string }>;
           }
-        ).__zcodeV4CommandAcksE2E,
+        ).__forgeV4CommandAcksE2E,
     );
     facts["resendAcks-mobile"] = acks;
     expect(acks.filter((ack) => ack.type === "createSession").at(-1)?.status).toBe("accepted");

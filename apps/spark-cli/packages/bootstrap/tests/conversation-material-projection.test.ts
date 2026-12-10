@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildUserInputRow } from "../src/zcode-protocol-v4/projection-rows.js";
+import { buildUserInputRow } from "../src/forge-protocol-v4/projection-rows.js";
 
 describe("conversation material projection", () => {
   it.each(["", "weather?"])("keeps model-only bot instructions out of visible body %j", (text) => {

@@ -25,7 +25,7 @@ export async function fixture(
   limits?: CliSessionControlRuntimeOptions["limits"],
   provenance: "new-independent-root" | "unverified-history" = "unverified-history",
 ) {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-control-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-control-"));
   const store = await createSqliteSessionStore({ dbPath: join(cwd, "sessions.sqlite") });
   cleanup.push(async () => {
     store.close();

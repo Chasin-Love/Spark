@@ -147,7 +147,7 @@ Acceptance:
 
 Goal: before each provider request, automatically judge whether compact is needed.
 
-The current second stage first implements the policy and circuit breaker inside the core runtime, and does not read environment variables directly. The CLI/bootstrap is later responsible for parsing `ZCODE_` environment variables and user config into `AgentRuntimeConfig.compact`. An auto compact failure should not make the current user turn fail; it only increments the consecutive failure count, and after `maxConsecutiveFailures` is reached it skips later automatic attempts until one successful compact resets the count.
+The current second stage first implements the policy and circuit breaker inside the core runtime, and does not read environment variables directly. The CLI/bootstrap is later responsible for parsing `FORGE_` environment variables and user config into `AgentRuntimeConfig.compact`. An auto compact failure should not make the current user turn fail; it only increments the consecutive failure count, and after `maxConsecutiveFailures` is reached it skips later automatic attempts until one successful compact resets the count.
 
 Policy:
 
@@ -355,7 +355,7 @@ Persisted trace:
 - The timeline message uses a `compaction` part, but `timelineStatus` means `started` / `completed` / `failed` / `interrupted`, and only a compaction part carrying `compactBoundary` can serve as an active-chain truncation boundary.
 - At the start of compact, first write the timeline message + the `compact_started` event; after the summary and boundary are written successfully, update the same timeline message to `completed` and write the `compact_completed` event.
 - When the process is interrupted during the summary request, the next `resumeFromStore()` that scans a timeline part with no terminal state should mark it `interrupted`. If a boundary of the same operation already exists, it is restored to `completed`.
-- The Spark app-server adds no main-path notification. bootstrap projects the compact lifecycle as `agent_message_chunk + messageId + _meta["zcode.timeline"]`, the client renders it as a separator after recognizing the meta, and a generic Spark protocol client shows fallback text.
+- The Spark app-server adds no main-path notification. bootstrap projects the compact lifecycle as `agent_message_chunk + messageId + _meta["forge.timeline"]`, the client renders it as a separator after recognizing the meta, and a generic Spark protocol client shows fallback text.
 
 Metrics:
 
@@ -433,4 +433,4 @@ Key unit tests must cover:
 - The provider request, hook and session write of Compact must all inherit the same traceId.
 - Compact must not swallow errors at low layers; only auto compact may degrade a failure to "continue this round, record a consecutive failure".
 - Core must not depend directly on the file system, the provider SDK, `process.env` or the shell.
-- All configuration and environment variables must use the `ZCODE_` prefix.
+- All configuration and environment variables must use the `FORGE_` prefix.

@@ -5,7 +5,7 @@ import {
   resolveResumeWorkspaceRef,
   resolveWorkspaceRefFromId,
   workspaceRefWithCwd,
-} from "../src/zcode-protocol/workspace.js";
+} from "../src/forge-protocol/workspace.js";
 
 describe("resolveWorkspaceRefFromId", () => {
   it("带显式 user 的 WSL identity 还原真实 working directory", () => {

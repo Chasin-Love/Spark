@@ -76,7 +76,7 @@ packages/services/src/session/automationRepo.ts
 packages/shared/src/desktopMenu.ts
 packages/shared/src/index.ts
 packages/shared/src/locale.ts
-packages/shared/src/zcodeEndpoint.ts
+packages/shared/src/forgeEndpoint.ts
 packages/ui/src/DeleteAllArchivedTasksButton.tsx
 packages/ui/src/LexicalChatInput.tsx
 packages/ui/src/SettingsPage.tsx
@@ -89,7 +89,7 @@ packages/ui/src/assets/spark/NOTICE.txt
 packages/ui/src/assets/spark/spark-logo-light.png
 packages/ui/src/assets/spark/spark-logo.png
 packages/ui/src/components/marketing-touch/marketingResources.ts
-packages/ui/src/components/ui/ZCodeAboutLogo.tsx
+packages/ui/src/components/ui/ForgeAboutLogo.tsx
 packages/ui/src/feedback/FeedbackSupplementComposer.tsx
 packages/ui/src/i18n/LocaleSwitcher.tsx
 packages/ui/src/i18n/localeMessages.ts

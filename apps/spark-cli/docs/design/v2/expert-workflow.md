@@ -4,7 +4,7 @@
 
 `/expert` provides a durable long-task workflow entry point for large NL->Code work. It is not a second agent loop and not a subagent. It is a workflow orchestrator that calls child agent sessions as activities.
 
-The first supported workflow kind is `expert`, modeled after `~/workspace/zcode-cli-bak/src/gsap`: clarify the task, analyze it, decompose architecture, check environment needs, prepare meta prompts, execute, run a final critic, then produce a report.
+The first supported workflow kind is `expert`, modeled after `~/workspace/forge-cli-bak/src/gsap`: clarify the task, analyze it, decompose architecture, check environment needs, prepare meta prompts, execute, run a final critic, then produce a report.
 
 The implementation must treat `expert` as the first built-in workflow definition, not as a one-off subsystem. Scheduling, graph state derivation, node transitions, activity recording, and Spark app-server observation are generic workflow runtime capabilities. `expert` only supplies the default phase order, prompts, strategy defaults, and completion report.
 
@@ -99,7 +99,7 @@ Workflow graph seeding is the generic bridge from planning artifacts into schedu
 }
 ```
 
-The runtime validates seeded nodes and edges with the same duplicate, unknown endpoint, self-loop, and cycle checks used by planner expansion, then appends graph node/edge/collection records plus a `graph_seeded` graph op and `graph_expanded` event. The built-in expert workflow uses this after `arch_decompose` to seed `exec` task nodes. It also accepts the legacy GSAP architecture shape from `~/workspace/zcode-cli-bak` (`name`, `references`, `source`/`target`, `node_names`/`nodeNames`) so the copied scheduler prompts can be migrated without losing compatibility. Future workflow kinds can reuse the same seed schema from their own planning phases; `expert` is only the first producer.
+The runtime validates seeded nodes and edges with the same duplicate, unknown endpoint, self-loop, and cycle checks used by planner expansion, then appends graph node/edge/collection records plus a `graph_seeded` graph op and `graph_expanded` event. The built-in expert workflow uses this after `arch_decompose` to seed `exec` task nodes. It also accepts the legacy GSAP architecture shape from `~/workspace/forge-cli-bak` (`name`, `references`, `source`/`target`, `node_names`/`nodeNames`) so the copied scheduler prompts can be migrated without losing compatibility. Future workflow kinds can reuse the same seed schema from their own planning phases; `expert` is only the first producer.
 
 Workflow node prompt enrichment is the generic bridge from meta-prompt artifacts into scheduler input. A phase artifact may return a `WorkflowNodePromptUpdateSet` JSON object, either raw or fenced:
 
@@ -165,18 +165,18 @@ Desktop and web clients must manage workflow state through Spark app-server, not
 
 Spark Protocol extension methods:
 
-- `zcode.dev/workflow/start`: start a workflow in the background and return the initial snapshot.
-- `zcode.dev/workflow/list`: list workflow runs for the current workspace.
-- `zcode.dev/workflow/get`: read one workflow snapshot and optional recent events.
-- `zcode.dev/workflow/cancel`: mark a workflow run cancelled.
+- `forge.dev/workflow/start`: start a workflow in the background and return the initial snapshot.
+- `forge.dev/workflow/list`: list workflow runs for the current workspace.
+- `forge.dev/workflow/get`: read one workflow snapshot and optional recent events.
+- `forge.dev/workflow/cancel`: mark a workflow run cancelled.
 
 Spark Protocol extension notifications:
 
-- `zcode.dev/workflow/event`: emitted when workflow lifecycle events are appended.
+- `forge.dev/workflow/event`: emitted when workflow lifecycle events are appended.
 
 All workflow extension requests are scoped through a Spark app-server `sessionId`. The session identifies the workspace process and parent session; the workflow run then records child agent sessions through `activities[].sessionId`. Requests may include a non-empty `kind` string, which defaults to `expert`, and may include a non-empty `definitionId` string to load a definition from `~/.spark/cli/workflows/definitions`. When both are supplied, the loaded definition's `kind` must match the requested `kind`. Spark protocol clients should render workflow runs as scheduler objects and link out to child sessions instead of flattening a workflow into a normal chat session.
 
-`zcode.dev/workflow/get` returns the durable snapshot and may include recent workflow events. Clients can derive active, ready, and blocked nodes from `snapshot.graph.nodes[].status`, `dependsOn`, and `snapshot.graph.edges`. The server also emits scheduler lifecycle events so clients can refresh without polling every field:
+`forge.dev/workflow/get` returns the durable snapshot and may include recent workflow events. Clients can derive active, ready, and blocked nodes from `snapshot.graph.nodes[].status`, `dependsOn`, and `snapshot.graph.edges`. The server also emits scheduler lifecycle events so clients can refresh without polling every field:
 
 - `node_started`
 - `node_completed`
@@ -187,7 +187,7 @@ All workflow extension requests are scoped through a Spark app-server `sessionId
 
 The extension surface intentionally mirrors the slash command capabilities but returns structured data. UI clients must not start workflows by sending `/expert ...` as a prompt because that loses structured run/activity/session relationships.
 
-`zcode.dev/workflow/start`, `zcode.dev/workflow/get`, and `zcode.dev/workflow/cancel` also return a derived `scheduler` object alongside `snapshot`. The server validates this view with `WorkflowSchedulerStateSchema` before crossing the Spark app-server boundary:
+`forge.dev/workflow/start`, `forge.dev/workflow/get`, and `forge.dev/workflow/cancel` also return a derived `scheduler` object alongside `snapshot`. The server validates this view with `WorkflowSchedulerStateSchema` before crossing the Spark app-server boundary:
 
 - `readyNodeIds`
 - `activeNodeIds`
@@ -198,7 +198,7 @@ The extension surface intentionally mirrors the slash command capabilities but r
 - `counts` for total, pending, active, ready, blocked, completed, and failed
 - `nodes[]` with each graph node plus incoming/outgoing dependency ids
 
-The derived scheduler object is computed from the durable workflow snapshot. Graph state remains the source for ready/blocked/frontier derivation, and active activity state provides child session links once the child runtime has been created. It is a view, not a second source of truth. `zcode.dev/workflow/event` notifications must preserve `nodeId` and small structured `payload` values such as frontier changes so desktop clients can update debugger state without re-parsing event messages.
+The derived scheduler object is computed from the durable workflow snapshot. Graph state remains the source for ready/blocked/frontier derivation, and active activity state provides child session links once the child runtime has been created. It is a view, not a second source of truth. `forge.dev/workflow/event` notifications must preserve `nodeId` and small structured `payload` values such as frontier changes so desktop clients can update debugger state without re-parsing event messages.
 
 Malformed workflow Spark app-server requests must fail with structured Spark app-server `invalidParams` or `invalidRequest` errors. Examples: `sessionId`, `task`, `kind`, and `definitionId` must be non-empty strings when supplied, `runId` must be a non-empty string when supplied, `limit` and `eventLimit` must be positive integers, and `includeEvents` must be boolean when supplied.
 
@@ -217,7 +217,7 @@ The default `expert` definition follows the GSAP-inspired schedule:
 
 The initial runtime may execute non-exec phases serially. The contract must keep graph records and strategy fields so later versions can add frontier scheduling, planner loops, and concurrent node workers without changing command/TUI APIs.
 
-The scheduler copies the important GSAP executor properties from `~/workspace/zcode-cli-bak/src/gsap/pipeline/executor.ts`:
+The scheduler copies the important GSAP executor properties from `~/workspace/forge-cli-bak/src/gsap/pipeline/executor.ts`:
 
 - Ready nodes are pending nodes whose declared dependencies are terminal.
 - Dispatch consumes a concurrency slot before launching a child activity, preventing synchronous over-dispatch.
@@ -247,7 +247,7 @@ For a task node in the built-in `expert` `exec` phase, execution is:
 
 If no task nodes were seeded and the only executable node is the built-in phase node, the scheduler may still use the direct single child activity path for compatibility. GSAP-like execution is for task nodes because they carry the scoped implementation objective.
 
-Every subplanner, actor, and critic attempt is a normal workflow activity with an activity kind, artifact path, model, trace id, turn id, and optional child session id. `WorkflowRunSnapshot.sessionLinks[]` is derived from these activities so Spark protocol clients can show all attempts for a node without scraping event text. `zcode.dev/workflow/event` must preserve `nodeId` and small payload fields such as `activityId`, `activityKind`, `loopId`, `attempt`, `sessionId`, `model`, and `artifactPath`.
+Every subplanner, actor, and critic attempt is a normal workflow activity with an activity kind, artifact path, model, trace id, turn id, and optional child session id. `WorkflowRunSnapshot.sessionLinks[]` is derived from these activities so Spark protocol clients can show all attempts for a node without scraping event text. `forge.dev/workflow/event` must preserve `nodeId` and small payload fields such as `activityId`, `activityKind`, `loopId`, `attempt`, `sessionId`, `model`, and `artifactPath`.
 
 Final critic is a generic workflow graph feedback loop, not an expert-only patch path. A critic activity returns a validated workflow critic result:
 

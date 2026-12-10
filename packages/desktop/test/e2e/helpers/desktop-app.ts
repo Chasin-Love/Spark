@@ -57,9 +57,9 @@ const AGENTS_STATE_FILE = join(E2E_APP_DATA_DIR, "agents-state.json");
 const REMOVE_APP_DATA_RETRY_DELAYS_MS = [200, 500, 1000, 2000, 3000];
 const REMOVE_APP_DATA_MAX_ATTEMPTS = REMOVE_APP_DATA_RETRY_DELAYS_MS.length;
 const E2E_USER_PROFILE = {
-  displayName: "ZCode E2E",
-  id: "zcode-e2e-user",
-  username: "zcode-e2e-user",
+  displayName: "Forge E2E",
+  id: "forge-e2e-user",
+  username: "forge-e2e-user",
 };
 
 interface WindowInfo {
@@ -347,7 +347,7 @@ export async function setInputValueByTestIdDom(
   // Fix reason: the same container coordinate anomaly makes the input box unable to take WebDriver focus.
   // Here the native value setter is used and input/change/blur are dispatched, continuing through the page save logic.
   // M5: the v4 composer is back to Lexical contenteditable, so writing now goes through the editor-mounted
-  // __zcodeLexicalInputE2E bridge (driving the real editor state, avoiding a direct DOM change bypassing Lexical).
+  // __forgeLexicalInputE2E bridge (driving the real editor state, avoiding a direct DOM change bypassing Lexical).
   // The bridge is supplementally mounted by E2ELexicalInputBridgePlugin's short polling and may land later than the node, hence the retry.
   await waitForTestIdByDom(testId, { timeout, timeoutMsg });
   type SetInputResult = {
@@ -376,13 +376,13 @@ export async function setInputValueByTestIdDom(
           }
           const bridge = (
             element as HTMLElement & {
-              __zcodeLexicalInputE2E?: {
+              __forgeLexicalInputE2E?: {
                 focus: () => void;
                 getText: () => string;
                 setText: (text: string) => void;
               };
             }
-          ).__zcodeLexicalInputE2E;
+          ).__forgeLexicalInputE2E;
           if (!bridge) {
             return {
               ok: false,
@@ -490,14 +490,14 @@ export async function setInputValueByTestIdDom(
                     document.querySelectorAll<HTMLElement>("[data-testid]"),
                   ).find((item) => item.dataset.testid === currentTestId) as
                     | (HTMLElement & {
-                        __zcodeLexicalInputE2E?: {
+                        __forgeLexicalInputE2E?: {
                           focus: () => void;
                           getText: () => string;
                           setText: (text: string) => void;
                         };
                       })
                     | undefined;
-                  const bridge = element?.__zcodeLexicalInputE2E;
+                  const bridge = element?.__forgeLexicalInputE2E;
                   if (!element?.isContentEditable || !bridge) {
                     done({ ok: false, reason: "lexical-not-editable" });
                     return;
@@ -595,7 +595,7 @@ export async function clearAppData() {
 export async function quitElectronAppGracefully() {
   try {
     const result = (await browser.electron.execute((electron) => {
-      if (electron.app.getName() !== "ZCode E2E") {
+      if (electron.app.getName() !== "Forge E2E") {
         return { quit: false, pid: process.pid };
       }
       // Fix reason: clearAppData often runs in the spec after; if app.quit delivery is deferred
@@ -974,7 +974,7 @@ export async function seedCredentials(authToken = "mock-token") {
         "oauth:active_provider": ZAI_PROVIDER_ID,
         [`oauth:${ZAI_PROVIDER_ID}:access_token`]: authToken,
         [`oauth:${ZAI_PROVIDER_ID}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-        zcodejwttoken: authToken,
+        forgejwttoken: authToken,
       },
       null,
       2,
@@ -1017,9 +1017,9 @@ export function probeWorkspaceAppState(
   const workspaceItem =
     (
       window as Window & {
-        __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+        __forgeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
       }
-    ).__zcodeTabStoreE2E?.getState().activeWorkspacePath === params.expectedPath;
+    ).__forgeTabStoreE2E?.getState().activeWorkspacePath === params.expectedPath;
   const conversationWorkspaceReady =
     params.expectedPath.replace(/\\/g, "/").endsWith("/.spark/workspace/default") &&
     Boolean(document.querySelector(`[data-testid="${params.composerWorkspaceTriggerTestId}"]`));
@@ -1077,9 +1077,9 @@ async function isWorkspaceAppVisible(workspacePath: string) {
         if (
           (
             window as Window & {
-              __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+              __forgeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
             }
-          ).__zcodeTabStoreE2E?.getState().activeWorkspacePath === expectedPath &&
+          ).__forgeTabStoreE2E?.getState().activeWorkspacePath === expectedPath &&
           document.querySelector(`[data-testid^="${sessionPanePrefix}-"]`)
         )
           return true;
@@ -1538,10 +1538,10 @@ export async function clickAboutMenuItem() {
     const menu = electron.Menu.getApplicationMenu();
     const topMenuLabel = process.platform === "darwin" ? electron.app.name : "Help";
     const topMenu = menu?.items.find((item) => item.label === topMenuLabel);
-    const menuItem = topMenu?.submenu?.items.find((item) => item.label === "About ZCode");
+    const menuItem = topMenu?.submenu?.items.find((item) => item.label === "About Forge");
 
     if (!menuItem) {
-      throw new Error(`未找到 About ZCode 菜单项: ${topMenuLabel}`);
+      throw new Error(`未找到 About Forge 菜单项: ${topMenuLabel}`);
     }
 
     menuItem.click(undefined as never, undefined, undefined as never);

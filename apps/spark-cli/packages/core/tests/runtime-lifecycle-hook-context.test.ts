@@ -56,7 +56,7 @@ interface HarnessOptions {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-lifecycle-hook-context-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-lifecycle-hook-context-"));
   cleanups.push(() => rm(root, { recursive: true, force: true }));
   return root;
 }

@@ -117,20 +117,20 @@ export async function openStartupSessionStore(
   return store;
 }
 
-export async function openStartupZCodeProtocolSessionStore(
+export async function openStartupForgeProtocolSessionStore(
   configResult: ConfigResult,
   startupTimer: StartupTimer,
 ): Promise<SqliteSessionStore> {
   const dbPath = getSessionDbPath(configResult);
-  startupTimer.start("ZCode Protocol SQLite migration started", {
+  startupTimer.start("Forge Protocol SQLite migration started", {
     context: { dbPath },
-    event: "zcode_protocol.startup.sqlite_migration.started",
+    event: "forge_protocol.startup.sqlite_migration.started",
     stage: "migrate_session_db",
   });
   const store = await SqliteSessionStore.openStartup({ dbPath });
-  startupTimer.mark("ZCode Protocol SQLite migration completed", {
+  startupTimer.mark("Forge Protocol SQLite migration completed", {
     context: { dbPath },
-    event: "zcode_protocol.startup.sqlite_migration.completed",
+    event: "forge_protocol.startup.sqlite_migration.completed",
     stage: "migrate_session_db",
   });
   return store;

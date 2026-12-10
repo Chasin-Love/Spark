@@ -27,9 +27,9 @@ export async function runPackagingCommand(
         onWriteEntry(entry) {
           const path = entry.path
             .replaceAll("\\", "/")
-            .replace(/^(?:\.\/|zcode-server-[^/]+\/)/u, "");
+            .replace(/^(?:\.\/|forge-server-[^/]+\/)/u, "");
           const executable =
-            path === "bin/zcode" ||
+            path === "bin/forge" ||
             path === "runtime/node" ||
             /^runtime\/tools\/(?:bfs\/bfs|ripgrep\/rg|ugrep\/ugrep)$/u.test(path) ||
             /^runtime\/node_modules\/node-pty\/prebuilds\/[^/]+\/spawn-helper$/u.test(path);

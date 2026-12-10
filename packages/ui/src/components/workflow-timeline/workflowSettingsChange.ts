@@ -5,7 +5,7 @@
 // at once", and the two from → to lines under the details page's history block "Settings adjusted by you". Both read the same `amend` metadata,
 // so the wording rules are written only once, here. Pure functions + injected formatMessage / providerName, same rules as subagent-model-label.
 
-import type { WorkflowSettingsAmendMeta } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowSettingsAmendMeta } from "@spark/shared/forge-protocol-v4";
 import {
   describeWorkflowSubagentModel,
   type WorkflowSubagentModelDeps,

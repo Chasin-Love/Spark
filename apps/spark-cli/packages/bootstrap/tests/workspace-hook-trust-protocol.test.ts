@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryWorkspaceHookPolicyProvider } from "@spark/core";
-import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
-import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
+import { grantWorkspaceHookTrustForProtocol } from "../src/forge-protocol/workspace-hook-trust.js";
+import { notifyWorkspaceHookTrustGrantSessions } from "../src/forge-protocol/server.js";
 
 const BUNDLE = "b".repeat(64);
 const DIGEST = "a".repeat(64);

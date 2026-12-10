@@ -135,7 +135,7 @@ Provider Store / Family Settings / Runtime Headers / Plan 状态
 ```
 
 The code lived in `packages/services/src/model-provider/modelProviderService.ts`. `getProviderRegistrySnapshot()` cached
-`ZCodeProviderRegistrySnapshot`; when saving or deleting a Provider, Plan state, or runtime Header changed,
+`ForgeProviderRegistrySnapshot`; when saving or deleting a Provider, Plan state, or runtime Header changed,
 `emitProviderRegistryChanged()` invalidated the cache, re-read, and carried the full Snapshot in the event.
 
 The pre-migration Host-to-Core-Worker chain:
@@ -156,8 +156,8 @@ Core Worker Workspace Catalog
 └─ 发布 workspace state / session settings 变化
 ```
 
-`packages/services/src/spark-agent/zcodeAgentService.ts` subscribed to Host-side events and pushed snapshots;
-`apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts` applied snapshots inside the Worker.
+`packages/services/src/spark-agent/forgeAgentService.ts` subscribed to Host-side events and pushed snapshots;
+`apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts` applied snapshots inside the Worker.
 This was a cross-process full-snapshot replication chain, retired from the local production path in this M2 migration; the desktop-attached remote compat exit chain
 is recorded separately and cannot be used to restore local global push.
 

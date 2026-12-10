@@ -14,12 +14,12 @@ type WebRemoteControlMobilePage = "home" | "chat";
 function hasMobileHistoryPage(
   state: unknown,
   page: WebRemoteControlMobilePage,
-): state is { zcodeMobilePage: WebRemoteControlMobilePage } {
+): state is { forgeMobilePage: WebRemoteControlMobilePage } {
   return (
     typeof state === "object" &&
     state !== null &&
-    "zcodeMobilePage" in state &&
-    state.zcodeMobilePage === page
+    "forgeMobilePage" in state &&
+    state.forgeMobilePage === page
   );
 }
 
@@ -34,9 +34,9 @@ function recordMobileChatHistory() {
   }
 
   if (hasMobileHistoryPage(state, "home")) {
-    window.history.replaceState({ ...state, zcodeMobilePage: "chat" }, "");
+    window.history.replaceState({ ...state, forgeMobilePage: "chat" }, "");
   } else {
-    window.history.pushState({ zcodeMobilePage: "chat" }, "");
+    window.history.pushState({ forgeMobilePage: "chat" }, "");
   }
 }
 
@@ -113,7 +113,7 @@ export function WebRemoteControlMobileShell({
     setCurrentPage("home");
     const state: unknown = window.history.state;
     if (hasMobileHistoryPage(state, "chat")) {
-      window.history.replaceState({ ...state, zcodeMobilePage: "home" }, "");
+      window.history.replaceState({ ...state, forgeMobilePage: "home" }, "");
     }
   }, []);
 

@@ -250,7 +250,7 @@ function ConfiguredHookRow({
   onEdit: (hook: Hook) => void;
   onTrust?: (hook: Hook) => Promise<void>;
   onToggle: (hook: Hook, enabled: boolean) => Promise<void>;
-  /** A read-only workspace Hook from an upstream/ancestor zcode.json: not editable and not toggleable, but still Trustable one by one. */
+  /** A read-only workspace Hook from an upstream/ancestor forge.json: not editable and not toggleable, but still Trustable one by one. */
   readOnly?: boolean;
   requiresTrust: boolean;
   trustActionAvailable: boolean;
@@ -287,7 +287,7 @@ function ConfiguredHookRow({
           ) : null}
           {/* workspace-hook-trust: a workspace Hook that has not passed the trust review is forbidden from being enabled directly,
               the Switch is forced off and disabled, guiding the user to finish the Trust review flow first.
-              The Switch of a read-only row (upstream zcode.json) is always disabled: after trust the real config state is shown,
+              The Switch of a read-only row (upstream forge.json) is always disabled: after trust the real config state is shown,
               but enabling/disabling must be changed in the source file, and Settings provides no write entry. */}
           <Switch
             checked={requiresTrust ? false : hook.enabled}

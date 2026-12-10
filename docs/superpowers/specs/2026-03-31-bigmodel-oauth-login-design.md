@@ -96,7 +96,7 @@ app.on('open-url', (event, url) => {
 {
   protocols: [
     {
-      name: 'zcode',
+      name: 'forge',
       schemes: ['spark'],
     },
   ],
@@ -342,10 +342,10 @@ export interface IPlatformService {
 
 Desktop 实现（`packages/desktop/src/renderer/src/main.tsx`）：
 ```ts
-openExternal: (url) => window.zcode.openExternal(url),
-registerOAuthState: (state) => window.zcode.registerOAuthState(state),
-onOAuthCallback: (cb) => window.zcode.onOAuthCallback(cb),
-notifyRendererReady: () => window.zcode.notifyRendererReady(),
+openExternal: (url) => window.forge.openExternal(url),
+registerOAuthState: (state) => window.forge.registerOAuthState(state),
+onOAuthCallback: (cb) => window.forge.onOAuthCallback(cb),
+notifyRendererReady: () => window.forge.notifyRendererReady(),
 ```
 
 Web 实现（`packages/web/src/main.tsx`）：
@@ -356,7 +356,7 @@ onOAuthCallback: () => () => {},  // 返回空 disposer
 notifyRendererReady: () => {},
 ```
 
-### window.zcode 更新
+### window.forge 更新
 
 Preload bridge（`packages/desktop/src/preload/index.ts`）：
 ```ts
@@ -373,7 +373,7 @@ notifyRendererReady: () => ipcRenderer.send(PlatformChannels.RendererReady),
 
 类型声明（`packages/client/src/globals.d.ts`）同步更新。
 
-同步更新 AGENTS.md 中 `window.zcode` 允许列表，新增 `openExternal`、`registerOAuthState`、`onOAuthCallback`、`notifyRendererReady`。
+同步更新 AGENTS.md 中 `window.forge` 允许列表，新增 `openExternal`、`registerOAuthState`、`onOAuthCallback`、`notifyRendererReady`。
 
 ## UI 层改造
 
@@ -470,8 +470,8 @@ LoginDialog({
 修正：统一为 Zustand store 作为唯一数据源。
 
 - 删除 Root.tsx 中的 `const [user, setUser] = useState<UserInfo | null>(...)`
-- Root.tsx 改为 `const user = useZCodeStore(s => s.user)`
-- 所有登录/登出操作通过 `useZCodeStore(s => s.setUser)` 更新
+- Root.tsx 改为 `const user = useForgeStore(s => s.user)`
+- 所有登录/登出操作通过 `useForgeStore(s => s.setUser)` 更新
 - 启动时 Root 通过 `useAuthToken().getToken()` 读取 token，有则调用 `setUser`
 
 ## 启动流程调整
@@ -531,8 +531,8 @@ Token 刷新逻辑**不放在 `useOAuth` hook 中**（因为 LoginDialog 大多�
 
 | 方法 | 当前语义 | 新方案 |
 |---|---|---|
-| `window.zcode.loginSuccess` | 关闭登录窗口，打开主窗口 | **删除**。不再有登录窗口切换，登录成功由 Root 常驻的回调监听通过 Zustand store 更新 UI |
-| `window.zcode.logout` | 关闭主窗口，打开登录窗口 | **删除**。logout 不再是平台操作，完全在 UI/Hook 层处理 |
+| `window.forge.loginSuccess` | 关闭登录窗口，打开主窗口 | **删除**。不再有登录窗口切换，登录成功由 Root 常驻的回调监听通过 Zustand store 更新 UI |
+| `window.forge.logout` | 关闭主窗口，打开登录窗口 | **删除**。logout 不再是平台操作，完全在 UI/Hook 层处理 |
 | `IPlatformService.loginSuccess` | 同上 | **删除** |
 | `IPlatformService.logout` | 同上 | **删除**。logout 业务逻辑由 UI/Hook 层通过 credentialService + Zustand 处理 |
 | `PlatformChannels.LoginSuccess` | IPC 通知 main 切换窗口 | **删除** |
@@ -556,7 +556,7 @@ async function handleLogout() {
 - `packages/desktop/src/main/index.ts` — 删除 `LoginSuccess` / `Logout` 的 IPC 监听及窗口切换逻辑
 - `packages/desktop/src/preload/index.ts` — 删除 `loginSuccess`、`logout`
 - `packages/client/src/globals.d.ts` — 同步更新类型
-- `AGENTS.md` — 从 `window.zcode` 允许列表中删除 `loginSuccess`
+- `AGENTS.md` — 从 `window.forge` 允许列表中删除 `loginSuccess`
 
 ## OAuth 配置
 
@@ -566,7 +566,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
   authorizeUrl: 'https://bigmodel.cn/login',
   tokenUrl: 'https://bigmodel.cn/api/oauth/token',      // 待确认
   userinfoUrl: 'https://bigmodel.cn/api/oauth/userinfo',  // 待确认，可选
-  appId: 'zcode-bigmodel-app',                            // 待确认
+  appId: 'forge-bigmodel-app',                            // 待确认
   redirectUri: 'spark://bigmodel-auth/callback',
 }
 // Desktop 是 public client，不使用 clientSecret，通过 PKCE 保障安全
@@ -602,7 +602,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
 | `packages/services/src/index.ts` | 导出 oauth 模块 |
 | `packages/services/src/node.ts` | createLocalServices() 注册 OAuthService |
 | `packages/client/src/remoteServiceAccess.ts` | ProxyChannel 新增 oauth |
-| `packages/client/src/globals.d.ts` | window.zcode 类型新增 openExternal、registerOAuthState、onOAuthCallback、notifyRendererReady；删除 loginSuccess、logout |
+| `packages/client/src/globals.d.ts` | window.forge 类型新增 openExternal、registerOAuthState、onOAuthCallback、notifyRendererReady；删除 loginSuccess、logout |
 | `packages/desktop/electron-builder.config.js` | 新增 protocols 配置（macOS plist 协议声明） |
 | `packages/desktop/src/main/index.ts` | 注册 custom protocol、requestSingleInstanceLock、open-url/second-instance 监听、state→window 映射、冷启动缓存、删除 createLoginWindow、删除 hasAuthToken 分支、删除 LoginSuccess/Logout IPC 窗口切换逻辑 |
 | `packages/desktop/src/preload/index.ts` | 暴露 openExternal、registerOAuthState、onOAuthCallback、notifyRendererReady；删除 loginSuccess、logout |
@@ -610,7 +610,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
 | `packages/ui/src/WelcomeScreen.tsx` | 改造为 LoginDialog |
 | `packages/ui/src/Root.tsx` | 删除 mock 登录逻辑和 useState user，改用 Zustand store；新增常驻的 OAuth 回调监听 + notifyRendererReady |
 | `packages/ui/src/store/index.ts` | 删除 MOCK_USER |
-| `AGENTS.md` | 更新 window.zcode 允许列表（新增 OAuth 方法，删除 loginSuccess），更新"包括登录窗口"描述 |
+| `AGENTS.md` | 更新 window.forge 允许列表（新增 OAuth 方法，删除 loginSuccess），更新"包括登录窗口"描述 |
 
 ### 删除的内容
 
@@ -683,7 +683,7 @@ export const BIGMODEL_OAUTH_CONFIG = {
 | Auth 仅通过 Providers | ✅ UI 通过 IPlatformService + usePlatform() hook + useOAuth() hook |
 | Main 进程只做调度 | ✅ OAuth 业务在 host process 的 OAuthService，main 只做 deep link 捕获、state→window 路由、冷启动缓存 |
 | 业务服务在 host process | ✅ IOAuthService 按新增服务 Checklist 注册 |
-| window.zcode 允许列表 | ✅ 新增方法并同步更新 AGENTS.md |
+| window.forge 允许列表 | ✅ 新增方法并同步更新 AGENTS.md |
 | 频道名集中 channels.ts | ✅ ServiceChannels + PlatformChannels |
 | 依赖注入解决兼容 | ✅ IPlatformService + IServiceAccessor 模式 |
 | 多 OS 兼容 | ✅ macOS open-url / Windows+Linux second-instance + process.argv |

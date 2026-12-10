@@ -18,7 +18,7 @@ The chat area has several kinds of non-body timeline dividers: context compactio
 
 ## Stable identity
 
-- `ZCodePersistedMessage.id` stores the protocol-side original `messageId`. On snapshot restore, that id is preferred, so live messages and restored messages never use different ids.
+- `ForgePersistedMessage.id` stores the protocol-side original `messageId`. On snapshot restore, that id is preferred, so live messages and restored messages never use different ids.
 - When an old snapshot has no `id`, the UI generates a fallback id from the timeline semantics:
   - `context_compaction`: `operationId`
   - `goal_verification`: `targetId + goalIteration`; `verificationId` only denotes the verifier attempt

@@ -23,7 +23,7 @@ import { useSparkIntl } from "@/i18n/IntlProvider.js";
 // The design tool row (docs/browser-use/2026-11-03-browser-design-mode-spec.md): properties-panel toggle, version, paging, device presets.
 // Pure display: state and actions all come from useBrowserDesignMode.
 
-const ALL_VARIANTS_VALUE = "__zcode-all-variants__";
+const ALL_VARIANTS_VALUE = "__forge-all-variants__";
 
 function ToolButton({
   active,

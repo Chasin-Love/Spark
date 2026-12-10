@@ -47,7 +47,7 @@ import { isHttpOrHttpsUrl } from "./desktopSafetyPolicy.js";
 import { isVendorOffError } from "./vendorOffError.js";
 
 export const HELP_TOGGLE_DEV_TOOLS_MENU_ID = "help.toggle-dev-tools";
-export const HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID = "help.toggle-zcode-stdio-tap";
+export const HELP_TOGGLE_SPARK_STDIO_TAP_MENU_ID = "help.toggle-forge-stdio-tap";
 const SPARK_ENDPOINT_PROMPT_WIDTH = 460;
 const SPARK_ENDPOINT_PROMPT_HEIGHT = 210;
 const CODING_PLAN_WEBVIEW_PARTITION = "persist:spark-coding-plan";
@@ -451,13 +451,13 @@ function buildSparkEndpointPromptHtml(currentValue: string): string {
     </form>
     <script>
       const input = document.getElementById("endpoint");
-      const submit = (value) => { document.title = "zcode-endpoint-submit:" + encodeURIComponent(value); };
+      const submit = (value) => { document.title = "forge-endpoint-submit:" + encodeURIComponent(value); };
       document.getElementById("form").addEventListener("submit", (event) => {
         event.preventDefault();
         submit(input.value);
       });
       document.getElementById("cancel").addEventListener("click", () => {
-        document.title = "zcode-endpoint-cancel";
+        document.title = "forge-endpoint-cancel";
       });
       input.focus();
       input.select();
@@ -501,16 +501,16 @@ function showSparkEndpointPromptWindow(options: {
 
     promptWindow.on("closed", () => finish(undefined));
     promptWindow.on("page-title-updated", (event, title) => {
-      if (title === "zcode-endpoint-cancel") {
+      if (title === "forge-endpoint-cancel") {
         event.preventDefault();
         finish(undefined);
         return;
       }
-      if (!title.startsWith("zcode-endpoint-submit:")) {
+      if (!title.startsWith("forge-endpoint-submit:")) {
         return;
       }
       event.preventDefault();
-      finish(decodeURIComponent(title.slice("zcode-endpoint-submit:".length)));
+      finish(decodeURIComponent(title.slice("forge-endpoint-submit:".length)));
     });
 
     // Electron menu commands fire in the main process, and calling the renderer's window.prompt may be disabled or unfocused, showing as a dead click.
@@ -614,7 +614,7 @@ export async function executeDesktopCommand(options: {
       patch: Partial<Pick<AppSettings, "sparkEndpointOrigin" | "desktopZoomLevel">>,
     ): Promise<void>;
   };
-  zcodeEndpointEnvBaseOrigin?: string | null;
+  forgeEndpointEnvBaseOrigin?: string | null;
   credentialsDir: string;
   currentApplicationLocale: Locale;
   /** Remote-control diagnostics: pull logs from the paired phone and export them (the window id is the command's source window). */
@@ -714,7 +714,7 @@ export async function executeDesktopCommand(options: {
         options.currentApplicationLocale,
         await resolveCurrentSparkEndpointOrigin({
           ...options.settingService,
-          envBaseOrigin: options.zcodeEndpointEnvBaseOrigin,
+          envBaseOrigin: options.forgeEndpointEnvBaseOrigin,
         }),
       );
       return;

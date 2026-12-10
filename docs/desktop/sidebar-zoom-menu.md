@@ -2,7 +2,7 @@
 
 ## Background
 
-Desktop already supports page zoom through the View menu and `Cmd/Ctrl + +/-/0`, with internal levels `[-3, 5]` and a per-level factor of `1.1 ^ level`. The sidebar avatar menu previously removed the old `zcode-zoom-level` localStorage preference; the lightweight menu later restored only reuses the current window system zoom commands, so after the user adjusts through the menu or shortcuts, the next restart goes back to the default size.
+Desktop already supports page zoom through the View menu and `Cmd/Ctrl + +/-/0`, with internal levels `[-3, 5]` and a per-level factor of `1.1 ^ level`. The sidebar avatar menu previously removed the old `forge-zoom-level` localStorage preference; the lightweight menu later restored only reuses the current window system zoom commands, so after the user adjusts through the menu or shortcuts, the next restart goes back to the default size.
 
 ## Goals
 
@@ -16,7 +16,7 @@ Desktop already supports page zoom through the View menu and `Cmd/Ctrl + +/-/0`,
 
 - No changes to the Web / phone browsers' own zoom capabilities.
 - No changes to the Web remote-control replayable restore chain, and no zoom state added to the remote-control chain.
-- The old settings page Interface zoom preference and `zcode-zoom-level` localStorage reads/writes are not restored.
+- The old settings page Interface zoom preference and `forge-zoom-level` localStorage reads/writes are not restored.
 - The phone Web remote-control replayable restore semantics do not spread into the desktop continuous main chain; the zoom preference only affects the desktop BrowserWindow.
 
 ## Implementation

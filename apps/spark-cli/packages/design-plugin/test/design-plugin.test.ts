@@ -52,7 +52,7 @@ describe("design 插件结构", () => {
 
 describe("design 官方插件内容与加载", () => {
   it("manifest 与 package 版本一致，只声明技能，不声明 MCP、不需要配置", () => {
-    const manifest = JSON.parse(readFileSync(join(pluginRoot, ".zcode-plugin", "plugin.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(pluginRoot, ".forge-plugin", "plugin.json"), "utf8"));
     const pkg = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8"));
     expect(manifest.name).toBe("design");
     expect(manifest.version).toBe(pkg.version);
@@ -65,9 +65,9 @@ describe("design 官方插件内容与加载", () => {
     expect(existsSync(join(pluginRoot, ".mcp.json"))).toBe(false);
   });
 
-  it(".zcode-plugin 与 .claude-plugin 两份宿主清单逐字节一致", () => {
-    const zcode = readFileSync(join(pluginRoot, ".zcode-plugin", "plugin.json"), "utf8");
-    expect(readFileSync(join(pluginRoot, ".claude-plugin", "plugin.json"), "utf8")).toBe(zcode);
+  it(".forge-plugin 与 .claude-plugin 两份宿主清单逐字节一致", () => {
+    const forge = readFileSync(join(pluginRoot, ".forge-plugin", "plugin.json"), "utf8");
+    expect(readFileSync(join(pluginRoot, ".claude-plugin", "plugin.json"), "utf8")).toBe(forge);
   });
 
   it("入口技能 frontmatter 声明 design，并按产物把对话内视图与 pptx 排除在外", () => {
@@ -137,7 +137,7 @@ describe("design 官方插件内容与加载", () => {
 
   it("不残留 Zwork 平台专有写法，也不点名只有某一个宿主才有的工具", () => {
     const banned =
-      /skill:\/\/|deliver_file|zwork|memory_change|browser_tool|process\.exec|ask_user_question|tool_search|image_recognition|update_run_checklist|propose_work_plan|artifactCard|generate_image_seedream|search_image|control-browser|zcode-file-citation|在 Browser 中|AskUserQuestion|TodoWrite|ToolSearch/i;
+      /skill:\/\/|deliver_file|zwork|memory_change|browser_tool|process\.exec|ask_user_question|tool_search|image_recognition|update_run_checklist|propose_work_plan|artifactCard|generate_image_seedream|search_image|control-browser|forge-file-citation|在 Browser 中|AskUserQuestion|TodoWrite|ToolSearch/i;
     const hits = ruleFiles().filter((file) =>
       banned.test(readFileSync(file, "utf8")),
     );
@@ -147,11 +147,11 @@ describe("design 官方插件内容与加载", () => {
     expect(namesTool.map((file) => file.slice(skillRoot.length).replace(/^\//, ""))).toEqual(["references/image.md"]);
   });
 
-  it("产出约定：file:// Directly openable, the data-zcode-design marker, section.slide / data-variant / CSS variables; the entry names these conventions", () => {
+  it("产出约定：file:// Directly openable, the data-forge-design marker, section.slide / data-variant / CSS variables; the entry names these conventions", () => {
     // Since 0.8.0, output conventions merge into the Output section of the entry; the slide marker lives in deck.md.
     const entry = read("SKILL.md");
     const output = entry.slice(entry.indexOf("## Output"), entry.indexOf("## Evidence"));
-    for (const phrase of ["file://", 'type="module"', "fetch", "<html data-zcode-design>", "data-variant", "CSS custom properties"]) {
+    for (const phrase of ["file://", 'type="module"', "fetch", "<html data-forge-design>", "data-variant", "CSS custom properties"]) {
       expect(output, phrase).toContain(phrase);
     }
     // The host design mode counts pages by section.slide; slides only recognize this one form.
@@ -160,7 +160,7 @@ describe("design 官方插件内容与加载", () => {
     expect(deck).not.toContain("<section data-slide>");
     expect(read("references/page.md")).toContain("no deck markers");
     expect(entry).toContain("file://");
-    expect(entry).toContain("data-zcode-design");
+    expect(entry).toContain("data-forge-design");
     expect(entry.split("\n").length).toBeLessThanOrEqual(500);
     expect([...(entry.match(/^description: "([^"]+)"/m)?.[1] ?? "")].length).toBeLessThanOrEqual(1024);
   });
@@ -177,7 +177,7 @@ describe("design 官方插件内容与加载", () => {
   });
 
   it("adapt-canvas.mjs 校验模板哈希并写出适配副本，已存在的输出不覆盖", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-design-canvas-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-design-canvas-"));
     try {
       const out = join(dir, "canvas.html");
       const script = join(skillRoot, "scripts", "adapt-canvas.mjs");

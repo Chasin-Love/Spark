@@ -75,8 +75,8 @@ These two items first get their state model and impact surface agreed together, 
   The old implementation's locked-read test was confirmed failing first; the stale-error test was also confirmed failing before the fix.
 - Focused Repository / Runtime / default selection / service config regression: 5 files, 46 tests passing.
 - Widened Provider Node and config distribution regression: 276 of 277 tests in 31 files passing.
-  The only failure is the built-in Map line-break assertion in `zcode-builtin-map-formatting.test.ts`; that test,
-  `config/provider/zcode-builtin.json` and `packages/model-option-map` are byte-identical to the hotfix baseline and were not modified this round.
+  The only failure is the built-in Map line-break assertion in `forge-builtin-map-formatting.test.ts`; that test,
+  `config/provider/forge-builtin.json` and `packages/model-option-map` are byte-identical to the hotfix baseline and were not modified this round.
 - `pnpm typecheck`, `pnpm lint` (0 errors), `pnpm architecture:check --changed` pass; the changed files' format check passes.
 - Self-review added the in-flight poll protection and the successful-write generation check (discarding both stale successes and stale failures); no second config cache was added.
 - Linux file IO and child-process verification pass; Windows/macOS on-device and desktop/phone end-to-end were not run and are not claimed as covered.

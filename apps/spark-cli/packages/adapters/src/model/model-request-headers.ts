@@ -1,7 +1,7 @@
 const MODEL_AUTH_HEADER_NAMES = new Set(["authorization", "x-api-key"]);
-export const MODEL_QUERY_SOURCE_HEADER = "x-zcode-query-source";
+export const MODEL_QUERY_SOURCE_HEADER = "x-forge-query-source";
 /** Session capability labels (docs/design/v2/model/session-features-header.md).*/
-export const MODEL_SESSION_FEATURES_HEADER = "x-zcode-session-features";
+export const MODEL_SESSION_FEATURES_HEADER = "x-forge-session-features";
 /** Attribution headers generatable only by the call context: provider static values and SDK defaults are all stripped, with no fallback when missing.*/
 const MODEL_CONTEXT_OWNED_HEADER_NAMES = new Set([
   MODEL_QUERY_SOURCE_HEADER,

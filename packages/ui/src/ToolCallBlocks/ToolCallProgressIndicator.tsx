@@ -1,5 +1,5 @@
-import type { ToolProgress } from "@spark/shared/zcode-protocol-v4";
-import { toolProgressSchema } from "@spark/shared/zcode-protocol-v4";
+import type { ToolProgress } from "@spark/shared/forge-protocol-v4";
+import { toolProgressSchema } from "@spark/shared/forge-protocol-v4";
 
 export const TID_TOOL_CALL_PROGRESS = "tool-call-progress";
 

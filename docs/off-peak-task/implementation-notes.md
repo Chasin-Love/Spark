@@ -55,7 +55,7 @@
 用户会话 turn ──模型 tool_use OffPeakCreate/OffPeakList──▶ core/tool/handlers/off-peak.ts
       │  （offPeakTurn 拒 Create；automationTurn 放行=组合玩法 D49-3）
       ▼
-bootstrap/zcode-protocol/offpeak-port.ts（activeOffPeakTaskId 递归拒；无标题冻结/无绑定检查）
+bootstrap/forge-protocol/offpeak-port.ts（activeOffPeakTaskId 递归拒；无标题冻结/无绑定检查）
       │ requestClient offPeak/create|list
       ▼
 services sparkAgentService offPeak/* handler（缺省解析：yolo / allowed_models 末位 / 最高档；
@@ -70,8 +70,8 @@ services sparkAgentService offPeak/* handler（缺省解析：yolo / allowed_mod
 | --- | --- | --- |
 | contracts | `apps/spark-cli/packages/contracts/src/tools/off-peak.ts` + `interfaces/off-peak.port.ts` | Tool schema (title/prompt required, permissionMode/model/thoughtLevel optional) and the OffPeakPort discriminated union |
 | core | `core/src/tool/handlers/off-peak.ts`, `runtime/methods/turn-loop-state.ts` (isOffPeakCreateRestrictedTurn + OFF_PEAK_MUTATION_TOOL_NAMES) | handler final rejection boundary + three turn signals; registration gate `includeOffPeak = Boolean(deps.offPeakPort)` |
-| bootstrap | `zcode-protocol/offpeak-port.ts`, `server-operations.ts` (port injected only when offPeakToolEnabled), `zcode-protocol-v4/commands/prompt-turn.ts` (activeOffPeakTaskId + denylist) | Protocol bridge and turn identity maintenance; flag default no-injection = fail-closed |
-| services | `zcodeAgentService.ts` (offPeak/create|list handler, offPeakToolEnabled delivery+compat, default resolution), `automationToolPolicy.ts` (OFF_PEAK_MUTATION_TOOL_NAMES standalone constant), `node.ts` (forward-reference holder injection) | host-side orchestration; **OffPeakCreate is never mixed into any copy of AUTOMATION_MUTATION_TOOL_NAMES** |
+| bootstrap | `forge-protocol/offpeak-port.ts`, `server-operations.ts` (port injected only when offPeakToolEnabled), `forge-protocol-v4/commands/prompt-turn.ts` (activeOffPeakTaskId + denylist) | Protocol bridge and turn identity maintenance; flag default no-injection = fail-closed |
+| services | `forgeAgentService.ts` (offPeak/create|list handler, offPeakToolEnabled delivery+compat, default resolution), `automationToolPolicy.ts` (OFF_PEAK_MUTATION_TOOL_NAMES standalone constant), `node.ts` (forward-reference holder injection) | host-side orchestration; **OffPeakCreate is never mixed into any copy of AUTOMATION_MUTATION_TOOL_NAMES** |
 | host | `packages/desktop/src/host/index.ts` dispatches `toolDenylist: ["CronCreate","OffPeakCreate"]` | D45+D49-2 symmetric main landing point |
 | UI | `ui/src/ToolCallBlocks/renderers/offpeak-create.tsx`, `v4/ConversationTurnGroup.tsx` (resolveOffPeakTurnCards), `settings/AutomationsSection.tsx` (resolveOffPeakDetailNavigation) | Static turn-tail card and idle tab edit navigation |
 

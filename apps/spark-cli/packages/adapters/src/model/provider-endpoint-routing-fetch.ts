@@ -1,6 +1,6 @@
 import type { ProviderEndpointRoutingPort, TraceContext } from "@spark/contracts";
 
-const TRACE_HEADER = "x-zcode-trace-id";
+const TRACE_HEADER = "x-forge-trace-id";
 
 export type ProviderEndpointRoutingFetch = typeof globalThis.fetch;
 

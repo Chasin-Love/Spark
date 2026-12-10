@@ -17,7 +17,7 @@ Example (isolated HOME probe, host passing `mode: "yolo"`, environment variables
 | `storage.sessionDbPath`                                             | back to the default path when `SPARK_STORAGE_DIR` is set |
 | `network.httpProxy`                                                 | dropped when `SPARK_HTTP_TIMEOUT` is set |
 
-Desktop always passes `mode` when creating a session (the `createWorkspaceZCodeApp` call in `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`), which becomes `cliOverrides.permission` through `createConfigCliOverrides`, so the first row affects every Desktop session.
+Desktop always passes `mode` when creating a session (the `createWorkspaceForgeApp` call in `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`), which becomes `cliOverrides.permission` through `createConfigCliOverrides`, so the first row affects every Desktop session.
 
 ## Evidence
 

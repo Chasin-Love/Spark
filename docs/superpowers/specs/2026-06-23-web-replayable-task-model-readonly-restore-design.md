@@ -23,7 +23,7 @@ and real runtime restore is deferred until the user or the toolbar selects an av
   `resumeModelPolicy: "task-index" | "ui-resolved-only"`。
 - The default policy is `"task-index"`, keeping current behavior.
 - Only when `clientMode === "web-remote-replayable"` and the policy is
-  `"ui-resolved-only"` does `zcodeTaskServiceAdapter.getTaskSnapshot` stop backfilling
+  `"ui-resolved-only"` does `forgeTaskServiceAdapter.getTaskSnapshot` stop backfilling
   the historical model from the task index.
 - `useTaskRestore` in the mobile replayable branch: if the pre-restore model resolution shows the historical model unavailable
   and there is no visible model fallback, the first-screen snapshot uses `"ui-resolved-only"`.
@@ -46,7 +46,7 @@ and real runtime restore is deferred until the user or the toolbar selects an av
 
 ## Boundaries
 
-- Do not modify the historical-session hard validation of `zcodeAgentService.resolveRuntimeModelConfig`.
+- Do not modify the historical-session hard validation of `forgeAgentService.resolveRuntimeModelConfig`.
 - Do not silently switch a historical session to the registry's first model.
 - Do not change the snapshot, resume, queue, or stream semantics of desktop `desktop-continuous`.
 - Do not sink task/model business state into the relay or desktop main.

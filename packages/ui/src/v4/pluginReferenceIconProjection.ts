@@ -1,6 +1,6 @@
 import { resolvePluginIconSource } from "@/lib/pluginIconSource.js";
 import type { SparkPluginReferenceCatalogEntry } from "@spark/shared";
-import type { ConversationRowsPartition } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRowsPartition } from "@spark/shared/forge-protocol-v4";
 import { memoizeByRows, type ConversationStoreStatus } from "@/v4/conversationProjectionStore.js";
 
 export function isSessionPluginCatalogReady(

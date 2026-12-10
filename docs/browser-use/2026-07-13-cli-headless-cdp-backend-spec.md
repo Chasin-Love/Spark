@@ -62,7 +62,7 @@ spark --browser-use=headless \
 - 未显式给路径时，adapter 按平台查找已安装的 Chrome/Chromium，以及 Playwright cache 中
   已存在的 Chromium；P0 不联网下载浏览器。
 - `--no-browser` 保持 OAuth 登录参数语义，不能复用为 Browser Use 开关。
-- `zcode app-server` / `zcode app-server --stdio` 使用该参数时 fail closed；不能为 Desktop、
+- `forge app-server` / `forge app-server --stdio` 使用该参数时 fail closed；不能为 Desktop、
   Web Remote 或 mobile shared-host 链路另起 CLI browser runtime。
 - 不新增环境变量；后续配置文件入口必须先定义优先级和来源审计。
 - 登录态注入参数 `--browser-state` / `--no-browser-state` 及默认文件规则见 `2026-11-17-cli-browser-state-spec.md`。
@@ -76,13 +76,13 @@ spark --browser-use=headless \
   id: `cdp:${runtimeId}`,
   generation,
   type: "cdp",
-  name: "ZCode Headless Chromium",
+  name: "Forge Headless Chromium",
   capabilities: {
     browser: [{ id: "viewport", description: "..." }],
     tab: []
   },
   metadata: {
-    provider: "zcode-cli",
+    provider: "forge-cli",
     launchMode: "managed",
     headless: "true"
   }
@@ -225,7 +225,7 @@ pnpm --dir apps/spark-cli test:browser-headless:linux
 ## 11. 实现与验证记录
 
 - CLI prompt、target 与 TUI 通过依赖注入把 managed `BrowserControlPort` 交给现有
-  `createZCodeApp`；app-server 在参数边界拒绝。
+  `createForgeApp`；app-server 在参数边界拒绝。
 - adapter 以一个 Chromium process + 每 session 一个 BrowserContext 管理 tab、generation、取消与
   close；snapshot ref 由 adapter 持有 ElementHandle，不暴露给页面 `globalThis`。
 - context、browser 和 late launch cleanup 都执行有界等待；单个 Playwright close 悬空时继续其它

@@ -20,9 +20,9 @@ import { createOfficialCommandEndpoint } from "../src/official-command-endpoint/
 import { createRegistryBackedTestApp as createSparkApp } from "./helpers/registry-backed-test-app.js";
 
 // The assembly layer of docs/design/v2/model/session-features-header.md "Supplementary rules for Sites deploy labels":
-// real official command endpoints + a fake zcode-server. On receiving a deploy command, the fake execution port POSTs with the endpoint address and token from the request env
-// like the zcode-site CLI, verifying create-app wires the endpoint callback to the session site_deploy label.
-const DEPLOY_COMMAND = "zcode-site deploy ./stage";
+// real official command endpoints + a fake forge-server. On receiving a deploy command, the fake execution port POSTs with the endpoint address and token from the request env
+// like the forge-site CLI, verifying create-app wires the endpoint callback to the session site_deploy label.
+const DEPLOY_COMMAND = "forge-site deploy ./stage";
 const USAGE = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -82,7 +82,7 @@ function completed(): ExecutionResult {
 }
 
 async function runScenario(upstreamStatus: number) {
-  const root = await mkdtemp(join(tmpdir(), "zcode-site-deploy-feature-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-site-deploy-feature-"));
   cleanups.push(() => rm(root, { force: true, recursive: true }));
   const sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
   cleanups.push(async () => sessionStore.close());

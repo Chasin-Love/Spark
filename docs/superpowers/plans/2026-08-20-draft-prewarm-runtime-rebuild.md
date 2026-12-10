@@ -121,7 +121,7 @@ runtime 换代时触发重建，并在重建期间给出 `rebuilding=true` 供�
 - Test: `packages/ui/test/v4DraftRuntimeRebuildGate.test.ts`
 
 **Interfaces:**
-- Consumes: `useZCodeSessionStore`（`@/store/zcodeSessionStore.js`）的 `invalidateDraftRuntime(workspacePath, workspaceIdentity?)`；`onRuntimeRestart: (listener: () => void) => () => void`
+- Consumes: `useForgeSessionStore`（`@/store/forgeSessionStore.js`）的 `invalidateDraftRuntime(workspacePath, workspaceIdentity?)`；`onRuntimeRestart: (listener: () => void) => () => void`
 - Produces:
   ```ts
   export const DRAFT_RUNTIME_REBUILD_TIMEOUT_MS = 5000;
@@ -154,8 +154,8 @@ const mocks = vi.hoisted(() => ({
   invalidateDraftRuntime: vi.fn(),
 }));
 
-vi.mock("@/store/zcodeSessionStore.js", () => ({
-  useZCodeSessionStore: {
+vi.mock("@/store/forgeSessionStore.js", () => ({
+  useForgeSessionStore: {
     getState: () => ({ invalidateDraftRuntime: mocks.invalidateDraftRuntime }),
   },
 }));
@@ -309,7 +309,7 @@ Expected: FAIL —— 无法解析 `@/v4/composer/useDraftRuntimeRebuildGate.js`
 
 ```ts
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useForgeSessionStore } from "@/store/forgeSessionStore.js";
 
 /**
  * 重建上限：实测 agent start→ready 约 550-650ms，createSession 再数百 ms，
@@ -370,7 +370,7 @@ export function useDraftRuntimeRebuildGate(params: {
         // 超时只解除门禁：重建仍在进行，迟到的 binding 会照常更新 effectiveSessionId。
         setRebuilding(false);
       }, timeoutMs);
-      useZCodeSessionStore.getState().invalidateDraftRuntime(workspacePath, workspaceIdentity);
+      useForgeSessionStore.getState().invalidateDraftRuntime(workspacePath, workspaceIdentity);
     });
   }, [
     clearTimer,

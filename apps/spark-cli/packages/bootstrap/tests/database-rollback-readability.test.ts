@@ -8,12 +8,12 @@ import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSessionId } from "@spark/contracts";
-import { zcodeMessageWithPartsSchema } from "@spark/shared";
+import { forgeMessageWithPartsSchema } from "@spark/shared";
 import { SQLITE_MIGRATIONS } from "../../adapters/src/storage/session-store/migrations.js";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { mapMessageWithParts as oldMap } from "../../adapters/tests/fixtures/staging-backup-model-readers.mjs";
 import { TASK_INDEX_SCHEMA } from "../../../../../packages/services/src/session/tasksDatabase/schema-v1.js";
-import { mapMessageWithParts } from "../src/zcode-protocol/message-mapper.js";
+import { mapMessageWithParts } from "../src/forge-protocol/message-mapper.js";
 
 const exec = promisify(execFile);
 const migrationId = "0020_provider_model_selection";
@@ -31,7 +31,7 @@ describe("DB109：配置可失效，回滚和再升级的内容读取不可报�
   let db: DatabaseSync;
   let store: Awaited<ReturnType<typeof createSqliteSessionStore>> | undefined;
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-readability-"));
+    root = await mkdtemp(join(tmpdir(), "forge-readability-"));
     path = join(root, "session.sqlite");
     db = new DatabaseSync(path);
     db.exec(
@@ -75,7 +75,7 @@ describe("DB109：配置可失效，回滚和再升级的内容读取不可报�
   async function readCurrent() {
     const messages = await store!.messages({ sessionID });
     return messages.map((message) =>
-      zcodeMessageWithPartsSchema.parse(mapMessageWithParts(message)),
+      forgeMessageWithPartsSchema.parse(mapMessageWithParts(message)),
     );
   }
 

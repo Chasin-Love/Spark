@@ -116,7 +116,7 @@ async function listMissingReleaseAssets(
   }
   const missing: string[] = [];
   for (const target of targets) {
-    const fileName = `zcode-server-${target}.tar.gz`;
+    const fileName = `forge-server-${target}.tar.gz`;
     if (!listed.has(target)) missing.push(`${target}（descriptor 未列出）`);
     else if (!(await exists(join(releaseDir, fileName)))) missing.push(fileName);
   }

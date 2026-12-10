@@ -36,7 +36,7 @@ Acceptance: CWP02 updated its title-trigger assertions; the supplementary pendin
 | Change                | The "项目 / 任务" (Projects / Tasks) second-level sections in `Project + By project` support drag-to-reorder with the user order persisted; devices share the order, but each device expands/collapses independently |
 | User-visible surfaces | Desktop and shared Web workspace sidebar; the shared task-purpose label synchronously shows as "任务 / Tasks"                                     |
 | Existing docs         | `docs/ui/sidebar-task-view-switcher.md`、`docs/superpowers/specs/2026-07-10-non-project-conversation-workspace-design.md` |
-| State owner           | Renderer-local `zcode-sidebar-purpose-section-preferences`                                                                |
+| State owner           | Renderer-local `forge-sidebar-purpose-section-preferences`                                                                |
 | Out of scope          | mobile `/remote` drag layout, cross-window realtime sync, Host/Agent/protocol state, other "对话" (Conversations) copy                        |
 
 The internal `workspacePurpose=conversation` semantics stay unchanged; the shared task-purpose section/workspace label and the desktop sidebar empty-state and create-entry copy are changed from

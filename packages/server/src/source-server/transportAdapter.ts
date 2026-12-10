@@ -167,7 +167,7 @@ export interface CreateSourceServerTransportAdapterOptions {
 
 const SERVER_ROOT_READ_PATH = "~/.spark/server";
 const SERVER_ROOT_SHELL = '"$HOME/.spark/server"';
-const SERVER_BIN_SHELL = '"$HOME/.spark/server/bin/zcode"';
+const SERVER_BIN_SHELL = '"$HOME/.spark/server/bin/forge"';
 const STALE_BOOTSTRAP_AGE_MS = 30 * 60 * 1_000;
 const INSTALL_PROGRESS_MESSAGES: Record<SourceServerInstallProgress["phase"], string> = {
   "verify-archive": "Verifying Source Server archive",
@@ -257,8 +257,8 @@ class BackendSourceServerTransportAdapter implements SourceServerTransportAdapte
     const operationId = `${process.pid}-${Date.now()}`;
     const bootstrapRootShell = `${SERVER_ROOT_SHELL}/.bootstrap-${operationId}`;
     const bootstrapDirShell = `${bootstrapRootShell}/extract`;
-    const remoteArchive = `~/.spark/server/.bootstrap-${operationId}/zcode-server.tar.gz`;
-    const remoteArchiveShell = `${bootstrapRootShell}/zcode-server.tar.gz`;
+    const remoteArchive = `~/.spark/server/.bootstrap-${operationId}/forge-server.tar.gz`;
+    const remoteArchiveShell = `${bootstrapRootShell}/forge-server.tar.gz`;
     const cleanupCommand = `rm -rf ${bootstrapRootShell}`;
     const cleanupStaleBootstrapRootsCommand =
       "now_ms=$(($(date +%s) * 1000)); " +
@@ -361,7 +361,7 @@ class BackendSourceServerTransportAdapter implements SourceServerTransportAdapte
       `tar -xzf ${remoteArchiveShell} -C ${bootstrapDirShell} --strip-components=1`,
       // Bug cause: update now restarts the full daemon; without passing the existing transport capability boundary to the target
       // bootstrap CLI, WSL/Docker would wrongly try registering an unavailable systemd user service at handoff.
-      `${this.kind === "ssh" ? "" : "SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "}${bootstrapDirShell}/bin/zcode update --from-archive ${remoteArchiveShell}${options.force ? " --force" : ""}${options.allowDowngrade ? " --allow-downgrade" : ""} --server-root ${SERVER_ROOT_SHELL} --json --progress --prepare-credentials`,
+      `${this.kind === "ssh" ? "" : "SPARK_SERVER_SKIP_SERVICE_REGISTRATION=1 "}${bootstrapDirShell}/bin/forge update --from-archive ${remoteArchiveShell}${options.force ? " --force" : ""}${options.allowDowngrade ? " --allow-downgrade" : ""} --server-root ${SERVER_ROOT_SHELL} --json --progress --prepare-credentials`,
     ].join(" && ");
     // after upload, the command still needs extraction, whole-tree verification and daemon replacement; stages must be consumed live, not shown only at exit.
     const result = await collectCommand(await backend.exec(command), (line) => {

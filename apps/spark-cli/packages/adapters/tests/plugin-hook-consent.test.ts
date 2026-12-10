@@ -9,7 +9,7 @@ import {
 import type { LoadedPlugin } from "../src/plugins/index.js";
 
 const THIRD_PARTY = "some-third-party-marketplace";
-const OFFICIAL = "zcode-plugins-official";
+const OFFICIAL = "spark-plugins-official";
 
 function stubLoaded(marketplace: string, id = "demo-plugin"): LoadedPlugin {
   return { id, marketplace } as unknown as LoadedPlugin;

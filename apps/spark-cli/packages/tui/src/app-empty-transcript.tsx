@@ -18,13 +18,13 @@ export const SPARK_LOGO_LINES = [
   "╚══════╝╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝",
 ] as const;
 /** Kept under the old export name so existing callers keep working; the art is the neutral default. */
-export const ZCODE_LOGO_LINES = SPARK_LOGO_LINES;
+export const FORGE_LOGO_LINES = SPARK_LOGO_LINES;
 /** Default name keeps the banner art; any other configured name renders as plain text. */
 export function productLogoLines(name: string = tuiProductName()): readonly string[] {
   return name === DEFAULT_PRODUCT_NAME ? SPARK_LOGO_LINES : [name];
 }
 
-const EMPTY_TRANSCRIPT_LOGO_MIN_HEIGHT = ZCODE_LOGO_LINES.length;
+const EMPTY_TRANSCRIPT_LOGO_MIN_HEIGHT = FORGE_LOGO_LINES.length;
 
 export function EmptyTranscriptLogo({
   animated = false,

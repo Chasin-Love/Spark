@@ -17,7 +17,7 @@ Applies to the candidate panels triggered by `@`, `$`, `#`, `/` in the input box
 the "keeps the wheel scroll position when candidates refresh" case:
 
 1. Put 40 files with the same prefix in the workspace, type `@prefix` to get a long list.
-2. Wheel-scroll to the middle for real; remove the last file via `.zcodeignore` (so the refresh result differs from before), then broadcast `state:projects` through the Host.
+2. Wheel-scroll to the middle for real; remove the last file via `.forgeignore` (so the refresh result differs from before), then broadcast `state:projects` through the Host.
 3. Wait until the list loses that entry (proving the new result replaced it), then assert the scroll position is unchanged and no loading placeholder appeared.
 4. Press the down key 15 times in a row; the selected item stays in the viewport each time.
 5. Scroll to the middle again and type more; the list returns to the top with the first item visible.

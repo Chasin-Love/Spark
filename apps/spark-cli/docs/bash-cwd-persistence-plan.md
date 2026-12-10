@@ -137,7 +137,7 @@ Add a test in `exec.test.ts`, using a temp directory and the real `NodeExecution
 
 ```ts
 it("captures final cwd for successful foreground shell commands when requested", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-"));
   const child = join(root, "child");
   await mkdir(child);
 
@@ -167,7 +167,7 @@ This test guarantees the generic `mode: "shell"` behavior is unchanged, to avoid
 
 ```ts
 it("does not capture cwd for generic shell commands by default", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-default-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-default-"));
   const child = join(root, "child");
   await mkdir(child);
 
@@ -202,7 +202,7 @@ import { join } from "node:path";
 
 ```ts
 it("does not capture cwd when the shell command exits non-zero", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-fail-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-fail-"));
   const child = join(root, "child");
   await mkdir(child);
 
@@ -293,8 +293,8 @@ function createCwdCapturePlan(
 
   const cwdCaptureDir = tmpdir();
   mkdirSync(cwdCaptureDir, { recursive: true });
-  const cwdFilePath = join(cwdCaptureDir, `zcode-${crypto.randomUUID()}-cwd`);
-  const wrappedCommand = `${request.command.command}\n__zcode_status=$?\nif [ "$__zcode_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi\nexit "$__zcode_status"`;
+  const cwdFilePath = join(cwdCaptureDir, `forge-${crypto.randomUUID()}-cwd`);
+  const wrappedCommand = `${request.command.command}\n__forge_status=$?\nif [ "$__forge_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi\nexit "$__forge_status"`;
 
   return {
     command: {
@@ -435,7 +435,7 @@ Add in `bash-handler.test.ts`:
 
 ```ts
 it("updates session cwd from successful foreground Bash execution", async () => {
-  const nextCwd = resolve("/tmp/zcode-next-cwd");
+  const nextCwd = resolve("/tmp/forge-next-cwd");
   let observedCwd: string | undefined;
   let capturedRequest: ExecutionRequest | undefined;
   const executionPort: ExecutionPort = {
@@ -450,7 +450,7 @@ it("updates session cwd from successful foreground Bash execution", async () => 
   };
 
   await bashHandler(
-    { command: "cd /tmp/zcode-next-cwd" } satisfies BashInput,
+    { command: "cd /tmp/forge-next-cwd" } satisfies BashInput,
     contextWith(executionPort, {
       setWorkingDirectory: (cwd) => {
         observedCwd = cwd;
@@ -580,7 +580,7 @@ Add a runtime integration test, using a fake execution port to observe the secon
 
 ```ts
 it("persists Bash cwd updates across tool calls in the same runtime", async () => {
-  const root = resolve("/tmp/zcode-runtime-cwd-root");
+  const root = resolve("/tmp/forge-runtime-cwd-root");
   const child = resolve(root, "child");
   const observedCwds: string[] = [];
   const executionPort: ExecutionPort = {
@@ -733,10 +733,10 @@ Expected: all PASS。
 In an environment where the spark CLI can run, execute a minimal real trace:
 
 ```bash
-spark --prompt "Use Bash to run: mkdir -p /tmp/zcode-cwd-smoke/child && cd /tmp/zcode-cwd-smoke/child. Then use Bash to run: pwd."
+spark --prompt "Use Bash to run: mkdir -p /tmp/forge-cwd-smoke/child && cd /tmp/forge-cwd-smoke/child. Then use Bash to run: pwd."
 ```
 
-Expected: the stdout of the second Bash result is `/tmp/zcode-cwd-smoke/child`.
+Expected: the stdout of the second Bash result is `/tmp/forge-cwd-smoke/child`.
 
 ## Shell / cwd Dependency Impact Review
 

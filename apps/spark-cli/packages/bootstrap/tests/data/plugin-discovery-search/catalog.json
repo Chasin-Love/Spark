@@ -15,14 +15,14 @@
       "name": "mimosa",
       "displayName": "Code Security Protection",
       "category": "developer-tools",
-      "description": "Local-first security guardrails for ZCode with pre-write hooks, end-of-turn review, Git gates, commands, a security-scan skill, and an optional MCP server for sealed deep scans.",
+      "description": "Local-first security guardrails for Forge with pre-write hooks, end-of-turn review, Git gates, commands, a security-scan skill, and an optional MCP server for sealed deep scans.",
       "displayNameI18n": {
         "en": "Code Security Protection",
         "zh-CN": "代码安全防护"
       },
       "descriptionI18n": {
-        "en": "Local-first security guardrails for ZCode with pre-write hooks, end-of-turn review, Git gates, commands, a security-scan skill, and an optional MCP server for sealed deep scans.",
-        "zh-CN": "面向 ZCode 的本地优先代码安全防线，提供写入前 Hook、任务收尾复查、Git 门禁、命令、安全扫描 Skill，以及用于密封深扫的可选 MCP 服务。"
+        "en": "Local-first security guardrails for Forge with pre-write hooks, end-of-turn review, Git gates, commands, a security-scan skill, and an optional MCP server for sealed deep scans.",
+        "zh-CN": "面向 Forge 的本地优先代码安全防线，提供写入前 Hook、任务收尾复查、Git 门禁、命令、安全扫描 Skill，以及用于密封深扫的可选 MCP 服务。"
       }
     },
     {
@@ -46,19 +46,19 @@
     {
       "name": "video2code",
       "category": "productivity",
-      "description": "基于 ZCode 内置 Browser Use WebView 录制 WebM 并用 ffmpeg 转成 MP4/URL 复刻；无需 Playwright 或外部 Chromium",
+      "description": "基于 Forge 内置 Browser Use WebView 录制 WebM 并用 ffmpeg 转成 MP4/URL 复刻；无需 Playwright 或外部 Chromium",
       "descriptionI18n": {
-        "en": "Records WebM through ZCode's built-in Browser Use WebView and converts it to MP4 with ffmpeg for video/URL replication; no Playwright or external Chromium required.",
-        "zh-CN": "基于 ZCode 内置 Browser Use WebView 录制 WebM 并用 ffmpeg 转成 MP4/URL 复刻；无需 Playwright 或外部 Chromium"
+        "en": "Records WebM through Forge's built-in Browser Use WebView and converts it to MP4 with ffmpeg for video/URL replication; no Playwright or external Chromium required.",
+        "zh-CN": "基于 Forge 内置 Browser Use WebView 录制 WebM 并用 ffmpeg 转成 MP4/URL 复刻；无需 Playwright 或外部 Chromium"
       }
     },
     {
       "name": "autoresearch",
       "category": "developer-tools",
-      "description": "Autonomous experiment loop for ZCode: set a goal, pick a mechanical metric, and let the agent iterate. It measures, keeps what works, reverts what doesn't, and repeats. Provides init/run/log experiment tools (MCP), a loop protocol skill, guardrails (frozen benchmark, checks backpressure, memory injection, Stop continuation), and static + live dashboards.",
+      "description": "Autonomous experiment loop for Forge: set a goal, pick a mechanical metric, and let the agent iterate. It measures, keeps what works, reverts what doesn't, and repeats. Provides init/run/log experiment tools (MCP), a loop protocol skill, guardrails (frozen benchmark, checks backpressure, memory injection, Stop continuation), and static + live dashboards.",
       "descriptionI18n": {
-        "en": "Autonomous experiment loop for ZCode: set a goal, pick a mechanical metric, and let the agent iterate. It measures, keeps what works, reverts what doesn't, and repeats.",
-        "zh-CN": "ZCode 自主实验循环：设定目标与机械度量，让 agent 迭代。每一轮测量、保留有效改动、回滚无效改动，如此往复。"
+        "en": "Autonomous experiment loop for Forge: set a goal, pick a mechanical metric, and let the agent iterate. It measures, keeps what works, reverts what doesn't, and repeats.",
+        "zh-CN": "Forge 自主实验循环：设定目标与机械度量，让 agent 迭代。每一轮测量、保留有效改动、回滚无效改动，如此往复。"
       },
       "examplePrompts": [
         "Run an experiment loop to make this benchmark faster without breaking the checks",
@@ -371,12 +371,12 @@
       }
     },
     {
-      "name": "zcode-mcp-app-dev",
+      "name": "forge-mcp-app-dev",
       "category": "developer-tools",
-      "description": "Develop MCP Apps for ZCode with official SDKs and a small host-extension reference.",
+      "description": "Develop MCP Apps for Forge with official SDKs and a small host-extension reference.",
       "descriptionI18n": {
-        "en": "Develop MCP Apps for ZCode with official SDKs and a small host-extension reference.",
-        "zh-CN": "使用官方 SDK 开发 ZCode MCP App，附宿主扩展约定与独立构建指引。"
+        "en": "Develop MCP Apps for Forge with official SDKs and a small host-extension reference.",
+        "zh-CN": "使用官方 SDK 开发 Forge MCP App，附宿主扩展约定与独立构建指引。"
       }
     },
     {
@@ -397,126 +397,126 @@
       "name": "photocraft",
       "displayName": "PhotoCraft",
       "category": "productivity",
-      "description": "PhotoCraft image editing in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "PhotoCraft image editing in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "PhotoCraft",
         "zh-CN": "PhotoCraft"
       },
       "descriptionI18n": {
-        "en": "PhotoCraft image editing in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 PhotoCraft 进行图片编辑，支持打开工作区文件和通过宿主保存导出。"
+        "en": "PhotoCraft image editing in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 PhotoCraft 进行图片编辑，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "vectorcraft",
       "displayName": "VectorCraft",
       "category": "productivity",
-      "description": "VectorCraft vector illustration in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "VectorCraft vector illustration in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "VectorCraft",
         "zh-CN": "VectorCraft"
       },
       "descriptionI18n": {
-        "en": "VectorCraft vector illustration in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 VectorCraft 进行矢量绘图，支持打开工作区文件和通过宿主保存导出。"
+        "en": "VectorCraft vector illustration in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 VectorCraft 进行矢量绘图，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "pdfcraft",
       "displayName": "PdfCraft",
       "category": "productivity",
-      "description": "PdfCraft PDF editing in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "PdfCraft PDF editing in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "PdfCraft",
         "zh-CN": "PdfCraft"
       },
       "descriptionI18n": {
-        "en": "PdfCraft PDF editing in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 PdfCraft 进行PDF 编辑，支持打开工作区文件和通过宿主保存导出。"
+        "en": "PdfCraft PDF editing in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 PdfCraft 进行PDF 编辑，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "designcraft",
       "displayName": "DesignCraft",
       "category": "productivity",
-      "description": "DesignCraft page layout in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "DesignCraft page layout in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "DesignCraft",
         "zh-CN": "DesignCraft"
       },
       "descriptionI18n": {
-        "en": "DesignCraft page layout in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 DesignCraft 进行页面排版，支持打开工作区文件和通过宿主保存导出。"
+        "en": "DesignCraft page layout in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 DesignCraft 进行页面排版，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "wordcraft",
       "displayName": "WordCraft",
       "category": "productivity",
-      "description": "WordCraft word processing in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "WordCraft word processing in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "WordCraft",
         "zh-CN": "WordCraft"
       },
       "descriptionI18n": {
-        "en": "WordCraft word processing in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 WordCraft 进行文字处理，支持打开工作区文件和通过宿主保存导出。"
+        "en": "WordCraft word processing in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 WordCraft 进行文字处理，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "gridcraft",
       "displayName": "GridCraft",
       "category": "productivity",
-      "description": "GridCraft spreadsheets in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "GridCraft spreadsheets in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "GridCraft",
         "zh-CN": "GridCraft"
       },
       "descriptionI18n": {
-        "en": "GridCraft spreadsheets in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 GridCraft 进行电子表格，支持打开工作区文件和通过宿主保存导出。"
+        "en": "GridCraft spreadsheets in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 GridCraft 进行电子表格，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "deckcraft",
       "displayName": "DeckCraft",
       "category": "productivity",
-      "description": "DeckCraft presentations in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "DeckCraft presentations in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "DeckCraft",
         "zh-CN": "DeckCraft"
       },
       "descriptionI18n": {
-        "en": "DeckCraft presentations in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 DeckCraft 进行演示文稿，支持打开工作区文件和通过宿主保存导出。"
+        "en": "DeckCraft presentations in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 DeckCraft 进行演示文稿，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "cadcraft",
       "displayName": "CADCraft",
       "category": "productivity",
-      "description": "CADCraft CAD drafting in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "CADCraft CAD drafting in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "CADCraft",
         "zh-CN": "CADCraft"
       },
       "descriptionI18n": {
-        "en": "CADCraft CAD drafting in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 CADCraft 进行CAD 绘图，支持打开工作区文件和通过宿主保存导出。"
+        "en": "CADCraft CAD drafting in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 CADCraft 进行CAD 绘图，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
       "name": "soundcraft",
       "displayName": "SoundCraft",
       "category": "productivity",
-      "description": "SoundCraft audio editing in a ZCode panel, with workspace file opening and host-mediated exports.",
+      "description": "SoundCraft audio editing in a Forge panel, with workspace file opening and host-mediated exports.",
       "displayNameI18n": {
         "en": "SoundCraft",
         "zh-CN": "SoundCraft"
       },
       "descriptionI18n": {
-        "en": "SoundCraft audio editing in a ZCode panel, with workspace file opening and host-mediated exports.",
-        "zh-CN": "在 ZCode 面板中使用 SoundCraft 进行音频编辑，支持打开工作区文件和通过宿主保存导出。"
+        "en": "SoundCraft audio editing in a Forge panel, with workspace file opening and host-mediated exports.",
+        "zh-CN": "在 Forge 面板中使用 SoundCraft 进行音频编辑，支持打开工作区文件和通过宿主保存导出。"
       }
     },
     {
@@ -684,17 +684,17 @@
     {
       "name": "jev-decisions",
       "category": "developer-tools",
-      "description": "Calibrated judgment tools for ZCode agents via the community jev-mcp server: verify claims against evidence, screen untrusted text, classify, decide, and gate task completion. Ships a skill that teaches when to reach for a judgment tool instead of answering directly.",
+      "description": "Calibrated judgment tools for Forge agents via the community jev-mcp server: verify claims against evidence, screen untrusted text, classify, decide, and gate task completion. Ships a skill that teaches when to reach for a judgment tool instead of answering directly.",
       "descriptionI18n": {
-        "en": "Calibrated judgment tools for ZCode agents via the community jev-mcp server: verify claims against evidence, screen untrusted text, classify, decide, and gate task completion. Ships a skill that teaches when to reach for a judgment tool instead of answering directly.",
-        "zh-CN": "通过社区版 jev-mcp 服务为 ZCode 智能体提供校准判断工具：对照证据核实结论、筛查不可信文本、批量分类、多候选择优、任务完成门禁。内置一个 Skill，教会智能体何时应调用判断工具而不是直接凭阅读作答。"
+        "en": "Calibrated judgment tools for Forge agents via the community jev-mcp server: verify claims against evidence, screen untrusted text, classify, decide, and gate task completion. Ships a skill that teaches when to reach for a judgment tool instead of answering directly.",
+        "zh-CN": "通过社区版 jev-mcp 服务为 Forge 智能体提供校准判断工具：对照证据核实结论、筛查不可信文本、批量分类、多候选择优、任务完成门禁。内置一个 Skill，教会智能体何时应调用判断工具而不是直接凭阅读作答。"
       }
     },
     {
       "name": "visualize",
       "displayName": "Visualize",
       "category": "productivity",
-      "description": "Create interactive explanations, charts and design previews in ZCode conversations.",
+      "description": "Create interactive explanations, charts and design previews in Forge conversations.",
       "displayNameI18n": {
         "zh-CN": "交互视图"
       },
@@ -706,7 +706,7 @@
       "name": "android-emulator",
       "displayName": "Android Emulator",
       "category": "developer-tools",
-      "description": "Provides Android development workflows and emulator automation for ZCode.",
+      "description": "Provides Android development workflows and emulator automation for Forge.",
       "displayNameI18n": {
         "zh-CN": "Android 模拟器"
       },
@@ -723,14 +723,14 @@
         "zh-CN": "浏览器操作"
       },
       "descriptionI18n": {
-        "zh-CN": "操作 ZCode 内置浏览器，检查网页并验证交互。"
+        "zh-CN": "操作 Forge 内置浏览器，检查网页并验证交互。"
       }
     },
     {
       "name": "documents",
       "displayName": "Documents",
       "category": "productivity",
-      "description": "DOCX document production skills and a Word viewer panel, published as an official ZCode plugin.",
+      "description": "DOCX document production skills and a Word viewer panel, published as an official Forge plugin.",
       "displayNameI18n": {
         "zh-CN": "Word文档"
       },
@@ -742,7 +742,7 @@
       "name": "pdf",
       "displayName": "PDF",
       "category": "productivity",
-      "description": "PDF production skills and a PDF viewer panel, published as an official ZCode plugin.",
+      "description": "PDF production skills and a PDF viewer panel, published as an official Forge plugin.",
       "displayNameI18n": {
         "zh-CN": "PDF"
       },
@@ -754,7 +754,7 @@
       "name": "presentations",
       "displayName": "Presentations",
       "category": "productivity",
-      "description": "PPTX presentation production skills and a PowerPoint viewer panel, published as an official ZCode plugin.",
+      "description": "PPTX presentation production skills and a PowerPoint viewer panel, published as an official Forge plugin.",
       "displayNameI18n": {
         "zh-CN": "演示文档"
       },
@@ -766,7 +766,7 @@
       "name": "spreadsheets",
       "displayName": "Spreadsheets",
       "category": "productivity",
-      "description": "XLSX spreadsheet production skills and an Excel viewer panel, published as an official ZCode plugin.",
+      "description": "XLSX spreadsheet production skills and an Excel viewer panel, published as an official Forge plugin.",
       "displayNameI18n": {
         "zh-CN": "电子表格"
       },
@@ -778,7 +778,7 @@
       "name": "image-search",
       "displayName": "Image Search",
       "category": "productivity",
-      "description": "Official ZCode image search MCP server for finding illustrations and reference images.",
+      "description": "Official Forge image search MCP server for finding illustrations and reference images.",
       "displayNameI18n": {
         "zh-CN": "搜图"
       },
@@ -790,7 +790,7 @@
       "name": "ios-simulator",
       "displayName": "iOS Simulator",
       "category": "developer-tools",
-      "description": "Provides iOS development workflows and simulator automation for ZCode.",
+      "description": "Provides iOS development workflows and simulator automation for Forge.",
       "displayNameI18n": {
         "zh-CN": "iOS 模拟器"
       },
@@ -802,42 +802,42 @@
       "name": "plugin-creator",
       "displayName": "Plugin Creator",
       "category": "utilities",
-      "description": "Develop and validate ZCode plugins through a local dev marketplace, installation, trials and updates.",
+      "description": "Develop and validate Forge plugins through a local dev marketplace, installation, trials and updates.",
       "displayNameI18n": {
         "zh-CN": "插件创建器"
       },
       "descriptionI18n": {
-        "zh-CN": "开发、校验 ZCode 插件，完成本地 dev 市场安装、试用与更新。"
+        "zh-CN": "开发、校验 Forge 插件，完成本地 dev 市场安装、试用与更新。"
       }
     },
     {
       "name": "skill-creator",
       "displayName": "Skill Creator",
       "category": "utilities",
-      "description": "Create, edit, and iterate local ZCode skills.",
+      "description": "Create, edit, and iterate local Forge skills.",
       "displayNameI18n": {
         "zh-CN": "技能创建器"
       },
       "descriptionI18n": {
-        "zh-CN": "创建、编辑和验证可复用的 ZCode 技能。"
+        "zh-CN": "创建、编辑和验证可复用的 Forge 技能。"
       }
     },
     {
-      "name": "zcode-guide",
-      "displayName": "ZCode Guide",
+      "name": "forge-guide",
+      "displayName": "Forge Guide",
       "category": "utilities",
-      "description": "ZCode usage and self-diagnosis guide: teaches agents and users how to configure MCP servers, commands, skills, hooks, and plugins, and how to locate and fix configuration problems for each.",
+      "description": "Forge usage and self-diagnosis guide: teaches agents and users how to configure MCP servers, commands, skills, hooks, and plugins, and how to locate and fix configuration problems for each.",
       "displayNameI18n": {
-        "zh-CN": "ZCode 使用指南"
+        "zh-CN": "Forge 使用指南"
       },
       "descriptionI18n": {
-        "zh-CN": "提供 ZCode 配置指南与插件、技能、MCP、命令和钩子诊断。"
+        "zh-CN": "提供 Forge 配置指南与插件、技能、MCP、命令和钩子诊断。"
       },
       "examplePrompts": [
-        "How do I configure MCP servers in ZCode?",
-        "Diagnose my current ZCode setup",
-        "ZCode 里怎么配置 MCP 服务器？",
-        "帮我诊断当前的 ZCode 配置"
+        "How do I configure MCP servers in Forge?",
+        "Diagnose my current Forge setup",
+        "Forge 里怎么配置 MCP 服务器？",
+        "帮我诊断当前的 Forge 配置"
       ]
     },
     {
@@ -853,12 +853,12 @@
       }
     },
     {
-      "name": "zcode-site",
-      "displayName": "ZCode Sites",
+      "name": "forge-site",
+      "displayName": "Forge Sites",
       "category": "productivity",
-      "description": "Publish new or throwaway web projects to ZCode Sites for a quick preview or share link, and manage the site.",
+      "description": "Publish new or throwaway web projects to Forge Sites for a quick preview or share link, and manage the site.",
       "displayNameI18n": {
-        "zh-CN": "ZCode Sites"
+        "zh-CN": "Forge Sites"
       },
       "descriptionI18n": {
         "zh-CN": "把 Web 项目改造为可在云端 Linux 运行的部署包，一个 start.sh 即可启动。"

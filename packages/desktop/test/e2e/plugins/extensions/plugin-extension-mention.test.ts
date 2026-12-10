@@ -154,8 +154,8 @@ async function waitForMentionGroup(
 async function readComposer(): Promise<{ markdown: string; chips: string[] }> {
   return browser.execute((inputTestId) => {
     const input = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
-    const bridge = (input as HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } })
-      ?.__zcodeLexicalInputE2E;
+    const bridge = (input as HTMLElement & { __forgeLexicalInputE2E?: { getText: () => string } })
+      ?.__forgeLexicalInputE2E;
     return {
       markdown: bridge?.getText() ?? "",
       chips: Array.from(
@@ -170,9 +170,9 @@ async function typeAtComposerEnd(text: string): Promise<void> {
   await focusAppWindow();
   await browser.execute((inputTestId) => {
     const input = document.querySelector<
-      HTMLElement & { __zcodeLexicalInputE2E?: { focus: () => void } }
+      HTMLElement & { __forgeLexicalInputE2E?: { focus: () => void } }
     >(`[data-testid="${inputTestId}"]`);
-    input?.__zcodeLexicalInputE2E?.focus();
+    input?.__forgeLexicalInputE2E?.focus();
   }, TID_V4_COMPOSER_INPUT);
   await browser.keys(text.split(""));
 }
@@ -224,10 +224,10 @@ async function writeMentionQuery(query: string): Promise<void> {
     (inputTestId, text, done: (result?: string) => void) => {
       const input = document.querySelector<
         HTMLElement & {
-          __zcodeLexicalInputE2E?: { focus: () => void; setText: (value: string) => void };
+          __forgeLexicalInputE2E?: { focus: () => void; setText: (value: string) => void };
         }
       >(`[data-testid="${inputTestId}"]`);
-      const bridge = input?.__zcodeLexicalInputE2E;
+      const bridge = input?.__forgeLexicalInputE2E;
       if (!input?.isContentEditable || !bridge) {
         done("not-editable");
         return;

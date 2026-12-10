@@ -8,8 +8,8 @@ import {
   contextCompositionCategorySchema,
   contextCompositionUsageSource,
   type ContextCompositionCategoryId,
-} from "@spark/shared/zcode-protocol-v4";
-import { zcodeContextUsageBreakdownSourceSchema } from "@spark/shared";
+} from "@spark/shared/forge-protocol-v4";
+import { forgeContextUsageBreakdownSourceSchema } from "@spark/shared";
 import type { ModelToolContract } from "@spark/contracts";
 import {
   systemReminderAttachmentEntry,
@@ -213,7 +213,7 @@ describe("context composition classifier", () => {
       compact_summary: "messages",
       messages: "messages",
     };
-    const ringSources = new Set(zcodeContextUsageBreakdownSourceSchema.options);
+    const ringSources = new Set(forgeContextUsageBreakdownSourceSchema.options);
     expect(ringSources.size).toBe(7);
     for (const id of CONTEXT_COMPOSITION_CATEGORY_IDS) {
       expect(contextCompositionUsageSource(id)).toBe(expected[id]);

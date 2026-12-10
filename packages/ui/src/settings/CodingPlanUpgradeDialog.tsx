@@ -31,7 +31,7 @@ interface CodingPlanUpgradeDialogProps {
   onReopen?: (target: CodingPlanUpgradeDialogTarget) => void;
 }
 
-// Completion refresh: called after the official site page reports a successful purchase through window.zcodeBridge.notifyPurchaseComplete.
+// Completion refresh: called after the official site page reports a successful purchase through window.forgeBridge.notifyPurchaseComplete.
 export async function refreshCodingPlanUpgradeCompletion(params: {
   productsProviderId: CodingPlanProviderId | null;
   providerId: CodingPlanProviderId | null;

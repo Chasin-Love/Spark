@@ -206,7 +206,7 @@ normalizedOrderKey = (
 
 改动面：
 
-- 新建 Event Normalizer 模块（bootstrap/zcode-protocol-v4），live 事件与 cold 事实共用同一分类入口；
+- 新建 Event Normalizer 模块（bootstrap/forge-protocol-v4），live 事件与 cold 事实共用同一分类入口；
   `getConversationMessageProjectionPolicy` 收敛为 normalizer 内部实现细节：
   semantics 优先，文本嗅探仅对无 semantics 的 legacy 数据启用并计 diagnostics。
 - `v4-bridge.loadPersistedEvents` 从「事件日志 XOR 合成」改为**三源合并**，

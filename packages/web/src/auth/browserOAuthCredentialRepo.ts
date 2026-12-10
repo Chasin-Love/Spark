@@ -45,7 +45,7 @@ interface BrowserOAuthSession {
   version: 1;
   provider: WebOAuthProviderId;
   userInfo: UserInfo;
-  zcodeJwtToken: string;
+  forgeJwtToken: string;
   revision: string;
   /** business material for the current channel only, for the same-origin official site; not a linked-account credential. */
   businessAccessToken?: string;
@@ -122,7 +122,7 @@ interface BrowserOAuthCredentialRepoOptions {
 }
 
 interface WebZaiTokenSet {
-  zcodeJwtToken: string;
+  forgeJwtToken: string;
   zaiAccessToken: string;
   expiresAt?: number;
 }
@@ -158,7 +158,7 @@ export class BrowserOAuthCredentialRepo {
         isWebOAuthProviderId(session.provider) &&
         userInfo &&
         userInfo.id !== "unknown" &&
-        hasText(session.zcodeJwtToken) &&
+        hasText(session.forgeJwtToken) &&
         hasText(session.revision)
         ? { ...session, userInfo }
         : null;
@@ -185,7 +185,7 @@ export class BrowserOAuthCredentialRepo {
   private withSessionLock<T>(run: () => T): Promise<T> {
     if (!navigator.locks)
       return Promise.reject(new Error("Browser session locking is unavailable"));
-    return navigator.locks.request("zcode-browser-oauth", run);
+    return navigator.locks.request("forge-browser-oauth", run);
   }
 
   beginLoginAttempt(nonce: string): Promise<string> {
@@ -227,7 +227,7 @@ export class BrowserOAuthCredentialRepo {
         return false;
       this.localStorage.setItem(BROWSER_SESSION_KEY, JSON.stringify({ version: 1, ...session }));
       this.localStorage.removeItem(LOGIN_ATTEMPT_KEY);
-      window.dispatchEvent(new Event("zcode-browser-auth-change"));
+      window.dispatchEvent(new Event("forge-browser-auth-change"));
       return true;
     });
   }
@@ -238,10 +238,10 @@ export class BrowserOAuthCredentialRepo {
         listener();
     };
     window.addEventListener("storage", onStorage);
-    window.addEventListener("zcode-browser-auth-change", listener);
+    window.addEventListener("forge-browser-auth-change", listener);
     return () => {
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("zcode-browser-auth-change", listener);
+      window.removeEventListener("forge-browser-auth-change", listener);
     };
   }
 
@@ -270,11 +270,11 @@ export class BrowserOAuthCredentialRepo {
   saveTokenSet(tokenSet: WebZaiTokenSet | OAuthTokenSet, provider: WebOAuthProviderId): void {
     const accessToken =
       "zaiAccessToken" in tokenSet ? tokenSet.zaiAccessToken : tokenSet.accessToken;
-    const zcodeJwtToken = tokenSet.zcodeJwtToken;
+    const forgeJwtToken = tokenSet.forgeJwtToken;
 
     this.localStorage.setItem(providerKeys(provider).accessToken, accessToken);
-    if (zcodeJwtToken) {
-      this.localStorage.setItem(SPARK_JWT_TOKEN_KEY, zcodeJwtToken);
+    if (forgeJwtToken) {
+      this.localStorage.setItem(SPARK_JWT_TOKEN_KEY, forgeJwtToken);
     } else {
       this.localStorage.removeItem(SPARK_JWT_TOKEN_KEY);
     }
@@ -330,22 +330,22 @@ export class BrowserOAuthCredentialRepo {
     if (this.localStorage.getItem(BROWSER_SESSION_KEY) !== null) {
       const session = this.readPrimarySession();
       if (!session) return { status: "signed-out" };
-      return resolveJwtExpiration(session.zcodeJwtToken, this.now()).kind === "expired"
+      return resolveJwtExpiration(session.forgeJwtToken, this.now()).kind === "expired"
         ? { status: "reauthentication-required", reason: "jwt-expired" }
         : { status: "authenticated", userInfo: session.userInfo };
     }
     const activeProvider = this.localStorage.getItem(ACTIVE_PROVIDER_KEY);
-    const zcodeJwtToken = this.localStorage.getItem(SPARK_JWT_TOKEN_KEY);
+    const forgeJwtToken = this.localStorage.getItem(SPARK_JWT_TOKEN_KEY);
     // there is only one activeProvider at a time (switching provider = re-login and overwrite), so key segments are read by it.
     const keys = isWebOAuthProviderId(activeProvider) ? providerKeys(activeProvider) : null;
     const accessToken = keys ? this.localStorage.getItem(keys.accessToken) : null;
     const rawUserInfo = keys ? this.localStorage.getItem(keys.userInfo) : null;
 
-    if (!keys || !hasText(zcodeJwtToken) || !hasText(accessToken) || !hasText(rawUserInfo)) {
+    if (!keys || !hasText(forgeJwtToken) || !hasText(accessToken) || !hasText(rawUserInfo)) {
       return { status: "signed-out" };
     }
 
-    if (resolveJwtExpiration(zcodeJwtToken, this.now()).kind === "expired") {
+    if (resolveJwtExpiration(forgeJwtToken, this.now()).kind === "expired") {
       // Web localStorage used to check only whether a JWT existed, restoring a fake login state after expiry.
       return { status: "reauthentication-required", reason: "jwt-expired" };
     }
@@ -368,7 +368,7 @@ export class BrowserOAuthCredentialRepo {
     const session = this.loadCachedSessionState();
     if (session.status !== "authenticated") return null;
     return (
-      this.readPrimarySession()?.zcodeJwtToken ??
+      this.readPrimarySession()?.forgeJwtToken ??
       this.localStorage.getItem(SPARK_JWT_TOKEN_KEY)?.trim() ??
       null
     );
@@ -390,7 +390,7 @@ export class BrowserOAuthCredentialRepo {
     this.localStorage.removeItem(BIGMODEL_USER_INFO_KEY);
     this.localStorage.removeItem("oauth:zai_cn:access_token");
     this.localStorage.removeItem("oauth:zai_cn:user_info");
-    window.dispatchEvent(new Event("zcode-browser-auth-change"));
+    window.dispatchEvent(new Event("forge-browser-auth-change"));
   }
 
   /**

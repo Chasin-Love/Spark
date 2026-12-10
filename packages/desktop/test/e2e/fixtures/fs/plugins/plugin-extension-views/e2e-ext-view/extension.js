@@ -1,5 +1,5 @@
 // E2E extension fixture (docs/plugins/extension-host.md sections 8-11): pure JS, no build needed.
-// - View context uses writing style one (host helper): the page calls the snapshot tool via window.zcode to read the context composition,
+// - View context uses writing style one (host helper): the page calls the snapshot tool via window.forge to read the context composition,
 //   and subscribes to the state resource; on context / workbench changes, view.notify refreshes the page.
 // - composer.status shows the generation rate; clicking executes the command, opening the view via ctx.views.open.
 // - Subscribes to the App environment (ctx.env), logging language changes.

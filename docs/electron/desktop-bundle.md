@@ -5,9 +5,9 @@
 ## Desktop stdio Agent Bytecode Experiment
 
 `pnpm dev:desktop:bytecode` reuses the full build of ordinary Dev, then uses the currently installed Electron
-in Node mode to precompile `apps/spark-cli/packages/cli/dist/zcode.cjs`, generating in the same directory the
-`zcode.bytecode.cjs` loader, `zcode.bytecode-<sha256>.jsc` and
-`zcode.bytecode-runtime-<sha256>.cjs`. Ordinary `pnpm dev:desktop` keeps running JS,
+in Node mode to precompile `apps/spark-cli/packages/cli/dist/forge.cjs`, generating in the same directory the
+`forge.bytecode.cjs` loader, `forge.bytecode-<sha256>.jsc` and
+`forge.bytecode-runtime-<sha256>.cjs`. Ordinary `pnpm dev:desktop` keeps running JS,
 for A/B comparison under the same version and the same workload. To regenerate only the bytecode, run
 `pnpm build:desktop-agent:bytecode` (first make sure the ordinary CLI bundle is up to date).
 
@@ -15,13 +15,13 @@ The build/bytecode format is owned by the desktop build scripts; entry selection
 The Dev launcher passes the option to Host via `SPARK_DESKTOP_AGENT_BYTECODE=1`; it only affects
 the workspace CLI bundle inside Electron, and does not affect an explicit Agent command, the native Agent over SSH/WSL
 or the official packaging flow. This variable is not a product feature parameter of the CLI; for the full convention see
-[Agent Server spec](../../apps/spark-cli/docs/design/v2/zcode-protocol-agent-server.md)。
+[Agent Server spec](../../apps/spark-cli/docs/design/v2/forge-protocol-agent-server.md)。
 
 ```text
-Dev build → ordinary zcode.cjs → matching Electron Node compile → bytecode + loader
+Dev build → ordinary forge.cjs → matching Electron Node compile → bytecode + loader
 Host command resolver → Electron Node loader → original app-server --stdio
                                          └→ original session/queue/stream owner
-Host storage Worker → ordinary zcode.cjs --prepare-storage → original storage startup gate
+Host storage Worker → ordinary forge.cjs --prepare-storage → original storage startup gate
 ```
 
 Before executing the CLI, the loader must verify Electron/Node/V8, platform, architecture, V8 cache identifier and bytecode digest;
@@ -74,7 +74,7 @@ If passing CLI parameters is inconvenient, environment variables can also be use
 ```bash
 SPARK_TARGET_OS=linux SPARK_TARGET_ARCH=x64 pnpm bundle:desktop
 
-Official release packaging no longer injects a configurable generic update feed. New-version clients use the server manifest provider at runtime; `electron-builder`'s generic `publish.url` is kept only as a local placeholder. A packaged app resolves the update-check interface through the existing endpoint and ignores `SPARK_UPDATE_FEED_URL` and `--zcode-update-feed-url`; only an unpackaged dev build can override the full manifest URL through these two entries.
+Official release packaging no longer injects a configurable generic update feed. New-version clients use the server manifest provider at runtime; `electron-builder`'s generic `publish.url` is kept only as a local placeholder. A packaged app resolves the update-check interface through the existing endpoint and ignores `SPARK_UPDATE_FEED_URL` and `--forge-update-feed-url`; only an unpackaged dev build can override the full manifest URL through these two entries.
 ```
 
 ## Pre-Check

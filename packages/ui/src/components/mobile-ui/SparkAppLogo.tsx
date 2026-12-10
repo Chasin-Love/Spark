@@ -14,7 +14,7 @@ export function SparkAppLogo({ className }: SparkAppLogoProps) {
       aria-hidden="true"
       draggable={false}
       // Stable test/E2E hook: the bundler may inline the SVG as a data URL, so assertions cannot rely on the file name.
-      data-app-logo="zcode"
+      data-app-logo="forge"
       className={cn("shrink-0 select-none object-contain", className)}
     />
   );

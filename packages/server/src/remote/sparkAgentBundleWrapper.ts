@@ -1,9 +1,9 @@
 // the remote Spark Agent runs as "standalone node + compiled spark.cjs", not a native binary with per-platform embedded node.
-// remote deploy already ships a standalone node (used to run zcode-server.cjs); the agent reuses it to execute spark.cjs.
+// remote deploy already ships a standalone node (used to run forge-server.cjs); the agent reuses it to execute spark.cjs.
 //
 // deploy layout: place spark.cjs at agents/<provider>/spark.cjs, then write a same-named wrapper - the executable entry
-// the resolver expects (e.g. agents/glm/zcode-agent) - which runs spark.cjs with the remote node.
-// this way the provider runtime resolver needs no native/JS distinction and looks for the zcode-agent executable as usual.
+// the resolver expects (e.g. agents/glm/forge-agent) - which runs spark.cjs with the remote node.
+// this way the provider runtime resolver needs no native/JS distinction and looks for the forge-agent executable as usual.
 // dev and production share the same wrapper semantics.
 
 export const REMOTE_AGENT_BUNDLE_NAME = "spark.cjs";

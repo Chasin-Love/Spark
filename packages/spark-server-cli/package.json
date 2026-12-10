@@ -2,7 +2,7 @@
   "name": "@spark/server-cli",
   "private": true,
   "bin": {
-    "zcode": "./dist/server-cli.js"
+    "forge": "./dist/server-cli.js"
   },
   "type": "module",
   "exports": {

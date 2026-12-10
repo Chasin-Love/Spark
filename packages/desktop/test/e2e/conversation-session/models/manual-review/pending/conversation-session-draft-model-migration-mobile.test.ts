@@ -36,8 +36,8 @@ const NOTICE_KEY = "spark-draft-model-migration-notice:v1";
 const PROJECT_SELECTOR = '[data-testid="project-section"]';
 
 type MobileWindow = Window & {
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-  __zcodeSessionStoreE2E?: {
+  __forgeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): { draftProjectId?: string | null };
     };
@@ -177,9 +177,9 @@ describe("草稿模型迁移：手机远控", () => {
       await page.waitForFunction(() => document.documentElement.lang === "zh-CN");
       const recentKey = await page.evaluate(() => {
         const target = window as MobileWindow;
-        const path = target.__zcodeTabStoreE2E!.getState().activeWorkspacePath!;
+        const path = target.__forgeTabStoreE2E!.getState().activeWorkspacePath!;
         const projectId = target
-          .__zcodeSessionStoreE2E!.getState()
+          .__forgeSessionStoreE2E!.getState()
           .getWorkspaceState(path).draftProjectId;
         // The phone namespace comes from the pairing parameters; take it from existing keys, to avoid the test side recomputing the device identity.
         const existing = Object.keys(localStorage).find((key) =>

@@ -15,7 +15,7 @@ import {
   type OfficialMcpServerResponseInfo,
 } from "../src/mcp/official-auth.js";
 
-const PLUGIN_ID = "zcode-tools@zcode-plugins-official";
+const PLUGIN_ID = "forge-tools@spark-plugins-official";
 const MCP_KEY = "image-search";
 const JWT_HEADERS = {
   Authorization: "Bearer jwt-current",
@@ -97,7 +97,7 @@ function createFetch(overrides: {
     authHeadersPort: overrides.port ?? headersPort([{ headers: JWT_HEADERS, ok: true }]),
     baseFetch: globalThis.fetch,
     official: { mcpKey: MCP_KEY, pluginId: PLUGIN_ID, source: "plugin" },
-    serverName: `plugin:zcode-tools:${MCP_KEY}`,
+    serverName: `plugin:forge-tools:${MCP_KEY}`,
     trustedOrigins: overrides.registry ?? trustedRegistry(),
     url: overrides.url ?? `${origin}/mcp`,
     ...(overrides.logger ? { logger: overrides.logger } : {}),
@@ -205,7 +205,7 @@ describe("official mcp auth fetch", () => {
       status: 200,
     },
   ])(
-    "classifies trusted ZCode response diagnostics as $failureKind",
+    "classifies trusted Forge response diagnostics as $failureKind",
     async ({ body, failureKind, status }) => {
       respond = () => ({
         body,
@@ -392,7 +392,7 @@ describe("official mcp auth fetch", () => {
         );
       }),
       official: { mcpKey: MCP_KEY, pluginId: PLUGIN_ID, source: "plugin" },
-      serverName: `plugin:zcode-tools:${MCP_KEY}`,
+      serverName: `plugin:forge-tools:${MCP_KEY}`,
       trustedOrigins: trustedRegistry(),
       url: `${origin}/mcp`,
     });

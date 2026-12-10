@@ -1,6 +1,6 @@
 # Session control
 
-Implementation spec: [Session tool design, section 7](../../../docs/architecture/zcode-app-control-design.md#7-解耦架构与独立测试设计).
+Implementation spec: [Session tool design, section 7](../../../docs/architecture/forge-app-control-design.md#7-解耦架构与独立测试设计).
 
 Public entries are \`@spark/session-control/contracts\`, \`/cli\`, \`/app\`, and the test-only \`/testing\`. The factories return 8 CLI and 12 App methods respectively. The call shape is always \`(trustedContext, input)\`; model input cannot supply identity, permissions, or trace. CLI/App use cases do not import each other.
 

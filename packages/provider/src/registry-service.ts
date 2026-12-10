@@ -220,8 +220,8 @@ export class ProviderRegistryService {
 
       try {
         const resolution = this.#resolver.resolve({
-          zcodeBuiltinProviders: config.zcodeBuiltinProviders,
-          zcodeBuiltinProviderTemplates: config.zcodeBuiltinProviderTemplates,
+          forgeBuiltinProviders: config.forgeBuiltinProviders,
+          forgeBuiltinProviderTemplates: config.forgeBuiltinProviderTemplates,
           personalProviders: config.personalProviders,
           sparkBuiltinModelRules: config.sparkBuiltinModelRules,
           personalModels: config.personalModels,

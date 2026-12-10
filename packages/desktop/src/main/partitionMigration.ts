@@ -9,9 +9,9 @@ import { join } from "node:path";
 // is moved to the new name on the first start after the upgrade. The legacy
 // names are kept ONLY here, to find data written by older versions.
 const PARTITION_DIRECTORY_MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
-  ["zcode-embedded-browser", "spark-embedded-browser"],
-  ["zcode-coding-plan", "spark-coding-plan"],
-  ["zcode-rewards", "spark-rewards"],
+  ["forge-embedded-browser", "spark-embedded-browser"],
+  ["forge-coding-plan", "spark-coding-plan"],
+  ["forge-rewards", "spark-rewards"],
 ];
 
 export function migrateLegacyPartitionDirectories(

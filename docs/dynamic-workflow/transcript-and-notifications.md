@@ -36,7 +36,7 @@ row.
 ### The payload
 
 `workflowNotification` is a discriminated union on `BackgroundResultOriginMeta`. The zod
-source is `packages/shared/src/zcode-protocol-v4/rows.ts`; the contracts package carries a
+source is `packages/shared/src/forge-protocol-v4/rows.ts`; the contracts package carries a
 hand-synchronized TypeScript mirror.
 
 ```ts

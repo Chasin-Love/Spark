@@ -528,7 +528,7 @@ tool-continuation scenario.
 
 **CLI Memory benchmark wait boundary**
 
-`zcode -p "remember this convention" --memory-bench` explicitly enables automatic Extraction for this Runtime and, before a normal exit,
+`forge -p "remember this convention" --memory-bench` explicitly enables automatic Extraction for this Runtime and, before a normal exit,
 waits for all scheduled running/latest-pending work to finish. The first version only accepts `-p/--prompt`, and does not accept standalone use,
 `--target`, TUI or app-server/agent-server. The flag is not persisted and does not override `memory.enabled/use`;
 when Memory is not enabled it errors before submitting the main request, to avoid a run without extraction being mistaken for a completed benchmark.

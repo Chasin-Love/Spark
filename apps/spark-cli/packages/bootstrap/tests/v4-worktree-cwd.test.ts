@@ -1,6 +1,6 @@
 // Managed worktree = session cwd (docs/git/worktree.md sections 1.1 / 9.3) integration acceptance:
 // a real git repository + a real linked worktree (<dataBaseDir>/.spark/worktrees/<bucket>/<repo>) +
-// real sqlite sessionStore + ZCodeProtocolAgentServer + real app.
+// real sqlite sessionStore + ForgeProtocolAgentServer + real app.
 // Coverage: capability declaration, createSession.cwd (the key belongs to the project, the execution path is the worktree, permission/memory map back to the source repository),
 // "worktree created" persisted in round one and projected before the first user input, cold recovery (Host key + stored cwd),
 // forkAssistant.targetCwd (same-process registration, append marker, idempotent), and the worktreeSessionIds cold list.
@@ -12,9 +12,9 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkRuntimeCapabilitiesSchema,
-  type ZCodeProtocolMessage,
+  type ForgeProtocolMessage,
 } from "@spark/shared";
 import {
   V4_METHODS,
@@ -26,7 +26,7 @@ import {
   sessionsIndexTopic,
   sessionsIndexTopicFrameSchema,
   type ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   MessageId,
   MessagePart,
@@ -34,7 +34,7 @@ import type {
   ModelProviderId,
   SessionId,
 } from "@spark/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
 import { projectIdFromDirectory } from "../src/app/paths.js";
 import type { SparkApp, SparkAppOptions } from "../src/app/types.js";
 import {
@@ -116,7 +116,7 @@ async function seedParentSession(dbPath: string, directory: string) {
 async function git(cwd: string, ...args: string[]): Promise<string> {
   const { stdout } = await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Forge Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
   return stdout.trim();
@@ -144,7 +144,7 @@ async function bootServer(dbPath: string, dataBaseDir: string) {
   const apps: Array<{ app: SparkApp; options: Omit<SparkAppOptions, "providerRegistry"> }> = [];
   const env = { SPARK_DATA_BASE_DIR: dataBaseDir };
   const providerRegistry = createTestProviderRegistry([MODEL]);
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     cwd: process.cwd(),
     env,
     sessionStore: store,
@@ -177,7 +177,7 @@ async function bootServer(dbPath: string, dataBaseDir: string) {
   server.setNotificationSink((message) => {
     if (answerReplyLanguageRequest(server, message)) return;
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -197,7 +197,7 @@ async function bootServer(dbPath: string, dataBaseDir: string) {
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -205,7 +205,7 @@ async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodePro
   return response.result;
 }
 
-function takeInitialFrame(server: ZCodeProtocolAgentServer, requestId: string) {
+function takeInitialFrame(server: ForgeProtocolAgentServer, requestId: string) {
   const messages = server.takePostResponseMessages(requestId);
   const frameMessage = messages.find(
     (message) => "method" in message && message.method === V4_NOTIFICATIONS.conversationFrame,
@@ -300,7 +300,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
 
   beforeEach(async () => {
     // The resolver judges by realpath; the macOS temp directory is a symlink, so the fixture uniformly uses realpath.
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-v4-worktree-cwd-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "forge-v4-worktree-cwd-")));
     paths = await fixture(root);
   });
 
@@ -313,7 +313,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: forgeProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ worktreeCwd: true });
@@ -328,7 +328,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities-quote-comment",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: forgeProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(sparkRuntimeCapabilitiesSchema.parse(capabilities)).toMatchObject({
@@ -413,7 +413,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       const wrongWorkspace = { workspaceKey: paths.source, workspacePath: paths.plain };
       const rejectedCold = await cold.server.handleMessage({
         id: "reject-foreign-cold-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: wrongWorkspace },
       });
       expect(rejectedCold).toHaveProperty("error");
@@ -439,7 +439,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       expect(resumed.options.workspaceKey).toBe(paths.source);
       await requestResult(cold.server, {
         id: "ensure-active-from-project",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: {
           sessionId,
           workspace: { workspaceKey: paths.source, workspacePath: paths.source },
@@ -447,7 +447,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       });
       const rejectedActive = await cold.server.handleMessage({
         id: "reject-foreign-active-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: wrongWorkspace },
       });
       expect(rejectedActive).toHaveProperty("error");
@@ -524,7 +524,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       // A plain directory still cannot borrow the project key to bypass ownership validation.
       const rejected = await afterRemoval.server.handleMessage({
         id: "reject-foreign-after-removal",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: {
           sessionId,
           workspace: { workspaceKey: paths.source, workspacePath: paths.plain },
@@ -570,7 +570,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const rejected = await cold.server.handleMessage({
         id: "reject-slug-collision",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: { workspaceKey: dashed, workspacePath: dashed } },
       });
       expect(rejected).toHaveProperty("error");

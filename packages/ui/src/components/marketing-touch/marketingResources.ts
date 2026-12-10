@@ -35,7 +35,7 @@ export interface PreparedMarketingHero {
 const empty = (): PreparedMarketingHero => ({ hero: null, release: async () => {} });
 
 function heroData(args: Record<string, unknown> | undefined, locale: string) {
-  const raw = args?.zcode_plan;
+  const raw = args?.forge_plan;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return args ?? {};
   const plan = raw as Record<string, unknown>;
   const entitlements = Array.isArray(plan.entitlements) ? plan.entitlements : [];
@@ -148,7 +148,7 @@ export async function prepareMarketingHero(
     return {
       hero: {
         type: "interactive_bundle",
-        runtime: "zcode-hero-sandbox-v1",
+        runtime: "forge-hero-sandbox-v1",
         bundle,
         resolvedUrl: lease.url,
         viewport: { aspectRatio: "4:3" },

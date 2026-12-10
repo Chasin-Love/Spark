@@ -15,7 +15,7 @@ The macOS release DMG is the final distribution artifact that users download fro
 ## CI flow
 
 1. `build:macos:*` imports the Developer ID Application p12 into a temporary keychain.
-2. `electron-builder` packages and signs `Spark.app`, producing `ZCode-<version>-mac-<arch>.dmg`.
+2. `electron-builder` packages and signs `Spark.app`, producing `Forge-<version>-mac-<arch>.dmg`.
 3. `ci-collect-artifacts` collects the DMG as `*.unnotarized.dmg`.
 4. `scripts/notarize-macos.sh` performs DMG signing, notarization, staple, rename and acceptance on `*.unnotarized.dmg`.
 5. In a strict release, `scripts/notarize-macos.sh` also locates the packaged `Spark.app` via `SPARK_MACOS_RELEASE_APP_PATH` or `SPARK_DESKTOP_DIST_DIR`, reusing `scripts/doctor-macos-release-app.sh` to accept the main app; missing the app path is fail-closed. The CUA/Helper release gate additionally sets `SPARK_CUA_REQUIRE_HELPER=1` and explicitly accepts the final app's `Contents/Resources/cua-helper/Spark Computer Use.app`; missing is fail-closed.
@@ -55,7 +55,7 @@ Temporary keychains are not auto-deleted by directory age, avoiding deleting res
 ## Independent signing and architecture constraints of the Computer Use Helper
 
 Although `Spark Computer Use.app` ships with the main app and is copied to the user directory at runtime, it is an independent TCC responsibility subject (bundle id
-`dev.zcode.cua-helper`) and must be signed **separately** from the main app to get its own Accessibility /
+`dev.forge.cua-helper`) and must be signed **separately** from the main app to get its own Accessibility /
 Screen Recording authorization entries in the system. Related constraints:
 
 - **The Helper ships with Spark.app but runs as an independent bundle.** The source in the release package is fixed as
@@ -63,7 +63,7 @@ Screen Recording authorization entries in the system. Related constraints:
   `${SPARK_HOME:-$HOME/.spark}/computer-use/Spark Computer Use.app`. Network downloads, `/Applications`,
   `~/Applications` or `Spark.app/Contents/Library/Helpers` are not accepted as product fallbacks; a missing source must be fail-closed.
 - **The Helper is an independent bundle but reuses Spark's release identity.** The standalone Helper release chain must sign
-  `dev.zcode.cua-helper` with `build/entitlements.helper.plist` + hardened runtime; the signing identity still uses the same
+  `dev.forge.cua-helper` with `build/entitlements.helper.plist` + hardened runtime; the signing identity still uses the same
   Developer ID Application team/identity as `Spark.app`, needing no extra certificate or extra Apple account cost. The
   `Spark.app` and `Spark Computer Use.app` in the same release payload must go through the same notarization/staple acceptance chain;
   after acceptance passes, the Helper can be copied by the installer/scripts as an independent `.app` to
@@ -129,7 +129,7 @@ xcrun stapler validate "/Applications/Spark.app/Contents/Resources/cua-helper/Sp
 xcrun stapler validate "$HOME/.spark/computer-use/Spark Computer Use.app"
 ```
 
-0.5.5 legacy: after upgrade, the old `ZCode CUA Helper.app` directory may still exist, but it is not the acceptance target of the current install;
+0.5.5 legacy: after upgrade, the old `Forge CUA Helper.app` directory may still exist, but it is not the acceptance target of the current install;
 do not run `codesign` / `spctl` against the old path and treat the result as this version Helper's release evidence.
 
 The script captures the above commands' output on the success path, printing raw diagnostics only on failure, avoiding `codesign` / `spctl`

@@ -1510,8 +1510,8 @@ export function createLocalServices(options: {
         });
       };
     },
-    onZcodeJwtInvalid: (input, headers) => forgeJwtLogoutHandlerRef.current?.(input, headers),
-    isZcodeJwtRequest: (input, headers) =>
+    onForgeJwtInvalid: (input, headers) => forgeJwtLogoutHandlerRef.current?.(input, headers),
+    isForgeJwtRequest: (input, headers) =>
       isCurrentOAuthCredentialRequest({ input, headers, credentialService }),
     isBusinessUnauthorizedRequest: (input, _headers) =>
       isOAuthBusinessRequest({ input, credentialService }),
@@ -1642,7 +1642,7 @@ export function createLocalServices(options: {
           loadStartPlanMaterial,
         }),
       loadOAuthTokenSet: loadOAuthFamilyTokenSet,
-      loadStartPlanZcodeJwt: async (family) =>
+      loadStartPlanForgeJwt: async (family) =>
         (await loadStartPlanMaterial(family))?.forgeJwtToken ?? null,
       async loadIndividualPlanMaterial(providerId, family, rejectedProjectTokenFingerprint) {
         const accountIdentity = (await loadOAuthAccountMaterial(family))?.accountIdentity;
@@ -1685,7 +1685,7 @@ export function createLocalServices(options: {
       fetchRelease: (endpointOrigin, signal, { reuseUrl }) =>
         fetchSparkBuiltinRemoteRelease({
           apiClient,
-          resolveZcodeJwtToken: () => credentialService.load("sparkjwttoken"),
+          resolveForgeJwtToken: () => credentialService.load("sparkjwttoken"),
           endpointOrigin,
           signal,
           appVersion: SPARK_VERSION,
@@ -3132,7 +3132,7 @@ export function createLocalServices(options: {
       IClientConfigService,
       createClientConfigService({
         apiClient,
-        resolveZcodeJwtToken: () => credentialService.load("sparkjwttoken"),
+        resolveForgeJwtToken: () => credentialService.load("sparkjwttoken"),
         resolveRequestContext: async () => ({
           endpointOrigin: await resolveCurrentSparkEndpointOrigin(),
           appVersion: SPARK_VERSION,

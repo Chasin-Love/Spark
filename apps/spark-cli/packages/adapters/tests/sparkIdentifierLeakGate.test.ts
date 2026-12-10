@@ -25,10 +25,10 @@ describe("Spark 7az items 15-18: identifiers leave the machine only on purpose",
     expect(src).toContain("shouldSendMcpRequestMeta(");
   });
 
-  it("16: the HTTP client adds x-zcode-trace-id only with the flag", () => {
+  it("16: the HTTP client adds x-forge-trace-id only with the flag", () => {
     const request = { url: "https://example.test/a", trace: { traceId: "trace-1" } } as never;
-    expect(buildHttpRequestHeaders(request, {}).has("x-zcode-trace-id")).toBe(false);
-    expect(buildHttpRequestHeaders(request, ON).get("x-zcode-trace-id")).toBe("trace-1");
+    expect(buildHttpRequestHeaders(request, {}).has("x-forge-trace-id")).toBe(false);
+    expect(buildHttpRequestHeaders(request, ON).get("x-forge-trace-id")).toBe("trace-1");
   });
 
   it("17: metadata.user_id (persistent device id) is built only with the flag", async () => {

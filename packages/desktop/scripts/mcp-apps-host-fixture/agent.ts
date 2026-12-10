@@ -3,8 +3,8 @@ import { createServer, type Socket } from "node:net";
 import { createInterface } from "node:readline";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ZCodeProtocolClient } from "../../../services/src/spark-agent/zcodeProtocolClient.js";
-import { SparkStdioTransport } from "../../../services/src/spark-agent/zcodeStdioTransport.js";
+import { ForgeProtocolClient } from "../../../services/src/spark-agent/forgeProtocolClient.js";
+import { SparkStdioTransport } from "../../../services/src/spark-agent/forgeStdioTransport.js";
 
 export class Events<T> {
   readonly history: T[] = [];
@@ -83,7 +83,7 @@ export async function startAgent(
   const transport = new SparkStdioTransport(child, {
     onStderrLine: (line) => process.stderr.write(line + "\n"),
   });
-  const client = new ZCodeProtocolClient(transport, {
+  const client = new ForgeProtocolClient(transport, {
     requireStorageStartup: true,
     requestTimeoutMs: 15_000,
   });
@@ -188,7 +188,7 @@ export async function startAgent(
         }),
       );
       await writeFile(
-        join(workspacePath, "zcode.json"),
+        join(workspacePath, "forge.json"),
         JSON.stringify({ plugins: { dirs: [pluginRoot] } }),
       );
       const workspace = { workspacePath, workspaceKey: workspacePath };

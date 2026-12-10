@@ -40,7 +40,7 @@ describe("本地 HTML 预览的文件权限边界", () => {
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("HTTP fixture did not start");
     httpUrl = `http://127.0.0.1:${address.port}/`;
-    directory = await mkdtemp(join(tmpdir(), "zcode-html-preview-"));
+    directory = await mkdtemp(join(tmpdir(), "forge-html-preview-"));
     const preview = join(directory, "预览 空格");
     const outside = join(directory, "outside");
     await Promise.all([mkdir(preview), mkdir(outside)]);
@@ -98,7 +98,7 @@ describe("本地 HTML 预览的文件权限边界", () => {
       async () => (await runInGuest("document.title")) === "Local HTML boundary",
       { timeout: 30_000, timeoutMsg: "本地 HTML 未加载" },
     );
-    expect(await runInGuest("location.protocol")).toBe("zcode-html:");
+    expect(await runInGuest("location.protocol")).toBe("forge-html:");
     expect(await input.getValue()).toBe(canonicalFileUrl);
     await browser.waitUntil(
       async () =>
@@ -189,7 +189,7 @@ describe("本地 HTML 预览的文件权限边界", () => {
         show: false,
         webPreferences: {
           sandbox: true,
-          partition: "persist:zcode-embedded-browser",
+          partition: "persist:forge-embedded-browser",
         },
       });
       try {
@@ -219,11 +219,11 @@ describe("本地 HTML 预览的文件权限边界", () => {
         };
         const platform = (
           window as Window & {
-            zcode?: {
+            forge?: {
               browserViewLoadUrl(payload: { webContentsId: number; url: string }): Promise<void>;
             };
           }
-        ).zcode;
+        ).forge;
         if (!platform) throw new Error("Desktop platform bridge is missing");
         const webContentsId = guest.getWebContentsId();
         await Promise.allSettled([

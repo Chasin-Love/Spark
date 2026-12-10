@@ -18,7 +18,7 @@ import { useDraftConfigControl } from "@/v4/composer/useDraftConfigControl.js";
 import { persistV4ComposerDraft, readV4ComposerDraft } from "@/v4/composer/composerDraftStore.js";
 import { resolveImportedComposerConfig } from "@/v4/composer/newTaskDraft.js";
 import { useSparkSessionStore } from "@/store/sparkSessionStore.js";
-import type { SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import { createComposerSubmissionConfig } from "@/v4/composer/composerSubmissionConfig.js";
 import type { V4ComposerConfigPicker } from "@/v4/composer/configPickerState.js";
 import "@/styles.css";

@@ -7,7 +7,7 @@ const read = (name) => readFile(new URL(name, import.meta.url), "utf8");
 const { listings, sourceSha256 } = JSON.parse(await read("catalog.json"));
 const catalog = listings.map((entry) => ({
   ...entry,
-  pluginId: entry.name + "@zcode-plugins-official",
+  pluginId: entry.name + "@spark-plugins-official",
   installed: false,
   enabled: false,
   action: "install",
@@ -97,7 +97,7 @@ if (process.argv.includes("--performance")) {
         ? catalog
         : Array.from({ length: n }, (_, i) => ({
             ...catalog[i % catalog.length],
-            pluginId: `sample-${i}@zcode-plugins-official`,
+            pluginId: `sample-${i}@spark-plugins-official`,
           }));
     const queries = [
       "CLI",

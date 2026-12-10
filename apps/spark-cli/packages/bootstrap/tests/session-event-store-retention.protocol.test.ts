@@ -6,21 +6,21 @@ import {
   type SessionId,
 } from "@spark/contracts";
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkSessionEventsResultSchema,
   sparkSessionStateSnapshotSchema,
-  type ZCodeProtocolMessage,
+  type ForgeProtocolMessage,
 } from "@spark/shared";
 import type { SparkAppOptions } from "../src/app/types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 const workspace = {
   workspacePath: "/workspace/retention",
   workspaceKey: "/workspace/retention",
 };
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -29,7 +29,7 @@ async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodePro
 }
 
 interface Harness {
-  server: ZCodeProtocolAgentServer;
+  server: ForgeProtocolAgentServer;
   stores: InMemorySessionEventStore[];
   factoryCalls: string[];
   eventStore: () => SparkAppOptions["eventStore"];
@@ -41,7 +41,7 @@ function createHarness(): Harness {
   const factoryCalls: string[] = [];
   let eventStore: SparkAppOptions["eventStore"];
   let liveSink: ((event: SessionEvent) => void | Promise<void>) | undefined;
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     createSessionEventStore: (sessionId) => {
       factoryCalls.push(sessionId);
       const store = new InMemorySessionEventStore();
@@ -67,12 +67,12 @@ function createHarness(): Harness {
     cwd: workspace.workspacePath,
     version: "test-version",
   });
-  // Consistent with setTestNotificationSink of zcode-protocol.test.ts: when the server creates a session it reverse-requests
+  // Consistent with setTestNotificationSink of forge-protocol.test.ts: when the server creates a session it reverse-requests
   // runtime preferences from the client, and without an answer it waits until timeout.
   server.setNotificationSink((message) => {
     if (
       "id" in message &&
-      message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+      message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
     ) {
       void server.handleMessage({
         id: message.id,
@@ -93,13 +93,13 @@ async function createSubscribedSession(harness: Harness): Promise<string> {
   const created = sparkSessionStateSnapshotSchema.parse(
     await requestResult(harness.server, {
       id: 1,
-      method: zcodeProtocolMethods.sessionCreate,
+      method: forgeProtocolMethods.sessionCreate,
       params: { workspace },
     }),
   );
   await requestResult(harness.server, {
     id: 2,
-    method: zcodeProtocolMethods.sessionSubscribe,
+    method: forgeProtocolMethods.sessionSubscribe,
     params: {
       sessionId: created.session.sessionId,
       deliveryKind: "desktop-continuous",
@@ -141,7 +141,7 @@ describe("session event store retention (protocol)", () => {
 
     await requestResult(harness.server, {
       id: 3,
-      method: zcodeProtocolMethods.sessionClose,
+      method: forgeProtocolMethods.sessionClose,
       params: { sessionId },
     });
 
@@ -199,7 +199,7 @@ describe("session event store retention (protocol)", () => {
     const beforeNextTurn = sparkSessionEventsResultSchema.parse(
       await requestResult(harness.server, {
         id: 10,
-        method: zcodeProtocolMethods.sessionEvents,
+        method: forgeProtocolMethods.sessionEvents,
         params: { sessionId, afterSeq: 0 },
       }),
     );
@@ -215,7 +215,7 @@ describe("session event store retention (protocol)", () => {
     const afterNextTurn = sparkSessionEventsResultSchema.parse(
       await requestResult(harness.server, {
         id: 11,
-        method: zcodeProtocolMethods.sessionEvents,
+        method: forgeProtocolMethods.sessionEvents,
         params: { sessionId, afterSeq: 0 },
       }),
     );
@@ -281,7 +281,7 @@ describe("session event store retention (protocol)", () => {
     const replayed = sparkSessionEventsResultSchema.parse(
       await requestResult(harness.server, {
         id: 20,
-        method: zcodeProtocolMethods.sessionEvents,
+        method: forgeProtocolMethods.sessionEvents,
         params: { sessionId, afterSeq: 0 },
       }),
     );

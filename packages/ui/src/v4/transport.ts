@@ -38,7 +38,7 @@ import type {
   ConversationResyncParams,
   V4ConversationResyncResult,
   V4ConversationSubscribeResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { AttachmentUploadOptions } from "@/v4/attachmentUploadTransaction.js";
 
 /**
@@ -171,4 +171,4 @@ export interface ConversationAttachmentReadParams {
 }
 
 /** The conversation topic key (the dual of the CLI-side parseConversationTopic), re-exported from the protocol package. */
-export { conversationTopic } from "@spark/shared/zcode-protocol-v4";
+export { conversationTopic } from "@spark/shared/forge-protocol-v4";

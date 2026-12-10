@@ -123,7 +123,7 @@ continuous/replayable 交付链路。跨平台路径与 PDF 外部命令仍由�
 ## 话题历史附件按需读取（本地／stdio／WebSocket 接入验证中）
 
 2026-11-03 起，话题资源由 `ReadTopicResource` 读取。`ReadSessionContext` 已删除，见
-`docs/architecture/zcode-app-control-design.md` 0.8。模型传入已归档的 `messageId` 与资源序号。
+`docs/architecture/forge-app-control-design.md` 0.8。模型传入已归档的 `messageId` 与资源序号。
 模型输入不包含 botId、chatId、workspace、授权版本或下载地址。
 当前 session 必须与工具上下文一致；输入来源和授权版本从当前任务的可信入站记录解析。
 
@@ -147,7 +147,7 @@ ReadTopicResource({ inputId?, messageId, index? })
   -> bounded tool result (status/path/fileName/mime/bytes/messageId/index)
 ```
 
-App/Agent 方法及双向参数使用 `packages/shared/src/zcode-protocol/index.ts` 的运行时
+App/Agent 方法及双向参数使用 `packages/shared/src/forge-protocol/index.ts` 的运行时
 schema；旧 Host 能力缺失须明确失败，独立 CLI 不注册该工具，不回退到任意 URL 下载。Host 连接边界
 注入 workspaceIdentity 与 remoteSessionId，不接受模型覆盖；远程 runtime 的请求必须经现有
 连接回到拥有机器人凭据的 Host，不能另建运行时或在远端读取本地凭据。

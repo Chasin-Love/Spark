@@ -2,12 +2,12 @@
 
 ## Goals
 
-Z.AI and BigModel Desktop sign-in no longer treat `zcode://oauth/callback` as the only completion path. The App uses the Spark
+Z.AI and BigModel Desktop sign-in no longer treat `forge://oauth/callback` as the only completion path. The App uses the Spark
 backend's existing short-lived OAuth flow, polling the flow state after authorization completes in the browser; the deep link remains as a compatibility path.
 The polling interface's `provider` is `zai` or `bigmodel`; the two share the flow lifecycle, but the `ready` credential fields differ by provider.
 After BigModel creates a flow, the App changes the callback in the authorize URL to the official site's legacy relay page
-`https://zcode.z.ai/app/oauth/login` (the test environment uses the corresponding test site); the relay page keeps forwarding `authCode/state`
-to `zcode://oauth/callback`; the polling flow in the Host is kept at the same time.
+`https://forge.z.ai/app/oauth/login` (the test environment uses the corresponding test site); the relay page keeps forwarding `authCode/state`
+to `forge://oauth/callback`; the polling flow in the Host is kept at the same time.
 
 ## Sequence
 
@@ -62,7 +62,7 @@ App                  init A                  init B                  Host pendin
   `poll_interval_sec` of at least 1 second and less than the flow's remaining lifetime; abnormal server responses terminate immediately without opening the external address.
 - The Root resident layer queries pending flows in the Host; with no pending flow it must not produce network requests.
 - Only `zai` and `bigmodel` use polling; extension providers still follow the original deep link flow and do not start Root idle polling.
-- BigModel's browser callback uses the official site's `/app/oauth/login?redirect=zcode://oauth/callback`; it must not directly show
+- BigModel's browser callback uses the official site's `/app/oauth/login?redirect=forge://oauth/callback`; it must not directly show
   `/oauth/cli/callback/bigmodel`'s success or failure page; changing the callback address does not cancel Host polling.
 - `pending` keeps querying at the server interval; `ready` persists atomically once and ends; `failed`, expiry, cancellation or
   business errors end the current flow.

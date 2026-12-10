@@ -268,7 +268,7 @@ function anthropicRegistry(): TestProviderConfigFixture {
 }
 
 async function createTemporaryRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-device-mid-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-device-mid-"));
   temporaryRoots.push(root);
   return root;
 }

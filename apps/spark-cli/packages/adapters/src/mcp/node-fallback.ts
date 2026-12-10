@@ -97,7 +97,7 @@ function renderPosixShim(target: ShimTarget): string {
 function renderPosixEnvGuard(envKey: string): string[] {
   return [
     `if [ -z "\${${envKey}:-}" ]; then`,
-    `  echo "zcode node fallback: ${envKey} is not set" >&2`,
+    `  echo "forge node fallback: ${envKey} is not set" >&2`,
     `  exit ${MISSING_ENV_EXIT_CODE}`,
     "fi",
   ];
@@ -127,7 +127,7 @@ function renderWindowsShim(target: ShimTarget): string {
 function renderWindowsEnvGuard(envKey: string): string[] {
   return [
     `if not defined ${envKey} (`,
-    `  echo zcode node fallback: ${envKey} is not set 1>&2`,
+    `  echo forge node fallback: ${envKey} is not set 1>&2`,
     `  exit /b ${MISSING_ENV_EXIT_CODE}`,
     ")",
   ];

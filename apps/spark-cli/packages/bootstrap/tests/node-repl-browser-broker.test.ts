@@ -309,7 +309,7 @@ function createBrowserControlPort(): BrowserControlPort {
         capabilities: { browser: [], tab: [] },
         generation: 7,
         id: "iab-1",
-        name: "ZCode Browser",
+        name: "Forge Browser",
         type: "iab" as const,
       },
     ]),

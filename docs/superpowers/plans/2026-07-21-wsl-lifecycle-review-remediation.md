@@ -67,7 +67,7 @@
 
 **Files:**
 
-- Modify: `docs/architecture/zcode-code-architecture-overview.md`
+- Modify: `docs/architecture/forge-code-architecture-overview.md`
 - Modify: `docs/wsl-remote-workspace-design.md`
 - Modify: `docs/superpowers/specs/2026-07-20-window-scoped-wsl-host-pooling-design.md`
 
@@ -117,8 +117,8 @@
 ## 2026-07-21 Runtime Evidence
 
 - Environment: Windows + WSL2 Ubuntu, Desktop version `3.4.0`, remote server `3.4.0`.
-- Cleaned up the historical orphan baseline: old `zcode-server` PID `1160` (running about 7 hours) was precisely terminated, then confirmed no server process remained.
-- First connection: session `ee2d9a74-a9f0-4ef5-a019-bf9c811aca41` succeeded; WSL `zcode-server` PID `1156`, Windows pooled Host PID `15120`, launcher PID `24620`.
+- Cleaned up the historical orphan baseline: old `forge-server` PID `1160` (running about 7 hours) was precisely terminated, then confirmed no server process remained.
+- First connection: session `ee2d9a74-a9f0-4ef5-a019-bf9c811aca41` succeeded; WSL `forge-server` PID `1156`, Windows pooled Host PID `15120`, launcher PID `24620`.
 - Fast reconnect: `1.6ms` after closing the old session, a reconnect to the same workspace was initiated, succeeding in `77.1ms` with session `d4a7de35-f4db-45c8-994f-e23efa23a506`; WSL server still PID `1156`, no second server started.
 - Whole-window close: after closing the only window via CDP, without waiting for the 60-second TTL, Electron main PID `25820` and WSL server PID `1156` both disappeared within 4 seconds.
 - deploy lock closed out normally: `~/.spark/.deploy.lock` absent after connect and reconnect; no lock-holder residue observed.

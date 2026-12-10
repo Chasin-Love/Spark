@@ -1,4 +1,4 @@
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import type { StepRunStatus } from "@/components/workflow-graph/types.js";
 
 /**

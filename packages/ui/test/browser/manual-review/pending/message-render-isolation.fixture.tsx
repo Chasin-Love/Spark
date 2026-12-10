@@ -2,7 +2,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { useShallow } from "zustand/react/shallow";
 import { shallow } from "zustand/shallow";
-import type { ConversationRow, ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
@@ -30,7 +30,7 @@ import {
   subscribePluginUiDisclosure,
 } from "@/plugin-ui/app/pluginUiDisclosureStore.js";
 import { deriveLogicalUiInstances } from "@/plugin-ui/index.js";
-import { toolCallCreateWorkflowDisplaySchema } from "@spark/shared/zcode-protocol-v4";
+import { toolCallCreateWorkflowDisplaySchema } from "@spark/shared/forge-protocol-v4";
 import * as highspeed from "@/highspeed/highspeedTurnStore.js";
 import "@/styles.css";
 

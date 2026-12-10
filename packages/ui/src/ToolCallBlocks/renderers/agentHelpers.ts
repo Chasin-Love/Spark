@@ -94,7 +94,7 @@ function readRecordFromUnknown(value: unknown): Record<string, unknown> | null {
 
 function readCodexSubagentNickname(toolCall: AgentToolCall): string | undefined {
   const rawNickname =
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "nickname"]) ??
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "nickname"]) ??
     readStringFromNestedRecord(toolCall.raw, ["nickname"]);
   if (rawNickname) {
     return rawNickname;
@@ -154,9 +154,9 @@ export function getAgentKindLabel(
   const inputRecord = isPlainRecord(toolCall.input) ? toolCall.input : null;
   const rawRecord = isPlainRecord(toolCall.raw) ? toolCall.raw : null;
   const rawName =
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "agentType"]) ??
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "agent_type"]) ??
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "subagent_type"]);
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "agentType"]) ??
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "agent_type"]) ??
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "subagent_type"]);
 
   // Streaming input's half-written JSON temporarily has no readable subagent_type; falling back to "the model omitted the field"
   // general-purpose at the first unreadable read would misreport the first frame and then jump to the real type. Only when inputPreviewComplete is explicitly true
@@ -178,7 +178,7 @@ export function getAgentColor(toolCall: AgentToolCall) {
   const outputRecord = readRecordFromUnknown(toolCall.output);
   const inputRecord = isPlainRecord(toolCall.input) ? toolCall.input : null;
   const rawColor =
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "color"]) ??
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "color"]) ??
     readStringFromNestedRecord(toolCall.raw, ["color"]) ??
     readAgentColorFromRecord(inputRecord) ??
     readAgentColorFromRecord(outputRecord);
@@ -193,12 +193,12 @@ function readAgentColorFromRecord(value: Record<string, unknown> | null): string
 export function readBackgroundAgentInfo(toolCall: AgentToolCall) {
   const raw = isPlainRecord(toolCall.raw) ? toolCall.raw : null;
   const meta = raw && isPlainRecord(raw._meta) ? raw._meta : null;
-  const zcode = meta && isPlainRecord(meta.zcode) ? meta.zcode : null;
-  const zcodeBackgroundAgent =
-    zcode && isPlainRecord(zcode.backgroundAgent) ? zcode.backgroundAgent : null;
+  const forge = meta && isPlainRecord(meta.forge) ? meta.forge : null;
+  const forgeBackgroundAgent =
+    forge && isPlainRecord(forge.backgroundAgent) ? forge.backgroundAgent : null;
   const taskNotification =
-    zcode && isPlainRecord(zcode.taskNotification) ? zcode.taskNotification : null;
-  const backgroundAgent = zcodeBackgroundAgent;
+    forge && isPlainRecord(forge.taskNotification) ? forge.taskNotification : null;
+  const backgroundAgent = forgeBackgroundAgent;
   const input = isPlainRecord(toolCall.input) ? toolCall.input : null;
   const outputRecord = readRecordFromUnknown(toolCall.output);
   const outputText = readTextFromUnknown(toolCall.output);
@@ -228,8 +228,8 @@ export function readBackgroundAgentInfo(toolCall: AgentToolCall) {
 
 export function getAgentActivityContent(toolCall: AgentToolCall) {
   const taskNotificationResult =
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "taskNotification", "result"]) ??
-    readStringFromNestedRecord(toolCall.raw, ["_meta", "zcode", "taskNotification", "summary"]);
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "taskNotification", "result"]) ??
+    readStringFromNestedRecord(toolCall.raw, ["_meta", "forge", "taskNotification", "summary"]);
   if (taskNotificationResult) {
     // A background Agent's output_file is the complete sidechain transcript;
     // the task-notification result is the completion summary fit for the user to read. Show the summary first, avoiding a JSONL flood after expanding.

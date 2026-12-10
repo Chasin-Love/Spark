@@ -23,7 +23,7 @@ Provide user-triggerable stop/cancel control for `local_bash` and `local_agent` 
 - `TaskStop` contract: `apps/spark-cli/packages/contracts/src/tools/task-stop.ts`
 - `TaskStop` model-facing handler: `apps/spark-cli/packages/core/src/tool/handlers/task-stop.ts`
 - Runtime background stop dispatch: `apps/spark-cli/packages/core/src/runtime/methods/background.ts`
-- UI/session cancel protocol: `session/cancelBackgroundTask` in `packages/shared/src/zcode-protocol/index.ts`
+- UI/session cancel protocol: `session/cancelBackgroundTask` in `packages/shared/src/forge-protocol/index.ts`
 - Bash task stop: `apps/spark-cli/packages/adapters/src/exec/node-execution-adapter-lifecycle.ts`
 - Agent task stop: `apps/spark-cli/packages/core/src/subagent/runner.ts`
 
@@ -101,11 +101,11 @@ Commands run during implementation and cleanup:
 ```bash
 pnpm exec oxfmt --check apps/spark-cli/packages/core/src/tool/executor/impl.ts apps/spark-cli/packages/core/tests/task-stop-tool.test.ts apps/spark-cli/packages/core/tests/tool-contracts.test.ts packages/desktop/test/e2e/conversation-session/background/conversation-session-background.test.ts
 pnpm --filter @spark/core exec vitest run tests/task-stop-tool.test.ts tests/background-task-control.test.ts tests/tool-contracts.test.ts tests/subagent-explore.test.ts -t "TaskStop|background task control|orders shared provider-visible|runs through Agent"
-pnpm exec vitest --run packages/ui/test/zcodeSessionProjection.test.ts packages/ui/test/agentToolCallBlock.test.ts -t "task notification|background Agent|single background task"
-pnpm exec vitest --run packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts -t "task notification|background Agent"
-pnpm exec vitest --run packages/shared/test/backgroundBashJobs.test.ts packages/ui/test/chatViewSummaryPanel.test.ts packages/ui/test/zcodeBackgroundTaskControl.test.ts -t "background Agent|background task|background Bash|running task"
-pnpm exec vitest --run packages/shared/test/backgroundBashJobs.test.ts packages/ui/test/chatViewSummaryPanel.test.ts packages/ui/test/backgroundTaskSnapshotSync.test.ts packages/ui/test/zcodeBackgroundTaskControl.test.ts packages/ui/test/longRunningToolCalls.test.ts
-pnpm exec vitest --run packages/ui/test/zcodeBackgroundTaskControl.test.ts packages/ui/test/chatViewSummaryPanel.test.ts
+pnpm exec vitest --run packages/ui/test/forgeSessionProjection.test.ts packages/ui/test/agentToolCallBlock.test.ts -t "task notification|background Agent|single background task"
+pnpm exec vitest --run packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts -t "task notification|background Agent"
+pnpm exec vitest --run packages/shared/test/backgroundBashJobs.test.ts packages/ui/test/chatViewSummaryPanel.test.ts packages/ui/test/forgeBackgroundTaskControl.test.ts -t "background Agent|background task|background Bash|running task"
+pnpm exec vitest --run packages/shared/test/backgroundBashJobs.test.ts packages/ui/test/chatViewSummaryPanel.test.ts packages/ui/test/backgroundTaskSnapshotSync.test.ts packages/ui/test/forgeBackgroundTaskControl.test.ts packages/ui/test/longRunningToolCalls.test.ts
+pnpm exec vitest --run packages/ui/test/forgeBackgroundTaskControl.test.ts packages/ui/test/chatViewSummaryPanel.test.ts
 E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-background.json pnpm --filter @spark/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/background/conversation-session-background.test.ts'
 pnpm typecheck
 pnpm lint

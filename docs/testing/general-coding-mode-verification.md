@@ -29,7 +29,7 @@ The root type check, E2E type check, lint and architecture check passed; the aff
 | Developer intent / capability | M1 display differences between general and coding mode, and panel retention                                                                   |
 | Change layer                  | presentation、option-source、draft-default、validation、persistence                                     |
 | Operating mode                | implementation-handoff；finish the closing verification per the confirmed product semantics                                                  |
-| Primary seeds                 | `createZCodeStore`、`useIsGeneralMode`、`useAppPanels`、`ToolCallBlockComponent`、`ConversationRowView` |
+| Primary seeds                 | `createForgeStore`、`useIsGeneralMode`、`useAppPanels`、`ToolCallBlockComponent`、`ConversationRowView` |
 | Out of scope                  | model prompts, artifact management, unified file preview, settings button displacement, changing the continuous/replayable protocol                       |
 
 ## UI Surface Matrix
@@ -146,7 +146,7 @@ First run from a clean build (the repo dependencies must already be installed):
 
 ```bash
 SPARK_E2E_MANUAL_REVIEW=1 \
-SPARK_BUILTIN_PROVIDER_CONFIG_FILE="$PWD/config/provider/zcode-builtin.json" \
+SPARK_BUILTIN_PROVIDER_CONFIG_FILE="$PWD/config/provider/forge-builtin.json" \
   mise exec -- pnpm --filter @spark/desktop test:e2e -- \
   --spec './test/e2e/ui-shell/manual-review/pending/general-coding-mode.test.ts'
 ```

@@ -111,7 +111,7 @@ Run:
 pnpm --filter @spark/desktop prepare:browser-import-helper
 ```
 
-Expected: output `[browser-import-helper] built ...zcode-browser-import-helper.exe`, with the C# comments and `PipeOptions.Asynchronous` accepted by the current Roslyn/.NET Framework toolchain.
+Expected: output `[browser-import-helper] built ...forge-browser-import-helper.exe`, with the C# comments and `PipeOptions.Asynchronous` accepted by the current Roslyn/.NET Framework toolchain.
 
 - [ ] **Step 4: update the verification status**
 

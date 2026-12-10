@@ -126,18 +126,18 @@ async function bumpCatalog(market: string): Promise<void> {
     if (entry.name !== INSTALLED_NAME && entry.name !== PLAIN_NAME) continue;
     entry.version = "2.0.0";
     if (entry.name === INSTALLED_NAME) {
-      entry.extensionSummary = { engines: { zcode: "^99.0.0" }, grants: [] };
+      entry.extensionSummary = { engines: { forge: "^99.0.0" }, grants: [] };
     }
     const manifestPath = join(
       market,
       "plugins",
       String(entry.name),
-      ".zcode-plugin",
+      ".forge-plugin",
       "plugin.json",
     );
     const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as Record<string, unknown>;
     manifest.version = "2.0.0";
-    if (entry.name === INSTALLED_NAME) manifest.extension = { engines: { zcode: "^99.0.0" } };
+    if (entry.name === INSTALLED_NAME) manifest.extension = { engines: { forge: "^99.0.0" } };
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   await writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`);
@@ -198,11 +198,11 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     // services asks for the extension summary only after reading the CLI's capability bits (§4.3); plugins without an extension carry none, and componentTypes passes extension through.
     const initial = await getPluginOverview();
     expect(findAvailable(initial, OK)?.listing?.extensionSummary).toEqual({
-      engines: { zcode: "^1.4.0" },
+      engines: { forge: "^1.4.0" },
       grants: ["sessions.fullAccess", "notifications"],
     });
     expect(findAvailable(initial, OK)?.componentTypes).toContain("extension");
-    expect(findAvailable(initial, FUTURE)?.listing?.extensionSummary?.engines.zcode).toBe(
+    expect(findAvailable(initial, FUTURE)?.listing?.extensionSummary?.engines.forge).toBe(
       "^99.0.0",
     );
     expect(findAvailable(initial, PLAIN)?.listing?.extensionSummary).toBeUndefined();
@@ -216,7 +216,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     expect(await readInstallButton(FUTURE)).toEqual({
       disabled: true,
       blocked: "requires-update",
-      text: "需要更新 ZCode",
+      text: "需要更新 Forge",
     });
     expect(await readInstallButton(OK)).toEqual({ disabled: false, blocked: null, text: "安装" });
     expect(await readInstallButton(PLAIN)).toEqual({
@@ -233,7 +233,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     });
     expect(
       await getPluginControlText("plugin-store-extension-incompatible", { pluginId: FUTURE }),
-    ).toContain("更新 ZCode");
+    ).toContain("更新 Forge");
     const futureNotice = await readExtensionNotice(FUTURE);
     expect(futureNotice?.text).toContain("含常驻代码");
     expect(futureNotice?.grants).toEqual([{ grant: "sessions.read", text: "读取会话" }]);
@@ -266,7 +266,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     await openPluginCard(FUTURE);
     expect(await readInstallButton(FUTURE)).toMatchObject({
       disabled: true,
-      text: "Requires newer ZCode",
+      text: "Requires newer Forge",
     });
     expect((await readExtensionNotice(FUTURE))?.text).toContain("Includes resident code");
     await backToStoreList();
@@ -300,7 +300,7 @@ describe("PLM-EXT-STORE 商店按插件 API 版本挡住不兼容的扩展插件
     await waitUntilPluginOverview(
       (overview) =>
         findInstalled(overview, INSTALLED)?.updateStatus === "update-available" &&
-        findInstalled(overview, INSTALLED)?.listing?.extensionSummary?.engines.zcode ===
+        findInstalled(overview, INSTALLED)?.listing?.extensionSummary?.engines.forge ===
           "^99.0.0" &&
         findInstalled(overview, PLAIN)?.updateStatus === "update-available",
       "both installed plugins should report a newer catalog version",

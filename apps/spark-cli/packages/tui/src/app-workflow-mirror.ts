@@ -21,7 +21,7 @@ import {
   type WorkflowRunProgressEnvelope,
   type WorkflowRunState,
   type WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 /** Bounds of the log tail: both the count and the per-entry length are capped, so one chatty run cannot eat the mirror unbounded. */
 const TUI_WORKFLOW_LOG_TAIL_LIMITS = {

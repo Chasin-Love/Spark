@@ -21,7 +21,7 @@ vi.mock("../src/plugins/ui-surfaces.js", async (importOriginal) => {
 });
 
 it("isolates a plugin whose components cannot be prepared", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-plugin-isolation-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-plugin-isolation-"));
   const good = join(root, "good");
   const broken = join(root, "broken");
   try {
@@ -29,8 +29,8 @@ it("isolates a plugin whose components cannot be prepared", async () => {
       [good, { name: "good-plugin", mcpServers: { demo: { command: "node" } } }],
       [broken, { name: BROKEN_PLUGIN_NAME, mcpServers: { broken: { command: "must-not-start" } } }],
     ] as const) {
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
-      await writeFile(join(pluginRoot, ".zcode-plugin", "plugin.json"), JSON.stringify(manifest));
+      await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
+      await writeFile(join(pluginRoot, ".forge-plugin", "plugin.json"), JSON.stringify(manifest));
     }
     const storageRoot = join(root, "storage");
     const outcome = await createNodePluginAdapter({ storageRoot }).discoverPlugins({

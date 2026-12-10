@@ -197,27 +197,27 @@ P0 的完成口径是“CLI Agent 全部 LLM 流量”，不是“整个产品�
 
 ```text
 invoke_agent spark                         Root / INTERNAL
-├── zcode.agent.step                       Step 0 / INTERNAL
-│   ├── zcode.model.call                   Logical Call / INTERNAL
+├── forge.agent.step                       Step 0 / INTERNAL
+│   ├── forge.model.call                   Logical Call / INTERNAL
 │   │   ├── chat <model>                   Attempt 1 / CLIENT / error
 │   │   └── chat <model>                   Attempt 2 / CLIENT / ok
 │   ├── execute_tool Read                  Tool / INTERNAL
 │   └── execute_tool WebFetch              Tool / INTERNAL
-│       └── zcode.model.call
+│       └── forge.model.call
 │           └── chat <model>
-├── zcode.context.compaction               INTERNAL
-│   ├── zcode.model.call                   SSE Call / error
+├── forge.context.compaction               INTERNAL
+│   ├── forge.model.call                   SSE Call / error
 │   │   └── chat <model>
-│   └── zcode.model.call                   HTTP Fallback / ok
+│   └── forge.model.call                   HTTP Fallback / ok
 │       └── chat <model>
-└── zcode.agent.step                       Step 1
+└── forge.agent.step                       Step 1
 ```
 
 - Turn 使用 GenAI `invoke_agent` 语义。
 - Tool 使用 `execute_tool` 语义。
 - Physical Attempt 才是远程 `CLIENT` Span。
 - Logical Call 聚合 SDK Retry，因此是 `INTERNAL`。
-- `zcode.span.type` 是稳定查询字段，不要求看板解析 Span 名。
+- `forge.span.type` 是稳定查询字段，不要求看板解析 Span 名。
 
 ### 3.2 权威边界
 
@@ -398,10 +398,10 @@ Resource 由 Backend 作为 OTel Resource 注入，不要求业务每次构造�
 
 业务用途和标准 OTel 用途分开：
 
-- `zcode.operation.name`：`context.compaction` 等 Spark 业务用途。
+- `forge.operation.name`：`context.compaction` 等 Spark 业务用途。
 - `gen_ai.operation.name`：`invoke_agent`、`execute_tool`、`chat`。
-- `zcode.execution.kind`：`turn|step|tool|sidecar|standalone_blocking|standalone`。
-- `zcode.actor.kind`：`main_agent|subagent|workflow_child|system|tool`。
+- `forge.execution.kind`：`turn|step|tool|sidecar|standalone_blocking|standalone`。
+- `forge.actor.kind`：`main_agent|subagent|workflow_child|system|tool`。
 
 v2 Operation：
 
@@ -432,7 +432,7 @@ export const Operation = {
 | `sidecar.git_commit_message` | `workspace.git_commit_message` |
 | `tool.web_fetch`             | `tool.web_fetch.process`       |
 
-Exporter 可在兼容窗口双写旧 `zcode.operation`；业务只使用 v2。
+Exporter 可在兼容窗口双写旧 `forge.operation`；业务只使用 v2。
 
 ### 4.4 Operation 专属字段
 
@@ -583,15 +583,15 @@ ToolExecutionTelemetry
 ```
 
 `exitCode` 只属于 Command detail；Read、Write 等非命令工具在类型层无法填写退出码。
-远端只保留 `zcode.tool.command.exit_code`，不再输出通用
-`zcode.tool.exit_code`。
+远端只保留 `forge.tool.command.exit_code`，不再输出通用
+`forge.tool.exit_code`。
 
 `Tool outcome` 与 `Command status` 是两套语义。Tool handler 正常返回结构化
 `BashOutput` 时，Tool outcome 是 `completed`；即使 Bash 的退出码非零，
 Command status 仍会是 `failed`。因此：
 
-- 工具框架可靠性按 `zcode.outcome` 统计。
-- Bash 子进程可靠性按 `zcode.tool.command.status` 统计。
+- 工具框架可靠性按 `forge.outcome` 统计。
+- Bash 子进程可靠性按 `forge.tool.command.status` 统计。
 - Bash 退出码分布的分母只包含 `command.exitCode` 已知的调用。
 - 不得为了让两张成功率图一致而把非零退出改写成 Tool Span Error。
 
@@ -662,17 +662,17 @@ server.address
 error.type / error.message
 
 Spark 扩展：
-zcode.telemetry.schema_version
-zcode.span.type
-zcode.operation.name
-zcode.execution.kind
-zcode.actor.kind
-zcode.session_id / zcode.turn_id
-zcode.agent.step_id / zcode.agent.step_index
-zcode.model.logical_call_id
-zcode.model.provider.id / zcode.model.provider.route
-zcode.error.code / zcode.error.phase
-zcode.tool.command.name / zcode.tool.command.category / zcode.tool.command.status
+forge.telemetry.schema_version
+forge.span.type
+forge.operation.name
+forge.execution.kind
+forge.actor.kind
+forge.session_id / forge.turn_id
+forge.agent.step_id / forge.agent.step_index
+forge.model.logical_call_id
+forge.model.provider.id / forge.model.provider.route
+forge.error.code / forge.error.phase
+forge.tool.command.name / forge.tool.command.category / forge.tool.command.status
 ```
 
 为兼容现有 ARMS 查询，Exporter 可以继续生成只读别名：
@@ -689,7 +689,7 @@ rid = Physical Attempt requestId
 `deviceMid/sessionId/turnId/requestId` 也都属于可关联标识符。它们允许上报，但必须依赖
 ARMS 侧访问控制、保留周期和审计；禁止把这些字段拼入错误 message 或日志正文。
 
-业务代码不出现 `"zcode.*"` 字符串。Exporter 使用 exhaustive mapping 测试；
+业务代码不出现 `"forge.*"` 字符串。Exporter 使用 exhaustive mapping 测试；
 OTel 约定升级不要求修改业务调用点。
 
 ## 5. 埋点接口
@@ -980,7 +980,7 @@ detail children / turn 200
 ```
 
 Parent 缺失时回退合法祖先；仍缺失则创建 Orphan Root，记录
-`zcode.telemetry.parent_resolution=orphan` 和 Health Counter，绝不阻塞业务。
+`forge.telemetry.parent_resolution=orphan` 和 Health Counter，绝不阻塞业务。
 
 生产只保留一个 `TracerProvider + BatchSpanProcessor + OTLPTraceExporter` 网络 Owner。
 现有自定义 Queue 可在迁移期保留 Terminal Fact 兼容，但不再负责构造父子关系，避免双层 Queue。

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INERT_ENDPOINT_ORIGIN } from "../src/zcodeEndpoint.js";
+import { INERT_ENDPOINT_ORIGIN } from "../src/forgeEndpoint.js";
 import { resolveRewardsOrigin } from "../src/rewardsEmbedded.js";
 
 describe("rewards origin vendor gate", () => {
@@ -9,12 +9,12 @@ describe("rewards origin vendor gate", () => {
   });
   it("returns the vendor host only when the switch is on", () => {
     expect(resolveRewardsOrigin({ env: "production", allowVendor: true })).toBe(
-      "https://zcode.z.ai",
+      "https://forge.z.ai",
     );
   });
   it("gates a trusted override that points at the vendor host", () => {
     expect(
-      resolveRewardsOrigin({ env: "production", override: "https://zcode.z.ai" }),
+      resolveRewardsOrigin({ env: "production", override: "https://forge.z.ai" }),
     ).toBe(INERT_ENDPOINT_ORIGIN);
   });
 });

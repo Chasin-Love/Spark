@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { toolCallRowToLegacyNode } from "@/v4/toolCallRowAdapter.js";
-import type { ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import { ToolPresentation } from "@/ToolCallBlocks/ToolPresentation.js";
 import type { TaskChatToolCallTreeNode } from "@/lib/toolCallTree.js";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";

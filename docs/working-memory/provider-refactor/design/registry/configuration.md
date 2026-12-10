@@ -29,7 +29,7 @@ Registry Source。仍有效的系统事实迁入 Spark Built-in Config/Rules；�
 Spark Built-in 在物理上继续使用一份完整、原子的 JSON，不拆成按 Provider、模型或规则层级划分的多份
 源文件，也不引入额外的生成/拼装流水线。Provider Map 的声明顺序和 Model Config Rules 的数组顺序就是
 发布内容的一部分；具体 Rule 类型、物理写作顺序、Endpoint 特化、证据和默认启用目录规范见
-[`zcode-builtin-provider-config.md`](./zcode-builtin-provider-config.md)。这些规范不新增 Rule priority 或动态重排。
+[`forge-builtin-provider-config.md`](./forge-builtin-provider-config.md)。这些规范不新增 Rule priority 或动态重排。
 
 Built-in Release 按以下产品来源组织：
 
@@ -84,7 +84,7 @@ Provider 与 Personal Rule 的应用顺序直观可见。Template 名称按当�
 和 Rules。已发布的同一 revision 必须对应唯一内容，内容回滚也要发布更高 revision。
 
 Environment 在
-`<config-root>/provider/zcode-builtin/<platform>/<appVersion>/<endpointKey>/active.json` 保存当前活动
+`<config-root>/provider/forge-builtin/<platform>/<appVersion>/<endpointKey>/active.json` 保存当前活动
 Release；该文件同时承担 LKG。`endpointKey` 由规范化后的 Spark 控制面 Origin 确定性生成，Active 与
 `refresh-control.json` 必须位于同一个 Endpoint 目录。启动时严格解析 Bundled 与当前 Endpoint 的 Active，选择 revision 更高的兼容候选并物化到
 Active。Active 是可丢弃的缓存/LKG，不是启动前提：Active 缺失、损坏、更旧、与 Bundled 的同 revision
@@ -135,7 +135,7 @@ effectiveBuiltinProviders = sparkBuiltinProviders.overlay(accountBuiltinProvider
 effectiveProviders = effectiveBuiltinProviders.overlay(personalProviders);
 ```
 
-优先级是 `Personal > Account Built-in > ZCode Built-in`。
+优先级是 `Personal > Account Built-in > Forge Built-in`。
 
 ### 有序 Map
 
@@ -713,10 +713,10 @@ Personal Config Repository ───┼─> ProviderConfigService
 Account Built-in Config Source ───> ProviderRegistry
 ```
 
-Built-in 发布文件统一命名为 `config/provider/zcode-builtin.json`。Desktop、CLI/TUI、测试和 SEA 各自显式
+Built-in 发布文件统一命名为 `config/provider/forge-builtin.json`。Desktop、CLI/TUI、测试和 SEA 各自显式
 注入可访问的 Source 路径或普通对象，`@spark/provider` 不读取文件。Provider Config 链不保留
 `official.json`、旧环境变量或旧协议字段兼容；原子切换计划见
-[`../../steps/todo-10-zcode-builtin-provider-config-naming-cutover.md`](../../steps/todo-10-zcode-builtin-provider-config-naming-cutover.md)。
+[`../../steps/todo-10-forge-builtin-provider-config-naming-cutover.md`](../../steps/todo-10-forge-builtin-provider-config-naming-cutover.md)。
 
 Personal Config 使用当前 Environment 的 `.spark/v2/provider_config.json`，与其他综合配置文件物理隔离。
 Repository 提供读取、变化通知和原子 `update()`；文件锁、原子写、重试和 content-revision 轮询属于

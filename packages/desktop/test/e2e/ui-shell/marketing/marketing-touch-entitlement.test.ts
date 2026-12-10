@@ -39,7 +39,7 @@ describe("Marketing Touch 领取后的权益与模型连接", () => {
       body: JSON.stringify({ popup: true }),
     });
     await fetch(base + "/__e2e/marketing/release", { method: "POST" });
-    await fetch(base + "/api/v1/zcode-plan/billing/claim", {
+    await fetch(base + "/api/v1/forge-plan/billing/claim", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ plan_id: "weekend-plan-e2e" }),
@@ -59,20 +59,20 @@ describe("Marketing Touch 领取后的权益与模型连接", () => {
     expect((await readSettings()).providerFamilyConnectionSelections?.bigmodel).toEqual({
       kind: "start-plan",
     });
-    await waitForPlanRefreshAction("ZCode Weekend Build", true);
-    await waitForPlanRefreshAction("ZCode V3 Start Plan", false);
+    await waitForPlanRefreshAction("Forge Weekend Build", true);
+    await waitForPlanRefreshAction("Forge V3 Start Plan", false);
     const balanceRequestCountBeforeRefresh = countMockRequestsEndingWith(
       await readMockRequests(),
-      "/api/v1/zcode-plan/billing/balance",
+      "/api/v1/forge-plan/billing/balance",
     );
     await markManualClaimBucketReady();
-    await clickPlanRefreshAction("ZCode Weekend Build");
-    await waitForPlanRefreshAction("ZCode Weekend Build", false, "GLM-5.3-Flash");
+    await clickPlanRefreshAction("Forge Weekend Build");
+    await waitForPlanRefreshAction("Forge Weekend Build", false, "GLM-5.3-Flash");
     await browser.waitUntil(
       async () =>
         countMockRequestsEndingWith(
           await readMockRequests(),
-          "/api/v1/zcode-plan/billing/balance",
+          "/api/v1/forge-plan/billing/balance",
         ) > balanceRequestCountBeforeRefresh,
       {
         timeout: 30_000,

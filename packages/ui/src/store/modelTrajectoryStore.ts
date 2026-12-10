@@ -25,7 +25,7 @@ interface ModelTrajectoryStoreState {
 
 declare global {
   interface Window {
-    __zcodeModelTrajectoryStoreE2E?: typeof useModelTrajectoryStore;
+    __forgeModelTrajectoryStoreE2E?: typeof useModelTrajectoryStore;
   }
 }
 
@@ -48,7 +48,7 @@ export const useModelTrajectoryStore = create<ModelTrajectoryStoreState>((set) =
 
 // E2E needs to verify directly, in a dual-workspace shell, the full chain from request bridge -> target workspace side pane.
 // The Header menu binds only the current header's activeTaskId, and cannot serve as a stable test entry for the split-pane shell;
-// Keep the same pattern as __zcodeSessionStoreE2E, exposing the store itself rather than building a separate test-only business implementation.
+// Keep the same pattern as __forgeSessionStoreE2E, exposing the store itself rather than building a separate test-only business implementation.
 if (typeof window !== "undefined") {
-  window.__zcodeModelTrajectoryStoreE2E = useModelTrajectoryStore;
+  window.__forgeModelTrajectoryStoreE2E = useModelTrajectoryStore;
 }

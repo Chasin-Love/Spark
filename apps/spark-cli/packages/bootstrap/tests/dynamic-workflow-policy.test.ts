@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { updateDynamicWorkflowPolicy } from "../src/zcode-protocol/dynamic-workflow-policy.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { closeSession, createSessionRecordForV4 } from "../src/zcode-protocol/server-operations.js";
-import { listProtocolSlashCommands } from "../src/zcode-protocol/slash-commands.js";
+import { updateDynamicWorkflowPolicy } from "../src/forge-protocol/dynamic-workflow-policy.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { closeSession, createSessionRecordForV4 } from "../src/forge-protocol/server-operations.js";
+import { listProtocolSlashCommands } from "../src/forge-protocol/slash-commands.js";
 import type { SparkAppOptions } from "../src/app/types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 const workspace = { workspaceKey: "/w", workspacePath: "/w" };
 
@@ -17,7 +17,7 @@ function makeContext() {
       offPeakToolEnabled: false,
       dynamicWorkflowEnabled: false,
     },
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 describe("workspace/updateDynamicWorkflowPolicy（灰度门 workspace 级事实）", () => {
@@ -67,13 +67,13 @@ describe("session 创建：runtimeConfig.dynamicWorkflowEnabled", () => {
     preferenceMode?: "disabled" | "onDemand" | "alwaysOn";
   }): Promise<{ enabled: boolean | undefined; onDemand: boolean | undefined }> {
     let appOptions: SparkAppOptions | undefined;
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         appOptions = options;
         return createFakeApp(options);
       },
     });
-    const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+    const context = (server as unknown as { context: ForgeProtocolAgentServerContext }).context;
     if (params.preference !== undefined) {
       await updateDynamicWorkflowPolicy(context, {
         workspace,

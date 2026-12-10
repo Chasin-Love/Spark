@@ -20,7 +20,7 @@ function Write-Info  { param($msg) Write-Host "  [->] $msg" -ForegroundColor Cya
 
 # 入口存在即选用；运行失败不自动改用系统解释器。
 $PreinstalledPython = Get-Command spark-python -ErrorAction SilentlyContinue
-if (-not $PreinstalledPython) { $PreinstalledPython = Get-Command zcode-python -ErrorAction SilentlyContinue }  # pre-rename entry on existing installs
+if (-not $PreinstalledPython) { $PreinstalledPython = Get-Command forge-python -ErrorAction SilentlyContinue }  # pre-rename entry on existing installs
 $PyCmd = if ($PreinstalledPython) { $PreinstalledPython.Source } else { $null }
 if (-not $PyCmd) {
     foreach ($cmd in @("python3", "python", "py")) {

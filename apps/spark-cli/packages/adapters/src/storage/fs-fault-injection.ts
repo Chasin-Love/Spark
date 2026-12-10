@@ -40,7 +40,7 @@ interface NormalizedStorageFsFaultRule {
 }
 
 export interface InjectedStorageFsFaultError extends NodeJS.ErrnoException {
-  zcodeFsFaultId: string;
+  forgeFsFaultId: string;
 }
 
 const SUPPORTED_OPERATIONS = new Set<StorageFsFaultOperation>([
@@ -156,7 +156,7 @@ function createInjectedError(input: {
   error.code = input.code;
   error.path = input.path;
   error.syscall = input.operation;
-  error.zcodeFsFaultId = input.id;
+  error.forgeFsFaultId = input.id;
   return error;
 }
 

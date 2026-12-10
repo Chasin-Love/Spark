@@ -80,7 +80,7 @@ Make the automation system truly cover the core implementation of the Provider r
 
 ### Main work
 
-- Add a permanent test that directly loads the real `config/provider/zcode-builtin.json` and walks through verifying the Provider members, Model Rule resolution and Effective Model Config integrity.
+- Add a permanent test that directly loads the real `config/provider/forge-builtin.json` and walks through verifying the Provider members, Model Rule resolution and Effective Model Config integrity.
 - Use the real Built-in Config to prove that the three paths of API Key, Account and Request Auth can enter the Adapter through the Resolver, Registry and ModelFactory.
 - Audit how ordinary requests, Compact, Memory, Subagent and Off-Peak use the same Active Model, and add only the test breakpoints that are truly missing.
 - Validate, and after manual review passes promote, the four key E2Es of Provider identity, Registry cold start, idle sub-Agent and candidate filtering.
@@ -123,7 +123,7 @@ Prove that real release artifacts, real accounts, the real server and real histo
 ### Main work
 
 - Build and install the official artifacts of Desktop, Standalone CLI, Server and Remote.
-- Verify that all artifacts can locate and load `zcode-builtin.json`.
+- Verify that all artifacts can locate and load `forge-builtin.json`.
 - Use a real API Key Provider to verify configuration, connectivity checks and model requests.
 - Use real Start Plan, Individual, Team and Off-Peak accounts to verify login, refresh, logout, account switching, dynamic Request Auth and server rejection behavior.
 - Verify that ordinary requests, Compact, Memory, Subagent and idle tasks use the correct Provider, Model and access context.

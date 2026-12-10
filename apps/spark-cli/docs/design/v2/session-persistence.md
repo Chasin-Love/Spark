@@ -455,8 +455,8 @@ The first version of resume promises to restore the model-visible context, keep 
 
 Entry forms:
 
-- `zcode --resume <sessionId>`: resume the specified session. `sessionId` is `session.id`, usually shaped like `sess_...`, from the CLI `--json` output or the session list response; do not pass `traceId`, `turnId`, `messageId`, `partId` or `toolCallId` to `--resume`.
-- `zcode --continue` / `zcode -c`: resume the most recent unarchived root session of the current directory.
+- `forge --resume <sessionId>`: resume the specified session. `sessionId` is `session.id`, usually shaped like `sess_...`, from the CLI `--json` output or the session list response; do not pass `traceId`, `turnId`, `messageId`, `partId` or `toolCallId` to `--resume`.
+- `forge --continue` / `forge -c`: resume the most recent unarchived root session of the current directory.
 - `--resume` and `--continue` are mutually exclusive.
 - If the specified session does not exist, is archived, or its message/part data is corrupted, the CLI returns a structured session error, and does not silently create a new session.
 
@@ -624,7 +624,7 @@ An ordinary delete writes only `time_deleted`. When in Settings -> Projects the 
 
 - Descendants expand only along attached sessions: `parent_id` with `task_type ∈ {selection_side_chat, workflow_child, subagent_child, nested_workflow_child}`, plus `session_task_link` child sessions. The `parent_id` of a fork also points to the source session, but it is an independent task and does not expand.
 - A session loaded in this process and busy (in-flight turn, pending interaction, queued command, residency blocking work) is kept as a whole tree; an idle one is released in the same order as the `deleteSession` execution surface, but only the running state is released and `session.removed` is not published: when a file or row deletion fails the session is still a live fact, and the Host must not treat it as deleted first.
-- When an attachment is still referenced by an undeleted session that is not being deleted this time, the whole tree is kept (`kept.reason = "referenced"`). fork, rollback and workflow transcripts copy parts by value, and `zcode-artifact://<source session>/<id>` still points to the `artifacts/<sid>` of the source session; references are judged by the URI in the part content (not depending on the fork lineage, covering any copy path), and references from soft-deleted sessions do not count. After one tree is kept, the trees it references also become referrers that are "not deleted this time", iterating to a fixed point.
+- When an attachment is still referenced by an undeleted session that is not being deleted this time, the whole tree is kept (`kept.reason = "referenced"`). fork, rollback and workflow transcripts copy parts by value, and `forge-artifact://<source session>/<id>` still points to the `artifacts/<sid>` of the source session; references are judged by the URI in the part content (not depending on the fork lineage, covering any copy path), and references from soft-deleted sessions do not count. After one tree is kept, the trees it references also become referrers that are "not deleted this time", iterating to a fixed point.
 - First delete `cli/{artifacts,exec,agents,sessions}/<sid>` and `cli/{debug,rollout}/model-io-<sid>.jsonl`, and after success delete rows in one transaction: `input_history`, `dwf_run`, `workflow_run` have no cascading foreign key and are deleted explicitly; the rest cascade through foreign keys. If a file fails, no rows are deleted.
 - The directory's memory is deleted whole, `memories/projects/<slug>-<hash>` (the same resolution function as the runtime).
 - Only after both files and rows are deleted successfully is it removed from all sessions-index projections, to prevent the next snapshot from bringing the session back.

@@ -40,7 +40,7 @@ pnpm --dir apps/spark-cli run test:e2e:memory
 Reuse the already built artifacts:
 
 ```bash
-pnpm --dir apps/spark-cli/e2e/memory run e2e -- --artifacts /tmp/zcode-memory-e2e
+pnpm --dir apps/spark-cli/e2e/memory run e2e -- --artifacts /tmp/forge-memory-e2e
 ```
 
 Output:

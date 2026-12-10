@@ -582,10 +582,10 @@ Personal 文件为 `{ schemaVersion: 1, config }`：config 内 `providerConfigRu
 ```text
 runtime/provider/
   <platform>/<appVersion>/<endpoint-key>/
-    zcode-builtin.json
-    zcode-builtin-refresh.json
+    forge-builtin.json
+    forge-builtin-refresh.json
   provisioning.json
-  bundled/zcode-builtin.json
+  bundled/forge-builtin.json
 ```
 
 随包副本固定路径，内容相同复用、变化原子替换；下载/刷新仍三维隔离。升级以退出旧进程为前提，不保留 hash 历史副本。

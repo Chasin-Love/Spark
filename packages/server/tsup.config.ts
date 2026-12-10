@@ -12,11 +12,11 @@ const { stageThirdPartyNotices } = await import(
 
 // the tsup config may load from a different cwd; resolve the repo root package.json from the config file's own directory.
 const rootPackageJsonPath = resolve(import.meta.dirname, "../../package.json");
-const { version, zcodeCompatibility } = JSON.parse(readFileSync(rootPackageJsonPath, "utf-8")) as {
+const { version, forgeCompatibility } = JSON.parse(readFileSync(rootPackageJsonPath, "utf-8")) as {
   version: string;
-  zcodeCompatibility?: { minCompatibleVersion?: string };
+  forgeCompatibility?: { minCompatibleVersion?: string };
 };
-const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
+const minCompatibleVersion = forgeCompatibility?.minCompatibleVersion ?? version;
 
 const { environment: sparkEnv, content: sparkBuiltinProviderConfigJson } =
   await loadBuiltinProviderConfig();

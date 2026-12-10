@@ -4,7 +4,7 @@ Date: 2026-06-12
 
 ## Background
 
-`GET https://zcode.z.ai/api/v1/client/configs?app_version=<SPARK_VERSION>&platform=<platform>-<arch>` may return `data.configs.codingPlanBillingDiscount`. This field controls the Coding Plan limited-time quota campaign hints.
+`GET https://forge.z.ai/api/v1/client/configs?app_version=<SPARK_VERSION>&platform=<platform>-<arch>` may return `data.configs.codingPlanBillingDiscount`. This field controls the Coding Plan limited-time quota campaign hints.
 
 ## Semantics
 

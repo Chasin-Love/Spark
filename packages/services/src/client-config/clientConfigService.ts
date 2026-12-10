@@ -40,7 +40,7 @@ interface CacheEntry {
 export function createClientConfigService(dependencies: {
   apiClient: ApiClient;
   resolveRequestContext: () => RequestContext | Promise<RequestContext>;
-  resolveZcodeJwtToken?: SparkJwtTokenResolver;
+  resolveForgeJwtToken?: SparkJwtTokenResolver;
 }): IClientConfigService {
   const entries = new Map<string, CacheEntry>();
 
@@ -126,7 +126,7 @@ export function createClientConfigService(dependencies: {
       const { forceRefresh } = clientConfigReadOptionsSchema.parse(options);
       const context = await dependencies.resolveRequestContext();
       const authorization = await resolveOptionalSparkAuthorization(
-        dependencies.resolveZcodeJwtToken,
+        dependencies.resolveForgeJwtToken,
       );
       const url = new URL(
         "/api/v1/client/configs",

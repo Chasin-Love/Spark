@@ -13,7 +13,7 @@ The user reports SSH drops easily and tasks never resume after each auto-reconne
 ```text
 remote (systemd host, SSH in service mode)
 sshd → logind session → user@UID.service
-  └─ com.zhipu.zcode.server.<hash>.service（Restart=on-failure，WantedBy=default.target）
+  └─ com.zhipu.forge.server.<hash>.service（Restart=on-failure，WantedBy=default.target）
        └─ Supervisor → Core → Agent CLI → bash → nohup gradle (same cgroup)
 disconnect: Spark's SSH session is that user's only session → session ends
   └─ linger not enabled: 10s later systemd stops the user manager → the whole service cgroup is killed (nohup cannot save it)
@@ -21,7 +21,7 @@ reconnect: new SSH session → user manager started again → a brand-new Core (
 ```
 
 - Unit definition: `packages/spark-server-cli/src/platform/serviceManager.ts:66-71`; probe and registration: `:166-196`, `:212-214`. Product code does not handle linger; the only `enable-linger` call is in the verification script `packages/spark-server-cli/scripts/verify-remote-ssh.mjs:164`.
-- Reproduction (Docker: Ubuntu 22.04 + systemd 249 + sshd, real 3.16.2 package): 10.07s after the session ends, `Stopping User Manager`, then `Stopped ZCode Server`; the `nohup sleep` injected into the service cgroup was also killed; after the stop, status.json still says ready with the dead pid/port.
+- Reproduction (Docker: Ubuntu 22.04 + systemd 249 + sshd, real 3.16.2 package): 10.07s after the session ends, `Stopping User Manager`, then `Stopped Forge Server`; the `nohup sleep` injected into the service cgroup was also killed; after the stop, status.json still says ready with the dead pid/port.
 
 | Experiment              | Disconnect gap | Result                  |
 | ----------------------- | -------- | --------------------------- |
@@ -52,7 +52,7 @@ Not fixed. No commit handles linger; `3f0aa63628` only changes the keepalive dis
 
 ## To collect
 
-Export the logs from the day of the disconnect; on the remote: `loginctl show-user $USER -p Linger -p Sessions`, `journalctl --user -u 'com.zhipu.zcode.server.*'`, `sudo journalctl | grep -E 'Removed session|Stopping User Manager|Out of memory'`, `free -h`; whether other SSH/tmux sessions were still open. Decisive experiment: after `sudo loginctl enable-linger $USER`, rerun the long task and drop the network for over 30s; task survival proves it.
+Export the logs from the day of the disconnect; on the remote: `loginctl show-user $USER -p Linger -p Sessions`, `journalctl --user -u 'com.zhipu.forge.server.*'`, `sudo journalctl | grep -E 'Removed session|Stopping User Manager|Out of memory'`, `free -h`; whether other SSH/tmux sessions were still open. Decisive experiment: after `sudo loginctl enable-linger $USER`, rerun the long task and drop the network for over 30s; task survival proves it.
 
 ## Verification requirement
 

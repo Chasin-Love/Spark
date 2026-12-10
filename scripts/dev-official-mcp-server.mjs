@@ -13,7 +13,7 @@
  *        [--fail-on all|initialize|tools/call]
  *        [--mcp-path /api/v1/mcp/server/image_search]
  *
- * The routing shape deliberately matches zcode-server (`POST /api/v1/mcp/server/:mcp_group`, gin): non-matching paths get
+ * The routing shape deliberately matches forge-server (`POST /api/v1/mcp/server/:mcp_group`, gin): non-matching paths get
  * 404 and paths with a trailing slash get 307. That reproduces the two common production mistakes (missing group segment, extra trailing slash) locally.
  *
  * Listens only on 127.0.0.1; not part of any release artifact.
@@ -25,7 +25,7 @@ const { values } = parseArgs({
   options: {
     port: { default: "3999", short: "p", type: "string" },
     // Same shape as the real production endpoint: /api/v1/mcp/server/:mcp_group. image_search is currently the only registered
-    // group on the server side (MCPGroupTools in zcode-server internal/domain/servermcp/service.go).
+    // group on the server side (MCPGroupTools in forge-server internal/domain/servermcp/service.go).
     "mcp-path": { default: "/api/v1/mcp/server/image_search", type: "string" },
     // Fault injection: verifies spec §6.3.3's failure classification.
     //   ok          normal
@@ -69,7 +69,7 @@ const PLUGIN_NAME = "dev-official-mcp";
 const MCP_KEY = "dev-search";
 const QUALIFIED_TOOL_NAME = `mcp__plugin_${PLUGIN_NAME}_${MCP_KEY}__${TOOL_NAME}`;
 
-// The result text of a business-level failure, field-for-field identical to production: zcode-server's ToolError.Error() renders as one line of JSON,
+// The result text of a business-level failure, field-for-field identical to production: forge-server's ToolError.Error() renders as one line of JSON,
 // and the client only honors error_code, prompting above the input box accordingly (quota-banner spec §4); a mismatched shape would make the local
 // prompt differ from what production shows.
 const IN_BAND_TOOL_FAILURES = {
@@ -206,7 +206,7 @@ const server = createServer((request, response) => {
           : ""),
     );
 
-    // Routing: same shape as zcode-server's gin route tree, reproducing the two common production mistakes locally.
+    // Routing: same shape as forge-server's gin route tree, reproducing the two common production mistakes locally.
     const requestPath = (request.url ?? "/").split("?")[0];
     if (requestPath === `${MCP_PATH}/`) {
       console.log(`   ✗ Path has an extra trailing slash -> 307 (same as gin). With client redirect:"manual",`);
@@ -425,7 +425,7 @@ server.listen(port, "127.0.0.1", () => {
   // plugins recorded in installedPlugins or with source === "official",
   // so inline plugins mounted via plugins.dirs are invisible there (the agent side loads them as usual).
   const pluginId = `${PLUGIN_NAME}@${marketplace}`;
-  const marketRoot = `${process.env.HOME ?? "~"}/.zcode-dev-plugins/${marketplace}`;
+  const marketRoot = `${process.env.HOME ?? "~"}/.forge-dev-plugins/${marketplace}`;
 
   console.log(`fake official MCP listening at ${origin}${MCP_PATH}`);
   console.log("  (path matches production POST /api/v1/mcp/server/:mcp_group; other paths get 404)");
@@ -435,14 +435,14 @@ server.listen(port, "127.0.0.1", () => {
   console.log("=== Four steps ===\n");
   console.log("1) Create a local marketplace (with one plugin):");
   console.log(`
-mkdir -p ${marketRoot}/.claude-plugin ${marketRoot}/${PLUGIN_NAME}/.zcode-plugin
+mkdir -p ${marketRoot}/.claude-plugin ${marketRoot}/${PLUGIN_NAME}/.forge-plugin
 cat > ${marketRoot}/.claude-plugin/marketplace.json <<'JSON'
 {
   "name": "${marketplace}",
   "plugins": [{ "name": "${PLUGIN_NAME}", "source": "./${PLUGIN_NAME}" }]
 }
 JSON
-cat > ${marketRoot}/${PLUGIN_NAME}/.zcode-plugin/plugin.json <<'JSON'
+cat > ${marketRoot}/${PLUGIN_NAME}/.forge-plugin/plugin.json <<'JSON'
 { "name": "${PLUGIN_NAME}", "version": "0.0.1" }
 JSON
 cat > ${marketRoot}/${PLUGIN_NAME}/.mcp.json <<'JSON'
@@ -451,7 +451,7 @@ cat > ${marketRoot}/${PLUGIN_NAME}/.mcp.json <<'JSON'
     "${MCP_KEY}": {
       "type": "http",
       "url": "${origin}${MCP_PATH}",
-      "auth": { "type": "zcode_official", "provider": "jwt_token" }
+      "auth": { "type": "forge_official", "provider": "jwt_token" }
     }
   }
 }
@@ -485,7 +485,7 @@ pnpm dev:desktop
 `);
   console.log("   This switch only accepts http loopback and cannot route credentials anywhere remote; everything fails closed when it is unset.");
   console.log(
-    "   The production rule is \"plugin from the official marketplace + origin equal to the current ZCode API origin\".\n" +
+    "   The production rule is \"plugin from the official marketplace + origin equal to the current Forge API origin\".\n" +
       `   The local marketplace is ${marketplace} (not official), and the origin is loopback,\n` +
       "   so self-testing must rely on this switch.\n",
   );

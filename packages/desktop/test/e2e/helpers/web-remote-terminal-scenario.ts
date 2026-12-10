@@ -360,7 +360,7 @@ export function createMobileTerminalScenario(remote: boolean) {
         };
         if (frame.type === "auth_ack" && frame.pair_status === "matched") pairedAt.push(Date.now());
         const payload = parseWebRemoteControlAppPayload(frame.payload);
-        if (payload?.zcode_type === "workspace-bridge-ready") {
+        if (payload?.forge_type === "workspace-bridge-ready") {
           bridges.push(payload);
           // Only the current bridge's invalidation notice is injected; rebuild, Host attachment and PTY all go through the real paths.
           invalidateBridge = () =>
@@ -368,7 +368,7 @@ export function createMobileTerminalScenario(remote: boolean) {
               JSON.stringify({
                 ...frame,
                 payload: {
-                  zcode_type: "bridge-degraded",
+                  forge_type: "bridge-degraded",
                   bridgeSessionId: payload.bridgeSessionId,
                   bridgeGeneration: payload.bridgeGeneration,
                   recoveryId: payload.recoveryId,
@@ -582,8 +582,8 @@ export function createMobileTerminalScenario(remote: boolean) {
       route.onMessage((message) => {
         const frame = JSON.parse(String(message)) as { payload?: Record<string, unknown> };
         if (
-          frame.payload?.zcode_type === "bootstrap-request" ||
-          frame.payload?.zcode_type === "workspace-bridge-open"
+          frame.payload?.forge_type === "bootstrap-request" ||
+          frame.payload?.forge_type === "workspace-bridge-open"
         ) {
           delete frame.payload.terminalClientSessionId;
           server.send(JSON.stringify(frame));

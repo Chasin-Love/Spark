@@ -41,7 +41,7 @@ The snapshot contains sessionId, state, generation, revision and lastError (oper
 
 The protocol methods are `session/lifecycle/getState`, `session/lifecycle/ensureReady`, `session/lifecycle/stop` and
 `session/lifecycle/restart`. The parameters share the strict schema `{ sessionId }`; a query returns a snapshot, and a successful mutation returns
-`{ completed: true }`. The client calls through `ZCodeProtocolClient.sessionLifecycle` of a connected workspace,
+`{ completed: true }`. The client calls through `ForgeProtocolClient.sessionLifecycle` of a connected workspace,
 Queries are handled as observations, and do not take part in business idle renewal or the watchdog. The four requests do not enter the ordinary serial queue of the transport layer,
 mutual exclusion within the same session is decided by the lifecycle owner, and different sessions do not block each other because of a long request.
 A single-session mutation timeout only returns a request timeout, and does not trigger the client's workspace watchdog; a timeout also does not cancel the backend

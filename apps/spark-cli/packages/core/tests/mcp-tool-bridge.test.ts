@@ -73,7 +73,7 @@ function exactRasterInspector(width: number, height: number): ImageProcessorPort
 function cuaActionReceipt(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
     action_receipt: {
-      schema_version: "zcode-cua-action-receipt-v1",
+      schema_version: "forge-cua-action-receipt-v1",
       action_sent: true,
       dispatch_status: "accepted",
       retry_action: false,
@@ -86,7 +86,7 @@ function cuaActionReceipt(overrides: Record<string, unknown> = {}): string {
 // capture path as production (capturing the full credential group at sanitize time), and must never rewrite internal state directly.
 function seedCapturedBrokerCredentials(): void {
   sanitizeSparkRuntimeEnv({
-    SPARK_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
+    SPARK_CUA_PERMISSION_BROKER_SOCKET: "/tmp/forge-cua-test.sock",
     SPARK_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
     [SPARK_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
   });
@@ -157,7 +157,7 @@ describe("MCP tool bridge", () => {
             toolName: "open_application",
             // The adapter first generates this internal descriptor name by the namespaced serverName; core then projects the trusted official
             // CUA into the model-conventional computer-use primary name, and call routing still keeps the original serverName.
-            name: "mcp__plugin_zcode-cua_computer-use__open_application",
+            name: "mcp__plugin_forge-cua_computer-use__open_application",
           },
         ],
       }),
@@ -169,7 +169,7 @@ describe("MCP tool bridge", () => {
           servers: {
             [SPARK_CUA_OFFICIAL_MCP_SERVER_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "forge-cua",
               env: {
                 [SPARK_PLUGIN_ID_ENV_KEY]: SPARK_CUA_OFFICIAL_PLUGIN_ID,
                 [SPARK_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
@@ -197,7 +197,7 @@ describe("MCP tool bridge", () => {
     expect(canonical).toBeDefined();
     expect(alias).toBe(canonical);
     expect(
-      runtime.getToolRegistry().get("mcp__plugin_zcode-cua_computer-use__open_application"),
+      runtime.getToolRegistry().get("mcp__plugin_forge-cua_computer-use__open_application"),
     ).toBeUndefined();
 
     await alias?.handler({ app: { name: "notepad.exe" } }, createToolContext());
@@ -221,7 +221,7 @@ describe("MCP tool bridge", () => {
           servers: {
             [SPARK_CUA_OFFICIAL_MCP_SERVER_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "forge-cua",
             },
           },
           trustedOfficialCuaServerNames: [SPARK_CUA_OFFICIAL_MCP_SERVER_NAME],
@@ -243,7 +243,7 @@ describe("MCP tool bridge", () => {
               {
                 serverName: SPARK_CUA_OFFICIAL_MCP_SERVER_NAME,
                 toolName: "open_application",
-                name: "mcp__plugin_zcode-cua_computer-use__open_application",
+                name: "mcp__plugin_forge-cua_computer-use__open_application",
               },
             ],
           }),
@@ -261,7 +261,7 @@ describe("MCP tool bridge", () => {
     expect(runtime.getToolRegistry().get("mcp__computer_use__open_application")).toBeUndefined();
     expect(runtime.getToolRegistry().get("mcp__computer-use__open_application")).toBeUndefined();
     expect(
-      runtime.getToolRegistry().get("mcp__plugin_zcode-cua_computer-use__open_application"),
+      runtime.getToolRegistry().get("mcp__plugin_forge-cua_computer-use__open_application"),
     ).toBeDefined();
   });
 
@@ -350,7 +350,7 @@ describe("MCP tool bridge", () => {
 
   it("keeps an existing namespaced deny rule effective after official CUA name projection", () => {
     const registry = createToolRegistry();
-    const namespacedName = "mcp__plugin_zcode-cua_computer-use__open_application";
+    const namespacedName = "mcp__plugin_forge-cua_computer-use__open_application";
 
     const registered = registerMcpTools(
       registry,
@@ -375,7 +375,7 @@ describe("MCP tool bridge", () => {
 
   it("keeps an existing namespaced allow rule effective after official CUA name projection", () => {
     const registry = createToolRegistry();
-    const namespacedName = "mcp__plugin_zcode-cua_computer-use__open_application";
+    const namespacedName = "mcp__plugin_forge-cua_computer-use__open_application";
 
     const registered = registerMcpTools(
       registry,
@@ -629,22 +629,22 @@ describe("MCP tool bridge", () => {
       mcpPort,
       [
         {
-          serverName: "zcode-cua",
+          serverName: "forge-cua",
           toolName: "get_app_state",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          serverName: "zcode-cua",
+          serverName: "forge-cua",
           toolName: "left_click",
           inputSchema: { type: "object", properties: {} },
         },
       ],
-      { disallowedTools: ["mcp__zcode-cua__left_click"] },
+      { disallowedTools: ["mcp__forge-cua__left_click"] },
     );
 
-    expect(registered).toEqual(["mcp__zcode-cua__get_app_state"]);
-    expect(registry.has("mcp__zcode-cua__get_app_state")).toBe(true);
-    expect(registry.has("mcp__zcode-cua__left_click")).toBe(false);
+    expect(registered).toEqual(["mcp__forge-cua__get_app_state"]);
+    expect(registry.has("mcp__forge-cua__get_app_state")).toBe(true);
+    expect(registry.has("mcp__forge-cua__left_click")).toBe(false);
   });
 
   it("requires a user title for CUA app observation and strips it before MCP dispatch", async () => {
@@ -764,7 +764,7 @@ describe("MCP tool bridge", () => {
     expect(schema).not.toHaveProperty("required");
   });
 
-  it.each(["computer-use", "zcode-cua"])(
+  it.each(["computer-use", "forge-cua"])(
     "recognizes the %s CUA server identity for the title contract",
     (serverName) => {
       const registry = createToolRegistry();
@@ -1252,7 +1252,7 @@ describe("MCP tool bridge", () => {
         artifactWrites.push(request.content);
         return {
           id: "explicit-browser-shot",
-          uri: "zcode-artifact://session/explicit-browser-shot",
+          uri: "forge-artifact://session/explicit-browser-shot",
           path: "/tmp/explicit-browser-shot.png",
           bytes: request.content.byteLength,
           contentType: request.contentType,
@@ -1339,7 +1339,7 @@ describe("MCP tool bridge", () => {
         request: Parameters<NonNullable<ToolArtifactStorePort["writeToolResultBinaryArtifact"]>>[0],
       ) => ({
         id: "unexpected",
-        uri: "zcode-artifact://session/unexpected",
+        uri: "forge-artifact://session/unexpected",
         path: "/tmp/unexpected.png",
         bytes: request.content.byteLength,
         contentType: request.contentType,
@@ -1493,7 +1493,7 @@ describe("MCP tool bridge", () => {
         });
         return {
           id: "artifact-large-image",
-          uri: "zcode-artifact://session/artifact-large-image",
+          uri: "forge-artifact://session/artifact-large-image",
           path: "/tmp/mcp-image.png",
           bytes: content.byteLength,
           contentType: request.contentType,
@@ -1549,7 +1549,7 @@ describe("MCP tool bridge", () => {
         });
         return {
           id: "artifact-large-image",
-          uri: "zcode-artifact://session/artifact-large-image",
+          uri: "forge-artifact://session/artifact-large-image",
           path: "/tmp/mcp-image.json",
           bytes: Buffer.byteLength(request.content, "utf8"),
           contentType: request.contentType ?? "application/json",

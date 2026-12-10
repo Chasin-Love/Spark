@@ -6,7 +6,7 @@ import {
   type V4AttachmentChunkResult,
   type V4AttachmentPutParams,
   type V4AttachmentPutResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   SparkAgentAttachmentBeginParams,
   SparkAgentAttachmentChunkParams,

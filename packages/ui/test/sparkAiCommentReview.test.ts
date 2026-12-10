@@ -39,8 +39,8 @@ describe("v128 AI comment review card", () => {
     expect(sparkSession).toContain("resolveStagedAiComment(");
     expect(sparkSession).toContain('action: "approve" | "dismiss"');
     // The agent client calls only the two v128 protocol methods.
-    expect(agentService).toContain("zcodeProtocolMethods.aiCommentWatchListStaged");
-    expect(agentService).toContain("zcodeProtocolMethods.aiCommentWatchResolve");
+    expect(agentService).toContain("forgeProtocolMethods.aiCommentWatchListStaged");
+    expect(agentService).toContain("forgeProtocolMethods.aiCommentWatchResolve");
   });
 
   it("never sends from a poll: the card calls resolveStagedAiComment only inside its click handler", () => {

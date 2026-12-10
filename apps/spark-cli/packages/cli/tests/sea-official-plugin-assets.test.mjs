@@ -9,7 +9,7 @@ import {
 } from "../scripts/sea-official-plugin-assets.mjs";
 
 test("includes the document judge agent in official SEA assets", async () => {
-  const stagingDirectory = await mkdtemp(join(tmpdir(), "zcode-sea-document-agent-"));
+  const stagingDirectory = await mkdtemp(join(tmpdir(), "forge-sea-document-agent-"));
   const root = join(import.meta.dirname, "../../..");
 
   try {
@@ -43,7 +43,7 @@ test("includes the document judge agent in official SEA assets", async () => {
     const creator = manifest.plugins.find((plugin) => plugin.name === "plugin-creator");
     assert.ok(creator, "missing plugin-creator SEA manifest entry");
     for (const path of [
-      ".zcode-plugin/plugin.json",
+      ".forge-plugin/plugin.json",
       "skills/plugin-creator/SKILL.md",
       "skills/plugin-creator/scripts/create-basic-plugin.mjs",
       "skills/plugin-creator/scripts/marketplace-files.mjs",
@@ -83,7 +83,7 @@ for (const missing of [
   "scripts/libreoffice-profile/user/basic/Standard/Spark.xba",
 ]) {
   test(`rejects a documents SEA seed missing ${missing}`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-sea-document-missing-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-sea-document-missing-"));
     const root = join(directory, "root");
     const stagingDirectory = join(directory, "staging");
     try {
@@ -91,7 +91,7 @@ for (const missing of [
       // manifest against seed assets entry by entry in manifest order; entries before documents missing assets would throw a different error first,
       // and the documents rejection path this test wants to cover would never be reached (so it was once visualize ranked first).
       for (const plugin of officialSeaPlugins) {
-        await writeTestFile(root, `${plugin.rootPath}/.zcode-plugin/plugin.json`, "{}");
+        await writeTestFile(root, `${plugin.rootPath}/.forge-plugin/plugin.json`, "{}");
         for (const path of plugin.requiredSeedPaths ?? []) {
           if (plugin.name === "documents" && path === missing) continue;
           await writeTestFile(root, `${plugin.rootPath}/${path}`, "fixture");

@@ -1,6 +1,6 @@
-import { mcpUiInstances } from "../src/zcode-protocol/mcp-ui/instances.js";
-import { createMcpUiHandlers } from "../src/zcode-protocol/mcp-ui/index.js";
-import { createExampleSessionAccess } from "../src/zcode-protocol/mcp-ui/contract.example.js";
+import { mcpUiInstances } from "../src/forge-protocol/mcp-ui/instances.js";
+import { createMcpUiHandlers } from "../src/forge-protocol/mcp-ui/index.js";
+import { createExampleSessionAccess } from "../src/forge-protocol/mcp-ui/contract.example.js";
 import { DatabaseSync } from "node:sqlite";
 // M5 cold recovery (opening a history session) acceptance net: after a CLI restart the in-memory registry is empty, and a v4 subscription to a history session
 // must pull the record up via host.resumePersistedSession, not throw
@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 // Two coverage layers:
 // - gateway unit (stub host): single-flight idempotency / full event-log hydration path /
 //   notFound vs resumeFailed error typing / degraded behavior when the host does not implement the hook.
-// - integration (real sqlite sessionStore + ZCodeProtocolAgentServer + binder):
+// - integration (real sqlite sessionStore + ForgeProtocolAgentServer + binder):
 //   write transcript -> close and reopen the database (simulating a CLI restart, context.sessions empty) ->
 //   v4 subscribe -> snapshot contains history rows (transcript synthesis path) -> sendText sends another round successfully;
 //   restoreWarning semantics preserved (sendText rejected when the workspace has no usable model);
@@ -21,9 +21,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
 import {
-  zcodeProtocolMethods,
+  forgeProtocolMethods,
   sparkSessionStateSnapshotSchema,
-  type ZCodeProtocolMessage,
+  type ForgeProtocolMessage,
 } from "@spark/shared";
 import {
   V4_METHODS,
@@ -40,7 +40,7 @@ import {
   v4ConversationRowsRangeResultSchema,
   v4SessionsIndexSubscribeResultSchema,
   type ConversationTopicFrame,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -72,12 +72,12 @@ import {
   ConversationV4Gateway,
   V4SubscribeSessionUnavailableError,
   type ColdSessionResumeOutcome,
-} from "../src/zcode-protocol-v4/index.js";
-import { resolveSessionContextUsage } from "../src/zcode-protocol/session-mapper.js";
+} from "../src/forge-protocol-v4/index.js";
+import { resolveSessionContextUsage } from "../src/forge-protocol/session-mapper.js";
 import { getRegistryBackedModel } from "../src/app/provider-registry-selection.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { ZCodeProtocolNdjsonConnection } from "../src/zcode-protocol/transport.js";
-import type { SessionUsageSeed } from "../src/zcode-protocol-v4/product-projection.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { ForgeProtocolNdjsonConnection } from "../src/forge-protocol/transport.js";
+import type { SessionUsageSeed } from "../src/forge-protocol-v4/product-projection.js";
 import type { SparkApp, SparkAppOptions } from "../src/app/types.js";
 import { createApiKeyProviderConfig } from "./provider-config-fixtures.js";
 import { createRegistryBackedTestApp } from "./helpers/registry-backed-test-app.js";
@@ -797,7 +797,7 @@ describe("v4 冷恢复（gateway 单元）", () => {
   });
 });
 
-// ---- integration layer (real sqlite store + ZCodeProtocolAgentServer + binder) -------------
+// ---- integration layer (real sqlite store + ForgeProtocolAgentServer + binder) -------------
 
 const WORKSPACE_PATH = "/workspace/cold-resume";
 const workspace = { workspacePath: WORKSPACE_PATH, workspaceKey: WORKSPACE_PATH };
@@ -810,7 +810,7 @@ const remoteWorkspace = {
 };
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: ForgeProtocolAgentServer, message: ForgeProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -819,7 +819,7 @@ async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodePro
 }
 
 function takeInitialFrameParams(
-  server: ZCodeProtocolAgentServer,
+  server: ForgeProtocolAgentServer,
   requestId: string | number,
 ): unknown {
   const messages = server.takePostResponseMessages(requestId);
@@ -893,7 +893,7 @@ async function saveAssistantTextMessage(
   });
 }
 
-/** The minimal fake app for cold-recovery integration (subset from zcode-protocol.test.ts createFakeApp). */
+/** The minimal fake app for cold-recovery integration (subset from forge-protocol.test.ts createFakeApp). */
 interface ColdFakeAppProbe {
   getWorkflowActivityHistory?: SparkApp["getWorkflowActivityHistory"];
   pluginDiscoveryInputs?: boolean[];
@@ -1097,7 +1097,7 @@ function createColdFakeApp(
     },
     sessionId,
     setLocale: async (locale) => ({
-      configPath: "/tmp/zcode/config.json",
+      configPath: "/tmp/forge/config.json",
       locale: locale === "zh-CN" ? "zh-CN" : "en-US",
       previousLocale: "en-US",
       requestedLocale: locale,
@@ -1190,7 +1190,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-v4-cold-resume-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-v4-cold-resume-"));
   });
 
   afterEach(async () => {
@@ -1321,7 +1321,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   ) {
     const store = await createSqliteSessionStore({ dbPath });
     const providerRegistry = createColdProviderRegistry();
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         const effectiveOptions = { ...options, providerRegistry };
         createdAppOptions.push(effectiveOptions);
@@ -1369,8 +1369,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             id: "lifecycle",
             method:
               operation === "restart"
-                ? zcodeProtocolMethods.sessionLifecycleRestart
-                : zcodeProtocolMethods.sessionLifecycleEnsureReady,
+                ? forgeProtocolMethods.sessionLifecycleRestart
+                : forgeProtocolMethods.sessionLifecycleEnsureReady,
             params: { sessionId: SESSION_ID },
           })
           .then((value) => {
@@ -1380,7 +1380,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         // Ensure the lifecycle request is registered; do not count on scheduling luck to dodge the read window.
         await requestResult(server, {
           id: "observing",
-          method: zcodeProtocolMethods.sessionLifecycleGetState,
+          method: forgeProtocolMethods.sessionLifecycleGetState,
           params: { sessionId: SESSION_ID },
         });
         release.resolve();
@@ -1392,7 +1392,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         expect(
           await requestResult(server, {
             id: "ready",
-            method: zcodeProtocolMethods.sessionLifecycleGetState,
+            method: forgeProtocolMethods.sessionLifecycleGetState,
             params: { sessionId: SESSION_ID },
           }),
         ).toMatchObject({ state: "ready" });
@@ -1421,7 +1421,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       expect(created).toHaveLength(0);
       const pending = requestResult(server, {
         id: "ensure-existing-history",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: forgeProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId: SESSION_ID },
       }).then((result) => {
         completed = true;
@@ -1455,7 +1455,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   async function bootRealRestartedServer(dbPath: string, registry = createColdProviderRegistry()) {
     const store = await createSqliteSessionStore({ dbPath });
     const apps: SparkApp[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       cwd: process.cwd(),
       sessionStore: store,
       createSparkApp: async (options) => {
@@ -1473,7 +1473,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     server.setNotificationSink((message) => {
       if (answerReplyLanguageRequest(server, message)) return;
       if (!("id" in message)) return;
-      if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+      if (message.method === forgeProtocolMethods.sessionRequestRuntimePreferences) {
         void server.handleMessage({
           id: message.id,
           result: {
@@ -1728,11 +1728,11 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     const preferenceRequested = new Promise<void>((resolve) => {
       markPreferenceRequested = resolve;
     });
-    const preferenceRequests: ZCodeProtocolMessage[] = [];
+    const preferenceRequests: ForgeProtocolMessage[] = [];
     server.setNotificationSink((message) => {
       if (
         "id" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
       ) {
         preferenceRequests.push(message);
         pendingPreferenceRequestId = message.id;
@@ -1793,7 +1793,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const legacy = shape === "direct" ? identity : `${path}/${identity}`;
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "wsl.db") });
       const apps: string[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         cwd: path,
         sessionStore: store,
         createSparkApp: (options) => {
@@ -1803,9 +1803,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       });
       try {
         for (const method of [
-          zcodeProtocolMethods.sessionResume,
-          zcodeProtocolMethods.sessionLifecycleEnsureReady,
-          zcodeProtocolMethods.sessionLifecycleRestart,
+          forgeProtocolMethods.sessionResume,
+          forgeProtocolMethods.sessionLifecycleEnsureReady,
+          forgeProtocolMethods.sessionLifecycleRestart,
           V4_METHODS.conversationSubscribe,
         ]) {
           const id = `sess_legacy_${method.replaceAll("/", "_")}` as SessionId;
@@ -1869,7 +1869,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const entered = Promise.withResolvers<void>();
       const gate = Promise.withResolvers<void>();
       let activated = 0;
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         cwd: WORKSPACE_PATH,
         sessionStore: store,
         createSparkApp: async (options) => {
@@ -1892,9 +1892,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       try {
         await entered.promise;
         for (const method of [
-          zcodeProtocolMethods.sessionLifecycleEnsureReady,
-          zcodeProtocolMethods.sessionLifecycleRestart,
-          zcodeProtocolMethods.sessionResume,
+          forgeProtocolMethods.sessionLifecycleEnsureReady,
+          forgeProtocolMethods.sessionLifecycleRestart,
+          forgeProtocolMethods.sessionResume,
         ]) {
           const response = await server.handleMessage({
             id: method,
@@ -1908,7 +1908,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         }
         const joined = requestResult(server, {
           id: "same",
-          method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+          method: forgeProtocolMethods.sessionLifecycleEnsureReady,
           params: { sessionId: SESSION_ID, workspace },
         });
         gate.resolve();
@@ -1959,7 +1959,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
 
     const store = await createSqliteSessionStore({ dbPath });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
@@ -2019,7 +2019,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
 
     const store = await createSqliteSessionStore({ dbPath });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
@@ -2067,7 +2067,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     });
     store.repairLegacyRemoteSessionWorkspace = vi.fn(async () => false);
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
@@ -2122,7 +2122,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       return false;
     });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
@@ -2528,7 +2528,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             ).not.toContain(SESSION_ID);
             const legacy = (await requestResult(server, {
               id: "legacy-list",
-              method: zcodeProtocolMethods.sessionList,
+              method: forgeProtocolMethods.sessionList,
               params: { workspace },
             })) as { sessions: Array<{ sessionId: string }> };
             expect(legacy.sessions.map((session) => session.sessionId)).not.toContain(SESSION_ID);
@@ -2609,7 +2609,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         });
         const result = await server.handleMessage({
           id: "legacy-send",
-          method: zcodeProtocolMethods.sessionSend,
+          method: forgeProtocolMethods.sessionSend,
           params: {
             sessionId: SESSION_ID,
             content: "continue child",
@@ -2686,7 +2686,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         version: "test",
       });
       const read = (id: string, params: unknown) =>
-        requestResult(server, { id, method: zcodeProtocolMethods.sessionList, params }) as Promise<{
+        requestResult(server, { id, method: forgeProtocolMethods.sessionList, params }) as Promise<{
           sessions: Array<{ sessionId: string; sessionKind: string }>;
         }>;
       const normal = await read("normal", { workspace });
@@ -2745,18 +2745,18 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           const input = new PassThrough();
           const output = new PassThrough();
           const subscribed = Promise.withResolvers<void>();
-          const connection = new ZCodeProtocolNdjsonConnection({
+          const connection = new ForgeProtocolNdjsonConnection({
             input,
             output,
             handleMessage: (message) => server.handleMessage(message),
           });
           // Through the real NDJSON serial queue: a reverse request must be answered directly, never querying the CLI for the parent chain.
           output.on("data", (chunk: Buffer) => {
-            const message = JSON.parse(chunk.toString()) as ZCodeProtocolMessage;
+            const message = JSON.parse(chunk.toString()) as ForgeProtocolMessage;
             if (!("id" in message)) return;
             if (
               "method" in message &&
-              message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+              message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
             ) {
               const params = message.params as { sessionId: string; directorySessionId?: string };
               preferences.push(params);
@@ -2787,7 +2787,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           try {
             await requestResult(server, {
               id: "directory-capability",
-              method: zcodeProtocolMethods.runtimeCapabilities,
+              method: forgeProtocolMethods.runtimeCapabilities,
               params: {
                 hostCapabilities: {
                   sessionDirectorySource: true,
@@ -2797,14 +2797,14 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             });
             const metadata = await requestResult(server, {
               id: "directory-metadata",
-              method: zcodeProtocolMethods.sessionList,
+              method: forgeProtocolMethods.sessionList,
               params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
             });
             expect(apps).toEqual([]);
             if (lifetime === 1) {
               await requestResult(server, {
                 id: "explicit-resume",
-                method: zcodeProtocolMethods.sessionResume,
+                method: forgeProtocolMethods.sessionResume,
                 params: { workspace: remoteWorkspace, sessionId: SESSION_ID },
               });
             }
@@ -2892,13 +2892,13 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           }
           await requestResult(server, {
             id: "directory-capability",
-            method: zcodeProtocolMethods.runtimeCapabilities,
+            method: forgeProtocolMethods.runtimeCapabilities,
             params: { hostCapabilities: { sessionDirectorySource: true } },
           });
           if (scenario === "deleted-parent") await store.softDeleteSession?.(PARENT_SESSION_ID, 2);
           const explicit = (await requestResult(server, {
             id: "legacy-child",
-            method: zcodeProtocolMethods.sessionList,
+            method: forgeProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
           })) as { sessions: Array<{ sessionId: string; workspace: unknown }> };
           expect(explicit.sessions.map((session) => session.sessionId)).toEqual(
@@ -2913,14 +2913,14 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             await expect(
               requestResult(server, {
                 id: "invalid-resume",
-                method: zcodeProtocolMethods.sessionResume,
+                method: forgeProtocolMethods.sessionResume,
                 params: { workspace: remoteWorkspace, sessionId: SESSION_ID },
               }),
             ).rejects.toThrow();
           }
           const normal = (await requestResult(server, {
             id: "normal-list",
-            method: zcodeProtocolMethods.sessionList,
+            method: forgeProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace },
           })) as { sessions: Array<{ sessionId: string }> };
           expect(normal.sessions.some((session) => session.sessionId === SESSION_ID)).toBe(false);
@@ -2961,20 +2961,20 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         const read = () =>
           requestResult(server, {
             id: "owner",
-            method: zcodeProtocolMethods.sessionList,
+            method: forgeProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
           }) as Promise<{ sessions: Array<{ directorySessionId?: string }> }>;
         // When an old Host declares no capability, the strict old metadata schema never receives the new field.
         expect((await read()).sessions[0]).not.toHaveProperty("directorySessionId");
         await requestResult(server, {
           id: "enable",
-          method: zcodeProtocolMethods.runtimeCapabilities,
+          method: forgeProtocolMethods.runtimeCapabilities,
           params: { hostCapabilities: { sessionDirectorySource: true } },
         });
         // An ordinary capability probe must not revoke a contract already confirmed by the same process.
         await requestResult(server, {
           id: "probe",
-          method: zcodeProtocolMethods.runtimeCapabilities,
+          method: forgeProtocolMethods.runtimeCapabilities,
           params: {},
         });
         expect((await read()).sessions[0]?.directorySessionId).toBe("directory-owner");
@@ -3246,7 +3246,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       server.setNotificationSink((message) => {
         if (
           "id" in message &&
-          message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+          message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
         ) {
           void server.handleMessage({
             id: message.id,
@@ -3363,7 +3363,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const legacy = sparkSessionStateSnapshotSchema.parse(
         await requestResult(server, {
           id: "legacy-resume-after-v4",
-          method: zcodeProtocolMethods.sessionResume,
+          method: forgeProtocolMethods.sessionResume,
           params: { sessionId: SESSION_ID, workspace },
         }),
       );
@@ -3394,7 +3394,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const legacy = sparkSessionStateSnapshotSchema.parse(
         await requestResult(server, {
           id: "fresh-legacy-resume",
-          method: zcodeProtocolMethods.sessionResume,
+          method: forgeProtocolMethods.sessionResume,
           params: { sessionId: SESSION_ID, workspace },
         }),
       );
@@ -3902,7 +3902,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           connectionId: "conn-desktop",
           clientMode: "desktop-continuous",
         },
-      } as ZCodeProtocolMessage);
+      } as ForgeProtocolMessage);
       if (!response || !("error" in response)) {
         throw new Error(`Expected protocol error response: ${JSON.stringify(response)}`);
       }

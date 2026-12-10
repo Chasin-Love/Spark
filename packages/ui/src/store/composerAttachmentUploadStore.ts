@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AttachmentRef } from "@spark/shared/zcode-protocol-v4";
+import type { AttachmentRef } from "@spark/shared/forge-protocol-v4";
 import { shouldExposeE2EStoreBridge } from "@/lib/e2eStoreBridge.js";
 import type { ChatComposerAttachment } from "@/lib/chatAttachments.js";
 
@@ -49,19 +49,19 @@ export const useComposerAttachmentUploadStore = create<ComposerAttachmentUploadS
 
 declare global {
   interface Window {
-    __zcodeComposerAttachmentUploadStoreE2E?: typeof useComposerAttachmentUploadStore;
-    __zcodeCurrentComposerAttachmentScopeKeyE2E?: string;
+    __forgeComposerAttachmentUploadStoreE2E?: typeof useComposerAttachmentUploadStore;
+    __forgeCurrentComposerAttachmentScopeKeyE2E?: string;
   }
 }
 
 if (shouldExposeE2EStoreBridge()) {
   // E2E exposes only the current sole attachment owner, for scope-switch cases to prepare state; attachments are no longer stuffed back into the old Session Store.
-  window.__zcodeComposerAttachmentUploadStoreE2E = useComposerAttachmentUploadStore;
+  window.__forgeComposerAttachmentUploadStoreE2E = useComposerAttachmentUploadStore;
 }
 
 export function exposeComposerAttachmentScopeKeyForE2E(scopeKey: string): void {
-  if (window.__zcodeComposerAttachmentUploadStoreE2E) {
-    window.__zcodeCurrentComposerAttachmentScopeKeyE2E = scopeKey;
+  if (window.__forgeComposerAttachmentUploadStoreE2E) {
+    window.__forgeCurrentComposerAttachmentScopeKeyE2E = scopeKey;
   }
 }
 

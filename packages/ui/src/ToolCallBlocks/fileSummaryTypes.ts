@@ -1,6 +1,6 @@
 import type { PluginUiToolBinding } from "@/plugin-ui/contract.js";
 import type { ComponentType, ReactNode } from "react";
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import type { CodePreviewSettings } from "@/lib/codePreviewSettings.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";

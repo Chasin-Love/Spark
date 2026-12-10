@@ -35,7 +35,7 @@ Official references:
 - Maintain the base capabilities of `kimi-k3`, `k3` and
   `k3-256k` in the China model catalog and the bundled models.dev snapshot.
 - Model the three K3 models as
-  `low` / `high` / `max` in the zcode-cli default policy and the App dynamic provider overlay, with default `max`.
+  `low` / `high` / `max` in the forge-cli default policy and the App dynamic provider overlay, with default `max`.
 - An OpenAI-compatible request maps the chosen level to `openaiCompatible.reasoningEffort`, and the AI SDK outputs the top-level `reasoning_effort`.
 - An Anthropic-compatible request uses `anthropic.effort`, and the AI SDK outputs `output_config.effort`; the K2.x `thinking.type` is not injected.
 - When a K3 request sends tools, lift resolvable local JSON Pointer references that are not `$defs` into the root `$defs`, and rewrite the `$ref` to `#/$defs/...`.
@@ -75,14 +75,14 @@ Anthropic-compatible: anthropic.effort=level ──► output_config.effort="low
 工具 contract: $ref="#/properties/..."
           │  K3 adapter 提升引用目标到根 $defs
           ▼
-provider wire: $defs={zcode_ref_0: ...}, $ref="#/$defs/zcode_ref_0"
+provider wire: $defs={forge_ref_0: ...}, $ref="#/$defs/forge_ref_0"
 ```
 
 Model capability is the single source of truth; the UI only derives whether switching is possible from the number of options, does not hardcode K3 by model ID, and does not save extra React state.
 
 ## Implementation
 
-1. Update `models_catalog_china_llm_zcode_2026-06-03.json`, keep the `kimi-k3`
+1. Update `models_catalog_china_llm_forge_2026-06-03.json`, keep the `kimi-k3`
    1M context, add `k3` with the same capabilities, and rename the 256K model to `k3-256k`; all three models use
    multimodal input, a 131072 output budget and the three levels `low` / `high` / `max`, with default `max`.
 2. Update `apps/spark-cli/api.json` and regenerate `models-dev-snapshot.ts`, so the pure CLI
@@ -166,7 +166,7 @@ Model capability is the single source of truth; the UI only derives whether swit
 | Seed                                           | Query                           | Direct callers / key path                         | Depth | Interpretation                       |
 | ---------------------------------------------- | ------------------------------- | ------------------------------------------------- | ----- | ------------------------------------ |
 | `KIMI_K3_MODEL_ID` / `isKimiK3ModelId`         | explore / affected tests        | default policy、tool transform、workspace overlay | 2     | the three model names must be extended uniformly               |
-| `loadLocalChinaLlmZCodeCatalog`                | explore / callers               | model provider service、store metadata migration  | 2     | the catalog drives both candidates and metadata completion |
+| `loadLocalChinaLlmForgeCatalog`                | explore / callers               | model provider service、store metadata migration  | 2     | the catalog drives both candidates and metadata completion |
 | `buildModelSelectGroups` / `useModelProviders` | graph declaration + live source | conversation, automation, Subagent, Repo Wiki                 | 2     | shared candidate source, no UI change needed            |
 
 ### Graph Drift Candidates

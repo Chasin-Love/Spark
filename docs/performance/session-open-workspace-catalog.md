@@ -39,7 +39,7 @@ CUA: start + original startup tracker
 
 - Pure staging measured: a6 (Agent already started) 657/669/986/1857/796ms, median 796ms;
   6951 (Agent started after the click) 2919/2211/2704/2452/2705ms, median 2704ms.
-- Isolated production package, manifest, WDIO first-visible-row screenshots, logs and stage data: `/tmp/zcode-session-staging-ab.KWbOnL`.
+- Isolated production package, manifest, WDIO first-visible-row screenshots, logs and stage data: `/tmp/forge-session-staging-ab.KWbOnL`.
 - The first isolated package lacked the new Provider config path, causing a startup error; rerun after completing the build/explicit config path.
   The failed-startup smoke/control1 do not count toward the baseline, control2 is a warm-up preflight, and round1-5 are the formal samples.
 - After optimization: a6 is 721/766/862/628/819ms; 6951 is 1483/1390/2361/1272/1476ms.

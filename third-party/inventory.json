@@ -618,8 +618,8 @@
     "apps/spark-cli/packages/tui/package.json": "d891c06023958275c6613f2f4f13ed2f63975cd13b890cc8b1885f994bc4af94",
     "apps/spark-cli/packages/visualize-plugin/package.json": "557e3135cf8951e0319d3a5a46489e98f6e9dc0e1e89cc40773d88789ce1ae7f",
     "apps/spark-cli/packages/spark-cua-plugin/package.json": "dec65b32ae72f240075f340269148ecc9b1725d228732bacaeb3664fb39db9a0",
-    "apps/spark-cli/packages/zcode-guide-plugin/package.json": "6aae837c092d149b2b3899034f641721df51bd81e9eeba6f509d8ea32e536cf0",
-    "apps/spark-cli/packages/zcode-site-plugin/package.json": "afcfe32215879d3d3c982890a6abd75ea266e46893c6ccb68efa06b731c0db94",
+    "apps/spark-cli/packages/forge-guide-plugin/package.json": "6aae837c092d149b2b3899034f641721df51bd81e9eeba6f509d8ea32e536cf0",
+    "apps/spark-cli/packages/forge-site-plugin/package.json": "afcfe32215879d3d3c982890a6abd75ea266e46893c6ccb68efa06b731c0db94",
     "apps/spark-cli/tools/prompt-trajectory/package.json": "3beed04740c8d6ae7b7a15b7358e8e6e66567a46ef816ab39d9fca66daf7ca69",
     "apps/spark-cli/tools/provider-regression/package.json": "5bdc56ec3bd9d5b14638fdfa743720a2f69959b4a82feb5900afe07d8cccfb34",
     "apps/spark-cli/tools/typescript/package.json": "f34b34055cc043af82e3136b37886389437db992d3894450e492c1aa88cc6a39",
@@ -1978,7 +1978,7 @@
     "packages/session-control/package.json": "51199902e33c7c30485d87b4ae5d47f9570c0c9df13fe4e6d088cb68337587c7",
     "packages/share-ui/package.json": "f4140a05cb4a6fd87b0e1acf9308c1f6c06517f2905422eed5e9d30acb892178",
     "packages/shared/package.json": "d4a36277619152bd9b1999fba69ec8d3f4b4812fbe1a92402687b78609c6d289",
-    "packages/shared/src/zcode-protocol-v4/wire-codec.ts": "b41e9a8cd89c1ed0d09dc3944c69abcfb874bfc627c72da93c59270b561447bf",
+    "packages/shared/src/forge-protocol-v4/wire-codec.ts": "b41e9a8cd89c1ed0d09dc3944c69abcfb874bfc627c72da93c59270b561447bf",
     "packages/stream-animate/package.json": "e2b1965b724588ec43fe2719cc5fb7ac22db5981eaf35366d08ae1088cf6787c",
     "packages/ui/package.json": "4be9c36cfb85e21e3d9d2a23956cacbf40113d45d7f1943da8486a5b27208b5d",
     "packages/ui/src/components/ai-elements/attachments.tsx": "963cf647c389a2a54dc101845ae0d6dccc85092d79aefeb08d4d1e833d835bbe",
@@ -19708,7 +19708,7 @@
         "packages/ui/src/components/ui",
         "packages/ui/src/styles.css"
       ],
-      "scope": "Upstream-derived portions only; ZCode-specific files in the same directory are not attributed to the upstream project.",
+      "scope": "Upstream-derived portions only; Forge-specific files in the same directory are not attributed to the upstream project.",
       "license": "MIT",
       "files": [
         {
@@ -19720,7 +19720,7 @@
           "sha256": "5b5d554e2ad0c8e095258d70e5c3f35f58b9340a850c767f7b76bbe19c3b42d0"
         },
         {
-          "file": "packages/ui/src/components/ui/ZCodeAboutLogo.tsx",
+          "file": "packages/ui/src/components/ui/ForgeAboutLogo.tsx",
           "sha256": "1e5b7c2e8a9dc98a3c597cbe34122521319eaeb89825e4c41641e77715d1407a"
         },
         {
@@ -19925,7 +19925,7 @@
         "packages/ui/src/components/ai-elements",
         ".agents/skills/ai-elements"
       ],
-      "scope": "Upstream-derived UI components, skill instructions, reference documentation and example scripts only; locally adapted for ZCode imports, styling and agent workflow. Original import revision not recorded.",
+      "scope": "Upstream-derived UI components, skill instructions, reference documentation and example scripts only; locally adapted for Forge imports, styling and agent workflow. Original import revision not recorded.",
       "license": "Apache-2.0",
       "modifiedFiles": [
         "packages/ui/src/components/ai-elements/agent.tsx",
@@ -30048,7 +30048,7 @@
         ".agents/skills/agent-browser",
         ".agents/skills/dogfood"
       ],
-      "scope": "Upstream-derived instructions, reference documents and shell templates; locally adapted for the ZCode workspace. Reference release v0.20.0 contains both skills.",
+      "scope": "Upstream-derived instructions, reference documents and shell templates; locally adapted for the Forge workspace. Reference release v0.20.0 contains both skills.",
       "license": "Apache-2.0",
       "modifiedFiles": [
         ".agents/skills/agent-browser/SKILL.md",
@@ -30130,9 +30130,9 @@
       "roots": [
         "packages/rpc/src",
         "packages/rpc/examples",
-        "packages/shared/src/zcode-protocol-v4/wire-codec.ts"
+        "packages/shared/src/forge-protocol-v4/wire-codec.ts"
       ],
-      "scope": "Upstream-derived IPC, serialization, buffer, lifecycle and event portions only. Local RPC extensions, transports and envelope measurement are ZCode adaptations; inclusion does not attribute all local code to Microsoft.",
+      "scope": "Upstream-derived IPC, serialization, buffer, lifecycle and event portions only. Local RPC extensions, transports and envelope measurement are Forge adaptations; inclusion does not attribute all local code to Microsoft.",
       "license": "MIT",
       "files": [
         {
@@ -30216,7 +30216,7 @@
           "sha256": "fe43a2d631ba54a1cf63a86e344b6e2e58d83c2e8c95f2f8b7371f63e6442541"
         },
         {
-          "file": "packages/shared/src/zcode-protocol-v4/wire-codec.ts",
+          "file": "packages/shared/src/forge-protocol-v4/wire-codec.ts",
           "sha256": "ac2494a3acc795c809c94ee9393f50271a9c2a0fd33813459e5ab93842ceef75"
         }
       ]
@@ -31353,7 +31353,7 @@
         "apps/spark-cli/packages/design-plugin/skills/design/design-resources"
       ],
       "license": "Apache-2.0",
-      "provenance": "Upstream is nexu-io/open-design at tag open-design-v0.7.0 (design-templates/ copied as design-skeletons/); the upstream tree has no NOTICE file. Outside the sub-trees registered separately, 182 local files have identical Git blob SHA-1 hashes to the mapped upstream paths at this reference revision and 14 skeleton and craft files exist upstream with different bytes; those are local edits, each marked in-file with \"Modified by ZCode:\" and listed in modifiedFiles. design-skeletons/ai-assistant-mobile-dashboard and skills/infinite-canvas have no counterpart at this revision or in the default-branch history of the directories and are local additions; LICENSE-html-ppt, design-systems/BRAND-DISCLAIMER.md and NOTICE.md are local files. design-resources/LICENSE.md is byte-identical to the upstream LICENSE at this revision. The original import did not record a revision; this establishes a matching snapshot, not a unique original import commit.",
+      "provenance": "Upstream is nexu-io/open-design at tag open-design-v0.7.0 (design-templates/ copied as design-skeletons/); the upstream tree has no NOTICE file. Outside the sub-trees registered separately, 182 local files have identical Git blob SHA-1 hashes to the mapped upstream paths at this reference revision and 14 skeleton and craft files exist upstream with different bytes; those are local edits, each marked in-file with \"Modified by Forge:\" and listed in modifiedFiles. design-skeletons/ai-assistant-mobile-dashboard and skills/infinite-canvas have no counterpart at this revision or in the default-branch history of the directories and are local additions; LICENSE-html-ppt, design-systems/BRAND-DISCLAIMER.md and NOTICE.md are local files. design-resources/LICENSE.md is byte-identical to the upstream LICENSE at this revision. The original import did not record a revision; this establishes a matching snapshot, not a unique original import commit.",
       "scope": "Design skeletons, design systems, craft guides and sub-skills of the built-in design plugin derived from open-design 0.7.0 (design-resources/NOTICE.md lists the copied subdirectories, local edits, additions and deletions). Sub-trees that carry their own licenses are registered separately and keep those terms; local additions are not attributed to Open Design; third-party brand names in design-systems are style references only (design-systems/BRAND-DISCLAIMER.md).",
       "importRevision": null,
       "sha256": "9d95806a26532623360eb84bb17d298f394b55ef73fb4c0796d99b4319b2b0da",
@@ -33559,7 +33559,7 @@
         "apps/spark-cli/packages/design-plugin/skills/design/design-resources/skills/frontend-design"
       ],
       "license": "Apache-2.0",
-      "provenance": "SKILL.md derives from skills/frontend-design/SKILL.md of anthropics/skills (blob 5be498e, unchanged from 0075614 to this reference revision, the last before 2235be7). No upstream revision of anthropics/skills or nexu-io/open-design matches the local bytes; the closest (this blob, 42 lines) differs in the front matter, title and introduction, so the file is a local modification marked with \"Modified by ZCode:\". LICENSE.txt is byte-identical to skills/frontend-design/LICENSE.txt at this revision; the upstream file carries no copyright line and none is asserted here. The original import did not record a revision.",
+      "provenance": "SKILL.md derives from skills/frontend-design/SKILL.md of anthropics/skills (blob 5be498e, unchanged from 0075614 to this reference revision, the last before 2235be7). No upstream revision of anthropics/skills or nexu-io/open-design matches the local bytes; the closest (this blob, 42 lines) differs in the front matter, title and introduction, so the file is a local modification marked with \"Modified by Forge:\". LICENSE.txt is byte-identical to skills/frontend-design/LICENSE.txt at this revision; the upstream file carries no copyright line and none is asserted here. The original import did not record a revision.",
       "scope": "frontend-design sub-skill of the built-in design plugin; folder keeps the upstream Apache-2.0 LICENSE.txt.",
       "importRevision": null,
       "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -33590,7 +33590,7 @@
         "apps/spark-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-soft"
       ],
       "license": "MIT",
-      "provenance": "skills/taste-skill/SKILL.md has the body of skills/taste-skill/SKILL.md (blob b72132f) of Leonxlnx/taste-skill at this reference revision, unchanged on main through eaf4067; only the front matter differs (name and added triggers/od fields), marked with \"Modified by ZCode:\". The four *-taste-* skeletons have identical Git blob SHA-1 hashes to the same design-templates/ paths at nexu-io/open-design open-design-v0.7.0 (8 of 8 files) and state they are distilled from taste-skill; they are Open Design adaptations, so the Open Design Apache-2.0 terms also apply. LICENSE (the only LICENSE blob in upstream history, Copyright (c) 2026 Leonxlnx) ships in skills/taste-skill/. The original import did not record a revision.",
+      "provenance": "skills/taste-skill/SKILL.md has the body of skills/taste-skill/SKILL.md (blob b72132f) of Leonxlnx/taste-skill at this reference revision, unchanged on main through eaf4067; only the front matter differs (name and added triggers/od fields), marked with \"Modified by Forge:\". The four *-taste-* skeletons have identical Git blob SHA-1 hashes to the same design-templates/ paths at nexu-io/open-design open-design-v0.7.0 (8 of 8 files) and state they are distilled from taste-skill; they are Open Design adaptations, so the Open Design Apache-2.0 terms also apply. LICENSE (the only LICENSE blob in upstream history, Copyright (c) 2026 Leonxlnx) ships in skills/taste-skill/. The original import did not record a revision.",
       "scope": "taste-skill sub-skill and the taste-derived skeletons of the built-in design plugin.",
       "importRevision": null,
       "sha256": "4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df",

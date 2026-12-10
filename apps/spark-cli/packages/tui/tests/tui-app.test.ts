@@ -5,7 +5,7 @@ import { testRender } from "@mbears/opentui-react/test-utils";
 import { getSparkCopy } from "@spark/i18n";
 import { TuiApp } from "../src/app.js";
 import { LoginRequiredPanel } from "../src/app-components.js";
-import { ZCODE_LOGO_LINES } from "../src/app-empty-transcript.js";
+import { FORGE_LOGO_LINES } from "../src/app-empty-transcript.js";
 import { InputPane } from "../src/app-input-pane.js";
 import { InputActiveStatus } from "../src/app-input-status.js";
 import { QueuedInputPanel } from "../src/app-queued-inputs.js";
@@ -46,7 +46,7 @@ test("starts without a runtime readiness system message", async () => {
     assert.ok(view);
     // Startup content arrives asynchronously: poll a few frames until the logo is on screen.
     let frame = view.captureCharFrame();
-    for (let attempt = 0; attempt < 20 && !frame.includes(ZCODE_LOGO_LINES[0]); attempt += 1) {
+    for (let attempt = 0; attempt < 20 && !frame.includes(FORGE_LOGO_LINES[0]); attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 100));
       await act(async () => {
         await view.renderOnce();
@@ -54,8 +54,8 @@ test("starts without a runtime readiness system message", async () => {
       frame = view.captureCharFrame();
     }
     const rows = frame.split("\n");
-    const firstLogoRow = rows.findIndex((row) => row.includes(ZCODE_LOGO_LINES[0]));
-    const lastLogoRow = rows.findIndex((row) => row.includes(ZCODE_LOGO_LINES.at(-1) ?? ""));
+    const firstLogoRow = rows.findIndex((row) => row.includes(FORGE_LOGO_LINES[0]));
+    const lastLogoRow = rows.findIndex((row) => row.includes(FORGE_LOGO_LINES.at(-1) ?? ""));
     const composerTopRow = rows.findIndex((row) => row.includes("╭─ Build"));
     const logoCenterRow = Math.floor((firstLogoRow + lastLogoRow) / 2);
     const transcriptCenterRow = Math.floor((composerTopRow - 1) / 2);

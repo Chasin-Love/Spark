@@ -19,7 +19,7 @@ import { addViaFacade } from "./marketplace-import-e2e-fixture.js";
 
 describe("marketplace 自定义导入 E2E (真实 agent facade)", () => {
   it("非法来源：facade 抛错（驱动 store 失败分支 -> 返回 false -> popover 保留输入），且不误落盘", async () => {
-    const base = await mkdtemp(join(tmpdir(), "zcode-e2e-invalid-"));
+    const base = await mkdtemp(join(tmpdir(), "forge-e2e-invalid-"));
     const storageRoot = join(base, "storage");
     try {
       // A nonexistent local path casually typed into the popover.

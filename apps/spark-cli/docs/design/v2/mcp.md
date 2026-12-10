@@ -92,7 +92,7 @@ Spark CLI/TUI/headless prompt should automatically read project-level config so 
 
 ```json
 {
-  "$schema": "https://zcode.dev/config.json",
+  "$schema": "https://forge.dev/config.json",
   "mcp": {
     "servers": {
       "repo-docs": {
@@ -126,10 +126,10 @@ Add automatic project discovery for local CLI/TUI/headless sessions:
 
 Candidate project files, per directory, in increasing precedence:
 
-1. `<dir>/zcode.json`
+1. `<dir>/forge.json`
 2. `<dir>/.spark/config.json`
 
-JSONC support is desirable because users expect comments in config files, but Spark's current config adapter is JSON-only. Treat `zcode.jsonc` / `.spark/config.jsonc` as Phase 2 unless the same implementation slice adds a JSONC parser and schema diagnostics.
+JSONC support is desirable because users expect comments in config files, but Spark's current config adapter is JSON-only. Treat `forge.jsonc` / `.spark/config.jsonc` as Phase 2 unless the same implementation slice adds a JSONC parser and schema diagnostics.
 
 ### Merge Precedence
 
@@ -139,7 +139,7 @@ Effective config order should be:
 2. user config `~/.spark/cli/config.json`
 3. discovered project config files, root-to-cwd
 4. explicit project config path, if provided by embedding/tests
-5. `ZCODE_*` environment config
+5. `FORGE_*` environment config
 6. CLI/session/runtime overrides
 
 This preserves the current rule that env and CLI/session overrides win. It also means project config can override user config for normal preference fields.
@@ -148,7 +148,7 @@ Security-sensitive project MCP behavior needs stricter handling than a plain dee
 
 - If `features.mcp` is disabled by env or CLI/session override, project config cannot re-enable it.
 - Project-origin MCP servers must carry source metadata internally: config path, scope, and config base directory.
-- Relative `cwd` for project-origin MCP servers resolves relative to the project config base directory, not the shell's current directory. For `<dir>/zcode.json`, base is `<dir>`; for `<dir>/.spark/config.json`, base is `<dir>`.
+- Relative `cwd` for project-origin MCP servers resolves relative to the project config base directory, not the shell's current directory. For `<dir>/forge.json`, base is `<dir>`; for `<dir>/.spark/config.json`, base is `<dir>`.
 - Same-name `mcp.servers` entries deep-merge by source order. A project can disable an inherited server with `enabled: false` when the full server type is known. A later slice may add tombstones such as `"server": false` or `{ "enabled": false }` without repeating `type`.
 
 ### Trust And Side Effects
@@ -207,7 +207,7 @@ This prevents a generic Spark protocol client from accidentally enabling reposit
 
 Minimum coverage for the first implementation slice:
 
-- Config discovery loads `zcode.json` and `.spark/config.json` from cwd upward to worktree root, root-to-cwd.
+- Config discovery loads `forge.json` and `.spark/config.json` from cwd upward to worktree root, root-to-cwd.
 - Project config does not scan above the worktree root.
 - Project `mcp.servers` merges with user config by server key and later project config wins.
 - Relative MCP `cwd` in project config resolves against the config base directory.

@@ -17,14 +17,14 @@ import type {
   SparkProvider,
   SparkSlashCommand,
 } from "@spark/shared";
-import type { SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import type { IModelSelectionService } from "@spark/services";
 import { completeNewModelSelection } from "@spark/provider";
 import {
   useModelSelectionServiceView,
   type ModelSelectionRead,
 } from "@/hooks/useModelSelectionView.js";
-import { submissionModeSchema } from "@spark/shared/zcode-protocol-v4";
+import { submissionModeSchema } from "@spark/shared/forge-protocol-v4";
 import { prepareWorkspaceWithSparkSessionService } from "@/hooks/useWorkspacePrepare.js";
 import { useSparkSessionService } from "@/hooks/useSparkSessionService.js";
 import { useSettings } from "@/hooks/useSettingService.js";

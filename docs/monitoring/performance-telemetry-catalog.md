@@ -34,7 +34,7 @@
 | ARMS main             | `platform` / `app_version` / `arms_env` / `device_mid`（+各 group 专有维度，见下）                                                                |
 | ARMS ui_perf          | 同上 + `renderer_id`（由 main IPC handler 补齐）                                                                                                  |
 | `/report` agent_trace | `model_name` / `model_provider` / `ask_mode` / `agent` / `talk_id` / `message_id` / `workspace_kind` / `remote_kind`（version 由后端注入）        |
-| ARMS CLI Agent        | `service.name=zcode-cli-agent` + `uid`（hash）/ `device_mid` / `session_id` / `turn_id` / `trace_id` / `rid` / `operation` / `provider` / `model` |
+| ARMS CLI Agent        | `service.name=forge-cli-agent` + `uid`（hash）/ `device_mid` / `session_id` / `turn_id` / `trace_id` / `rid` / `operation` / `provider` / `model` |
 
 ---
 
@@ -154,8 +154,8 @@ Chromium 使用同 tick 精确合计，CLI / MCP 使用最近样本（120 / 600 
 
 ### 独立资源事件
 
-`perf_resource_zcode_data_size` 保持本地 Spark 数据根逻辑字节数口径，每台设备最多 24 小时一次，
-见[Spark 数据目录占用 ARMS 上报](./zcode-data-size-arms-telemetry.md)。更早的 `perf_resource_cpu`
+`perf_resource_forge_data_size` 保持本地 Spark 数据根逻辑字节数口径，每台设备最多 24 小时一次，
+见[Spark 数据目录占用 ARMS 上报](./forge-data-size-arms-telemetry.md)。更早的 `perf_resource_cpu`
 等仅用于历史查询。MCP 的三个稳定性生命周期事件见[MCP 进程 ARMS 可观测性](./mcp-process-arms-telemetry.md)。
 
 ---
@@ -215,7 +215,7 @@ renderer 侧埋点，全采（100%）。
 `agent_step` 明细只保留在 `/report` 的 `agent_trace` 链路；ARMS RUM 不再逐 step
 双发，避免一条长消息按 step 数放大 IPC 和自定义事件量。RUM 侧通过
 `perf_ui_turn_breakdown.agent_step_cnt`、首 token、端到端、流式停顿和工具终态事件做低频归因。
-CLI 直接上报的 `zcode.agent.step` OTel Span 属于
+CLI 直接上报的 `forge.agent.step` OTel Span 属于
 [CLI Agent Telemetry 开发指南](../trace/cli-agent-telemetry.md)，不经过这条 IPC/RUM 链路，
 也不等价于 `/report agent_step`。
 `perf_ui_tool_call_detail` 只镜像带 `raw.result.perf` 的工具终态。subagent mirror 子工具会带父子关联字段，数仓拿到父 `Agent` 的 `tool_call_id` 后，可在 ARMS 中按 `parent_tool_call_id` 下钻子工具；非 subagent 工具这些字段为空。
@@ -355,12 +355,12 @@ Skill tool step 始终携带 `skill_name`（仅取通过遥测校验的已解析
 
 ## 六、ARMS CLI Agent 模型 API（OTLP Trace）
 
-`service.name=zcode-cli-agent`，不走 Electron RUM `/rum/web/v2`，也不新增客户端数据库表。
+`service.name=forge-cli-agent`，不走 Electron RUM `/rum/web/v2`，也不新增客户端数据库表。
 
 | span.name             | 粒度                                        | 关键字段                                                                                                                                                                           |
 | --------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `zcode.model.call`    | 一次 `generateText/streamText` Logical Call | `operation` / `actor` / `provider_id/kind/origin/route` / `model` / requested/effective thinking / status / duration / TTFT / token/cache / retry recovery / error / `uid/rid/sid` |
-| `zcode.model.attempt` | 一次真实 Provider HTTP/SSE 请求             | 上述公共维度 + attempt/max / transport / previous request / retry delay / provider request ID                                                                                      |
+| `forge.model.call`    | 一次 `generateText/streamText` Logical Call | `operation` / `actor` / `provider_id/kind/origin/route` / `model` / requested/effective thinking / status / duration / TTFT / token/cache / retry recovery / error / `uid/rid/sid` |
+| `forge.model.attempt` | 一次真实 Provider HTTP/SSE 请求             | 上述公共维度 + attempt/max / transport / previous request / retry delay / provider request ID                                                                                      |
 
 正常成功调用产生 1 Call + 1 Attempt；Adapter Retry 只增加 Attempt，Compaction SSE → HTTP fallback 产生两个通过 `previous_logical_call_id` 关联的 Call。所有事件都是 Terminal Span，不上报 Prompt、Header、Provider Options、工具内容或逐 SSE Chunk。
 

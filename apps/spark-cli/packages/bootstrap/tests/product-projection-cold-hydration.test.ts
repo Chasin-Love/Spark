@@ -12,8 +12,8 @@ import type {
   ConversationDelta,
   ConversationRow,
   SubagentRow,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 interface ProductProjectionInternals {
   subagentRowIdByAgentId: Map<string, number>;
@@ -776,7 +776,7 @@ describe("ProductProjection cold hydration workflowRuns", () => {
   });
 
   it("在飞 run 的运行态在冷恢复后存活（cold merge 视其为 memory-only 权威）", async () => {
-    const merge = await import("../src/zcode-protocol-v4/cold-event-merge.js");
+    const merge = await import("../src/forge-protocol-v4/cold-event-merge.js");
     const merged = merge.mergeColdConversationEvents({
       memoryEvents: events,
       messages: [],

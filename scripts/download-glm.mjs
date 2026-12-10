@@ -20,20 +20,20 @@ const require = createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(__dirname, "..");
 
 function readSparkAgentRuntimeVersion() {
-  const runtimeSourcePath = path.join(REPO_ROOT, "packages/shared/src/zcode-agent-runtime.ts");
+  const runtimeSourcePath = path.join(REPO_ROOT, "packages/shared/src/forge-agent-runtime.ts");
   const runtimeSource = fs.readFileSync(runtimeSourcePath, "utf8");
   const match = runtimeSource.match(/version:\s*["']([^"']+)["']/);
   if (!match?.[1]) {
-    throw new Error("Unable to parse ZCode Agent runtime version");
+    throw new Error("Unable to parse Forge Agent runtime version");
   }
   return match[1];
 }
 
 export const GLM_RUNTIME_VERSION = readSparkAgentRuntimeVersion();
-// Bugfix: GLM binaries are released per zcode-cli version, and the old deps/zcode-cli would reuse the old directory after a version upgrade.
+// Bugfix: GLM binaries are released per forge-cli version, and the old deps/forge-cli would reuse the old directory after a version upgrade.
 // Read glm.version from the shared runtime here, so the download directory matches the version source of the remote manifest/cache.
 function resolveDefaultGlmBinaryDownloadBaseUrl(env = process.env) {
-  return `${resolveIntranetDepsBaseUrl(env)}/zcode-cli-${GLM_RUNTIME_VERSION}`;
+  return `${resolveIntranetDepsBaseUrl(env)}/forge-cli-${GLM_RUNTIME_VERSION}`;
 }
 
 function normalizePlatform(raw) {
@@ -85,12 +85,12 @@ function detectArch() {
 }
 
 export function resolveGlmDownloadName(platform, arch) {
-  // Bugfix: the Windows artifact naming was restored to zcode-windows-*.exe, avoiding continued requests for the wrong filename.
+  // Bugfix: the Windows artifact naming was restored to forge-windows-*.exe, avoiding continued requests for the wrong filename.
   if (platform === "win32") {
-    return `zcode-windows-${arch}.exe`;
+    return `forge-windows-${arch}.exe`;
   }
 
-  return `zcode-${platform}-${arch}`;
+  return `forge-${platform}-${arch}`;
 }
 
 export function resolveGlmDownloadBaseUrl(env = process.env) {

@@ -28,7 +28,7 @@ generic model rules → more specific model rules → more specific variant rule
 
 ### F02: Delete the Two Model Rules the User Pointed Out
 
-Location: `config/provider/zcode-builtin.json`'s `config.modelConfigRules.modelRules`.
+Location: `config/provider/forge-builtin.json`'s `config.modelConfigRules.modelRules`.
 
 1. Delete the rule matching `.*\\[1m\\]` that only sets `properties.contextWindow = 1000000`.
 2. Delete the rule matching `.*(?:ox-alpha|glm-x-preview-f|x-preview-f-free).*` that only sets `optionSpecs.maxOutputTokens.max = 128000`.

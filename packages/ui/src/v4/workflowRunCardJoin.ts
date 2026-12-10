@@ -1,5 +1,5 @@
-import { workflowRunStepCounts, type WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
-import type { ConversationRow, ConversationRowsPartition } from "@spark/shared/zcode-protocol-v4";
+import { workflowRunStepCounts, type WorkflowRunState } from "@spark/shared/forge-protocol-v4";
+import type { ConversationRow, ConversationRowsPartition } from "@spark/shared/forge-protocol-v4";
 import {
   SPARK_WORKFLOWS_FOR_RUN_MAX_CANDIDATES,
   type SparkWorkflowsForRunCandidate,

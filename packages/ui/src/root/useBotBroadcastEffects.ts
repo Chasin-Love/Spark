@@ -5,7 +5,7 @@ import {
   buildTaskContextUsageFromUsageUpdate,
   recordTaskContextUsageUpdate,
 } from "@/lib/sparkTaskUsageFallback.js";
-import { normalizeSparkUiError } from "@/lib/zcodeUiError.js";
+import { normalizeSparkUiError } from "@/lib/forgeUiError.js";
 import { useSparkSessionStore } from "@/store/sparkSessionStore.js";
 import type { useTabStoreApi } from "@/store/TabStoreProvider.js";
 import {
@@ -298,7 +298,7 @@ export function useBotBroadcastEffects(
       }
       // prompt_sent no longer backfills the user message into the renderer's local store - the prompt sent by the bot
       // enters the session event log through a v4 command, and the conversation projection subscribed to that session
-      // shows the message naturally; the local assembly surface (zcodeChatMessages) was retired with the old ChatView.
+      // shows the message naturally; the local assembly surface (forgeChatMessages) was retired with the old ChatView.
       if (refresh.event === "permission_request" && refresh.permissionRequest) {
         sparkSessionStore.setTaskPermissionRequest(
           refresh.workspacePath,

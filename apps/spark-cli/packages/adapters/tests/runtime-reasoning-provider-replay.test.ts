@@ -58,7 +58,7 @@ describe.each(["off", "on"] as const)(
     it.each(cases)(
       "restores %s and replays into %s without changing old bytes",
       async (source, target) => {
-        const root = await mkdtemp(join(tmpdir(), "zcode-reasoning-replay-"));
+        const root = await mkdtemp(join(tmpdir(), "forge-reasoning-replay-"));
         const sessionID = createSessionId("reasoning-replay");
         let store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
         const db = new DatabaseSync(join(root, "session.sqlite"));
@@ -223,7 +223,7 @@ describe.each(["off", "on"] as const)(
   "Runtime signature repair marker (streaming=%s)",
   (modelStreaming) => {
     it("keeps reasoning removed by a repair out of later requests and after cold resume", async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-reasoning-repair-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-reasoning-repair-"));
       const sessionID = createSessionId("reasoning-repair");
       const providerId = "account:zai-individual-coding-plan";
       const store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
@@ -557,7 +557,7 @@ describe.each(["off", "on"] as const)(
   "Runtime assistant block order replay (streaming=%s)",
   (modelStreaming) => {
     it("sends the same interleaved assistant bytes live and after cold resume", async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-block-order-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-block-order-"));
       const dbPath = join(root, "session.sqlite");
       const sessionID = createSessionId("block-order");
       let store = await createSqliteSessionStore({ dbPath });
@@ -624,7 +624,7 @@ describe.each(["off", "on"] as const)(
   "Runtime reasoning-only reply with mid-conversation system (streaming=%s)",
   (modelStreaming) => {
     it("never sends a system message directly before a user message, live and after cold resume", async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-reasoning-only-mcs-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-reasoning-only-mcs-"));
       const dbPath = join(root, "session.sqlite");
       const sessionID = createSessionId("reasoning-only-mcs");
       let store = await createSqliteSessionStore({ dbPath });

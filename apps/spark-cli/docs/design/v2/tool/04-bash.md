@@ -394,7 +394,7 @@ Minimum compatibility rules of the Windows execution adapter:
 ### Bash output path preparation
 
 The product assembly entry injects an optional `bashOutputTempDir` into the adapter, and first creates and opens a named file in the private
-`zcode-bash-<random id>/<session>/<tool>-stdout.log` of the system temp directory.
+`forge-bash-<random id>/<session>/<tool>-stdout.log` of the system temp directory.
 When the directory is unavailable it reuses the original `outputRootDir`, including a custom storageRoot; an adapter that is not injected with this option keeps the original behavior.
 For the concrete degradation error set and retention rules see the root `docs/tmpdir-storage-paths-spec.md`.
 
@@ -447,7 +447,7 @@ UI / Spark app-server background task panel contract:
 - core must make `BackgroundTaskStarted`, `BackgroundTaskUpdated` and `BackgroundTaskCompleted` the only UI notification entry for background Bash. The payload contains at least `taskId`, `terminalId`, `status`, `cancellable`, `pid`, `stdoutBytes`, `stderrBytes`, `stdoutTail`, `stderrTail`, `outputPath`, `outputBytes` and `outputTruncated`.
 - The TUI, GUI and Spark protocol client do not read `ExecutionPort`'s internal map; they only maintain a session event projection, and show a running task with `cancellable=true` as a stoppable background terminal.
 - kill/cancel is an explicit user action and not a permission approval; after kill is clicked, the UI calls the session-layer `cancelBackgroundTask(taskId)`, core then calls `ExecutionPort.cancelBackgroundTask`, and emits a `cancelRequestedAt` update and the final completed/cancelled/lost event.
-- The Spark app-server compatibility layer maps a background task to a standard `tool_call` / `tool_call_update`, and exposes `taskId`, `terminalId`, `cancellable` and the extension method `zcode.dev/backgroundTask/cancel` inside `_meta["zcode.dev/backgroundTask"]`. A Spark protocol client that does not understand the extension can still show the long task status, and a client that understands it can implement a background task panel and a kill button.
+- The Spark app-server compatibility layer maps a background task to a standard `tool_call` / `tool_call_update`, and exposes `taskId`, `terminalId`, `cancellable` and the extension method `forge.dev/backgroundTask/cancel` inside `_meta["forge.dev/backgroundTask"]`. A Spark protocol client that does not understand the extension can still show the long task status, and a client that understands it can implement a background task panel and a kill button.
 - The TUI compatibility layer keeps the `backgroundTerminals` screen state and the `cancelBackgroundTask(taskId)` callback interface; the exact shortcuts, popups or side panel can evolve independently without changing the core event contract.
 - prompt/stall notifications are background task status updates and by default need no user confirmation. Only when the user must choose does it enter the natural-language confirmation flow; the user is never asked to type a shell command.
 
@@ -583,7 +583,7 @@ First-phase scope:
 - The core `Bash` handler depends only on `ExecutionPort` and no longer imports `child_process` directly.
 - The first version of background tasks gets in-memory state from `ExecutionPort.start/getBackgroundTask/cancelBackgroundTask`; the sandbox profile and large-output artifact store keep their interface fields and are wired to `ShellExecutionService` / `TaskOutputStore` later.
 - The first version of the TUI shows the number of currently running background terminals, maintains a cancelable state and tail preview, and updates automatically through session events when a background task finishes.
-- The first version of the Spark app-server turns background tasks into displayable tool calls and supports manual stop by the client through `zcode.dev/backgroundTask/cancel`.
+- The first version of the Spark app-server turns background tasks into displayable tool calls and supports manual stop by the client through `forge.dev/backgroundTask/cancel`.
 
 ## Validation and errors
 

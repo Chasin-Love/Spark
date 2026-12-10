@@ -41,7 +41,7 @@ describe("NodeHttpClientAdapter", () => {
       url: "https://example.com/page",
     });
     expect(init?.headers).toBeInstanceOf(Headers);
-    expect((init?.headers as Headers).get("x-zcode-trace-id")).toBe("trace-http");
+    expect((init?.headers as Headers).get("x-forge-trace-id")).toBe("trace-http");
     vi.unstubAllEnvs();
   });
 
@@ -215,10 +215,10 @@ describe("NodeHttpClientAdapter", () => {
         env: {
           NODE_EXTRA_CA_CERTS: "/tmp/ambient-node-extra.pem",
           SSL_CERT_FILE: "/tmp/ambient-ssl-cert-file.pem",
-          SPARK_AGENT_CA_CERT: "/tmp/zcode-agent-ca.pem",
+          SPARK_AGENT_CA_CERT: "/tmp/forge-agent-ca.pem",
         },
       }),
-    ).toBe("/tmp/zcode-agent-ca.pem");
+    ).toBe("/tmp/forge-agent-ca.pem");
   });
 
   it("prefers configured CA cert files over TLS env files", () => {
@@ -276,7 +276,7 @@ describe("NodeHttpClientAdapter", () => {
   });
 
   it("loads CA certificates from custom TLS env files", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-http-ca-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-http-ca-"));
     const certPath = join(directory, "ca.pem");
     const pem = "-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----\n";
 
@@ -296,7 +296,7 @@ describe("NodeHttpClientAdapter", () => {
   });
 
   it("destroys proxy fetch response streams when aborted after headers", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-http-abort-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-http-abort-"));
     const certPath = join(directory, "ca.pem");
     const serverClosed = deferred();
     const server = http.createServer((_request, response) => {
@@ -332,7 +332,7 @@ describe("NodeHttpClientAdapter", () => {
   });
 
   it("destroys proxy fetch requests when aborted before response headers", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "zcode-http-abort-pending-"));
+    const directory = await mkdtemp(join(tmpdir(), "forge-http-abort-pending-"));
     const certPath = join(directory, "ca.pem");
     const requestReceived = deferred();
     const serverClosed = deferred();

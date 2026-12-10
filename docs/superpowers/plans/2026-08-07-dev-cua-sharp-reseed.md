@@ -84,7 +84,7 @@
 - [ ] Run `pnpm typecheck`.
 - [ ] Run `pnpm lint`.
 - [ ] Stop the current dev processes without touching unrelated processes.
-- [ ] Restart with `SPARK_CUA_DEV_MODE=1` and `SPARK_CUA_DEV_ROOT=C:\Users\dev\zcode-cua`.
+- [ ] Restart with `SPARK_CUA_DEV_MODE=1` and `SPARK_CUA_DEV_ROOT=C:\Users\dev\forge-cua`.
 - [ ] Confirm the source plugin and freshly reseeded live cache both resolve Sharp.
 - [ ] Inspect the new dev log for Helper readiness and absence of `Cannot find module 'sharp'`.
 - [ ] Review `git diff`, ensure only intended tracked files changed, and commit with a Conventional Commit message.

@@ -3,9 +3,9 @@ import { dirname, posix } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-export const DEV_ELECTRON_PROTOCOL_SCHEME = "zcode";
-export const DEV_ELECTRON_APP_NAME = "ZCode Dev";
-export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.zcode.app.development";
+export const DEV_ELECTRON_PROTOCOL_SCHEME = "forge";
+export const DEV_ELECTRON_APP_NAME = "Forge Dev";
+export const DEV_ELECTRON_APP_BUNDLE_ID = "dev.forge.app.development";
 // Copy layout version; see the fingerprint notes in prepareDevElectronAppBundle.
 export const DEV_ELECTRON_BUNDLE_FORMAT = 3;
 const execFileAsync = promisify(execFile);
@@ -80,7 +80,7 @@ export async function prepareDevElectronAppBundle({
   const sourceExecutablePath = posix.join(electronAppPath, "Contents", "MacOS", "Electron");
   const existingExecutablePath = posix.join(appPath, "Contents", "MacOS", "Electron");
   // The identity fingerprint of the source binary, written outside the .app: putting it inside Contents would pollute the bundle structure.
-  const sourceStampPath = posix.join(dirname(appPath), ".zcode-dev-electron-source.json");
+  const sourceStampPath = posix.join(dirname(appPath), ".forge-dev-electron-source.json");
   // Reason for the fix: this used to read the two Electron executables (~100MB+ each) fully into memory for an equals comparison,
   // paying one full disk read on every dev start. The source binary is produced by unpacking the npm package; recording its size+mtime
   // is enough to decide whether a re-copy is needed, semantically equivalent and with constant-order cost.

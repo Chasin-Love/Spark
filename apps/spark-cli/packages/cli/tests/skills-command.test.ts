@@ -54,7 +54,7 @@ test("inspects a skill in human format", async () => {
   const output = ctx.stdout.output();
   assert.equal(exitCode, 0);
   assert.match(output, /Skill: demo/);
-  assert.match(output, /scope\/source: project\/zcode/);
+  assert.match(output, /scope\/source: project\/forge/);
   assert.match(output, /description: Use for demo tasks\./);
   assert.match(output, /safeToAutoLoad: no/);
   assert.match(output, /size: 34\/34 bytes/);
@@ -137,7 +137,7 @@ function createSkillInspection() {
         rootPath: "/workspace/project/.spark/skills",
         safeToAutoLoad: false,
         scope: "project",
-        source: "zcode",
+        source: "forge",
       },
       sizeBytes: 34,
       truncated: false,

@@ -79,19 +79,19 @@ export async function assertZodBundleIdentity(metafile, { workingDirectory, expe
 
 export function createZodDedupePlugin({ expectedV4Version }) {
   return {
-    name: "zcode-zod-dedupe",
+    name: "forge-zod-dedupe",
     setup(builder) {
       const packages = new Map();
       const cache = new Map();
       // A hoisted install may leave byte-identical Zod copies at different paths for multiple consumers.
       // Must resolve version and exports per original consumer first, then merge install roots; never alias v3 to v4.
       builder.onResolve({ filter: /^zod(?:\/|$)/ }, async (args) => {
-        if (args.pluginData?.zcodeZodResolving) return;
+        if (args.pluginData?.forgeZodResolving) return;
         const resolved = await builder.resolve(args.path, {
           importer: args.importer,
           resolveDir: args.resolveDir,
           kind: args.kind,
-          pluginData: { zcodeZodResolving: true },
+          pluginData: { forgeZodResolving: true },
         });
         if (resolved.errors.length || resolved.external) return resolved;
         const pkg = await readZodPackage(resolved.path, cache);

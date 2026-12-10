@@ -191,8 +191,8 @@ export async function checkCombinations(context: {
       assert.equal(new URL(ownUrl).host, new URL(peerUrl).host);
       assert.notEqual(ownUrl, peerUrl);
       // Use a self script that the CSP does allow: this avoids connect-src none making both positive and negative samples fail, which would mask guest validation.
-      const ownAsset = new URL("__zcode__/alias.js", ownUrl).href;
-      const peerAsset = new URL("__zcode__/alias.js", peerUrl).href;
+      const ownAsset = new URL("__forge__/alias.js", ownUrl).href;
+      const peerAsset = new URL("__forge__/alias.js", peerUrl).href;
       const loadAsset = (target: BrowserWindow, url: string) =>
         evalPage(
           target,

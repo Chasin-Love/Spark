@@ -29,7 +29,7 @@ afterEach(async () => {
 async function git(cwd: string, ...args: string[]): Promise<void> {
   await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Forge Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
 }
@@ -37,7 +37,7 @@ async function git(cwd: string, ...args: string[]): Promise<void> {
 /** Commits a workspace Hook to the source repo, then creates a detached worktree per the managed layout. */
 async function managedWorktreeFixture() {
   // The macOS temp dir /var is a symlink to /private/var; the resolver judges by realpath, and the fixture uses realpath too.
-  const root = await realpath(await mkdtemp(join(tmpdir(), "zcode-hook-trust-identity-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "forge-hook-trust-identity-")));
   roots.push(root);
   const source = join(root, "projects", REPO);
   const dataBaseDir = join(root, "data");

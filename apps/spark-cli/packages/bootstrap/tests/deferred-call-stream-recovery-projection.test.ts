@@ -9,7 +9,7 @@ import {
   type ModelRequest,
   type SessionEvent,
 } from "@spark/contracts";
-import { applyConversationDeltas } from "@spark/shared/zcode-protocol-v4";
+import { applyConversationDeltas } from "@spark/shared/forge-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../core/src/runtime/internal.js";
 import { createToolRegistry } from "../../core/src/tool/registry.js";
@@ -17,8 +17,8 @@ import { toolSearchToolEntry } from "../../core/src/tool/handlers/tool-search.js
 import { createTestAgentRuntime } from "../../core/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../core/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../core/tests/test-event-store.js";
-import { ConversationTopicPublisher, ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+import { ConversationTopicPublisher, ProductProjection } from "../src/forge-protocol-v4/index.js";
+import { synthesizeEventsFromMessages } from "../src/forge-protocol-v4/transcript-hydration.js";
 
 const TARGET = "DeferredMutation";
 const CALL_ID = "interrupted-call";

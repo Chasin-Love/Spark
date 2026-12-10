@@ -13,7 +13,7 @@ const AUDIT_SCRIPT = resolve(process.cwd(), "scripts/audit-conversation-session-
 // the audit JSON written by --json-out to decide whether to mark Draft (docs/testing/conversation-session-automatic-e2e-ci.md).
 // The text output must stay unchanged; the job log still shows the audit result directly.
 test("--json-out writes the audit summary with its errors list and keeps the text output", async () => {
-  const outDir = await mkdtemp(join(tmpdir(), "zcode-audit-json-out-"));
+  const outDir = await mkdtemp(join(tmpdir(), "forge-audit-json-out-"));
   const outPath = join(outDir, "nested", "audit.json");
 
   const { stdout } = await execFileAsync(

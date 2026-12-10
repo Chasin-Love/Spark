@@ -105,7 +105,7 @@ describe("design-lint", () => {
   });
 
   it("显式给了读得到但不是设计系统的文件（空文件、README、缺四个 token 区段、JSON 不合格式）：退出 2", () => {
-    const dir = mkdtempSync(join(tmpdir(), "zcode-design-lint-"));
+    const dir = mkdtempSync(join(tmpdir(), "forge-design-lint-"));
     try {
       const cases: Record<string, string> = {
         "empty.md": "",

@@ -106,7 +106,7 @@ export function RewardsWebview({ onClose }: { onClose: () => void }) {
               ? "bigmodel"
               : null;
       const oauth = session?.legacyOAuthToken ?? null;
-      const jwt = session?.zcodeJwtToken ?? null;
+      const jwt = session?.forgeJwtToken ?? null;
       const current = await oauthService.getAccountAvailability();
       if (
         view.current !== element ||

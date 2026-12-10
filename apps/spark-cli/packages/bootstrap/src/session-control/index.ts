@@ -10,7 +10,7 @@ import {
   appControlProtocol,
 } from "@spark/shared";
 import type { AppControlAction } from "@spark/shared";
-import type { ZCodeProtocolTrace } from "@spark/shared";
+import type { ForgeProtocolTrace } from "@spark/shared";
 import type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 export type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 
@@ -59,7 +59,7 @@ export function createAppSessionControlBinding(
       ...(trusted.turnId ? { turnId: trusted.turnId } : {}),
       input,
     });
-    const trace: ZCodeProtocolTrace | undefined = trusted.traceId
+    const trace: ForgeProtocolTrace | undefined = trusted.traceId
       ? { traceId: trusted.traceId }
       : undefined;
     const cancel = () => {

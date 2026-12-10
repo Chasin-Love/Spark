@@ -47,9 +47,9 @@ async function currentDirectory() {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __forgeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath,
+      ).__forgeTabStoreE2E?.getState().activeWorkspacePath,
   );
 }
 
@@ -90,9 +90,9 @@ describe("无项目工作区共享 CLI", () => {
     const taskA = (await getV4ConversationState()).taskId;
     const cwdA = await currentDirectory();
     const agentsA = await readAgents();
-    const shared = agentsA.find((agent) => agent.name.endsWith("-zcode"));
+    const shared = agentsA.find((agent) => agent.name.endsWith("-forge"));
     expect(shared).toBeDefined();
-    expect(agentsA.some((agent) => agent.name.endsWith("-zcodeproject"))).toBe(true);
+    expect(agentsA.some((agent) => agent.name.endsWith("-forgeproject"))).toBe(true);
 
     await startNewV4Draft();
     await sendV4Prompt("E2E_SHARED_CLI_B reply briefly");
@@ -209,7 +209,7 @@ describe("无项目工作区共享 CLI", () => {
     await sendAndFinish("E2E_SHARED_CLI_B_RECOVERED");
     const afterB = await readAgents();
     expect(afterB.some((agent) => agent.pid === shared!.pid)).toBe(false);
-    const nextShared = afterB.find((agent) => agent.name.endsWith("-zcode"));
+    const nextShared = afterB.find((agent) => agent.name.endsWith("-forge"));
     expect(nextShared).toBeDefined();
     await $(`[data-testid="${testId(TID_TASK_ITEM, taskA!)}"]`).click();
     await waitForV4TimelineContaining("E2E_SHARED_CLI_A_MOVED", 60_000);

@@ -29,7 +29,7 @@ Display-name mapping: Documents / Word document, Presentations / presentation do
 
 The Bootstrap official definition is the authoritative source for the built-in catalog and default enablement; the Settings default list must match it.
 Startup → seed the four standalone caches → rebuild the built-in marketplace shards → existing plugin discovery reads the shards → skills and viewer panels are exposed.
-The caches are `~/.spark/cli/plugins/cache/zcode-plugins-official/<plugin name>/<plugin version>/` respectively, the version taken from the consistent declaration across package/manifest and Bootstrap.
+The caches are `~/.spark/cli/plugins/cache/spark-plugins-official/<plugin name>/<plugin version>/` respectively, the version taken from the consistent declaration across package/manifest and Bootstrap.
 Each plugin can be enabled, disabled, uninstalled, and restored independently; the built-in `document-skills` entry is no longer published.
 The old aggregate plugin cache and user configuration are not deleted; the rebuilt built-in shards no longer reference the old directory.
 Marketplace plugins the user installed separately are still handled by the existing install and enablement configuration, and are not automatically rewritten or uninstalled.
@@ -40,12 +40,12 @@ The four plugins provide no sub-agents: since documents/presentations/spreadshee
 and inspects it once itself, without calling an external VLM. There is no separate switch for plugin sub-agents.
 The former `judge` name is likewise no longer provided. Each plugin carries only its own format skill; the four plugins themselves no longer declare
 the `image_search` MCP; image search is provided by the default-enabled `image-search` plugin, version `0.1.1`, accessing `${SPARK_BASE_URL}/api/v1/mcp/server/image_search` through the existing official JWT authentication; no local MCP runtime is added.
-The `image-search` cache path is `~/.spark/cli/plugins/cache/zcode-plugins-official/image-search/0.1.1/`.
+The `image-search` cache path is `~/.spark/cli/plugins/cache/spark-plugins-official/image-search/0.1.1/`.
 
 ## Packaging and acceptance
 
 filesystem seed, SEA, Electron Node bundle, remote prebuild, server remote deployment, and container evaluation
-must use the five directories. The four document plugins must also keep `scripts/zcode_libreoffice.py` and the complete `scripts/libreoffice-profile/`; the four copies must be byte-identical, checked by the engineering gate. Each release unit must validate its own `skills/<format>/SKILL.md`
+must use the five directories. The four document plugins must also keep `scripts/forge_libreoffice.py` and the complete `scripts/libreoffice-profile/`; the four copies must be byte-identical, checked by the engineering gate. Each release unit must validate its own `skills/<format>/SKILL.md`
 and `skills/<format>-viewer/SKILL.md`; missing any required asset must not be marked a complete cache. The four document plugins no longer carry `agents/`, and no longer list sub-agent files as required assets.
 All version authorities (package, manifest, Bootstrap, SEA) and cache paths must agree, and any content change must bump the version.
 
@@ -65,8 +65,8 @@ The local desktop preinstalls five tools: Python (including the packages the plu
 | Tool                  | How the plugin invokes it                                                                                                        | When not ready or switch off     |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Poppler, Pandoc, qpdf | The original command name, e.g. `pdftoppm`. The preinstalled entries come first in the Agent PATH                                | Falls back to the program the user installed |
-| Python                | Looks for `zcode-python` first, then `python3`; both run scripts and installed packages are written this way, see the [Python spec](preinstalled-tools/python.md#plugin-calling-rules) | Falls back to the user's `python3` |
-| LibreOffice           | Unified entry `scripts/zcode_libreoffice.py`, which looks for `zcode-soffice` first                                              | Uses the system version (any version, including Dev) |
+| Python                | Looks for `forge-python` first, then `python3`; both run scripts and installed packages are written this way, see the [Python spec](preinstalled-tools/python.md#plugin-calling-rules) | Falls back to the user's `python3` |
+| LibreOffice           | Unified entry `scripts/forge_libreoffice.py`, which looks for `forge-soffice` first                                              | Uses the system version (any version, including Dev) |
 
 - Packages installed under the preinstalled Python go into its add-on area and do not modify the preinstalled bundle. When installation fails or the preinstalled Python cannot run, the Agent explains why first, then the user chooses whether to use their own Python instead.
 - When the preinstalled LibreOffice version fails to start or run, the unified entry cleans up first, then retries once with the system version; a system failure is reported directly, and a cancel does not rerun. Each invocation uses its own profile; recalculation uses this run's macro receipt; the user's default configuration is not modified.
@@ -74,4 +74,4 @@ The local desktop preinstalls five tools: Python (including the packages the plu
 - Not preinstalled: Node.js and npm packages, tectonic, Chromium, Ghostscript, tesseract, pytesseract, markitdown, adjustText, PyMuPDF. They are still handled by the plugins' existing environment checks and installation instructions.
 - Web server, standalone CLI, container, and remote environments have no entry directory or variable and behave the same as now. Preinstall is local only and is not deployed to SSH, WSL, Docker, or other remote workspaces.
 
-Script relative paths are based on the base directory returned by the Skill tool. The four format Skills live at `skills/<format>/`, the unified entry resolves from that directory as `../../scripts/zcode_libreoffice.py`, and the configuration templates live in `libreoffice-profile/` under the same script directory.
+Script relative paths are based on the base directory returned by the Skill tool. The four format Skills live at `skills/<format>/`, the unified entry resolves from that directory as `../../scripts/forge_libreoffice.py`, and the configuration templates live in `libreoffice-profile/` under the same script directory.

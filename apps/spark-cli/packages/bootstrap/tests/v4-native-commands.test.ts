@@ -3,20 +3,20 @@
 // The L2 layer of the 08-phasing M4 completion definition (command -> core call -> state advance, without old protocol code).
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
 import { describe, expect, it, vi } from "vitest";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
+import { V4InteractionRegistry } from "../src/forge-protocol-v4/interaction-registry.js";
 import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type CommandEnvelope,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { createInputFacade } from "../src/app/input-facade.js";
 import type { SendInputOptions } from "../src/app/types.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { V4PromptRejectedError } from "../src/zcode-protocol-v4/commands/prompt-turn.js";
-import { V4InputAdmissionRejectedError } from "../src/zcode-protocol-v4/commands/input-admission.js";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import { V4PromptRejectedError } from "../src/forge-protocol-v4/commands/prompt-turn.js";
+import { V4InputAdmissionRejectedError } from "../src/forge-protocol-v4/commands/input-admission.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/forge-protocol-v4/commands/types.js";
 
 const ORDINARY_MODEL_SELECTION = {
   providerId: "builtin:bigmodel-coding-plan",
@@ -2043,7 +2043,7 @@ describe("v4 原生 stop", () => {
       activeForegroundExecutionId: "foreground-1",
       event: "v4.stop.foreground_execution_inspected",
       expectedForegroundExecutionId: "foreground-1",
-      module: "bootstrap.zcode_protocol_v4.commands",
+      module: "bootstrap.forge_protocol_v4.commands",
       runtimeStopKind: "stopped",
       sessionId: "s1",
     });
@@ -2071,7 +2071,7 @@ describe("v4 原生 stop", () => {
 describe("supports 分流", () => {
   it("协议命令全部原生（回落面清零）；未知命令不 supports", () => {
     const executor = new V4CommandExecutor(makeHost(makeRecord()));
-    // Kept in sync with the payload map of packages/shared/src/zcode-protocol-v4/command.ts.
+    // Kept in sync with the payload map of packages/shared/src/forge-protocol-v4/command.ts.
     const allCommands = [
       "createSession",
       "sendText",

@@ -121,7 +121,7 @@ try {
     const sockets: WebSocket[] = [];
     try {
       const ordinary = await connect(`${base.replace("http:", "ws:")}/ws${auth}`, {
-        "x-zcode-client-mode": "desktop-continuous",
+        "x-forge-client-mode": "desktop-continuous",
       });
       sockets.push(ordinary.ws);
       const direct = await check(ordinary.credential);

@@ -24,7 +24,7 @@ type LexicalInputE2EBridge = {
 };
 
 type LexicalInputE2EElement = HTMLElement & {
-  __zcodeLexicalInputE2E?: LexicalInputE2EBridge;
+  __forgeLexicalInputE2E?: LexicalInputE2EBridge;
 };
 
 export async function waitForEditButtonForUserContaining(
@@ -217,7 +217,7 @@ function getEditInputDiagnostics(testIdValue: string) {
     return {
       bridgeAttr: input?.getAttribute("data-e2e-lexical-bridge") ?? null,
       bridgeProperty: Boolean(
-        (input as LexicalInputE2EElement | null)?.__zcodeLexicalInputE2E,
+        (input as LexicalInputE2EElement | null)?.__forgeLexicalInputE2E,
       ),
       contentEditable: input?.getAttribute("contenteditable") ?? null,
       exists: Boolean(input),
@@ -233,7 +233,7 @@ async function waitForEditInputInitializers(testIdValue: string) {
     const input = document.querySelector<LexicalInputE2EElement>(
       `[data-testid="${inputTestId}"]`,
     );
-    input?.__zcodeLexicalInputE2E?.focus();
+    input?.__forgeLexicalInputE2E?.focus();
     // Fix reason: both UserMessage and ChatPromptEditor backfill initialValue in RAF.
     // Wait two frames before simulating user input, avoiding the just-written new text being overwritten by the initialization backfill.
     requestAnimationFrame(() => {
@@ -259,7 +259,7 @@ async function replaceContentEditableTextByDom(testIdValue: string, text: string
         const latestInput = document.querySelector<LexicalInputE2EElement>(
           `[data-testid="${inputTestId}"]`,
         );
-        const latestBridge = latestInput?.__zcodeLexicalInputE2E;
+        const latestBridge = latestInput?.__forgeLexicalInputE2E;
         return (
           latestBridge?.getText() ??
           latestInput?.innerText ??
@@ -270,7 +270,7 @@ async function replaceContentEditableTextByDom(testIdValue: string, text: string
           .trim();
       };
 
-      const bridge = input.__zcodeLexicalInputE2E;
+      const bridge = input.__forgeLexicalInputE2E;
       if (bridge) {
         bridge.focus();
         bridge.setText("");
@@ -281,7 +281,7 @@ async function replaceContentEditableTextByDom(testIdValue: string, text: string
           const latestInput = document.querySelector<LexicalInputE2EElement>(
             `[data-testid="${inputTestId}"]`,
           );
-          const latestBridge = latestInput?.__zcodeLexicalInputE2E;
+          const latestBridge = latestInput?.__forgeLexicalInputE2E;
           if (!latestBridge) {
             done({
               actual: "",

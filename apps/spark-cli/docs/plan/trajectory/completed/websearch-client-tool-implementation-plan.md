@@ -916,7 +916,7 @@ Create `apps/spark-cli/tools/prompt-trajectory/testcases/websearch-client-tool/f
   ],
   "runtime": {
     "mode": "build",
-    "workingDirectory": "/tmp/zcode-websearch-client-tool"
+    "workingDirectory": "/tmp/forge-websearch-client-tool"
   }
 }
 ```

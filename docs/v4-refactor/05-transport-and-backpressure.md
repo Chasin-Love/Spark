@@ -258,7 +258,7 @@ message 在进入外部 relay 前必须先编码为以下 transport-only payload
 ```ts
 type WebRemoteControlRpcTransportPayload =
   | {
-      zcode_type: "rpc-frame";
+      forge_type: "rpc-frame";
       bridgeSessionId: string;
       bridgeGeneration?: number;
       recoveryId?: string;
@@ -271,7 +271,7 @@ type WebRemoteControlRpcTransportPayload =
       dataBase64: string;
     }
   | {
-      zcode_type: "rpc-frame-ack";
+      forge_type: "rpc-frame-ack";
       bridgeSessionId: string;
       bridgeGeneration?: number;
       recoveryId?: string;

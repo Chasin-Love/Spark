@@ -1,4 +1,4 @@
-export const IAB_INPUT_TARGET_TOKEN_PROPERTY = "__zcodeIabInputTargetToken";
+export const IAB_INPUT_TARGET_TOKEN_PROPERTY = "__forgeIabInputTargetToken";
 
 /** In-page virtual paste; this function's source runs inside the target page execution context. */
 export const VIRTUAL_PASTE_PAGE_FUNCTION = `async (options) => {

@@ -8,18 +8,18 @@ Status: done
 
 ## What to build
 
-Produce an installable Python resource. Once installed, `zcode-python` runs every preinstalled package the document plugins need. Packages the Agent installs separately go into the add-on area and never modify the preinstalled packages. Rules are in the [Python spec](../../preinstalled-tools/python.md).
+Produce an installable Python resource. Once installed, `forge-python` runs every preinstalled package the document plugins need. Packages the Agent installs separately go into the add-on area and never modify the preinstalled packages. Rules are in the [Python spec](../../preinstalled-tools/python.md).
 
 - **Converter**:
   - The interpreter uses python-build-standalone's 3.12 `install_only_stripped`. Third-party licenses are taken from the full package of the same release.
   - Preinstalled packages use wheels only. Generate a hashed lockfile per platform and write it into the recipe. macOS targets 13.0, Linux targets manylinux_2_28.
   - The package manifest follows the spec and excludes PyMuPDF, markitdown, adjustText, and pytesseract.
-  - Delete pip-generated command scripts, place an `EXTERNALLY-MANAGED` marker, and generate `zcode/constraints.txt`.
+  - Delete pip-generated command scripts, place an `EXTERNALLY-MANAGED` marker, and generate `forge/constraints.txt`.
   - Build the add-on area during packaging:
     - Create the virtualenv with `--system-site-packages --without-pip`.
     - On POSIX, change links to relative links.
     - Replace build-machine paths in `pyvenv.cfg` with placeholders, and declare `rewrite` in `text` mode.
-  - The `zcode-python` entry's target and environment: `PYTHONNOUSERSITE=1`; `PIP_CONSTRAINT` set to the constraints file's file URL; `PYTHONHOME` cleared. Plus two runtime checks.
+  - The `forge-python` entry's target and environment: `PYTHONNOUSERSITE=1`; `PIP_CONSTRAINT` set to the constraints file's file URL; `PYTHONHOME` cleared. Plus two runtime checks.
   - Once wheels and the add-on area are ready, precompile the full `python/` tree to `unchecked-hash`-mode bytecode, strip the staging path prefix, and convert existing timestamp caches to that mode. Check that every compilable `.py` has a corresponding cache; compilation failures are recorded per file with their reason and never block packaging. Runtime adds no `PYTHONPYCACHEPREFIX` or `PYTHONDONTWRITEBYTECODE`, and the add-on area's and plugins' own caching stays unchanged.
   - Pin compile-time `PYTHONHASHSEED=0`, the resource interpreter, the optimization level, and other params. Generated pyc files containing declared upstream paths are independently recompiled per the common-layer `.pyc` format check, verifying the original source origin, digest, prefix, and full artifact bytes; no generic derivation framework is added, and other path gates are unchanged.
   - Generate `LICENSES/` and `SOURCES.json`.
@@ -31,7 +31,7 @@ Produce an installable Python resource. Once installed, `zcode-python` runs ever
 ## Acceptance criteria
 
 - [x] After loopback install of the macOS arm64 resource, both runtime checks pass.
-- [x] Run a plugin main flow and install a non-preinstalled package with `zcode-python -m pip install`: the package goes into the add-on area, the preinstalled area gains no files and its existing file digests stay unchanged, and the next call can import that package (PY-03).
+- [x] Run a plugin main flow and install a non-preinstalled package with `forge-python -m pip install`: the package goes into the add-on area, the preinstalled area gains no files and its existing file digests stay unchanged, and the next call can import that package (PY-03).
 - [x] Every compilable preinstalled `.py` has an `unchecked-hash` cache; failed files and reasons are logged; caches contain no packaging-machine paths, stay valid after fixing the archive time, and repeated builds produce identical results.
 - [x] Each rejection case of the `.pyc` format exception has a failing test first: source without that prefix, source modified, different compile params producing different recompiled bytes, pyc containing this build's path, other generated files containing upstream paths. Only generated pyc files needing this exemption are audited; on mismatch, list the files and fail, never falling back to a blanket allow.
 - [x] Installing a package conflicting with a preinstalled version: pip fails on the constraints, and the preinstalled packages are unchanged (PY-04).

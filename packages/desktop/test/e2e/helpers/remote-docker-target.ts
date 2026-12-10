@@ -3,7 +3,7 @@ import { connect } from "node:net";
 
 // Remote container operation helper: both the local Docker runner and the server runner inject SPARK_E2E_SSH_CONTAINER,
 // Cases use these helpers to read and write files inside the container, inject permission faults, and simulate device offline/recovery, regardless of the running host.
-// Runs as the dev user by default (the user the remote zcode-server runs as), so permission faults affect the product for real.
+// Runs as the dev user by default (the user the remote forge-server runs as), so permission faults affect the product for real.
 
 export interface RemoteContainerExecOptions {
   /** User inside the container, default dev; pass "0" when root is needed. */
@@ -122,7 +122,7 @@ export async function chmodRemoteContainerPath(
   ]);
 }
 
-/** Take the device offline: stop the container (sshd and the remote zcode-server stop with it; files inside the container are kept). */
+/** Take the device offline: stop the container (sshd and the remote forge-server stop with it; files inside the container are kept). */
 export async function takeRemoteDeviceOffline(container: string): Promise<void> {
   await runDocker(["stop", "--time", "2", container]);
 }

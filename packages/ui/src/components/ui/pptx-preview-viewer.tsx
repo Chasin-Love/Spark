@@ -220,7 +220,7 @@ function RenderedPage({
           replaceChildren() would wrongly delete the selection overlay, after which React removeChild crashed because the node no longer existed.
           The renderer may only operate on the separate leaf mount below that contains no React children. */}
       <div
-        data-zcode-pptx-render-surface=""
+        data-forge-pptx-render-surface=""
         className="absolute left-0 top-0 origin-top-left"
         style={{
           width: document.pageSize.width,
@@ -230,7 +230,7 @@ function RenderedPage({
       >
         <div
           ref={mountRef}
-          data-zcode-pptx-render-surface="true"
+          data-forge-pptx-render-surface="true"
           className={cn(
             "absolute inset-0",
             interactive && (!selectionMode || textSelectionEnabled)

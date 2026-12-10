@@ -6,9 +6,9 @@ Windows users can fail to connect to WSL after remote asset artifacts have alrea
 
 ```text
 EPERM: operation not permitted, rename
-C:\Users\<user>\AppData\Roaming\ZCode\remote-assets-cache\staging\remote-release-component-glm-linux-x64-...\component <!-- spark-brand-keep: documents migration FROM the legacy cache path -->
+C:\Users\<user>\AppData\Roaming\Forge\remote-assets-cache\staging\remote-release-component-glm-linux-x64-...\component <!-- spark-brand-keep: documents migration FROM the legacy cache path -->
 ->
-C:\Users\<user>\AppData\Roaming\ZCode\remote-assets-cache\releases\3.1.2\linux-x64\glm\linux-x64 <!-- spark-brand-keep: documents migration FROM the legacy cache path -->
+C:\Users\<user>\AppData\Roaming\Forge\remote-assets-cache\releases\3.1.2\linux-x64\glm\linux-x64 <!-- spark-brand-keep: documents migration FROM the legacy cache path -->
 ```
 
 Running Spark as administrator does not reliably fix this failure.

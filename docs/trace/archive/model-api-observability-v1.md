@@ -9,7 +9,7 @@
 >
 > 后续 Agent 执行主干见
 > [CLI Agent Turn Trace 可观测性设计](./turn-trace-observability-v2.md)。本文已有
-> `zcode.model.call` / `zcode.model.attempt` 不废弃；它们将从当前短 Trace 迁移为
+> `forge.model.call` / `forge.model.attempt` 不废弃；它们将从当前短 Trace 迁移为
 > Turn / Step / Compaction / Tool 下的子 Span。
 
 ## 1. 结论
@@ -400,10 +400,10 @@ Physical Attempt，并通过 `previous_request_id` 关联。这样不会把 Core
 Compaction 等 Feature 专有字段放入命名空间，不污染公共 Schema：
 
 ```text
-zcode.compaction.trigger
-zcode.compaction.outer_attempt
-zcode.compaction.stream_output_committed
-zcode.compaction.fallback_eligible
+forge.compaction.trigger
+forge.compaction.outer_attempt
+forge.compaction.stream_output_committed
+forge.compaction.fallback_eligible
 ```
 
 ### 8.6 耗时
@@ -624,7 +624,7 @@ headless / TUI / protocol async entry
                 |
                 +--> I/O failure -----------------> identity unavailable
   |
-  +--> synchronous createZCodeApp()
+  +--> synchronous createForgeApp()
          |
          +--> synchronous createModelTelemetry()（只消费已准备的 env）
 ```
@@ -632,7 +632,7 @@ headless / TUI / protocol async entry
 同一进程对同一 state 文件的并发 prepare 共享一个 Promise；跨进程继续复用
 `telemetry-state.lock`、stale owner 检测和原子 rename。身份 I/O 失败必须旁路，最多让
 `identity_state=unavailable`，不能阻断 App 创建或首个模型请求。直接嵌入并调用同步
-`createZCodeApp()` 的宿主负责注入身份；官方 headless、TUI、protocol 入口统一执行异步 prepare。
+`createForgeApp()` 的宿主负责注入身份；官方 headless、TUI、protocol 入口统一执行异步 prepare。
 
 配置优先级：
 
@@ -647,7 +647,7 @@ Phase 1 使用标准 OTel 环境变量，不增加用户设置 UI：
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT   # 优先，完整 /v1/traces 地址
 OTEL_EXPORTER_OTLP_ENDPOINT          # 次选，CLI 自动追加 /v1/traces
 OTEL_EXPORTER_OTLP_TRACES_HEADERS    # 优先于 OTEL_EXPORTER_OTLP_HEADERS
-OTEL_SERVICE_NAME                    # 默认 zcode-cli-agent
+OTEL_SERVICE_NAME                    # 默认 forge-cli-agent
 OTEL_RESOURCE_ATTRIBUTES
 SPARK_MODEL_TELEMETRY_ENABLED        # false/0/off/disabled 可强制关闭
 ```
@@ -664,7 +664,7 @@ Desktop main 只把 allowlist 内的 OTLP 配置定向传给 host，并丢弃外
 ```text
 SPARK_PACKAGED_AGENT_OTEL_ENDPOINT
 SPARK_PACKAGED_AGENT_OTEL_HEADERS
-SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME   # 可选，默认 zcode-cli-agent
+SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME   # 可选，默认 forge-cli-agent
 ```
 
 它们只用于构建 Desktop Main，不直接作为通用 `OTEL_*` 变量暴露给 pnpm、
@@ -720,12 +720,12 @@ GitLab CI variables（Header 必须 masked）
 ```text
 同一个阿里云账号 / ARMS Workspace
   |
-  +--> zcode-desktop-rum
+  +--> forge-desktop-rum
   |      SDK: @arms/rum-electron
   |      Endpoint: /rum/web/v2
   |      范围: crash / JS error / UI / longTask / main-renderer network
   |
-  +--> zcode-cli-agent
+  +--> forge-cli-agent
          SDK: minimal OpenTelemetry trace packages（Metrics 为 P1）
          Endpoint: OTLP
          范围: Model API / Agent Runtime
@@ -873,9 +873,9 @@ telemetry_queue_size
 
 Telemetry 未配置时延迟初始化或保持 No-op，不创建 Batch Worker。实现 MR 必须报告：
 
-- `dist/zcode.cjs` minified 大小变化。
+- `dist/forge.cjs` minified 大小变化。
 - SEA 二进制大小变化。
-- Standalone `zcode --help` 和首次 Prompt 启动耗时变化。
+- Standalone `forge --help` 和首次 Prompt 启动耗时变化。
 - Telemetry disabled/enabled 的 RSS 基线。
 
 不建议为减小包体自行实现一套非标准 OTLP 协议；先用最小官方 SDK，只有测量证明包体不可接受时再评估替代。
@@ -909,7 +909,7 @@ Exporter 禁止无限重试、无限落盘、阻塞进程退出或把异常抛�
 | Standalone device state warm read P50/P95                     |                                     `0.014ms` / `0.017ms` | 历史同步基线；现为异步启动 I/O，不在模型热路径             |
 | 首批 OTel 加载 + 两 Span Export + shutdown                    |                                  `93.0ms`，RSS `+18.0MiB` | 发生在后台 Flush/退出，不进入模型 TTFT                     |
 | 1 Call + 1 Attempt OTLP protobuf                              |                            未压缩 `3,456B`，gzip `1,159B` | 单 Call 批次约 `1.13KiB` 网络载荷                          |
-| `dist/zcode.cjs`                                              |   `19,037,591B -> 20,146,129B`，`+1,108,538B`（`+5.82%`） | 官方最小 OTel SDK 是主要增量                               |
+| `dist/forge.cjs`                                              |   `19,037,591B -> 20,146,129B`，`+1,108,538B`（`+5.82%`） | 官方最小 OTel SDK 是主要增量                               |
 | darwin-arm64 SEA                                              | `181,513,504B -> 182,629,792B`，`+1,116,288B`（`+0.62%`） | SEA 总体增幅可控                                           |
 | `--help` 冷启动 P50（30 次）                                  |                            `290.2ms -> 295.0ms`，`+4.8ms` | 调度噪声较大，平均值未退化；继续在 CI 追踪                 |
 
@@ -1044,10 +1044,10 @@ provider_route
 不按 `step/compact/title/tool` 创建独立表。使用一个 OTel Service：
 
 ```text
-service.name = zcode-cli-agent
-span.name = zcode.model.call
-span.name = zcode.model.attempt
-span.name = zcode.model.operation
+service.name = forge-cli-agent
+span.name = forge.model.call
+span.name = forge.model.attempt
+span.name = forge.model.operation
 ```
 
 通过 `operation`、`actor_kind`、`transport` 等字段分类。Trace 数据由 ARMS 托管存储；若未来需要长期宽表或固定离线分析，再通过 SLS Scheduled SQL 生成派生 Logstore，不作为 P0 前置条件。
@@ -1140,7 +1140,7 @@ P0：
 | CLI 异常退出              | 进程退出            | 只做有界 Flush，不阻止退出                    |
 | Remote 无法获得 OTLP 配置 | 远端 Agent 正常运行 | No-op/本地 Usage，不回传 Main 代发            |
 
-Phase 1 没有新增 ARMS “表”：`zcode.model.call` 与 `zcode.model.attempt` 是同一 `service.name=zcode-cli-agent` 下的两类 Span，流量、成功率、耗时分位、Token/Cache 都从 Span 属性聚合。需要固定宽表时才在 SLS 侧创建派生 Logstore/定时 SQL，不改变 CLI Schema。
+Phase 1 没有新增 ARMS “表”：`forge.model.call` 与 `forge.model.attempt` 是同一 `service.name=forge-cli-agent` 下的两类 Span，流量、成功率、耗时分位、Token/Cache 都从 Span 属性聚合。需要固定宽表时才在 SLS 侧创建派生 Logstore/定时 SQL，不改变 CLI Schema。
 
 ## 21. 维度与剪枝
 
@@ -1295,7 +1295,7 @@ I/O/模块行数边界、Subagent/WebFetch/Workflow 断言以及三个持久化/
 - SQLite Usage：`apps/spark-cli/packages/adapters/src/storage/session-store/repositories/usage.ts`
 - App ARMS：`packages/desktop/src/main/appARMSBootstrap.ts`
 - RUM Plan Usage：`packages/ui/src/lib/planUsageArmsTelemetry.ts`
-- Host Spawn：`packages/services/src/spark-agent/zcodeAgentProcessManager.ts`
+- Host Spawn：`packages/services/src/spark-agent/forgeAgentProcessManager.ts`
 - Host OTLP 身份注入：`packages/services/src/spark-agent/agentTelemetryEnv.ts`
 - Business Telemetry：`packages/services/src/telemetry/telemetryCore.ts`
 

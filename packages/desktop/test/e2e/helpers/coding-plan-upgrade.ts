@@ -51,7 +51,7 @@ async function selectCodingPlanRuntime(supplierKey: string) {
     (workspacePath, selectedSupplierKey) => {
       const store = (
         window as Window & {
-          __zcodeSessionStoreE2E?: {
+          __forgeSessionStoreE2E?: {
             getState: () => {
               setModelSelectionResolution: (
                 workspacePath: string,
@@ -64,7 +64,7 @@ async function selectCodingPlanRuntime(supplierKey: string) {
             };
           };
         }
-      ).__zcodeSessionStoreE2E;
+      ).__forgeSessionStoreE2E;
       store?.getState().setModelSelectionResolution(workspacePath, {
         selectedSupplierKey,
         isGhostSupplier: false,

@@ -237,7 +237,7 @@ D5 只锁了 queued，本条补齐 running / awaiting_approval 的空档（"用�
 
 ## D26 服务端 v2 契约对齐（已定 2026-07-14，修正 D3/D9/D15/D24/D25）
 
-对照 `zcode-server` feat/off-peak 的 `off_peak_design.md`(v2)。服务端是一个**有严格时间盒的准入系统**，与我们「开跑跑到终态」的假设不同。
+对照 `forge-server` feat/off-peak 的 `off_peak_design.md`(v2)。服务端是一个**有严格时间盒的准入系统**，与我们「开跑跑到终态」的假设不同。
 
 **1. 双 ID（task_id / ticket_id）。** 客户端提交自己的 `task_id`（每个闲时任务一个稳定 id，用户内有意义、不要求全局唯一）；服务端取号生成 Snowflake `ticket_id`，此后 status/settle/messages **一律用 ticket_id**。本地表加 `server_ticket_id` 列，取号成功回填、重新取号更新。
 
@@ -376,7 +376,7 @@ turn finally: restore user model ── clear active override ─────┴
 ```
 
 - 否决的备选 (b)：createSession 设 idle plan + 终态事件显式回切 + drain 前拦截——改动面小但存在回切与队列 drain 的竞态。
-- 代价（工程接受）：agent 服务/CLI 侧需要一条不落缓存的 per-turn runtimeModel 通道（现有 `ZCodeAgentSendPromptParams.runtimeModel` 未接 V4 sendText 主路径、且 send 后会写缓存，需扩展）。
+- 代价（工程接受）：agent 服务/CLI 侧需要一条不落缓存的 per-turn runtimeModel 通道（现有 `ForgeAgentSendPromptParams.runtimeModel` 未接 V4 sendText 主路径、且 send 后会写缓存，需扩展）。
 - 配套工程决定（同日）：服务端 mock 交付为**进程内 mock + 环境开关**（真实 HTTP client 按契约实现，开关切 mock 可真机点通全流程，联调仅删开关）；E2E 本轮一并做（catalog/matrix 剪枝先与用户确认）。
 
 ## D34 补齐思考深度字段（已定 2026-07-16）
@@ -404,7 +404,7 @@ turn finally: restore user model ── clear active override ─────┴
 
 ## D36 达上限置灰 = 配置额度 + 本地记录预判（2026-07-16 用户拍板，已被 D39 取代）
 
-服务端契约真源：内部仓库 `zcode/zcode-server` 的 `docs/off_peak_design.md`（§11.1）。
+服务端契约真源：内部仓库 `forge/forge-server` 的 `docs/off_peak_design.md`（§11.1）。
 
 **目标形态**：不靠撞墙——按「服务端下发的取号额度上限 + 本地滚动窗口取号记录」提前置灰创建按钮。
 
@@ -460,7 +460,7 @@ turn finally: restore user model ── clear active override ─────┴
 
 ```http
 GET /api/v1/off-peak/ticket/availability
-Authorization: Bearer <zcode-jwt>
+Authorization: Bearer <forge-jwt>
 X-Coding-Plan-Api-Key: <coding-plan-api-key>
 
 → { code: 0, data: { can_take_number: true } }
@@ -708,7 +708,7 @@ grilling 定案的关键取舍（完整契约见 spec §5.1）：
    cron 的建草稿语义对闲时是错误）。
 6. **全面抑制**：幻影行仅侧栏闲时组可见，Project/Timeline/Pinned/搜索/web 远控一律
    不出现；点击幻影行 → Automations。
-7. **退役与迁移**：虚拟 id 机制、`zcode-off-peak-sidebar-order`、投影去重整体删除；
+7. **退役与迁移**：虚拟 id 机制、`forge-off-peak-sidebar-order`、投影去重整体删除；
    本地折叠/排序偏好接受重置（未随正式版发布）；存量迁移幂等（有 session 回填标记+
    成员，无 session 补幻影行）；`OFF_PEAK_DEFAULT_GROUP_ID` 进 shared 与
    CRON_DEFAULT_GROUP_ID 并列（"不进 shared"的旧边界前提随真实 membership 出现而消失）。

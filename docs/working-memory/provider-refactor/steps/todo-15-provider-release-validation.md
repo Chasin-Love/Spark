@@ -107,7 +107,7 @@ conversation Docker preset
 
 ### 1.4 发布制品与跨平台启动
 
-- Desktop 开发环境和发布包都能定位 `config/provider/zcode-builtin.json`；
+- Desktop 开发环境和发布包都能定位 `config/provider/forge-builtin.json`；
 - CLI/TUI/SEA 能从嵌入资产或显式路径物化并读取同一 Built-in Config；
 - Server 构建能使用嵌入资产或受支持的显式环境变量启动；
 - macOS、Windows、Linux 都使用当前 Environment 的 `.spark/v2/config.json`，并验证路径、权限、文件锁、

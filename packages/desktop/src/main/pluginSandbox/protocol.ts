@@ -11,8 +11,8 @@ import { createGenUiVendorResources, type GenUiVendorResources } from "./genUiVe
 
 /** The packaged artifact's filename under out/renderer (vite input name `plugin-sandbox`). */
 export const PLUGIN_SANDBOX_SHELL_HTML_FILE = "plugin-sandbox.html";
-/** The `window.zcode` alias script injected at the top of plugin HTML; same-origin loaded, avoiding any inline nonce dependency. */
-export const PLUGIN_SANDBOX_ALIAS_SCRIPT_PATH = "/__zcode__/alias.js";
+/** The `window.forge` alias script injected at the top of plugin HTML; same-origin loaded, avoiding any inline nonce dependency. */
+export const PLUGIN_SANDBOX_ALIAS_SCRIPT_PATH = "/__forge__/alias.js";
 export const PLUGIN_SANDBOX_ALIAS_SCRIPT_FILE = "plugin-sandbox-alias.js";
 
 export interface PluginSandboxSchemeRegistrar {
@@ -21,7 +21,7 @@ export interface PluginSandboxSchemeRegistrar {
   ): void;
 }
 
-/** Must be registered in the same registerSchemesAsPrivileged call as zcode-media (a second call would overwrite the first). */
+/** Must be registered in the same registerSchemesAsPrivileged call as forge-media (a second call would overwrite the first). */
 export const PLUGIN_SANDBOX_PRIVILEGED_SCHEME = {
   scheme: PLUGIN_SANDBOX_SCHEME,
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false },
@@ -238,8 +238,8 @@ export function createPluginSandboxProtocolHandler(options: {
       return notFound();
     }
 
-    if (record.contentKind === "gen-ui" && target.pathname.startsWith("/__zcode__/vendor/")) {
-      const file = target.pathname.slice("/__zcode__/vendor/".length);
+    if (record.contentKind === "gen-ui" && target.pathname.startsWith("/__forge__/vendor/")) {
+      const file = target.pathname.slice("/__forge__/vendor/".length);
       try {
         if (!(await vendorResources.hasFile(file))) return notFound();
         return serveAsset(join(options.assets.aliasDir, "vendor"), file, {
@@ -249,7 +249,7 @@ export function createPluginSandboxProtocolHandler(options: {
         return new Response(null, { status: 500 });
       }
     }
-    if (record.contentKind === "gen-ui" && target.pathname === "/__zcode__/gen-ui.js") {
+    if (record.contentKind === "gen-ui" && target.pathname === "/__forge__/gen-ui.js") {
       return serveAsset(options.assets.aliasDir, "gen-ui.js", {
         "Content-Security-Policy": record.cspHeader,
       });
@@ -269,7 +269,7 @@ export function createPluginSandboxProtocolHandler(options: {
         record.contentKind === "gen-ui"
           ? record.html.replace(
               "__SPARK_GEN_UI_RUNTIME__",
-              `/instance/${record.sandboxId}/__zcode__/gen-ui.js`,
+              `/instance/${record.sandboxId}/__forge__/gen-ui.js`,
             )
           : injectPluginSandboxAliasScript(themed, record.sandboxId);
       if (record.contentKind === "gen-ui") {
@@ -298,7 +298,7 @@ export function createPluginSandboxProtocolHandler(options: {
             html.slice(0, index) +
             decode(kit).replace("<!--__INLINE_VISUALIZATION_FRAGMENT__-->", "") +
             // A brief overflow from tab switching may leave a stray scrollbar after the height grows; hide only the root scrollbar, without clipping content or disabling the author's scroll areas.
-            '<style id="zcode-gen-ui-document-scrollbar">html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}</style>' +
+            '<style id="forge-gen-ui-document-scrollbar">html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}</style>' +
             html.slice(index + marker.length);
         } catch {
           // A missing resource must not return a half-made document, or the page would look loaded while interaction silently fails.

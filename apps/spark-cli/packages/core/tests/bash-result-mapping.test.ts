@@ -179,7 +179,7 @@ describe("Bash result mapping", () => {
     expect(formatBashTimeoutDuration(timeoutMs)).toBe(expected);
   });
 
-  it("keeps the zcode generic no-output placeholder for empty Bash output", async () => {
+  it("keeps the forge generic no-output placeholder for empty Bash output", async () => {
     const emptyBashContent = "(Bash completed with no output)";
     const result = await serializeOutput(
       minimalToolExecutorDeps(),
@@ -701,7 +701,7 @@ class RecordingArtifactStore implements ToolArtifactStorePort {
     this.requests.push(request);
     return {
       id: "artifact-1",
-      uri: "zcode-artifact://test/artifact-1",
+      uri: "forge-artifact://test/artifact-1",
       path: "/artifacts/artifact-1.json",
       bytes: Buffer.byteLength(request.content, "utf8"),
       contentType: request.contentType ?? "text/plain",

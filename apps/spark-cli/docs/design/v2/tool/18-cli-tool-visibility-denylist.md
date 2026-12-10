@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. This document also serves as the initial design spec of `--disallowedTools`; if the semantics change before implementation, update this document first and then change the code.
 
-**Goal:** Add `--disallowedTools` / `--disallowed-tools <tools...>` to the `zcode` CLI, letting the user remove the specified tool rules from the runtime tool pool in a single run, rather than only changing approval permissions.
+**Goal:** Add `--disallowedTools` / `--disallowed-tools <tools...>` to the `forge` CLI, letting the user remove the specified tool rules from the runtime tool pool in a single run, rather than only changing approval permissions.
 
 **Architecture:** Add a runtime-scoped `toolDisallowlist`, parsed by the CLI and passed through to `AgentRuntimeConfig`. The built-in, MCP, embedded search and subagent child runtime all consume the same denylist when registering or deriving the tool set, ensuring a banned tool does not enter the provider-visible `tools[]` and does not stay in the local executable registry either.
 
-**Tech Stack:** TypeScript, Node `parseArgs`, Vitest, zcode-cli core runtime, built-in tool registry, MCP registry, subagent runtime。
+**Tech Stack:** TypeScript, Node `parseArgs`, Vitest, forge-cli core runtime, built-in tool registry, MCP registry, subagent runtime。
 
 ## Global Constraints
 
@@ -18,7 +18,7 @@
 - The agent schema semantics are: an explicit `tools` replaces the default tool set; `disallowedTools` only removes from the default tool set, and when `tools` exists `disallowedTools` is ignored. The Spark CLI main session has no public `--tools` flag at this stage; when the internal `toolAllowlist` and the CLI `toolDisallowlist` both exist, deny wins, to avoid re-exposing a default tool denied by the CLI.
 - It must cover both the headless prompt and TUI prompt creation chains.
 - It must cover built-in tools, MCP tools, the embedded search branch and the subagent child runtime.
-- The desktop/app-server/mobile remote protocols are not modified; this stage covers only the zcode-cli runtime.
+- The desktop/app-server/mobile remote protocols are not modified; this stage covers only the forge-cli runtime.
 - After the change is done at least run the target tests; before merging run `pnpm typecheck` and `pnpm lint`.
 
 ---
@@ -212,13 +212,13 @@ pnpm --filter @spark/cli exec node --disable-warning=DEP0205 --import tsx --test
 If the filter name does not match, run first:
 
 ```bash
-pnpm -r list --depth -1 | rg "@spark/cli|zcode-cli"
+pnpm -r list --depth -1 | rg "@spark/cli|forge-cli"
 ```
 
 **Acceptance**
 
-- [ ] `zcode --disallowedTools Bash,Edit -p "..."` no longer fails because of an unknown option.
-- [ ] `zcode -p "..." --disallowedTools Bash` is runnable.
+- [ ] `forge --disallowedTools Bash,Edit -p "..."` no longer fails because of an unknown option.
+- [ ] `forge -p "..." --disallowedTools Bash` is runnable.
 - [ ] Both headless and TUI can pass the denylist into `AgentRuntimeConfig`.
 - [ ] It is not yet required that a denied tool is actually removed; that is the acceptance of Phase 2.
 
@@ -428,7 +428,7 @@ pnpm --filter @spark/core exec vitest run tests/subagent-explore.test.ts
 **Test checklist**
 
 - [ ] A CLI help snapshot or text unit test covers the new flag.
-- [ ] Manually run `zcode --help`, and confirm the wording does not wrap badly in Chinese/English environments.
+- [ ] Manually run `forge --help`, and confirm the wording does not wrap badly in Chinese/English environments.
 
 **Suggested test commands**
 
@@ -472,7 +472,7 @@ pnpm lint
 If the package filter name does not match the current workspace, first confirm with the commands below:
 
 ```bash
-pnpm -r list --depth -1 | rg "zcode-cli|core"
+pnpm -r list --depth -1 | rg "forge-cli|core"
 ```
 
 **Acceptance**
@@ -530,9 +530,9 @@ Before the actual commit, go by the final diff; do not create meaningless commit
 
 ## Done Definition
 
-- [ ] `zcode --disallowedTools Bash,Edit -p "..."` is runnable.
-- [ ] `zcode -p "..." --disallowedTools Bash` is runnable.
-- [ ] `zcode --disallowed-tools Bash,Edit -p "..."` is runnable.
+- [ ] `forge --disallowedTools Bash,Edit -p "..."` is runnable.
+- [ ] `forge -p "..." --disallowedTools Bash` is runnable.
+- [ ] `forge --disallowed-tools Bash,Edit -p "..."` is runnable.
 - [ ] A denied built-in tool is not in the registry.
 - [ ] A denied MCP tool is not in the registry.
 - [ ] A denied tool is not in the provider-visible `tools[]`.

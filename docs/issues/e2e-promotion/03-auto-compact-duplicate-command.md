@@ -6,7 +6,7 @@ Recorded during the 2026-10-17 batch E2E promotion. Per the user's request, this
 
 - Spec: [K05](../../conversation-session-case-catalog.md) requires rejecting duplicate compact during one session's compaction.
 - Reproduction: with the auto summary request held in a controlled hang, sending `/compact` again got the command queued; after auto compaction finished, a manual compaction started, and later text/goal items were blocked.
-- Root cause: [compact admission](../../../apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/goal-compact.ts) only checks `activeTurn.kind=compact`, the manual controller and already-queued compacts. Auto compaction is an internal stage of a prompt turn and misses the duplicate check.
+- Root cause: [compact admission](../../../apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/goal-compact.ts) only checks `activeTurn.kind=compact`, the manual controller and already-queued compacts. Auto compaction is an internal stage of a prompt turn and misses the duplicate check.
 - Regression: [compact-auto-actions](../../../packages/desktop/test/e2e/conversation-session/context/manual-review/pending/conversation-session-compact-auto-actions.test.ts). Keep the failing assertion; do not work around the problem by releasing the wrongly created manual compaction.
 - Evidence: `packages/desktop/.e2e-artifacts/pending-promotion-recheck-extra-2-1-20261016-02001f1247/`. The log shows `compact.auto.completed` first, then `compact.started` (`inputLength=8`); the network capture shows the second summary request staying pending.
 

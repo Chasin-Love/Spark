@@ -1,7 +1,7 @@
 # Help Menu What's New
 
 - The Desktop help menu adds a `What's New` / `更新日志` (changelog) entry.
-- The main process routes the link by current app language: `zh-CN` opens `https://zcode.z.ai/cn/changelog`; other languages open `https://zcode.z.ai/en/changelog`.
+- The main process routes the link by current app language: `zh-CN` opens `https://forge.z.ai/cn/changelog`; other languages open `https://forge.z.ai/en/changelog`.
 - Menu copy lives in `packages/shared/src/desktopMenu.ts`; click behavior goes through `DesktopCommandIds.OpenChangelog -> desktopCommandHandlers.openChangelog`, so URL rules do not scatter across the menu template.
 
 ## Workspace / Settings Question-Mark Menu

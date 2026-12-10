@@ -5,24 +5,24 @@ import { getModelIoDir, getProjectMemoryRoot } from "../src/app/paths.js";
 describe("getProjectMemoryRoot", () => {
   it("uses an opaque workspace identity and the canonical memory suffix", () => {
     const first = getProjectMemoryRoot(
-      "/tmp/zcode-cli",
+      "/tmp/forge-cli",
       "/workspace/first",
       "  remote:ssh:host:/workspace/app  ",
     );
     const second = getProjectMemoryRoot(
-      "/tmp/zcode-cli",
+      "/tmp/forge-cli",
       "/workspace/second",
       "remote:ssh:host:/workspace/app",
     );
 
-    expect(first).toBe("/tmp/zcode-cli/memories/projects/project-dce7d1610bbf24dd/memory");
+    expect(first).toBe("/tmp/forge-cli/memories/projects/project-dce7d1610bbf24dd/memory");
     expect(second).toBe(first);
   });
 
   it("normalizes the workspace path only when identity is absent", () => {
-    const relativeRoot = getProjectMemoryRoot("/tmp/zcode-cli", ".");
-    const absoluteRoot = getProjectMemoryRoot("/tmp/zcode-cli", resolve("."));
-    const blankIdentityRoot = getProjectMemoryRoot("/tmp/zcode-cli", ".", "   ");
+    const relativeRoot = getProjectMemoryRoot("/tmp/forge-cli", ".");
+    const absoluteRoot = getProjectMemoryRoot("/tmp/forge-cli", resolve("."));
+    const blankIdentityRoot = getProjectMemoryRoot("/tmp/forge-cli", ".", "   ");
 
     expect(relativeRoot).toBe(absoluteRoot);
     expect(blankIdentityRoot).toBe(absoluteRoot);

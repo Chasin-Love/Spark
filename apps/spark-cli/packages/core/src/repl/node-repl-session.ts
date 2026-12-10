@@ -338,8 +338,8 @@ export class NodeReplSession {
   /** The browser-client transport merges backend meta into the tool result within the same js run.*/
   mergeResponseMeta(meta: Record<string, unknown>): void {
     if (!this.currentSink) return;
-    const currentSurface = this.currentSink.responseMeta["zcode/toolSurface"];
-    const nextSurface = meta["zcode/toolSurface"];
+    const currentSurface = this.currentSink.responseMeta["forge/toolSurface"];
+    const nextSurface = meta["forge/toolSurface"];
     // The tool result must keep the last successful side effect's openTabIds/sessionEnded within the same cell. Spark does no
     // automatic preview, but later title/url/domSnapshot reads in the same cell must not overwrite the earlier action meta.
     if (
@@ -352,7 +352,7 @@ export class NodeReplSession {
     ) {
       this.setResponseMeta({
         ...meta,
-        "zcode/toolSurface": {
+        "forge/toolSurface": {
           ...(currentSurface as Record<string, unknown>),
           ...(nextSurface as Record<string, unknown>),
         },

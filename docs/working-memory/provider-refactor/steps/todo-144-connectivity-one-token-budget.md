@@ -7,7 +7,7 @@ Later ruling (2026-09-17): Air's OpenCode Go Luna rejects 1 token in real testin
 ## Rulings and boundaries
 
 - A connectivity test is not content generation and no longer reuses `auxiliaryModelOptions()`'s 5,000-token budget; Core `testModelConnectivity()` independently binds `maxOutputTokens: 1`, still taking the first of the model's public ordered reasoning tiers.
-- The fixed system `You are ZCode connectivity probe.` and user `hi` are kept verbatim, changing no prompts, roles, model config or the user's saved selection.
+- The fixed system `You are Forge connectivity probe.` and user `hi` are kept verbatim, changing no prompts, roles, model config or the user's saved selection.
 - The full formal Model stream is consumed. A normal finish (including length hitting the output cap) counts as success, allowing empty body with only reasoning; a started response lacking finish, an error event, auth/parameter refusal or timeout still fails. No swallowing errors, no automatic higher-budget retry.
 - Budgets of other auxiliary calls like Git and titling are unchanged. No new config, protocol, persistence or migration, no Provider special-casing.
 - Some upstreams may reject 1 token or carry thinking budget constraints; report through the formal error boundary. No claim of supporting every vendor, no promise of shorter queue/first-response time.

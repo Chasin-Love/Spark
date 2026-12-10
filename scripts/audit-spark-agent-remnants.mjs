@@ -52,7 +52,7 @@ const categoryRules = [
   {
     category: "runtime-blocker",
     patterns: [
-      /^packages\/shared\/src\/zcode-agent-runtime\.ts$/u,
+      /^packages\/shared\/src\/forge-agent-runtime\.ts$/u,
       /^packages\/desktop\/scripts\/ensure-local-runtime-assets\.mjs$/u,
       /^packages\/desktop\/electron-builder\.config\.js$/u,
       /^packages\/desktop\/wdio\.conf\.ts$/u,
@@ -70,7 +70,7 @@ const categoryRules = [
     category: "protocol-bridge",
     patterns: [
       /^packages\/services\/src\/session\/legacyTaskService\.ts$/u,
-      /^packages\/services\/src\/zcode-agent\/zcodeLegacyTaskCompatService\.ts$/u,
+      /^packages\/services\/src\/forge-agent\/forgeLegacyTaskCompatService\.ts$/u,
       /^packages\/services\/src\/bots\/botRemoteWorkspaceBridge\.ts$/u,
       /^packages\/services\/src\/bots\//u,
       /^packages\/client\/src\/remoteServiceAccess\.ts$/u,
@@ -86,7 +86,7 @@ const categoryRules = [
       /^packages\/shared\/src\/acp-types\.ts$/u,
       /^packages\/shared\/src\/task-realtime\.ts$/u,
       /^packages\/shared\/src\/tool-plan-adapter\.ts$/u,
-      /^packages\/shared\/src\/(?:assistant-message-parts|assistant-presentation|channels|errors|index|mcp|model-selection-key|model-selection-types|permission-request-preview|protocol|subagents-types|test-ids|web-remote-control|zcode-agent-model-state|zcode-agent-policy)\.ts$/u,
+      /^packages\/shared\/src\/(?:assistant-message-parts|assistant-presentation|channels|errors|index|mcp|model-selection-key|model-selection-types|permission-request-preview|protocol|subagents-types|test-ids|web-remote-control|forge-agent-model-state|forge-agent-policy)\.ts$/u,
       /^packages\/services\/src\/session\//u,
       /^packages\/services\/src\/usage-stats\//u,
       /^packages\/services\/src\/git\/repo\/gitCheckpointRepo\.ts$/u,
@@ -117,9 +117,9 @@ const categoryRules = [
       /^packages\/services\/src\/(?:index|node)\.ts$/u,
       /^packages\/ui\/src\/settings\/(?:commands|mcp|model-provider|Skills)/u,
       /^packages\/ui\/src\/lib\/skillSourceFilter\.ts$/u,
-      /^apps\/zcode-cli\/packages\/(?:adapters|bootstrap|cli|contracts|core)\/src\//u,
-      /^apps\/zcode-cli\/packages\/cli\/scripts\//u,
-      /^packages\/shared\/src\/(?:command-types|model-provider-types|plugin-marketplaces|settings-sync|zcode-protocol\/index)\.ts$/u,
+      /^apps\/forge-cli\/packages\/(?:adapters|bootstrap|cli|contracts|core)\/src\//u,
+      /^apps\/forge-cli\/packages\/cli\/scripts\//u,
+      /^packages\/shared\/src\/(?:command-types|model-provider-types|plugin-marketplaces|settings-sync|forge-protocol\/index)\.ts$/u,
     ],
   },
 ];
@@ -339,7 +339,7 @@ function assertLimits(report, options) {
 }
 
 function printTextReport(report, failures) {
-  console.log("ZCode Agent remnant audit");
+  console.log("Forge Agent remnant audit");
   console.log(`roots: ${report.roots.join(", ")}`);
   console.log(`files: ${report.totalFiles}, matches: ${report.totalMatches}`);
   console.log("");

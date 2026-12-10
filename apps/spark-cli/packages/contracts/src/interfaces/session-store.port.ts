@@ -1261,7 +1261,7 @@ export interface SessionStorePort {
   restoreSoftDeletedSessions?(sessionIDs: SessionId[]): Promise<SessionId[]>;
   /** Each root session -> the root itself plus attached descendants (subagent / workflow / side Q&A, forks excluded); a missing root yields an empty array. */
   listOwnedSessionTrees?(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>>;
-  /** Each target session -> other undeleted sessions whose parts still reference its attachments (`zcode-artifact://<target>/...`); targets with no references do not appear. */
+  /** Each target session -> other undeleted sessions whose parts still reference its attachments (`forge-artifact://<target>/...`); targets with no references do not appear. */
   listArtifactReferrers?(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>>;
   /** Deletes every row of the session and its attached descendants for good; only for user-confirmed "delete data"; a missing session is a no-op. */
   purgeSessions?(sessionIDs: SessionId[]): Promise<void>;

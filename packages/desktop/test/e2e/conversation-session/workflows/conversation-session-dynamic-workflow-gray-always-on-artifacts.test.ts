@@ -46,7 +46,7 @@ describe("动态工作流 · 产物", () => {
     await prepareV4ConversationE2E();
     // Assert the Chinese copy: the UI language is pinned, not following the host system language (English by default in the container).
     await pinE2ELocale("zh-CN");
-    // `artifact.file` reads a file in the workspace: the case places it into the Agent's workspace first (`.zcode-e2e/` is inside the workspace).
+    // `artifact.file` reads a file in the workspace: the case places it into the Agent's workspace first (`.forge-e2e/` is inside the workspace).
     await mkdir(dirname(SCORES_PATH), { recursive: true });
     await writeFile(SCORES_PATH, SCORES_CSV);
     await rm(GATE_A, { force: true });

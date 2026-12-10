@@ -1,6 +1,6 @@
 /* The proxy endpoint of the official-plugin command process (technical plan 5.8): the CLI holds no credentials; the endpoint recognizes the session by session token,
- * only passes Sites interfaces through, fetches identity headers from the host on demand, then forwards to zcode-server. Here a real UDS and a local
- * fake zcode-server verify the forwarding details; credential resolution is covered by host-side tests. */
+ * only passes Sites interfaces through, fetches identity headers from the host on demand, then forwards to forge-server. Here a real UDS and a local
+ * fake forge-server verify the forwarding details; credential resolution is covered by host-side tests. */
 import { stat } from "node:fs/promises";
 import { createServer, request, type IncomingHttpHeaders, type Server } from "node:http";
 import { dirname } from "node:path";
@@ -21,9 +21,9 @@ import {
   withOfficialCommandEnv,
   type OfficialCommandEndpoint,
 } from "../../src/official-command-endpoint/index.js";
-import { createOfficialCommandAuthHeadersPort } from "../../src/zcode-protocol/official-mcp-auth-port.js";
+import { createOfficialCommandAuthHeadersPort } from "../../src/forge-protocol/official-mcp-auth-port.js";
 
-const IDENTITY = { Authorization: "Bearer zcode-jwt", "X-Bigmodel-Authorization": "Bearer maas" };
+const IDENTITY = { Authorization: "Bearer forge-jwt", "X-Bigmodel-Authorization": "Bearer maas" };
 const WORKSPACE_A = { workspacePath: "/w/a" };
 const WORKSPACE_B = { workspacePath: "/w/b", workspaceIdentity: "remote:b" };
 
@@ -130,7 +130,7 @@ describe("official command endpoint", () => {
     const env = await endpoint.envForSession("session-a", WORKSPACE_A);
     const res = await call(env, "/api/v1/sites/usage");
     expect(res.status).toBe(403);
-    expect(res.headers["x-zcode-official-endpoint-error"]).toBe("invalid");
+    expect(res.headers["x-forge-official-endpoint-error"]).toBe("invalid");
     expect(resolveHeaders).not.toHaveBeenCalled();
     expect(upstream.seen).toHaveLength(0);
   });
@@ -172,7 +172,7 @@ describe("official command endpoint", () => {
 
     const badToken = await call(env, "/api/v1/sites", { token: "forged" });
     expect(badToken.status).toBe(403);
-    expect(badToken.headers["x-zcode-official-endpoint-error"]).toBe("invalid");
+    expect(badToken.headers["x-forge-official-endpoint-error"]).toBe("invalid");
 
     for (const path of ["/api/v1/users/me", "/api/v1/sitesx", "/api/v1/sites/../mcp/usage", "/"]) {
       const res = await call(env, path);
@@ -194,8 +194,8 @@ describe("official command endpoint", () => {
         "Content-Type": "application/gzip",
         Cookie: "c=d",
         "X-Bigmodel-Authorization": "Bearer forged",
-        "X-ZCode-App-Version": "0.0.1",
-        "X-Zcode-Plan": "max",
+        "X-Forge-App-Version": "0.0.1",
+        "X-Forge-Plan": "max",
       },
       method: "PUT",
     });
@@ -204,19 +204,19 @@ describe("official command endpoint", () => {
     expect(JSON.parse(res.body)).toMatchObject({ code: 0, data: { ok: true } });
     expect(res.headers["set-cookie"]).toBeUndefined();
     expect(resolveHeaders).toHaveBeenCalledWith(
-      expect.objectContaining({ pluginId: "zcode-site", targetOrigin: upstream.origin }),
+      expect.objectContaining({ pluginId: "forge-site", targetOrigin: upstream.origin }),
     );
     const [seen] = upstream.seen;
     expect(seen!.method).toBe("PUT");
     expect(seen!.url).toBe("/api/v1/sites/1/deployments/2/package?x=1");
-    expect(seen!.headers.authorization).toBe("Bearer zcode-jwt");
+    expect(seen!.headers.authorization).toBe("Bearer forge-jwt");
     expect(seen!.headers["x-bigmodel-authorization"]).toBe("Bearer maas");
-    expect(seen!.headers["x-zcode-app-version"]).toBe("3.16.0");
+    expect(seen!.headers["x-forge-app-version"]).toBe("3.16.0");
     expect(seen!.headers["content-type"]).toBe("application/gzip");
     expect(seen!.headers["content-length"]).toBe(String(pkg.length));
     expect(seen!.headers["transfer-encoding"]).toBeUndefined();
     expect(seen!.headers.cookie).toBeUndefined();
-    expect(seen!.headers["x-zcode-plan"]).toBeUndefined();
+    expect(seen!.headers["x-forge-plan"]).toBeUndefined();
     expect(seen!.body.equals(pkg)).toBe(true);
   });
 
@@ -239,13 +239,13 @@ describe("official command endpoint", () => {
     expect(upstream.seen).toHaveLength(0);
   });
 
-  it("marks an unreachable zcode-server as a network error", async () => {
+  it("marks an unreachable forge-server as a network error", async () => {
     const { endpoint } = await setup({ origin: "http://127.0.0.1:1" });
     const env = await endpoint.envForSession("session-a", WORKSPACE_A);
 
     const res = await call(env, "/api/v1/sites/usage");
     expect(res.status).toBe(502);
-    expect(res.headers["x-zcode-official-endpoint-error"]).toBe("network");
+    expect(res.headers["x-forge-official-endpoint-error"]).toBe("network");
   });
 
   it("reports every deployment request to the observer of the token's session, whatever the result", async () => {
@@ -494,8 +494,8 @@ describe("withOfficialCommandEnv", () => {
 
 describe("createOfficialCommandAuthHeadersPort", () => {
   const ask = (workspace: { workspacePath: string; workspaceIdentity?: string } = WORKSPACE_A) => ({
-    pluginId: "zcode-site",
-    targetOrigin: "https://zcode.test",
+    pluginId: "forge-site",
+    targetOrigin: "https://forge.test",
     workspace,
   });
 
@@ -512,8 +512,8 @@ describe("createOfficialCommandAuthHeadersPort", () => {
     );
     expect(params[0]).toMatchObject({
       consumer: "plugin-command",
-      pluginId: "zcode-site",
-      targetOrigin: "https://zcode.test",
+      pluginId: "forge-site",
+      targetOrigin: "https://forge.test",
       workspace: { workspaceKey: "/w/a", workspacePath: "/w/a" },
     });
     expect(params[0]).not.toHaveProperty("mcpKey");
@@ -547,7 +547,7 @@ describe("createOfficialCommandAuthHeadersPort", () => {
       expect.any(String),
       expect.objectContaining({
         error: "Request workspace is not owned by this CLI",
-        event: "zcode_protocol.official_command_endpoint.auth_request_failed",
+        event: "forge_protocol.official_command_endpoint.auth_request_failed",
         workspaceKey: "/w/a",
       }),
     );

@@ -1,6 +1,6 @@
 # Sites E2E Cases
 
-The end-to-end behavior contract of Spark Sites. The CLI chain (the Agent calls `zcode-site` via the Skill) and the panel chain (the plugin UI plugin, see [Sites panel](sites-panel.md)) share the same mock Sites server, and state comes only from the server.
+The end-to-end behavior contract of Spark Sites. The CLI chain (the Agent calls `forge-site` via the Skill) and the panel chain (the plugin UI plugin, see [Sites panel](sites-panel.md)) share the same mock Sites server, and state comes only from the server.
 
 ## Scope
 
@@ -15,8 +15,8 @@ The end-to-end behavior contract of Spark Sites. The CLI chain (the Agent calls 
 
 ### SITE-E2E-CLI-01: First Deployment
 
-- Setup: logged in, no sites; no `.zcode-site.json` in the project.
-- Operation: the Agent prepares the stage per the Skill and runs `zcode-site deploy`.
+- Setup: logged in, no sites; no `.forge-site.json` in the project.
+- Operation: the Agent prepares the stage per the Skill and runs `forge-site deploy`.
 - Assertions: the site is created and the binding file written; output goes through preparing → uploading → publishing → verifying → success in order; exit code 0.
 
 ### SITE-E2E-CLI-02: Failed Update Keeps the Live One
@@ -48,7 +48,7 @@ The end-to-end behavior contract of Spark Sites. The CLI chain (the Agent calls 
 
 - Setup: a local workspace with an existing session.
 - Operation: open the panel from the sidebar's 「打开标签页」 (Open Tab) built-in entry 「部署」 (Deploy) (placed before 「辅助对话」 (Auxiliary Conversation)).
-- Assertions: the list shows the mock sites' names, domains, states and update times, with no PV column; no tool approval dialog (reads go through resources); the model's tool list has no `zcode-site` tools.
+- Assertions: the list shows the mock sites' names, domains, states and update times, with no PV column; no tool approval dialog (reads go through resources); the model's tool list has no `forge-site` tools.
 
 ### SITE-E2E-PANEL-02: Deployment Progress
 

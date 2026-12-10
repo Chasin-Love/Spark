@@ -35,7 +35,7 @@ export function fixture(
         },
       };
     } else if (req.url.endsWith("/api_keys")) {
-      body = { code: 200, data: [{ apiKey: "key", name: "zcode-api-key" }] };
+      body = { code: 200, data: [{ apiKey: "key", name: "forge-api-key" }] };
     } else {
       issues++;
       status = failures.shift() ?? 200;

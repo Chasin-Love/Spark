@@ -219,7 +219,7 @@ import {
 } from "../src/skill-sync/skillSyncArchive.js";
 
 async function tempDir() {
-  return await mkdtemp(join(tmpdir(), "zcode-skill-sync-"));
+  return await mkdtemp(join(tmpdir(), "forge-skill-sync-"));
 }
 
 describe("skill sync archive", () => {
@@ -397,7 +397,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createSkillSyncService } from "../src/skill-sync/skillSyncService.js";
 
 function makeHome() {
-  return mkdtempSync(join(tmpdir(), "zcode-skill-sync-home-"));
+  return mkdtempSync(join(tmpdir(), "forge-skill-sync-home-"));
 }
 
 async function writeSkill(home: string, directoryName: string, name = directoryName) {
@@ -508,7 +508,7 @@ export function createSkillSyncService(options?: {
       };
     },
     async listRemoteUserSkillStatuses(params) {
-      const root = getUserZcodeSkillRoot();
+      const root = getUserForgeSkillRoot();
       return {
         statuses: params.directoryNames.map((directoryName) => {
           const path = join(root, directoryName);
@@ -555,7 +555,7 @@ export function createSkillSyncService(options?: {
 Add these helper functions in the same file with the listed behavior:
 
 - `resolveUserHomeDir()` uses `HOME`, `USERPROFILE`, then `homedir()`.
-- `getUserZcodeSkillRoot()` returns `join(resolveUserHomeDir(), ".spark", "skills")`.
+- `getUserForgeSkillRoot()` returns `join(resolveUserHomeDir(), ".spark", "skills")`.
 - `collectUserSkillCandidates()` scans immediate child directories under `~/.spark/skills`, requires `SKILL.md`, parses frontmatter `name` and `description`, computes `id` as sha256 of the absolute skill directory path, and computes recursive size.
 - `importArchive()` extracts to a temp dir under `~/.spark/skills/.sync-tmp-<uuid>`, verifies each child contains `SKILL.md`, copies each missing child to `~/.spark/skills/<directoryName>`, skips existing children, and removes the temp dir in `finally`.
 

@@ -26,7 +26,7 @@ The example marketplace and plugin must exist first. `--scope` supports `user` a
 
 ```text
 example-plugin/
-  .zcode-plugin/plugin.json
+  .forge-plugin/plugin.json
   skills/greet/SKILL.md
   commands/hello.md
 ```

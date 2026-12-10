@@ -10,12 +10,12 @@ import {
 
 describe("bash source script materializer", () => {
   it("writes a hash-scoped script and sources it before the command", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       const materialized = materializeBashInternalSourceScript(
         {
           id: "session/with spaces:bash-startup",
-          content: "zcode_startup_marker() { echo startup-ok; }\n",
+          content: "forge_startup_marker() { echo startup-ok; }\n",
         },
         {
           rootDir,
@@ -27,19 +27,19 @@ describe("bash source script materializer", () => {
       expect(materialized).toBeDefined();
       expect(materialized?.path).toContain("session-with-spaces");
       expect(readFileSync(materialized!.path, "utf8")).toBe(
-        "zcode_startup_marker() { echo startup-ok; }\n",
+        "forge_startup_marker() { echo startup-ok; }\n",
       );
       expect(statSync(materialized!.path).isFile()).toBe(true);
 
-      const command = applyBashSourceScript("zcode_startup_marker", materialized!);
-      expect(command).toBe(`. '${materialized!.path}'\nzcode_startup_marker`);
+      const command = applyBashSourceScript("forge_startup_marker", materialized!);
+      expect(command).toBe(`. '${materialized!.path}'\nforge_startup_marker`);
     } finally {
       rmSync(rootDir, { force: true, recursive: true });
     }
   });
 
   it("skips CMD and legacy shell dialects", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       for (const shellDialect of ["cmd", "legacy-shell"] as const) {
         expect(
@@ -63,17 +63,17 @@ describe("bash source script materializer", () => {
 
   it("converts materialized Windows paths for Git Bash source commands", () => {
     const materialized = {
-      path: "C:\\Users\\me\\AppData\\Local\\ZCode\\startup.sh",
-      shellPath: "/c/Users/me/AppData/Local/ZCode/startup.sh",
+      path: "C:\\Users\\me\\AppData\\Local\\Forge\\startup.sh",
+      shellPath: "/c/Users/me/AppData/Local/Forge/startup.sh",
     };
 
     expect(applyBashSourceScript("echo ok", materialized)).toBe(
-      ". /c/Users/me/AppData/Local/ZCode/startup.sh\necho ok",
+      ". /c/Users/me/AppData/Local/Forge/startup.sh\necho ok",
     );
   });
 
   it("sources shell init snapshots before embedded search prelude scripts", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       const request = {
         command: {
@@ -85,7 +85,7 @@ describe("bash source script materializer", () => {
           kind: "embedded-search" as const,
           backend: {
             kind: "internal-cli" as const,
-            command: "zcode",
+            command: "forge",
             args: ["__internal-search"],
           },
         },
@@ -113,7 +113,7 @@ describe("bash source script materializer", () => {
   });
 
   it("keeps Git Bash shell snapshot sources ahead of converted embedded search prelude scripts", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       const request = {
         command: {
@@ -125,8 +125,8 @@ describe("bash source script materializer", () => {
           kind: "embedded-search" as const,
           backend: {
             kind: "internal-cli" as const,
-            command: "C:\\Program Files\\ZCode\\zcode.exe",
-            args: ["C:\\Users\\me\\z-code\\apps\\zcode-cli\\src\\run.ts", "__internal-search"],
+            command: "C:\\Program Files\\Forge\\forge.exe",
+            args: ["C:\\Users\\me\\z-code\\apps\\forge-cli\\src\\run.ts", "__internal-search"],
           },
         },
       };
@@ -134,8 +134,8 @@ describe("bash source script materializer", () => {
       const rewritten = applyBashSourcesToExecutionRequest(request, {
         leadingSources: [
           {
-            path: "C:\\Users\\me\\AppData\\Local\\ZCode\\shell-snapshots\\snapshot-bash-1.sh",
-            shellPath: "/c/Users/me/AppData/Local/ZCode/shell-snapshots/snapshot-bash-1.sh",
+            path: "C:\\Users\\me\\AppData\\Local\\Forge\\shell-snapshots\\snapshot-bash-1.sh",
+            shellPath: "/c/Users/me/AppData/Local/Forge/shell-snapshots/snapshot-bash-1.sh",
             optional: true,
           },
         ],
@@ -145,7 +145,7 @@ describe("bash source script materializer", () => {
       });
 
       expect(rewritten.command.command).toMatch(
-        /^\. \/c\/Users\/me\/AppData\/Local\/ZCode\/shell-snapshots\/snapshot-bash-1\.sh 2>\/dev\/null \|\| true\n\. '.+embedded-search-startup-.+\.sh'\ngrep needle file\.txt$/u,
+        /^\. \/c\/Users\/me\/AppData\/Local\/Forge\/shell-snapshots\/snapshot-bash-1\.sh 2>\/dev\/null \|\| true\n\. '.+embedded-search-startup-.+\.sh'\ngrep needle file\.txt$/u,
       );
 
       const startupDir = join(rootDir, "bash-startup", "session");
@@ -155,7 +155,7 @@ describe("bash source script materializer", () => {
       expect(startupFile).toBeDefined();
       const startupContent = readFileSync(join(startupDir, startupFile!), "utf8");
       expect(startupContent).toContain(
-        "command '/c/Program Files/ZCode/zcode.exe' /c/Users/me/z-code/apps/zcode-cli/src/run.ts __internal-search grep \"$@\"",
+        "command '/c/Program Files/Forge/forge.exe' /c/Users/me/z-code/apps/forge-cli/src/run.ts __internal-search grep \"$@\"",
       );
     } finally {
       rmSync(rootDir, { force: true, recursive: true });

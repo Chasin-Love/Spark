@@ -55,7 +55,7 @@ export async function checkRemoteOutput(
     .fromId(guestId)!
     .mainFrame.frames.find((f) => f.url.includes("/instance/"))!;
   await frame.executeJavaScript(
-    "window.zcode.setWidgetState({modelContent:{remote:42},privateContent:{desktop:true}})",
+    "window.forge.setWidgetState({modelContent:{remote:42},privateContent:{desktop:true}})",
   );
   assert.deepEqual(await desktop.getState(target), {
     modelContent: { remote: 42 },

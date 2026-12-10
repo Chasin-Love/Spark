@@ -179,7 +179,7 @@ export function createMemoryDiagnosticRecorder(
           degrade("budget-exceeded", "profile-budget", durationMs);
         }
         const record = sanitizeCliMemoryDiagnostic({
-          format: "zcode-cli-memory-v1",
+          format: "forge-cli-memory-v1",
           timestamp: now(),
           ...options.metadata(),
           sampler: {

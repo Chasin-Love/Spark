@@ -16,7 +16,7 @@ import { buildPluginSandboxShellUrl } from "./contract.js";
  * as data: URLs, as the official pdf-server example's pdf.js worker does; with 'unsafe-inline' already present this adds no capability,
  * and the official reference host basic-host allows it too), `blob:` (canvas export / worker), `font-src 'self' data:` (the spec default has no
  * font-src, so default-src 'none' would block even embedded fonts). `'unsafe-eval'` / `'wasm-unsafe-eval'` are not allowed by default: resources needing
- * eval / WebAssembly (like OpenPencil's kiwi schema compilation and CanvasKit) declare it in the resource `_meta["zcode/csp"]`.
+ * eval / WebAssembly (like OpenPencil's kiwi schema compilation and CanvasKit) declare it in the resource `_meta["forge/csp"]`.
  */
 export function buildPluginSandboxCsp(input: {
   csp?: McpToolUiCsp;

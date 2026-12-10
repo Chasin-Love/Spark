@@ -6,17 +6,17 @@ import {
   type SessionEvent,
   type SessionId,
 } from "@spark/contracts";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@spark/shared";
+import { forgeProtocolMethods, type ForgeProtocolMessage } from "@spark/shared";
 import {
   V4_METHODS,
   conversationTopic,
   conversationTopicFrameSchema,
   reassembleTopicWireFrames,
   routedTopicWireFrameSchema,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { SparkApp, SparkAppOptions } from "../src/app/types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 const workspace = {
   workspacePath: "/workspace/v4-auto-drain-race",
@@ -24,8 +24,8 @@ const workspace = {
 };
 
 async function requestResult(
-  server: ZCodeProtocolAgentServer,
-  message: ZCodeProtocolMessage,
+  server: ForgeProtocolAgentServer,
+  message: ForgeProtocolMessage,
 ): Promise<unknown> {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
@@ -106,7 +106,7 @@ describe("v4 queue auto-drain foreground races", () => {
         },
       );
 
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options: SparkAppOptions) => {
         const app = createFakeApp(options);
         return {
@@ -135,7 +135,7 @@ describe("v4 queue auto-drain foreground races", () => {
     });
     const created = (await requestResult(server, {
       id: "create-bg43",
-      method: zcodeProtocolMethods.sessionCreate,
+      method: forgeProtocolMethods.sessionCreate,
       params: { workspace },
     })) as { session: { sessionId: string } };
     const sessionId = created.session.sessionId as SessionId;

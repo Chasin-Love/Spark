@@ -138,7 +138,7 @@ export async function createScriptWorkflowAgentRuntime(input: {
     {
       ...inheritedConfig,
       ...(systemPrompt === undefined ? {} : { systemPrompt }),
-      agentName: input.request.opts?.agentType ?? "zcode-workflow",
+      agentName: input.request.opts?.agentType ?? "forge-workflow",
       maxTurns: input.request.opts?.maxTurns ?? input.deps.runtimeConfig.maxTurns,
       // The baseline is YOLO, and the parent task keeps its own Guarded. The legacy script workflow child stops here; a dwf actor
       // gets overridden through configOverrides into the mode the run recorded (docs/dynamic-workflow/launch.md
@@ -165,7 +165,7 @@ export async function createScriptWorkflowAgentRuntime(input: {
         // `deps.permissionBroker` directly, so the actor asked the desktop with a `sess_dwf-…` and the desktop
         // `requireSession` threw, the response never went out, and the sub-agent hung dead before its first model request.
         agentId: input.childSessionId,
-        agentType: input.request.opts?.agentType ?? "zcode-workflow",
+        agentType: input.request.opts?.agentType ?? "forge-workflow",
         childSessionId: input.childSessionId,
         description:
           input.interactionDescription ??

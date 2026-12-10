@@ -2,7 +2,7 @@
 
 ## Background
 
-The desktop app already has a multi-provider OAuth architecture, and ZAI login exchanges an access token directly with the third-party ZAI token and userinfo interfaces through `ZaiProviderAdapter`. The new requirement has the desktop only open the ZAI authorization page and receive the deep link callback; after getting `code` and `state` it calls our own backend `https://zcode.z.ai/api/v1/oauth/token`, and the backend completes exchanging the token with z.ai, pulling userinfo, creating the user, and issuing a JWT.
+The desktop app already has a multi-provider OAuth architecture, and ZAI login exchanges an access token directly with the third-party ZAI token and userinfo interfaces through `ZaiProviderAdapter`. The new requirement has the desktop only open the ZAI authorization page and receive the deep link callback; after getting `code` and `state` it calls our own backend `https://forge.z.ai/api/v1/oauth/token`, and the backend completes exchanging the token with z.ai, pulling userinfo, creating the user, and issuing a JWT.
 
 The goal of this rework is to ultimately save the backend-returned JWT as the ZAI login token, while keeping the existing UI, deep link, credential storage, and multi-provider service architecture.
 
@@ -19,16 +19,16 @@ The goal of this rework is to ultimately save the backend-returned JWT as the ZA
 2. `ZaiProviderAdapter.buildAuthorizeUrl` builds the authorization URL:
    - `https://chat.z.ai/api/oauth/authorize`
    - `client_id=client_P8X5CMWmlaRO9gyO-KSqtg`
-   - `redirect_uri=zcode://zai-auth/callback`
+   - `redirect_uri=forge://zai-auth/callback`
    - `state=<random-state>`
 3. The desktop opens the browser through the platform layer.
 4. After the user authorizes, the system deep link returns to:
-   - `zcode://zai-auth/callback?code=<code>&state=<state>`
+   - `forge://zai-auth/callback?code=<code>&state=<state>`
 5. `OAuthService.handleCallback` validates the pending state, then calls the ZAI adapter.
 6. The ZAI adapter calls the backend:
 
 ```http
-POST https://zcode.z.ai/api/v1/oauth/token
+POST https://forge.z.ai/api/v1/oauth/token
 Content-Type: application/json
 
 {
@@ -67,11 +67,11 @@ Content-Type: application/json
 ZAI provider config:
 
 - `authorizeUrl`: `https://chat.z.ai/api/oauth/authorize`
-- `tokenUrl`: `https://zcode.z.ai/api/v1/oauth/token`
+- `tokenUrl`: `https://forge.z.ai/api/v1/oauth/token`
 - `userinfoUrl`: the config field is kept, but the login success path no longer calls it this round
 - `appId`: use `client_P8X5CMWmlaRO9gyO-KSqtg`
-- `redirectUri`: `zcode://zai-auth/callback`
-- `legacyRedirectUri`: keep `zcode://oauth/callback` for compatibility with old deep link parsing
+- `redirectUri`: `forge://zai-auth/callback`
+- `legacyRedirectUri`: keep `forge://oauth/callback` for compatibility with old deep link parsing
 
 Token mapping:
 

@@ -10,7 +10,7 @@ spark --plugin-dir /absolute/path/to/android-emulator-plugin
 
 When enabled, Spark loads:
 
-- `.zcode-plugin/plugin.json` for plugin metadata and skill/command paths.
+- `.forge-plugin/plugin.json` for plugin metadata and skill/command paths.
 - `.mcp.json` for the stdio MCP server.
 - `skills/android-dev/SKILL.md` for the model workflow.
 - `commands/android-dev.md` as a convenience slash command.
@@ -18,10 +18,10 @@ When enabled, Spark loads:
 ## Spark CLI Usage
 
 Spark bundles this package as the official
-`android-emulator@zcode-plugins-official` plugin. Enable the plugin to project
+`android-emulator@spark-plugins-official` plugin. Enable the plugin to project
 its skill, slash command, and MCP server into the session.
 At startup Spark copies the packaged plugin files into
-`~/.spark/cli/plugins/cache/zcode-plugins-official/android-emulator/0.1.3/`
+`~/.spark/cli/plugins/cache/spark-plugins-official/android-emulator/0.1.3/`
 and runs the MCP server from that cache directory. SEA builds rewrite the
 official plugin's Spark manifest to launch the cached MCP server through Spark's
 internal plugin host, so the server uses the embedded Node.js runtime.
@@ -34,10 +34,10 @@ Example `~/.spark/cli/config.json` entry:
 {
   "plugins": {
     "enabledPlugins": {
-      "android-emulator@zcode-plugins-official": true
+      "android-emulator@spark-plugins-official": true
     },
     "options": {
-      "android-emulator@zcode-plugins-official": {
+      "android-emulator@spark-plugins-official": {
         "default_avd": "medium_phone",
         "api_level": "35"
       }

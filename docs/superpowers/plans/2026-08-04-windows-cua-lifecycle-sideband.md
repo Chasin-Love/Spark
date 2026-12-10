@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Modify the tests first and watch the expected failures, then write the minimal implementation; production code must not change first.
-- The new App ↔ Agent protocol must be defined in `packages/shared/src/zcode-protocol/index.ts` with a strict runtime schema.
+- The new App ↔ Agent protocol must be defined in `packages/shared/src/forge-protocol/index.ts` with a strict runtime schema.
 - The method is fixed as `computer-use/operation-event`; the official identity only accepts the hyphenated `computer-use` form, no new `computer_use`.
 - The notification carries only lifecycle metadata, never tool input/result, model text, screenshots or user content.
 - The notification is unaffected by the legacy `session/event` `deliveryKind` or the v4 subscription state, and never enters snapshot/replayable/v4 topic/relay.
@@ -25,15 +25,15 @@
 
 ## File Structure
 
-- Modify `packages/shared/src/zcode-protocol/index.ts`: define the sideband method, the strict discriminated union schema and the exported types.
-- Modify `packages/shared/test/zcodeProtocol.test.ts`: verify the method, the six payload kinds, strict fields and invalid inputs.
-- Create `apps/spark-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts`: project a runtime `SessionEvent` into a minimal sideband payload.
-- Modify `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`: send the sideband best-effort before the v4/legacy split.
-- Modify `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`: verify it still sends without `deliveryKind`, carries no sensitive payload, and a send failure does not block v4.
+- Modify `packages/shared/src/forge-protocol/index.ts`: define the sideband method, the strict discriminated union schema and the exported types.
+- Modify `packages/shared/test/forgeProtocol.test.ts`: verify the method, the six payload kinds, strict fields and invalid inputs.
+- Create `apps/spark-cli/packages/bootstrap/src/forge-protocol/computer-use-operation-event.ts`: project a runtime `SessionEvent` into a minimal sideband payload.
+- Modify `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`: send the sideband best-effort before the v4/legacy split.
+- Modify `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`: verify it still sends without `deliveryKind`, carries no sensitive payload, and a send failure does not block v4.
 - Modify `packages/services/src/spark-agent/cuaOperationTurnTracker.ts`: switch to consuming the sideband type, deduping by `eventId`/`sequenceNumber`.
 - Modify `packages/services/test/cuaOperationTurnTracker.test.ts`: migrate the fixtures and all state machine assertions to the sideband lifecycle.
-- Modify `packages/services/src/spark-agent/zcodeAgentService.ts`: add the sideband notification branch and remove the legacy `session/event` driving of the tracker.
-- Modify `packages/services/test/zcodeAgentService.test.ts`: the fake agent only sends sideband; verify reporter transitions and that the ordinary session flow is unaffected.
+- Modify `packages/services/src/spark-agent/forgeAgentService.ts`: add the sideband notification branch and remove the legacy `session/event` driving of the tracker.
+- Modify `packages/services/test/forgeAgentService.test.ts`: the fake agent only sends sideband; verify reporter transitions and that the ordinary session flow is unaffected.
 - Modify `docs/product-capability-map-office-computer-use.md`: update the real state chain.
 - Modify `apps/dev-docs/src/data/productCapabilityMap.ts`: update the capability map producer/consumer descriptions.
 - Modify `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`: pin the sideband state chain.
@@ -44,14 +44,14 @@
 
 **Files:**
 
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Test: `packages/shared/test/zcodeProtocol.test.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Test: `packages/shared/test/forgeProtocol.test.ts`
 
 **Interfaces:**
 
-- Produces: `zcodeProtocolMethods.computerUseOperationEvent === "computer-use/operation-event"`
-- Produces: `zcodeComputerUseOperationEventSchema`
-- Produces: `ZCodeComputerUseOperationEvent`
+- Produces: `forgeProtocolMethods.computerUseOperationEvent === "computer-use/operation-event"`
+- Produces: `forgeComputerUseOperationEventSchema`
+- Produces: `ForgeComputerUseOperationEvent`
 
 - [ ] **Step 1: Write failing protocol contract tests**
 
@@ -94,7 +94,7 @@ Add table cases rejecting empty ids, negative `sequenceNumber`, missing turn/too
 
 - [ ] **Step 2: Run RED**
 
-Run: `pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts`
+Run: `pnpm exec vitest run packages/shared/test/forgeProtocol.test.ts`
 
 Expected: FAIL because the method and schema exports do not exist.
 
@@ -147,7 +147,7 @@ Use explicit schema declarations instead of `.map()` if TypeScript cannot preser
 
 - [ ] **Step 4: Run GREEN**
 
-Run: `pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts`
+Run: `pnpm exec vitest run packages/shared/test/forgeProtocol.test.ts`
 
 Expected: PASS with zero failures.
 
@@ -157,15 +157,15 @@ Expected: PASS with zero failures.
 
 **Files:**
 
-- Create: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts`
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts`
-- Test: `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts`
+- Create: `apps/spark-cli/packages/bootstrap/src/forge-protocol/computer-use-operation-event.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts`
+- Test: `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts`
 
 **Interfaces:**
 
 - Consumes: `SessionEvent`
-- Produces: `mapComputerUseOperationEvent(event): ZCodeComputerUseOperationEvent | undefined`
-- Emits: `{ method: zcodeProtocolMethods.computerUseOperationEvent, params }`
+- Produces: `mapComputerUseOperationEvent(event): ForgeComputerUseOperationEvent | undefined`
+- Emits: `{ method: forgeProtocolMethods.computerUseOperationEvent, params }`
 
 - [ ] **Step 1: Write failing CLI projection and delivery tests**
 
@@ -194,7 +194,7 @@ Assert `v4Gateway.ingest` still receives every parent-session event. Add a separ
 
 - [ ] **Step 2: Run RED**
 
-Run: `pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/zcode-protocol.test.ts`
+Run: `pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/forge-protocol.test.ts`
 
 Expected: FAIL because no sideband is emitted.
 
@@ -216,7 +216,7 @@ if (operationEvent) {
     });
   } catch (error) {
     context.logger?.warn("Computer Use operation lifecycle notification failed", {
-      event: "zcode_protocol.computer_use_operation_event.failed",
+      event: "forge_protocol.computer_use_operation_event.failed",
       eventId: operationEvent.eventId,
       sessionId: operationEvent.sessionId,
       turnId: "turnId" in operationEvent ? operationEvent.turnId : undefined,
@@ -230,7 +230,7 @@ The log event identifier may use underscores as a logger key, but method/tool id
 
 - [ ] **Step 5: Run GREEN**
 
-Run: `pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/zcode-protocol.test.ts`
+Run: `pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/forge-protocol.test.ts`
 
 Expected: PASS with zero failures.
 
@@ -242,17 +242,17 @@ Expected: PASS with zero failures.
 
 - Modify: `packages/services/src/spark-agent/cuaOperationTurnTracker.ts`
 - Modify: `packages/services/test/cuaOperationTurnTracker.test.ts`
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
-- Modify: `packages/services/test/zcodeAgentService.test.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
+- Modify: `packages/services/test/forgeAgentService.test.ts`
 
 **Interfaces:**
 
-- `CuaOperationTurnTracker.accept(workspace, event: ZCodeComputerUseOperationEvent): void`
-- `ZCodeAgentService.wireClient` consumes `zcodeProtocolMethods.computerUseOperationEvent`
+- `CuaOperationTurnTracker.accept(workspace, event: ForgeComputerUseOperationEvent): void`
+- `ForgeAgentService.wireClient` consumes `forgeProtocolMethods.computerUseOperationEvent`
 
 - [ ] **Step 1: Migrate tracker tests to the new event contract**
 
-Replace `ZCodeSessionEvent` fixtures with sideband fixtures using `kind`, `sequenceNumber` and `eventId`. Preserve every existing activation, exclusion, terminal, workspace isolation and reporter-failure assertion. Remove result/error fixture delivery because the sideband deliberately omits them; retain the assertion that state stays active until a turn terminal.
+Replace `ForgeSessionEvent` fixtures with sideband fixtures using `kind`, `sequenceNumber` and `eventId`. Preserve every existing activation, exclusion, terminal, workspace isolation and reporter-failure assertion. Remove result/error fixture delivery because the sideband deliberately omits them; retain the assertion that state stays active until a turn terminal.
 
 Add an explicit duplicate-id test:
 
@@ -271,11 +271,11 @@ expect(states).toHaveLength(1);
 
 Run: `pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts`
 
-Expected: FAIL because `accept` still expects legacy `ZCodeSessionEvent` kinds.
+Expected: FAIL because `accept` still expects legacy `ForgeSessionEvent` kinds.
 
 - [ ] **Step 3: Implement the minimal sideband state machine adaptation**
 
-Import `ZCodeComputerUseOperationEvent`, replace `seq` with `sequenceNumber`, add a bounded `seenEventIds` set/order, and switch on the new kinds. Keep all existing canonical tool matching, non-operating actions, stop behavior, retired-turn protection, reporter isolation and workspace cleanup. Add a Chinese bug-cause comment explaining why legacy `session/event` and sideband sequence domains must not be mixed.
+Import `ForgeComputerUseOperationEvent`, replace `seq` with `sequenceNumber`, add a bounded `seenEventIds` set/order, and switch on the new kinds. Keep all existing canonical tool matching, non-operating actions, stop behavior, retired-turn protection, reporter isolation and workspace cleanup. Add a Chinese bug-cause comment explaining why legacy `session/event` and sideband sequence domains must not be mixed.
 
 - [ ] **Step 4: Run tracker GREEN**
 
@@ -287,7 +287,7 @@ Expected: PASS with zero failures.
 
 Update `CUA_OPERATION_LIVE_EVENT_FAKE_AGENT` so it sends strict `computer-use/operation-event` notifications after the existing subscribe ACK, but sends no `session/event`. Assert reporter states are `[true, false]`, invalid payload is ignored, duplicate `eventId` is idempotent, and received legacy session events remain empty.
 
-Run: `pnpm exec vitest run packages/services/test/zcodeAgentService.test.ts`
+Run: `pnpm exec vitest run packages/services/test/forgeAgentService.test.ts`
 
 Expected: FAIL because `wireClient` ignores the new notification.
 
@@ -321,7 +321,7 @@ Remove `cuaOperationTurnTracker?.accept(workspace, normalizedEvent)` from `handl
 Run:
 
 ```powershell
-pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts
+pnpm exec vitest run packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/forgeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts
 ```
 
 Expected: PASS with zero failures.
@@ -368,8 +368,8 @@ CLI runtime lifecycle
 Run:
 
 ```powershell
-pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
-pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/zcode-protocol.test.ts
+pnpm exec vitest run packages/shared/test/forgeProtocol.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/forgeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
+pnpm --dir apps/spark-cli exec vitest run packages/bootstrap/tests/forge-protocol.test.ts
 ```
 
 Expected: both commands pass with zero failed tests.
@@ -393,13 +393,13 @@ Verify:
 ```powershell
 git status --short
 git diff --stat
-rg -n -- "computer_use" packages/shared/src/zcode-protocol apps/spark-cli/packages/bootstrap/src/zcode-protocol packages/services/src/zcode-agent
+rg -n -- "computer_use" packages/shared/src/forge-protocol apps/spark-cli/packages/bootstrap/src/forge-protocol packages/services/src/forge-agent
 ```
 
 Confirm no new `computer_use` tool/method identity was introduced, `.tmp/` and unrelated user files are not staged, and the final diff matches the approved spec. Then commit only scoped files:
 
 ```powershell
-git add -- packages/shared/src/zcode-protocol/index.ts packages/shared/test/zcodeProtocol.test.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts apps/spark-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts packages/services/src/spark-agent/cuaOperationTurnTracker.ts packages/services/src/spark-agent/zcodeAgentService.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts apps/dev-docs/src/data/productCapabilityMap.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-lifecycle-sideband.md
+git add -- packages/shared/src/forge-protocol/index.ts packages/shared/test/forgeProtocol.test.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/computer-use-operation-event.ts apps/spark-cli/packages/bootstrap/src/forge-protocol/server-operations.ts apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts packages/services/src/spark-agent/cuaOperationTurnTracker.ts packages/services/src/spark-agent/forgeAgentService.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/forgeAgentService.test.ts apps/dev-docs/src/data/productCapabilityMap.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-lifecycle-sideband.md
 git diff --cached --check
 git commit -m "fix(cua): drive Windows indicator from runtime lifecycle"
 ```

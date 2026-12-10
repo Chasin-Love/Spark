@@ -24,7 +24,7 @@ afterEach(async () => {
 
 /** Simulates a HOME where the same-machine Desktop has pinned the shared store as the system-store source. */
 async function setup(options: { pinOs?: boolean } = {}) {
-  const home = await mkdtemp(join(tmpdir(), "zcode-server-credential-file-"));
+  const home = await mkdtemp(join(tmpdir(), "forge-server-credential-file-"));
   dirs.push(home);
   const sharedDir = join(home, ".spark", "v2");
   await mkdir(sharedDir, { recursive: true });

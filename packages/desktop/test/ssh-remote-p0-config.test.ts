@@ -34,7 +34,7 @@ describe("SSH remote E2E config helpers", () => {
     process.env.SPARK_E2E_SSH_PORT = "2222";
     process.env.SPARK_E2E_SSH_WORKSPACE_PATH = "/root/workspace";
     delete process.env.SPARK_E2E_PACKAGED_APP_PATH;
-    const releaseDir = mkdtempSync(join(tmpdir(), "zcode-ssh-release-"));
+    const releaseDir = mkdtempSync(join(tmpdir(), "forge-ssh-release-"));
     writeFileSync(join(releaseDir, "source-server-release.json"), "{}");
 
     // When onPrepare has not staged the remote release, the SSH config entry fails directly.

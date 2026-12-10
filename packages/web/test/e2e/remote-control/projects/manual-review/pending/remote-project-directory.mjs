@@ -6,7 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { ServiceChannels } from "@spark/shared";
-import { V4_WIRE_PROTOCOL_VERSION } from "@spark/shared/zcode-protocol-v4";
+import { V4_WIRE_PROTOCOL_VERSION } from "@spark/shared/forge-protocol-v4";
 import {
   BufferReader,
   deserialize,
@@ -79,9 +79,9 @@ try {
           socket.send(JSON.stringify({ type: "pair_status_ack", pair_status: "matched" }));
         const payload = message.payload;
         if (!payload) return;
-        if (payload.zcode_type === "rpc-frame" || payload.zcode_type === "rpc-frame-ack") {
+        if (payload.forge_type === "rpc-frame" || payload.forge_type === "rpc-frame-ack") {
           if (
-            payload.zcode_type === "rpc-frame" &&
+            payload.forge_type === "rpc-frame" &&
             payload.bridgeSessionId === directoryReadinessRecovery.bridgeSessionId &&
             payload.fragmentCount === 1
           ) {
@@ -110,26 +110,26 @@ try {
           workspaces: fixture.workspaces,
           initialViewState: view,
         };
-        if (payload.zcode_type === "bootstrap-request")
+        if (payload.forge_type === "bootstrap-request")
           send(socket, {
-            zcode_type: "bootstrap-response",
+            forge_type: "bootstrap-response",
             requestId: payload.requestId,
             success: true,
             result,
           });
-        if (payload.zcode_type === "workspace-list-request")
+        if (payload.forge_type === "workspace-list-request")
           send(socket, {
-            zcode_type: "workspace-list-response",
+            forge_type: "workspace-list-response",
             requestId: payload.requestId,
             success: true,
             result,
           });
-        if (payload.zcode_type === "mobile-view-state-update") {
+        if (payload.forge_type === "mobile-view-state-update") {
           fixture.traffic.views.push(payload);
           view = payload.viewState;
-          send(socket, { zcode_type: "mobile-view-state-updated", requestId: payload.requestId });
+          send(socket, { forge_type: "mobile-view-state-updated", requestId: payload.requestId });
         }
-        if (payload.zcode_type !== "workspace-bridge-open") return;
+        if (payload.forge_type !== "workspace-bridge-open") return;
         fixture.traffic.opens.push(payload);
         const target = fixture.workspaces.find(
           (item) => (item.workspaceIdentity || item.workspacePath) === payload.workspaceKey,
@@ -150,7 +150,7 @@ try {
         const channels = fixture.channels(remoteBridge);
         // The first relay RPC frame can only be sent after the client receives ready and registers the bridge generation; the order follows the shared fixture.
         send(socket, {
-          zcode_type: "workspace-bridge-ready",
+          forge_type: "workspace-bridge-ready",
           requestId: payload.requestId,
           bridgeSessionId: payload.bridgeSessionId,
           bridgeGeneration: payload.bridgeGeneration,
@@ -238,7 +238,7 @@ try {
         new URL("/remote/v4?app_version=3.15.1&sid=e2e-device&mid=e2e-mid", origin).href,
       );
       const onboarding = page.getByTestId("onboarding-page");
-      const welcome = page.getByRole("dialog", { name: /欢迎使用 ZCode|Welcome to ZCode/ });
+      const welcome = page.getByRole("dialog", { name: /欢迎使用 Forge|Welcome to Forge/ });
       await local().or(onboarding).or(welcome).first().waitFor();
       if (await onboarding.isVisible())
         await onboarding.getByRole("button", { name: /退出引导|Exit onboarding/ }).click();

@@ -73,7 +73,7 @@ Supplementary acceptance for MR design-intent archiving (2026-10-20):
 An MR serves both the current review and long-term design understanding. A person or Agent who does not know the chat
 background should be able to understand, from the body alone, why the change was made, what behavior it aims to establish,
 why this mechanism was chosen, and what to preserve in future modifications. File count, complete headings and test pass
-counts each cannot prove that goal on their own. The writing contract is maintained by [zcode-mr](../../.agents/skills/zcode-mr/SKILL.md#mr-description-contract); this section only defines acceptance scenarios.
+counts each cannot prove that goal on their own. The writing contract is maintained by [forge-mr](../../.agents/skills/forge-mr/SKILL.md#mr-description-contract); this section only defines acceptance scenarios.
 
 | Scenario                                                     | Acceptance expectation                                                                                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |

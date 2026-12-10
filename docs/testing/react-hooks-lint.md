@@ -65,7 +65,7 @@ pnpm exec oxlint -c "$audit_dir/hooks.json" \
   packages/stream-animate/src packages/e2e-report/src apps/dev-docs/src \
   apps/spark-cli/packages/tui/src apps/spark-cli/packages/debug/src \
   apps/spark-cli/packages/office-runtime/ui \
-  apps/spark-cli/packages/zcode-site-plugin/src/ui > "$audit_dir/result.json"
+  apps/spark-cli/packages/forge-site-plugin/src/ui > "$audit_dir/result.json"
 ```
 
 Keep the raw JSON; aggregate by rule, category, file and line. Missing, extra, unstable references, complex expressions,

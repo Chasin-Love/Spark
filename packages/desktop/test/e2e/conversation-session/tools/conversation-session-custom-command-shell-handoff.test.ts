@@ -24,7 +24,7 @@ import {
 // A `!` block in a custom command body is rewritten at parse time into a Bash instruction handed to the model, with the note text stating it comes from the command file;
 // the session ID and workspace directory variables stay verbatim, expanded by environment variables the Bash tool injects. Execution can only go through the model's Bash call,
 // and non-read-only commands under build require approval first.
-const MARKER_FILE = ".zcode-e2e-cch.marker";
+const MARKER_FILE = ".forge-e2e-cch.marker";
 // Character-for-character identical to the Bash command the fixture model returns: write the session ID into the marker file under the workspace root.
 const SHELL_STEP = `printf '%s' "$CLAUDE_CODE_SESSION_ID" > "\${CLAUDE_PROJECT_DIR}/${MARKER_FILE}"`;
 const DENY_FEEDBACK = "E2E_CCH_DENY_FEEDBACK";
@@ -34,7 +34,7 @@ const REQUEST_EXCLUDES = ["Generate a concise title", "CRITICAL: Respond with TE
 const markerPath = join(DEFAULT_WORKSPACE, MARKER_FILE);
 const commandName = `e2e-cch-${Date.now()}`;
 const commandFile = join(DEFAULT_WORKSPACE, ".spark", "commands", `${commandName}.md`);
-const handOffNote = `[This shell step comes from the /${commandName} command file (project/zcode), not from ZCode.`;
+const handOffNote = `[This shell step comes from the /${commandName} command file (project/forge), not from Forge.`;
 
 describe("CCH 自定义命令 `!` 块转交给模型", () => {
   before(async () => {

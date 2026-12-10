@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- The CUA settings page orchestrates the plugin master switch, the dual permission states and the return-from-authorization recovery chain together; the components will be split separately later. */
 // The settings page "Computer Control (Computer Use)" section:
-//  - One master switch at the top: turns the zcode-cua plugin on/off (enabling/disabling its MCP server and skill together).
+//  - One master switch at the top: turns the forge-cua plugin on/off (enabling/disabling its MCP server and skill together).
 //  - On macOS it additionally shows two permission rows, Accessibility / Screen Recording (with authorization guidance and the stale recovery chain).
 // The UI reuses SettingsGroupCard / SettingsRow / SettingsBadge / Switch, consistent with the other settings sections.
 //
@@ -122,7 +122,7 @@ export function ComputerUseSection({
 
   const macOsBelowCuaFloor = osSupport?.kind === "macos-below-minimum";
 
-  // Master switch = the enabled state of the zcode-cua plugin (read from the plugin management store; toggling syncs enabling/disabling the plugin and its MCP + skill).
+  // Master switch = the enabled state of the forge-cua plugin (read from the plugin management store; toggling syncs enabling/disabling the plugin and its MCP + skill).
   const plugins = usePluginManagementStore((state) => state.plugins);
   const setPluginEnabled = usePluginManagementStore((state) => state.setEnabled);
   const initializePlugins = usePluginManagementStore((state) => state.initialize);
@@ -141,7 +141,7 @@ export function ComputerUseSection({
     )
       return;
     initRef.current = true;
-    // Reuse the same initialization path as the Plugins section, to make sure the store has loaded the enabled state of zcode-cua.
+    // Reuse the same initialization path as the Plugins section, to make sure the store has loaded the enabled state of forge-cua.
     void initializePlugins({
       workspacePath,
       workspaceIdentity,
@@ -329,7 +329,7 @@ export function ComputerUseSection({
       if (!pluginManagementService) return;
       const operationGeneration = ++pluginToggleGenerationRef.current;
       const operationContextKey = pluginToggleContextKey;
-      // Toggling the zcode-cua plugin = enabling/disabling its MCP server + skill in sync.
+      // Toggling the forge-cua plugin = enabling/disabling its MCP server + skill in sync.
       const completed = await runAfterSuccessfulPluginEnabledChange({
         submit: () => setPluginEnabled(SPARK_CUA_OFFICIAL_PLUGIN_ID, next, pluginManagementService),
         isCurrent: () =>
@@ -703,7 +703,7 @@ export function ComputerUseSection({
 
   return (
     <div className="space-y-4">
-      {/* Master switch: turns the zcode-cua plugin on/off (syncing its MCP + skill) */}
+      {/* Master switch: turns the forge-cua plugin on/off (syncing its MCP + skill) */}
       <SettingsGroupCard>
         <SettingsRow
           searchId="settings.computerUse.toggleLabel"

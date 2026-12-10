@@ -24,7 +24,7 @@ has no queue/guided row/transcript/explicit terminal result".
 - Desktop (including SSH/WSL/Docker windows) is marked by the host as trusted `desktop-continuous`.
 - Mobile `/remote` / Web remote is trusted-marked as `web-remote-replayable`.
 - `clientMode` is injected by the attachment and cannot be forged by a UI command.
-- Mobile V4 bypasses the host runtime command queue of `IZCodeTaskService.enqueueTaskCommand`.
+- Mobile V4 bypasses the host runtime command queue of `IForgeTaskService.enqueueTaskCommand`.
 - Remote workspace, bot/proxy or cross-host fallback still route commands to the correct CLI through owner/lease/stale-run.
 - The remote chain carries `workspaceIdentity` and `remoteSessionId` throughout; identity keys cannot use only `workspacePath`.
 - Each desktop window has exactly one Window Host and one realtime `hostId`; local/remote commands route inside the Host by

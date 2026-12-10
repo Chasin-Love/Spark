@@ -468,7 +468,7 @@ describe("background task control", () => {
   it("aborts a running background subagent and enqueues one stopped notification", async () => {
     const sessionId = createSessionId("background-control-agent-port");
     const turnId = createTurnId("turn_background_control_agent_port");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-background-control-agent-port-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-background-control-agent-port-"));
     const aborted = deferred();
     let abortObserved = false;
     const notifications: string[] = [];
@@ -580,7 +580,7 @@ describe("background task control", () => {
       const sessionId = createSessionId(`background-control-agent-initiator-${initiator}`);
       const turnId = createTurnId(`turn_background_control_agent_initiator_${initiator}`);
       const outputRootDir = await mkdtemp(
-        join(tmpdir(), "zcode-background-control-agent-initiator-"),
+        join(tmpdir(), "forge-background-control-agent-initiator-"),
       );
       const aborted = deferred();
       const notifications: string[] = [];
@@ -662,7 +662,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-startup-failure");
     const turnId = createTurnId("turn_background_control_agent_startup_failure");
     const outputRootDir = await mkdtemp(
-      join(tmpdir(), "zcode-background-control-agent-startup-failure-"),
+      join(tmpdir(), "forge-background-control-agent-startup-failure-"),
     );
     const registry = new InMemoryRuntimeTaskRegistry();
     let runCalled = false;
@@ -714,7 +714,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-stop-finalize-failure");
     const turnId = createTurnId("turn_background_control_agent_stop_final_failure");
     const outputRootDir = await mkdtemp(
-      join(tmpdir(), "zcode-background-control-agent-stop-finalize-failure-"),
+      join(tmpdir(), "forge-background-control-agent-stop-finalize-failure-"),
     );
     const aborted = deferred();
     let abortObserved = false;
@@ -798,7 +798,7 @@ describe("background task control", () => {
     async ({ background, blockedArtifact }) => {
       const sessionId = createSessionId("agent-stop-artifact-failure");
       const turnId = createTurnId("turn_agent_stop_artifact_failure");
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-stop-artifact-failure-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-agent-stop-artifact-failure-"));
       const registry = new InMemoryRuntimeTaskRegistry();
       const events: SessionEvent[] = [];
       const notifications: string[] = [];
@@ -902,7 +902,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-resume");
     const turnId = createTurnId("turn_background_control_agent_resume");
     const childSessionId = createSessionId("subagent_agent_resume");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-background-control-agent-resume-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-background-control-agent-resume-"));
     const agentOutputDir = join(outputRootDir, sessionId, "agent_resume");
     const aborted = deferred();
     const parentEvents: SessionEvent[] = [];
@@ -1017,7 +1017,7 @@ describe("background task control", () => {
   it("rejects a stale execution token after SendMessage resumes the same taskId", async () => {
     const sessionId = createSessionId("background-control-agent-stale-stop");
     const turnId = createTurnId("turn_background_control_agent_stale_stop");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-stale-stop-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-agent-stale-stop-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const notifications: string[] = [];
     const events: SessionEvent[] = [];
@@ -1101,7 +1101,7 @@ describe("background task control", () => {
   it("stops a foreground child without a background notification or failed overwrite", async () => {
     const sessionId = createSessionId("foreground-control-agent-stop");
     const turnId = createTurnId("turn_foreground_control_agent_stop");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-foreground-control-agent-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-foreground-control-agent-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const notifications: string[] = [];
     const events: SessionEvent[] = [];
@@ -1164,7 +1164,7 @@ describe("background task control", () => {
 
   it("lets the parent turn continue after a foreground Agent tool is stopped", async () => {
     const sessionId = createSessionId("foreground-stop-parent-continues");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-foreground-stop-turn-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-foreground-stop-turn-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const events: SessionEvent[] = [];
     let parentRequests = 0;
@@ -1257,7 +1257,7 @@ describe("background task control", () => {
   it("keeps the first terminal decision when background completion races with stop", async () => {
     const sessionId = createSessionId("background-stop-completion-race");
     const turnId = createTurnId("turn_background_stop_completion_race");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-stop-completion-race-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-stop-completion-race-"));
     const releaseCompletion = deferred<{
       response: string;
       traceId: string;

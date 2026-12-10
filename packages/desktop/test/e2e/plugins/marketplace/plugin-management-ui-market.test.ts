@@ -52,7 +52,7 @@ const ARTIFACT_DIR = join(process.cwd(), ".e2e-artifacts", "plugin-management", 
 // Pause after each review step's screenshot so the stable state is readable in the recording; also record timestamps for subtitle generation.
 const STEP_HOLD_MS = 1500;
 type DraftUiWindow = Window & {
-  __zcodeSessionStoreE2E?: {
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(workspacePath: string): {
         pluginUiOpenRequest: unknown;
@@ -222,7 +222,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
               .catch(() => null);
             if (ready !== "PLUGIN_MARKET_UI_READY") continue;
             await frame.executeJavaScript(
-              'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftToolResult = result; }, error => { window.__draftToolResult = {error:String(error)}; })',
+              'void window.forge.callTool("version_marker", {}).then(result => { window.__draftToolResult = result; }, error => { window.__draftToolResult = {error:String(error)}; })',
             );
             await frame.executeJavaScript('window.__draftUiMarker = "unsaved"');
             return guest.id;
@@ -250,7 +250,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         { timeout: 15000, timeoutMsg: "批准后未收到工具结果" },
       );
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftDeniedResult = result; }, error => { window.__draftDeniedResult = {error:String(error)}; })',
+        'void window.forge.callTool("version_marker", {}).then(result => { window.__draftDeniedResult = result; }, error => { window.__draftDeniedResult = {error:String(error)}; })',
       );
       await denyV4PermissionWithFeedback("deny draft test");
       await browser.waitUntil(
@@ -287,7 +287,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         }
       };
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftFullAccessResult = result; }, error => { window.__draftFullAccessResult = {error:String(error)}; })',
+        'void window.forge.callTool("version_marker", {}).then(result => { window.__draftFullAccessResult = result; }, error => { window.__draftFullAccessResult = {error:String(error)}; })',
       );
       await waitForV4PermissionDialog();
       // New approvals default to guarded; explicitly choose full access first, then verify the risk confirmation and that the draft is not persisted.
@@ -317,7 +317,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       });
       expect(readDraftRows()).toEqual({ sessions: 0, entries: 0 });
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftAfterGrantResult = result; })',
+        'void window.forge.callTool("version_marker", {}).then(result => { window.__draftAfterGrantResult = result; })',
       );
       await browser.waitUntil(
         async () =>
@@ -328,7 +328,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       );
       await step("06a-draft-full-access-without-task");
       await evaluateGuest(
-        'window.zcode.updateModelContext({content:[{type:"text",text:"draft-plugin-context"}]})',
+        'window.forge.updateModelContext({content:[{type:"text",text:"draft-plugin-context"}]})',
       );
       expect((await getV4PaneSnapshot()).sessionId).toBe("draft");
       expect((await getV4PaneSnapshot()).rowCount).toBe(0);
@@ -392,7 +392,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       expect((await getV4ConfigProjection()).mode).toBe("yolo");
       expect(readDraftRows().sessions).toBe(1);
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__promotedToolResult = result; })',
+        'void window.forge.callTool("version_marker", {}).then(result => { window.__promotedToolResult = result; })',
       );
       await browser.waitUntil(
         async () =>
@@ -471,7 +471,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
               (workspacePath) =>
                 Boolean(
                   (window as DraftUiWindow)
-                    .__zcodeSessionStoreE2E!.getState()
+                    .__forgeSessionStoreE2E!.getState()
                     .getWorkspaceState(workspacePath).pluginUiOpenRequest,
                 ),
               getE2EAppDataPaths().workspace,
@@ -482,7 +482,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
             await browser.execute(
               (workspacePath) =>
                 (window as DraftUiWindow)
-                  .__zcodeSessionStoreE2E!.getState()
+                  .__forgeSessionStoreE2E!.getState()
                   .getWorkspaceState(workspacePath).pluginUiOpenRequest,
               getE2EAppDataPaths().workspace,
             ),

@@ -75,7 +75,7 @@ effectiveBuiltinProviders = sparkBuiltinProviders.overlay(accountBuiltinProvider
 effectiveProviders = effectiveBuiltinProviders.overlay(personalProviders);
 ```
 
-优先级是 `Personal > Account Built-in > ZCode Built-in`。Account Built-in 只处理 Spark Built-in 已声明
+优先级是 `Personal > Account Built-in > Forge Built-in`。Account Built-in 只处理 Spark Built-in 已声明
 的账号 Provider；其结果是 Effective Built-in Provider Config。Personal 保存用户自定义 Provider 和最终
 覆盖。
 
@@ -90,7 +90,7 @@ Model Config Rules 固定按以下顺序组合：
 effectiveModelRules = ModelConfigRules.composeEffective(sparkBuiltinModelRules, personalModelRules);
 ```
 
-其内部顺序是 `ZCode Built-in + Personal provider-model`。Personal JSON 只保存精确 Rule，物理排列
+其内部顺序是 `Forge Built-in + Personal provider-model`。Personal JSON 只保存精确 Rule，物理排列
 不改变精确 Rule 最后覆盖的语义。
 
 Rules 解析 Effective Provider Config 中的模型，不能先解析模型再追加 Account 或 Personal Provider
@@ -101,7 +101,7 @@ Overlay。`Effective` 只表示 Overlay/解析已经完成，不产生第二套�
 
 Spark Built-in Release 的 Provider/Rule 排列、Match/Exact Rule 写作层级、Endpoint 特化、证据边界和默认
 启用目录维护规范见
-[`registry/zcode-builtin-provider-config.md`](./registry/zcode-builtin-provider-config.md)。
+[`registry/forge-builtin-provider-config.md`](./registry/forge-builtin-provider-config.md)。
 
 模型历史回放、请求编码兼容与 Provider Access 产品协议的归属见
 [`registry/request-compatibility-and-access-protocols.md`](./registry/request-compatibility-and-access-protocols.md)。
@@ -269,7 +269,7 @@ Desktop continuous、Mobile replayable、Queue、snapshot 和 workspace identity
 
 - [`registry/registry.md`](./registry/registry.md)：Config 如何成为 Registry 和 Model。
 - [`registry/configuration.md`](./registry/configuration.md)：字段、Overlay、Visibility、Access、Rules 和存储。
-- [`registry/zcode-builtin-provider-config.md`](./registry/zcode-builtin-provider-config.md)：Built-in Provider/Model Rule 的发布维护规范。
+- [`registry/forge-builtin-provider-config.md`](./registry/forge-builtin-provider-config.md)：Built-in Provider/Model Rule 的发布维护规范。
 - [`registry/model-membership-and-enablement.md`](./registry/model-membership-and-enablement.md)：模型成员所有权、重名冲突、启停与 UI。
 - [`registry/model-creation.md`](./registry/model-creation.md)：ModelFactory、Adapter 和请求期鉴权。
 - [`model/model.md`](./model/model.md)：Model、ModelRequest、Options、生命周期和归因。

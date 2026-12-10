@@ -29,7 +29,7 @@
 
 **Interfaces:**
 
-- Consumes: `resolveToolCallIdentity(toolCall)` and `getZCodeToolFamilyForName(name)`.
+- Consumes: `resolveToolCallIdentity(toolCall)` and `getForgeToolFamilyForName(name)`.
 - Produces: canonical `TaskStop` identity with family `task-control`.
 
 - [x] **Step 1: Write the failing identity test**
@@ -89,7 +89,7 @@ Expected: all tests pass, including the existing assertion that lowercase `send_
 
 **Interfaces:**
 
-- Consumes: `ToolCallBlockRenderContext`, `ToolLayout`, `useZCodeIntl`.
+- Consumes: `ToolCallBlockRenderContext`, `ToolLayout`, `useForgeIntl`.
 - Produces: `SendMessageToolCallBlock(context)` and `TaskStopToolCallBlock(context)`.
 
 - [x] **Step 1: Write failing route/summary tests through ToolCallBlock**

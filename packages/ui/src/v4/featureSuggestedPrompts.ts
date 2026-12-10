@@ -140,7 +140,7 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
   {
     id: "feature-recvvsS2usyGu7",
     mode: "office",
-    iconUrl: `${ASSETS}/zcode-cua/icon.png`,
+    iconUrl: `${ASSETS}/forge-cua/icon.png`,
     iconStyle: "plugin",
     label: {
       cn: "Review a website’s complete first-time user journey",
@@ -255,7 +255,7 @@ export const featureSuggestedPrompts: FeatureRecommendedPrompt[] = [
   {
     id: "feature-recvvsPdvclWR1",
     mode: "office",
-    iconUrl: `${ASSETS}/zcode-cua/icon.png`,
+    iconUrl: `${ASSETS}/forge-cua/icon.png`,
     iconStyle: "plugin",
     label: {
       cn: "File my downloaded screenshots by month",

@@ -93,7 +93,7 @@ describe("child entry file", () => {
     expect(spawnCalls[0]!.args).toEqual(["--max-old-space-size=256", entryPath]);
     // Keeping them is the ruling: the directory doubles as the archive of each run’s actual executed body.
     const text = await readFile(entryPath, "utf8");
-    expect(text).toContain("// zcode dynamic workflow run dwfrun-1234");
+    expect(text).toContain("// forge dynamic workflow run dwfrun-1234");
     expect(text).toContain('export const payload = {"lowered":"return __host.args.x;","args":{"x":7},"run":{"id":"dwfrun-1234"},"maxOldSpaceSizeMb":256}');
     expect(text).toContain("export const start = ");
     // Only the harness writes a single `*`, never touching the project’s own .gitignore.

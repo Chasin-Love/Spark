@@ -6,7 +6,7 @@ import type {
   ConversationRow,
   ConversationSnapshot,
   ConversationTopicFrame,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { IServiceAccessor, IBroadcastService } from "@spark/services";
 import type { IPlatformService } from "@spark/shared";
 import { SparkIntlProvider } from "@/i18n/IntlProvider.js";

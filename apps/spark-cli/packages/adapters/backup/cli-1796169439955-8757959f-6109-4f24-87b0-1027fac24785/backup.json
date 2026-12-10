@@ -84,7 +84,7 @@
       "hash": "43cb677f6f2ba9776cf5db5259ee3053c9e138c8f1b8357c3aff6c34562f08b1"
     },
     {
-      "name": "zcode_database_identity",
+      "name": "forge_database_identity",
       "columns": [],
       "rows": 0,
       "hash": "b01c50b2b2885e1708b06a5b98f5d351de92fe46c046a808d47b4fd06867d4fd"

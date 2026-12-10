@@ -11,12 +11,12 @@ seeds the entire official plugin cache (about 1100 files, 100MB). Measured on a 
 | ---------------------------------------------- | ------ |
 | Cold HOME, first `workspace/readPresentation`  | 8–15 s |
 | Second `listProtocolSlashCommands` in the same process | ~0.8 s |
-| `zcode plugin list` (cold HOME, incl. CLI startup)    | 13.5 s |
-| `zcode plugin list` (cache ready, incl. CLI startup) | 4.2 s  |
+| `forge plugin list` (cold HOME, incl. CLI startup)    | 13.5 s |
+| `forge plugin list` (cache ready, incl. CLI startup) | 4.2 s  |
 
 ## Root-cause evidence
 
-- CPU profile call chain: `listProtocolSlashCommands` → `resolveZCodePlugins` → `resolveOfficialPluginRoots`
+- CPU profile call chain: `listProtocolSlashCommands` → `resolveForgePlugins` → `resolveOfficialPluginRoots`
   → `seedBundledOfficialPlugins` → `withOfficialPluginSeedLock`, where `writeFileSync`/`close` take about 6.9 s.
 - The seed runs synchronously on the CLI event loop the whole time (`apps/spark-cli/packages/bootstrap/src/app/bundled-plugins.ts`).
   A `session/create` arriving at the same time only starts about 50 ms after the seed ends, so the user's first message waits 8–15 s.

@@ -6,7 +6,7 @@ export type {
   PromptInput,
   ResolveLatestSessionOptions,
   ResumeOptions,
-  RunZCodeProtocolAgentOptions,
+  RunForgeProtocolAgentOptions,
   SendInputOptions,
   SendInputResult,
   SetLocaleResult,
@@ -73,10 +73,10 @@ export type {
   SparkPluginUpdateData,
   SparkPluginsOverviewData,
 } from "./plugins.js";
-export { runZCodeProtocolAgent } from "./zcode-protocol-entrypoint.js";
+export { runForgeProtocolAgent } from "./forge-protocol-entrypoint.js";
 // Exposed for the CLI's --output-format stream-json: it needs the same event
 // shape the protocol server emits, rather than inventing a second one.
-export { mapSessionEvent } from "./zcode-protocol/session-mapper.js";
+export { mapSessionEvent } from "./forge-protocol/session-mapper.js";
 export { prepareSparkTelemetryEnv, shutdownSparkTelemetry } from "./telemetry-bootstrap.js";
 export type { SessionTranscriptMessage, SessionTranscriptPart } from "./session-transcript.js";
 export { listSparkSessions, resolveLatestSession } from "./sessions.js";

@@ -13,12 +13,12 @@ Status: done
 与 Agent 进程）。桌面端只能连接和断开，断开后远端服务继续运行。UI 上没有任何停止或重启它的方式。
 
 - 远端服务卡死、状态错乱，或 Core 反复崩溃进入 `crash-loop-stopped` 后，自动恢复一直失败，设备停在“连接失败”。
-  用户只能自己登录服务器找进程手动 kill，或执行不熟悉的 `zcode restart`。而现有 `zcode restart` 只重启 Core，
+  用户只能自己登录服务器找进程手动 kill，或执行不熟悉的 `forge restart`。而现有 `forge restart` 只重启 Core，
   daemon 未运行、Supervisor 已死但有残留时直接失败，不能用来自救。
 - 用户在共享服务器上用完后，想停掉远端服务释放内存和 CPU，或满足运维对常驻进程的限制，但 UI 没有入口。
   “断开”只关闭本机连接，远端服务和任务继续运行。
-- 用户在远端手动执行 `zcode stop` 后，本机的自动恢复会在几秒内执行 `serve --daemon`，把服务重新拉起。
-- 现有 `zcode stop` 只回 ack，不等停止完成。由桌面端串联 `stop` 和 `serve --daemon` 会出现“报告成功，
+- 用户在远端手动执行 `forge stop` 后，本机的自动恢复会在几秒内执行 `serve --daemon`，把服务重新拉起。
+- 现有 `forge stop` 只回 ack，不等停止完成。由桌面端串联 `stop` 和 `serve --daemon` 会出现“报告成功，
   但最终没有远端服务在运行”的竞态。
 
 ## Solution
@@ -29,7 +29,7 @@ Status: done
   未连接、连接失败状态发起，主要用于自救。
 - **停止**：本机先停止自动恢复并断开，再停掉远端服务。设备变为“未连接”。之后用户点“连接”时，照常拉起远端服务。
 - 两个操作都先弹危险确认，列出将被中断的运行中任务。
-- 时序由远端 CLI 负责。`zcode stop --wait` 等到真正停止才返回；`zcode restart` 改为整棵进程树重启，
+- 时序由远端 CLI 负责。`forge stop --wait` 等到真正停止才返回；`forge restart` 改为整棵进程树重启，
   能从 `crash-loop-stopped` 恢复。桌面端只执行一条命令，命令返回就是最终结果。
 - 只在桌面端提供。手机远控和 Web 端只被动显示断线与恢复状态。
 - 停止不留持久标记。下次打开 Spark 是否自动重连（并因此拉起远端服务），仍由「启动时自动重连」开关决定。
@@ -41,7 +41,7 @@ Status: done
    重启：登记生命周期操作 flight（断线视为预期）→ 连接中 ──────┤
                                                           │ transport exec（SSH / WSL / Docker）
                                                           ▼
-                 远端 bin/zcode   stop --wait：锁释放且状态为 stopped 后返回
+                 远端 bin/forge   stop --wait：锁释放且状态为 stopped 后返回
                                   restart：停止整棵进程树 → serve --daemon → ready 后返回
                                                           │
    停止：保持未连接  ◀─────────────────────────────────────┤
@@ -113,7 +113,7 @@ Status: done
 33. 作为手机远控用户，我希望桌面停止或重启远端服务后，手机端显示断线与恢复状态，以便知道远程任务的情况。
 34. 作为 SSH、WSL、Docker 用户，我希望三种连接方式的行为一致，以便不用区分。
 35. 作为 WSL 或 Docker 用户，我希望重启后远端服务仍以原方式运行、不注册系统服务，以便不改变发行版或容器的环境。
-36. 作为在终端管理服务器的用户，我希望 `zcode stop --wait` 和 `zcode restart` 同样可用，以便在脚本中可靠地停止或重启服务。
+36. 作为在终端管理服务器的用户，我希望 `forge stop --wait` 和 `forge restart` 同样可用，以便在脚本中可靠地停止或重启服务。
 37. 作为通过 OS service 运行远端服务的用户，我希望停止后服务管理器不会自动拉起它，重启后仍由服务管理器托管，以便启动方式保持不变。
 
 ## Implementation Decisions
@@ -128,7 +128,7 @@ Status: done
   3. 保持原启动方式：OS service 继续由服务管理器托管，跳过服务注册的环境（WSL、Docker）继续 detached fallback。
 - `restart` 能从 `crash-loop-stopped`、`stop-failed` 且 `pid:null`、Supervisor 已死但残留锁或 socket 的状态恢复；
   新 Supervisor 重置崩溃预算。不检查运行中 Task，不自动恢复被中断的 Task。
-- Supervisor 控制协议删除 `restart`：它只重启 Core，唯一调用方是旧 `zcode restart`。
+- Supervisor 控制协议删除 `restart`：它只重启 Core，唯一调用方是旧 `forge restart`。
 - control 请求超时时返回新的公开错误码 `source-server-control-unresponsive`，不强杀 Supervisor（见 R3-ISSUE-032）。
   `stop-failed` 返回新的公开错误码 `source-server-stop-failed`。启动阶段失败沿用 `serve --daemon` 的现有错误分类。
 - 成功时 `stop --wait` 与 `restart` 输出最终 ServerStatus JSON；失败沿用 `{ok:false,error,code?,retryable?}`。
@@ -279,7 +279,7 @@ Status: done
   改为 `3.16.3`；前提是版本不低于 3.16.3 的首个正式版包含本合同。根版本暂不升级（由团队决定时间），升级前开发构建与 E2E 远端
   报 3.16.2，菜单禁用，R3A-BLD-10 / 11 需根版本不低于 3.16.3 才能运行。
 - 后续：[06](06-online-error-shown-as-failed.md) 操作失败但连接仍在时显示“连接失败”（needs-triage）。
-- MR 描述需注明：Supervisor 控制协议删除 `restart`，`zcode restart` 改为整棵进程树重启并输出最终 ServerStatus（提交 `ad37cd0289` 未带 `BREAKING CHANGE` 脚注）。
+- MR 描述需注明：Supervisor 控制协议删除 `restart`，`forge restart` 改为整棵进程树重启并输出最终 ServerStatus（提交 `ad37cd0289` 未带 `BREAKING CHANGE` 脚注）。
 
 ### 2026-10-27 版本门禁改为 3.17.0
 

@@ -8,7 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import type { SparkElicitationQuestion, SparkElicitationRequest } from "@spark/shared";
-import type { InteractionAutoResolution } from "@spark/shared/zcode-protocol-v4";
+import type { InteractionAutoResolution } from "@spark/shared/forge-protocol-v4";
 import { CheckIcon, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: a composer.mention group whose candidates come from an extension command.",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {

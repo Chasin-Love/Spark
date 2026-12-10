@@ -2,9 +2,9 @@
 
 ## Background
 
-Spark's default release form is still a standard Node.js CLI package: `dist/spark.cjs` plus `bin.zcode`. SEA is only an optional single-file distribution path, used to give environments without a preinstalled Node.js a standalone binary.
+Spark's default release form is still a standard Node.js CLI package: `dist/spark.cjs` plus `bin.forge`. SEA is only an optional single-file distribution path, used to give environments without a preinstalled Node.js a standalone binary.
 
-The current SEA script only copies `process.execPath`, so on macOS arm64 it can only generate `zcode-darwin-arm64`. This does not match the project's release goal of Windows, macOS and Linux.
+The current SEA script only copies `process.execPath`, so on macOS arm64 it can only generate `forge-darwin-arm64`. This does not match the project's release goal of Windows, macOS and Linux.
 
 ## Goals
 
@@ -20,7 +20,7 @@ The current SEA script only copies `process.execPath`, so on macOS arm64 it can 
 - Does not implement a full release pipeline, upload, compressed archive or package manager release.
 - Does not implement Windows Authenticode, macOS Developer ID, notarization or Linux package formats.
 - Does not support Alpine/musl as a first-batch SEA target.
-- Does not make the target config a `ZCODE_` environment variable.
+- Does not make the target config a `FORGE_` environment variable.
 
 ## Target contract
 
@@ -35,8 +35,8 @@ First-batch targets:
 
 Artifact naming:
 
-- Unix-like: `dist/zcode-<platform>-<arch>`
-- Windows: `dist/zcode-windows-<arch>.exe`
+- Unix-like: `dist/forge-<platform>-<arch>`
+- Windows: `dist/forge-windows-<arch>.exe`
 
 User interface:
 
@@ -93,18 +93,18 @@ The SEA build path is `node --experimental-sea-config <config>` to generate the 
 The SEA config must explicitly write:
 
 - `main`: the bundled CLI entry, currently `dist/spark.cjs`, resolved relative to the `packages/cli` working directory.
-- `output`: the preparation blob, currently `dist/zcode.sea.blob`.
+- `output`: the preparation blob, currently `dist/forge.sea.blob`.
 - `disableExperimentalSEAWarning`: `true`。
 - `assets`: OpenTUI runtime assets, bundled official plugin assets and the
   bundled skill pack. Official plugins are stored as raw files in the SEA blob,
   then extracted on startup into
-  `~/.spark/cli/plugins/cache/zcode-plugins-official/<plugin>/<version>/`.
+  `~/.spark/cli/plugins/cache/spark-plugins-official/<plugin>/<version>/`.
   They must not be imported into the Spark main bundle. Seeded official plugin
-  manifests are rewritten to use the hidden `__zcode-plugin-host` entrypoint so
+  manifests are rewritten to use the hidden `__forge-plugin-host` entrypoint so
   the cached MCP server runs on the SEA-embedded Node.js runtime. Third-party
   plugins are not automatically rewritten and keep their own declared command.
   The bundled skill pack (`packages/bundled-skills/skills/**`, collected by
-  `scripts/sea-bundled-skill-assets.mjs` under the `zcode-bundled-skills/`
+  `scripts/sea-bundled-skill-assets.mjs` under the `forge-bundled-skills/`
   prefix) is not a plugin: its manifest hash names the extraction directory
   `~/.spark/cli/bundled-skills/<hash>/`, every required file must be present or
   the build aborts, and a runtime hash mismatch refuses the pack.
@@ -140,7 +140,7 @@ snapshot, and the bundle file size is not directly treated as heap memory or RSS
 
 ## CLI version source
 
-The ordinary Node CLI bundle and the SEA binary must inject `__CLI_VERSION__` using the `version` of the repo root `package.json`. `packages/cli/package.json` is only workspace sub-package metadata, and cannot be the source of `zcode --version`, `zcode version`, `zcode doctor --json`, the Spark app-server initialization version field, the MCP client initialize `version`, or `session.version`.
+The ordinary Node CLI bundle and the SEA binary must inject `__CLI_VERSION__` using the `version` of the repo root `package.json`. `packages/cli/package.json` is only workspace sub-package metadata, and cannot be the source of `forge --version`, `forge version`, `forge doctor --json`, the Spark app-server initialization version field, the MCP client initialize `version`, or `session.version`.
 
 When the build script fails to read the root `package.json`, or `version` is not a non-empty string, it should abort the build and report the root version metadata anomaly. In a source test environment not passed through bundle injection, the runtime still keeps the `0.0.0` fallback, to make direct testing of `packages/cli/src/run.ts` convenient.
 
@@ -190,7 +190,7 @@ The official Windows `node.exe` is usually Authenticode-signed. When building a 
 - The Windows Authenticode removal covers PE32/PE32+, the unsigned no-op, tail certificate table truncation and the out-of-bounds directory error.
 - The OpenTUI runtime asset manifest covers the workspace runtime closure of `@spark/tui`, `@spark/i18n`,
   `@spark/contracts`, and excludes workspace source files.
-- The CLI bundle version injection reads the repo root `package.json`, and even if the version of `packages/cli/package.json` differs, the build-time version of `zcode --version` does not change.
+- The CLI bundle version injection reads the repo root `package.json`, and even if the version of `packages/cli/package.json` differs, the build-time version of `forge --version` does not change.
 - The `build:sea` script must first call the root `build:sea:prepare`; a regression test must prove that the root pnpm
   dependency graph of the prepare entry contains `@spark/session-control`, and does not contain the separately built `@spark/cli`.
 - When SEA checks workspace packages it only requires that the `dist` directory exists; packages with only subpath exports (such as

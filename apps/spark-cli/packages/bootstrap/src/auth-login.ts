@@ -174,7 +174,7 @@ export async function loginSparkCli(
                 Object.values(SHARED_SPARK_CREDENTIAL_KEYS).map((key) => [key, null]),
               ),
               [SHARED_SPARK_CREDENTIAL_KEYS.activeProvider]: providerId,
-              [SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken]: readyData.token,
+              [SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken]: readyData.token,
               [SHARED_SPARK_CREDENTIAL_KEYS.bigmodelAccessToken]: readyData.accessToken,
               ...(readyData.refreshToken
                 ? { [SHARED_SPARK_CREDENTIAL_KEYS.bigmodelRefreshToken]: readyData.refreshToken }

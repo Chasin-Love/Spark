@@ -25,8 +25,8 @@ import type {
   ConversationDelta,
   ConversationRow,
   ConversationRowTarget,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 const BASE_TIMESTAMP_MS = 1_700_000_000_000;
 const USAGE = { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 };

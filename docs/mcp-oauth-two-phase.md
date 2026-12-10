@@ -483,7 +483,7 @@ connecting record；失败时 failed record 替换 connecting record。禁止保
 
 ### 5.6 settings / session 双 lease 的 pending 投影
 
-settings adapter 与 session adapter 是独立 lease（`zcode-protocol-entrypoint.ts:115-133`），
+settings adapter 与 session adapter 是独立 lease（`forge-protocol-entrypoint.ts:115-133`），
 `connectionKey` 对非 workspace-isolated server 使用 `leaseId`（`pool.ts:317-328`）。因此 session 成为
 leader 时，settings follower 必须从共享 pending 键读取并把授权 URL 投影到自己的状态；现有状态更新只
 发生在当前 adapter 自己的 `onAuthorizationRequired` 回调里（`index.ts:770-785`），跨 lease 不可见。

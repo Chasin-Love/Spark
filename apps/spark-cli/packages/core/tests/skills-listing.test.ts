@@ -15,7 +15,7 @@ const skill = (name: string, description = `${name} skill`): SkillMetadata => ({
   directory: `/skills/${name}`,
   rootPath: "/skills",
   scope: "user",
-  source: "zcode",
+  source: "forge",
   safeToAutoLoad: true,
   frontmatterKeys: ["name", "description"],
 });

@@ -1,9 +1,9 @@
-// Re-home product (paving the way to delete zcodeChatMessages; same pattern as zcode-task-types-core).
-// This file carries the load-bearing types from the old message conversion layer (zcodeChatMessages/zcodeChatMessageHelpers) that the surviving stack
+// Re-home product (paving the way to delete forgeChatMessages; same pattern as forge-task-types-core).
+// This file carries the load-bearing types from the old message conversion layer (forgeChatMessages/forgeChatMessageHelpers) that the surviving stack
 // still consumes type-only: TaskChatMessage / TaskChatToolCall / TaskChatMessagePart.
 // Consumers: ToolCallBlocks(toolCallTree) / PermissionDialog / taskChangeSummary /
 // treemappingActivity / codeViewer / toolDisplay / toolError / the app-shell test injection channel.
-// Once the old message assembly runtime (zcodeChatMessages.ts) is deleted, this is the sole fact source for this type surface.
+// Once the old message assembly runtime (forgeChatMessages.ts) is deleted, this is the sole fact source for this type surface.
 import type {
   SparkAssistantMessagePart,
   SparkAssistantMessageFeedback,

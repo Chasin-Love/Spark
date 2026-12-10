@@ -68,7 +68,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
   let browserClientOutfile = "";
 
   beforeAll(async () => {
-    outputDirectory = await mkdtemp(join(tmpdir(), "zcode-node-repl-bundle-"));
+    outputDirectory = await mkdtemp(join(tmpdir(), "forge-node-repl-bundle-"));
     // The host artifact is built by this package; browser-client is still built by browser-use. Both bundles are ESM,
     // either could be blown up at load time by a CJS dependency, so both get the smoke.
     // The temp directory is not under a type=module package; .mjs guarantees direct spawn matches the semantics of the formal .js artifact.
@@ -135,7 +135,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
         expect(client.getNegotiatedProtocolVersion()).toBe("2026-07-28");
         expect(listed.tools.map((tool) => tool.name).sort()).toEqual(["js"]);
         const meta = {
-          "com.zcode/request-context": {
+          "com.forge/request-context": {
             runtime_scope: "main",
             session_id: "bundle-session",
           },
@@ -144,8 +144,8 @@ describe("node_repl host and browser-use runtime bundles", () => {
           name: "js",
           arguments: {
             code: [
-              "globalThis.__zcodeKernelMarker = 'FIRST';",
-              "require('node:events').__zcodeModuleMarker = 'FIRST';",
+              "globalThis.__forgeKernelMarker = 'FIRST';",
+              "require('node:events').__forgeModuleMarker = 'FIRST';",
               "'set';",
             ].join("\n"),
           },
@@ -155,7 +155,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
         const second = await client.callTool({
           name: "js",
           arguments: {
-            code: "({ kernel: typeof globalThis.__zcodeKernelMarker, module: typeof require('node:events').__zcodeModuleMarker });",
+            code: "({ kernel: typeof globalThis.__forgeKernelMarker, module: typeof require('node:events').__forgeModuleMarker });",
           },
           _meta: meta,
         });
@@ -219,7 +219,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
             timeout_ms: 10_000,
           },
           _meta: {
-            "com.zcode/request-context": { runtime_scope: "main", session_id: "bundle-session" },
+            "com.forge/request-context": { runtime_scope: "main", session_id: "bundle-session" },
           },
         });
 
@@ -264,7 +264,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
     ]);
 
     for (const bundle of [mcpBundle, browserClientBundle]) {
-      expect(bundle).toContain('createRequire as __zcodeCreateRequire } from "node:module"');
+      expect(bundle).toContain('createRequire as __forgeCreateRequire } from "node:module"');
     }
   });
 

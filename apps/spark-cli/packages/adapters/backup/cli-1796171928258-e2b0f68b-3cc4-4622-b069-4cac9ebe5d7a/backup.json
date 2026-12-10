@@ -187,7 +187,7 @@
       "hash": "b01c50b2b2885e1708b06a5b98f5d351de92fe46c046a808d47b4fd06867d4fd"
     },
     {
-      "name": "zcode_database_identity",
+      "name": "forge_database_identity",
       "columns": [
         "scope",
         "identity"

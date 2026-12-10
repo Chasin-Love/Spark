@@ -165,7 +165,7 @@ AND scoped Registry 中至少存在一个可创建的模型候选
 
 ### 3.3 暂不改 Task 数据库形态
 
-`ZCodeOffPeakTask.model` 和 `thoughtLevel` 是 Off-Peak Task 的产品持久化/API 边界，不是模型事实全集。本
+`ForgeOffPeakTask.model` 和 `thoughtLevel` 是 Off-Peak Task 的产品持久化/API 边界，不是模型事实全集。本
 Todo 不要求修改 SQLite 列或服务端任务接口：
 
 ```text

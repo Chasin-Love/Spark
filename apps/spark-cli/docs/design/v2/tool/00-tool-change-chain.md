@@ -92,7 +92,7 @@ an auto-detected selection with `dialect=cmd`, `path=ComSpec ?? cmd.exe` and the
 `CMD` to `cmd.exe`. The launch form is unchanged. The permission chain handles it as `cmd`: the read-only judgment and prefix rules are the same as before, Guarded starts matching dangerous commands by CMD
 syntax (before, `unsupported` let them through directly), and adb admission uses only CMD syntax. When the Shell is `cmd.exe` the environment announcement puts the
 CMD rules into the parentheses of the Shell line (both the full block and the update swapped into `cmd.exe`, see [meta-user-context](../loop/meta-user-context.md)). The tool name, schema, description and
-App protocol are unchanged; the tools segment bytes are unchanged. The `zcode.command_execution.shell_kind` of the agent trace changes from `other` to `cmd` for these users
+App protocol are unchanged; the tools segment bytes are unchanged. The `forge.command_execution.shell_kind` of the agent trace changes from `other` to `cmd` for these users
 (the same as a manually selected CMD). The branch in the permission code handling Windows `legacy-shell` is kept (Windows no longer produces it, to be cleaned up separately).
 For the rules and reasons see [Bash Effective Shell Snapshot](../../../../../../docs/runtime-tools/bash-effective-shell-snapshot.md).
 
@@ -224,8 +224,8 @@ Wording only changes (errors that are not wrapped, success outputs, or errors th
 - The per-issue list of InputValidationError adds the other issue lines, and nested extra parameters write out the path (`docs/model-tool-call-validation.md`).
 - Edit: the escaping note for old_string not found, `.ipynb`, file too large (03-edit.md). Read PDF `pages` format error (01-read.md).
 - SendMessage target does not exist (07-subagent.md).
-- No approval client: `ZCode requested permissions to use <Tool>, but you haven't granted it yet.`; Write / Edit write
-  `ZCode requested permissions to write to <file_path>, but you haven't granted it yet.`. Guarded mode still throws
+- No approval client: `Forge requested permissions to use <Tool>, but you haven't granted it yet.`; Write / Edit write
+  `Forge requested permissions to write to <file_path>, but you haven't granted it yet.`. Guarded mode still throws
   `No permission client configured for <Tool>`。
 - `disallowedTools` denies the whole tool: `Permission to use <Tool> has been denied.`. A denial from a project permission rule may apply only to some inputs,
   and the wording is unchanged.
@@ -603,7 +603,7 @@ For the full spec see Session identity compatibility in the root `docs/session-c
 
 ## Delete ReadSessionContext, add ReadTopicResource (2026-11-03)
 
-For the design see 0.8 of the root [Session tool design](../../../../../../docs/architecture/zcode-app-control-design.md).
+For the design see 0.8 of the root [Session tool design](../../../../../../docs/architecture/forge-app-control-design.md).
 
 - Deleted: `contracts/tools/read-session-context.ts`, the core handler, the extraction and topic original-text modules in `session-context` that served only this tool, the `read_session_context_*` model call telemetry, the corresponding CLI tests and E2E (O07, that item of the tool cross matrix). The `#sess_*` reminder is changed to point to the `sessionId` form of `ReadSession`.
 - Added `ReadTopicResource`: the managed module `topic-resource-tool` (`core/src/tool/topic-resource/`, with schema, the resource read implementation and CONTRACT.md; the handler is in `tool/handlers/read-topic-resource.ts`). `contract.ts` defines the input `{ inputId?, messageId, index? }` and the output `{ status, path, fileName, mime, bytes, messageId, index }`; the core handler reuses the original topic resource authorization and managed persistence; it is registered only when `topicResourcePort` is injected at runtime (App-managed sessions), does not belong to the dynamic workflow gray gate, `shouldDefer: true`; `readOnly: false`, `sideEffectScope: "session"`, no approval needed; permission name `session.topic_resource.read`; the workflow actor is disabled.
@@ -739,7 +739,7 @@ and the rest fell into the fallback card and had their first letter capitalized.
 No alias is kept; the permission rule name `session_control.<method>` is unchanged (changing it would invalidate the user's saved approvals a second time).
 The schema, permission, result budget, timeout and V4 projection are unchanged, and only the tools segment of new requests is affected (cache invalidated once).
 Note the build order: the bootstrap test fetches the registry via the dist of `@spark/core`, so after the rename `pnpm build` must be run first and then the tests, otherwise the assertions get the old names.
-For the spec see [Session control design 0.12](../../../../../../docs/architecture/zcode-app-control-design.md).
+For the spec see [Session control design 0.12](../../../../../../docs/architecture/forge-app-control-design.md).
 
 Unified tool names (2026-11-02): the model sees only one set of names, the `cli_` / `app_` prefixes are deleted and no alias is kept. There are
 `ListSessions`、`ReadSession`、`CreateSession`、`ForkSession`、`SendToSession`、
@@ -750,7 +750,7 @@ the input schema is chosen by the running position of the trusted assembly (stan
 operation of wait); exactly one of the two is required, resolved by the trusted side and executed under the original authorization. The standalone CLI's
 list/read read the local CLI session library and do not require an owner; write tools still act only on roots managed by this process. ToolSearch,
 deferred exposure, result budget and V4 projection follow the original chain, and the name change only affects the tools segment of new requests (cache invalidated once).
-See section 0 of the root [Session control design](../../../../../../docs/architecture/zcode-app-control-design.md) for details.
+See section 0 of the root [Session control design](../../../../../../docs/architecture/forge-app-control-design.md) for details.
 
 Cross-project discovery fix: App `listProjects` / `listSessions` by default read the connected sources and project entries granted by the Host,
 and are no longer narrowed by the caller project or temporary workspace. The read-only discovery scope is separated from the `allowedScopes` of body/execution/organization/navigation;
@@ -763,7 +763,7 @@ and other operations reuse the original tool approval and owner guard. By defaul
 
 End-to-end coverage completed: the 12 App-managed tools and the 8 standalone CLI tools are each verified through the actual tool entry, reusing the existing owner, approval and persistent storage. An App cross-session send must have the source session injected by the trusted Host, persisted with the canonical input and projected to the existing bubble source hint; resume and phone reads keep the same source, and a non-user send must not default to being typed by the user in person. Tests first cover the missing-send-source regression and then fix the necessary wiring; the model fixture decides only the tool request and does not replace the tool result or business state. The body pagination of `ReadSession` starts from the earliest message and reads backwards with a cursor, and cannot reuse the default tail window, which would make the first page miss messages.
 
-Implemented per the root [Session control design](../../../../../../docs/architecture/zcode-app-control-design.md).
+Implemented per the root [Session control design](../../../../../../docs/architecture/forge-app-control-design.md).
 The standalone CLI registers 8 in common, and the App-managed runtime additionally registers the 4 App-only ones; the running position comes from the trusted assembly and does not accept model parameter switching.
 The new tools are deferred built-in tools, declaring strict input/output schemas, searchHint, read-only/side effects, permission,
 result budget, timeout and cancellation; they are handled along the common executor, ToolSearch, tool lifecycle and V4 projection, with no UI special cases added.
@@ -796,7 +796,7 @@ new cases enter pending by the root lifecycle workflow and are not promoted auto
 
 ## Session control: retry identity when the receipt cannot be delivered, and the ListModels registration condition (2026-11-05)
 
-For the spec see root [Session control design 0.15](../../../../../../docs/architecture/zcode-app-control-design.md).
+For the spec see root [Session control design 0.15](../../../../../../docs/architecture/forge-app-control-design.md).
 
 **Retry identity.** 0.14 made the tool layer inject `retryOf ?? toolCallId` as the request identity and return it in the receipt, but when the call
 timed out or was cancelled before the handler returned there was no receipt, the model could not get the identity and could only start a new request, thereby creating the session or sending the message twice. Chain:
@@ -1254,7 +1254,7 @@ Immediate send while running: after preempting the Core foreground execution, th
 
 ### Browser Use of dynamic workflow subagents
 
-2026-09-30: the `mcp__node_repl__js` of a dwf subagent can drive the built-in browser. The tool definition, schema, permission and node_repl MCP process are unchanged; what changes is the assembly of the host-side browser port: the actor runtime gets a child port derived from the parent session port via `BrowserControlPort.forChildSession`, the protocol broker resolves the child session's workspace / clientMode to the parent session by registration, and the `sessionId` sent down is still the child session's own (desktop tab ownership); on run dispose `closeSession({ closeTabs: true })` closes all tabs of the subagent and revokes the registration. The connection memory of the protocol broker and the child session registration are shared per server context (the process-level node_repl instance and each app's instance used to keep one copy each, so the lifecycle never reached the desktop). The skill port of the subagent adds the plugin skill root (`control-browser`), excluding the bundled `dynamic-workflows`. The core `Agent` subagent was then still blocked by the node_repl broker with `runtimeScope: "subagent"` (lifted on 2026-10-09, see the next section), and the legacy `Workflow` child gets no port. For the contract see "Subagent sessions" in `packages/dynamic-workflow/docs/execution-engine.md` and contract 4 of the root `docs/zcode-protocol-model-backed-control-requests.md`.
+2026-09-30: the `mcp__node_repl__js` of a dwf subagent can drive the built-in browser. The tool definition, schema, permission and node_repl MCP process are unchanged; what changes is the assembly of the host-side browser port: the actor runtime gets a child port derived from the parent session port via `BrowserControlPort.forChildSession`, the protocol broker resolves the child session's workspace / clientMode to the parent session by registration, and the `sessionId` sent down is still the child session's own (desktop tab ownership); on run dispose `closeSession({ closeTabs: true })` closes all tabs of the subagent and revokes the registration. The connection memory of the protocol broker and the child session registration are shared per server context (the process-level node_repl instance and each app's instance used to keep one copy each, so the lifecycle never reached the desktop). The skill port of the subagent adds the plugin skill root (`control-browser`), excluding the bundled `dynamic-workflows`. The core `Agent` subagent was then still blocked by the node_repl broker with `runtimeScope: "subagent"` (lifted on 2026-10-09, see the next section), and the legacy `Workflow` child gets no port. For the contract see "Subagent sessions" in `packages/dynamic-workflow/docs/execution-engine.md` and contract 4 of the root `docs/forge-protocol-model-backed-control-requests.md`.
 
 ### Browser Use of Agent subagents
 
@@ -1380,7 +1380,7 @@ MCP dynamic tools also need additional confirmation:
   `initialize`, notification, `ping`, `tools/list`, the GET probe and `tools/call` must all obtain and inject the
   current identity header per request; the server still performs execution authorization only at `tools/call`, and a catalog, connected status, cached descriptor
   or past success must not serve as execution authorization. A trusted official stdio MCP likewise must, in `server/discover`, `initialize`,
-  notification, `ping`, `tools/list` and `tools/call`, put the current identity payload in `params._meta["com.zcode/official-mcp-auth"]`,
+  notification, `ping`, `tools/list` and `tools/call`, put the current identity payload in `params._meta["com.forge/official-mcp-auth"]`,
   and putting credentials in the process env is forbidden. A call with no identity or no entitlement at call time should return a structured tool error,
   and must not in turn set the server to failed or remove the advertised tools. An ordinary HTTP/stdio MCP must not get the official credential channel.
 - At registration the server-level execution policy must be kept, such as `timeoutMs`. A long-task MCP server must not be cut off by a hard-coded short timeout in the core bridge; the bridge should project the timeout on the descriptor onto `ToolEntry.metadata.timeoutMs`, `timeout.defaultMs` and the actual `McpPort.callTool` options.
@@ -1398,9 +1398,9 @@ MCP dynamic tools also need additional confirmation:
 - The version probe of an explicit modern protocol pin is the only negotiation path, and must inherit the server's full connection `timeoutMs`; only the `auto` mode that allows legacy fallback may use a bounded short probe. A pin probe timeout must not masquerade as a legacy server or silently drop tools.
 - The call timeout the MCP server itself enforces must stay consistent with the `tools/list` description, input schema and the specific tool spec; when changing the default value, execution and the model wording must be driven by the same named constant, with a contract test preventing the two from drifting.
 - The provider-visible description of an optional timeout field cannot only state the field type; it must give a decision rule the model can act on, including when a value must be passed explicitly, how to reserve overhead for the expected execution time, and that a call should be split when it exceeds the limit.
-- An MCP server may declare a namespaced `zcode/errorPresentation: "message-only"` in the result `_meta`, asking the generic bridge to project the content directly on `isError: true`, without adding the `MCP tool returned an error:` wrapper. This capability only controls the model-visible wording, and must not be treated as the failure state itself; the failure fact still follows the standard MCP `isError`. The `node_repl` production side must not declare `message-only`: it writes the sanitized structured `run.error.message` directly into content, and lets the generic bridge project the stable `MCP tool returned an error:` prefix, so that analysis chains that do not read the private `_meta` can tell success from failure. An error result must not mix in the error type, `at ...` stack frames or REPL logs from before the failure. The generic bridge is forbidden to branch by `serverName` or parse the specific error body. This adjustment does not modify `ToolResultPayload`, session event, persistence, UI or the desktop continuous / web remote replayable chain. The dev-mode desktop agent build must rebuild the `@spark/browser-use-plugin` runtime in step, ensuring the plugin cache hash can sense this kind of production-side change.
+- An MCP server may declare a namespaced `forge/errorPresentation: "message-only"` in the result `_meta`, asking the generic bridge to project the content directly on `isError: true`, without adding the `MCP tool returned an error:` wrapper. This capability only controls the model-visible wording, and must not be treated as the failure state itself; the failure fact still follows the standard MCP `isError`. The `node_repl` production side must not declare `message-only`: it writes the sanitized structured `run.error.message` directly into content, and lets the generic bridge project the stable `MCP tool returned an error:` prefix, so that analysis chains that do not read the private `_meta` can tell success from failure. An error result must not mix in the error type, `at ...` stack frames or REPL logs from before the failure. The generic bridge is forbidden to branch by `serverName` or parse the specific error body. This adjustment does not modify `ToolResultPayload`, session event, persistence, UI or the desktop continuous / web remote replayable chain. The dev-mode desktop agent build must rebuild the `@spark/browser-use-plugin` runtime in step, ensuring the plugin cache hash can sense this kind of production-side change.
 - A standard media result should not be downgraded unconditionally to a text placeholder. An `image` block should enter the provider-neutral `ModelMessageContent`, so that screenshot/visual inspection MCP capabilities are consistent with the built-in `Read` image path; unsupported media then returns a short placeholder and is bound by the result budget.
-- The final raster of the official CUA is part of the coordinate input, and is not ordinary optimizable media. Only an official `zcode-cua` descriptor that passes Host authority validation may enable this path; each image must be immediately followed by an exact-shape `image_ref {frame_id,width,height,actionable}`, and the bridge must validate canonical base64, the PNG/JPEG file header, MIME, the actual size, the 200 KiB limit and the uniqueness of `frame_id` within one result, and keep the bytes and block order unchanged. The `PostToolUse` hook text is an attachment after this batch of tool results, does not enter the protected result, and cannot replace or reorder the media pair. When any validation fails, all CUA image/image_ref in this result must be removed atomically and an error returned, and keeping only the reference, only the image, or falling back to an artifact/text placeholder is forbidden. A third-party MCP of the same name still goes through the generic result budget, and cannot get the exemption.
+- The final raster of the official CUA is part of the coordinate input, and is not ordinary optimizable media. Only an official `forge-cua` descriptor that passes Host authority validation may enable this path; each image must be immediately followed by an exact-shape `image_ref {frame_id,width,height,actionable}`, and the bridge must validate canonical base64, the PNG/JPEG file header, MIME, the actual size, the 200 KiB limit and the uniqueness of `frame_id` within one result, and keep the bytes and block order unchanged. The `PostToolUse` hook text is an attachment after this batch of tool results, does not enter the protected result, and cannot replace or reorder the media pair. When any validation fails, all CUA image/image_ref in this result must be removed atomically and an error returned, and keeping only the reference, only the image, or falling back to an artifact/text placeholder is forbidden. A third-party MCP of the same name still goes through the generic result budget, and cannot get the exemption.
 - The official CUA structured result is represented inside the Host only by `modelContentProtection=official_cua_frame_v1`; do not add or restore a parallel preserve boolean. `returnedBytes` is the only aggregate of text and real media payload, hook text does not enter the tool result and is not counted in it; do not depend on a second `mediaBytes` mirror state.
 - The CUA SDK inside the shared `node_repl` must not submit the producer's legacy MCP text envelope to the model as is. A successful plain-text action/metadata result is normalized into SDK fields only in the Worker; if app-display `_meta` or action-state still needs to be passed to the Host, the structured sink must use a sideband projection with empty `content`. Only an error or a protected image/`image_ref` result may carry model-visible `content`. This way the `nodeRepl.write(state.text)` at the end of the same cell is the only AX text source, and does not stack with the action receipt or the `content`/`text`/`message` mirror.
 - Before the official CUA plugin-host restores the broker token it validates only the real authority facts: the bundled official plugin id, the captured authority/token, and a socket exactly equal to the captured value. `--permission-mode product` / `--backend broker` never took part in producer runtime decisions, and must no longer be injected or treated as a security credential; when injecting the canonical socket the old labels before the `--` terminator must be cleared, and a mixed-version config cannot keep passing a fake security state to the producer. The absence or drift of any real credential must still fail closed before import.
@@ -1425,7 +1425,7 @@ Plugin-compatible dynamic tools also need additional confirmation:
   and after the private file is saved, cleared or corrupted the execution parameters are recomputed, and an old repo value must not be trusted automatically.
 - The MCP tool surface of an official built-in plugin is declared by each plugin's own MCP server schema,
   such as `ios-simulator` and `android-emulator`. When adding an official plugin,
-  `.zcode-plugin/plugin.json`, the cache seed, the SEA asset manifest, the skill/command
+  `.forge-plugin/plugin.json`, the cache seed, the SEA asset manifest, the skill/command
   wording and the bootstrap/plugin tests must be updated together, ensuring that the
   `mcp__<normalized-server>__<tool>` name the model sees is consistent with the server actually started from the cache.
 - The target-class tools of the official Android plugin must cover both USB real devices and emulators.
@@ -1740,8 +1740,8 @@ Common locations:
 - `packages/adapters/src/model/registry.ts`
 - `packages/adapters/src/model/catalog*.ts`
 - `apps/spark-cli/packages/bootstrap/src/model-factory.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/types.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/types.ts`
 
 Checklist:
 
@@ -1935,7 +1935,7 @@ Common locations:
 - `packages/tui/src/app-events.ts`
 - `packages/tui/src/app-tool-transcript.ts`
 - `packages/tui/src/app-copy.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/*`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/*`
 - `packages/debug/*`
 - `docs/design/v2/debug-*.md`
 
@@ -1977,7 +1977,7 @@ Checklist:
 
 Checklist:
 
-- New configuration should prefer config/session/project/CLI arguments; a spec must be written before adding a new `ZCODE_` environment variable.
+- New configuration should prefer config/session/project/CLI arguments; a spec must be written before adding a new `FORGE_` environment variable.
 - Do model capability, provider kind, MCP capability, plugin namespace and subagent tool pool affect tool visibility?
 - When deleting an old implementation, are export entries, tests, docs, migration and legacy aliases handled in sync?
 - A dynamic tool / MCP tool must go through capability declaration, schema normalization, namespace isolation and permission gating.
@@ -2110,7 +2110,7 @@ For example Todo. Key checks:
 - `readOnly` is only for inspection-type tools that do not change session/workspace/system/network state. A tool that writes session state should declare `sideEffectScope: "session"` and set permissions according to whether it is allowed in plan mode; do not label a session mutation as read-only just to skip approval.
 - `allowedInPlanMode` may only explicitly allow control-type tools with `sideEffectScope: "session"`, `destructive: false` and `needsApproval: false`; it cannot allow a workspace/system/network side effect, and cannot override global/project deny/ask rules. A typical use is a child runtime writing to its coordinator's session-local response queue.
 - A session-state tool used to complete a long-running target/goal must write "a plan, todo, checklist, phase completion, an exhausted budget or stopping work is not evidence of completion" into the model-visible description or prompt, and require the model to complete an audit based on real artifacts, command output, tests, PR state or user confirmation.
-- If the result of a session-state tool needs two-stage confirmation, for example a goal completion verifier, prefer making the verifier a runtime gate and a configurable switch, without adding persisted state; it must define the model's continue prompt when the verifier fails, stable status events, UI/Spark app-server status projection and test coverage. The existing long-running goal is still projected to old clients through the compatibility event `target_changed` and Spark app-server `_meta.zcode.target`; the only model-visible goal tool currently is `GoalRead`, and model-visible state-changing tools such as `GoalCreate` / `GoalUpdate` / `Target*` must not be added or restored.
+- If the result of a session-state tool needs two-stage confirmation, for example a goal completion verifier, prefer making the verifier a runtime gate and a configurable switch, without adding persisted state; it must define the model's continue prompt when the verifier fails, stable status events, UI/Spark app-server status projection and test coverage. The existing long-running goal is still projected to old clients through the compatibility event `target_changed` and Spark app-server `_meta.forge.target`; the only model-visible goal tool currently is `GoalRead`, and model-visible state-changing tools such as `GoalCreate` / `GoalUpdate` / `Target*` must not be added or restored.
 
 ### Discovery-backed instruction tool
 
@@ -2163,7 +2163,7 @@ The model-visible tool name of the official CUA may only use the canonical serve
 `mcp__computer-use__*`. When a model occasionally rewrites the hyphen as an underscore, it may only, once all of the following conditions are met, add to
 `ToolEntry` a one-way runtime alias `mcp__computer_use__*`:
 
-- the descriptor comes from the official `zcode-cua` server that has passed Host authority validation;
+- the descriptor comes from the official `forge-cua` server that has passed Host authority validation;
 - the server name exactly equals the official canonical name, and provenance must not be inferred back from the tool name;
 - the alias does not enter `ToolRegistry.toContracts()`, the provider request, the system prompt, the manifest
   or persisted events;
@@ -2411,7 +2411,7 @@ tool requests do not park / no deadlock / ensureSession window), `bootstrap/test
 and its three answers of `retuneConcurrency` (including `null` falling to the ceiling, out-of-range clamp, and pending with no engine answering `not_live`),
 `core/tests/amend-workflow-permission.test.ts` (routing, the three rejections, the two verbatim replies) and
 `dynamic-workflow-run-settings.test.ts` (the same route on the GUI side),
-`packages/shared/test/zcodeProtocol.test.ts` and the reducer cases for `run-caps-changed`,
+`packages/shared/test/forgeProtocol.test.ts` and the reducer cases for `run-caps-changed`,
 `packages/ui/test/createWorkflowToolCallBlock.test.ts`、`workflowTurnDigests.test.ts`、
 `workflowRunSidePane.test.ts` and `workflowRunSettingsPopover.test.ts` (tool row, no card, popup wording). For the decision see "Retuning a live run" in `docs/dynamic-workflow/concurrency.md` at the repo root and
 `docs/dynamic-workflow/launch.md`「Changing only the parallelism of a live run」。
@@ -2531,7 +2531,7 @@ otherwise the tool card can only show a generic icon. Chain and criteria:
   `images` therefore become optional: a pure-action cell has no screenshot but still needs to project the identity. The kind name is kept (renaming would make
   already-persisted rows be stripped whole by the strict schema).
 - The fact can only come from the host: the CUA bridge of node-repl-host reads the producer `_meta` from the broker response and writes it to
-  `NodeReplRunResult.cuaApp`, which `toMcpRunResult` then lands in `_meta["zcode/nodeReplCuaApp"]`.
+  `NodeReplRunResult.cuaApp`, which `toMcpRunResult` then lands in `_meta["forge/nodeReplCuaApp"]`.
   Producer keys sent through the sandbox's writable channels must be deleted (`nodeRepl.setResponseMeta` /
   `nodeRepl.emitStructuredResult` are both on the model-visible globals), handled the same as
   `SPARK_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY`。
@@ -2597,7 +2597,7 @@ and the runtime strict schema accepts it as optional. An old agent does not back
 
 Contracts: `PermissionBrokerResult.inputAdjustments?` (contracts/interfaces/permission.port.ts),
 `WorkflowSettingsAdjustmentSchema` and `WorkflowAdjustableSettingsSchema` (contracts/tools/workflow-settings.ts,
-the runtime schema of each of the two tools extends it); the bootstrap-side answer reading is in `zcode-protocol/workflow-settings-answer.ts`;
+the runtime schema of each of the two tools extends it); the bootstrap-side answer reading is in `forge-protocol/workflow-settings-answer.ts`;
 core: `ToolEntry.applyInputAdjustments?`, `ToolExecutionContext.inputAdjustments?`, the executor's application step is in
 `tool/executor/permission-input-adjustments.ts`, and the two tools share `handlers/workflow-settings-adjustment.ts`.
 Deny, Refine, a PermissionRequest hook winning, legacy v3, and TUI / headless auto-allow all carry no adjustments. The tool output shape,
@@ -2968,7 +2968,7 @@ the `cmd`/`legacy-shell` dialects are now judged by the CMD read-only policy, in
   `status: "async_launched"` and the launch receipt. Fields in old session history are not rewritten, and the read side stays compatible.
 - A workflow child session (`taskType: "workflow_child"`, for example a node of `/expert`) always runs as off: the node reads the reply of one turn only,
   and a completion notice after a background subagent has no reader.
-- `zcode -p`, `--target`, `-p "/goal …"` and `-p "/expert …"` all do not exit before background work ends, whatever the switch value; for the rule see the root directory
+- `forge -p`, `--target`, `-p "/goal …"` and `-p "/expert …"` all do not exit before background work ends, whatever the switch value; for the rule see the root directory
   `docs/dynamic-workflow/launch.md`「Headless runs」。
 - Cache: when on, the tools segment bytes change, so after the upgrade each main session's first request invalidates the cache once; a subagent has no Agent tool, so its tools segment is unchanged.
   History already sent (foreground hand-back) is replayed as is by `metadata.modelContent` and not rewritten.
@@ -2976,7 +2976,7 @@ the `cmd`/`legacy-shell` dialects are now judged by the CMD read-only policy, in
 
 ## Strip fields added later from legacy session events (2026-11-06)
 
-The legacy v1 `session/events` is produced by `bootstrap/src/zcode-protocol/session-mapper.ts` spreading the CLI event's payload as a whole, and the App side is a strict schema with a whole-page `safeParse`. A field added later to the CLI event that the legacy schema does not declare has to be stripped in the mapper, not by changing the App's schema (an old desktop already installed would fail on the whole page just the same). This change adds two: `readOnly` and `sideEffectScope` of `ToolCallStarted` (the resolved side-effect capability, used only by core and dynamic-workflow), and `fullAccessSupported` of `PermissionRequested` (used only by v4 approval). The consequence of missing it: the App's `readSession(view: "summary")` reads `executionId` through events, and a running session that has called a tool reports a ZodError and cannot be interrupted (runtime evidence from 2026-11-06 PLM-JARVIS-2; the sample plugin Jarvis has been moved out to the marketplace repo, and that E2E has been deleted). The regression is guarded by `bootstrap/tests/session-mapper-legacy-strip.test.ts`. From now on, when adding a field to a tool or permission event, also decide whether the legacy mapper should strip it.
+The legacy v1 `session/events` is produced by `bootstrap/src/forge-protocol/session-mapper.ts` spreading the CLI event's payload as a whole, and the App side is a strict schema with a whole-page `safeParse`. A field added later to the CLI event that the legacy schema does not declare has to be stripped in the mapper, not by changing the App's schema (an old desktop already installed would fail on the whole page just the same). This change adds two: `readOnly` and `sideEffectScope` of `ToolCallStarted` (the resolved side-effect capability, used only by core and dynamic-workflow), and `fullAccessSupported` of `PermissionRequested` (used only by v4 approval). The consequence of missing it: the App's `readSession(view: "summary")` reads `executionId` through events, and a running session that has called a tool reports a ZodError and cannot be interrupted (runtime evidence from 2026-11-06 PLM-JARVIS-2; the sample plugin Jarvis has been moved out to the marketplace repo, and that E2E has been deleted). The regression is guarded by `bootstrap/tests/session-mapper-legacy-strip.test.ts`. From now on, when adding a field to a tool or permission event, also decide whether the legacy mapper should strip it.
 
 ### Session-level status capsule lifecycle
 

@@ -31,18 +31,18 @@ export async function buildDesktopAgentBytecode({
   if (env.SPARK_E2E_COVERAGE === "1") throw new Error("Coverage builds must not enable the bytecode experiment");
   const directory = dirname(entryPath);
   const temporary = join(directory, `.bytecode-${randomUUID()}`);
-  const loaderPath = join(directory, "zcode.bytecode.cjs");
+  const loaderPath = join(directory, "forge.bytecode.cjs");
   try {
     const { stdout } = await execFileAsync(electronPath, [compilerPath, entryPath, temporary], {
       env: { ...env, ELECTRON_RUN_AS_NODE: "1", NODE_OPTIONS: "" },
       maxBuffer: 1024 * 1024,
     });
     const metadata = JSON.parse(stdout);
-    const bytecodeFile = `zcode.bytecode-${metadata.bytecodeSha256}.jsc`;
+    const bytecodeFile = `forge.bytecode-${metadata.bytecodeSha256}.jsc`;
     const bytecodePath = join(directory, bytecodeFile);
     const runtimeSource = await readFile(runtimeSourcePath);
     const runtimeHash = createHash("sha256").update(runtimeSource).digest("hex");
-    const runtimeFile = `zcode.bytecode-runtime-${runtimeHash}.cjs`;
+    const runtimeFile = `forge.bytecode-runtime-${runtimeHash}.cjs`;
     metadata.bytecodeFile = bytecodeFile;
     metadata.sourceFile = basename(entryPath);
     // Write the immutable dependencies first and atomically replace the entry last; on failure the last working loader can still find its own bytecode.

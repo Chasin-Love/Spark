@@ -17,7 +17,7 @@ import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { WorkspaceHookMutationError } from "@spark/shared/workspace-hook-mutation";
 
 export type * from "./workspace-hook-review-types.js";

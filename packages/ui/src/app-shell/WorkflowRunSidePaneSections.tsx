@@ -15,7 +15,7 @@ import {
   SlidersHorizontalIcon,
   SquareIcon,
 } from "lucide-react";
-import type { WorkflowRunState, WorkflowRunUsage } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState, WorkflowRunUsage } from "@spark/shared/forge-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";

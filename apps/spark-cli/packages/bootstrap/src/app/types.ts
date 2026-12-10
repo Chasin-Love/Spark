@@ -116,7 +116,7 @@ import type { EffectiveModelSelectionResult } from "@spark/shared/model-selectio
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookTrustRevokeTarget,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { ModelProviderSourceTitle } from "../model-config.js";
 import type { SparkInstalledPluginData } from "../plugins.js";
 import type { SessionTranscriptMessage } from "../session-transcript.js";
@@ -903,7 +903,7 @@ export interface ResolveLatestSessionOptions {
   sessionStore?: SessionStorePort;
 }
 
-export interface RunZCodeProtocolAgentOptions {
+export interface RunForgeProtocolAgentOptions {
   /** The entry owns the exit deadline; bootstrap only orchestrates cancellation and resource cleanup, never exits the process directly. */
   lifecycle?: {
     readonly signal: AbortSignal;

@@ -3,7 +3,7 @@ import { searchPluginCatalog } from "../src/plugin-discovery/search.js";
 import { createPluginDiscoveryPort } from "../src/plugin-discovery/port.js";
 import type { PluginDiscoveryContext, PluginDiscoveryCandidate } from "@spark/contracts";
 
-const pluginId = "mail@zcode-plugins-official";
+const pluginId = "mail@spark-plugins-official";
 const candidate: PluginDiscoveryCandidate = {
   pluginId,
   name: "mail",
@@ -28,7 +28,7 @@ describe("official plugin discovery", () => {
     const catalog = [
       candidate,
       { ...candidate, pluginId: "mail@personal" },
-      { ...candidate, pluginId: "restore-legacy-sessions@zcode-plugins-official" },
+      { ...candidate, pluginId: "restore-legacy-sessions@spark-plugins-official" },
     ];
     for (const query of ["邮件", "EMAIL", "收件箱"]) {
       expect(searchPluginCatalog(catalog, { query }, false).plugins.map((p) => p.pluginId)).toEqual(
@@ -40,7 +40,7 @@ describe("official plugin discovery", () => {
   it("paginates deterministically and rejects a cursor from a different query or catalog", () => {
     const catalog = Array.from({ length: 14 }, (_, i) => ({
       ...candidate,
-      pluginId: `mail-${i}@zcode-plugins-official`,
+      pluginId: `mail-${i}@spark-plugins-official`,
     }));
     const first = searchPluginCatalog(catalog, { query: "email" }, true);
     expect(first.plugins).toHaveLength(10);
@@ -57,7 +57,7 @@ describe("official plugin discovery", () => {
   const entry = (name: string, fields: Partial<PluginDiscoveryCandidate> = {}) => ({
     ...candidate,
     name,
-    pluginId: name + "@zcode-plugins-official",
+    pluginId: name + "@spark-plugins-official",
     displayNameI18n: {},
     examplePrompts: [],
     description: "",
@@ -73,7 +73,7 @@ describe("official plugin discovery", () => {
       entry("c", { description: "pdf pdf pdf" }),
     ];
     expect(names(entries, "ＰＤＦ").slice(0, 2)).toEqual(["pdf", "b"]);
-    expect(names(entries, "PDF@zcode-plugins-official")[0]).toBe("pdf");
+    expect(names(entries, "PDF@spark-plugins-official")[0]).toBe("pdf");
     expect(names(entries, "official")).toEqual([]);
   });
   it("uses Han bigrams without joining across punctuation or field boundaries; Latin terms are whole words", () => {
@@ -247,7 +247,7 @@ describe("plugin install confirmation", () => {
     for (const id of [
       "mail@personal",
       "https://example.com/plugin.zip",
-      "restore-legacy-sessions@zcode-plugins-official",
+      "restore-legacy-sessions@spark-plugins-official",
     ]) {
       expect(await deps.port.suggest({ pluginId: id, reason: "mail" }, context())).toMatchObject({
         status: "unavailable",

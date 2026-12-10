@@ -111,10 +111,10 @@ native-search-tools/
 Microsoft 预编译归档的上游下载地址为 `https://github.com/microsoft/ripgrep-prebuilt/releases/download/v14.1.1-1/`。内网静态服务的目标目录固定为：
 
 ```text
-/Users/dev/shared/zcode/deps/native-search-tools/ripgrep-v14.1.1-1/
+/Users/dev/shared/forge/deps/native-search-tools/ripgrep-v14.1.1-1/
 ```
 
-对应默认 HTTP base URL 为 `http://intranet.example.invalid:12345/zcode/deps/native-search-tools/ripgrep-v14.1.1-1/`。需要原样镜像的归档为：
+对应默认 HTTP base URL 为 `http://intranet.example.invalid:12345/forge/deps/native-search-tools/ripgrep-v14.1.1-1/`。需要原样镜像的归档为：
 
 | 目标          | Microsoft 归档                                        | SHA-256                                                            |
 | ------------- | ----------------------------------------------------- | ------------------------------------------------------------------ |

@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import { DEFERRED_TOOL_CALL_NAME, SessionEventType, type SessionEvent } from "@spark/contracts";
-import { ConversationTopicPublisher, ProductProjection } from "../src/zcode-protocol-v4/index.js";
+import { ConversationTopicPublisher, ProductProjection } from "../src/forge-protocol-v4/index.js";
 import {
   subagentProjectionStateSchema,
   applyConversationDeltas,
   encodeTopicWireFrames,
   measureTopicNotificationEnvelopeBytes,
   type ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 it.each([false, true])(
   "scheduled identity owns tool rows and plan/CUA consumers (wrapped=%s)",

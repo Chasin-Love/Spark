@@ -174,7 +174,7 @@ Mobile /remote:
 
 V1 send policy:
 
-- connected and task ready: go directly through the remote `zcodeTaskService` / `zcodeAgentService` existing send paths.
+- connected and task ready: go directly through the remote `forgeTaskService` / `forgeAgentService` existing send paths.
 - disconnected: disable sending; do not pile up in a local renderer queue.
 - A running task's stream is owned by the remote server; a Desktop disconnect does not kill the remote runtime.
 - After reconnect, align the UI with the remote session/task snapshot.

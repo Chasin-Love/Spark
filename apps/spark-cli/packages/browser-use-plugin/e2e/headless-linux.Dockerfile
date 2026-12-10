@@ -9,11 +9,11 @@ WORKDIR /workspace
 COPY --chown=node:node . .
 USER node
 
-RUN pnpm install --frozen-lockfile --filter @zcode/browser-use-plugin...
-RUN pnpm --dir apps/spark-cli --filter @zcode/browser-use-plugin... build
+RUN pnpm install --frozen-lockfile --filter @forge/browser-use-plugin...
+RUN pnpm --dir apps/spark-cli --filter @forge/browser-use-plugin... build
 
 ENV DISPLAY=""
 ENV SPARK_HEADLESS_BROWSER_E2E_EXECUTABLE=/usr/bin/chromium
 ENV SPARK_HEADLESS_BROWSER_E2E_REQUIRED=1
 
-CMD ["pnpm", "--dir", "apps/spark-cli", "--filter", "@zcode/browser-use-plugin", "exec", "vitest", "run", "test/headless-browser.e2e.test.ts"]
+CMD ["pnpm", "--dir", "apps/spark-cli", "--filter", "@forge/browser-use-plugin", "exec", "vitest", "run", "test/headless-browser.e2e.test.ts"]

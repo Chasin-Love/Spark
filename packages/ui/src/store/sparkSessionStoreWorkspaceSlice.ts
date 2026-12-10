@@ -14,7 +14,7 @@ import {
 } from "@spark/shared";
 import { persistLastSelectedAgentProvider } from "@/lib/sparkProviderPreference.js";
 import { areConfigOptionsEquivalent } from "@/lib/configOptionsEquality.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 import { pushNavEntry } from "@/lib/taskNavigationHistory.js";
 import { notifyTaskNavigationCommitted } from "@/store/sparkSessionStoreNavigation.js";
 import { resolveTaskRestorePreloadConfigOptions } from "@/lib/taskModelRecovery.js";

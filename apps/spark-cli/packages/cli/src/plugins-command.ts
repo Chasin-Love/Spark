@@ -55,7 +55,7 @@ Commands:
   marketplace remove <name>                    Remove a configured marketplace
   marketplace update [name]                    Refresh one marketplace, or all when omitted
 
-Scopes: user (default), project. \`zcode plugin\` is an alias of \`zcode plugins\`.`;
+Scopes: user (default), project. \`forge plugin\` is an alias of \`forge plugins\`.`;
 
 export async function runPluginsCommand(
   ctx: RunContext,

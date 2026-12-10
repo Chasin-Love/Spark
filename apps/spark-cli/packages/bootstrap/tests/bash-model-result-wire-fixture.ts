@@ -60,7 +60,7 @@ let fixture: Fixture | undefined;
 let previousStorageDir: string | undefined;
 
 export async function createFixture(options: { recordHooks?: boolean } = {}): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-bash-wire-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-bash-wire-"));
   const workspace = join(root, "workspace");
   const storageDir = join(root, "storage");
   await mkdir(workspace, { recursive: true });

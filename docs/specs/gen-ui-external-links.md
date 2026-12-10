@@ -2,7 +2,7 @@
 
 ## Goal and scope
 
-A plain `<a href="https://example.com/subscribe">` in Gen UI navigates directly; when script control is needed, `window.zcode.openExternal({ href })` is provided, returning `Promise<void>`. Both entries reuse the same host chain; no other page APIs are added.
+A plain `<a href="https://example.com/subscribe">` in Gen UI navigates directly; when script control is needed, `window.forge.openExternal({ href })` is provided, returning `Promise<void>`. Both entries reuse the same host chain; no other page APIs are added.
 
 ```mermaid
 sequenceDiagram
@@ -24,7 +24,7 @@ sequenceDiagram
 - Plain links are handled by page-runtime delegation, including dynamically added links, icons inside links, keyboard Enter activation, and left/middle clicks with modifier keys. `target` does not change host routing; the card itself neither navigates nor creates a guest window. Right-click keeps its original behavior.
 - Clicks already `preventDefault()`-ed by the page are not re-handled. An empty href and a `#fragment` keep in-page behavior. `download` links are not turned into external opens; no download capability is provided this time.
 - External links must be triggered by real user actions; synthetic clicks do not open, and page loads or timed calls without a user gesture are rejected. The host reuses the existing recent-native-gesture consumption mechanism and re-checks page validity after the async validation returns.
-- The explicit API takes `{ href: string }` and its Promise rejects on failure; plain link failures are reported through the existing `zcode:error` event. The Promise confirms the host has called the platform entry, not that the browser loaded successfully.
+- The explicit API takes `{ href: string }` and its Promise rejects on failure; plain link failures are reported through the existing `forge:error` event. The Promise confirms the host has called the platform entry, not that the browser loaded successfully.
 - The page host declares the `openLinks` capability and handles the standard `ui/open-link` request. The external-open function comes through dependency injection, never exposing the Desktop preload to the page, and never relaxing the existing navigation, new-window and download interception.
 - The open action happens on the client viewing the page, with `IPlatformService.openExternal` deciding the actual browser behavior; a remote workspace runs no remote open command, sends no Agent message and adds no persistent state.
 - Web / phone without a Gen UI sandbox keep the existing HTML degradation behavior; this change adds no Web sandbox and does not change the continuous / replayable message chains. No theme, copy or layout changes.

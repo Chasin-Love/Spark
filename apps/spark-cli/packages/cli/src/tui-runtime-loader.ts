@@ -27,7 +27,7 @@ type SeaTuiRuntimeManifest = {
   version: 1;
 };
 
-const assetPrefix = "zcode-tui-runtime/";
+const assetPrefix = "forge-tui-runtime/";
 const manifestAssetKey = `${assetPrefix}manifest.json`;
 const packageEntryPath = "node_modules/@spark/tui/dist/index.js";
 const manifestFileName = "manifest.json";
@@ -120,19 +120,19 @@ const isCacheCurrent = async (
 const cacheBaseDirectory = (): string => {
   const home = homedir();
   if (platform() === "darwin" && home) {
-    return join(home, "Library", "Caches", "zcode", "sea-assets");
+    return join(home, "Library", "Caches", "forge", "sea-assets");
   }
   if (platform() === "win32") {
     return join(
       process.env.LOCALAPPDATA ?? join(home || tmpdir(), "AppData", "Local"),
-      "zcode",
+      "forge",
       "Cache",
       "sea-assets",
     );
   }
   return join(
     process.env.XDG_CACHE_HOME ?? join(home || tmpdir(), ".cache"),
-    "zcode",
+    "forge",
     "sea-assets",
   );
 };

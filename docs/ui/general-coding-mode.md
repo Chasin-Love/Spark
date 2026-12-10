@@ -31,7 +31,7 @@ Other tools like Read/Search/Browser/MCP are not uniformly simplified. Manual co
 ```text
 settings page / avatar menu
     -> SparkStore.setInterfaceMode
-        -> localStorage: zcode-interface-mode
+        -> localStorage: forge-interface-mode
         -> state:interfaceMode broadcast -> other windows' setters (echo suppressed)
         -> shared UI display / create entries
 

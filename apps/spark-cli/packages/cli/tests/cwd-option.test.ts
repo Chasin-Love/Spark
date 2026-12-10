@@ -93,7 +93,7 @@ test("prints --cwd in help", async () => {
 });
 
 test("passes --cwd into prompt runtime config and dotenv loading", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-option-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-option-cwd-"));
   const ctx = createContext(["--cwd", cwd, "--prompt", "hello cwd option"]);
 
   try {
@@ -119,7 +119,7 @@ test("passes --cwd into prompt runtime config and dotenv loading", async () => {
 });
 
 test("resolves relative --cwd from the process cwd provider", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-relative-cwd-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-relative-cwd-"));
   const project = join(root, "project");
   const ctx = createContext(["--cwd", "project", "--prompt", "hello relative cwd"]);
 
@@ -142,7 +142,7 @@ test("resolves relative --cwd from the process cwd provider", async () => {
 });
 
 test("uses --cwd when resolving latest sessions for --continue", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-continue-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-continue-cwd-"));
   const ctx = createContext(["--cwd", cwd, "--continue", "--prompt", "hello continue cwd"]);
   let resolved = false;
 
@@ -172,7 +172,7 @@ test("uses --cwd when resolving latest sessions for --continue", async () => {
 });
 
 test("passes --cwd into TUI app, skills, and session listing", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-tui-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-tui-cwd-"));
   const ctx = createContext(["--cwd", cwd, "tui"]);
 
   try {
@@ -214,7 +214,7 @@ test("passes --cwd into TUI app, skills, and session listing", async () => {
 });
 
 test("passes --cwd into skills JSON output", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-skills-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-skills-cwd-"));
   const ctx = createContext(["--cwd", cwd, "skills", "--json"]);
 
   try {
@@ -237,7 +237,7 @@ test("passes --cwd into skills JSON output", async () => {
 });
 
 test("prints --cwd in doctor JSON", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-doctor-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-doctor-cwd-"));
   const ctx = createContext(["--cwd", cwd, "doctor", "--json"]);
 
   try {
@@ -253,7 +253,7 @@ test("prints --cwd in doctor JSON", async () => {
 });
 
 test("passes --cwd into the app-server runner", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-cli-app-server-cwd-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-cli-app-server-cwd-"));
   const ctx = createContext(["--cwd", cwd, "app-server", "--stdio"]);
   let called = false;
   let dotenvCalls = 0;
@@ -265,7 +265,7 @@ test("passes --cwd into the app-server runner", async () => {
         dotenvCalls += 1;
         return { keys: [], loaded: false };
       },
-      runZCodeProtocolAgent: async (options) => {
+      runForgeProtocolAgent: async (options) => {
         called = true;
         assert.equal(options?.cwd, cwd);
       },
@@ -281,7 +281,7 @@ test("passes --cwd into the app-server runner", async () => {
 });
 
 test("rejects inaccessible --cwd before creating an app", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-missing-cwd-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-missing-cwd-"));
   const missing = join(root, "missing");
   const ctx = createContext(["--cwd", missing, "--prompt", "hello"]);
   let appCreated = false;
@@ -305,7 +305,7 @@ test("rejects inaccessible --cwd before creating an app", async () => {
 });
 
 test("rejects file --cwd before creating an app", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-cli-file-cwd-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-cli-file-cwd-"));
   const filePath = join(root, "file.txt");
   const ctx = createContext(["--cwd", filePath, "--prompt", "hello"]);
   let appCreated = false;

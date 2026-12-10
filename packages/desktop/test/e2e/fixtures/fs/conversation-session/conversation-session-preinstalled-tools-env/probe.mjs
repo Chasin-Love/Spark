@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { execFile } from "node:child_process";
 const directory = dirname(fileURLToPath(import.meta.url));
 const config = JSON.parse(await readFile(join(directory, "config.json"), "utf8"));
-const cache = join(config.storageRoot, "cli/plugins/cache/zcode-plugins-official/documents");
+const cache = join(config.storageRoot, "cli/plugins/cache/spark-plugins-official/documents");
 const versions = await readdir(cache);
 if (versions.length !== 1) throw new Error("Expected one distributed documents version");
 const helper = join(cache, versions[0], "scripts/spark_libreoffice.py");

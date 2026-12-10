@@ -80,7 +80,7 @@ interface LaunchToInputTimings {
   marks: LaunchMarks;
   /** Date.now() at the top of the renderer/src/main.tsx module (T4) */
   rendererStart: number;
-  /** Date.now() when zcode-react-startup-ready fires (T5) */
+  /** Date.now() when forge-react-startup-ready fires (T5) */
   reactCommit: number;
   /** Date.now() when the startup gate is cleared and the input box is usable (T6) */
   inputReady: number;

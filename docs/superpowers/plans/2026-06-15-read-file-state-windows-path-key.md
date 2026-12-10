@@ -44,8 +44,8 @@ import { createReadFileStatePathKey } from "../src/tool/read-file-state.js";
 
 describe("read file state path keys", () => {
   it("treats equivalent Windows drive-letter paths as the same read-state file", () => {
-    expect(createReadFileStatePathKey("c:/zcode-readwrite-repro/repro.txt", "win32")).toBe(
-      createReadFileStatePathKey("C:\\zcode-readwrite-repro\\repro.txt", "win32"),
+    expect(createReadFileStatePathKey("c:/forge-readwrite-repro/repro.txt", "win32")).toBe(
+      createReadFileStatePathKey("C:\\forge-readwrite-repro\\repro.txt", "win32"),
     );
   });
 
@@ -93,7 +93,7 @@ describe("read file state path keys", () => {
 
   it("does not case-fold non-Windows paths", () => {
     expect(createReadFileStatePathKey("/tmp/Spark/File.txt", "linux")).not.toBe(
-      createReadFileStatePathKey("/tmp/zcode/file.txt", "linux"),
+      createReadFileStatePathKey("/tmp/forge/file.txt", "linux"),
     );
   });
 

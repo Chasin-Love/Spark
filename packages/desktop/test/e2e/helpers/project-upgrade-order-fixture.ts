@@ -41,7 +41,7 @@ export function seedLegacyProviderTasks(db: DatabaseSync, workspacePath: string)
 /** Write the old-version data first, then let the real pre-window migration establish position; migration results cannot be faked after startup. */
 export async function seedProjectUpgradeOrderFixture(home: string, settingsFile: string) {
   const workspace = join(home, "SparkProject");
-  const root = join(workspace, ".zcode-e2e", "project-upgrade-order");
+  const root = join(workspace, ".forge-e2e", "project-upgrade-order");
   const defaultPath = join(home, ".spark", "workspace", "default");
   await mkdir(defaultPath, { recursive: true });
   const paths = [

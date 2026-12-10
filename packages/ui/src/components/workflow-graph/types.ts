@@ -1,4 +1,4 @@
-import type { ToolCallCreateWorkflowCausalityGraph } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallCreateWorkflowCausalityGraph } from "@spark/shared/forge-protocol-v4";
 
 /**
  * The graph the renderer consumes is exactly the bounded display payload from the

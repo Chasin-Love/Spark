@@ -43,7 +43,7 @@
 
 - [x] Write the failing tests first: the quit request returns the old main PID; wait for the live process to exit; a timeout must report the PID; reload is called only after the exit completes.
 - [x] `restartIntoWorkspace()` calls the safe reload helper after saving preferences; the helper wraps WDIO's internal delete, waits for the old PID before creating the new session, then restores localStorage and reloads the renderer.
-- [x] Fix `waitForSelectedModel()` diagnostics to read the atomic `zcode-last-agent-config`, removing the misleading output of the old split keys.
+- [x] Fix `waitForSelectedModel()` diagnostics to read the atomic `forge-last-agent-config`, removing the misleading output of the old split keys.
 
 ### Task 3: Fix I55 per the confirmed semantics
 

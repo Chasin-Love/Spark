@@ -7,7 +7,7 @@ Frozen baseline: `3ee0eadbe3dfda41a65bf2ac1a0d4ab761311060`
 
 Upstream design: CUA design document, revision 75 (V3).
 
-producer implementation: workspace package `packages/spark-cua` (import baseline `zcode-cua@4a3c507dd16f3ed840e87bc92e709ce339e6a4f3`; includes image-first, transport-internal frame binding and raster-only recovery guidance).
+producer implementation: workspace package `packages/spark-cua` (import baseline `forge-cua@4a3c507dd16f3ed840e87bc92e709ce339e6a4f3`; includes image-first, transport-internal frame binding and raster-only recovery guidance).
 
 The revision also includes the 0.5.7 producer surface simplification, final-raster/Zoom authority, WindowServer
 screenshot clicking, window-event Ghost Cursor feedback, the Helper rename and `PERMISSION_REQUIRED` authorization guidance,
@@ -35,7 +35,7 @@ a substitute encoding for image point-picking. The two paths stay explicitly dis
 Helper capture
     │ original raster + capture/pointer/topology provenance
     ▼
-zcode-cua final crop/resize/encode
+forge-cua final crop/resize/encode
     │ register an immutable internal frame, return image + image_ref + hint
     ▼
 Spark MCP bridge
@@ -44,7 +44,7 @@ Spark MCP bridge
 model provider request
     │ the model picks only integer x/y on the received raster
     ▼
-zcode-cua transport synchronously binds current frame → registry → pixel-center projection
+forge-cua transport synchronously binds current frame → registry → pixel-center projection
     → Helper second provenance check → native input
 ```
 
@@ -61,7 +61,7 @@ So the official CUA needs an independent integrity gate:
 
 1. The raster must be the first block of the tool result, with the `image_ref` text block immediately after; the bridge must not put any
    diagnostic/hook text before the raster, nor reorder or split this atomic pair.
-2. The raster is already encoded to the 190 KiB budget in zcode-cua; Spark must not resize, crop,
+2. The raster is already encoded to the 190 KiB budget in forge-cua; Spark must not resize, crop,
    rotate, re-encode or replace it with artifact text again.
 3. If the raster still exceeds the provider's explicit limit, the whole result fails closed; it is not allowed to keep only
    `image_ref` and continue allowing actions on that frame.
@@ -87,7 +87,7 @@ So the official CUA needs an independent integrity gate:
    authority block, otherwise the same authority appears in two places and rule 7 would reject every screenshot-bearing observation.
 9. The rejection surface splits into two routes that cannot be merged: the model only gets one generic prompt without `frame_id`,
    「重新截图」 (take a new screenshot), without any on-disk path (a rejected frame must not in turn become usable authority); the concrete reasons go on the result `_meta`
-   key `zcode.cua/frame-integrity-rejections-v1`. The host `formatMcpToolResult` only reads
+   key `forge.cua/frame-integrity-rejections-v1`. The host `formatMcpToolResult` only reads
    one specific `_meta` key and never serializes `_meta` wholesale, so the reasons are diagnosable without entering the model context.
    The reasons must not live only in function-local variables: on 2026-09-11 on a real machine, rule 8 was violated, the reasons were discarded right after rejection,
    and the whole-channel failure of "every screenshot-bearing observation rejected by its own gate" stayed silent for a whole day.

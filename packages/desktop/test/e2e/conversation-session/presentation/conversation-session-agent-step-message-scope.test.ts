@@ -139,19 +139,19 @@ async function prepareArmsCapture(): Promise<FinalArmsCaptureMode> {
   const hasFinalBridge = await browser.execute(
     async (targetArmsEvents) => {
       type DebugWindow = Window & {
-        __zcodeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
-        __zcodeFinalArmsCustomEventsE2E?: {
+        __forgeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
+        __forgeFinalArmsCustomEventsE2E?: {
           clear(): Promise<void>;
           configure(request: { suppressedEventNames: string[] }): Promise<void>;
         };
-        zcode?: {
+        forge?: {
           reportArmsCustomEvent?: (payload: ArmsCustomEventPayload) => Promise<unknown>;
         };
       };
       const host = window as DebugWindow;
-      host.__zcodeArmsCustomEventsE2E = [];
+      host.__forgeArmsCustomEventsE2E = [];
 
-      const finalBridge = host.__zcodeFinalArmsCustomEventsE2E;
+      const finalBridge = host.__forgeFinalArmsCustomEventsE2E;
       if (finalBridge) {
         await finalBridge.clear();
         await finalBridge.configure({ suppressedEventNames: [...targetArmsEvents] });
@@ -216,9 +216,9 @@ async function readTargetRendererArms(): Promise<ArmsCustomEventPayload[]> {
       const buffer =
         (
           window as Window & {
-            __zcodeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
+            __forgeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
           }
-        ).__zcodeArmsCustomEventsE2E ?? [];
+        ).__forgeArmsCustomEventsE2E ?? [];
       return buffer
         .filter(
           (entry) =>
@@ -288,11 +288,11 @@ async function readTargetFinalArms(mode: FinalArmsCaptureMode): Promise<JsonReco
     async (targetArmsEvents) => {
       const bridge = (
         window as Window & {
-          __zcodeFinalArmsCustomEventsE2E?: {
+          __forgeFinalArmsCustomEventsE2E?: {
             read(): Promise<Array<{ payload: JsonRecord }>>;
           };
         }
-      ).__zcodeFinalArmsCustomEventsE2E;
+      ).__forgeFinalArmsCustomEventsE2E;
       if (!bridge) return [];
       const entries = await bridge.read();
       return entries

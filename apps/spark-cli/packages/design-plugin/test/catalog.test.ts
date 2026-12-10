@@ -116,7 +116,7 @@ describe("生成文件的新鲜度与体量", () => {
   });
 
   it("超过上限时非零退出、不写任何文件，并输出分段体量；未超时重写出同样的内容", () => {
-    const dir = mkdtempSync(join(tmpdir(), "zcode-design-catalog-"));
+    const dir = mkdtempSync(join(tmpdir(), "forge-design-catalog-"));
     try {
       cpSync(referencesDir, dir, { recursive: true });
       const before = Object.fromEntries(readdirSync(dir).map((f) => [f, readFileSync(join(dir, f), "utf8")]));

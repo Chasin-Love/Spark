@@ -83,7 +83,7 @@ function* invoke<K extends keyof typeof OUTPUTS>(
 // SCT01/02/04/05/06: real CLI main -> LocalToolSearch/DeferredToolCall -> executor -> owner -> SQLite.
 // The model only orchestrates requests; references, pagination boundaries, operation and executionId must come from real tool_results.
 it("runs all eight session tools in a standalone CLI process and reopens its SQLite history", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-session-control-e2e-"));
+  const directory = await mkdtemp(join(tmpdir(), "forge-session-control-e2e-"));
   const workspace = join(directory, "workspace");
   const database = join(directory, "sessions.sqlite");
   const configDirectory = join(directory, ".spark", "cli");

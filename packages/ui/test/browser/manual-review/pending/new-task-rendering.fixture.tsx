@@ -131,7 +131,7 @@ const activityStore = {
       items: [
         attachTaskListRowActivity(tree.tasks[0]!, {
           phase: complete ? "completedSuccess" : "running",
-          lastActivityAt: activitySnapshot.items[0]!.__zcodeSessionActivity.lastActivityAt + 1,
+          lastActivityAt: activitySnapshot.items[0]!.__forgeSessionActivity.lastActivityAt + 1,
           hasBackgroundWork: false,
         }),
       ],
@@ -241,7 +241,7 @@ function Controls() {
   const [refreshes, setRefreshes] = useState(0);
   const taskActivity = (
     directory.tree.tasks[0] as (typeof activitySnapshot.items)[number] | undefined
-  )?.__zcodeSessionActivity;
+  )?.__forgeSessionActivity;
   return (
     <>
       {activity && (
@@ -276,7 +276,7 @@ function Controls() {
           <output data-testid="activity-version">
             {
               (directory.tree.tasks[0] as (typeof activitySnapshot.items)[number])
-                ?.__zcodeSessionActivity?.lastActivityAt
+                ?.__forgeSessionActivity?.lastActivityAt
             }
           </output>
         </>

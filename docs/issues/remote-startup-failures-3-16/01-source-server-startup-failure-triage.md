@@ -50,7 +50,7 @@ Desktop
 ### Root Cause
 
 - Symptom: when Core fails to start, `serve --daemon` only reports `Timed out waiting for Server ready` (service mode) or
-  `ZCode Server daemon exited before ready (code=1 …); check status.json for details` (fallback). The remote
+  `Forge Server daemon exited before ready (code=1 …); check status.json for details` (fallback). The remote
   `status.json` has only `core exited code=1 signal=none`, and the remote has no log file. So the root cause of the 7 class-A SSH tickets above could not be determined.
 - First error: `handleTerminal` in `supervisor.ts` overwrote the `fatal` Core had sent earlier with the exit code when Core exited.
   The wait-failure branch of `cli.ts` also does not read the `state` and `lastExitReason` written by this start.
@@ -83,13 +83,13 @@ Desktop
 
 ## Local Docker Verification
 
-2026-10-22, macOS arm64 Desktop (E2E build) connected to a local Docker arm64 container. The SSH target used `zcode-remote-ssh:test`
+2026-10-22, macOS arm64 Desktop (E2E build) connected to a local Docker arm64 container. The SSH target used `forge-remote-ssh:test`
 (ubuntu 22.04 + sshd, no systemd, SSH goes through detached fallback); the Source Server is the linux-arm64 package built from this branch.
 Environment variables were injected the way `harness/remote/run-wdio-server.mjs` does it; the case stays pending and was not promoted.
 
 | Verification | Corresponding fix | Result |
 | ----------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conversation-session-ssh-remote-core-start-failure` | This fix | PASS after the fix: the error is `ZCode Server daemon exited before ready (code=1 signal=none) (state=stopped, last exit: core exited code=1 signal=none: EACCES: permission denied, mkdir [redacted-path])`, category `remote-connection-unknown`. Before-fix comparison FAIL: only `…; check [redacted-path]`, and status has only `core exited code=1 signal=none` |
+| `conversation-session-ssh-remote-core-start-failure` | This fix | PASS after the fix: the error is `Forge Server daemon exited before ready (code=1 signal=none) (state=stopped, last exit: core exited code=1 signal=none: EACCES: permission denied, mkdir [redacted-path])`, category `remote-connection-unknown`. Before-fix comparison FAIL: only `…; check [redacted-path]`, and status has only `core exited code=1 signal=none` |
 | `conversation-session-ssh-remote-daemon-starting-reuse` | F: `6e6dc621cd`; version header: `6800bdb696` | PASS: the connection reuses the same Supervisor in starting, waits for ready and connects |
 | `conversation-session-ssh-remote-install-killed` | Install shell killed: `02f8241f0c` | PASS |
 | `conversation-session-remote-restart-stale-daemon-ssh` | B and snapshot reuse: `e9c1bc2e8b` | PASS: takes over the residual lock, and the process occupying the old PID is unaffected |

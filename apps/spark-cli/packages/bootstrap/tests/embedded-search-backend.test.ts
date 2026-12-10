@@ -6,16 +6,16 @@ describe("resolveDefaultEmbeddedSearchBackend", () => {
     expect(
       resolveDefaultEmbeddedSearchBackend({
         env: {
-          SPARK_BFS_BINARY: "/opt/zcode/tools/bfs/bfs",
-          SPARK_RG_BINARY: "/opt/zcode/tools/ripgrep/rg",
-          SPARK_UGREP_BINARY: "/opt/zcode/tools/ugrep/ugrep",
+          SPARK_BFS_BINARY: "/opt/forge/tools/bfs/bfs",
+          SPARK_RG_BINARY: "/opt/forge/tools/ripgrep/rg",
+          SPARK_UGREP_BINARY: "/opt/forge/tools/ugrep/ugrep",
         },
       }),
     ).toEqual({
       kind: "native-binaries",
-      findCommand: "/opt/zcode/tools/bfs/bfs",
-      grepCommand: "/opt/zcode/tools/ugrep/ugrep",
-      rgCommand: "/opt/zcode/tools/ripgrep/rg",
+      findCommand: "/opt/forge/tools/bfs/bfs",
+      grepCommand: "/opt/forge/tools/ugrep/ugrep",
+      rgCommand: "/opt/forge/tools/ripgrep/rg",
     });
   });
 
@@ -31,11 +31,11 @@ describe("resolveDefaultEmbeddedSearchBackend", () => {
   it("preserves the explicit internal CLI compatibility override", () => {
     expect(
       resolveDefaultEmbeddedSearchBackend({
-        env: { SPARK_EMBEDDED_SEARCH_COMMAND: "/tmp/zcode-test" },
+        env: { SPARK_EMBEDDED_SEARCH_COMMAND: "/tmp/forge-test" },
       }),
     ).toEqual({
       kind: "internal-cli",
-      command: "/tmp/zcode-test",
+      command: "/tmp/forge-test",
       args: ["__internal-search"],
     });
   });

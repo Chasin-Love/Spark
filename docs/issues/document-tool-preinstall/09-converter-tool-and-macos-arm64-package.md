@@ -50,14 +50,14 @@ All done on this machine's macOS arm64.
 ### 2026-10-28 — Shared Contract Delivered First
 
 - Update spec 01 first: the conversion stage produces strict metadata without URLs; once the publisher provides URLs, the full runtime manifest is generated, avoiding fabricated CDN addresses that are not deployed.
-- The archive identity file is unified as `zcode-tool-resource.json`, sharing the strict schema with 03; before running it must match tool, resource version, OS and architecture.
+- The archive identity file is unified as `forge-tool-resource.json`, sharing the strict schema with 03; before running it must match tool, resource version, OS and architecture.
 - This stage only delivers the shared schema, the release adapter and engineering regressions; it does not mean the official resource package has passed GPG, signature, Gatekeeper or document-effect acceptance.
 - Root typecheck, lint (172 pre-existing warnings, 0 errors), architecture (0 violations) and release engineering tests 2/2 pass; frozen-dependency install passes.
 - The official macOS arm64 26.8.1 installer and the two pinned-version Chinese fonts have been downloaded with actual digests recorded; the installer digest matches the officially published value. GPG and software-install permission are still to be confirmed, so the official program was not executed.
 
 ### 2026-10-28 — Archive Identity Required Item
 
-- The shared artifact and runtime manifest now force `zcode-tool-resource.json` as a required file, preventing startup reuse from checking only the entry point and missing the identity file.
+- The shared artifact and runtime manifest now force `forge-tool-resource.json` as a required file, preventing startup reuse from checking only the entry point and missing the identity file.
 - Root and CLI typecheck/lint and architecture checks pass; release engineering tests 2/2, and affected CLI install-contract and Bash snapshot tests 16/16 pass. The new worktree built CLI dependencies before running CLI tests; the initial environment error of a missing `@spark/contracts` build artifact has been ruled out.
 - The original shared-contract commit is `f7dbeb5c2de`; this supplement does not mean real-resource acceptance is complete.
 

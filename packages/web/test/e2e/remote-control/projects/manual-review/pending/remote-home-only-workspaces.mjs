@@ -62,13 +62,13 @@ try {
             if (message.type === "pair_status_query")
               socket.send(JSON.stringify({ type: "pair_status_ack", pair_status: "matched" }));
             const payload = message.payload;
-            if (payload?.zcode_type === "rpc-frame" || payload?.zcode_type === "rpc-frame-ack") {
+            if (payload?.forge_type === "rpc-frame" || payload?.forge_type === "rpc-frame-ack") {
               bridge?.acceptPayload(payload);
               return;
             }
-            if (payload?.zcode_type === "bootstrap-request")
+            if (payload?.forge_type === "bootstrap-request")
               send(socket, {
-                zcode_type: "bootstrap-response",
+                forge_type: "bootstrap-response",
                 requestId: payload.requestId,
                 success: true,
                 result: {
@@ -77,23 +77,23 @@ try {
                   workspaces,
                 },
               });
-            if (payload?.zcode_type === "workspace-list-request") {
+            if (payload?.forge_type === "workspace-list-request") {
               traffic.lists++;
               send(socket, {
-                zcode_type: "workspace-list-response",
+                forge_type: "workspace-list-response",
                 requestId: payload.requestId,
                 success: true,
                 result: { workspaces },
               });
             }
-            if (payload?.zcode_type === "workspace-reconnect-request") {
+            if (payload?.forge_type === "workspace-reconnect-request") {
               traffic.reconnects.push(payload.workspaceKey);
               const target = workspaces.find(
                 (item) => item.workspaceIdentity === payload.workspaceKey,
               );
               if (target.label === "E2E_BETA") {
                 send(socket, {
-                  zcode_type: "workspace-reconnect-response",
+                  forge_type: "workspace-reconnect-response",
                   requestId: payload.requestId,
                   workspaceKey: payload.workspaceKey,
                   success: false,
@@ -105,15 +105,15 @@ try {
                 connectionState: "connected",
                 remoteSessionId: "remote-alpha",
               });
-              send(socket, { zcode_type: "workspace-list-updated", result: { workspaces } });
+              send(socket, { forge_type: "workspace-list-updated", result: { workspaces } });
               send(socket, {
-                zcode_type: "workspace-reconnect-response",
+                forge_type: "workspace-reconnect-response",
                 requestId: payload.requestId,
                 workspaceKey: payload.workspaceKey,
                 success: true,
               });
             }
-            if (payload?.zcode_type === "workspace-bridge-open") {
+            if (payload?.forge_type === "workspace-bridge-open") {
               traffic.bridgeOpens.push(payload.workspaceKey);
               const target = workspaces.find(
                 (item) => item.workspaceIdentity === payload.workspaceKey,
@@ -125,7 +125,7 @@ try {
                 bridgeGeneration: payload.bridgeGeneration,
               };
               send(socket, {
-                zcode_type: "workspace-bridge-ready",
+                forge_type: "workspace-bridge-ready",
                 requestId: payload.requestId,
                 bridgeSessionId: payload.bridgeSessionId,
                 bridgeGeneration: payload.bridgeGeneration,
@@ -145,7 +145,7 @@ try {
           const onboarding = page.getByTestId("onboarding-page");
           await onboarding.waitFor();
           await onboarding.getByRole("button", { name: /退出引导|Exit onboarding/ }).click();
-          const welcome = page.getByRole("dialog", { name: /欢迎使用 ZCode|Welcome to ZCode/ });
+          const welcome = page.getByRole("dialog", { name: /欢迎使用 Forge|Welcome to Forge/ });
           await welcome.waitFor();
           await welcome.getByRole("button", { name: /^(Close|关闭)$/ }).click();
           await welcome.waitFor({ state: "detached" });

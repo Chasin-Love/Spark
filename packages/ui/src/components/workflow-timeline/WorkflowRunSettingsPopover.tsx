@@ -10,7 +10,7 @@
 // The form mounts only while open - the model list subscription likewise lives only while it is open.
 
 import { useCallback, useRef, useState, type RefObject } from "react";
-import type { CommandAck, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { CommandAck, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTitle } from "@/components/ui/popover.js";
 import { Spinner } from "@/components/ui/spinner.js";

@@ -43,7 +43,7 @@ function getSparkCliLogDir() {
 
 /**
  * The Computer Use Helper's run directory. On macOS the Helper is launched by LaunchServices and its stderr is discarded by the system,
- * so it tees lifecycle and background-input diagnostics to `<socket>.exit.log` (see zcode-cua
+ * so it tees lifecycle and background-input diagnostics to `<socket>.exit.log` (see forge-cua
  * helperExitLogPathFor). The same directory also holds `.tokens` broker credentials, so collection must whitelist by filename.
  */
 function getCuaHelperRunDir() {
@@ -1255,7 +1255,7 @@ export async function createLogArchiveArtifacts(
   await collectLogArchiveFilesFromDirectory(sourceDir, "", visitedDirs, files);
 
   const sparkCliLogDir = getSparkCliLogDir();
-  // GLM / zcode-cli run logs are written to ~/.spark/cli/log, not under the app's main data directory ~/.spark/v2.
+  // GLM / forge-cli run logs are written to ~/.spark/cli/log, not under the app's main data directory ~/.spark/v2.
   // If log export only scanned v2, locating agent CLI startup, protocol or crash problems would lack the most critical native-side logs.
   await collectLogArchiveFilesFromDirectory(
     sparkCliLogDir,

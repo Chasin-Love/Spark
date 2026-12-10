@@ -78,7 +78,7 @@ describe("BOT-E2E-TP-04/05 real topic worker", () => {
       platform.add("om_other", "@Other Bot handle the outline");
       await host.bot.service.handleProviderCallback("feishu", {
         botId: actor.botId,
-        zcodeBotOpenId: "ou_current_bot",
+        forgeBotOpenId: "ou_current_bot",
         event: {
           sender: { sender_type: "user", sender_id: { open_id: "ou_e2e_user" } },
           message: {
@@ -103,7 +103,7 @@ describe("BOT-E2E-TP-04/05 real topic worker", () => {
       platform.add("om_next", "E2E_BOT_TOPIC_NEXT");
       const payload = {
         botId: actor.botId,
-        zcodeBotOpenId: "ou_current_bot",
+        forgeBotOpenId: "ou_current_bot",
         event: {
           sender: { sender_type: "bot", sender_id: { open_id: "ou_other_bot" } },
           message: {

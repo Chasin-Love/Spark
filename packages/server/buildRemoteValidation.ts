@@ -12,7 +12,7 @@ export function validateRemoteServerBundle({ source }: RemoteServerBundleValidat
   const hasUnresolvedUndiciRuntimeImport = unresolvedUndiciRuntimeImportPattern.test(source);
 
   if (hasUnresolvedUndiciRuntimeImport) {
-    // remote deploy uploads only the single zcode-server.cjs to ~/.spark/server/.
+    // remote deploy uploads only the single forge-server.cjs to ~/.spark/server/.
     // only a leftover bare undici runtime import in the bundle means the remote still depends on node_modules;
     // if the code no longer uses undici, "no dependency" must not be misread as "not inlined".
     throw new Error(

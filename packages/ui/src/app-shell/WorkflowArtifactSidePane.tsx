@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { TID_WORKFLOW_ARTIFACT_PANE } from "@spark/shared";
-import type { WorkflowRunArtifactSummary } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunArtifactSummary } from "@spark/shared/forge-protocol-v4";
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, FolderOpenIcon } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";

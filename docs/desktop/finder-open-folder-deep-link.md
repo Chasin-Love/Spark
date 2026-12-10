@@ -23,17 +23,17 @@ Regression cases: OFP01 cold-start creation; OFP02 running creation and repeat-o
 ## Scope
 
 - The trigger is a folder right-click menu service in macOS Finder; no new UI is added inside the Spark App.
-- The Finder service display name follows the Spark app language: `zh-CN` shows "在Spark中打开", `en-US` shows `Open in ZCode`.
+- The Finder service display name follows the Spark app language: `zh-CN` shows "在Spark中打开", `en-US` shows `Open in Forge`.
 - Only a single folder is supported. On multi-select, the system service script should pass only the first directory.
 - Only local absolute directory paths are supported: no remote workspaces, no mobile `/remote`, no current-directory clicks on file-manager blank space.
-- The macOS side accepts `zcode://workspace/open?path=<encoded-absolute-directory>`.
+- The macOS side accepts `forge://workspace/open?path=<encoded-absolute-directory>`.
 - The Windows side accepts `--open-workspace <absolute-directory>` or `--open-workspace=<absolute-directory>`.
 
 ## macOS data flow
 
-1. Spark Desktop installs or updates `~/Library/Services/Open in ZCode.workflow` on macOS startup and app-language switches; the workflow filename stays stable to avoid multiple leftover Finder services after upgrades, and the service menu display name is written in the current app language.
+1. Spark Desktop installs or updates `~/Library/Services/Open in Forge.workflow` on macOS startup and app-language switches; the workflow filename stays stable to avoid multiple leftover Finder services after upgrades, and the service menu display name is written in the current app language.
 2. The Finder Quick Action / Service receives a single folder path.
-3. The service script applies `encodeURIComponent` to the absolute path and calls `/usr/bin/open "zcode://workspace/open?path=..."`.
+3. The service script applies `encodeURIComponent` to the absolute path and calls `/usr/bin/open "forge://workspace/open?path=..."`.
 4. The Electron main process parses the deep link, validating the scheme, host, path, and directory existence.
 5. The main process sends the directory path to the renderer through the `OpenWorkspacePath` IPC; on cold start it caches first and delivers once the renderer is ready.
 6. The renderer reuses `handleSelectProject(path)`, keeping the existing tab dedup, cross-window activation, and recentProjects update logic.
@@ -43,14 +43,14 @@ The installed workflow must be compatible with both the user-directory workflow 
 ## Windows data flow
 
 1. Spark Desktop installs or updates the current user's Explorer right-click menu registry entries on Windows startup.
-2. The registry write is `HKCU\Software\Classes\Directory\shell\ZCode.OpenInZCode`, with menu text `Open in ZCode` and the icon pointing at the current Spark executable.
-3. The registry write is `HKCU\Software\Classes\Directory\shell\ZCode.OpenInZCode\command`, with the command `"<ZCode.exe>" --open-workspace "%1"`.
-4. `HKCU\Software\Classes\Drive\shell\ZCode.OpenInZCode` is written in sync, supporting right-clicking a drive root directory.
+2. The registry write is `HKCU\Software\Classes\Directory\shell\Forge.OpenInForge`, with menu text `Open in Forge` and the icon pointing at the current Spark executable.
+3. The registry write is `HKCU\Software\Classes\Directory\shell\Forge.OpenInForge\command`, with the command `"<Forge.exe>" --open-workspace "%1"`.
+4. `HKCU\Software\Classes\Drive\shell\Forge.OpenInForge` is written in sync, supporting right-clicking a drive root directory.
 5. When Explorer triggers it, a second Spark process starts; Electron single-instance parses `openWorkspacePath` from `additionalData` or argv.
 6. The main process reuses the local directory validation and the `OpenWorkspacePath` IPC; on cold start it caches first and delivers once the renderer is ready.
 7. The renderer reuses `handleSelectProject(path)`, keeping the existing tab dedup, cross-window activation, and recentProjects update logic.
 
-Windows does not use `zcode://workspace/open` as the Explorer menu command because a registry command can pass `%1` directly as argv, avoiding spaces, `&`, `#`, `%` in paths entering the URL encode/decode chain. The registry writes go to HKCU and need no admin rights; a Windows 11 top-level modern-menu COM extension is not implemented for now, so the menu item shows in the system's default legacy shell menu.
+Windows does not use `forge://workspace/open` as the Explorer menu command because a registry command can pass `%1` directly as argv, avoiding spaces, `&`, `#`, `%` in paths entering the URL encode/decode chain. The registry writes go to HKCU and need no admin rights; a Windows 11 top-level modern-menu COM extension is not implemented for now, so the menu item shows in the system's default legacy shell menu.
 
 ## Boundaries
 

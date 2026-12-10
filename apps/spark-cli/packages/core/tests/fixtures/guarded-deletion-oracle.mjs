@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 // Runs only a fixed command, with the cwd/target all belonging to this temp directory; no user-supplied delete target is accepted.
 const exec = promisify(execFile);
-const root = await mkdtemp(join(tmpdir(), "zcode-deletion-oracle-"));
+const root = await mkdtemp(join(tmpdir(), "forge-deletion-oracle-"));
 const results = [];
 async function exists(path) {
   try {

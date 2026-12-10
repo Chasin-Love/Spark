@@ -3,7 +3,7 @@
 ## Goal
 
 Provide a readable view of the `feature-boundary-planner` semantic graph in `@spark/dev-docs`, replacing viewing the big graph in the conversation area. The page directly reads
-`.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml`, letting developers trace UI entries, state owners, services, persistence and delivery boundaries from capability nodes.
+`.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml`, letting developers trace UI entries, state owners, services, persistence and delivery boundaries from capability nodes.
 
 ## Product Boundaries
 

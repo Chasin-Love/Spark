@@ -71,9 +71,9 @@ async function listen(label) {
   setSecuritySmokeOrigin(trusted.url);
   const argv = ['app'];
   const env = {};
-  if (scenario.input === 'argv') argv.push('--zcode-update-feed-url=' + override.url);
+  if (scenario.input === 'argv') argv.push('--forge-update-feed-url=' + override.url);
   if (scenario.input === 'env') env.SPARK_UPDATE_FEED_URL = override.url;
-  if (scenario.input === 'deep-link') argv.push('--', 'zcode://x', '--zcode-update-feed-url=' + override.url);
+  if (scenario.input === 'deep-link') argv.push('--', 'forge://x', '--forge-update-feed-url=' + override.url);
   const updateFeedSource = scenario.input === 'direct' ? { url: override.url } : resolveUpdateFeedSourceFromStartupConfig({ argv, env });
   const configPath = resolve(root, 'app-update.yml');
   await writeFile(configPath, 'provider: generic\\nurl: ' + trusted.url + '\\nupdaterCacheDirName: security-smoke\\n');
@@ -88,7 +88,7 @@ async function listen(label) {
   const installOrder = [];
   let loginToken = null;
   let failCredentialRead = false;
-  await initAutoUpdater({ onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); }, updateFeedSource, deviceMid: '00000000-0000-4000-8000-000000000000', resolveZcodeJwtToken: async () => {
+  await initAutoUpdater({ onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); }, updateFeedSource, deviceMid: '00000000-0000-4000-8000-000000000000', resolveForgeJwtToken: async () => {
     if (failCredentialRead) throw new Error('sensitive-fixture-credential-error');
     return loginToken;
   }, resolveEndpointOrigin: () => scenario.input === "backend" ? override.url : trusted.url });
@@ -138,7 +138,7 @@ async function listen(label) {
         Object.defineProperty(autoUpdater, 'installerPath', {get: () => 'C:/cached/update.exe'});
         autoUpdater.checkForUpdates = async () => null;
         autoUpdater.quitAndInstall = () => installOrder.push('install');
-        const install = handlers.get('zcode:quit-and-install-update');
+        const install = handlers.get('forge:quit-and-install-update');
         try {
           installOrder.length = 0;
           autoUpdater.emit('update-downloaded', {version: '99.0.0'});
@@ -153,7 +153,7 @@ async function listen(label) {
       }
     } finally { childProcess.execFile = original; }
   }
-  const callbacks = ['zcode://oauth/callback?state=example&code=test', 'zcode://payment/callback?provider=example&channel=web&status=success', 'zcode://workspace/open?path=%2Ftmp%2Fexample', 'zcode://share/import?code=example'];
+  const callbacks = ['forge://oauth/callback?state=example&code=test', 'forge://payment/callback?provider=example&channel=web&status=success', 'forge://workspace/open?path=%2Ftmp%2Fexample', 'forge://share/import?code=example'];
   const result = { cachedInstallChecks, signatureChecks, scenario: scenario.name, updaterType: autoUpdater.constructor.name, requests, autoDownload: autoUpdater.autoDownload, autoInstallOnAppQuit: autoUpdater.autoInstallOnAppQuit, callbacks: callbacks.map(url => extractDeepLinkUrlFromArgs(['app', '--', url]) === url) };
   await writeFile(resolve(root, 'result.json'), JSON.stringify(result, null, 2));
   console.log('UPDATE_SECURITY_RESULT=' + JSON.stringify(result));
@@ -178,7 +178,7 @@ async function listen(label) {
           contents:
             "export let origin; export function setSecuritySmokeOrigin(value) { origin = value; }",
         }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
+        api.onResolve({ filter: /^@forge\/shared$/ }, () => ({
           path: "shared",
           namespace: "security-shared",
         }));

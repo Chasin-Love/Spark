@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { createSessionTraceId } from "@spark/shared";
-import type { ConversationOpenTiming, ConversationSnapshot } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationOpenTiming, ConversationSnapshot } from "@spark/shared/forge-protocol-v4";
 import {
   reportSessionOpenResult,
   reportSessionOpenStart,

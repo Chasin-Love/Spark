@@ -6,14 +6,14 @@
 // cancelled / failed; replaying the event payload verbatim, the reducer could not recognize it, and the run was left running. Here a real SQLite
 // journal lays down byte-identical bytes (appendEvent stores JSON verbatim), pinning that after replay + reducer the run must be terminal.
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSqliteSessionStore, type DwfRunSessionListItem } from "@spark/adapters/storage";
 import type { JournalStorePort, RunEvent } from "@spark/dynamic-workflow";
-import { reduceWorkflowRunsState, type WorkflowRunsState } from "@spark/shared/zcode-protocol-v4";
+import { reduceWorkflowRunsState, type WorkflowRunsState } from "@spark/shared/forge-protocol-v4";
 import { toProgressPayload } from "../src/app/dynamic-workflow-run-launch.js";
 import { replayRunProgress } from "../src/app/dynamic-workflow-run-replay.js";
 import { mintActorSessionId } from "../src/app/workflow-driver.js";
@@ -33,7 +33,7 @@ let store: Awaited<ReturnType<typeof createSqliteSessionStore>>;
 let journal: Journal;
 
 beforeEach(async () => {
-  tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-replay-"));
+  tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-replay-"));
   store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
   const resolved = resolveDynamicWorkflowJournalStore(store as never);
   if (resolved === undefined) throw new Error("sqlite store must expose the dwf journal");

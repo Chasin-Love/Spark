@@ -9,12 +9,12 @@ import {
   type TraceId,
   type TurnId,
 } from "@spark/contracts";
-import { PROTOCOL_V4_LIMITS, utf8JsonByteLength } from "@spark/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS, utf8JsonByteLength } from "@spark/shared/forge-protocol-v4";
 import {
   coldHydrationJsonByteLength,
   ConversationTopicPublisher,
   PROJECTION_TERMINAL_RESERVE_BYTES,
-} from "../src/zcode-protocol-v4/conversation-topic-publisher.js";
+} from "../src/forge-protocol-v4/conversation-topic-publisher.js";
 
 const wireByteProbe = vi.hoisted(() => ({
   snapshotBytesOverride: null as ((value: unknown) => number | null) | null,
@@ -22,8 +22,8 @@ const wireByteProbe = vi.hoisted(() => ({
   snapshotSequences: [] as number[],
 }));
 
-vi.mock("@spark/shared/zcode-protocol-v4", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@spark/shared/zcode-protocol-v4")>();
+vi.mock("@spark/shared/forge-protocol-v4", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@spark/shared/forge-protocol-v4")>();
   return {
     ...actual,
     utf8JsonByteLength(value: unknown): number {
@@ -77,7 +77,7 @@ function checkpoint(sequenceNumber: number): SessionEvent {
     messageId: `message-${sequenceNumber}`,
     targetMessageId: `message-${sequenceNumber}`,
     scope: "workspace",
-    snapshotRef: `zcode-artifact://session-1/checkpoint-${sequenceNumber}`,
+    snapshotRef: `forge-artifact://session-1/checkpoint-${sequenceNumber}`,
     fileCount: 1,
   });
 }

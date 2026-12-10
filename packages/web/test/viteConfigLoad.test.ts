@@ -83,7 +83,7 @@ describe("web Vite config", () => {
 
     expect(result?.config.define).toMatchObject({
       "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify("client_P8X5CMWmlaRO9gyO-KSqtg"),
-      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://forge.z.ai"),
     });
   });
 
@@ -130,15 +130,15 @@ describe("web Vite config", () => {
 
       expect(result?.config.define).toMatchObject({
         "import.meta.env.VITE_ZAI_OAUTH_CLIENT_ID": JSON.stringify("client_P8X5CMWmlaRO9gyO-KSqtg"),
-        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
+        "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://forge.z.ai"),
         "import.meta.env.VITE_ZAI_OAUTH_ORIGIN": JSON.stringify("https://chat.z.ai"),
       });
     },
   );
 
-  it("uses shared ZCode endpoint env override for renderer injection", async () => {
+  it("uses shared Forge endpoint env override for renderer injection", async () => {
     vi.stubEnv("SPARK_ENV", "test");
-    vi.stubEnv("SPARK_BASE_URL", "https://zcode.z.ai/custom/path");
+    vi.stubEnv("SPARK_BASE_URL", "https://forge.z.ai/custom/path");
     const webRoot = resolve(import.meta.dirname, "..");
     const configFile = resolve(webRoot, "vite.config.ts");
     const result = await loadConfigFromFile(
@@ -154,8 +154,8 @@ describe("web Vite config", () => {
     );
 
     expect(result?.config.define).toMatchObject({
-      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://zcode.z.ai"),
-      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://zcode.z.ai"),
+      "import.meta.env.VITE_SPARK_BASE_URL": JSON.stringify("https://forge.z.ai"),
+      "import.meta.env.VITE_SPARK_ENDPOINT_ORIGIN": JSON.stringify("https://forge.z.ai"),
     });
   });
 });

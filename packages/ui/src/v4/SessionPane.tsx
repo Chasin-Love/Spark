@@ -62,8 +62,8 @@ import type {
   SessionErrorInfo,
   SessionModelTransition,
   V4ConversationFileChangesResult,
-} from "@spark/shared/zcode-protocol-v4";
-import { submissionModeSchema } from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
+import { submissionModeSchema } from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 import {
   PluginUiSessionProvider,
@@ -348,7 +348,7 @@ import {
   hasChatLoadingBlockingActiveWork,
   hasChatLoadingBlockingInteraction,
 } from "@/v4/chatLoadingVisibility.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 import {
   isModelNotInRegistryError,
   type ChatErrorBannerModelConfigTarget,

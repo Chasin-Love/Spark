@@ -15,7 +15,7 @@ Desktop bundled assets or SEA artifacts from serving the new behavior under the 
 These five places must stay exactly consistent:
 
 1. `apps/spark-cli/packages/browser-use-plugin/package.json`；
-2. `apps/spark-cli/packages/browser-use-plugin/.zcode-plugin/plugin.json`；
+2. `apps/spark-cli/packages/browser-use-plugin/.forge-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`；
 4. SEA `officialSeaPlugins`；
 5. MCP `NODE_REPL_SERVER_VERSION`。

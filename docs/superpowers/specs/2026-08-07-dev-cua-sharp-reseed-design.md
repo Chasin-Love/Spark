@@ -10,7 +10,7 @@ The development cache synchronizer currently stages the complete Sharp runtime
 directly into:
 
 ```text
-~/.spark/cli/plugins/cache/zcode-plugins-official/zcode-cua/0.5.2/node_modules
+~/.spark/cli/plugins/cache/spark-plugins-official/forge-cua/0.5.2/node_modules
 ```
 
 That cache is not the durable source of truth. On desktop startup, bootstrap

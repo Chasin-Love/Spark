@@ -7,9 +7,9 @@ field characters, so users see some content on first open instead of an empty TO
 The original file is replaced with the modified version.
 
 Usage:
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py <docx_file>              # auto-extract headings (default)
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py <docx_file> --auto       # explicit auto mode
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py <docx_file> --entries <entries_json>
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py <docx_file>              # auto-extract headings (default)
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py <docx_file> --auto       # explicit auto mode
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py <docx_file> --entries <entries_json>
 
     entries_json format: JSON string with array of objects:
     [
@@ -21,9 +21,9 @@ Usage:
     Filters out table/figure captions (e.g. "表 1：xxx", "图 2：xxx").
 
 Example:
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py document.docx
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py document.docx --auto
-    "$(command -v spark-python || command -v zcode-python || command -v python3)" add_toc_placeholders.py document.docx --entries '[{"level":1,"text":"Introduction","page":"1"}]'
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py document.docx
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py document.docx --auto
+    "$(command -v spark-python || command -v forge-python || command -v python3)" add_toc_placeholders.py document.docx --entries '[{"level":1,"text":"Introduction","page":"1"}]'
 """
 
 import argparse

@@ -34,7 +34,7 @@ Desktop does not inject the following into a Remote Worker:
 - Desktop Account Provider Config；
 - Desktop API Key, JWT, Team Runtime Key or dynamic request Headers.
 
-The old `workspace/updateProviderRegistry`, `ZCodeProviderRegistrySnapshot` and
+The old `workspace/updateProviderRegistry`, `ForgeProviderRegistrySnapshot` and
 `remoteWorkspaceProviderSync` no longer belong to the production protocol or runtime path.
 
 ## State ownership
@@ -75,7 +75,7 @@ Environment Provider Sources
 ```
 
 The Host can use `provider/updateAccountConfig` to send this Environment's Secret-free Account Overlay to its own
-Core Worker. That protocol only carries `revision + basedOnZCodeBuiltinRevision + ProviderConfigMap`, not API Keys,
+Core Worker. That protocol only carries `revision + basedOnForgeBuiltinRevision + ProviderConfigMap`, not API Keys,
 JWTs or dynamic Headers. It is an inter-process consistency mechanism, not Desktop-to-remote Provider sync.
 
 Both the Host's and Worker's Registries rebuild themselves after Source changes; the Registry View is not shared across processes. An already-created Active
@@ -147,7 +147,7 @@ Local → Remote; current Provisioning triggers automatically after a local allo
 - `docs/working-memory/provider-refactor/design/environment/environment.md`
 - `docs/working-memory/provider-refactor/design/registry/runtime.md`
 - `docs/working-memory/provider-refactor/design/registry/configuration.md`
-- `docs/remote/zcode-agent-remote-deployment.md`
+- `docs/remote/forge-agent-remote-deployment.md`
 - `docs/web-remote-control/web-remote-control-architecture.md`
 
 ## Settings page app config ownership (2026-09-16 fix A2)

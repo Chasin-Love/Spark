@@ -14,13 +14,13 @@ import {
 import {
   toolCallGetWorkflowRunDisplaySchema,
   type CommandEnvelope,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { inputIntentMetadata } from "../src/zcode-protocol-v4/commands/input-intent.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
+import { inputIntentMetadata } from "../src/forge-protocol-v4/commands/input-intent.js";
 import {
   eventsCoverTranscript,
   synthesizeEventsFromMessages,
-} from "../src/zcode-protocol-v4/transcript-hydration.js";
+} from "../src/forge-protocol-v4/transcript-hydration.js";
 
 function userMessage(id: string, text: string, created: number): MessageWithParts {
   return {
@@ -756,7 +756,7 @@ describe("transcript→event 合成", () => {
       name: "legacy protocol session stop",
       error: {
         name: "Error",
-        data: { message: "ZCode Protocol session stopped" },
+        data: { message: "Forge Protocol session stopped" },
       },
     },
   ])("cold $name restores interrupted completion instead of TurnError", ({ error }) => {

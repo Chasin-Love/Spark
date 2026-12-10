@@ -26,18 +26,18 @@ import {
 const TEST_ENV = {
   SPARK_CREDENTIAL_SECRET: "bootstrap-test-secret",
   SPARK_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-    new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+    new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
   ),
 };
 // Vendor-account login flows only run with the vendor master switch on; vendor-off routes these endpoints to the inert origin by design.
 const VENDOR_TEST_ENV = { ...TEST_ENV, SPARK_ALLOW_VENDOR_ENDPOINTS: "1" };
 
-describe("ZCode CLI login", () => {
+describe("Forge CLI login", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
   it("没有任何 Standalone 账号凭据时不会误报已配置 Coding Plan", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-no-login-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-no-login-"));
     const credentialStore = createSharedSparkCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
@@ -51,9 +51,9 @@ describe("ZCode CLI login", () => {
     }
   });
 
-  it("uses the production ZCode endpoint by default for OAuth init", async () => {
+  it("uses the production Forge endpoint by default for OAuth init", async () => {
     vi.stubEnv("SPARK_ALLOW_VENDOR_ENDPOINTS", "1");
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-endpoint-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-endpoint-"));
     const filePath = join(dir, "credentials.json");
     // Bug reason: with no store injected, the real user directory was touched, and even a failed login first migrated old credentials with the test key.
     // Explicitly bind a temp file, avoiding mocking only HTTP while missing the persistence side effect.
@@ -95,7 +95,7 @@ describe("ZCode CLI login", () => {
         code: "auth_failed",
       });
 
-      expect(httpClient.requests[0]?.url).toBe("https://zcode.z.ai/api/v1/oauth/cli/init");
+      expect(httpClient.requests[0]?.url).toBe("https://forge.z.ai/api/v1/oauth/cli/init");
       // Credentials are read and migrated even before a login failure; this test temp file must truly be used.
       const persisted = JSON.parse(await readFile(filePath, "utf8"));
       expect(persisted.fixture).toMatch(/^enc:v2:env:/);
@@ -107,7 +107,7 @@ describe("ZCode CLI login", () => {
 
   it("polls OAuth, stores account credentials, and updates the configured default", async () => {
     vi.stubEnv("SPARK_ALLOW_VENDOR_ENDPOINTS", "1");
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-"));
     const credentialsBaseDir = join(dir, "home");
     const personalProviderConfigPath = join(dir, "provider_config.json");
     const credentialStore = createSharedSparkCredentialStore({
@@ -180,7 +180,7 @@ describe("ZCode CLI login", () => {
         code: 200,
         data: {
           apiKey: "zai-api-key",
-          name: "zcode-api-key",
+          name: "forge-api-key",
         },
       }),
       jsonResponse({
@@ -235,7 +235,7 @@ describe("ZCode CLI login", () => {
       expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
+      expect(await credentialStore.load(SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken)).toBe(
         "jwt-token",
       );
       expect(
@@ -261,7 +261,7 @@ describe("ZCode CLI login", () => {
   });
 
   it("clears shared ZAI credentials and standalone account access on logout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-logout-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-logout-"));
     const credentialStore = createSharedSparkCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
@@ -308,7 +308,7 @@ describe("ZCode CLI login", () => {
   });
 
   it.each(["oauth", undefined])("退出不解密来源为 %s 的历史旧 Key", async (source) => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-logout-legacy-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-logout-legacy-"));
     const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     const providerId = BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan;
     const legacyKey = standaloneAccountProviderCredentialKey({
@@ -340,13 +340,13 @@ describe("ZCode CLI login", () => {
   });
 
   it("manual Coding Plan API Key uses the same Account Access and Selection facts", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-api-key-login-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-api-key-login-"));
     const credentialStore = createSharedSparkCredentialStore({
       baseDir: join(dir, "home"),
       env: TEST_ENV,
     });
     const personalProviderConfigPath = join(dir, "provider_config.json");
-    const sparkBuiltinProviderConfigPath = join(dir, "zcode-builtin.json");
+    const sparkBuiltinProviderConfigPath = join(dir, "forge-builtin.json");
     const configuredProviderId = "configured-bigmodel-individual";
     await writeFile(
       sparkBuiltinProviderConfigPath,
@@ -416,7 +416,7 @@ describe("ZCode CLI login", () => {
   for (const providerId of ["zai", "bigmodel"] as const) {
     for (const pauseAt of ["credential-lock", "config-lock"] as const) {
       it(`${providerId} API Key 登录在 ${pauseAt} 期间恢复后不得提交旧凭据或默认配置`, async () => {
-        const dir = await mkdtemp(join(tmpdir(), "zcode-manual-login-recovery-"));
+        const dir = await mkdtemp(join(tmpdir(), "forge-manual-login-recovery-"));
         const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
         const personalProviderConfigPath = join(dir, "provider_config.json");
         const original = JSON.stringify({
@@ -497,7 +497,7 @@ describe("ZCode CLI login", () => {
     }
     for (const pauseAt of ["init", "poll", "material", "config-lock"] as const) {
       it(`${providerId} 在 ${pauseAt} 等待期间恢复凭据库后拒绝旧登录，新登录仍可成功`, async () => {
-        const dir = await mkdtemp(join(tmpdir(), "zcode-login-recovery-"));
+        const dir = await mkdtemp(join(tmpdir(), "forge-login-recovery-"));
         const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
         const personalProviderConfigPath = join(dir, "provider_config.json");
         const originalConfig = JSON.stringify({
@@ -634,7 +634,7 @@ describe("ZCode CLI login", () => {
   }
 
   it("reports failed and expired OAuth flows as retryable login errors", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-failure-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-failure-"));
     const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     const failedClient = new FakeHttpClient([
       jsonResponse({
@@ -705,7 +705,7 @@ describe("ZCode CLI login", () => {
   });
 
   it("本机时钟比服务端快 394 秒时按 init 响应的 server_time 计算剩余寿命", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-clock-skew-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-clock-skew-"));
     const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     const serverTime = Date.parse("2026-11-12T03:21:58Z") / 1_000;
     const httpClient = new FakeHttpClient([
@@ -743,7 +743,7 @@ describe("ZCode CLI login", () => {
   });
 
   it("服务端以 3004 结束 flow 时报告可重试的 auth_timeout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-invalid-flow-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-invalid-flow-"));
     const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       // The server returns HTTP 400 after expiry; the business-error shape of HTTP 200 is tolerated too.
@@ -779,7 +779,7 @@ describe("ZCode CLI login", () => {
   });
 
   it("系统凭据库不可用时在 OAuth init 前失败，不展示授权地址", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-store-unavailable-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-store-unavailable-"));
     const filePath = join(dir, "credentials.json");
     // No managed key configured: the empty store touches the system store only on first write, simulating lock refusal or a missing Secret Service.
     const env = {};
@@ -840,7 +840,7 @@ describe("ZCode CLI login", () => {
               projectId: "project",
             }),
           },
-          baseUrl: "https://zcode.example/api/v1",
+          baseUrl: "https://forge.example/api/v1",
           credentialStore,
           env,
           httpClient,
@@ -863,7 +863,7 @@ describe("ZCode CLI login", () => {
   });
 
   it("aborts a ZAI OAuth login while waiting for authorization", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-abort-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-login-abort-"));
     const credentialStore = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     const abortController = new AbortController();
     let sleepStarted: (() => void) | undefined;
@@ -943,6 +943,6 @@ function jsonResponse(body: unknown, init: { status?: number } = {}): HttpClient
     },
     status: init.status ?? 200,
     statusText: init.status && init.status >= 400 ? "Bad Request" : "OK",
-    url: "https://zcode.example/api/v1",
+    url: "https://forge.example/api/v1",
   };
 }

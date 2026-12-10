@@ -59,7 +59,7 @@ interface ForgeProtocolClientRequestOptions {
   timeoutMs?: number;
 }
 
-export const DEFAULT_ZCODE_PROTOCOL_REQUEST_TIMEOUT_MS = 3 * 60_000;
+export const DEFAULT_FORGE_PROTOCOL_REQUEST_TIMEOUT_MS = 3 * 60_000;
 
 class ForgeProtocolClientError extends Error {
   constructor(
@@ -189,7 +189,7 @@ export class ForgeProtocolClient implements IDisposable {
     options?: ForgeProtocolClientOptions,
   ) {
     this.storageStartup = new ForgeStorageStartupGate(options?.requireStorageStartup ?? false);
-    this.requestTimeoutMs = options?.requestTimeoutMs ?? DEFAULT_ZCODE_PROTOCOL_REQUEST_TIMEOUT_MS;
+    this.requestTimeoutMs = options?.requestTimeoutMs ?? DEFAULT_FORGE_PROTOCOL_REQUEST_TIMEOUT_MS;
     this.disposables.push(
       transport.onMessage((message) => this.handleMessage(message)),
       transport.onClose((event) => {

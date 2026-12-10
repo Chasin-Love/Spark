@@ -13,7 +13,7 @@ describe("preinstalled entries in long-lived Agent child environments", () => {
   it.skipIf(process.platform === "win32")(
     "MCP stdio and hooks see entry publication, removal and restoration without reconnecting",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-preinstalled-children-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-preinstalled-children-"));
       const home = join(root, "中文 空格");
       const bin = join(home, "bin");
       const system = join(home, "system-bin");

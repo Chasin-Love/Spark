@@ -175,7 +175,7 @@ describe("isMidConversationSystemCapableBaseURL", () => {
     "https://deepseek.com/anthropic",
     "https://api.deepseek.com/anthropic",
     "https://z.ai/api/anthropic",
-    "https://zcode.z.ai/api/anthropic",
+    "https://forge.z.ai/api/anthropic",
     "api.z.ai/api/anthropic",
   ])("allows %s", (baseURL) => {
     expect(isMidConversationSystemCapableBaseURL(baseURL)).toBe(true);

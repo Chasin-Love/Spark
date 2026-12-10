@@ -362,7 +362,7 @@ describe("Guarded finite command contract", () => {
     "native macOS rm treats trailing help/version as deletion operands in an isolated directory",
     async () => {
       // Independent oracle: it does not call the matcher to decide how the real program should parse; all deletion targets are created by this test.
-      const directory = await mkdtemp(join(tmpdir(), "zcode-guarded-rm-oracle-"));
+      const directory = await mkdtemp(join(tmpdir(), "forge-guarded-rm-oracle-"));
       try {
         await mkdir(join(directory, "target"));
         await writeFile(join(directory, "target", "keep.txt"), "case-owned");

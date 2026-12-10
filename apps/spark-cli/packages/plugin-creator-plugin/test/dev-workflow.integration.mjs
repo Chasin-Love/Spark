@@ -9,9 +9,9 @@ import { upsertDevMarketplace } from "../skills/plugin-creator/scripts/upsert-de
 
 // Explicitly passes the real CLI entry; isolates all registration and install writes; must not modify the personal plugin library of the developer.
 if (!process.argv[2])
-  throw new Error("Usage: node dev-workflow.integration.mjs <built-zcode-cli-js>");
+  throw new Error("Usage: node dev-workflow.integration.mjs <built-forge-cli-js>");
 const cli = resolve(process.argv[2]);
-const root = await mkdtemp(join(tmpdir(), "zcode-dev-workflow-"));
+const root = await mkdtemp(join(tmpdir(), "forge-dev-workflow-"));
 const execute = promisify(execFile);
 const env = { ...process.env, SPARK_STORAGE_DIR: join(root, "storage") };
 async function command(...args) {
@@ -58,7 +58,7 @@ try {
   assert.match(await readFile(join(installed.rootPath, skillPath), "utf8"), /DEV_WORKFLOW_ONE/);
 
   // Editing the source does not directly modify the installed copy; the second delivery round then completes via native refresh/update.
-  const manifestPath = join(source, ".zcode-plugin", "plugin.json");
+  const manifestPath = join(source, ".forge-plugin", "plugin.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.version = "0.1.1";
   await writeFile(manifestPath, JSON.stringify(manifest));

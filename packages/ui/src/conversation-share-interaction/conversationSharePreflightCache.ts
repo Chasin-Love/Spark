@@ -4,7 +4,7 @@ import type {
   ConversationShareTurnPreflightResult,
 } from "@/conversation-share-interaction/contract.js";
 import { extractConversationPreviewFileReferences } from "@spark/shared";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 
 function hashString(value: string): string {
   let hash = 2166136261;

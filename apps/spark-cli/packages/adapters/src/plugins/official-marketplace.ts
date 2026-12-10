@@ -94,7 +94,7 @@ async function rebuildOfficialMarketplace(storageRoot: string): Promise<Record<s
   const bundledPartition = await readBundledPartition(storageRoot);
   const cdnManifest = await readPartitionJson(storageRoot, CDN_PARTITION_FILE);
   const bundledManifest = bundledPartition?.manifest;
-  // A retired plugin (such as zcode-site) is frozen in the CDN shard of an old install, and once the master switch is off no
+  // A retired plugin (such as forge-site) is frozen in the CDN shard of an old install, and once the master switch is off no
   // successful refresh can overwrite it. It is removed unconditionally at merge, otherwise after seed cleanup the old row would be replayed on every startup.
   const cdnPlugins = readPluginEntries(cdnManifest).filter(
     (plugin) => !isRetiredPluginEntry(plugin),

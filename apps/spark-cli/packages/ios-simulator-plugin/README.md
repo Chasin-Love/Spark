@@ -10,18 +10,18 @@ spark --plugin-dir /absolute/path/to/ios-simulator-plugin
 
 When enabled, Spark loads:
 
-- `.zcode-plugin/plugin.json` for plugin metadata and skill/command paths.
+- `.forge-plugin/plugin.json` for plugin metadata and skill/command paths.
 - `.mcp.json` for the stdio MCP server.
 - `skills/ios-dev/SKILL.md` for the model workflow.
 - `commands/ios-dev.md` as a convenience slash command.
 
 ## Spark CLI Usage
 
-Spark bundles this package as the official `ios-simulator@zcode-plugins-official`
+Spark bundles this package as the official `ios-simulator@spark-plugins-official`
 plugin. Enable the plugin to project its skill, slash command, and MCP server
 into the session.
 At startup Spark copies the packaged plugin files into
-`~/.spark/cli/plugins/cache/zcode-plugins-official/ios-simulator/0.1.0/` and
+`~/.spark/cli/plugins/cache/spark-plugins-official/ios-simulator/0.1.0/` and
 runs the MCP server from that cache directory. SEA builds rewrite the official
 plugin's Spark manifest to launch the cached MCP server through Spark's internal
 plugin host, so the server uses the embedded Node.js runtime. Third-party
@@ -33,10 +33,10 @@ Example `~/.spark/cli/config.json` entry:
 {
   "plugins": {
     "enabledPlugins": {
-      "ios-simulator@zcode-plugins-official": true
+      "ios-simulator@spark-plugins-official": true
     },
     "options": {
-      "ios-simulator@zcode-plugins-official": {
+      "ios-simulator@spark-plugins-official": {
         "default_device": "iPhone 16",
         "ui_backend": "auto"
       }

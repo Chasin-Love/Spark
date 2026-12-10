@@ -580,7 +580,7 @@ describe("PLM-EXT-P2B 插件入口：主导航与文件查看器", () => {
     const linesBeforeXlsx = (await log.lines()).length;
     await clickFileTreeRow(XLSX_FILE);
     await browser.waitUntil(
-      async () => String((await readActiveSidePaneTab()) ?? "").includes("spreadsheets%40zcode"),
+      async () => String((await readActiveSidePaneTab()) ?? "").includes("spreadsheets%40forge"),
       { timeout: 30000, timeoutMsg: ".xlsx should open in the official spreadsheets page" },
     );
     evidence.xlsxActiveTab = await readActiveSidePaneTab();

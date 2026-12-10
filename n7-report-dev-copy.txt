@@ -9,7 +9,7 @@ Disk free (system drive): 161.3 GB
 
 === 2. Source trees ===
 -- C:\spark-n7: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark N6 (clean-install package)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n7-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -17,7 +17,7 @@ Disk free (system drive): 161.3 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-n6: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: Spark N6 (clean-install package)
    Settings auto-hide switch code present: YES
    installer state folder C:\spark-n6-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck-red, unpack-error.txt
@@ -25,7 +25,7 @@ Disk free (system drive): 161.3 GB
    backup of original exe present: true
    icon check: [electron-icon] check: SPARK ICON PRESENT (groups=1, sizes=7)
 -- C:\spark-clean: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\spark-clean-state: 3-started, 3-unpack, 4-verify, 5-install, 6-checks, 7-adapters, 8-cli, 9-typecheck, unpack-error.txt
@@ -33,7 +33,7 @@ Disk free (system drive): 161.3 GB
    backup of original exe present: false
    icon check: script not in this tree (older than N6)
 -- C:\ssrc: exists
-   package.json name/version: zcode 4.0.0
+   package.json name/version: forge 4.0.0
    build label file: none (this tree is older than N6)
    Settings auto-hide switch code present: NO
    installer state folder C:\ssrc-state: none

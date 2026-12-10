@@ -454,7 +454,7 @@ describe("Assistant Preview Cards E2E", () => {
       () => document.querySelector<HTMLVideoElement>("video[controls]")?.currentSrc ?? "",
     );
     expect(mediaUrl).not.toBe("");
-    expect(new URL(mediaUrl).protocol).toBe("zcode-media:");
+    expect(new URL(mediaUrl).protocol).toBe("forge-media:");
     await assertPreviewVideoSurvivesResizeAndFullscreen();
     await assertLocalMediaPreviewLogs(logSnapshot);
   }).timeout(180_000);
@@ -583,7 +583,7 @@ async function readPreviewCards(
     (titles) => {
       const openLabels = new Set(["Open", "打开", "Preview", "预览"]);
       return Array.from(
-        document.querySelectorAll<HTMLElement>('[data-zcode-stream-animate="true"]'),
+        document.querySelectorAll<HTMLElement>('[data-forge-stream-animate="true"]'),
       )
         .filter((row) =>
           Array.from(row.querySelectorAll<HTMLButtonElement>("button")).some((button) =>
@@ -626,7 +626,7 @@ async function clickPreviewCard(title: string) {
   const result = await browser.execute((expectedTitle) => {
     const openLabels = new Set(["Open", "打开", "Preview", "预览"]);
     const row = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-zcode-stream-animate="true"]'),
+      document.querySelectorAll<HTMLElement>('[data-forge-stream-animate="true"]'),
     ).find((candidate) => candidate.innerText.includes(expectedTitle));
     const button = Array.from(row?.querySelectorAll<HTMLButtonElement>("button") ?? []).find(
       (candidate) => openLabels.has((candidate.textContent ?? "").trim()),
@@ -795,14 +795,14 @@ async function assertFileOpenApps(filename: string, fixture?: FileApplicationInf
     (await browser.execute(async (filePath) => {
       const platform = (
         window as unknown as Window & {
-          zcode: {
+          forge: {
             getFileApplications(target: {
               path: string;
               pathKind: "file";
             }): Promise<FileApplicationInfo[]>;
           };
         }
-      ).zcode;
+      ).forge;
       return platform.getFileApplications({ path: filePath, pathKind: "file" });
     }, filePath));
   const row = await browser.$(`[data-preview-card-title="${filename}"]`);
@@ -830,7 +830,7 @@ async function assertLocalHtmlExternalOpen() {
   await openPath.mockResolvedValue("");
   try {
     const expectedTitle = basename(SOURCE_HTML_RELATIVE_PATH);
-    const rows = await browser.$$('[data-zcode-stream-animate="true"]');
+    const rows = await browser.$$('[data-forge-stream-animate="true"]');
     const row = (
       await rows.map(async (candidate) => ({
         candidate,
@@ -1015,8 +1015,8 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
   const videoReady = await browser.execute(() => {
     const video = document.querySelector<HTMLVideoElement>("video[controls][playsinline]");
     if (!video) return false;
-    const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
-    probeWindow.__zcodePreviewVideo = video;
+    const probeWindow = window as Window & { __forgePreviewVideo?: HTMLVideoElement };
+    probeWindow.__forgePreviewVideo = video;
     window.dispatchEvent(new Event("resize"));
     return true;
   });
@@ -1025,10 +1025,10 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
   // The state update of resize settling should already be done; the media node must not be replaced or unmounted.
   await browser.pause(80);
   const sameVideoAfterResize = await browser.execute(() => {
-    const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
+    const probeWindow = window as Window & { __forgePreviewVideo?: HTMLVideoElement };
     return (
       document.querySelector<HTMLVideoElement>("video[controls][playsinline]") ===
-      probeWindow.__zcodePreviewVideo
+      probeWindow.__forgePreviewVideo
     );
   });
   expect(sameVideoAfterResize).toBe(true);
@@ -1056,11 +1056,11 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
     // remounted or the environment exited fullscreen. The contract is to keep the media node: the node must be unchanged; while still fullscreen the fullscreen element must be it.
     // The assertion carries the scene, to make it easy to locate directly when it fails again.
     const fullscreenState = await browser.execute(() => {
-      const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
+      const probeWindow = window as Window & { __forgePreviewVideo?: HTMLVideoElement };
       const video = document.querySelector<HTMLVideoElement>("video[controls][playsinline]");
       return {
-        sameVideo: video === probeWindow.__zcodePreviewVideo,
-        oldVideoConnected: probeWindow.__zcodePreviewVideo?.isConnected ?? false,
+        sameVideo: video === probeWindow.__forgePreviewVideo,
+        oldVideoConnected: probeWindow.__forgePreviewVideo?.isConnected ?? false,
         fullscreenElement: document.fullscreenElement?.tagName ?? null,
         fullscreenIsVideo: document.fullscreenElement === video,
         viewport: [window.innerWidth, window.innerHeight],

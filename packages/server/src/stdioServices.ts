@@ -15,7 +15,7 @@ import {
 export interface CreateStdioServicesOptions {
   topicResourceRelayChannel?: () => IChannel;
   env?: Record<string, string | undefined>;
-  zcodeBuiltinProviderConfigFilePath: string;
+  forgeBuiltinProviderConfigFilePath: string;
   sparkAgentCommandResolver?: SparkAgentCommandResolver;
 }
 
@@ -50,7 +50,7 @@ export async function createStdioServices(options: CreateStdioServicesOptions) {
   // the test-injected resolver only observes the final command before spawn; it does not change the production default resolver.
   const services = createLocalServices({
     credentialCipherProvider,
-    zcodeBuiltinProviderConfigFilePath: options.zcodeBuiltinProviderConfigFilePath,
+    forgeBuiltinProviderConfigFilePath: options.forgeBuiltinProviderConfigFilePath,
     topicResourceRelayChannel: options.topicResourceRelayChannel,
     serviceAuthorityMode: authorityModeParseResult.mode,
     sparkAgentCommandResolver: options.sparkAgentCommandResolver,

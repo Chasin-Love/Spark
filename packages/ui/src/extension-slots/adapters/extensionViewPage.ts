@@ -32,7 +32,7 @@ import { logger } from "@/logger.js";
 
 // The extension view page (docs/plugins/extension-host.md §8): reuses the MCP App page layer (sandbox webview, port transport,
 // official AppBridge, hostContext, and unmount order), with the backend swapped for the view channel of IExtensionViewsService.
-// The tools/* and resources/* the page issues via window.zcode (the compatibility layer injected by the sandbox) are all forwarded to the view MCP server in the extension process.
+// The tools/* and resources/* the page issues via window.forge (the compatibility layer injected by the sandbox) are all forwarded to the view MCP server in the extension process.
 // An instance is created when the tab mounts and closed when it unmounts; after the owning extension process changes generation, the component rebuilds it under the new generation.
 
 export type ExtensionViewPhase = "preparing" | "mounted" | "running" | "error";

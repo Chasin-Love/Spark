@@ -47,14 +47,14 @@ cat > "$BIN_DIR/spark" <<SH
 exec node "$INSTALL_DIR/current/bin/spark.mjs" "\\$@"
 SH
 chmod +x "$BIN_DIR/spark"
-cat > "$BIN_DIR/zcode" <<SH
+cat > "$BIN_DIR/forge" <<SH
 #!/bin/sh
 exec node "$INSTALL_DIR/current/bin/spark.mjs" "\\$@"
 SH
-chmod +x "$BIN_DIR/zcode"
+chmod +x "$BIN_DIR/forge"
 
 echo "Spark $VERSION installed."
-echo "Run: spark (TUI) or spark --web (Web). The old zcode command still works."
+echo "Run: spark (TUI) or spark --web (Web). The old forge command still works."
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) echo "Note: $BIN_DIR is not in PATH." ;;

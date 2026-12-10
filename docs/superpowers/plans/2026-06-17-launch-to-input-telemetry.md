@@ -17,7 +17,7 @@
 - 锚点缺失（`getCreationTime()` 返回 null / query 未解析出 marks）整批跳过。
 - 未登录（WelcomeScreen）的启动不上报总链路（前提「能输入」不成立）。
 - 每个 renderer 进程冷启动仅上报一次。
-- loadURL query 参数名前缀常量 `LAUNCH_MARKS_QUERY_KEY = "zcodeLaunchMarks"`。
+- loadURL query 参数名前缀常量 `LAUNCH_MARKS_QUERY_KEY = "forgeLaunchMarks"`。
 - 测试运行：单测用 `pnpm exec vitest run <file>`；类型检查 `pnpm typecheck`。
 
 ---
@@ -32,7 +32,7 @@
 **Interfaces:**
 - Produces:
   - `interface LaunchMarks { createdAt: number; mainStart: number; appReady: number; loadUrl: number }`
-  - `const LAUNCH_MARKS_QUERY_KEY = "zcodeLaunchMarks"`
+  - `const LAUNCH_MARKS_QUERY_KEY = "forgeLaunchMarks"`
   - `serializeLaunchMarks(marks: LaunchMarks): string` — 返回 URL-safe 字符串（JSON）
   - `parseLaunchMarks(raw: string | null | undefined): LaunchMarks | null` — 非法/缺字段返回 null
 
@@ -398,7 +398,7 @@ interface LaunchToInputTimings {
   marks: LaunchMarks;
   /** renderer/src/main.tsx 模块顶部 Date.now()（T4） */
   rendererStart: number;
-  /** zcode-react-startup-ready 触发时 Date.now()（T5） */
+  /** forge-react-startup-ready 触发时 Date.now()（T5） */
   reactCommit: number;
   /** 启动门禁清除、输入框可用时 Date.now()（T6） */
   inputReady: number;
@@ -570,7 +570,7 @@ const launchMarks: LaunchMarks | null = parseLaunchMarks(
 
 - [ ] **Step 2: 删除旧 first_screen 计时块**
 
-删除第 28-40 行整块（`uiFirstScreenStartedAt` 声明 + `window.addEventListener("zcode-react-startup-ready", ... reportUiFirstScreen ...)`）。
+删除第 28-40 行整块（`uiFirstScreenStartedAt` 声明 + `window.addEventListener("forge-react-startup-ready", ... reportUiFirstScreen ...)`）。
 
 - [ ] **Step 3: `StartupReadyNotifier` 内记 T5**
 
@@ -583,7 +583,7 @@ function StartupReadyNotifier() {
     (window as Window & { __SPARK_REACT_COMMIT_AT__?: number }).__SPARK_REACT_COMMIT_AT__ =
       Date.now();
     // Bugfix: HTML 启动壳的弹出动画结束时，React 首屏可能还没 commit，直接移除壳会露出空白。
-    window.dispatchEvent(new Event("zcode-react-startup-ready"));
+    window.dispatchEvent(new Event("forge-react-startup-ready"));
   }, []);
 
   return null;
@@ -796,7 +796,7 @@ git commit -m "feat(ui): 启动门禁清除时上报 launch_to_input"
 在第 176 行附近补一条：
 
 ```markdown
-- **启动分阶段**:7 段每进程冷启动各上报一次,`value` 为各段 ms(`Math.max(0,...)` 钳非负)。锚点 `process.getCreationTime()`,main 的 T0-T3 经主窗口 loadURL query(`zcodeLaunchMarks`)注入 renderer,在启动门禁清除(`isStartupRenderBlocked` 翻 false)时统一计算上报。未登录(WelcomeScreen)不上报;总时长 >300000ms 哨兵丢弃。`session_id` 关联同次启动各段。旧 `perf_ui_first_screen` 已废弃,语义并入 `perf_ui_launch_react_commit_ms`。
+- **启动分阶段**:7 段每进程冷启动各上报一次,`value` 为各段 ms(`Math.max(0,...)` 钳非负)。锚点 `process.getCreationTime()`,main 的 T0-T3 经主窗口 loadURL query(`forgeLaunchMarks`)注入 renderer,在启动门禁清除(`isStartupRenderBlocked` 翻 false)时统一计算上报。未登录(WelcomeScreen)不上报;总时长 >300000ms 哨兵丢弃。`session_id` 关联同次启动各段。旧 `perf_ui_first_screen` 已废弃,语义并入 `perf_ui_launch_react_commit_ms`。
 ```
 
 - [ ] **Step 3: 全量单测回归**

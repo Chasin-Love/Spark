@@ -117,7 +117,7 @@ E2E summary and the e2e-report viewer show only the coverage overview, per-file 
 - `renderer`: Istanbul source coverage of `packages/ui/src` and `packages/desktop/src/renderer`.
 - `main`: source coverage of Electron main and the first-party source bundled into the main graph.
 - `host`: source coverage of the Electron utility host and the first-party source bundled into the host graph.
-- `cli`: source coverage of the desktop-launched zcode-cli `app-server` and the first-party source bundled into the CLI graph.
+- `cli`: source coverage of the desktop-launched forge-cli `app-server` and the first-party source bundled into the CLI graph.
 
 The coverage data pipeline is as follows:
 

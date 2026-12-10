@@ -42,7 +42,7 @@ function renderDraft({
   text = "",
 } = {}) {
   document.body.innerHTML = `<div data-testid="${testId(TID_V4_SESSION_PANE, "workspace-main")}" data-session-id="${session}"><div data-testid="${TID_V4_COMPOSER_INPUT}" contenteditable="true">${text}</div></div><button data-testid="${TID_COMPOSER_WORKSPACE_TRIGGER}">${project}</button>`;
-  vi.stubGlobal("__zcodeTabStoreE2E", { getState: () => ({ activeWorkspacePath: path }) });
+  vi.stubGlobal("__forgeTabStoreE2E", { getState: () => ({ activeWorkspacePath: path }) });
 }
 
 beforeEach(() => {
@@ -55,7 +55,7 @@ beforeEach(() => {
   });
   // Fix reason: at the end of the preparation flow it waits for the fixture workspace's slash directory to be written into the session store;
   // jsdom has no real store, and without this stub waitUntil directly judges presentation as not ready.
-  vi.stubGlobal("__zcodeSessionStoreE2E", {
+  vi.stubGlobal("__forgeSessionStoreE2E", {
     getState: () => ({ workspaces: { [DEFAULT_WORKSPACE]: { slashCommands: [{}] } } }),
   });
   vi.mocked(startDraftFromProject).mockImplementation(async () => {

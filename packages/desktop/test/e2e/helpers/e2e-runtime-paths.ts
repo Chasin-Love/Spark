@@ -2,7 +2,7 @@ import { join, posix, resolve } from "node:path";
 import { readdir, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
-export const E2E_RUNTIME_RELATIVE_ROOT = ".zcode-e2e";
+export const E2E_RUNTIME_RELATIVE_ROOT = ".forge-e2e";
 export const E2E_RUNTIME_ROOT_REPLAY_TOKEN = "{{e2eRuntimeRoot}}";
 const E2E_AGENT_WORKSPACE_NAME = "SparkProject";
 
@@ -89,7 +89,7 @@ export async function findE2EBashOutputPath(
   }: { tempRoot?: string; storageRoot?: string } = {},
 ): Promise<string | null> {
   const directories = (await readdir(tempRoot, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith("zcode-bash-"))
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith("forge-bash-"))
     .map((entry) => join(tempRoot, entry.name));
   const candidates = [...directories, join(storageRoot, "cli", "exec")].map((root) =>
     join(root, sessionId, `${toolCallId}-stdout.log`),

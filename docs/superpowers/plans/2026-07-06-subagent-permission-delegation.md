@@ -17,7 +17,7 @@
 - `toolCallId` 默认保留 child tool call id；parent `Agent` tool call id 放到 `origin.parentToolCallId`，避免破坏 child tool result 回填。
 - permission policy 仍由 child runtime 自己判断；delegate 只代理 ask/user-input 路由，不把 child 权限判定替换成 parent 权限判定。
 - desktop continuous 与 web remote replayable 边界不改变：permission pending 和 elicitation pending 投影到 parent task snapshot/event，mobile `/remote` 仍通过 replayable 恢复 parent task 状态。
-- 修改 `packages/shared/src/zcode-protocol/index.ts` 时必须使用严格 schema，保持旧调用可兼容。
+- 修改 `packages/shared/src/forge-protocol/index.ts` 时必须使用严格 schema，保持旧调用可兼容。
 - 修改 `packages/ui` 前必须先读取根目录 `DESIGN.md`；UI 日志必须用 `packages/ui/src/logger.ts`，不能直接 `console.log`。
 - service/runtime 日志遵守项目日志规则：permission request/resolution 属低频生命周期事件可用 `info`，逐条 stream/tool delta 只能用 `debug`。
 - 修复代码里的 bug 原因注释使用中文，说明为什么 child blocking interaction 要代理到 parent session。
@@ -30,9 +30,9 @@
 - 事故票据：`ZCT-2073779059361222656`，用户反馈 subagent 在“变更前确认”模式下执行 Bash 会卡住。
 - 现象：child model 已产生 Bash tool call，permission flow 进入 ask，但 parent task 的 pending permission 数为 0，UI 没有弹窗；用户 stop 后 parent `Agent` tool 以取消失败收口。
 - 当前 core 已有类似设计样板：`apps/spark-cli/packages/core/src/runtime/methods/subagent.ts` 里的 `createSubagentProviderRuntimeHeadersPort()` 把 provider runtime headers 的对外 `sessionId` 改成 parent session id，并保留 child runtime 内部账本。
-- 当前 service pending key：`packages/services/src/spark-agent/zcodeAgentService.ts` 用 `workspace + sessionId + requestId` 分别记录 pending permission 和 pending user input；因此只要 blocking request 出协议前改成 parent session id，现有 respond path 可继续工作。
-- 当前 task projection：`packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts` 将 permission request 转成 `ZCodePermissionRequest` stream event，并把 `raw` 保留为原始 request。
-- AskUserQuestion 和 ExitPlanMode approval 不是普通 permission popup：`apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts` 会把它们 special-case 到 `interaction/requestUserInput`，service 再投影成 `elicitation_request`。它们同样会在 subagent child session 里卡住，必须和普通 permission 一起代理到 parent task。
+- 当前 service pending key：`packages/services/src/spark-agent/forgeAgentService.ts` 用 `workspace + sessionId + requestId` 分别记录 pending permission 和 pending user input；因此只要 blocking request 出协议前改成 parent session id，现有 respond path 可继续工作。
+- 当前 task projection：`packages/services/src/spark-agent/forgeTaskServiceAdapter.ts` 将 permission request 转成 `ForgePermissionRequest` stream event，并把 `raw` 保留为原始 request。
+- AskUserQuestion 和 ExitPlanMode approval 不是普通 permission popup：`apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts` 会把它们 special-case 到 `interaction/requestUserInput`，service 再投影成 `elicitation_request`。它们同样会在 subagent child session 里卡住，必须和普通 permission 一起代理到 parent task。
 - provider runtime headers（官方版本的安全校验经此链路）也是阻塞交互，但当前 `createSubagentProviderRuntimeHeadersPort()` 已经做 parent session wrapper。本计划只把它纳入回归验证，不重新设计这条链路。
 
 ---
@@ -67,10 +67,10 @@
 - Read: `docs/cli-background-subagent-wake-plan.md`
 - Read: `apps/spark-cli/packages/core/src/runtime/methods/subagent.ts`
 - Read: `apps/spark-cli/packages/core/src/tool/executor/permission-flow.ts`
-- Read: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts`
-- Read: `packages/services/src/spark-agent/zcodeAgentService.ts`
-- Read: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Read: `packages/shared/src/zcode-protocol/index.ts`
+- Read: `apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts`
+- Read: `packages/services/src/spark-agent/forgeAgentService.ts`
+- Read: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Read: `packages/shared/src/forge-protocol/index.ts`
 
 **Checklist:**
 
@@ -79,9 +79,9 @@
 - [ ] 确认 `resolveToolPermission()` 中普通 tool permission 走 `deps.permissionBroker.requestPermission(...)`。
 - [ ] 确认 `createProtocolInteractionBroker()` 会把 `AskUserQuestion` 分流到 `requestUserInput()`，把 `ExitPlanMode` 分流到 `requestExitPlanModeApproval()`，普通工具走 `requestPermission()`。
 - [ ] 确认 `requestPermission()`、`requestUserInput()`、`requestExitPlanModeApproval()` 当前都没有透传 `origin`。
-- [ ] 确认 `zcodeAgentService` 的 `pendingPermissions` key 使用 request params 的 `sessionId`。
-- [ ] 确认 `zcodeAgentService` 的 `pendingUserInputs` key 同样使用 request params 的 `sessionId`。
-- [ ] 确认 `zcodeTaskServiceAdapter.respondPermission()` 和 `respondElicitation()` 传给 agent service 的 `sessionId` 是 parent `taskId`。
+- [ ] 确认 `forgeAgentService` 的 `pendingPermissions` key 使用 request params 的 `sessionId`。
+- [ ] 确认 `forgeAgentService` 的 `pendingUserInputs` key 同样使用 request params 的 `sessionId`。
+- [ ] 确认 `forgeTaskServiceAdapter.respondPermission()` 和 `respondElicitation()` 传给 agent service 的 `sessionId` 是 parent `taskId`。
 - [ ] 不做任何代码修改，直到 Phase 1 的 failing test 计划写清楚。
 
 **验收标准:**
@@ -97,14 +97,14 @@
 
 **Files:**
 - Modify: `apps/spark-cli/packages/contracts/src/interfaces/permission.port.ts`
-- Modify: `packages/shared/src/zcode-protocol/index.ts`
-- Modify: `packages/shared/src/zcode-task-types.ts`
+- Modify: `packages/shared/src/forge-protocol/index.ts`
+- Modify: `packages/shared/src/forge-task-types.ts`
 - Test: schema/type 相关现有测试；必要时新增 shared schema test
 
 **Interfaces:**
 
 - Produces: `InteractionRequestOrigin`
-- Produces: `ZCodeInteractionRequestOrigin`
+- Produces: `ForgeInteractionRequestOrigin`
 - Produces: `origin?: ...` on protocol permission request params, protocol user-input request params, permission requested event payload, pending permission snapshot, task stream permission request, task stream elicitation request
 
 ### Checklist
@@ -150,7 +150,7 @@ export interface PermissionBrokerRequest {
 }
 ```
 
-- [ ] 在 `packages/shared/src/zcode-protocol/index.ts` 增加 `zcodeInteractionRequestOriginSchema`。
+- [ ] 在 `packages/shared/src/forge-protocol/index.ts` 增加 `forgeInteractionRequestOriginSchema`。
 
 建议 schema：
 
@@ -175,20 +175,20 @@ export type SparkInteractionRequestOrigin = z.infer<
 >;
 ```
 
-- [ ] 给以下 schema 增加 `origin: zcodeInteractionRequestOriginSchema.optional()`：
-  - `zcodePendingPermissionSchema`
-  - `zcodePermissionRequestedEventPayloadSchema`
-  - `zcodePermissionRequestParamsSchema`
-  - `zcodeUserInputRequestParamsSchema`
+- [ ] 给以下 schema 增加 `origin: forgeInteractionRequestOriginSchema.optional()`：
+  - `forgePendingPermissionSchema`
+  - `forgePermissionRequestedEventPayloadSchema`
+  - `forgePermissionRequestParamsSchema`
+  - `forgeUserInputRequestParamsSchema`
 
-- [ ] 在 `packages/shared/src/zcode-task-types.ts` 从 `zcode-protocol/index.js` import `ZCodeInteractionRequestOrigin`，并给 `ZCodePermissionRequest` 和 `ZCodeElicitationRequest` 增加：
+- [ ] 在 `packages/shared/src/forge-task-types.ts` 从 `forge-protocol/index.js` import `ForgeInteractionRequestOrigin`，并给 `ForgePermissionRequest` 和 `ForgeElicitationRequest` 增加：
 
 ```ts
 origin?: SparkInteractionRequestOrigin;
 ```
 
-- [ ] 检查所有构造 `ZCodePermissionRequest` 的地方，旧路径不需要强制补 origin。
-- [ ] 检查所有构造 `ZCodeElicitationRequest` 的地方，旧路径不需要强制补 origin。
+- [ ] 检查所有构造 `ForgePermissionRequest` 的地方，旧路径不需要强制补 origin。
+- [ ] 检查所有构造 `ForgeElicitationRequest` 的地方，旧路径不需要强制补 origin。
 - [ ] 运行类型检查的快速子集。
 
 Commands:
@@ -411,7 +411,7 @@ PASS packages/core/tests/subagent-tool-events.test.ts
 **Goal:** core delegate 生成的 `origin` 能穿过 bootstrap protocol broker 到 service；普通权限走 `interaction/requestPermission`，AskUserQuestion/ExitPlanMode 走 `interaction/requestUserInput`，三条路径都保留 parent-routed session 和 child origin。
 
 **Files:**
-- Modify: `apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts`
+- Modify: `apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts`
 - Test: existing bootstrap protocol tests；必要时新增 `apps/spark-cli/packages/bootstrap/tests/interaction-broker.test.ts`
 
 ### Checklist
@@ -489,7 +489,7 @@ const response = await context.requestClient(
 ```
 
 - [ ] 如果 TypeScript 提示 `PermissionBrokerRequest` 没有 origin，回到 Phase 1 修 contracts export。
-- [ ] 扩展 `apps/spark-cli/packages/bootstrap/tests/zcode-protocol.test.ts` 里的 AskUserQuestion bridge 测试：构造带 `origin.kind="subagent"` 的 broker request，断言 outgoing `interaction/requestUserInput.params.origin` 保留。
+- [ ] 扩展 `apps/spark-cli/packages/bootstrap/tests/forge-protocol.test.ts` 里的 AskUserQuestion bridge 测试：构造带 `origin.kind="subagent"` 的 broker request，断言 outgoing `interaction/requestUserInput.params.origin` 保留。
 - [ ] 扩展 ExitPlanMode bridge/reannounce 测试：断言首次 request 和 reannounce request 都保留相同 `origin`。
 - [ ] 跑 bootstrap 相关测试。
 
@@ -518,24 +518,24 @@ PASS packages/bootstrap/tests/subagents.test.ts
 **Goal:** service 继续按 parent session/task 记录 pending permission 和 pending user input，同时把 `origin` 投影到 task stream 和 snapshot，支持 UI 与 remote 恢复。
 
 **Files:**
-- Modify: `packages/services/src/spark-agent/zcodeAgentService.ts`
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Test: `packages/services/test/zcodeAgentService.test.ts`
+- Modify: `packages/services/src/spark-agent/forgeAgentService.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Test: `packages/services/test/forgeAgentService.test.ts`
 - Test: adapter 相关测试；如果没有现成覆盖，新增 focused test
 
 **Interfaces:**
 
-- Consumes: `ZCodePermissionRequestParams.origin`
-- Consumes: `ZCodeUserInputRequestParams.origin`
-- Produces: `ZCodePermissionRequest.origin`
-- Produces: `ZCodeElicitationRequest.origin`
-- Produces: `ZCodeSessionStateSnapshot.projection.pendingPermissions[].origin`
+- Consumes: `ForgePermissionRequestParams.origin`
+- Consumes: `ForgeUserInputRequestParams.origin`
+- Produces: `ForgePermissionRequest.origin`
+- Produces: `ForgeElicitationRequest.origin`
+- Produces: `ForgeSessionStateSnapshot.projection.pendingPermissions[].origin`
 - Produces: task runtime snapshot `pendingElicitations[].origin`
 
 ### Checklist
 
-- [ ] 在 `zcodeAgentService` 的 `interaction/requestPermission` 分支确认 parsed params 已带 `origin`。
-- [ ] 在 `zcodeAgentService` 的 `interaction/requestUserInput` 分支确认 parsed params 已带 `origin`。
+- [ ] 在 `forgeAgentService` 的 `interaction/requestPermission` 分支确认 parsed params 已带 `origin`。
+- [ ] 在 `forgeAgentService` 的 `interaction/requestUserInput` 分支确认 parsed params 已带 `origin`。
 - [ ] pending key 仍使用 parsed `sessionId`，也就是 parent-routed session id。
 - [ ] emit event 时保持：
 
@@ -561,7 +561,7 @@ emitSessionEvent(workspace, parsed.data.sessionId, {
 
 - [ ] 若 service 有 snapshot projection 的 pending permission 构造逻辑，确保 origin 从 event payload 或 pending request 保留下来。
 - [ ] 在 `PendingPermissionRequest` 或独立 pending user-input 结构里保存 `request`，让 `pendingUserInputs` 可以在 task snapshot 中恢复成 `pendingElicitations`。
-- [ ] 在 `zcodeTaskServiceAdapter.ts` 的 `permissionRequestToStreamEvent()` 中加：
+- [ ] 在 `forgeTaskServiceAdapter.ts` 的 `permissionRequestToStreamEvent()` 中加：
 
 ```ts
 origin: request.origin,
@@ -645,13 +645,13 @@ send({
 Commands:
 
 ```bash
-pnpm vitest run packages/services/test/zcodeAgentService.test.ts
+pnpm vitest run packages/services/test/forgeAgentService.test.ts
 ```
 
 Expected:
 
 ```text
-PASS packages/services/test/zcodeAgentService.test.ts
+PASS packages/services/test/forgeAgentService.test.ts
 ```
 
 **风险点:**
@@ -687,13 +687,13 @@ rg -n "permission_request|PermissionRequest|permissionRequest|pendingPermissions
 ```
 
 - [ ] 确认 UI 对未知 `raw.origin` 不会崩溃。
-- [ ] 确认 UI 对 `ZCodeElicitationRequest.origin` 不会崩溃。
-- [ ] 如果 `ZCodePermissionRequest` 或 `ZCodeElicitationRequest` 是 exhaustively destructured，需要补 `origin` 可选字段。
+- [ ] 确认 UI 对 `ForgeElicitationRequest.origin` 不会崩溃。
+- [ ] 如果 `ForgePermissionRequest` 或 `ForgeElicitationRequest` 是 exhaustively destructured，需要补 `origin` 可选字段。
 - [ ] 可选展示：在 dialog 的辅助文案里只展示短来源，例如 `来自 subagent: general-purpose`。不要显示 child session id、agent internal id，除非 debug UI 已有类似入口。
 - [ ] 如果添加 UI copy，确认中英文 i18n；不要硬编码单语言可见文案。
 - [ ] 如果添加日志，使用 `packages/ui/src/logger.ts`。
-- [ ] 补 UI test：带 `origin.kind="subagent"` 的 `ZCodePermissionRequest` 能打开 dialog，点击 approve 后调用 parent `taskId/requestId`。
-- [ ] 补 UI test：带 `origin.kind="subagent"` 的 `ZCodeElicitationRequest` 能打开 elicitation dialog，点击 accept/submit 后调用 parent `taskId/requestId`。
+- [ ] 补 UI test：带 `origin.kind="subagent"` 的 `ForgePermissionRequest` 能打开 dialog，点击 approve 后调用 parent `taskId/requestId`。
+- [ ] 补 UI test：带 `origin.kind="subagent"` 的 `ForgeElicitationRequest` 能打开 elicitation dialog，点击 accept/submit 后调用 parent `taskId/requestId`。
 - [ ] 跑 UI focused tests。
 
 Commands:
@@ -784,7 +784,7 @@ Commands:
 
 ```bash
 pnpm --filter @spark/core exec vitest run tests/subagent-interaction-broker.test.ts
-pnpm vitest run packages/services/test/zcodeAgentService.test.ts
+pnpm vitest run packages/services/test/forgeAgentService.test.ts
 pnpm vitest run packages/ui/test/permissionRequest.test.ts packages/ui/test/permissionDialog.test.ts
 ```
 
@@ -865,12 +865,12 @@ git add docs/superpowers/plans/2026-07-06-subagent-permission-delegation.md \
   apps/spark-cli/packages/core/src/runtime/helpers/subagent-interaction-broker.ts \
   apps/spark-cli/packages/core/src/runtime/methods/subagent.ts \
   apps/spark-cli/packages/core/tests/subagent-interaction-broker.test.ts \
-  apps/spark-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts \
-  packages/shared/src/zcode-protocol/index.ts \
-  packages/shared/src/zcode-task-types.ts \
-  packages/services/src/spark-agent/zcodeAgentService.ts \
-  packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts \
-  packages/services/test/zcodeAgentService.test.ts \
+  apps/spark-cli/packages/bootstrap/src/forge-protocol/interaction-broker.ts \
+  packages/shared/src/forge-protocol/index.ts \
+  packages/shared/src/forge-task-types.ts \
+  packages/services/src/spark-agent/forgeAgentService.ts \
+  packages/services/src/spark-agent/forgeTaskServiceAdapter.ts \
+  packages/services/test/forgeAgentService.test.ts \
   docs/conversation-session-case-catalog.md \
   docs/testing/conversation-session-e2e-coverage-matrix.md \
   packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-subagent-blocking-interaction-delegate.test.ts
@@ -991,7 +991,7 @@ child AgentRuntime
 | Rank | From | Edge | To | Evidence |
 | --- | --- | --- | --- | --- |
 | must-inspect | child runtime event sink | live mirror | parent `ProductProjection` | `runtime/methods/subagent.ts`、`subagent/tool-event-mirror.ts` |
-| must-inspect | parent `PermissionRequested` | creates | `pendingInteractions` | `zcode-protocol-v4/product-projection.ts` |
+| must-inspect | parent `PermissionRequested` | creates | `pendingInteractions` | `forge-protocol-v4/product-projection.ts` |
 | must-inspect | `pendingInteractions` | renders | `V4InteractionDialogs` | `packages/ui/src/v4/V4InteractionDialogs.tsx` |
 | should-inspect | parent `PermissionResolved/Denied` | settles | pending interaction/tool row | `ProductProjection.settlePermission()` |
 | invariant-only | raw child event | persists to | child session only | runtime event store + detached child topic |
@@ -1024,7 +1024,7 @@ createDefaultSubagentPort
 
 现有功能语义图只记录 Subagent 配置表单/Markdown 持久化，没有记录运行时阻塞交互。
 本次把 parent blocking-interaction surface、child runtime owner 和 interaction broker
-写回 `.agents/skills/feature-boundary-planner/references/zcode-feature-graph.yaml`。
+写回 `.agents/skills/feature-boundary-planner/references/forge-feature-graph.yaml`。
 
 ### 用例剪枝与实现交接
 

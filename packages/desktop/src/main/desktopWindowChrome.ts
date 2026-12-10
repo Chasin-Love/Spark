@@ -56,8 +56,8 @@ const ALLOWED_EMBEDDED_BROWSER_PROTOCOLS = new Set([
   "data:",
   "http:",
   "https:",
-  "zcode-browser-restore:",
-  "zcode-html:",
+  "forge-browser-restore:",
+  "forge-html:",
 ]);
 const ALLOWED_EMBEDDED_BROWSER_NEW_WINDOW_PROTOCOLS = new Set(["http:", "https:"]);
 const EXTERNAL_BROWSER_DISPOSITIONS = new Set(["background-tab"]);
@@ -66,7 +66,7 @@ const embeddedBrowserJavaScriptDialogPreloadPath = join(
   import.meta.dirname,
   "../preload/embeddedBrowserJavaScriptDialog.cjs",
 );
-// The Coding Plan official-site page's dedicated preload: mounts window.zcodeBridge so the site can send back the purchase-complete signal.
+// The Coding Plan official-site page's dedicated preload: mounts window.forgeBridge so the site can send back the purchase-complete signal.
 const codingPlanWebviewPreloadPath = join(import.meta.dirname, "../preload/codingPlanWebview.cjs");
 
 /**
@@ -621,7 +621,7 @@ function attachEmbeddedBrowserWindowOpenHandler(options: {
     }
 
     // The Coding Plan dedicated preload persists across later main-frame navigations.
-    // When leaving the trusted purchase page, the guest navigation must be blocked and handed to the system browser, avoiding a third-party page inheriting zcodeBridge.
+    // When leaving the trusted purchase page, the guest navigation must be blocked and handed to the system browser, avoiding a third-party page inheriting forgeBridge.
     event.preventDefault();
     void shell.openExternal(url).catch((error: unknown) => {
       options.logger.warn("[browser-pane] failed to open coding-plan navigation externally", {
@@ -876,7 +876,7 @@ export function createBrowserWindow(options: {
     // Chromium NSAlert. The fixed preload intercepts before every frame calls the native API, and the isolated world only
     // exposes the alert/confirm sync bridge; the page's main world still has no Node or arbitrary IPC capability.
     //
-    // Exception for the Coding Plan official-site page: it needs window.zcodeBridge to send back the purchase-complete signal,
+    // Exception for the Coding Plan official-site page: it needs window.forgeBridge to send back the purchase-complete signal,
     // so it uses a dedicated preload (codingPlanWebview.ts); other webviews keep the native Dialog bridge.
     const targetUrl = params.src ?? "about:blank";
     // Plugin UI sandbox guest: a separate branch, not using the built-in browser's preload / allowpopups / protocol whitelist.

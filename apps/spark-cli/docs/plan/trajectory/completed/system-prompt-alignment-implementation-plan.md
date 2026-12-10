@@ -6,13 +6,13 @@ Status: the main body is implemented. This document is a historical completion r
 
 Related commits:
 
-- `5f073d6a feat(zcode-cli): align system prompt assembly`
-- `37de3682 fix(zcode-cli): align provider-visible prompt identity`
-- `523f1332 fix(zcode-cli): align git system context prompt`
+- `5f073d6a feat(forge-cli): align system prompt assembly`
+- `37de3682 fix(forge-cli): align provider-visible prompt identity`
+- `523f1332 fix(forge-cli): align git system context prompt`
 
 ## Original goals
 
-Within the active system prompt slice, determine the content, structure and order of the system prompt that zcode-cli finally sends to the model provider:
+Within the active system prompt slice, determine the content, structure and order of the system prompt that forge-cli finally sends to the model provider:
 
 - P-01: stable Spark CLI/product identity prefix.
 - P-02：default stable system body。

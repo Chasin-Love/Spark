@@ -91,7 +91,7 @@ hello/ack、ready 和身份冷读取通过。更新入口在无效 archive 被�
 上一轮复评补验：约定文件、显式配置优先和非私有文件拒绝加入 CLI 回归，总计 50/50。
 两个独立 Node 进程在没有密钥环境变量时读取同一约定文件并保持凭据；真实 Server
 失败信息经过现有 R3 transport 和错误归一化后仍保留文件名和重连指引。
-本地构建的 `zcode-server.cjs` 通过真实 hello/ack：显式缺失文件时退出并保留指引；
+本地构建的 `forge-server.cjs` 通过真实 hello/ack：显式缺失文件时退出并保留指引；
 放置私有约定文件且不设置密钥环境变量时服务 ready。首轮探针误按 UTF-8 读取二进制
 RPC 帧，修正探针为字节读取后通过，两轮测试进程及临时目录均已清理。
 构建同时修复旧远端入口漏设 keyring external 的问题，避免展开各平台原生二进制；
@@ -402,7 +402,7 @@ getKey（keyring 锁内）→ 某一步失败 → unavailable({stage, errorCode,
 
 同一问题的另一种形态：源目录已固定为 os（`credential-source` 存在且条目存在），
 但 `credentials.json` 没有 os 密文。可达路径：只用过 API Key 等凭据、从未 OAuth 登录，
-之后删光凭据（普通删除不写 revision）；独立 CLI `zcode auth login` 授权前的写入探针
+之后删光凭据（普通删除不写 revision）；独立 CLI `forge auth login` 授权前的写入探针
 建了密钥后中止；确认“恢复凭据存储”后文件变为 `{}`。复制把 `credential-source`
 带到新根，新根没有条目，同样不能生成新密钥，重新登录失败。OAuth 登出会写入新的
 session revision 密文，不属于这种形态。
@@ -537,7 +537,7 @@ Core 启动（只读判定；非 ENOENT 错误或非目录直接失败）
 - 本机 Docker Linux SSH：新增 pending
   `conversation-session-ssh-remote-shared-desktop-credentials` 通过
   （`local-docker-20261111153313-7c08ce`）：共享库字节不变，自有目录 700、密钥 600，
-  Provisioning 以 `enc:v2:env:` 写入自有库；回复延迟窗口内 Agent（进程标题 `zcode-cli`）
+  Provisioning 以 `enc:v2:env:` 写入自有库；回复延迟窗口内 Agent（进程标题 `forge-cli`）
   及其插件子进程的 `SPARK_CREDENTIALS_FILE` 均指向自有文件。远端 Agent 在回合结束后退出，
   只能在运行窗口内观测。回归 `ssh-remote-provisioning-ready`（`local-docker-20261111153529-641953`）、
   `ssh-remote-server-fault`（`local-docker-20261111153738-5688d6`）、

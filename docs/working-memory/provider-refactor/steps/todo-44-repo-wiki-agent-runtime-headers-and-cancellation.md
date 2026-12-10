@@ -174,7 +174,7 @@ Repo Wiki Lane
 └─ 完整 Host Protocol Wiring
 ```
 
-所有 `ZCodeAgentProcessManager` 产出的、允许执行正式 Model 的 Client，都必须安装 Host Protocol Handlers。不得为 Repo
+所有 `ForgeAgentProcessManager` 产出的、允许执行正式 Model 的 Client，都必须安装 Host Protocol Handlers。不得为 Repo
 Wiki 复制一份 Account Auth、Runtime Headers 或 Provider 解析逻辑。
 
 ### 4.2 取消消息属于控制面
@@ -219,7 +219,7 @@ timeout、鉴权、配置和 Protocol 错误从可重试集合中排除，依据
 
 ### 5.3 测试先行：真实 Transport 取消
 
-使用真实 `ZCodeProtocolNdjsonConnection`，而不是直接调用 `server.handleMessage()`：
+使用真实 `ForgeProtocolNdjsonConnection`，而不是直接调用 `server.handleMessage()`：
 
 ```text
 generateText handler 已开始并挂起

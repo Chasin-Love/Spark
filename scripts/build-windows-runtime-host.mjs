@@ -59,8 +59,8 @@ function run(args) {
 
 export async function isRuntimeHostReady(outputDir, arch) {
   try {
-    const hostBytes = await readFile(join(outputDir, "zcode-runtime-host.exe"));
-    const helperBytes = await readFile(join(outputDir, "zcode-installer-process-helper.exe"));
+    const hostBytes = await readFile(join(outputDir, "forge-runtime-host.exe"));
+    const helperBytes = await readFile(join(outputDir, "forge-installer-process-helper.exe"));
     verifyRuntimeHostPe(hostBytes, arch);
     verifyRuntimeHostPe(helperBytes, arch);
     const manifest = JSON.parse(await readFile(join(outputDir, "build.json"), "utf8"));
@@ -89,22 +89,22 @@ export async function buildRuntimeHost({ arch, outputDir }) {
       "--config",
       "Release",
       "--target",
-      "zcode-runtime-host",
-      "zcode-installer-process-helper",
+      "forge-runtime-host",
+      "forge-installer-process-helper",
     ]);
     const releaseDir = join(work, ...(process.platform === "win32" ? ["Release"] : []));
-    const hostBytes = await readFile(join(releaseDir, "zcode-runtime-host.exe"));
-    const helperBytes = await readFile(join(releaseDir, "zcode-installer-process-helper.exe"));
+    const hostBytes = await readFile(join(releaseDir, "forge-runtime-host.exe"));
+    const helperBytes = await readFile(join(releaseDir, "forge-installer-process-helper.exe"));
     verifyRuntimeHostPe(hostBytes, arch);
     verifyRuntimeHostPe(helperBytes, arch);
     await mkdir(outputDir, { recursive: true });
     await copyFileRobust(
-      join(releaseDir, "zcode-runtime-host.exe"),
-      join(outputDir, "zcode-runtime-host.exe"),
+      join(releaseDir, "forge-runtime-host.exe"),
+      join(outputDir, "forge-runtime-host.exe"),
     );
     await copyFileRobust(
-      join(releaseDir, "zcode-installer-process-helper.exe"),
-      join(outputDir, "zcode-installer-process-helper.exe"),
+      join(releaseDir, "forge-installer-process-helper.exe"),
+      join(outputDir, "forge-installer-process-helper.exe"),
     );
     await writeFile(
       join(outputDir, "build.json"),

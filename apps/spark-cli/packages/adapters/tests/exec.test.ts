@@ -104,7 +104,7 @@ describe("NodeExecutionAdapter", () => {
   it.each(["abort", "close"] as const)(
     "does not initialize shell snapshots when cancelled during Windows Git Bash discovery (%s)",
     async (stopMode) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-discovery-cancel-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-discovery-cancel-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir: root,
         platform: "win32",
@@ -160,7 +160,7 @@ describe("NodeExecutionAdapter", () => {
   );
 
   it("auto-backgrounds a foreground command when its timeout elapses", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-"));
     const adapter = new NodeExecutionAdapter({
       outputRootDir: root,
       progressIntervalMs: 10,
@@ -203,7 +203,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("keeps explicit background execution alive after its input timeout", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-timeout-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-timeout-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -237,7 +237,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("detaches parent abort after an explicit background commit", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-detach-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-detach-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const parentTurn = new AbortController();
@@ -272,7 +272,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("still allows an explicit lifecycle task to be stopped directly", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-stop-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-stop-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -301,7 +301,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH || process.platform === "win32")(
     "kills a cooperative Bash descendant outside the root process group",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-cross-pgid-stop-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-cross-pgid-stop-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir,
         progressIntervalMs: 10,
@@ -404,7 +404,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(process.platform === "win32")(
     "keeps Bash descendant enumeration out of generic argv cancellation",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-generic-group-stop-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-generic-group-stop-"));
       const adapter = new NodeExecutionAdapter({ outputRootDir });
       let workerPid = Number.NaN;
       const workerScript = "setInterval(() => {}, 10_000);";
@@ -454,7 +454,7 @@ describe("NodeExecutionAdapter", () => {
   );
 
   it("cancels an explicit lifecycle task when the adapter closes", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-close-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-close-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -483,7 +483,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("cancels before background commit when the parent is already aborted", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-pre-abort-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-pre-abort-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const parentTurn = new AbortController();
@@ -516,7 +516,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("returns an explicit spawn failure without publishing a background task", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-explicit-background-spawn-fail-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-explicit-background-spawn-fail-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -545,7 +545,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("settles completion, timeout, and abort boundary races exactly once", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-background-races-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-background-races-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const backgroundTaskIds = new Set<string>();
@@ -610,7 +610,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("stops forwarding foreground progress after auto-backgrounding", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-progress-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-progress-"));
     const adapter = new NodeExecutionAdapter({
       outputRootDir: root,
       progressIntervalMs: 5,
@@ -668,7 +668,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("resolves failed snapshots for auto-backgrounded foreground commands", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-fail-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-fail-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -734,7 +734,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("removes auto-background output artifacts when foreground completion wins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-cleanup-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-cleanup-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const stdoutPath = join(root, "cleanup-session", "cleanup-tool-stdout.log");
@@ -775,7 +775,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("settles foreground completion when redundant artifact cleanup fails", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-foreground-cleanup-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-foreground-cleanup-failure-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const stdoutPath = join(root, "cleanup-failure-session", "cleanup-failure-tool-stdout.log");
@@ -834,7 +834,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("settles foreground completion with honest metadata when artifact truncation fails", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-foreground-truncate-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-foreground-truncate-failure-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const stdoutPath = join(root, "truncate-failure-session", "truncate-failure-tool-stdout.log");
@@ -900,7 +900,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("keeps explicitly requested foreground output artifacts when foreground completion wins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-preserve-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-preserve-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     const stdoutPath = join(root, "preserve-session", "preserve-tool-stdout.log");
@@ -941,7 +941,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("does not stop auto-backgrounded commands at the foreground persisted output limit", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-auto-background-limit-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-auto-background-limit-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -995,7 +995,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "stops foreground Bash at the periodic soft limit and removes its oversized file",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-background-hard-cap-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-background-hard-cap-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir: root,
         progressIntervalMs: 10,
@@ -1046,7 +1046,7 @@ describe("NodeExecutionAdapter", () => {
   );
 
   it("applies the shared 5GiB watchdog policy after Bash background commit", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-background-watchdog-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-background-watchdog-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
     let capturedRequest: ExecutionRequest | undefined;
@@ -1111,7 +1111,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("normalizes a background Bash output-limit stop to killed exit 137 semantics", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-background-limit-result-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-background-limit-result-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir: root });
     const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -1172,7 +1172,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "does not apply the runtime soft limit before its first check and retains the full foreground file",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bash-final-limit-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bash-final-limit-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir: root,
         progressIntervalMs: 60_000,
@@ -1232,7 +1232,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "ignores the legacy Bash artifact cap after lifecycle completion",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-lifecycle-artifact-cap-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-lifecycle-artifact-cap-"));
       const adapter = new NodeExecutionAdapter({ outputRootDir: root });
       const capable = adapter as BashBackgroundLifecycleCapableAdapter;
 
@@ -1280,7 +1280,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "stops watching at root exit even when descendants later exceed the soft limit",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bash-retained-output-limit-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bash-retained-output-limit-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir: root,
         progressIntervalMs: 10,
@@ -1350,7 +1350,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("captures final cwd for successful foreground shell commands when requested", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-"));
     const child = join(root, " child with spaces ");
     await mkdir(child);
 
@@ -1376,7 +1376,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(process.platform !== "win32")(
     "captures final cwd for Windows cmd shell commands when requested",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-win-cwd-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-win-cwd-"));
       const child = join(root, "child");
       await mkdir(child);
 
@@ -1401,7 +1401,7 @@ describe("NodeExecutionAdapter", () => {
   );
 
   it("does not capture cwd for generic shell commands by default", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-default-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-default-"));
     const child = join(root, "child");
     await mkdir(child);
 
@@ -1424,7 +1424,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("does not capture cwd when the shell command exits non-zero", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-cwd-fail-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-cwd-fail-"));
     const child = join(root, "child");
     await mkdir(child);
 
@@ -1450,7 +1450,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "runs posix-bash shell profile commands with bash/zsh syntax",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-posix-bash-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-posix-bash-"));
       const home = join(root, "home");
       await mkdir(home, { recursive: true });
 
@@ -1489,7 +1489,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "creates shell init snapshots with login shell and runs user commands without login",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-login-mode-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-login-mode-"));
       const home = join(root, "home");
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
@@ -1550,7 +1550,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "injects embedded search prelude into posix-bash shell profile commands",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-embedded-search-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-embedded-search-"));
       const home = join(root, "home");
       await mkdir(home, { recursive: true });
       const shimScript = [
@@ -1601,7 +1601,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "falls back to native grep when embedded search backend is unavailable and preserves stdin",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-embedded-search-fallback-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-embedded-search-fallback-"));
       const home = join(root, "home");
       await mkdir(home, { recursive: true });
 
@@ -1630,7 +1630,7 @@ describe("NodeExecutionAdapter", () => {
             kind: "embedded-search",
             backend: {
               kind: "internal-cli",
-              command: join(root, "missing-zcode"),
+              command: join(root, "missing-forge"),
               args: ["__internal-search"],
             },
           },
@@ -1648,7 +1648,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "sources shell init snapshot and skips login for the user command after creation",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-integration-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-integration-"));
       const home = join(root, "home");
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
@@ -1658,7 +1658,7 @@ describe("NodeExecutionAdapter", () => {
       await mkdir(bin, { recursive: true });
       await writeFile(
         join(home, ".bashrc"),
-        "alias zcode_snapshot_alias='printf alias-from-snapshot'\n",
+        "alias forge_snapshot_alias='printf alias-from-snapshot'\n",
       );
       await writeFile(
         shellWrapper,
@@ -1686,7 +1686,7 @@ describe("NodeExecutionAdapter", () => {
         const result = await adapter.run({
           command: {
             mode: "shell",
-            command: "zcode_snapshot_alias",
+            command: "forge_snapshot_alias",
             shellProfile: "posix-bash",
             shellOverride: {
               dialect: "posix",
@@ -1737,7 +1737,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "creates shell init snapshots with the resolved shell environment",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-env-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-env-"));
       const home = join(root, "home");
       const bin = join(root, "bin");
       const shellWrapper = join(bin, "bash-wrapper");
@@ -1748,7 +1748,7 @@ describe("NodeExecutionAdapter", () => {
         join(home, ".bashrc"),
         [
           'if [ "$SHELL" = "$SPARK_EXPECTED_SHELL" ] && [ "$GIT_EDITOR" = "true" ]; then',
-          "  alias zcode_env_overlay_alias='printf env-overlay-ok'",
+          "  alias forge_env_overlay_alias='printf env-overlay-ok'",
           "fi",
           "",
         ].join("\n"),
@@ -1774,7 +1774,7 @@ describe("NodeExecutionAdapter", () => {
         const result = await adapter.run({
           command: {
             mode: "shell",
-            command: "zcode_env_overlay_alias",
+            command: "forge_env_overlay_alias",
             shellProfile: "posix-bash",
             shellOverride: {
               dialect: "posix",
@@ -1800,7 +1800,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "falls back to login shell when a cached shell init snapshot file is missing",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-missing-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-missing-"));
       const home = join(root, "home");
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
@@ -1810,7 +1810,7 @@ describe("NodeExecutionAdapter", () => {
       await mkdir(bin, { recursive: true });
       await writeFile(
         join(home, ".bashrc"),
-        "alias zcode_snapshot_alias='printf alias-from-snapshot'\n",
+        "alias forge_snapshot_alias='printf alias-from-snapshot'\n",
       );
       await writeFile(
         shellWrapper,
@@ -1838,7 +1838,7 @@ describe("NodeExecutionAdapter", () => {
         const first = await adapter.run({
           command: {
             mode: "shell",
-            command: "zcode_snapshot_alias",
+            command: "forge_snapshot_alias",
             shellProfile: "posix-bash",
             shellOverride: {
               dialect: "posix",
@@ -1895,7 +1895,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "does not spawn the user command when closing during shell init snapshot creation",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-close-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-close-"));
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
       const shellWrapper = join(bin, "bash-wrapper");
@@ -1977,7 +1977,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "does not spawn the user command when aborted during shell init snapshot creation",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-abort-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-abort-"));
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
       const shellWrapper = join(bin, "bash-wrapper");
@@ -2051,7 +2051,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "falls back to login shell when shell init snapshot creation fails",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-fallback-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-fallback-"));
       const bin = join(root, "bin");
       const shellLog = join(root, "shell-args.log");
       const shellWrapper = join(bin, "bash-wrapper");
@@ -2115,13 +2115,13 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "keeps cwd capture after shell init snapshot source commands",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-shell-init-cwd-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-shell-init-cwd-"));
       const home = join(root, "home");
       const child = join(root, "child");
 
       await mkdir(home, { recursive: true });
       await mkdir(child, { recursive: true });
-      await writeFile(join(home, ".bashrc"), 'zcode_cd_child() { cd "$SPARK_TEST_CHILD"; }\n');
+      await writeFile(join(home, ".bashrc"), 'forge_cd_child() { cd "$SPARK_TEST_CHILD"; }\n');
 
       try {
         const adapter = new NodeExecutionAdapter({
@@ -2137,7 +2137,7 @@ describe("NodeExecutionAdapter", () => {
         const result = await adapter.run({
           command: {
             mode: "shell",
-            command: "zcode_cd_child",
+            command: "forge_cd_child",
             shellProfile: "posix-bash",
             shellOverride: {
               dialect: "posix",
@@ -2218,7 +2218,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(process.platform !== "win32" || !WINDOWS_GIT_BASH_PATH)(
     "writes Windows Git Bash stdout and stderr directly to one canonical output",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-git-bash-merged-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-git-bash-merged-"));
       const adapter = new NodeExecutionAdapter({ outputRootDir });
 
       try {
@@ -2277,9 +2277,9 @@ describe("NodeExecutionAdapter", () => {
       mode: "shell",
     });
     expect(windowsPlan.command.command).toContain("cd C:\\repo");
-    expect(windowsPlan.command.command).toContain('set "__zcode_status=%ERRORLEVEL%"');
-    expect(windowsPlan.command.command).toContain('if "%__zcode_status%"=="0" cd > "');
-    expect(windowsPlan.command.command).toContain("exit /b %__zcode_status%");
+    expect(windowsPlan.command.command).toContain('set "__forge_status=%ERRORLEVEL%"');
+    expect(windowsPlan.command.command).toContain('if "%__forge_status%"=="0" cd > "');
+    expect(windowsPlan.command.command).toContain("exit /b %__forge_status%");
   });
 
   it("does not create a cwd capture wrapper for argv commands", () => {
@@ -2319,7 +2319,7 @@ describe("NodeExecutionAdapter", () => {
     if (plan.command.mode === "shell") {
       expect(plan.command.shellProfile).toBe("posix-bash");
       expect(plan.command.command).toContain("pwd");
-      expect(plan.command.command).toContain("__zcode_status=$?");
+      expect(plan.command.command).toContain("__forge_status=$?");
     }
   });
 
@@ -2338,7 +2338,7 @@ describe("NodeExecutionAdapter", () => {
 
     expect(plan.command.mode).toBe("shell");
     if (plan.command.mode === "shell") {
-      expect(plan.command.command).toContain("__zcode_status=$?");
+      expect(plan.command.command).toContain("__forge_status=$?");
       expect(plan.command.command).toContain("pwd -P >");
       expect(plan.command.command).not.toContain("%ERRORLEVEL%");
     }
@@ -2388,7 +2388,7 @@ describe("NodeExecutionAdapter", () => {
 
   it("applies cwd and env overlay through spawn options", async () => {
     const adapter = new NodeExecutionAdapter();
-    const cwd = await realpath(await mkdtemp(join(tmpdir(), "zcode-exec-")));
+    const cwd = await realpath(await mkdtemp(join(tmpdir(), "forge-exec-")));
     const previousUnsetValue = process.env.SPARK_EXEC_UNSET;
     process.env.SPARK_EXEC_UNSET = "remove-me";
 
@@ -2469,7 +2469,7 @@ describe("NodeExecutionAdapter", () => {
       },
       {
         network: {
-          caCertFile: "/tmp/zcode-ca.pem",
+          caCertFile: "/tmp/forge-ca.pem",
           httpProxy: "127.0.0.1:8888",
           noProxy: "localhost,127.0.0.1",
         },
@@ -2489,11 +2489,11 @@ describe("NodeExecutionAdapter", () => {
     expect(env.all_proxy).toBe("http://127.0.0.1:8888");
     expect(env.NO_PROXY).toBe("localhost,127.0.0.1");
     expect(env.no_proxy).toBe("localhost,127.0.0.1");
-    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/zcode-ca.pem");
-    expect(env.SSL_CERT_FILE).toBe("/tmp/zcode-ca.pem");
-    expect(env.REQUESTS_CA_BUNDLE).toBe("/tmp/zcode-ca.pem");
-    expect(env.CURL_CA_BUNDLE).toBe("/tmp/zcode-ca.pem");
-    expect(env.GIT_SSL_CAINFO).toBe("/tmp/zcode-ca.pem");
+    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/forge-ca.pem");
+    expect(env.SSL_CERT_FILE).toBe("/tmp/forge-ca.pem");
+    expect(env.REQUESTS_CA_BUNDLE).toBe("/tmp/forge-ca.pem");
+    expect(env.CURL_CA_BUNDLE).toBe("/tmp/forge-ca.pem");
+    expect(env.GIT_SSL_CAINFO).toBe("/tmp/forge-ca.pem");
   });
 
   it("ignores ambient standard proxy and CA env for subprocesses", () => {
@@ -2571,7 +2571,7 @@ describe("NodeExecutionAdapter", () => {
     expect(env.NODE_EXTRA_CA_CERTS).toBeUndefined();
   });
 
-  it("derives subprocess proxy and CA env from explicit ZCode runtime keys", () => {
+  it("derives subprocess proxy and CA env from explicit Forge runtime keys", () => {
     const env = buildExecutionEnv(
       {
         base: "empty",
@@ -2580,7 +2580,7 @@ describe("NodeExecutionAdapter", () => {
         network: {},
         platform: "linux",
         processEnv: {
-          SPARK_AGENT_CA_CERT: "/tmp/zcode-ca.pem",
+          SPARK_AGENT_CA_CERT: "/tmp/forge-ca.pem",
           SPARK_HTTP_PROXY: "127.0.0.1:8888",
           [SPARK_NO_PROXY_ENV_KEY]: "localhost,127.0.0.1",
         },
@@ -2591,11 +2591,11 @@ describe("NodeExecutionAdapter", () => {
     expect(env.http_proxy).toBe("http://127.0.0.1:8888");
     expect(env.NO_PROXY).toBe("localhost,127.0.0.1");
     expect(env.no_proxy).toBe("localhost,127.0.0.1");
-    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/zcode-ca.pem");
-    expect(env.SSL_CERT_FILE).toBe("/tmp/zcode-ca.pem");
-    expect(env.REQUESTS_CA_BUNDLE).toBe("/tmp/zcode-ca.pem");
-    expect(env.CURL_CA_BUNDLE).toBe("/tmp/zcode-ca.pem");
-    expect(env.GIT_SSL_CAINFO).toBe("/tmp/zcode-ca.pem");
+    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/forge-ca.pem");
+    expect(env.SSL_CERT_FILE).toBe("/tmp/forge-ca.pem");
+    expect(env.REQUESTS_CA_BUNDLE).toBe("/tmp/forge-ca.pem");
+    expect(env.CURL_CA_BUNDLE).toBe("/tmp/forge-ca.pem");
+    expect(env.GIT_SSL_CAINFO).toBe("/tmp/forge-ca.pem");
   });
 
   it("lets per-command env overlays override injected network env", () => {
@@ -2609,8 +2609,8 @@ describe("NodeExecutionAdapter", () => {
       },
       {
         network: {
-          caCertFile: "/tmp/zcode-ca.pem",
-          httpProxy: "http://zcode-proxy:8080",
+          caCertFile: "/tmp/forge-ca.pem",
+          httpProxy: "http://forge-proxy:8080",
         },
         platform: "linux",
         processEnv: {},
@@ -2618,9 +2618,9 @@ describe("NodeExecutionAdapter", () => {
     );
 
     expect(env.HTTP_PROXY).toBe("http://command-proxy:8080");
-    expect(env.HTTPS_PROXY).toBe("http://zcode-proxy:8080");
+    expect(env.HTTPS_PROXY).toBe("http://forge-proxy:8080");
     expect(env.SSL_CERT_FILE).toBeUndefined();
-    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/zcode-ca.pem");
+    expect(env.NODE_EXTRA_CA_CERTS).toBe("/tmp/forge-ca.pem");
   });
 
   it("adds a UTF-8 locale for subprocess text output when the parent locale is C", () => {
@@ -2644,7 +2644,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(process.platform === "win32")(
     "keeps unicode path text from POSIX tools even when the parent locale is C",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-cn-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-cn-"));
       const dir = join(root, "草稿");
       const file = join(dir, "file.txt");
       await mkdir(dir, { recursive: true });
@@ -3555,7 +3555,7 @@ describe("NodeExecutionAdapter", () => {
 
   it("delivers a large stdin payload when the child consumes it", async () => {
     const adapter = new NodeExecutionAdapter();
-    const stdin = "你好, ZCode!\n".repeat(100_000);
+    const stdin = "你好, Forge!\n".repeat(100_000);
 
     const result = await adapter.run({
       command: {
@@ -3862,7 +3862,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "removes a precreated Bash output file when cancelled before spawn",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bash-pre-spawn-cancel-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bash-pre-spawn-cancel-"));
       const parentTurn = new AbortController();
       parentTurn.abort();
       const adapter = new NodeExecutionAdapter({ outputRootDir: root });
@@ -3913,7 +3913,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "writes Bash stdout and stderr directly to one canonical output",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-merged-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-merged-"));
       const home = join(outputRootDir, "home");
       await mkdir(home, { recursive: true });
       const processEnv = {
@@ -4007,7 +4007,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "reports filesystem diagnostics for empty failed Bash output",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-output-lost-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-output-lost-"));
       const adapter = new NodeExecutionAdapter({ outputRootDir });
       const capable = adapter as BashBackgroundLifecycleCapableAdapter;
       const cases = [
@@ -4097,7 +4097,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "retains a secure zero-byte Bash artifact when persistence is always",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-empty-artifact-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-empty-artifact-"));
       const adapter = new NodeExecutionAdapter({ outputRootDir });
 
       try {
@@ -4152,7 +4152,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "settles Bash output preparation failures before spawning",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-output-prepare-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-output-prepare-"));
       const blockedSessionPath = join(outputRootDir, "blocked-session");
       await writeFile(blockedSessionPath, "not a directory");
       const adapter = new NodeExecutionAdapter({ outputRootDir });
@@ -4203,7 +4203,7 @@ describe("NodeExecutionAdapter", () => {
   );
 
   it.skipIf(!POSIX_BASH_PATH)("settles a Bash artifact open failure before spawning", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-output-open-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-output-open-"));
     const outputPath = join(outputRootDir, "open-failure-session", "open-failure-tool-stdout.log");
     await mkdir(outputPath, { recursive: true });
     const adapter = new NodeExecutionAdapter({ outputRootDir });
@@ -4243,7 +4243,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it.skipIf(!POSIX_BASH_PATH)("does not create a parent WriteStream for Bash output", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-output-write-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-output-write-"));
     const outputPath = join(
       outputRootDir,
       "write-failure-session",
@@ -4311,7 +4311,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH || process.platform === "win32")(
     "rejects a symlinked Bash canonical output path",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-output-symlink-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-output-symlink-"));
       const sessionDir = join(outputRootDir, "symlink-session");
       const targetPath = join(outputRootDir, "target.log");
       const outputPath = join(sessionDir, "symlink-tool-stdout.log");
@@ -4393,7 +4393,7 @@ describe("NodeExecutionAdapter", () => {
     "settles the background task at root exit before late descendant output",
     async () => {
       const bashPath = POSIX_BASH_PATH ?? WINDOWS_GIT_BASH_PATH!;
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-descendant-progress-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-descendant-progress-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir,
         progressIntervalMs: 50,
@@ -4470,7 +4470,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "deletes redundant Bash files and keeps complete retained files without losing observed size",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-cap-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-cap-"));
       const processEnv = { ...process.env };
       delete processEnv.BASH_MAX_OUTPUT_LENGTH;
       const adapter = new NodeExecutionAdapter({ outputRootDir, processEnv });
@@ -4546,7 +4546,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "allows a short Bash command to finish before the first soft-limit check",
     async () => {
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-bash-limit-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-bash-limit-"));
       const processEnv = { ...process.env };
       delete processEnv.BASH_MAX_OUTPUT_LENGTH;
       const adapter = new NodeExecutionAdapter({
@@ -4614,7 +4614,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "applies BASH_MAX_OUTPUT_LENGTH when reading the Bash output file",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bash-env-limit-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bash-env-limit-"));
       const adapter = new NodeExecutionAdapter({
         outputRootDir: root,
         processEnv: {
@@ -4663,7 +4663,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "keeps the 30000-byte Bash boundary inline and persists byte 30001",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bash-default-limit-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bash-default-limit-"));
       const processEnv = { ...process.env };
       delete processEnv.BASH_MAX_OUTPUT_LENGTH;
       const adapter = new NodeExecutionAdapter({
@@ -4728,7 +4728,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("persists full stream output once inline output is truncated", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-output-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-output-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir });
 
     try {
@@ -4761,8 +4761,8 @@ describe("NodeExecutionAdapter", () => {
     }
   });
 
-  it("uses the ZCode storage root for persisted output when no output root is injected", async () => {
-    const storageRoot = await mkdtemp(join(tmpdir(), "zcode-exec-storage-root-"));
+  it("uses the Forge storage root for persisted output when no output root is injected", async () => {
+    const storageRoot = await mkdtemp(join(tmpdir(), "forge-exec-storage-root-"));
     const adapter = new NodeExecutionAdapter({
       processEnv: {
         ...process.env,
@@ -4800,7 +4800,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("caps persisted stream output while continuing to drain the child", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-output-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-output-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir });
 
     try {
@@ -4828,7 +4828,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("kills the process when persisted output reaches a watchdog limit", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-output-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-output-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir });
 
     try {
@@ -4859,7 +4859,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("shares one persisted watchdog limit across stdout and stderr", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-aggregate-output-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-aggregate-output-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir });
 
     try {
@@ -4903,7 +4903,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("tracks background executions until completion", async () => {
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-exec-background-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "forge-exec-background-"));
     const adapter = new NodeExecutionAdapter({ outputRootDir });
 
     try {
@@ -4952,7 +4952,7 @@ describe("NodeExecutionAdapter", () => {
   });
 
   it("does not capture cwd for background shell executions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-exec-background-cwd-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-exec-background-cwd-"));
     const child = join(root, "child");
     await mkdir(child);
     const adapter = new NodeExecutionAdapter();
@@ -4984,7 +4984,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "runs posix-bash shell profile commands in background executions",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bg-bash-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bg-bash-"));
       const home = join(root, "home");
       await mkdir(home, { recursive: true });
 
@@ -5031,7 +5031,7 @@ describe("NodeExecutionAdapter", () => {
   it.skipIf(!POSIX_BASH_PATH)(
     "keeps one canonical Bash output file across explicit background commit",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-exec-bg-bash-output-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-exec-bg-bash-output-"));
       const home = join(root, "home");
       await mkdir(home, { recursive: true });
       const adapter = new NodeExecutionAdapter({

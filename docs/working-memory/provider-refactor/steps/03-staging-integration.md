@@ -48,18 +48,18 @@ M3 需要同时完成两件事：
 
 | 名称                           | 建议代码名              | 含义                                                       |
 | ------------------------------ | ----------------------- | ---------------------------------------------------------- |
-| Spark Built-in Provider Config | `zcodeBuiltinProviders` | Spark 随产品提供的 Provider 静态默认值和账号 Provider 声明 |
+| Spark Built-in Provider Config | `forgeBuiltinProviders` | Spark 随产品提供的 Provider 静态默认值和账号 Provider 声明 |
 | Account Provider Config        | `accountProviders`      | 对 Built-in 中账号相关 Provider 的账号态补充或约束         |
 | Personal Provider Config       | `personalProviders`     | 用户自定义 Provider，以及对已有 Provider 的最终覆盖        |
 | Effective Provider Config      | `effectiveProviders`    | 三层 Provider 配置叠加后的最终 Provider 集合               |
 
-当前实现中的 `officialProviders` 对应目标语义里的 `zcodeBuiltinProviders`。是否在 M3 内完成机械改名由实现阶段决定，但新增设计和测试统一使用本文词汇。
+当前实现中的 `officialProviders` 对应目标语义里的 `forgeBuiltinProviders`。是否在 M3 内完成机械改名由实现阶段决定，但新增设计和测试统一使用本文词汇。
 
 ### 3.2 Model 配置
 
 | 名称                              | 建议代码名               | 含义                                                      |
 | --------------------------------- | ------------------------ | --------------------------------------------------------- |
-| Spark Built-in Model Config Rules | `zcodeBuiltinModelRules` | Spark 随产品提供的模型静态事实和默认行为规则              |
+| Spark Built-in Model Config Rules | `forgeBuiltinModelRules` | Spark 随产品提供的模型静态事实和默认行为规则              |
 | Personal Model Config Rules       | `personalModelRules`     | 用户对模型事实和行为的追加覆盖规则                        |
 | Effective Model Config Rules      | `effectiveModelRules`    | 两组规则按顺序拼接后的最终规则序列                        |
 | Effective Model Config            | `effectiveModelConfig`   | 针对一个最终 Provider / Model / API type 解析出的模型配置 |
@@ -153,7 +153,7 @@ Personal Provider.models（存在时）
 
 ```ts
 effectiveModelRules = new ModelConfigRules([
-  ...zcodeBuiltinModelRules.rules(),
+  ...forgeBuiltinModelRules.rules(),
   ...personalModelRules.rules(),
 ]);
 ```

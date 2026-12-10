@@ -30,13 +30,13 @@ const temporaryDirs: string[] = [];
 const macIt = process.platform === "darwin" ? it : it.skip;
 
 describe("POSIX archive executable modes", () => {
-  it.each([".", "zcode-server-linux-x64"])(
+  it.each([".", "forge-server-linux-x64"])(
     "writes executable metadata without relying on host file modes (%s)",
     async (prefix) => {
       const cwd = await makeTempDir();
       const archivePath = join(await makeTempDir(), "release.tar.gz");
       const executables = [
-        "bin/zcode",
+        "bin/forge",
         "runtime/node",
         "runtime/tools/bfs/bfs",
         "runtime/tools/ripgrep/rg",
@@ -66,7 +66,7 @@ describe("POSIX archive executable modes", () => {
 });
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-server-stage-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-server-stage-test-"));
   temporaryDirs.push(dir);
   return dir;
 }
@@ -268,7 +268,7 @@ describe("stageRelease", () => {
     for (const name of ["SKILL.md", "patterns.md", "examples.md"]) {
       await writeFile(join(bundledSkillsDir, "skills/dynamic-workflows", name), `fixture ${name}`);
     }
-    const agentBundlePath = join(root, "zcode.cjs");
+    const agentBundlePath = join(root, "forge.cjs");
     await writeFile(agentBundlePath, "// fake agent bundle\n", "utf8");
     const nodeBinaryPath = join(root, "node-binary");
     await writeFile(nodeBinaryPath, "#!/bin/sh\nexit 0\n", "utf8");
@@ -316,17 +316,17 @@ describe("stageRelease", () => {
     });
 
     const releaseDir = staged.releaseDir;
-    expect(releaseDir.endsWith("zcode-server-linux-x64")).toBe(true);
+    expect(releaseDir.endsWith("forge-server-linux-x64")).toBe(true);
     expect(
       JSON.parse(await readFile(join(releaseDir, "runtime", "package.json"), "utf8")),
     ).toMatchObject({
-      zcodeCredentialFormat: 2,
+      forgeCredentialFormat: 2,
     });
 
-    const launcher = await readFile(join(releaseDir, "bin", "zcode"), "utf8");
+    const launcher = await readFile(join(releaseDir, "bin", "forge"), "utf8");
     expect(launcher).toContain('"$DIR/runtime/node"');
     expect(launcher).toContain('"$DIR/runtime/server-cli.js"');
-    const launcherStat = await stat(join(releaseDir, "bin", "zcode"));
+    const launcherStat = await stat(join(releaseDir, "bin", "forge"));
     // Bugfix: NTFS 不保留 POSIX exec 位（Windows 上 stat.mode 恒无 0o111 位），
     // 可执行性断言只在 POSIX 宿主上生效；Windows 宿主仍验证文件存在与内容。
     if (process.platform !== "win32") expect(launcherStat.mode & 0o111).not.toBe(0);
@@ -339,7 +339,7 @@ describe("stageRelease", () => {
     for (const relativePath of [
       "runtime/server-cli.js",
       "runtime/server-core.js",
-      "runtime/zcode.cjs",
+      "runtime/forge.cjs",
       "runtime/node",
       "runtime/node_modules/fake-dep/package.json",
       "runtime/node_modules/fake-transitive/package.json",
@@ -388,14 +388,14 @@ describe("stageRelease", () => {
       nodeVersion: string;
       entrypoints: { cli: string; core: string; agent: string };
     };
-    expect(manifest.product).toBe("zcode-server");
+    expect(manifest.product).toBe("forge-server");
     expect(manifest.target).toBe("linux-x64");
     expect(manifest.appVersion).toBe("9.9.9-test");
     expect(manifest.nodeVersion).toBe("22.16.0");
     expect(manifest.entrypoints).toEqual({
       cli: "runtime/server-cli.js",
       core: "runtime/server-core.js",
-      agent: "runtime/zcode.cjs",
+      agent: "runtime/forge.cjs",
     });
 
     expect(staged.packagedDependencies).toEqual(["fake-dep", "fake-transitive", "node-pty"]);
@@ -482,7 +482,7 @@ describe("stageRelease", () => {
       }),
     ).rejects.toThrow(/runtime-host/);
     await mkdir(join(toolsDir, "runtime-host"), { recursive: true });
-    await writeFile(join(toolsDir, "runtime-host/zcode-runtime-host.exe"), "fixture runtime host");
+    await writeFile(join(toolsDir, "runtime-host/forge-runtime-host.exe"), "fixture runtime host");
     const staged = await stageRelease({
       target: "win32-x64",
       appVersion: "9.9.9-test",
@@ -491,7 +491,7 @@ describe("stageRelease", () => {
     });
     await expect(
       readFile(
-        join(staged.releaseDir, "runtime/tools/runtime-host/zcode-runtime-host.exe"),
+        join(staged.releaseDir, "runtime/tools/runtime-host/forge-runtime-host.exe"),
         "utf8",
       ),
     ).resolves.toBe("fixture runtime host");
@@ -506,7 +506,7 @@ describe("stageRelease", () => {
       ).paths,
     ).not.toContain("runtime/tools");
     expect(staged.archivePath).toMatch(/\.zip$/u);
-    expect(await readFile(join(staged.releaseDir, "bin", "zcode.cmd"), "utf8")).toContain(
+    expect(await readFile(join(staged.releaseDir, "bin", "forge.cmd"), "utf8")).toContain(
       "node.exe",
     );
     await expect(stat(join(staged.releaseDir, "runtime", "node.exe"))).resolves.toBeTruthy();
@@ -593,7 +593,7 @@ describe("stageRelease", () => {
   );
   macIt("omits macOS extended attributes from POSIX release archives", async () => {
     const fixture = await makeStageFixture();
-    await execFileAsync("xattr", ["-w", "com.example.zcode", "value", fixture.nodeBinaryPath]);
+    await execFileAsync("xattr", ["-w", "com.example.forge", "value", fixture.nodeBinaryPath]);
 
     const staged = await stageRelease({
       target: "linux-x64",
@@ -610,7 +610,7 @@ describe("stageRelease", () => {
   it("bundled workflow skills ship in the agent component and affect its hash", async () => {
     const fixture = await makeStageFixture();
     const officialPluginsDir = join(await makeTempDir(), "packages");
-    await writeOfficialPluginFixture(officialPluginsDir, "zcode-guide-plugin");
+    await writeOfficialPluginFixture(officialPluginsDir, "forge-guide-plugin");
     const options = {
       ...fixture,
       officialPluginsDir,
@@ -675,7 +675,7 @@ describe("stageRelease", () => {
     options: { mcpEntry?: string; withMcpEntryFile?: boolean; withManifest?: boolean } = {},
   ): Promise<void> {
     const pluginDir = join(officialPluginsDir, name);
-    await mkdir(join(pluginDir, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(pluginDir, ".forge-plugin"), { recursive: true });
     await writeFile(join(pluginDir, "README.md"), name, "utf8");
     // 真实官方插件的 package.json 都是 tracked 文件，是"该目录属于当前 checkout"的判据。
     await writeFile(
@@ -699,7 +699,7 @@ describe("stageRelease", () => {
     }
     if (options.withManifest !== false) {
       await writeFile(
-        join(pluginDir, ".zcode-plugin", "plugin.json"),
+        join(pluginDir, ".forge-plugin", "plugin.json"),
         JSON.stringify(manifest),
         "utf8",
       );
@@ -711,7 +711,7 @@ describe("stageRelease", () => {
     async (cacheState) => {
       const fixture = await makeStageFixture();
       const officialPluginsDir = join(await makeTempDir(), "packages");
-      await writeOfficialPluginFixture(officialPluginsDir, "zcode-guide-plugin");
+      await writeOfficialPluginFixture(officialPluginsDir, "forge-guide-plugin");
       if (cacheState !== "absent") {
         const cachedPackDir = join(officialPluginsDir, "bundled-skills");
         await mkdir(join(cachedPackDir, "skills/dynamic-workflows"), { recursive: true });
@@ -750,7 +750,7 @@ describe("stageRelease", () => {
         plugins: string[];
         components: Array<{ id: string; paths: string[]; archivePath: string }>;
       };
-      expect(manifest.plugins).toEqual(["zcode-guide"]);
+      expect(manifest.plugins).toEqual(["forge-guide"]);
       const agentComponent = manifest.components.find((entry) => entry.id === "agent-runtime")!;
       expect(agentComponent.paths).toContain("runtime/packages/bundled-skills");
       const agentExtractDir = await makeTempDir();
@@ -781,7 +781,7 @@ describe("stageRelease", () => {
         pluginExtractDir,
       ]);
       await expect(
-        stat(join(pluginExtractDir, "runtime/packages/zcode-guide-plugin")),
+        stat(join(pluginExtractDir, "runtime/packages/forge-guide-plugin")),
       ).resolves.toBeTruthy();
       await expect(
         stat(join(pluginExtractDir, "runtime/packages/bundled-skills")),
@@ -799,7 +799,7 @@ describe("stageRelease", () => {
       "ios-simulator-plugin",
       "restore-legacy-sessions-plugin",
       "skill-creator-plugin",
-      "zcode-guide-plugin",
+      "forge-guide-plugin",
       "superpowers-plugin",
     ];
     const mcpRuntimePlugins = new Set([
@@ -849,7 +849,7 @@ describe("stageRelease", () => {
       "ios-simulator",
       "restore-legacy-sessions",
       "skill-creator",
-      "zcode-guide",
+      "forge-guide",
     ]);
     expect(manifest.components?.some((component) => component.id === "official-plugins")).toBe(
       true,
@@ -869,7 +869,7 @@ describe("stageRelease", () => {
         mcpEntry: "dist/mcp/server.js",
         withMcpEntryFile: false,
       });
-      await writeOfficialPluginFixture(officialPluginsDir, "zcode-guide-plugin");
+      await writeOfficialPluginFixture(officialPluginsDir, "forge-guide-plugin");
 
       await expect(
         stageRelease({
@@ -904,16 +904,16 @@ describe("stageRelease", () => {
 
   it("ignores orphaned *-plugin directories left behind by a previous checkout", async () => {
     // Bug 原因：CI 用 GIT_CLEAN_FLAGS "-e node_modules/" 跨 job 保留 node_modules，其它分支
-    // （例如曾把 zcode-cua-plugin 改名为 computer-use-plugin 的分支）install 过的插件目录切回本
+    // （例如曾把 forge-cua-plugin 改名为 computer-use-plugin 的分支）install 过的插件目录切回本
     // 分支后只剩 node_modules，tracked 文件全被 checkout 删掉。旧规则仅按 "-plugin" 后缀识别官方
     // 插件，会把这种僵尸目录当插件 stage，随后 fail-closed 校验读不到 plugin.json 而整段失败。
     const fixture = await makeStageFixture();
     const officialPluginsDir = join(await makeTempDir(), "packages");
-    await writeOfficialPluginFixture(officialPluginsDir, "zcode-guide-plugin");
+    await writeOfficialPluginFixture(officialPluginsDir, "forge-guide-plugin");
     const orphanDir = join(officialPluginsDir, "computer-use-plugin");
-    await mkdir(join(orphanDir, "node_modules", "@zcode", "computer-use"), { recursive: true });
+    await mkdir(join(orphanDir, "node_modules", "@forge", "computer-use"), { recursive: true });
     await writeFile(
-      join(orphanDir, "node_modules", "@zcode", "computer-use", "package.json"),
+      join(orphanDir, "node_modules", "@forge", "computer-use", "package.json"),
       "{}",
       "utf8",
     );
@@ -932,7 +932,7 @@ describe("stageRelease", () => {
     const manifest = JSON.parse(
       await readFile(join(staged.releaseDir, "manifest.json"), "utf8"),
     ) as { plugins?: string[] };
-    expect(manifest.plugins).toEqual(["zcode-guide"]);
+    expect(manifest.plugins).toEqual(["forge-guide"]);
   });
 
   it("removes stale component archives before restaging a target", async () => {
@@ -1005,7 +1005,7 @@ describe("stageRelease", () => {
       expect(
         JSON.parse(await readFile(join(installed.releaseDir, "manifest.json"), "utf8")),
       ).toEqual(expected);
-      expect(await readFile(join(installed.releaseDir, "runtime", "zcode.cjs"))).toEqual(
+      expect(await readFile(join(installed.releaseDir, "runtime", "forge.cjs"))).toEqual(
         await readFile(fixture.agentBundlePath),
       );
     },

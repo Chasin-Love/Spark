@@ -54,8 +54,8 @@
   ): Promise<RemoteDeployLockHandle>;
   ```
 
-  stdout resolves only after seeing `zcode-deploy-lock-acquired:<owner>`; an early stream close rejects. release writes
-  `zcode-deploy-lock-release:<owner>\n`, ends stdin, then waits for the lock-holder to close.
+  stdout resolves only after seeing `forge-deploy-lock-acquired:<owner>`; an early stream close rejects. release writes
+  `forge-deploy-lock-release:<owner>\n`, ends stdin, then waits for the lock-holder to close.
 
 - [x] **Step 4: Run the tests and confirm GREEN**
 
@@ -97,7 +97,7 @@
 
 **Files:**
 - Modify: `packages/server/src/remote/remoteAssetInstaller.ts`
-- Modify: `packages/server/src/remote/zcodeAgentDevDeploy.ts`
+- Modify: `packages/server/src/remote/forgeAgentDevDeploy.ts`
 - Test: `packages/server/test/remoteAssetInstaller.test.ts`
 - Test: `packages/server/test/remoteDeploy.test.ts`
 

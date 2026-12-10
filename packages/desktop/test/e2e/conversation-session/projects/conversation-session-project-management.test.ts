@@ -32,7 +32,7 @@ const PROJECTS = [
 const PURGE_SESSION = "pjm-purge-task";
 const purgeArtifacts = () => join(home, ".spark/cli/artifacts", PURGE_SESSION);
 const CANDIDATES = ["pjm-missing", "pjm-idle", "pjm-keep", "pjm-empty"];
-const editRoot = () => join(DEFAULT_WORKSPACE, ".zcode-e2e/project-management/extra");
+const editRoot = () => join(DEFAULT_WORKSPACE, ".forge-e2e/project-management/extra");
 
 const row = (id: string) => $(`[data-testid="project-management-row"][data-project-id="${id}"]`);
 function readProjects() {
@@ -101,7 +101,7 @@ describe("项目管理", () => {
       !home ||
       !(
         isE2EHomeDirName(basename(home)) ||
-        basename(home).startsWith("zcode-project-management-e2e-")
+        basename(home).startsWith("forge-project-management-e2e-")
       )
     )
       throw new Error("isolated project management HOME required");

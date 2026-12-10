@@ -289,13 +289,13 @@ Add this test inside the top-level `describe` in `tests/config.test.ts` (it uses
 
 ```ts
 it("defaults configured Anthropic GLM-5.2 to reasoning depth with native thinking", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-config-"));
+  const dir = await mkdtemp(join(tmpdir(), "forge-config-"));
   const path = join(dir, "config.json");
   try {
     await writeFile(
       path,
       JSON.stringify({
-        $schema: "https://zcode.ai/schema/config-v2.json",
+        $schema: "https://forge.ai/schema/config-v2.json",
         provider: {
           "provider-auth-zai": {
             kind: "anthropic",

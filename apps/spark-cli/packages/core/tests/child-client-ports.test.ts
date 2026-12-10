@@ -11,7 +11,7 @@ import { deriveChildClientPorts } from "../src/runtime/helpers/child-client-port
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "../src/runtime/methods/model-runtime-headers.js";
 
 /**
- * docs/zcode-protocol-model-backed-control-requests.md "session routing and termination guarantee of reverse requests", contract 2.
+ * docs/forge-protocol-model-backed-control-requests.md "session routing and termination guarantee of reverse requests", contract 2.
  *
  * Regression background (2026-09-09): the dwf actor and the legacy workflow child once stuffed the workspace-level port as-is into
  * the runtime deps, so the child runtime went to ask the desktop with its own `sess_dwf-…`; the desktop could not find the session,

@@ -126,7 +126,7 @@ export async function runServerCli(
     if (command === "version" || command === "--version") {
       // Bug cause: Server --version used to fall into the legacy delegate, and its actual output depended on the neighboring Agent
       // spark.cjs, so Desktop probe could not reliably judge Server compatibility.
-      stdout(io, json ? { product: "zcode-server", version: SPARK_VERSION } : SPARK_VERSION);
+      stdout(io, json ? { product: "forge-server", version: SPARK_VERSION } : SPARK_VERSION);
       return 0;
     }
     const proxyStdioRequested =
@@ -715,7 +715,7 @@ async function finishUninstall(
     "uninstalled.json",
     "update-transaction.json",
     "node",
-    "zcode-server.cjs",
+    "forge-server.cjs",
     "agents",
     "build",
     "tools",

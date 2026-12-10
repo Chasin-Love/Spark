@@ -1,5 +1,5 @@
 import { parseRemoteWorkspaceIdentity } from "@spark/shared";
-import type { V4SessionDeletionPreviewBatchItem } from "@spark/shared/zcode-protocol-v4";
+import type { V4SessionDeletionPreviewBatchItem } from "@spark/shared/forge-protocol-v4";
 import { isArchivedTaskDeletionBatchUnsupported } from "@/project-sidebar/contract.js";
 import type {
   ProjectTaskRef,

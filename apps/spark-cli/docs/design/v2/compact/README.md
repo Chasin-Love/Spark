@@ -207,7 +207,7 @@ The display rules of the compact timeline belong to the client projection:
 
 ### 2.3 Requirements for Configuration and Permissions
 
-Spark's own configuration and environment variables must use the `ZCODE_` prefix.
+Spark's own configuration and environment variables must use the `FORGE_` prefix.
 
 Suggested config items:
 
@@ -217,7 +217,7 @@ Suggested config items:
 - `compact.maxConsecutiveFailures`: the circuit-breaker count for auto compact failures.
 - `compact.preserveRecentTokens`: the amount of recent context kept by session memory compact or partial compact.
 
-Debug and ops overrides do not declare an environment variable entry; prefer the config file, a CLI/session override or test injection. Adding a `ZCODE_` environment variable must first complete the spec, making clear the purpose, priority, error behavior and test coverage.
+Debug and ops overrides do not declare an environment variable entry; prefer the config file, a CLI/session override or test injection. Adding a `FORGE_` environment variable must first complete the spec, making clear the purpose, priority, error behavior and test coverage.
 
 On permissions, compact itself is usually not a dangerous operation, but it triggers provider requests, hook execution, session writes and possibly file reads to restore attachments. So its side-effect scope includes at least `network`, `workspace`, `session-storage` and `user-visible-state`.
 

@@ -2,7 +2,7 @@ import {
   parseToolResultDisplayPayload,
   SPARK_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@spark/contracts";
-import { toolCallGetWorkflowRunDisplaySchema } from "@spark/shared/zcode-protocol-v4";
+import { toolCallGetWorkflowRunDisplaySchema } from "@spark/shared/forge-protocol-v4";
 import { describe, expect, it } from "vitest";
 import {
   createMcpToolDisplay,
@@ -49,7 +49,7 @@ describe("tool result display", () => {
 
   it("carries the official MCP unavailable code from the tool error payload", () => {
     const display = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__forge-official__search_image",
       {
         content: [
           {
@@ -61,7 +61,7 @@ describe("tool result display", () => {
       },
       {
         mcp: {
-          serverName: "zcode-official",
+          serverName: "forge-official",
           toolName: "search_image",
           official: true,
         },
@@ -70,7 +70,7 @@ describe("tool result display", () => {
 
     expect(display).toEqual({
       kind: "mcp_tool",
-      serverName: "zcode-official",
+      serverName: "forge-official",
       toolName: "search_image",
       unavailable: { code: "quota_exceeded" },
     });
@@ -80,12 +80,12 @@ describe("tool result display", () => {
 
   it("carries the coding-plan-required code as well", () => {
     const display = createToolResultDisplay(
-      "mcp__zcode-official__speech_synthesize",
+      "mcp__forge-official__speech_synthesize",
       {
         content: [{ type: "text", text: '{"error_code":"coding_plan_required","message":"..."}' }],
         isError: true,
       },
-      { mcp: { serverName: "zcode-official", toolName: "speech_synthesize", official: true } },
+      { mcp: { serverName: "forge-official", toolName: "speech_synthesize", official: true } },
     );
 
     expect(display).toMatchObject({ unavailable: { code: "coding_plan_required" } });
@@ -106,9 +106,9 @@ describe("tool result display", () => {
   });
 
   it("ignores unknown codes, non-JSON text and successful results", () => {
-    const mcp = { serverName: "zcode-official", toolName: "search_image", official: true };
+    const mcp = { serverName: "forge-official", toolName: "search_image", official: true };
     const unknownCode = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__forge-official__search_image",
       {
         content: [{ type: "text", text: '{"error_code":"internal_error","message":"boom"}' }],
         isError: true,
@@ -116,12 +116,12 @@ describe("tool result display", () => {
       { mcp },
     );
     const plainText = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__forge-official__search_image",
       { content: [{ type: "text", text: "quota exhausted" }], isError: true },
       { mcp },
     );
     const successful = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__forge-official__search_image",
       { content: [{ type: "text", text: '{"error_code":"quota_exceeded"}' }] },
       { mcp },
     );
@@ -298,7 +298,7 @@ describe("tool result display", () => {
     const output = {
       content: [{ type: "text", text: "pressed" }],
       _meta: {
-        "zcode.cua/target-app-display-v1": {
+        "forge.cua/target-app-display-v1": {
           schemaVersion: 1,
           displayName: "Calculator",
           iconLocators: [{ kind: "darwin-bundle-id", value: "com.apple.calculator" }],
@@ -331,10 +331,10 @@ describe("tool result display", () => {
       {
         content: [{ type: "text", text: "permission report" }],
         _meta: {
-          "zcode.cua/request-access-status-v1": {
+          "forge.cua/request-access-status-v1": {
             schemaVersion: 1,
             platform: "darwin",
-            grantOwner: "dev.zcode.cua-helper.dev",
+            grantOwner: "dev.forge.cua-helper.dev",
             accessibility: "unknown",
             screenRecording: "denied",
           },

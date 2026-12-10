@@ -42,7 +42,7 @@ model tool_input_*
        row.delta(inputText)           [Write/Edit at most once per second, except the first and final packets]
        row.upserted(input,inputText)  [recoverable in both continuous/replayable]
   -> UI v4 adapter
-       buildZCodeStreamingToolInputPreview(inputText)
+       buildForgeStreamingToolInputPreview(inputText)
   -> ToolCallBlocks
        Write/Edit path, content and line count refresh at the same sampling point
 ```
@@ -96,7 +96,7 @@ the UI must update the existing tool card instead of appending a duplicate card.
 
 The v4 renderer side keeps reusing the same tool cards. `ToolCallRow.input` is the final structured input;
 when it is absent and `inputText` is still partial JSON, the adapter uses
-`buildZCodeStreamingToolInputPreview` to best-effort extract fields like `file_path`, `content`,
+`buildForgeStreamingToolInputPreview` to best-effort extract fields like `file_path`, `content`,
 `new_string`, `old_string` and `command`. An empty preview is not shown as Parameters;
 raw metadata only keeps the input length and completeness, without copying the full streaming raw input.
 

@@ -67,7 +67,7 @@ export function createWorkerWorkspaceFileSearchFilterBackend(): WorkspaceFileSea
   try {
     worker = new Worker(new URL("./workspaceFileSearchFilter.worker.ts", import.meta.url), {
       type: "module",
-      name: "zcode-workspace-file-search",
+      name: "forge-workspace-file-search",
     });
   } catch (error) {
     // Degraded path: when a very old event loop/test environment does not support module workers, fall back to synchronous scoring.

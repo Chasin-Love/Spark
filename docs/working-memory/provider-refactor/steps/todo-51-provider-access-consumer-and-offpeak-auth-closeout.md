@@ -285,7 +285,7 @@ Resolver 不一致。本 Todo 建立时先修正为：Account Built-in 固定 `e
   暴露同一份 Registry-backed Off-Peak Request Auth builder；该闭包复用正式 Account Request Auth 与三份请求材料，
   不进入 RPC、Renderer、Config 或持久化；
 - 无调用方的 `ModelProviderFamilyModeSettings`、默认 mode 与旧过滤 helper 已删除，保留仍在使用的连接选择类型；
-- `x-zcode-session-type` 的 `main/subagent/other` 来源归因继续保持请求级事实，未进入 Provider/Model Config。
+- `x-forge-session-type` 的 `main/subagent/other` 来源归因继续保持请求级事实，未进入 Provider/Model Config。
 
 验证结果：
 

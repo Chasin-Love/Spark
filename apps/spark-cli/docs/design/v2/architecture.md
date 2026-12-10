@@ -144,7 +144,7 @@ The startup flow keeps only the architectural order and does not fix implementat
 
 1. The entry layer parses the minimal startup information and creates the top-level execution context.
 2. The config system merges defaults, user config, project config, environment variables and CLI arguments by explicit priority. The enable/disable switches of skills and commands (`skillOverrides`, `commandOverrides`) are merged by path: if user and project each disable one skill, both are disabled. For the merge rules of other nested objects see [config merge legacy issues](../../../../../docs/issues/config-merge-legacy/01-nested-fields-replaced-by-higher-layer.md).
-3. All project-owned environment variables use the `ZCODE_` prefix.
+3. All project-owned environment variables use the `FORGE_` prefix.
 4. bootstrap creates the base adapters and injects them into core.
 5. storage performs the necessary initialization and migration.
 6. core restores or creates a session and generates a projection through event replay.
@@ -153,7 +153,7 @@ The startup flow keeps only the architectural order and does not fix implementat
 
 ### 1.5 CLI/TUI Default Entry Contract
 
-For human interaction, `zcode` with no command and no arguments should enter the local TUI by default instead of printing help. `zcode tui` is an explicit alias for the same entry; `zcode --prompt <text>` remains the script-friendly single-turn non-interactive entry.
+For human interaction, `forge` with no command and no arguments should enter the local TUI by default instead of printing help. `forge tui` is an explicit alias for the same entry; `forge --prompt <text>` remains the script-friendly single-turn non-interactive entry.
 
 The TUI takes over the whole terminal screen by default, keeps an input box at the bottom, and Enter submits the current question; above it, user messages and agent replies are shown in chronological order. The TUI is only responsible for input collection, layout rendering, status hints and exit cleanup, and does not directly hold the internal implementation of provider, tool, permission or event store.
 
@@ -335,7 +335,7 @@ Configuration priority should stay clear and cover at least:
 
 Design constraints:
 
-- Project-owned environment variables all use the `ZCODE_` prefix.
+- Project-owned environment variables all use the `FORGE_` prefix.
 - Security-related configuration must be traceable to its source.
 - core does not read environment variables directly.
 - Differences in provider, model, tool, sandbox and so on should not all be stuffed into the base configuration.

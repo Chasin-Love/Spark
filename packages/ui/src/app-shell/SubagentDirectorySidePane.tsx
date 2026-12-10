@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import type { SparkSessionEndedSubagent } from "@spark/shared";
-import type { RunningSubagentSummary } from "@spark/shared/zcode-protocol-v4";
+import type { RunningSubagentSummary } from "@spark/shared/forge-protocol-v4";
 import { WorkflowAgentFace } from "@/components/workflow-timeline/WorkflowAgentFace.js";
 import { useToolPresentationCapabilities } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";

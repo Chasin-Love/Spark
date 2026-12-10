@@ -15,7 +15,7 @@ export function createDesktopHelpConfigReader(options: {
   deviceMid: string;
   /** The current UI language; previously not sent, so X-Client-Language was fixed at unknown. */
   getClientLanguage: () => string;
-  resolveZcodeJwtToken?: SparkJwtTokenResolver;
+  resolveForgeJwtToken?: SparkJwtTokenResolver;
 }) {
   const read = createHelpAppConfigReader({
     fetchImpl: (input, init) => net.fetch(input instanceof URL ? input.href : input, init),
@@ -25,7 +25,7 @@ export function createDesktopHelpConfigReader(options: {
     // v144: vendor endpoints are off: make no request at all (before any token is read or header built).
     // Before this, the help and community lookup still tried the inert loopback address and logged a warning.
     if (isInertEndpointOrigin(endpointOrigin)) throw new Error("vendor endpoints are off; help config not fetched");
-    const authorization = await resolveOptionalSparkAuthorization(options.resolveZcodeJwtToken);
+    const authorization = await resolveOptionalSparkAuthorization(options.resolveForgeJwtToken);
     return read(
       buildHelpAppConfigUrl(
         endpointOrigin,

@@ -639,9 +639,9 @@ describe("Model", () => {
     // (spark JWT + Coding Plan dual JWT + X-Highspeed-Card-ID) is delivered through execution-scoped requestAuth.
     // Once the gate only recognizes off-peak, the requestAuth of highspeed is dropped wholesale, and the acceleration request missing the card ID is judged 401 by the gateway.
     const resolve = vi.fn().mockResolvedValue({
-      apiKey: "zcode-jwt",
+      apiKey: "forge-jwt",
       headers: {
-        Authorization: "Bearer zcode-jwt",
+        Authorization: "Bearer forge-jwt",
         "X-Bigmodel-Authorization": "Bearer coding-plan-jwt",
         "Bigmodel-Target-Type": "PERSONAL",
         "X-Highspeed-Card-ID": "hsc-1",
@@ -690,7 +690,7 @@ describe("Model", () => {
 
     expect(resolve).toHaveBeenCalledTimes(1);
     expect(receivedHeaders[0]).toMatchObject({
-      Authorization: "Bearer zcode-jwt",
+      Authorization: "Bearer forge-jwt",
       "X-Bigmodel-Authorization": "Bearer coding-plan-jwt",
       "Bigmodel-Target-Type": "PERSONAL",
       "X-Highspeed-Card-ID": "hsc-1",

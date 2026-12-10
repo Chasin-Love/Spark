@@ -14,7 +14,7 @@ import type {
   ConversationDelta,
   ConversationSnapshot,
   DeliveryProfile,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   DELIVERY_PROFILES,
   WORKFLOW_RUNS_LIMITS,
@@ -24,8 +24,8 @@ import {
   filterConversationDeltasForProfile,
   hookInvocationRowSchema,
   workflowRunStepCounts,
-} from "@spark/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 // ---- Event-sequence builders ----
 

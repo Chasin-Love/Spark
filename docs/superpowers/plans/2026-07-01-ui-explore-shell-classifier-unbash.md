@@ -132,7 +132,7 @@ Edit `packages/shared/package.json`:
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./zcodeEndpoint": "./src/zcodeEndpoint.ts",
+    "./forgeEndpoint": "./src/forgeEndpoint.ts",
     "./shell": "./src/shell/index.ts"
   },
   "dependencies": {

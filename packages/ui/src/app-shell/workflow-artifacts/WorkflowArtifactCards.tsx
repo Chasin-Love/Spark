@@ -82,7 +82,7 @@ export function ArtifactMetadataCard({
  *
  * ## Why "open in browser" uses the **workspace original path** instead of the pinned bytes in the store
  *
- * The store's handle is `zcode-artifact://...`, not a filesystem path, and a browser tab cannot open it; the protocol side
+ * The store's handle is `forge-artifact://...`, not a filesystem path, and a browser tab cannot open it; the protocol side
  * also deliberately never hands the store's on-disk path to the renderer. So the only thing that can become `file://` is
  * `sourcePath` (the workspace-relative original path). The tradeoff, stated plainly: that is the **workspace's current file**, not the bytes
  * pinned at this version - so the card carries a sentence spelling this out (the spec's "the card states that what opens is the workspace copy"),

@@ -36,9 +36,9 @@ export function createWindow(options: {
   spawnHostProcess: (
     win: BrowserWindow,
     label: string,
-    // Main uniformly injects zcodeBuiltinProviderConfigFilePath at the wrapper layer (only Main knows the Electron install layout),
+    // Main uniformly injects forgeBuiltinProviderConfigFilePath at the wrapper layer (only Main knows the Electron install layout),
     // and the window lifecycle only assembles the remaining InitLocal fields.
-    initMessage: Omit<HostInitMessage, "zcodeBuiltinProviderConfigFilePath">,
+    initMessage: Omit<HostInitMessage, "forgeBuiltinProviderConfigFilePath">,
   ) => ElectronUtilityProcess;
   disposeHostProcess: (
     child: ElectronUtilityProcess,

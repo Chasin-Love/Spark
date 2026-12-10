@@ -11,9 +11,9 @@ Several items in the result's `_meta` are used by downstream as trusted facts:
 
 | key                                                     | Downstream use                                                                                                    |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `zcode/nodeReplCuaApp`                                  | The tool card shows the icon of the operated app (`docs/cua/cua-tool-app-identity-summary.md`)                                   |
-| `zcode/browserScreenshotContentIndices`                 | core uses it to judge which images are browser screenshots explicitly taken by the model, and decides whether to save the original image to disk                                             |
-| `zcode/nodeReplBrowserUse`, `zcode/nodeReplComputerUse` | core uses them to tag the session capability labels `browser_use` / `computer_use` (`docs/design/v2/model/session-features-header.md`) |
+| `forge/nodeReplCuaApp`                                  | The tool card shows the icon of the operated app (`docs/cua/cua-tool-app-identity-summary.md`)                                   |
+| `forge/browserScreenshotContentIndices`                 | core uses it to judge which images are browser screenshots explicitly taken by the model, and decides whether to save the original image to disk                                             |
+| `forge/nodeReplBrowserUse`, `forge/nodeReplComputerUse` | core uses them to tag the session capability labels `browser_use` / `computer_use` (`docs/design/v2/model/session-features-header.md`) |
 
 Originally these items were recorded by the bridge in the Worker into the run state, and sent to the main thread with the result message (the latter two were added by MR !3207, and the first
 version was the same). The cell can use the full Node `require`: it can
@@ -29,13 +29,13 @@ sending requests straight to the broker, it can impersonate another session, or 
 
 - Trusted facts are recorded only by the main thread when it **actually receives a call request**; a result message impersonating the Worker cannot make them true. For the scope of this guarantee see
   "Trust boundary": the cell can still affect the main thread through `node:inspector`.
-- The session information used by the broker comes only from the MCP request sent by core (`com.zcode/request-context`), and values self-reported by the Worker are not trusted.
+- The session information used by the broker comes only from the MCP request sent by core (`com.forge/request-context`), and values self-reported by the Worker are not trusted.
 - Model-visible behavior is unchanged: the content of tool results, error wording, and the execution results of the browser and Computer Use are all the same as before.
 
 ## Non-goals
 
-- The trust level of other `_meta` keys is not changed. `zcode/browserUse`, `zcode/toolSurface`,
-  `zcode/browserTurnScreenshot` and so on are still written by the Worker and can still be forged by the cell; they are not treated as trusted facts.
+- The trust level of other `_meta` keys is not changed. `forge/browserUse`, `forge/toolSurface`,
+  `forge/browserTurnScreenshot` and so on are still written by the Worker and can still be forged by the cell; they are not treated as trusted facts.
 - The cell is not stopped from connecting to the broker directly to send requests: that is itself a real call, and the ledger records it as usual.
 - The built-in `js` tool in core (`core/src/tool/handlers/node-repl.ts`) is not handled. It is not on the production path,
   and the record interface of `NodeReplSession` stays unchanged for it to use.
@@ -110,11 +110,11 @@ When tools/call ends ──▶ the ledger entry is closed: afterwards any reques
 
 `toMcpRunResult(run, facts)`：
 
-- `zcode/nodeReplCuaApp` takes the last of `facts.cuaApps`; `run.cuaApp` is ignored.
-- `zcode/browserScreenshotContentIndices` is derived by matching `run.images` against `facts.browserScreenshots` byte by byte
+- `forge/nodeReplCuaApp` takes the last of `facts.cuaApps`; `run.cuaApp` is ignored.
+- `forge/browserScreenshotContentIndices` is derived by matching `run.images` against `facts.browserScreenshots` byte by byte
   (the matching rule is the same as the original rule of `NodeReplSession`, extracted into a public pure function of core for reuse); `run.browserScreenshotImageIndices`
   is ignored. Even if the cell impersonates a result and puts the bytes of a real screenshot into `images`, what is marked is indeed that screenshot.
-- `zcode/nodeReplBrowserUse`, `zcode/nodeReplComputerUse` are set only when `facts.browserUse`, `facts.computerUse` are true:
+- `forge/nodeReplBrowserUse`, `forge/nodeReplComputerUse` are set only when `facts.browserUse`, `facts.computerUse` are true:
   they are written as `true`; `run` has no corresponding fields, and an impersonated result message carrying same-name fields is not trusted either.
 - Same-name keys written through the sandbox meta channel (`setResponseMeta`, `emitStructuredResult`, embedded `_meta`) are deleted first,
   handled the same as before.
@@ -149,6 +149,6 @@ When tools/call ends ──▶ the ledger entry is closed: afterwards any reques
   when the Worker disconnects the upstream connection is closed; an unknown token is rejected; `list`, `execute` (including upstream `ok: false`, upstream disconnect) record
   `browserUse`, and an unknown token does not.
 - Result assembly: `run.cuaApp`, `run.browserScreenshotImageIndices` are ignored, and trusted keys take only facts; the
-  `zcode/nodeReplBrowserUse`, `zcode/nodeReplComputerUse` written by the sandbox channel are deleted.
+  `forge/nodeReplBrowserUse`, `forge/nodeReplComputerUse` written by the sandbox channel are deleted.
 - Real Worker regression (`bundle-smoke.test.ts`): the cell impersonates a result through `worker_threads`, carrying `cuaApp`, screenshot indices,
   the `browserUse` / `computerUse` fields and the two session capability keys, and none of the four trusted keys appears in the tool result.

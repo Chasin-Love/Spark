@@ -32,4 +32,4 @@ The same page also shows Model Usage and Tool Usage time series. `today / 7d / 3
 - Switching `today / 7d / 30d` never empties or flickers the `Quota Remaining` area.
 - After entering the Coding Plan Usage page, `Quota Remaining` corrects once bypassing the shared TTL; clicking the refresh button updates `Quota Remaining` together with the trend charts.
 - Both English and Chinese UIs show the corresponding quota copy; the in-plan monthly MCP tool quota uniformly shows as "工具调用 / Tool calls", no longer "MCP 额度 / MCP quota"; the standalone official Server MCP daily quota keeps the brand name "Spark MCP".
-- An info icon shows after the `ZCode MCP` title in both Usage stats and the Model Provider plan card; on hover or keyboard focus it reuses `ControlHintTooltip` with `sidebar.usage.plan.zcodeMcpDescription`, keeping it consistent with the quota description in the input box context.
+- An info icon shows after the `Forge MCP` title in both Usage stats and the Model Provider plan card; on hover or keyboard focus it reuses `ControlHintTooltip` with `sidebar.usage.plan.forgeMcpDescription`, keeping it consistent with the quota description in the input box context.

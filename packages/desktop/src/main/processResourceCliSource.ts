@@ -1,5 +1,5 @@
 /**
- * The resource sample source of the zcode-cli roles (`cli_chat` / `cli_aux`) (registry row five).
+ * The resource sample source of the forge-cli roles (`cli_chat` / `cli_aux`) (registry row five).
  *
  * Each CLI process self-samples every 60 seconds, hands it to services via a protocol notification (which stamps the lane by the owning process manager),
  * and the Host forwards it to main. Here the latest reading of each process is kept by "role x runtime_surface x process instance",

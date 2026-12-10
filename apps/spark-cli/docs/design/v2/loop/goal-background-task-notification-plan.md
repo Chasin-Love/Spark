@@ -81,7 +81,7 @@ Add this test near existing target continuation tests in `apps/spark-cli/package
 
     const runtime = new AgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-bg-defer" },
+      { mode: "build", workingDirectory: "/tmp/forge-runtime-target-bg-defer" },
       {
         eventStore,
         modelAdapter: {
@@ -202,7 +202,7 @@ Add this test near the existing `"queues background notifications behind target 
 
     const runtime = new AgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-notification-order" },
+      { mode: "build", workingDirectory: "/tmp/forge-runtime-target-notification-order" },
       {
         eventStore,
         modelAdapter: {

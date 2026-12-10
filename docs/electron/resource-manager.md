@@ -15,7 +15,7 @@ CPU / 内存 tab 的内容：
 - 右侧按四类分组列出进程，每组显示小计，可展开看到每个进程的名称、PID、CPU、内存：
   - **基础服务**：Electron main、GPU、所有 renderer（含 DevTools / WebContentsView）、window-scoped Host（utility）、Host 派生的非 Agent 子进程（终端 shell 等）、Agent CLI 进程本身、其它 Electron utility（network service 等）。
   - **任务进程**：Agent 派生的非插件进程树，例如 Bash、PowerShell、Node、Python 与构建命令。它们的占用取决于用户任务，独立显示 CPU / 内存小计；不按可执行文件名判断，也不推断具体 task/session 的归属。
-  - **内置插件**：官方市场（`zcode-plugins-official`）插件的 MCP 子进程树——当前即 `browser-use`（`node_repl` + plugin host）与 `computer-use`。
+  - **内置插件**：官方市场（`spark-plugins-official`）插件的 MCP 子进程树——当前即 `browser-use`（`node_repl` + plugin host）与 `computer-use`。
   - **社区插件**：其余全部 MCP 子进程树——第三方市场插件与用户自定义 MCP（`custom`）。
 
 **网络 tab**：只在资源管理器窗口存活期间观测本机 Main、Host、App Renderer、CLI 的 HTTP(S) 请求与 WebSocket 建连，不采集正文。窗口关闭即取消监听并释放记录；具体边界、代理兼容和验收见 [网络请求观测](resource-manager-network.md)。磁盘占用即「存储」tab。
@@ -135,7 +135,7 @@ type ResourceUsageCategory = "base" | "task" | "builtin-plugin" | "community-plu
 
 interface ResourceUsageProcess {
   pid: number;
-  name: string; // zcode-main / zcode-renderer-main / zcode-agent-<provider>-<ws> / MCP server name / 命令名
+  name: string; // forge-main / forge-renderer-main / forge-agent-<provider>-<ws> / MCP server name / 命令名
   category: ResourceUsageCategory;
   groupKey: string; // base: main|gpu|renderer|host|cli|utility；插件: 插件名或 MCP server name
   groupLabel: string; // 分组展示名（插件名 / server name）
@@ -153,10 +153,10 @@ interface ResourceUsageSnapshot {
 }
 ```
 
-### 协议新增（`packages/shared/src/zcode-protocol/index.ts`）
+### 协议新增（`packages/shared/src/forge-protocol/index.ts`）
 
-- `zcodeProtocolMethods.processChildProcesses = "process/childProcesses"`，params `{}`。
-- 结果 `zcodeProcessChildProcessesResultSchema`：`{ processes: Array<{ pid, serverName, mcpSource: "builtin"|"plugin"|"custom", pluginName?: string }> }`。
+- `forgeProtocolMethods.processChildProcesses = "process/childProcesses"`，params `{}`。
+- 结果 `forgeProcessChildProcessesResultSchema`：`{ processes: Array<{ pid, serverName, mcpSource: "builtin"|"plugin"|"custom", pluginName?: string }> }`。
 - CLI 实现：`McpTelemetryTracker.listProcesses()` 直接读取已注册连接的 `process.pid`、`serverName`、`mcpSource`；`pluginName` 由 `plugin:<name>:<key>` 命名空间或官方插件 `hostMcpServerNames`（`node_repl` → `browser-use`）解析。不做任何 I/O。
 
 ### main ↔ host 消息
@@ -171,7 +171,7 @@ interface ResourceUsageSnapshot {
 - `createProcessResourceSampler()`：保存上一轮各 pid 的 `cpuTimeMs` 与时间戳，输出整机口径 `cpuPercent`；pid 消失后基线自动淘汰。
 - `attributeHostProcessTree()`（纯函数）：输入进程表、Host pid、Agent 列表（pid/workspacePath/provider）、各 Agent 的 MCP 子进程映射，输出 `HostResourceUsageProcess[]`。
 
-Host 入口 `packages/desktop/src/host/hostResourceUsage.ts` 把上述三者与 `IZCodeAgentService.collectLocalRuntimeChildProcesses()` 串起来，收到请求后回帖结果。
+Host 入口 `packages/desktop/src/host/hostResourceUsage.ts` 把上述三者与 `IForgeAgentService.collectLocalRuntimeChildProcesses()` 串起来，收到请求后回帖结果。
 
 ## 架构治理决策记录
 
@@ -194,7 +194,7 @@ delivery:         desktop-only（独立 BrowserWindow + 专用 preload）；不�
 reuse decision:   未复用 services/process/processTreeSnapshot.ts（同步 spawnSync，为 app quit 设计，列不同）
                   与 CLI mcp/process-memory.ts（5 分钟内存遥测，Windows 只有 tasklist）——采样需要异步、cputime、
                   在 Host 内执行，三者职责不同；PowerShell CIM 命令格式与 processTreeSnapshot 相近，属已知重复
-contracts/spec:   packages/shared protocol.ts / channels.ts / validation.ts / zcode-protocol；本文；
+contracts/spec:   packages/shared protocol.ts / channels.ts / validation.ts / forge-protocol；本文；
                   desktop、services、ui、CLI 四组单测 + e2e resource-manager.test.ts
 ```
 
@@ -215,14 +215,14 @@ contracts/spec:   packages/shared protocol.ts / channels.ts / validation.ts / zc
 | `ui/src/resource-manager/ResourceManagerApp.tsx`                                                        | 窗口 UI（指标卡 + 分组列表），组件放在 `packages/ui` 内以纳入 Tailwind 扫描                                |
 | `ui/src/resource-manager/resourceUsageView.ts`                                                          | 分组聚合与格式化纯函数                                                                                     |
 | `services/src/process/processResourceSampler.ts`                                                        | 跨平台进程表读取、CPU 差分、进程树归属                                                                     |
-| `services/src/spark-agent/zcodeAgentService.ts`                                                         | `collectLocalRuntimeChildProcesses()`                                                                      |
-| `shared/src/protocol.ts` / `channels.ts` / `validation.ts` / `zcode-protocol/index.ts`                  | 类型、IPC 通道、host 消息 schema、CLI 协议                                                                 |
-| `apps/spark-cli/.../mcp/telemetry.ts` / `zcode-protocol/server.ts`                                      | `listProcesses()` 与 `process/childProcesses` 处理                                                         |
+| `services/src/spark-agent/forgeAgentService.ts`                                                         | `collectLocalRuntimeChildProcesses()`                                                                      |
+| `shared/src/protocol.ts` / `channels.ts` / `validation.ts` / `forge-protocol/index.ts`                  | 类型、IPC 通道、host 消息 schema、CLI 协议                                                                 |
+| `apps/spark-cli/.../mcp/telemetry.ts` / `forge-protocol/server.ts`                                      | `listProcesses()` 与 `process/childProcesses` 处理                                                         |
 
 ## UI 细节
 
 - 顶部 tab 用 `Tabs variant="line"`（与设置页插件 tab 同款胶囊触发器），test id `resource-manager-tab-{cpu|memory|storage}`；默认 CPU。
-- 窗口 900×600，系统默认标题栏；主题与字号沿用主窗口的 `localStorage`（`zcode-theme` / UI font size），语言用 `ZCodeIntlProvider` 的本地偏好。
+- 窗口 900×600，系统默认标题栏；主题与字号沿用主窗口的 `localStorage`（`forge-theme` / UI font size），语言用 `ForgeIntlProvider` 的本地偏好。
 - 指标卡：`bg-card border-card-border rounded-xl`；进度条底色 `bg-surface-hover`、整机段 `bg-foreground-subtlest/40`（灰）、Spark 段 `bg-brand`（彩）。
 - 分组：四组固定顺序（基础服务 / 任务进程 / 内置插件 / 社区插件），组头显示进程数、CPU 小计、内存小计；空组显示“暂无进程”。四组默认展开，均可独立折叠；展开状态只存组件内。
 - 列表行：名称（`font-medium`，`title` 为完整名）、PID（`font-mono`）、CPU、内存；未采样行 CPU/内存显示 `—`。
@@ -233,4 +233,4 @@ contracts/spec:   packages/shared protocol.ts / channels.ts / validation.ts / zc
 
 - 单测：`desktop/test/resourceManagerWindow.test.ts`（快照合并、Agent 兜底、linux CPU 归一化、系统 CPU 差分）、`services/test/processResourceSampler.test.ts`（三平台解析、CPU 差分、树归属）、`ui/test/resourceUsageView.test.ts`（分组聚合/格式化）、CLI `mcp-telemetry.test.ts`（`listProcesses`）。
 - E2E：`desktop/test/e2e/resource-manager/storage/resource-manager-storage.test.ts`——存储 tab 扫描 / 下钻 / safe 与 confirm 清理 / 日志保留当天（SM-01~05）。
-- E2E：`desktop/test/e2e/resource-manager/processes/resource-manager.test.ts`——菜单打开窗口、默认 CPU tab 四组分区可见、切内存 tab 换指标卡、`zcode-main` 与 `zcode-agent-*` 行出现、Agent 行在 Host 采样后 `memoryBytes > 0`。既有依赖进程监视器的 E2E helper 改读 `window.resourceManager.getSnapshot().processes`。
+- E2E：`desktop/test/e2e/resource-manager/processes/resource-manager.test.ts`——菜单打开窗口、默认 CPU tab 四组分区可见、切内存 tab 换指标卡、`forge-main` 与 `forge-agent-*` 行出现、Agent 行在 Host 采样后 `memoryBytes > 0`。既有依赖进程监视器的 E2E helper 改读 `window.resourceManager.getSnapshot().processes`。

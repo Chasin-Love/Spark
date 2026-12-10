@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Write the test first and observe RED, then write the minimal implementation and observe GREEN; commit each task independently.
-- Modify only the local Windows source Helper in `C:\Users\dev\zcode-cua` and the fact/plan documents in `C:\Users\dev\z-code`; do not start or modify SSH, WSL, Docker, remote workspace, or mobile `/remote`.
+- Modify only the local Windows source Helper in `C:\Users\dev\forge-cua` and the fact/plan documents in `C:\Users\dev\z-code`; do not start or modify SSH, WSL, Docker, remote workspace, or mobile `/remote`.
 - Reuse the existing C++ addon; add no Rust sidecar, resident process, or Electron dependency.
 - Pixels may only come from WGC; BitBlt, PrintWindow, PowerShell screenshots, external screenshot commands, Electron `desktopCapturer`, and private binary fallbacks are forbidden.
 - Source development accepts the Windows default WGC capture border and does not request or bypass the restricted borderless capability.
@@ -30,14 +30,14 @@
 - The existing macOS/Linux screenshot paths stay compatible; the Windows SystemSurface remains the no-screenshot fallback.
 - Default tests must not start a GUI or read the screen; live smoke must be explicitly opt-in and must verify a normal unlocked desktop before starting the Helper/fixture.
 - Live smoke may only control the fixture processes it started itself, restoring/closing all resources in `finally`; output must not contain screenshots, markers, window titles, paths, tokens, or pipes.
-- Must run zcode-cua focused/full tests, native rebuild, build, typecheck, and lint; Spark runs source Helper integration, CUA focused tests, the official plugin test, typecheck, and lint.
+- Must run forge-cua focused/full tests, native rebuild, build, typecheck, and lint; Spark runs source Helper integration, CUA focused tests, the official plugin test, typecheck, and lint.
 - The current non-CUA baseline of Spark's `pnpm test:unit:affected` must still be rerun and recorded item by item; a non-zero result must not be called a pass.
 
 ---
 
 ## File Structure
 
-### `C:\Users\dev\zcode-cua`
+### `C:\Users\dev\forge-cua`
 
 - Create `src/native/windowsScreenCapture.ts` — Windows grouped three-export gate, outcome runtime validation, fixed error types.
 - Modify `src/native/types.ts` — Windows screen capture outcome, success DTO, and additive native methods.
@@ -128,10 +128,10 @@ malformed / rejection    screenshot=null + warning             sanitized interna
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\src\native\windowsScreenCapture.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\native\types.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nativeAxSource.ts`
-- Test: `C:\Users\dev\zcode-cua\test\windows-native-screen-capture-adapter.test.ts`
+- Create: `C:\Users\dev\forge-cua\src\native\windowsScreenCapture.ts`
+- Modify: `C:\Users\dev\forge-cua\src\native\types.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nativeAxSource.ts`
+- Test: `C:\Users\dev\forge-cua\test\windows-native-screen-capture-adapter.test.ts`
 
 **Interfaces:**
 
@@ -254,10 +254,10 @@ git commit -m "feat(windows): define native screen capture bridge"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\nodeAutomationAdapter.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\windows-native-screen-capture-adapter.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\windows-capability-truthfulness.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\broker\windowsSystemSurface.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\nodeAutomationAdapter.ts`
+- Modify: `C:\Users\dev\forge-cua\test\windows-native-screen-capture-adapter.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\windows-capability-truthfulness.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\broker\windowsSystemSurface.test.ts`
 
 **Interfaces:**
 
@@ -357,15 +357,15 @@ git commit -m "feat(windows): route monitor capture through native WGC"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\src\native\win.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\platformAxSource.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\axReadOnly.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\broker\ax-types.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\targeting\types.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\targeting\snapshot.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\targeting\resolver.ts`
-- Test: `C:\Users\dev\zcode-cua\test\windows-app-state-screen-capture.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\targeting-resolver.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\native\win.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\platformAxSource.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\axReadOnly.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\ax-types.ts`
+- Modify: `C:\Users\dev\forge-cua\src\targeting\types.ts`
+- Modify: `C:\Users\dev\forge-cua\src\targeting\snapshot.ts`
+- Modify: `C:\Users\dev\forge-cua\src\targeting\resolver.ts`
+- Test: `C:\Users\dev\forge-cua\test\windows-app-state-screen-capture.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\targeting-resolver.test.ts`
 
 **Interfaces:**
 
@@ -492,12 +492,12 @@ git commit -m "feat(windows): attach verified window images to app state"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\src\broker\server\electronNativeBackend.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\backend\broker-client.ts`
-- Modify: `C:\Users\dev\zcode-cua\src\tools\observation.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\observation-tools.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\targeting-screenshot-space.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\windows-capability-truthfulness.test.ts`
+- Modify: `C:\Users\dev\forge-cua\src\broker\server\electronNativeBackend.ts`
+- Modify: `C:\Users\dev\forge-cua\src\backend\broker-client.ts`
+- Modify: `C:\Users\dev\forge-cua\src\tools\observation.ts`
+- Modify: `C:\Users\dev\forge-cua\test\observation-tools.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\targeting-screenshot-space.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\windows-capability-truthfulness.test.ts`
 
 **Interfaces:**
 
@@ -565,12 +565,12 @@ git commit -m "fix(cua): preserve selected display screenshot origin"
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\src\native\screen_capture_win.h`
-- Create: `C:\Users\dev\zcode-cua\src\native\screen_capture_win.cc`
-- Modify: `C:\Users\dev\zcode-cua\src\native\ax_win.cc`
-- Modify: `C:\Users\dev\zcode-cua\binding.gyp`
-- Test: `C:\Users\dev\zcode-cua\test\native\windows-wgc-screen-capture.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\test\native\windows-capability-truthfulness.test.ts`
+- Create: `C:\Users\dev\forge-cua\src\native\screen_capture_win.h`
+- Create: `C:\Users\dev\forge-cua\src\native\screen_capture_win.cc`
+- Modify: `C:\Users\dev\forge-cua\src\native\ax_win.cc`
+- Modify: `C:\Users\dev\forge-cua\binding.gyp`
+- Test: `C:\Users\dev\forge-cua\test\native\windows-wgc-screen-capture.test.ts`
+- Modify: `C:\Users\dev\forge-cua\test\native\windows-capability-truthfulness.test.ts`
 
 **Interfaces:**
 
@@ -727,10 +727,10 @@ git commit -m "feat(windows): implement WGC visual capture"
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\scripts\fixtures\windows-capture-smoke-window.ps1`
-- Create: `C:\Users\dev\zcode-cua\scripts\windows-screen-capture-live-smoke.mjs`
-- Create: `C:\Users\dev\zcode-cua\test\windows-screen-capture-live-smoke.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\package.json`
+- Create: `C:\Users\dev\forge-cua\scripts\fixtures\windows-capture-smoke-window.ps1`
+- Create: `C:\Users\dev\forge-cua\scripts\windows-screen-capture-live-smoke.mjs`
+- Create: `C:\Users\dev\forge-cua\test\windows-screen-capture-live-smoke.test.ts`
+- Modify: `C:\Users\dev\forge-cua\package.json`
 
 **Interfaces:**
 
@@ -823,9 +823,9 @@ git commit -m "test(windows): add WGC live acceptance"
 
 **Files:**
 
-- Modify: `C:\Users\dev\zcode-cua\docs\platforms.md`
+- Modify: `C:\Users\dev\forge-cua\docs\platforms.md`
 - Modify: `C:\Users\dev\z-code\docs\cua\windows-source-development.md`
-- Regenerate: `C:\Users\dev\zcode-cua\dist\**`
+- Regenerate: `C:\Users\dev\forge-cua\dist\**`
 
 - [ ] **Step 1: Update platform facts**
 
@@ -849,7 +849,7 @@ Expected: remaining pending claims refer only to packaging/HDR/border or other e
 
 - [ ] **Step 4: Commit each repository**
 
-In `zcode-cua`:
+In `forge-cua`:
 
 ```powershell
 git add -- docs/platforms.md dist
@@ -871,7 +871,7 @@ git commit -m "docs(cua): record Windows WGC source flow"
 
 - No planned source edits. Any failure follows `superpowers:systematic-debugging`; do not patch by guess.
 
-- [x] **Step 1: Run zcode-cua focused verification**
+- [x] **Step 1: Run forge-cua focused verification**
 
 ```powershell
 pnpm exec vitest run test/windows-native-screen-capture-adapter.test.ts test/windows-app-state-screen-capture.test.ts test/windows-capability-truthfulness.test.ts test/observation-tools.test.ts test/targeting-resolver.test.ts test/targeting-screenshot-space.test.ts test/native/windows-wgc-screen-capture.test.ts test/native/windows-capability-truthfulness.test.ts test/windows-screen-capture-live-smoke.test.ts
@@ -883,7 +883,7 @@ pnpm lint
 
 Expected: every command exit 0.
 
-- [x] **Step 2: Run zcode-cua full suite**
+- [x] **Step 2: Run forge-cua full suite**
 
 ```powershell
 pnpm test
@@ -952,11 +952,11 @@ files.
 
 **Files:**
 
-- Create: `C:\Users\dev\zcode-cua\scripts\fixtures\windows-tool-surface-smoke-window.ps1`
-- Create: `C:\Users\dev\zcode-cua\scripts\windows-tool-surface-live-smoke.mjs`
-- Create: `C:\Users\dev\zcode-cua\test\windows-tool-surface-live-smoke.test.ts`
-- Modify: `C:\Users\dev\zcode-cua\package.json`
-- Modify: `C:\Users\dev\zcode-cua\docs\platforms.md`
+- Create: `C:\Users\dev\forge-cua\scripts\fixtures\windows-tool-surface-smoke-window.ps1`
+- Create: `C:\Users\dev\forge-cua\scripts\windows-tool-surface-live-smoke.mjs`
+- Create: `C:\Users\dev\forge-cua\test\windows-tool-surface-live-smoke.test.ts`
+- Modify: `C:\Users\dev\forge-cua\package.json`
+- Modify: `C:\Users\dev\forge-cua\docs\platforms.md`
 - Modify: `C:\Users\dev\z-code\docs\cua\windows-source-development.md`
 
 **State and event chain:**

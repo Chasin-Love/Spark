@@ -17,7 +17,7 @@ The only reliable manual recovery: toggle that MCP server (off → on), or resta
 
 Chain (before the change):
 
-1. `apps/spark-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts:115` - the
+1. `apps/spark-cli/packages/bootstrap/src/forge-protocol-entrypoint.ts:115` - the
    `mcpPort` the settings page uses is a **process-level** single lease: `acquireLease({ leaseId: "protocol-settings" })`.
 2. In `apps/spark-cli/packages/adapters/src/mcp/pool.ts`, `connectionKey` =
    `serverName + leaseId (default session isolation) + stableStringify(config)`.
@@ -40,7 +40,7 @@ and gets a different entry and a different adapter.
 
 ### Measured evidence
 
-Log `~/.spark/cli/log/zcode-<date>.jsonl`, `sess=-` being the settings page's `protocol-settings` lease:
+Log `~/.spark/cli/log/forge-<date>.jsonl`, `sess=-` being the settings page's `protocol-settings` lease:
 
 ```text
 08:40:04.732  mcp.server.connect.started   sess=-   plugin:official-tools:server
@@ -81,7 +81,7 @@ while the mcps tab renders `McpSettingsSection`, which has its own header action
   - `connecting` (including OAuth awaiting authorization) / `disabled` / `untrusted` → returned as-is, not disturbing an in-progress handshake,
     otherwise the authorization URL already open in the browser and PKCE/state would be invalidated.
   - Concurrent refreshes share the same validation (`entry.revalidating`), with no duplicate ping / duplicate reconnect.
-- `bootstrap/src/zcode-protocol/mcp.ts`: default/connect mode passes `revalidate: true`;
+- `bootstrap/src/forge-protocol/mcp.ts`: default/connect mode passes `revalidate: true`;
   `mode: "status"` (OAuth 1s polling) stays read-only and pays no ping cost.
 
 ### ② Manual refresh no longer fails silently (P1)

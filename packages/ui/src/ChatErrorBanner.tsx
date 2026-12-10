@@ -40,7 +40,7 @@ import {
   resolveOffPeakTicketExpiredBusinessCode,
   resolveRequestVerificationBusinessCode,
 } from "@/lib/providerBusinessError.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 
 const HISTORICAL_MODEL_UNAVAILABLE_MESSAGES = [
   "The model used by this earlier task is no longer available",
@@ -138,11 +138,11 @@ export function resolveChatErrorBannerDisplayMessage(
     // by stable code, or an English UI would mix in Chinese error hints.
     return parsed.args
       ? intl.formatMessage(
-          { id: "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS" },
+          { id: "forge.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS" },
           { command: parsed.command, args: parsed.args },
         )
       : intl.formatMessage(
-          { id: "zcode.error.CLAUDE_UNKNOWN_COMMAND" },
+          { id: "forge.error.CLAUDE_UNKNOWN_COMMAND" },
           { command: parsed.command },
         );
   }
@@ -160,15 +160,15 @@ export function resolveChatErrorBannerDisplayMessage(
   }
 
   if (isSuspiciousEmptyModelResultMessage(error.message)) {
-    return intl.formatMessage({ id: "zcode.error.modelSuspiciousEmpty" });
+    return intl.formatMessage({ id: "forge.error.modelSuspiciousEmpty" });
   }
 
   if (isModelNotInRegistryError(error)) {
-    return intl.formatMessage({ id: "zcode.error.SPARK_RUNTIME_MODEL_UNAVAILABLE" });
+    return intl.formatMessage({ id: "forge.error.SPARK_RUNTIME_MODEL_UNAVAILABLE" });
   }
 
   return error.code && LOCALIZED_ERROR_CODES.has(error.code)
-    ? intl.formatMessage({ id: `zcode.error.${error.code}` })
+    ? intl.formatMessage({ id: `forge.error.${error.code}` })
     : error.message;
 }
 

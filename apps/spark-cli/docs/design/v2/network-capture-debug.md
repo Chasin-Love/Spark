@@ -1,6 +1,6 @@
 # Debug Network Capture
 
-`debug` provides a development-time local network capture capability, used to link the provider, MCP, plugin and other external HTTP(S) requests of the Jcode/ZCode CLI with `traceId`. This capability belongs only to the debug app and does not enter the default execution path of the production CLI.
+`debug` provides a development-time local network capture capability, used to link the provider, MCP, plugin and other external HTTP(S) requests of the Jcode/Forge CLI with `traceId`. This capability belongs only to the debug app and does not enter the default execution path of the production CLI.
 
 ## Goals
 
@@ -9,7 +9,7 @@
 - Provide a local certificate container directory in the repo to hold the CA certificate and private key generated on this machine, but the generated files are not committed by default.
 - The UI shows recent network requests live, including method, URL, status code, duration, request/response byte counts, errors and attributable trace.
 - The UI shows the request list on a separate network requests page, and converts attributable requests into `network` lane spans of the Gantt chart.
-- The API and UI give the explicit environment variables that can be used directly to start Jcode/ZCode: `SPARK_HTTP_PROXY`, `SPARK_AGENT_CA_CERT`, and the UI provides a one-click copyable shell snippet.
+- The API and UI give the explicit environment variables that can be used directly to start Jcode/Forge: `SPARK_HTTP_PROXY`, `SPARK_AGENT_CA_CERT`, and the UI provides a one-click copyable shell snippet.
 
 ## Non-goals
 
@@ -50,7 +50,7 @@ The supported debug app environment variables are as follows, all affecting only
 - `SPARK_DEBUG_NETWORK_CA_DIR`: the certificate container directory, default `packages/debug/certs/network-ca/`.
 - `SPARK_DEBUG_NETWORK_MAX_ENTRIES`: the number of recent requests kept in memory, default `300`.
 
-When starting Jcode/ZCode, use the explicit environment variables returned by the API, for example:
+When starting Jcode/Forge, use the explicit environment variables returned by the API, for example:
 
 ```sh
 SPARK_HTTP_PROXY=http://127.0.0.1:4184 \
@@ -58,7 +58,7 @@ SPARK_AGENT_CA_CERT=/absolute/path/to/packages/debug/certs/network-ca/certs/ca.p
 pnpm --filter @spark/cli dev
 ```
 
-The Spark runtime filters the standard proxy/certificate variables in the user's shell; the debug app only provides `SPARK_HTTP_PROXY` and `SPARK_AGENT_CA_CERT` as the explicit entry for model/provider capture. Ordinary user variables such as `http_proxy` are sealed and then restored only to Bash/tool/MCP stdio child processes, so during development, to capture model traffic use the `ZCODE_*` variables here, and if you only want user commands/curl/git to go through the local proxy you can keep using the standard proxy variables.
+The Spark runtime filters the standard proxy/certificate variables in the user's shell; the debug app only provides `SPARK_HTTP_PROXY` and `SPARK_AGENT_CA_CERT` as the explicit entry for model/provider capture. Ordinary user variables such as `http_proxy` are sealed and then restored only to Bash/tool/MCP stdio child processes, so during development, to capture model traffic use the `FORGE_*` variables here, and if you only want user commands/curl/git to go through the local proxy you can keep using the standard proxy variables.
 
 The UI must render these variables as a copyable startup environment snippet on the network requests page, and support at least:
 
@@ -72,10 +72,10 @@ The copy action only writes to the browser clipboard, and does not automatically
 
 The proxy extracts attribution information from the request header and query:
 
-- `x-zcode-trace-id`、`x-trace-id`、`traceparent`
+- `x-forge-trace-id`、`x-trace-id`、`traceparent`
 - `traceId`, `trace_id` in the query
 
-The HTTP adapter should write the `traceId` of the current `ExecutionContext` into the `x-zcode-trace-id` header. Fine-grained diagnostic information such as `sessionId`, `turnId`, `spanId`, `parentSpanId` and `modelRequestId` is kept only in runtime events and logs, and is not sent as outbound network headers. The proxy only reads this attribution information, does not generate a new runtime trace, and does not pass off unattributed requests as attributed.
+The HTTP adapter should write the `traceId` of the current `ExecutionContext` into the `x-forge-trace-id` header. Fine-grained diagnostic information such as `sessionId`, `turnId`, `spanId`, `parentSpanId` and `modelRequestId` is kept only in runtime events and logs, and is not sent as outbound network headers. The proxy only reads this attribution information, does not generate a new runtime trace, and does not pass off unattributed requests as attributed.
 
 ## API contract
 
@@ -130,5 +130,5 @@ By default only a redacted copy of the headers and the byte counts are kept, and
 
 - The API returns a stable disabled status when the proxy is not enabled.
 - The proxy store can keep the recent requests by capacity and filter by `traceId`.
-- Header/query trace attribution can recognize `x-zcode-*` and query parameters.
+- Header/query trace attribution can recognize `x-forge-*` and query parameters.
 - The HTTP proxy smoke test uses a temporary local upstream and a temporary certificate directory, and does not depend on the real external network or user certificates.

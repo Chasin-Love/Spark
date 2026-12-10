@@ -80,9 +80,9 @@ describe("桌面远控登录门禁", () => {
           await browser.execute(() => {
             const bridge = (
               window as Window & {
-                zcode?: { getWebRemoteControlStatus(): Promise<{ status: string }> };
+                forge?: { getWebRemoteControlStatus(): Promise<{ status: string }> };
               }
-            ).zcode;
+            ).forge;
             if (!bridge) throw new Error("缺少 preload 远控平台接口");
             return bridge.getWebRemoteControlStatus();
           }),
@@ -122,12 +122,12 @@ describe("桌面远控登录门禁", () => {
       await pinE2ELocale("en-US");
       await browser.waitUntil(
         async () =>
-          (await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).includes("ZCode E2E"),
+          (await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).includes("Forge E2E"),
         { timeout: 20_000, timeoutMsg: "缓存OAuth用户未恢复" },
       );
       await openRemoteControlDialog("Mobile remote control");
       await waitForTestIdByDom("web-remote-control-auth-required");
-      expect(await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).toContain("ZCode E2E");
+      expect(await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).getText()).toContain("Forge E2E");
       const login = $('[data-testid="web-remote-control-login"]');
       await login.waitForEnabled({ timeout: 10_000 });
       await login.click();

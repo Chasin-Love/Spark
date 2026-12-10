@@ -2,7 +2,7 @@
 
 ## Background
 
-`browser-use@zcode-plugins-official` is a Spark official plugin. Its manifest still only declares `skills` and does not extend the plugin schema.
+`browser-use@spark-plugins-official` is a Spark official plugin. Its manifest still only declares `skills` and does not extend the plugin schema.
 
 The goal is to make the browser-use plugin's enable/disable state control the model-visible browser guidance/bridge, while making the relationship between the stateless
 `node_repl` MCP frontend, the browser client and the plugin's physical asset carrier clear:
@@ -10,7 +10,7 @@ The goal is to make the browser-use plugin's enable/disable state control the mo
 the browser-use package is the physical distribution carrier of these runtime assets; `enabled === false` only turns off the skill/bridge,
 and does not hand the host node_repl identity over to third-party plugins.
 
-- With `browser-use@zcode-plugins-official` enabled: sessions use Browser Use through the host's stateless `node_repl` `js` tool.
+- With `browser-use@spark-plugins-official` enabled: sessions use Browser Use through the host's stateless `node_repl` `js` tool.
 - With the plugin disabled or uninstalled: the host `node_repl` identity can still be retained by the runtime, but the browser-use skill does not enter skill roots,
   and there is no Browser bridge/runtime feature.
 
@@ -19,7 +19,7 @@ and does not hand the host node_repl identity over to third-party plugins.
 Arbitrary plugins are not allowed to self-declare high-privilege runtime capability through the manifest. Spark core only recognizes the official plugin id:
 
 ```text
-browser-use@zcode-plugins-official
+browser-use@spark-plugins-official
 ```
 
 bootstrap reads `PluginLoadOutcome.plugins` after plugin resolution completes, and only when that official plugin is `enabled === true` does it write to `AgentRuntimeConfig.runtimeFeatures`:
@@ -59,7 +59,7 @@ main → environment cleanup / SEA tool preparation → plugin-host auth → MCP
                               └ ordinary CLI command → Provider preparation → run / Agent Runtime
 ```
 
-`__zcode-plugin-host` must branch off before importing the generic `run.ts` and the Provider initialization modules. The REPL subprocess
+`__forge-plugin-host` must branch off before importing the generic `run.ts` and the Provider initialization modules. The REPL subprocess
 does not evaluate the Agent Runtime, tool registry or workflow modules; those modules continue to be used by the parent Agent owning the conversation.
 It reuses the original plugin-host credential check, argv passthrough and exit owner: auth failure is rejected before import, a successful MCP
 keeps living on stdio, and initialization failure is still closed out by the existing watchdog. Plugin arguments do not trigger Provider initialization.
@@ -89,7 +89,7 @@ with the plugin disabled there is no Browser Use skill/bridge, and no separate `
 
 - With the official browser-use plugin enabled by default, a desktop session can see `mcp__node_repl__js` and the `control-browser`
   skill; no `mcp__browser_use__*` appears, nor the removed `js_reset` / `js_add_node_module_dir`.
-- After explicitly disabling `browser-use@zcode-plugins-official`, new sessions no longer offer the `control-browser` skill or
+- After explicitly disabling `browser-use@spark-plugins-official`, new sessions no longer offer the `control-browser` skill or
   `agent.browsers`; the host may keep `js` as the single node_repl tool identity for config compatibility, but the model-facing text stays limited to
   the two official capabilities Browser Use and Computer Use, and it must not be reshaped into a generic JavaScript tool.
 - Even if the host still injects `browserControlPort`, without the browser-use runtime feature no Browser bridge is injected;

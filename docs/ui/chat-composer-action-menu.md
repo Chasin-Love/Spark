@@ -19,7 +19,7 @@ A new draft reads the workspace's current plugin catalog, an existing session re
 ## Interaction and Layout
 
 - `/goal` currently only parses as a command at the start of a message; existing sessions or non-empty drafts hide Goal, avoiding inserting an ineffective command mid-message.
-- `/workflow` is a custom command of the zcode-guide built-in plugin, likewise only expanded at the message start (the `^\/` pattern in `custom-command-prompt.ts`); non-empty drafts hide Workflow. It binds no session-level state, so both new drafts and existing sessions offer it; when the catalog lacks `workflow` (the plugin is disabled) it is hidden, avoiding sending bare text the CLI would not expand to the model.
+- `/workflow` is a custom command of the forge-guide built-in plugin, likewise only expanded at the message start (the `^\/` pattern in `custom-command-prompt.ts`); non-empty drafts hide Workflow. It binds no session-level state, so both new drafts and existing sessions offer it; when the catalog lacks `workflow` (the plugin is disabled) it is hidden, avoiding sending bare text the CLI would not expand to the model.
 - Clicking a candidate closes the menu and inserts the label at the cursor position from before opening; draft text on both sides of the cursor is kept, and selected text is replaced by the selection. Focus then returns to the editor.
 - Attachments use the existing platform pick chain; when phone remote control provides no attachmentAction, the attachment item is hidden.
 - Up/down keys cycle and skip disabled items, Enter/Tab/Space select, Escape/click-outside closes.

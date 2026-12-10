@@ -97,7 +97,7 @@ During implementation, add model connectivity test cases and coverage records fo
 | C91-04 | pending E2E launched from the real settings model row, case-local loopback server returning success SSE/400 failure; both final requests use the fixed template, and the Personal file, connection selection and Composer draft are untouched |
 | Code review | production changes only the connectivity-test message and the named constant; generic generateWorkspaceText, Adapter, Request Auth, protocol, budget, retry and connection state are untouched. Old Prompt assertions deleted, no staging legacy split restored |
 | Local verification | CLI 3 targeted files, 32 tests passed; Core typecheck and root pnpm typecheck passed; root lint 0 errors / 40 pre-existing warnings |
-| Pro | `desktop-e2e-20260908-102455-529`, 1/1 passed, isolated directory `/Users/dev/zcode-todo93-e2e.88xgST`; the Agent was rebuilt, and reruns only reuse that new build |
+| Pro | `desktop-e2e-20260908-102455-529`, 1/1 passed, isolated directory `/Users/dev/forge-todo93-e2e.88xgST`; the Agent was rebuilt, and reruns only reuse that new build |
 
 The first E2E `desktop-e2e-20260908-102321-138` already showed the success/failure UI, but the failure assertion wrongly expected the original gateway copy; the formal chain normalizes it to `Provider rejected the model request.`. Fixing the assertion per the existing contract made it pass, without changing product error handling for the test.
 

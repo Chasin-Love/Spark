@@ -854,7 +854,7 @@ export interface AgentRuntime {
   }): Promise<boolean>;
   /**
    * Record that this session has used a capability (docs/design/v2/model/session-features-header.md). Only grows, never shrinks,
-   * no-op returning false if already present; later model requests carry it in `x-zcode-session-features`.
+   * no-op returning false if already present; later model requests carry it in `x-forge-session-features`.
    */
   recordSessionFeature(input: {
     feature: ModelRequestSessionFeature;

@@ -21,7 +21,7 @@ import type {
 import { createMcpAdapter } from "../src/mcp/index.js";
 import { createNodePluginAdapter } from "../src/plugins/index.js";
 
-const PLUGIN_NAME = "zcode-official-http-mcp";
+const PLUGIN_NAME = "forge-official-http-mcp";
 const MCP_KEY = "fake-official-search";
 const TOOL_NAME = "fake_search";
 
@@ -134,7 +134,7 @@ beforeEach(async () => {
   server = createFakeMcpServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  tempDir = await mkdtemp(join(tmpdir(), "zcode-official-mcp-e2e-"));
+  tempDir = await mkdtemp(join(tmpdir(), "forge-official-mcp-e2e-"));
 });
 
 afterEach(async () => {
@@ -148,9 +148,9 @@ async function discoverFakeOfficialPlugin(): Promise<{
   runtimeName: string;
 }> {
   const pluginRoot = join(tempDir, PLUGIN_NAME);
-  await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(pluginRoot, ".forge-plugin"), { recursive: true });
   await writeFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".forge-plugin", "plugin.json"),
     JSON.stringify({ name: PLUGIN_NAME }),
   );
   await writeFile(
@@ -158,7 +158,7 @@ async function discoverFakeOfficialPlugin(): Promise<{
     JSON.stringify({
       mcpServers: {
         [MCP_KEY]: {
-          auth: { provider: "jwt_token", type: "zcode_official" },
+          auth: { provider: "jwt_token", type: "forge_official" },
           timeoutMs: 30_000,
           type: "http",
           // URL fields by design do not expand environment variables (#41); the fixture writes the loopback address directly.
@@ -499,7 +499,7 @@ describe("official mcp end-to-end over a fake plugin and fake HTTP MCP", () => {
       expect(result.isError).toBe(true);
       const expected = emittedRequestIds.find((entry) => entry.rpcMethod === "tools/call");
       expect(expected?.requestId).toBeTruthy();
-      expect(result._meta?.["zcode/officialMcpServerRequestId"]).toBe(expected?.requestId);
+      expect(result._meta?.["forge/officialMcpServerRequestId"]).toBe(expected?.requestId);
 
       // The production log level is Info, so this must be warn, not only debug.
       const failure = logs.find((entry) => entry.context?.["event"] === "mcp.tool.call");
@@ -534,13 +534,13 @@ describe("official mcp end-to-end over a fake plugin and fake HTTP MCP", () => {
         toolName: TOOL_NAME,
         trace: { spanId: "span-ok", traceId: "trace-session-1" },
       });
-      expect(ok._meta?.["zcode/officialMcpServerRequestId"]).toBeUndefined();
+      expect(ok._meta?.["forge/officialMcpServerRequestId"]).toBeUndefined();
 
       // When no span can be correlated, prefer nothing over guessing: never attach the id of the most recent response.
       toolCallReturnsInBandError = true;
       const failed = await adapter.callTool({ serverName: runtimeName, toolName: TOOL_NAME });
       expect(failed.isError).toBe(true);
-      expect(failed._meta?.["zcode/officialMcpServerRequestId"]).toBeUndefined();
+      expect(failed._meta?.["forge/officialMcpServerRequestId"]).toBeUndefined();
     } finally {
       await adapter.close();
     }

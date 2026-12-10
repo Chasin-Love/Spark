@@ -3,7 +3,7 @@
 > **Status: historical audit from 2026-06-10.** After the V4 vertical slice and the window-scoped Local/Remote Host
 > refactor, the size figures, paths, multi-window statements and old-protocol statements in this document no
 > longer describe the current state. For the current architecture, read
-> `docs/architecture/zcode-code-architecture-overview.md`.
+> `docs/architecture/forge-code-architecture-overview.md`.
 
 > Scope: the Spark monorepo (v2.15.1, pnpm workspace), including the nested standalone monorepo `apps/spark-cli` (Spark Agent, v0.14.1). Data comes from actual file counts in the repository and from checking the documentation. Date: 2026-06-10.
 
@@ -39,7 +39,7 @@ The whole repository has about **630,000 lines** of TypeScript, and ui is about 
   outdated. Today there is one Local Host per BrowserWindow. Several local workspaces in the same window share that
   Host by workspaceKey. Remote workspaces are served by a Remote Host scoped to the window and target.
 
-- **App <-> Agent**: through the `zcode app-server --stdio` child process. stdio NDJSON carries the Spark Protocol (JSON-RPC style envelope, a single version number, no capabilities handshake).
+- **App <-> Agent**: through the `forge app-server --stdio` child process. stdio NDJSON carries the Spark Protocol (JSON-RPC style envelope, a single version number, no capabilities handshake).
 
 - All transports converge on the `IMessagePassingProtocol` abstraction in `@spark/rpc`: desktop MessagePort, Web WebSocket, and remote SSH stdio-socket.
 
@@ -70,7 +70,7 @@ The whole repository has about **630,000 lines** of TypeScript, and ui is about 
 ### P0: handle soon
 
 **1. dependency-graph.mmd is badly out of date**
-It still refers to deleted old protocol files and does not include newer modules such as zcode-protocol / zcode-agent / webRemoteControl.
+It still refers to deleted old protocol files and does not include newer modules such as forge-protocol / forge-agent / webRemoteControl.
 Suggestion: regenerate it and add a CI check so it does not rot again.
 
 **2. The max-lines:400 rule is bypassed by 162 production files**
@@ -92,11 +92,11 @@ Seven web remote control files (manager, transport, relay auth, attachment, reco
 Suggestion: extract them into a separate submodule or package so main returns to being "pure scheduling".
 
 **6. Two parallel names: task vs session**
-The protocol layer is already unified on session, but the product layer still keeps taskId in many places (`zcodeTaskServiceAdapter.ts` 4,113 lines, `taskIndexRepo.ts` 2,364 lines, and so on). During the migration the double primary key meaning adds mental load.
+The protocol layer is already unified on session, but the product layer still keeps taskId in many places (`forgeTaskServiceAdapter.ts` 4,113 lines, `taskIndexRepo.ts` 2,364 lines, and so on). During the migration the double primary key meaning adds mental load.
 Suggestion: set a clear deprecation path and a completion date.
 
 **7. Several logger implementations side by side**
-client, desktop main, ui, services serviceLogger and zcode-cli contracts make at least 5 sets, plus the loggers each service builds on its own. Log format, level and persistence are hard to unify across layers.
+client, desktop main, ui, services serviceLogger and forge-cli contracts make at least 5 sets, plus the loggers each service builds on its own. Log format, level and persistence are hard to unify across layers.
 Suggestion: extract one logging facade and let each side only provide a sink adapter.
 
 **8. packages/ui is bloated and mixes in vendored third-party components**
@@ -142,13 +142,13 @@ The **"fixing again and again" pattern is very clear** (number of times the same
 | 90 | ui/WorkspaceGroupedTasksSection.tsx |
 | 82 | ui/ChatInputToolbar.tsx |
 | 79 | ui/ChatView.tsx |
-| 70 | services/spark-agent/zcodeTaskServiceAdapter.ts |
+| 70 | services/spark-agent/forgeTaskServiceAdapter.ts |
 | 58 | ui/settings/model-provider-section/StatusCards.tsx |
 | 57 | ui/chat-input-toolbar/modelSelection.ts |
 | 52 | ui/hooks/useTaskRestore.ts |
 | 50 | ui/hooks/taskStreamEventHandlers.ts |
 
-Almost 100% of the fixes in the hot files get fixed again within 7 days. **The fixes are patches that do not reach the root cause, and the same kind of bug keeps coming back.** By package, file touches by fixes are ui (5,732) >> services (2,360) >> desktop (728) >> zcode-cli (717). The bugs gather around state synchronization in "chat / task / model selection".
+Almost 100% of the fixes in the hot files get fixed again within 7 days. **The fixes are patches that do not reach the root cause, and the same kind of bug keeps coming back.** By package, file touches by fixes are ui (5,732) >> services (2,360) >> desktop (728) >> forge-cli (717). The bugs gather around state synchronization in "chat / task / model selection".
 
 ## 2. Root cause 1: state has many copies, and "single source of truth" exists only in the documents (where bugs are born)
 
@@ -164,7 +164,7 @@ The protocol document says the server is the single source of truth for session 
 
 ## 3. Root cause 2: the event stream state machine is implicit (a breeding ground for race bugs)
 
-- **Two event buses + hand written translation**: `zcodeSessionProjection.ts:608-739` translates low level protocol events into 27 UI events. `taskStreamEventHandlers.ts` handles them in one huge switch. **The whole file has no state enum, no transition table and no reducer.** State transitions rely on 36 string `status ===` comparisons scattered across the cases.
+- **Two event buses + hand written translation**: `forgeSessionProjection.ts:608-739` translates low level protocol events into 27 UI events. `taskStreamEventHandlers.ts` handles them in one huge switch. **The whole file has no state enum, no transition table and no reducer.** State transitions rely on 36 string `status ===` comparisons scattered across the cases.
 
 - **Closure variables used as a state machine** (verified): `taskStreamEventHandlers.ts:511-595` uses the closure variable `degradedMirrorRunId` to keep the degraded state across cases. Near line 541, a case runs `void (async () => {...})()` that fetches a snapshot fire-and-forget, with no lock and no cancel, so during a gap it can run several times at once. The 3 Bugfix comments around it all describe the same disease: "the mirror cursor was not cleared, so seq=1 of a new run was dropped as an old message", and "a non-owner batch was wrongly judged as a stream gap".
 
@@ -182,7 +182,7 @@ The protocol document says the server is the single source of truth for session 
 | useRef mirrored state hack | 125 | Bypasses the React data flow |
 | Anti-loop / anti-reentry boolean flags | 109 | Re-entry breaks invariants |
 
-- The hooks directory has 77 files with **25,000 lines**. The largest single hooks are `useZCodeChatSendPrompt.ts` at 1,892 lines and `useTaskRestore.ts` at 1,753 lines.
+- The hooks directory has 77 files with **25,000 lines**. The largest single hooks are `useForgeChatSendPrompt.ts` at 1,892 lines and `useTaskRestore.ts` at 1,753 lines.
 
 - **42 dependencies**: the event subscription effect in `useTaskStreamEvents.ts:624-666` has 42 dependencies. When any setter reference changes, the whole stream subscription is torn down and rebuilt, and events are lost in between. Then seq guards are added to cover it, **forming a vicious circle: "re-subscribe loses events -> add stale guards -> more complexity -> more bugs"**.
 
@@ -206,15 +206,15 @@ This is the most important finding, and the one that can be fixed right away:
 
 - Production code has about **720 catch blocks**, and the main pattern is "warn + return a default value". The most dangerous swallow points (located):
 
-    - `zcodeTaskServiceAdapter.ts:958-998`: if syncing the task index fails on `task_complete`/`task_error`, it only warns and returns. **Memory is updated, the sqlite index is not, so the task list keeps showing "running" for a long time.**
+    - `forgeTaskServiceAdapter.ts:958-998`: if syncing the task index fails on `task_complete`/`task_error`, it only warns and returns. **Memory is updated, the sqlite index is not, so the task list keeps showing "running" for a long time.**
 
-    - `zcodeTaskServiceAdapter.ts:752`: `getTaskMeta().catch(() => null)` disguises a real DB error as "no old data", which triggers a chain of legacy fallbacks.
+    - `forgeTaskServiceAdapter.ts:752`: `getTaskMeta().catch(() => null)` disguises a real DB error as "no old data", which triggers a chain of legacy fallbacks.
 
-    - `useZCodeConfig.ts:1227/1293`: when reading the config fails it silently falls back to the default, so what the user sees is not the real config.
+    - `useForgeConfig.ts:1227/1293`: when reading the config fails it silently falls back to the default, so what the user sees is not the real config.
 
 - **80+ "fallback" comments**, and most of them say "Bugfix: ... fallback". Each fallback is a patch for an earlier bug, hides the root cause and creates new inconsistency downstream.
 
-- **Protocol return values are broadly not validated** (verified): the `resultSchema` in `zcodeProtocolClient.ts` is an optional parameter, and **36 `request()` calls in `zcodeAgentService.ts` do not pass it**, so the JSON from the agent is used as strong types directly. `taskIndexRepo.ts` also has 9 `as unknown as` casts that force sqlite rows into domain objects.
+- **Protocol return values are broadly not validated** (verified): the `resultSchema` in `forgeProtocolClient.ts` is an optional parameter, and **36 `request()` calls in `forgeAgentService.ts` do not pass it**, so the JSON from the agent is used as strong types directly. `taskIndexRepo.ts` also has 9 `as unknown as` casts that force sqlite rows into domain objects.
 
 **Consequence**: when a bug happens there is no error and nothing is thrown upward. It turns into "the list state is wrong / the model shown is wrong / the config seems lost", which are hard to reproduce and very costly to locate. This is the direct feeling behind "bugs greatly slow down development".
 
@@ -234,13 +234,13 @@ This is the most important finding, and the one that can be fixed right away:
 
 **Day 1 afternoon to Day 2: protocol boundary and swallow points (AI bulk work, human spot checks)**
 
-- Make `resultSchema` of `zcodeProtocolClient` required. AI generates and binds schemas in bulk for the 36 `request()` calls. Replace all 9 `as unknown as` in `taskIndexRepo.ts` with zod parse.
+- Make `resultSchema` of `forgeProtocolClient` required. AI generates and binds schemas in bulk for the 36 `request()` calls. Replace all 9 `as unknown as` in `taskIndexRepo.ts` with zod parse.
 
 - AI scans all 720 catch blocks and 80 "fallback" comments, and automatically sorts them into three groups, "should report / should delete / reasonable to keep", and produces a list. The 5 dangerous swallow points are changed that same day to "retry + an observable error state (task index stale flag + UI hint)".
 
 **Day 2 to Day 4: test safety net sprint (several AI agents generate in parallel, humans review assertions)**
 
-- Four test suites land in parallel: (1) adapter tests for `services/src/spark-agent/` (coverage is 0 now); (2) behavior tests for the main path and error path of ChatView / taskStreamEventHandlers / ModelProviderSection; (3) two-way contract tests for zcode-protocol (feed the same NDJSON sample to the app side and the agent side and assert the parsing is the same); (4) "same input, same final state" comparison tests for continuous vs replayable.
+- Four test suites land in parallel: (1) adapter tests for `services/src/spark-agent/` (coverage is 0 now); (2) behavior tests for the main path and error path of ChatView / taskStreamEventHandlers / ModelProviderSection; (3) two-way contract tests for forge-protocol (feed the same NDJSON sample to the app side and the agent side and assert the parsing is the same); (4) "same input, same final state" comparison tests for continuous vs replayable.
 
 - The key discipline for AI generated tests: **humans review whether the assertions would really fail** (mutation spot checks), to stop "green but useless" tests.
 
@@ -256,9 +256,9 @@ This is the most important finding, and the one that can be fixed right away:
 
 **Day 5 to Day 7: state convergence and splitting (mechanical refactoring by AI under the protection of the safety net)**
 
-- Split `zcodeTaskServiceAdapter` (4,113 lines / 50 functions / 15 Maps): split it by responsibility into independent modules, where each module owns the whole lifecycle of its own cache (missed dispose is removed with it).
+- Split `forgeTaskServiceAdapter` (4,113 lines / 50 functions / 15 Maps): split it by responsibility into independent modules, where each module owns the whole lifecycle of its own cache (missed dispose is removed with it).
 
-- First campaign of state copy convergence: reduce the 6 model selection sources to one projection (`zcodeSessionProjection` as the only entry) and delete the reverse overwrite patch `preserveModelCurrentValueFromPreviousConfig`. Merge the 4 parallel task list structures into 1 + an optimistic flag.
+- First campaign of state copy convergence: reduce the 6 model selection sources to one projection (`forgeSessionProjection` as the only entry) and delete the reverse overwrite patch `preserveModelCurrentValueFromPreviousConfig`. Merge the 4 parallel task list structures into 1 + an optimistic flag.
 
 **Day 7: acceptance and regression**
 

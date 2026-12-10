@@ -36,7 +36,7 @@ exceeds highWater, the excess is allowed, no task is cancelled, no new session i
 
 ### `SessionResidentPool`
 
-Location: `bootstrap/src/zcode-protocol/session-resident-pool.ts`.
+Location: `bootstrap/src/forge-protocol/session-resident-pool.ts`.
 
 Host narrow interface:
 
@@ -141,7 +141,7 @@ process running the pool, and do not change the source of the facts.
 
 ## Operation lease
 
-`ZCodeProtocolAgentServer.handleRequest` acquires the lease before dispatch, and releases it after the whole async dispatch completes:
+`ForgeProtocolAgentServer.handleRequest` acquires the lease before dispatch, and releases it after the whole async dispatch completes:
 
 ```text
 handleRequest(request)

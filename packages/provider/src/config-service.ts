@@ -104,25 +104,25 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     this.#sparkBuiltinSource = dependencies.sparkBuiltinSource;
     this.#personalRepository = dependencies.personalRepository;
     this.#sourceDisposers = [
-      this.#sparkBuiltinSource.onDidChange((reason) => this.#emit(`zcodeBuiltin:${reason}`)),
+      this.#sparkBuiltinSource.onDidChange((reason) => this.#emit(`forgeBuiltin:${reason}`)),
       this.#personalRepository.onDidChange((reason) => this.#emit(`personal:${reason}`)),
     ];
   }
 
   async read(): Promise<ProviderConfigSnapshot> {
     this.#assertNotDisposed();
-    const [zcodeBuiltin, personal] = await Promise.all([
+    const [forgeBuiltin, personal] = await Promise.all([
       this.#sparkBuiltinSource.read(),
       this.#personalRepository.read(),
     ]);
     return Object.freeze({
-      revision: JSON.stringify([zcodeBuiltin.revision, personal.revision]),
-      sparkBuiltinRevision: zcodeBuiltin.revision,
+      revision: JSON.stringify([forgeBuiltin.revision, personal.revision]),
+      sparkBuiltinRevision: forgeBuiltin.revision,
       personalRevision: personal.revision,
-      zcodeBuiltinProviders: zcodeBuiltin.providers,
-      zcodeBuiltinProviderTemplates: zcodeBuiltin.providerTemplates ?? ProviderTemplateMap.empty(),
+      forgeBuiltinProviders: forgeBuiltin.providers,
+      forgeBuiltinProviderTemplates: forgeBuiltin.providerTemplates ?? ProviderTemplateMap.empty(),
       personalProviders: personal.providers,
-      sparkBuiltinModelRules: zcodeBuiltin.models,
+      sparkBuiltinModelRules: forgeBuiltin.models,
       personalModels: personal.models,
       personalProviderOrder: personal.providerOrder ?? [],
     });
@@ -148,12 +148,12 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     metadata?: Pick<ProviderConfigRule, "providerName" | "templateId" | "enabled">,
   ): Promise<ProviderConfigLayerSnapshot> {
     assertNonEmptyId("providerId", providerId);
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => {
       assertMembershipCurrent(membership, providerId, current);
-      const builtin = zcodeBuiltin.providers.get(providerId);
+      const builtin = forgeBuiltin.providers.get(providerId);
       const currentPersonal = current.providers.get(providerId);
-      const currentEffectiveProviders = zcodeBuiltin.providers.overlay(current.providers);
+      const currentEffectiveProviders = forgeBuiltin.providers.overlay(current.providers);
       // Account-wide disable was revoked; reject new operations at the public write boundary so hidden UI can't still write invalid state.
       if (builtin?.access?.type === "zhipu-account" && metadata?.enabled === false) {
         throw new Error(`An Account Provider cannot be disabled: ${providerId}`);
@@ -184,7 +184,7 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
         normalized = normalized.overlay(new ProviderConfigValue({ group }));
       }
       const membershipBaseline =
-        builtin ?? resolveTemplateBaseline(zcodeBuiltin, current.providers, providerId);
+        builtin ?? resolveTemplateBaseline(forgeBuiltin, current.providers, providerId);
       const next = normalized.withModelMembershipFrom(
         // Plain Provider saves also preserve dynamic member order; a rename must not drop a saved reordering by reapplying the static list.
         normalizePersonalProviderMembership(
@@ -204,7 +204,7 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
           : { providerName: metadata.providerName?.trim() || null }),
         config: next,
       });
-      const nextEffectiveProviders = zcodeBuiltin.providers.overlay(providers);
+      const nextEffectiveProviders = forgeBuiltin.providers.overlay(providers);
       // Older versions may already have left duplicate Provider names. Full validation would let those historical problems block
       // saving any unrelated Provider; here we only forbid a rename introducing a new duplicate.
       assertProviderLabelMutationIsUnique(
@@ -223,9 +223,9 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
   async createPersonalProvider(
     input: CreatePersonalProviderInput = {},
   ): Promise<PersonalProviderCreation> {
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     const templateId = input.templateId?.trim();
-    const template = templateId ? zcodeBuiltin.providerTemplates?.get(templateId) : undefined;
+    const template = templateId ? forgeBuiltin.providerTemplates?.get(templateId) : undefined;
     if (templateId && !template) throw new Error(`Provider Template does not exist: ${templateId}`);
     if (input.initialConfig?.group !== undefined) {
       throw new Error("initialConfig cannot contain group");
@@ -235,10 +235,10 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     }
     let createdProviderId: ProviderId | undefined;
     await this.#updatePersonal((current) => {
-      const occupied = new Set([...zcodeBuiltin.providers.keys(), ...current.providers.keys()]);
+      const occupied = new Set([...forgeBuiltin.providers.keys(), ...current.providers.keys()]);
       const providerId = nextPersonalProviderId(occupied, templateId);
       createdProviderId = providerId;
-      const effectiveProviders = resolvePersonalProviderBaselines(zcodeBuiltin, current.providers);
+      const effectiveProviders = resolvePersonalProviderBaselines(forgeBuiltin, current.providers);
       const label = nextPersonalProviderLabel(
         input.providerName ??
           (template && templateId
@@ -262,7 +262,7 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
         providers,
         models: current.models,
         providerOrder: appendCurrentProviderOrder(
-          zcodeBuiltin.providers,
+          forgeBuiltin.providers,
           providers,
           current.providerOrder,
           providerId,
@@ -285,11 +285,11 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
   async reorderPersonalProviders(
     providerIds: readonly ProviderId[],
   ): Promise<ProviderConfigLayerSnapshot> {
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => ({
       providers: current.providers,
       models: current.models,
-      providerOrder: normalizeProviderOrder(zcodeBuiltin.providers, current.providers, providerIds),
+      providerOrder: normalizeProviderOrder(forgeBuiltin.providers, current.providers, providerIds),
     }));
   }
 
@@ -299,13 +299,13 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     membership?: ProviderModelMembership,
   ): Promise<ProviderConfigLayerSnapshot> {
     assertNonEmptyId("providerId", providerId);
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => {
       assertMembershipCurrent(membership, providerId, current);
       const builtinProvider =
-        zcodeBuiltin.providers.get(providerId) ??
-        resolveTemplateBaseline(zcodeBuiltin, current.providers, providerId);
-      const provider = writableProviderOverlay(zcodeBuiltin, current, providerId);
+        forgeBuiltin.providers.get(providerId) ??
+        resolveTemplateBaseline(forgeBuiltin, current.providers, providerId);
+      const provider = writableProviderOverlay(forgeBuiltin, current, providerId);
       const modelOrder = normalizeModelOrder(
         membership?.inheritedModelIds ?? builtinProvider?.builtinModelIds ?? [],
         provider.personalModelIds ?? [],
@@ -328,13 +328,13 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
   ): Promise<ProviderConfigLayerSnapshot> {
     const normalizedProviderId = normalizeId("providerId", providerId);
     const normalizedModelId = normalizeId("modelId", modelId);
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => {
       assertMembershipCurrent(membership, normalizedProviderId, current);
-      const provider = writableProviderOverlay(zcodeBuiltin, current, normalizedProviderId);
+      const provider = writableProviderOverlay(forgeBuiltin, current, normalizedProviderId);
       const builtinModelIds =
         membership?.inheritedModelIds ??
-        resolveProviderBuiltinModelIds(zcodeBuiltin, current.providers, normalizedProviderId);
+        resolveProviderBuiltinModelIds(forgeBuiltin, current.providers, normalizedProviderId);
       if (builtinModelIds.includes(normalizedModelId)) {
         throw new Error(`Model already exists: ${normalizedProviderId}/${normalizedModelId}`);
       }
@@ -375,13 +375,13 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     const currentId = normalizeId("modelId", currentModelId);
     const nextId = normalizeId("modelId", nextModelId);
     if (currentId === nextId) return this.#personalRepository.read();
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => {
       assertMembershipCurrent(membership, normalizedProviderId, current);
       const provider = current.providers.get(normalizedProviderId);
       const builtinModelIds =
         membership?.inheritedModelIds ??
-        resolveProviderBuiltinModelIds(zcodeBuiltin, current.providers, normalizedProviderId);
+        resolveProviderBuiltinModelIds(forgeBuiltin, current.providers, normalizedProviderId);
       // Inheritance-ownership protection applies to the Facade and to direct lower-level calls; it must not be checked only when dynamic context exists.
       if (builtinModelIds.includes(currentId))
         throw new Error(`A Built-in Model cannot be renamed: ${normalizedProviderId}/${currentId}`);
@@ -458,7 +458,7 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
     const normalizedProviderId = normalizeId("providerId", providerId);
     const originalId = normalizeId("modelId", originalModelId);
     const nextId = normalizeId("modelId", nextModelId);
-    const zcodeBuiltin = await this.#sparkBuiltinSource.read();
+    const forgeBuiltin = await this.#sparkBuiltinSource.read();
     return this.#updatePersonal((current) => {
       assertMembershipCurrent(membership, normalizedProviderId, current);
       if (current.revision !== expectedPersonalRevision) {
@@ -473,7 +473,7 @@ export class ProviderConfigService implements ProviderSource<ProviderConfigSnaps
       const provider = current.providers.get(normalizedProviderId);
       const builtinModelIds =
         membership?.inheritedModelIds ??
-        resolveProviderBuiltinModelIds(zcodeBuiltin, current.providers, normalizedProviderId);
+        resolveProviderBuiltinModelIds(forgeBuiltin, current.providers, normalizedProviderId);
       const builtinSet = new Set(builtinModelIds);
       if (originalId !== nextId && builtinSet.has(originalId)) {
         throw new Error(`A Built-in Model cannot be renamed: ${normalizedProviderId}/${originalId}`);
@@ -649,7 +649,7 @@ function uniqueInOrder<T extends string>(values: readonly T[]): T[] {
 }
 
 function normalizeProviderOrder(
-  _zcodeBuiltinProviders: ProviderConfigMap,
+  _forgeBuiltinProviders: ProviderConfigMap,
   personalProviders: ProviderConfigMap,
   requested: readonly ProviderId[],
 ): ProviderId[] {
@@ -661,17 +661,17 @@ function normalizeProviderOrder(
 }
 
 function appendCurrentProviderOrder(
-  zcodeBuiltinProviders: ProviderConfigMap,
+  forgeBuiltinProviders: ProviderConfigMap,
   personalProviders: ProviderConfigMap,
   currentOrder: readonly ProviderId[] | undefined,
   addedProviderId: ProviderId,
 ): ProviderId[] {
   const current = normalizeProviderOrder(
-    zcodeBuiltinProviders,
+    forgeBuiltinProviders,
     personalProviders,
     currentOrder ?? [],
   );
-  return normalizeProviderOrder(zcodeBuiltinProviders, personalProviders, [
+  return normalizeProviderOrder(forgeBuiltinProviders, personalProviders, [
     ...current.filter((providerId) => providerId !== addedProviderId),
     addedProviderId,
   ]);
@@ -708,16 +708,16 @@ function normalizeProviderIdSeed(value: string): string {
 }
 
 function resolvePersonalProviderBaselines(
-  zcodeBuiltin: ProviderConfigLayerSnapshot,
+  forgeBuiltin: ProviderConfigLayerSnapshot,
   personalProviders: ProviderConfigMap,
 ): ProviderConfigMap {
   const personal = personalProviders.mapConfigs((config, _id, rule) => {
     const template = rule.templateId
-      ? zcodeBuiltin.providerTemplates?.get(rule.templateId)
+      ? forgeBuiltin.providerTemplates?.get(rule.templateId)
       : undefined;
     return template ? template.config.overlay(config) : config;
   });
-  return zcodeBuiltin.providers.overlay(personal);
+  return forgeBuiltin.providers.overlay(personal);
 }
 
 function resolveTemplateBaseline(

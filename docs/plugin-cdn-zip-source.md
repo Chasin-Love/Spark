@@ -12,7 +12,7 @@
   `{ "source": "url", "type": "zip", ... }`。无 `type` 的 `{ "source": "url" }`
   继续保持 legacy git clone 语义；不要靠 URL 后缀推断 zip。
 - 下载、校验、解压后仍返回 plain directory tree。最终安装产物继续是包含
-  `.zcode-plugin/plugin.json`、`.claude-plugin/plugin.json` 或 `.codex-plugin/plugin.json`
+  `.forge-plugin/plugin.json`、`.claude-plugin/plugin.json` 或 `.codex-plugin/plugin.json`
   的目录，不长期保留 zip archive。
 - 下载链路要对齐现有 marketplace/git 网络出口策略。现有 git 子进程通过
   `buildMarketplaceGitEnv()` 和 `applyNetworkEgressEnv()` 注入 `SPARK_HTTP_PROXY` 等显式网络环境；
@@ -45,7 +45,7 @@
   "source": {
     "source": "url",
     "type": "zip",
-    "url": "https://cdn.example.com/zcode/plugins/cdn-plugin-1.2.3.zip",
+    "url": "https://cdn.example.com/forge/plugins/cdn-plugin-1.2.3.zip",
     "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "path": "packages/cdn-plugin",
     "stripRoot": true
@@ -119,7 +119,7 @@
 
 ```json
 {
-  "name": "zcode-plugins-official",
+  "name": "spark-plugins-official",
   "description": "Official Spark plugins marketplace",
   "plugins": [
     {
@@ -128,7 +128,7 @@
       "source": {
         "source": "url",
         "type": "zip",
-        "url": "https://cdn-zcode.z.ai/zcode/official-plugin/plugins/example-plugin/0.1.1/plugin.zip",
+        "url": "https://cdn-forge.z.ai/forge/official-plugin/plugins/example-plugin/0.1.1/plugin.zip",
         "sha256": "5e93c44a9a3c292d6c59688d76874d9035ff740486390612c5daf13566d4049b",
         "path": "example-plugin"
       }
@@ -137,7 +137,7 @@
 }
 ```
 
-入口 URL 为 `https://cdn-zcode.z.ai/zcode/official-plugin/index.json`。示例中的版本和 digest
+入口 URL 为 `https://cdn-forge.z.ai/forge/official-plugin/index.json`。示例中的版本和 digest
 仅表示发布时快照；客户端 smoke 测试应从 overview 读取 live 版本，避免 CDN 增量发布造成硬编码漂移。
 
 ## 3. Install pipeline steps
@@ -164,7 +164,7 @@ Phase 1 zip 安装步骤：
    - 其他 `type`：报 unsupported/invalid source。
    - 校验 `url` / `sha256` / `path` / `headers` / `stripRoot` shape。
    - 调用 `resolveZipPluginSource({ url, sha256, path, headers, stripRoot, signal })`。
-4. `resolveZipPluginSource()` 创建临时目录，例如 `mkdtemp(join(tmpdir(), "zcode-plugin-zip-"))`。
+4. `resolveZipPluginSource()` 创建临时目录，例如 `mkdtemp(join(tmpdir(), "forge-plugin-zip-"))`。
 5. 下载 zip 到临时文件或流式写入临时文件：
    - 使用与 marketplace 操作一致的 AbortSignal。
    - 对齐 `SPARK_HTTP_PROXY` / `SPARK_HTTPS_PROXY` / `SPARK_NO_PROXY` / CA 等网络出口配置。
@@ -258,7 +258,7 @@ const ZIP_MAX_SINGLE_FILE_BYTES = 50 * 1024 * 1024;
 ### Network / proxy
 
 - 现有 git clone 使用 `execGitCommand()`，其 env 来自 `buildMarketplaceGitEnv()` ->
-  `sanitizeZCodeRuntimeEnv()` -> `applyNetworkEgressEnv()`。
+  `sanitizeForgeRuntimeEnv()` -> `applyNetworkEgressEnv()`。
 - zip 下载不走 git 子进程，不能自然继承这套 env；实现应新增一个 fetch dispatcher/proxy-agent
   适配点，或抽出共享 network egress helper，让 HTTP zip download 与 marketplace/git 网络策略一致。
 - `@spark/adapters` 已依赖 `proxy-agent`，可优先用它构造 Node fetch dispatcher；具体 API 需要 coding
@@ -430,7 +430,7 @@ cache/{marketplace}/{plugin}/{version}/
 - WDIO `beforeSession` 在 Electron 启动前启动 loopback zip fixture server，并把 zip marketplace seed 到
   `<E2E_HOME>/.spark/cli/plugins/known_marketplaces.json` 与
   `<E2E_HOME>/.spark/cli/plugins/marketplaces/{marketplace}/marketplace.json`。
-- spec 通过 renderer `window.__testActions` 调用真实 `zcodeAgentService.installPlugin()`，覆盖
+- spec 通过 renderer `window.__testActions` 调用真实 `forgeAgentService.installPlugin()`，覆盖
   desktop renderer -> services -> agent protocol -> bootstrap -> adapters 的安装链路。
 - 断言范围：
   - install 前 overview 可见 seeded marketplace 和 zip plugin；

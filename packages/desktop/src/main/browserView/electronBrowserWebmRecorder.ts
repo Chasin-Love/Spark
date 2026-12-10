@@ -283,7 +283,7 @@ export async function createElectronBrowserWebmRecorder(
     `.${randomUUID()}-browser-video-recorder.html`,
   );
 
-  const recorderSession = session.fromPartition(`zcode-browser-video-recorder-${randomUUID()}`);
+  const recorderSession = session.fromPartition(`forge-browser-video-recorder-${randomUUID()}`);
   const recorderWindow = new BrowserWindow({
     show: false,
     width: Math.max(1, input.viewport.width),

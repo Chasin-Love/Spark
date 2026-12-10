@@ -48,7 +48,7 @@ const HOME_PREFIX = "~/";
 const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
+const FORGE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const SPARK_COMMAND_DESCRIPTOR: CommandAgentSourceDescriptor = {
@@ -348,7 +348,7 @@ async function readPluginManifest(rootPath: string): Promise<PluginManifestSumma
 async function findPluginManifestPath(rootPath: string): Promise<string | null> {
   for (const manifestPath of [
     join(rootPath, SPARK_PLUGIN_MANIFEST_PATH),
-    join(rootPath, ZCODE_PLUGIN_MANIFEST_PATH),
+    join(rootPath, FORGE_PLUGIN_MANIFEST_PATH),
     join(rootPath, CLAUDE_PLUGIN_MANIFEST_PATH),
     join(rootPath, CODEX_PLUGIN_MANIFEST_PATH),
   ]) {

@@ -200,7 +200,7 @@ snapshot、queue、owner/lease 和 `workspaceIdentity` 边界不变。
 - `oauth:active_provider`、`oauth:session_revision`；
 - `oauth:zai:*`、`oauth:zai_cn:*`、`oauth:bigmodel:*` 的 access token、refresh token、user info；
 - 同主会话绑定的 `oauth:linked_bigmodel`；
-- `zcodejwttoken`。
+- `forgejwttoken`。
 
 新 Source 固定输出 `schemaVersion=3`。v3 表示上述完整 OAuth 会话组；旧 Target 在解析阶段拒绝，任何 Store 写入之前终止，不能降级信封。新 Target 接受 v1/v2/v3：v1 历史账号 Key 只校验不应用，v1/v2 只允许旧 OAuth 字段；应用旧信封时清除新字段，不能拼接目标原有关联。每次实际应用和成功回滚均生成新的目标会话 revision，不复用 Source 或回滚前的 revision；同 syncId 重放仍零写入。
 
@@ -257,7 +257,7 @@ Window Host
   ├─ 重新读取 Local Provider Provisioning Source
   └─ Remote Target RPC（SSH/WSL/Docker/Server）
        ↓
-Remote zcode-server
+Remote forge-server
   ├─ Target Store 写入与回滚
   ├─ Remote ProviderRuntime refresh
   └─ Remote Host → Worker Account Config sync
@@ -303,7 +303,7 @@ Host execution admission
   `error` 不直接转抄到 Main 日志或 Renderer。
 
 - 首次连接的旧远端不支持 Provisioning capability 时返回 `unsupported`，不发送 Secret，也不发布 Remote Workspace ready。
-- HTTP `zcode-server` 只有在配置 `SPARK_SERVER_AUTH_TOKEN` 后才开放受信 Desktop Host 的
+- HTTP `forge-server` 只有在配置 `SPARK_SERVER_AUTH_TOKEN` 后才开放受信 Desktop Host 的
   Provisioning target；未配置认证时保持“不支持”，避免把跨 Environment 凭据写入口暴露给匿名连接。
 - R3 Source Server Core（`packages/spark-server-cli`，`serviceAuthorityMode: "standalone-server"`）
   **始终**注册 Provisioning target：R3 ingress token（`<serverRoot>/run/ingress-token`，0600）常在，
@@ -314,14 +314,14 @@ Host execution admission
   旧版 daemon（无 target）不会在 R3 主链上收到 Envelope：`SPARK_MIN_COMPATIBLE_VERSION` 默认等于
   产品版本，R3 兼容门在握手阶段就判定“需升级”并先执行远端更新，更新后的 Core 才进入首连 Provisioning。
   Core 使用的 Spark Built-in Provider Config 由构建期 define 在 Core 启动时物化到 Environment 配置根
-  `~/.spark/v2/runtime/provider/bundled/zcode-builtin.json`（不写进不可变 release 目录）。运行中该文件与
+  `~/.spark/v2/runtime/provider/bundled/forge-builtin.json`（不写进不可变 release 目录）。运行中该文件与
   Endpoint Active 同时被删除时，Source 使用本进程已解析的 Bundled 基线继续服务并重建 Active，
   Provisioning 同步不再持续失败到 Core 重启（规则见
   [Built-in Release 与活动缓存](../working-memory/provider-refactor/design/registry/configuration.md)）。
   R3 侧接线见 [r3-source-server-remote-architecture.md §8.3](../architecture/r3-source-server-remote-architecture.md)。
 
   ```text
-  zcode-server-cli Core（standalone-server，target 常驻）
+  forge-server-cli Core（standalone-server，target 常驻）
     ├─ /ws/host  desktop-continuous ──► IProviderProvisioningTargetService（真实实现）
     └─ /ws       web-remote-replayable ─► { apply: () => throw }（stub；手机 allowlist 亦不含该 channel）
   ```

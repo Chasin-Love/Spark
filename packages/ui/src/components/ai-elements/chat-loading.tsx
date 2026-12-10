@@ -134,7 +134,7 @@ export function ChatLoading({
     <div
       role="status"
       aria-label={intl.formatMessage({ id: "common.loading" })}
-      data-zcode-chat-loading-animate="true"
+      data-forge-chat-loading-animate="true"
       {...props}
       className={cn("inline-flex w-fit items-center gap-2", className)}
     >

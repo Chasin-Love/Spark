@@ -19,20 +19,20 @@ import type {
   ConversationDelta,
   ConversationSnapshot,
   ConversationTopicFrame,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   applyConversationDeltas,
   conversationTopicFrameSchema,
   utf8JsonByteLength,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   appendConversationSubscriberBuffer,
   ConversationTopicPublisher,
   conversationSubscriberBufferByteLimit,
   PROJECTION_TERMINAL_RESERVE_BYTES,
   ProductProjection,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/forge-protocol-v4/index.js";
 
 // ---- Event construction ----
 

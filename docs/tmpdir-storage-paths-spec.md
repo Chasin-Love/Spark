@@ -15,8 +15,8 @@ The system temp directory may have its permissions restricted by the host enviro
 
 | Scenario                  | New path                                                                                           | Lifecycle                                      |
 | ------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| zcode-cli Bash persisted output | `<os.tmpdir()>/zcode-bash-<random id>/<session>/<tool>-stdout.log`; degrades to `<storageRoot>/cli/exec` | Named temp file, follows foreground/background retention rules, accepts system cleanup |
-| zcode-cli clipboard images | `~/.spark/clipboard`                                                                              | Deleted after a single read                    |
+| forge-cli Bash persisted output | `<os.tmpdir()>/forge-bash-<random id>/<session>/<tool>-stdout.log`; degrades to `<storageRoot>/cli/exec` | Named temp file, follows foreground/background retention rules, accepts system cleanup |
+| forge-cli clipboard images | `~/.spark/clipboard`                                                                              | Deleted after a single read                    |
 | Log export staging        | `~/.spark/export-log-stage`                                                                        | Deleted after packaging; residue allowed on abnormal exit |
 | Log export results        | `~/.spark/export-log`                                                                              | User-visible export results, kept by default   |
 | feedback attachments and log bundles | `~/.spark/feedback`                                                              | Deleted after upload completes                 |
@@ -50,6 +50,6 @@ no guarantee of readability after system cleanup or restart, and no change to th
 
 ## Non-goals
 
-- No cleanup of existing `$TMPDIR/zcode-*` residue.
+- No cleanup of existing `$TMPDIR/forge-*` residue.
 - No change to the remote asset cache fallback.
 - No change to the data directories of `apps/spark-cli/packages/ios-simulator-plugin` and `apps/spark-cli/packages/android-emulator-plugin`.

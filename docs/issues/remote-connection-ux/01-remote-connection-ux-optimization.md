@@ -78,7 +78,7 @@ and the [coverage matrix](../../testing/conversation-session-e2e-coverage-matrix
 - Out-of-scope topics live in [R3-ISSUE-017/025–028](../../architecture/r3-source-server-remote-open-issues.md#连接体验后续议题rdux-范围外). Unfinished items are not hidden in historical body text.
 - The original walkthrough inferences about too-old local update direction, duplicate update notifications and recovery progress must not masquerade as runtime evidence; later coverage follows the corresponding sub-tickets and the matrix.
 - Whether diagnostic logs as a whole need further redaction still needs independent evaluation; the contract of this round covers only the user-visible connection log and feedback attachments.
-- The original walkthrough baseline is `e185847b58`, with the temporary screenshot directory `/tmp/zcode-remote-ux-walkthrough/`; not guaranteed usable on other machines.
+- The original walkthrough baseline is `e185847b58`, with the temporary screenshot directory `/tmp/forge-remote-ux-walkthrough/`; not guaranteed usable on other machines.
 - The full problem list, user stories, original screenshot names and decision process are kept in the pre-cleanup commit, no longer serving as a second current spec:
 
 ```bash

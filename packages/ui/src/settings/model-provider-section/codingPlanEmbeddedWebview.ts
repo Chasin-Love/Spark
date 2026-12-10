@@ -19,7 +19,7 @@ export type CodingPlanPurchaseAudience = "personal" | "team";
 
 export interface CodingPlanEmbeddedCredentials {
   zaiAccessToken?: string | null;
-  zcodeJwtToken?: string | null;
+  forgeJwtToken?: string | null;
   bigmodelAccessToken?: string | null;
 }
 
@@ -63,12 +63,12 @@ export interface ResolveCodingPlanEmbeddedOriginOptions {
 export const CODING_PLAN_WEBVIEW_OVERRIDE_ENV_KEY = "VITE_CODING_PLAN_WEBVIEW_ORIGIN";
 const CODING_PLAN_WEBVIEW_CREDENTIAL_LOCAL_STORAGE_KEYS = [
   "oauth:zai:access_token",
-  "zcodejwttoken",
+  "forgejwttoken",
   "oauth:bigmodel:access_token",
   "oauth:zai_cn:access_token",
   "oauth:active_provider",
 ] as const;
-const CODING_PLAN_REPORT_CONTEXT_STORAGE_KEY = "zcode:coding-plan:report-context";
+const CODING_PLAN_REPORT_CONTEXT_STORAGE_KEY = "forge:coding-plan:report-context";
 
 export function resolveCodingPlanWebsiteProvider(
   providerId: CodingPlanProviderId,
@@ -187,7 +187,7 @@ export function createCodingPlanAuthInjectionScript({
   provider: CodingPlanWebsiteProvider;
   credentials: CodingPlanEmbeddedCredentials;
   theme: CodingPlanEmbeddedTheme;
-  // The App's current locale, written to window.__zcodeLang__ for zcodeBridge.getLang() to read,
+  // The App's current locale, written to window.__forgeLang__ for forgeBridge.getLang() to read,
   // and also attached to the auth-ready event detail so the official site syncs the initial language in one go.
   locale: CodingPlanWebviewLocale | null;
   reportContext?: CodingPlanEmbeddedReportContext | null;
@@ -196,16 +196,16 @@ export function createCodingPlanAuthInjectionScript({
     provider === "zai"
       ? {
           "oauth:zai:access_token": credentials.zaiAccessToken?.trim() || null,
-          zcodejwttoken: credentials.zcodeJwtToken?.trim() || null,
+          forgejwttoken: credentials.forgeJwtToken?.trim() || null,
           "oauth:bigmodel:access_token": null,
         }
       : {
           "oauth:zai:access_token": null,
-          // sparkjwttoken is a shared credential of the zcode-plan domain (the BigModel OAuth callback also writes it to disk),
+          // sparkjwttoken is a shared credential of the forge-plan domain (the BigModel OAuth callback also writes it to disk),
           // the official site uses it to query billing/balance to decide whether Start Plan is in use; a missing injection in the BigModel branch
           // would make the official site's Start Plan card misshow "Expired" because it cannot find the entitlement. Business APIs still go through
           // oauth:bigmodel:access_token, without polluting each other.
-          zcodejwttoken: credentials.zcodeJwtToken?.trim() || null,
+          forgejwttoken: credentials.forgeJwtToken?.trim() || null,
           "oauth:bigmodel:access_token": credentials.bigmodelAccessToken?.trim() || null,
         };
   values["oauth:active_provider"] = loginProvider ?? null;
@@ -222,20 +222,20 @@ export function createCodingPlanAuthInjectionScript({
   return `(() => {
   ${expectedUrl ? `if (window.location.href !== ${JSON.stringify(expectedUrl)}) return;` : ""}
   ${storageUpdates}
-  const zcodeTheme = ${JSON.stringify(theme)};
-  document.documentElement.classList.toggle("dark", zcodeTheme === "zai-dark");
-  document.documentElement.classList.toggle("theme-zai-light", zcodeTheme === "zai-light");
-  document.documentElement.classList.toggle("theme-zai-dark", zcodeTheme === "zai-dark");
-  localStorage.setItem("zcode-theme", zcodeTheme);
-  localStorage.setItem("zcode:coding-plan:embedded", "app");
-  // Writes the current App locale for the official site zcodeBridge.getLang() to read.
+  const forgeTheme = ${JSON.stringify(theme)};
+  document.documentElement.classList.toggle("dark", forgeTheme === "zai-dark");
+  document.documentElement.classList.toggle("theme-zai-light", forgeTheme === "zai-light");
+  document.documentElement.classList.toggle("theme-zai-dark", forgeTheme === "zai-dark");
+  localStorage.setItem("forge-theme", forgeTheme);
+  localStorage.setItem("forge:coding-plan:embedded", "app");
+  // Writes the current App locale for the official site forgeBridge.getLang() to read.
   // Note: this is raw JS injected into the webview; TS syntax (such as as any) is not allowed.
-  window.__zcodeLang__ = ${JSON.stringify(resolvedLocale)};
-  const zcodeReportContext = ${JSON.stringify(normalizedReportContext)};
-  window.__zcodeReportContext__ = zcodeReportContext;
-  localStorage.setItem(${JSON.stringify(CODING_PLAN_REPORT_CONTEXT_STORAGE_KEY)}, JSON.stringify(zcodeReportContext));
-  window.dispatchEvent(new CustomEvent("zcode-coding-plan-auth-ready", {
-    detail: { ...${JSON.stringify({ provider, locale: resolvedLocale })}, reportContext: zcodeReportContext },
+  window.__forgeLang__ = ${JSON.stringify(resolvedLocale)};
+  const forgeReportContext = ${JSON.stringify(normalizedReportContext)};
+  window.__forgeReportContext__ = forgeReportContext;
+  localStorage.setItem(${JSON.stringify(CODING_PLAN_REPORT_CONTEXT_STORAGE_KEY)}, JSON.stringify(forgeReportContext));
+  window.dispatchEvent(new CustomEvent("forge-coding-plan-auth-ready", {
+    detail: { ...${JSON.stringify({ provider, locale: resolvedLocale })}, reportContext: forgeReportContext },
   }));
 })()`;
 }
@@ -290,13 +290,13 @@ export function createCodingPlanCredentialClearScript(): string {
     localStorage.removeItem(key);
   }
   localStorage.removeItem(${JSON.stringify(CODING_PLAN_REPORT_CONTEXT_STORAGE_KEY)});
-  delete window.__zcodeReportContext__;
+  delete window.__forgeReportContext__;
 })()`;
 }
 
 export function createCodingPlanScrollbarHideScript(): string {
   return `(() => {
-  const styleId = "zcode-coding-plan-hide-scrollbar";
+  const styleId = "forge-coding-plan-hide-scrollbar";
   if (document.getElementById(styleId)) return;
   const style = document.createElement("style");
   style.id = styleId;
@@ -322,24 +322,24 @@ body::-webkit-scrollbar,
 /**
  * Generate the injection script that "updates the webview's current locale".
  * When the App locale changes at runtime, this script is run on the webview with executeJavaScript:
- * it rewrites window.__zcodeLang__ and dispatches the zcode-coding-plan-lang-change event,
- * and the official site side (zcodeBridge.onLangChange or a window listener) switches language seamlessly on that basis.
+ * it rewrites window.__forgeLang__ and dispatches the forge-coding-plan-lang-change event,
+ * and the official site side (forgeBridge.onLangChange or a window listener) switches language seamlessly on that basis.
  */
 export function createCodingPlanLangInjectionScript(locale: CodingPlanWebviewLocale): string {
   const resolvedLocale: CodingPlanWebviewLocale = locale === "zh-CN" ? "zh-CN" : "en-US";
   return `(() => {
   // Note: raw JS injected into the webview; TS syntax (such as as any) is not allowed.
-  window.__zcodeLang__ = ${JSON.stringify(resolvedLocale)};
-  window.dispatchEvent(new CustomEvent("zcode-coding-plan-lang-change", {
+  window.__forgeLang__ = ${JSON.stringify(resolvedLocale)};
+  window.dispatchEvent(new CustomEvent("forge-coding-plan-lang-change", {
     detail: ${JSON.stringify({ locale: resolvedLocale })},
   }));
 })()`;
 }
 
 export function getCodingPlanCredentialKeys(provider: CodingPlanWebsiteProvider): string[] {
-  // sparkjwttoken is loaded for both providers: it is a shared credential of the zcode-plan domain,
-  // and the BigModel OAuth callback also writes it to disk (see resolveBigModelStartPlanZcodeJwt).
+  // sparkjwttoken is loaded for both providers: it is a shared credential of the forge-plan domain,
+  // and the BigModel OAuth callback also writes it to disk (see resolveBigModelStartPlanForgeJwt).
   return provider === "zai"
-    ? [`oauth:${ZAI_PROVIDER_ID}:access_token`, "zcodejwttoken"]
-    : [`oauth:${BIGMODEL_PROVIDER_ID}:access_token`, "zcodejwttoken"];
+    ? [`oauth:${ZAI_PROVIDER_ID}:access_token`, "forgejwttoken"]
+    : [`oauth:${BIGMODEL_PROVIDER_ID}:access_token`, "forgejwttoken"];
 }

@@ -1,6 +1,6 @@
 # Plugin publishing: downloading plugins with extensions from the plugin store
 
-> Status: the z-code side of §4 and §6.3 is implemented (store blocks incompatible versions, extension info shown before install, examples migrated out, 2026-11-07); the rest is design. The governing spec is [extension host](./extension-host.md). z-code code locations verified against staging `0e7fd207a2`; marketplace repo `zcode-plugins` verified against staging `b67164f9`.
+> Status: the z-code side of §4 and §6.3 is implemented (store blocks incompatible versions, extension info shown before install, examples migrated out, 2026-11-07); the rest is design. The governing spec is [extension host](./extension-host.md). z-code code locations verified against staging `0e7fd207a2`; marketplace repo `forge-plugins` verified against staging `b67164f9`.
 >
 > Prerequisite: MR !3556 (extensions answering approvals and questions, switching permission modes, re-confirming existing grants, context-inspector totals alignment, dot renamed to Jarvis) has merged into staging (2026-11-07). Jarvis and plugin API `1.4.0` in this document both come from that MR.
 
@@ -14,9 +14,9 @@
 
 | Decision                                                                                                                          | Status                                       |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Move the Jarvis and context-inspector sources to the marketplace repo `zcode-plugins`, which becomes the source of truth; list both | User decision, 2026-11-06                    |
+| Move the Jarvis and context-inspector sources to the marketplace repo `forge-plugins`, which becomes the source of truth; list both | User decision, 2026-11-06                    |
 | After the move, z-code keeps only test plugins                                                                                    | User decision, 2026-11-06                    |
-| Publish the types package as `@zcode-dev/plugin-api` (`@zcode` is already taken); published manually by the user, notify the user before publishing | User decision, 2026-11-06     |
+| Publish the types package as `@forge-dev/plugin-api` (`@forge` is already taken); published manually by the user, notify the user before publishing | User decision, 2026-11-06     |
 | Both official and community plugins may carry extension code                                                                      | User decision, 2026-11-06                    |
 | Plugin-host compatibility is judged by version number only, no capability detection                                               | User decision, 2026-11-06                    |
 | Only one `marketplace.json`. Accept that old Spark versions already installed on user machines will see, and can install, plugins they cannot use | User decision, 2026-11-06 |
@@ -26,7 +26,7 @@
 | Plugins themselves get only build and manifest validation, no plugin-authored automated tests; manual acceptance before listing (§6.1) | User decision, 2026-11-07               |
 | UI plugins that only have MCP Apps pages and no extension do not declare a plugin API version for now (§3.1)                      | User decision, 2026-11-07                    |
 | The store detail page shows "Contains resident code" and the requested grants before install (§4.4)                               | User decision, 2026-11-07                    |
-| context-inspector is listed as usual. The marketplace repo delisted two context plugins (including `zcode-context`) on 2026-10-22; the reason was not recorded | User decision, 2026-11-07 |
+| context-inspector is listed as usual. The marketplace repo delisted two context plugins (including `forge-context`) on 2026-10-22; the reason was not recorded | User decision, 2026-11-07 |
 | The test marketplace may list before the Spark release; the official marketplace waits for the release (§3.4)                     | Written per recommendation, not confirmed by user |
 | Sources of plugins with extensions live in the marketplace repo under `ui-plugins/<name>`, without changing the build pipeline (§8) | Written per recommendation, not confirmed by user |
 
@@ -36,7 +36,7 @@
 
 - The App fixes a constant at build time: the plugin API version it implements. Currently named `EXTENSION_API_VERSION` (`packages/shared/src/extension-host/manifest.ts:14`; `1.3.0` on staging, `1.4.0` in MR !3556). It is not the App version.
 - The types package version equals this constant. An engineering test pins the two equal (`packages/plugin-api/test/version.test.ts`).
-- A plugin writes the range it needs in the manifest `extension.engines.zcode`, for example `^1.4.0`. Only `^x.y.z` and exact versions are supported ([extension-host.md](./extension-host.md) §5).
+- A plugin writes the range it needs in the manifest `extension.engines.forge`, for example `^1.4.0`. Only `^x.y.z` and exact versions are supported ([extension-host.md](./extension-host.md) §5).
 - Only plugins with extensions declare a version. UI plugins that only have MCP Apps pages do not declare one and are not judged for now; add this if an incompatibility ever appears (user decision, 2026-11-07).
 - Why not the App version:
   - An App version can only express "minimum version", not whether the interface had a breaking change. When the host removes or changes a capability, there is no way to block old plugins with it.
@@ -46,7 +46,7 @@
 
 ```text
 Fixed at App build time: plugin API version 1.4.0
-Plugin manifest:         extension.engines.zcode = "^1.2.0"
+Plugin manifest:         extension.engines.forge = "^1.2.0"
 Judgment:                same major, and the App version is not below the range floor -> compatible
 ```
 
@@ -80,13 +80,13 @@ The two marketplaces come from two branches of the marketplace repo (`docs/marke
 
 | Marketplace repo branch | Marketplace id           | Catalog                                     | Read by Spark?                                                        |
 | ----------------------- | ------------------------ | ------------------------------------------- | --------------------------------------------------------------------- |
-| `main`                  | `zcode-plugins-official` | `…/zcode/official-plugin/marketplace.json`  | Built in, read by default (`packages/shared/src/plugin-marketplaces.ts:48`) |
-| `staging`               | `zcode-plugins-test`     | `…/zcode/test-plugin/marketplace.json`      | Not read by default; visible only after manually adding the URL in "Plugin marketplaces -> Add" |
+| `main`                  | `spark-plugins-official` | `…/forge/official-plugin/marketplace.json`  | Built in, read by default (`packages/shared/src/plugin-marketplaces.ts:48`) |
+| `staging`               | `forge-plugins-test`     | `…/forge/test-plugin/marketplace.json`      | Not read by default; visible only after manually adding the URL in "Plugin marketplaces -> Add" |
 
 ```text
 1. Host changes merge into z-code staging; plugin API rises to 1.N.0
         |
-2. User publishes @zcode-dev/plugin-api@1.N.0 (1.N.0 is frozen afterwards, §3.3)
+2. User publishes @forge-dev/plugin-api@1.N.0 (1.N.0 is frozen afterwards, §3.3)
         |
         |-> Test marketplace may list first (per recommendation, unconfirmed): plugins write
         |    engines ^1.N.0 and merge into the marketplace repo staging branch.
@@ -104,18 +104,18 @@ The two marketplaces come from two branches of the marketplace repo (`docs/marke
 
 ### 3.5 Build-time checks
 
-- Marketplace build check: the floor of `engines.zcode` must not be lower than the types package version used for the build. Example: building with `@zcode-dev/plugin-api@1.4.0` while `engines` says `^1.2.0` fails the build.
+- Marketplace build check: the floor of `engines.forge` must not be lower than the types package version used for the build. Example: building with `@forge-dev/plugin-api@1.4.0` while `engines` says `^1.2.0` fails the build.
 - Reason: the plugin may use capabilities that only exist in 1.3 or 1.4. Installed on a 1.2 host, the host judges it compatible, then calls fail with "method does not exist".
 - Only version numbers are compared; there is no analysis of which capabilities the plugin uses (§2: no capability detection).
-- Where the types package version is read from (marketplace repo practice, 2026-11-07): in the source package `ui-plugins/<name>/package.json`, `@zcode-dev/plugin-api` must be an exact version (like `"1.4.0"`, no `^`, `~` or range). The floor check reads this exact version, not the lockfile.
-- Example: context-inspector's `engines.zcode` in the marketplace is `^1.4.0`. It uses `ContextComposition.providerContextTokens`, which only exists in 1.4 (the §3.3 example).
+- Where the types package version is read from (marketplace repo practice, 2026-11-07): in the source package `ui-plugins/<name>/package.json`, `@forge-dev/plugin-api` must be an exact version (like `"1.4.0"`, no `^`, `~` or range). The floor check reads this exact version, not the lockfile.
+- Example: context-inspector's `engines.forge` in the marketplace is `^1.4.0`. It uses `ContextComposition.providerContextTokens`, which only exists in 1.4 (the §3.3 example).
 
 ## 4. Marketplace catalog and store
 
 ### 4.1 Data flow
 
 ```text
-plugins/<name>/.zcode-plugin/plugin.json (extension.engines, grant tiers requested by the extension)
+plugins/<name>/.forge-plugin/plugin.json (extension.engines, grant tiers requested by the extension)
    | marketplace build (build_dist.py)
    v
 marketplace.json entry: componentTypes contains "extension"; extensionSummary { engines, grants }
@@ -144,12 +144,12 @@ App: judges with its own plugin API version --> install button, "Update availabl
 - Optional `regions`: `("cn" | "global")[]`, declaring that the plugin is shown in the store only to users signed in from mainland China (`cn`) or only to users signed in from overseas (`global`). Omitting it means visible in all regions. The CLI keeps only these two values and dedupes; unknown values are ignored; if filtering leaves it empty, treat as omitted. This only affects store display; it does not restrict install or run; already-installed plugins are unaffected. See the policy in [Region-targeted display by sign-in region](../plugin-marketplace-ui-ux.md#按登录区域定向展示2026-11-17).
 
 - The field is not named `extension`: for plugins without a `plugin.json`, the CLI synthesizes a manifest from the catalog entry (`createManifestFromMarketplaceEntry`), and an incomplete `extension` key would be taken as manifest content. `extensionSummary` is stripped when synthesizing the manifest, same as the store-listing fields.
-- Old Spark is unaffected: the App's `componentTypes` is an open string array (`componentTypes: z.array(z.string())` in `packages/shared/src/zcode-protocol/index.ts`); keys the CLI does not recognize in the catalog are ignored when reading it.
+- Old Spark is unaffected: the App's `componentTypes` is an open string array (`componentTypes: z.array(z.string())` in `packages/shared/src/forge-protocol/index.ts`); keys the CLI does not recognize in the catalog are ignored when reading it.
 - The new CLI needs a change: `inferComponentTypes` (`apps/spark-cli/packages/bootstrap/src/plugins.ts:1376-1386`) currently passes only `"ui"` from the catalog entry to the App; it must pass `"extension"` the same way.
 
 ### 4.3 How new Spark blocks
 
-- The CLI puts `extensionSummary` into the store listing (`extensionSummary` on `zcodePluginStoreListingSchema`), without judging itself.
+- The CLI puts `extensionSummary` into the store listing (`extensionSummary` on `forgePluginStoreListingSchema`), without judging itself.
 - Compatibility constraint: the store-listing schema is strict. A new field would make the old side fail to parse, and the store page would not open at all.
 
 #### Layers the store listing passes through (verified during implementation, 2026-11-07)
@@ -167,8 +167,8 @@ Web and phone remote control: browser -- remote-control bridge forwarding (no va
 (The web home page has no plugin management; pluginManagementService in packages/web/src/main.tsx reports unavailable)
 ```
 
-- Only one layer parses the store listing with a strict schema: the services that call the CLI (`getPluginsOverview` in `packages/services/src/spark-agent/zcodeAgentService.ts`, using `zcodePluginsOverviewResultSchema`). The Renderer, the Window Host's remote forwarding, and the remote-control bridge do not parse; they only read by TypeScript type. So a version gap between Desktop and the remote Server does not cause a parse failure: an old Renderer does not read the new key, and a new Renderer that cannot read it treats it as "no extension summary".
-- services and the CLI they call may be different versions: the CLI named by the `SPARK_AGENT_SERVER_COMMAND` environment variable, or the already-deployed CLI binary used as the remote fallback (`resolveDefaultZCodeAgentCommand` in `zcodeAgentProcessManager.ts`). So the CLI cannot add new fields unconditionally, and services cannot blindly send new parameters.
+- Only one layer parses the store listing with a strict schema: the services that call the CLI (`getPluginsOverview` in `packages/services/src/spark-agent/forgeAgentService.ts`, using `forgePluginsOverviewResultSchema`). The Renderer, the Window Host's remote forwarding, and the remote-control bridge do not parse; they only read by TypeScript type. So a version gap between Desktop and the remote Server does not cause a parse failure: an old Renderer does not read the new key, and a new Renderer that cannot read it treats it as "no extension summary".
+- services and the CLI they call may be different versions: the CLI named by the `SPARK_AGENT_SERVER_COMMAND` environment variable, or the already-deployed CLI binary used as the remote fallback (`resolveDefaultForgeAgentCommand` in `forgeAgentProcessManager.ts`). So the CLI cannot add new fields unconditionally, and services cannot blindly send new parameters.
 
 #### Approach: capability flag + request parameter (chosen, 2026-11-07)
 
@@ -205,7 +205,7 @@ Desktop (Renderer) and remote Server (services and CLI ship in the same distribu
 { "engines": { "spark": "^1.4.0" }, "grants": ["sessions.fullAccess", "notifications"] }
 ```
 
-- The CLI writes this field only when the catalog entry's `extensionSummary.engines.zcode` is a non-empty string. `grants` keeps only strings, and is `[]` when absent. All other keys are dropped, so only these two keys are on the wire and the schema can be strict. To add keys later, add another capability flag.
+- The CLI writes this field only when the catalog entry's `extensionSummary.engines.forge` is a non-empty string. `grants` keeps only strings, and is `[]` when absent. All other keys are dropped, so only these two keys are on the wire and the schema can be strict. To add keys later, add another capability flag.
 - The CLI does not check the range format (pass-through only). The App judges with the same function the extension host uses when loading a manifest: `isExtensionEngineCompatible` (`packages/shared/src/extension-host/manifest.ts`), against the App's `EXTENSION_API_VERSION`.
 - When the App does not recognize the range format (for example a future new notation), it judges incompatible and shows "Spark update required": a newer App may recognize it.
 - An installed plugin's `listing` comes from the latest catalog entry, so `installedPlugins[].listing.extensionSummary` describes the latest version, not the installed one.
@@ -236,12 +236,12 @@ Desktop (Renderer) and remote Server (services and CLI ship in the same distribu
 
 User decision (2026-11-06): accepted; no extra handling for existing versions.
 
-## 5. The types package `@zcode-dev/plugin-api`
+## 5. The types package `@forge-dev/plugin-api`
 
-- Package name changed from `@spark/plugin-api` to `@zcode-dev/plugin-api`; import paths change with it.
+- Package name changed from `@spark/plugin-api` to `@forge-dev/plugin-api`; import paths change with it.
 - Drop `private`. LICENSE is Apache-2.0, matching the z-code open-source edition and the marketplace repo (user 2026-11-07 "do it", per recommendation). The package ships a `LICENSE` and a plugin-author-facing `README.md`.
 - Version equals the plugin API version (§3.1). Types only, no runtime code ([extension-host.md](./extension-host.md) §17.9).
-- Publishing is done manually by the user (`@zcode-dev` is our npm org; the user has publish rights). Notify the user before publishing. Before publishing, run `pnpm --filter @zcode-dev/plugin-api build` and `pnpm pack` in the repo and check the package contains only `dist/*.d.ts`, `LICENSE`, `README.md`, and `package.json`.
+- Publishing is done manually by the user (`@forge-dev` is our npm org; the user has publish rights). Notify the user before publishing. Before publishing, run `pnpm --filter @forge-dev/plugin-api build` and `pnpm pack` in the repo and check the package contains only `dist/*.d.ts`, `LICENSE`, `README.md`, and `package.json`.
 - It must be published before the official marketplace listing; the test marketplace can use the temporary copy under `vendor/` first (the §3.4 exception).
 
 ## 6. Migration
@@ -289,12 +289,12 @@ See §8.
 
 | Location                                              | Change                                                                                                                                                                                                                                                          |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-plugins/jarvis/`, `ui-plugins/context-inspector/` | Added: sources (`src/extension.ts`, `src/view/`…) and `package.json` (`build` script; version matches the manifest; depends on `@zcode-dev/plugin-api`). `scripts/plugin-catalog.mjs:33` only looks for sources in `ui-plugins/<name>`; keep that directory and do not change the pipeline (per recommendation, unconfirmed) |
-| `plugins/jarvis/`, `plugins/context-inspector/`       | Added: `.zcode-plugin/plugin.json` (`extension.main: "./dist/extension.js"`), README, icon. `dist/` is built by `scripts/build-plugins.mjs` and copied over; not committed (already in `.gitignore`)                                                              |
+| `ui-plugins/jarvis/`, `ui-plugins/context-inspector/` | Added: sources (`src/extension.ts`, `src/view/`…) and `package.json` (`build` script; version matches the manifest; depends on `@forge-dev/plugin-api`). `scripts/plugin-catalog.mjs:33` only looks for sources in `ui-plugins/<name>`; keep that directory and do not change the pipeline (per recommendation, unconfirmed) |
+| `plugins/jarvis/`, `plugins/context-inspector/`       | Added: `.forge-plugin/plugin.json` (`extension.main: "./dist/extension.js"`), README, icon. `dist/` is built by `scripts/build-plugins.mjs` and copied over; not committed (already in `.gitignore`)                                                              |
 | `marketplace.json`                                    | Two entries: `displayName`, `description_i18n`, `icon`, `category`, `keywords`                                                                                                                                                                                  |
 | `build_index_entry` in `scripts/build_dist.py`        | When the manifest has `extension`, add `"extension"` to `componentTypes` and write `extensionSummary` (§4.2; write `[]` when there is no `grants`). Capabilities are only read from the in-package manifest, never self-reported by the catalog entry, same rule as the existing `ui` |
 | `build_zip` in `scripts/build_dist.py`                | When packing, check that the file `extension.main` points to exists in the plugin directory; fail otherwise. Done at packing time because on the first CI run of `validate.py` the build artifacts do not exist yet (`dist/` is copied in only after `scripts/build-plugins.mjs` builds) |
-| `scripts/validate.py`                                 | §3.5 plus the following: `engines.zcode` format is valid; the floor is not lower than the `@zcode-dev/plugin-api` version. The version is read from the exact version written in `ui-plugins/<name>/package.json` (§3.5: must be exact), not from the lockfile    |
+| `scripts/validate.py`                                 | §3.5 plus the following: `engines.forge` format is valid; the floor is not lower than the `@forge-dev/plugin-api` version. The version is read from the exact version written in `ui-plugins/<name>/package.json` (§3.5: must be exact), not from the lockfile    |
 | `tests/`                                              | Add python tests for the new `build_dist.py` and `validate.py` rules. These are the marketplace tooling's own tests, not plugin tests                                                                                                                            |
 | Docs                                                  | One new document: how to develop, debug, and submit a plugin with an extension (load locally with `plugins.dirs`, build, list on the test marketplace); README gains the `extension` component type                                                               |
 

@@ -1,7 +1,7 @@
 /*
  * Derived from vercel/ai-elements (packages/elements/src/message.tsx).
  * Copyright 2023 Vercel, Inc. Licensed under Apache-2.0.
- * Modified by ZCode: local integration, formatting and adaptations.
+ * Modified by Forge: local integration, formatting and adaptations.
  * See THIRD-PARTY-NOTICES.md in the repository root for license and provenance.
  */
 "use client";
@@ -1126,7 +1126,7 @@ function clampRevealMs(value: number, min: number, max: number): number {
  * Bugfix: the first adaptive-lag version also shortened the fade-in duration with speed (clamp(8 x unit interval, 120, 300)).
  * A real model emits about 150 units/s, so the duration was squeezed to 120ms: ease-out reaches 38% in 30ms and 91% in 90ms,
  * each character only gradient across 2-3 frames, and every model looked animation-less. Whether the fade is perceptible depends only on
- * how many frames a single character spends transitioning, not on output speed, so the duration is fixed to styles.css's --zcode-reveal-duration and only the delay is scheduled here.
+ * how many frames a single character spends transitioning, not on output speed, so the duration is fixed to styles.css's --forge-reveal-duration and only the delay is scheduled here.
  * The schedule is written only into transition-delay; the DOM text is still complete in one pass, no rAF or timer needed.
  */
 function planRevealSchedule(
@@ -1274,10 +1274,10 @@ function createStreamingRevealPlugin(state: StreamingRevealState) {
         revealIndex += 1;
         return `${delay.toFixed(1)}ms`;
       };
-      // Only the delay is written; the duration always comes from styles.css's --zcode-reveal-duration.
+      // Only the delay is written; the duration always comes from styles.css's --forge-reveal-duration.
       const nextRevealProperties = () => ({
-        "data-zcode-reveal": "new",
-        style: `--zcode-reveal-delay:${nextRevealDelay()}`,
+        "data-forge-reveal": "new",
+        style: `--forge-reveal-delay:${nextRevealDelay()}`,
       });
 
       /*
@@ -1293,15 +1293,15 @@ function createStreamingRevealPlugin(state: StreamingRevealState) {
       for (const slot of slots) {
         if (slot.kind === "marker") {
           // The bullet takes one schedule slot, placed right before this li's first character. Its delay uses a separate variable name,
-          // it cannot reuse --zcode-reveal-delay: the value on li would be inherited by the settled characters inside it.
+          // it cannot reuse --forge-reveal-delay: the value on li would be inherited by the settled characters inside it.
           mergeRevealProperties(
             slot.node,
             slot.start >= revealed
               ? {
-                  "data-zcode-reveal-marker": "new",
-                  style: `--zcode-reveal-marker-delay:${nextRevealDelay()}`,
+                  "data-forge-reveal-marker": "new",
+                  style: `--forge-reveal-marker-delay:${nextRevealDelay()}`,
                 }
-              : { "data-zcode-reveal-marker": "settled" },
+              : { "data-forge-reveal-marker": "settled" },
           );
           continue;
         }
@@ -1309,7 +1309,7 @@ function createStreamingRevealPlugin(state: StreamingRevealState) {
           // The inline-code renderer passes attributes through to <code>, so the background and the text fade in on schedule together.
           mergeRevealProperties(
             slot.node,
-            slot.start >= revealed ? nextRevealProperties() : { "data-zcode-reveal": "settled" },
+            slot.start >= revealed ? nextRevealProperties() : { "data-forge-reveal": "settled" },
           );
           continue;
         }
@@ -1323,7 +1323,7 @@ function createStreamingRevealPlugin(state: StreamingRevealState) {
               type: "element",
               tagName: "span",
               properties:
-                cursor >= revealed ? nextRevealProperties() : { "data-zcode-reveal": "settled" },
+                cursor >= revealed ? nextRevealProperties() : { "data-forge-reveal": "settled" },
               children: [{ type: "text", value: unit }],
             });
           }
@@ -1619,7 +1619,7 @@ function MessageExternalLink({
         {/* A generic "Open" cannot say what the target is; the two open actions are in the same group, with text and icons distinguishing the built-in and external browser. */}
         <ContextMenuItem onSelect={() => handleOpen({ forceInApp: true })}>
           <PanelRightIcon className="size-4" />
-          <span>{intl.formatMessage({ id: "chat.message.link.openInZCode" })}</span>
+          <span>{intl.formatMessage({ id: "chat.message.link.openInForge" })}</span>
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => handleOpen({ forceExternal: true })}>
           <ExternalLinkIcon className="size-4" />

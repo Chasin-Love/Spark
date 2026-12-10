@@ -31,7 +31,7 @@ const EvalWorkflowSnippetModelInputSchema = z
       .describe("The snippet, inline. This OR `path`, never both."),
     /**
      * The snippet's second source. **The whole file is the code**:
-     * a snippet has no saved-definition semantics, and a file that happens to start with `/* zcode-workflow` must not be stripped as a declaration block.
+     * a snippet has no saved-definition semantics, and a file that happens to start with `/* forge-workflow` must not be stripped as a declaration block.
      */
     path: z
       .string()

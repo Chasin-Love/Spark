@@ -11,12 +11,12 @@ The ZAI OAuth login entry currently uses the `/api/oauth` prefix, with the produ
 - `ZAI_<ENV>_BUSINESS_BASE_URL` derives the ZAI business token exchange endpoint `/api/auth/z/login`.
 - Keep the existing full-URL overrides: `ZAI_OAUTH_AUTHORIZE_URL` and `ZAI_OAUTH_USERINFO_URL` take priority over origin-derived values, staying compatible with old configs.
 - Keep the business token full-URL override: `ZAI_BUSINESS_LOGIN_URL` takes priority over `ZAI_BUSINESS_BASE_URL`, only for testing or endpoint path migration.
-- Token exchange goes through the Spark API derived from `ZCODE_<ENV>_BASE_URL`: desktop/host uses `${baseUrl}/api/v1/oauth/token`; Web defaults to requesting `/api/v1/oauth/token`, forwarded by the Vite proxy to the base url selected by `SPARK_ENV`.
+- Token exchange goes through the Spark API derived from `FORGE_<ENV>_BASE_URL`: desktop/host uses `${baseUrl}/api/v1/oauth/token`; Web defaults to requesting `/api/v1/oauth/token`, forwarded by the Vite proxy to the base url selected by `SPARK_ENV`.
 
 ## Test Environment Configuration
 
 ```env
-SPARK_TEST_BASE_URL=https://zcode.z.ai
+SPARK_TEST_BASE_URL=https://forge.z.ai
 ZAI_TEST_OAUTH_CLIENT_ID=client_P8X5CMWmlaRO9gyO-KSqtg
 ZAI_TEST_OAUTH_ORIGIN=https://chat.z.ai
 ZAI_TEST_BUSINESS_BASE_URL=https://api.z.ai
@@ -27,7 +27,7 @@ Local development defaults to `SPARK_ENV=test`, so `pnpm dev:web` and `pnpm dev:
 The production environment explicitly configures the production client id in `.env.production`:
 
 ```env
-SPARK_PRODUCTION_BASE_URL=https://zcode.z.ai
+SPARK_PRODUCTION_BASE_URL=https://forge.z.ai
 ZAI_PRODUCTION_OAUTH_ORIGIN=https://chat.z.ai
 ZAI_PRODUCTION_BUSINESS_BASE_URL=https://api.z.ai
 ZAI_PRODUCTION_OAUTH_CLIENT_ID=client_P8X5CMWmlaRO9gyO-KSqtg

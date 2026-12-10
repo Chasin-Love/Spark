@@ -76,7 +76,7 @@ export async function restartIntoWorkspaceRestoringPreferences(
       Object.fromEntries(
         Object.entries(window.localStorage).filter(
           ([key]) =>
-            key.startsWith("zcode-last-agent-") ||
+            key.startsWith("forge-last-agent-") ||
             // The old helper missed the project Recent and navigation mappings, so the seeded value no longer belonged to the current scope after restart.
             key.startsWith(modelSelectionRecentKeyPrefix) ||
             key.startsWith("spark-composer-workspace-scope:v1:"),

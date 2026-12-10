@@ -1,11 +1,11 @@
 # Web Remote Control Task Snapshot In-Flight Dedupe
 
 ## Background
-When mobile remote control restores its first screen, several UI hooks call `zcodeTaskService.getTaskSnapshot(...)` concurrently.
+When mobile remote control restores its first screen, several UI hooks call `forgeTaskService.getTaskSnapshot(...)` concurrently.
 With large tasks, this makes the host return several oversized snapshots in a row and resend big payloads through the relay.
 
 ## Change
-Add concurrency dedup for `getTaskSnapshot` in `packages/ui/src/hooks/useZCodeTaskService.ts`:
+Add concurrency dedup for `getTaskSnapshot` in `packages/ui/src/hooks/useForgeTaskService.ts`:
 - Key: `workspacePath + workspaceIdentity + taskId + messageLimit + byteBudget + toolLimit + clientMode`
 - Behavior: concurrent requests with the same key share one Promise, firing a single RPC
 - Lifecycle: removed from the in-flight map as soon as the request completes

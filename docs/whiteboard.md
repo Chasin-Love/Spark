@@ -13,5 +13,5 @@ The right shared pane adds a `Whiteboard` tab, using the same side pane tabs as 
 ## Boundary
 
 - The whiteboard is a UI-layer capability; it adds no Agent runtime, relay, main process or server-side state.
-- Image sending reuses the existing `ZCodePromptAttachment.kind === "image"` path; when the Agent does not support images, the existing error handling applies.
+- Image sending reuses the existing `ForgePromptAttachment.kind === "image"` path; when the Agent does not support images, the existing error handling applies.
 - Both Web remote control and desktop use the same composer attachment path; the desktop continuous and web remote replayable task stream boundary is unchanged.

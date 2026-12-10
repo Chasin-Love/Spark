@@ -34,7 +34,7 @@ describe.skipIf(!runnable)("automatic git hardening with a real git", () => {
   let marker: string;
 
   beforeAll(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-git-hardening-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "forge-git-hardening-")));
     repo = join(root, "repo");
     otherRepo = join(root, "other");
     marker = join(root, "fsmonitor-ran");

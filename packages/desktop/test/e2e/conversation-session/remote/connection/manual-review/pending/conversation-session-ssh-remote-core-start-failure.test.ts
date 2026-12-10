@@ -77,7 +77,7 @@ describe(`${MARKER}: 远端 Core 启动失败时连接错误带出原因`, () =>
         `HOME=${DEV.home}`,
         "sh",
         "-c",
-        '"$HOME/.spark/server/bin/zcode" stop --wait --server-root "$HOME/.spark/server" --json',
+        '"$HOME/.spark/server/bin/forge" stop --wait --server-root "$HOME/.spark/server" --json',
       ],
       { user: DEV.user },
     );
@@ -104,7 +104,7 @@ describe(`${MARKER}: 远端 Core 启动失败时连接错误带出原因`, () =>
     // The config root is not writable, so the connection must fail; besides the original first sentence the failure message must carry the reason the Core reported.
     expect(connectError).toBeDefined();
     expect(rawError ?? "").toMatch(
-      /Timed out waiting for Server ready|ZCode Server daemon exited before ready/,
+      /Timed out waiting for Server ready|Forge Server daemon exited before ready/,
     );
     expect(rawError ?? "").toContain("last exit: core exited code=1");
     expect(rawError ?? "").toMatch(/EACCES|permission denied/i);

@@ -26,7 +26,7 @@ export async function createToolSearchCliFixture(
 ) {
   const responses = await loadToolSearchResponses(caseName);
   const repoRoot = resolve(process.cwd(), "../..");
-  const root = await mkdtemp(join(tmpdir(), "zcode-toolsearch-process-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-toolsearch-process-"));
   const workspace = join(root, "workspace");
   const configPath = join(root, ".spark", "cli", "config.json");
   const personalPath = join(root, "provider.json");
@@ -98,12 +98,12 @@ export async function createToolSearchCliFixture(
     "cli",
     "plugins",
     "cache",
-    "zcode-plugins-official",
+    "spark-plugins-official",
   );
   if (process.env.SPARK_E2E_RUN_ID && existsSync(pluginCacheTemplate)) {
     await cp(
       pluginCacheTemplate,
-      join(root, "storage", "cli", "plugins", "cache", "zcode-plugins-official"),
+      join(root, "storage", "cli", "plugins", "cache", "spark-plugins-official"),
       {
         recursive: true,
       },
@@ -123,7 +123,7 @@ export async function createToolSearchCliFixture(
     ...(options.modelIo ? { SPARK_RUNTIME_ENV: "development" } : {}),
     SPARK_DATA_BASE_DIR: root,
     SPARK_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-    SPARK_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "config/provider/zcode-builtin.json"),
+    SPARK_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "config/provider/forge-builtin.json"),
   };
   return {
     root,

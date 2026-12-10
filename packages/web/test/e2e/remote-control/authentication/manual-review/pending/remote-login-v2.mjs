@@ -188,11 +188,11 @@ try {
     assert.deepEqual(Object.fromEntries(new URL(other.page.url()).searchParams), {
       app_version: "3.13.0",
     });
-    assert.equal(await other.page.evaluate(() => localStorage.getItem("zcodejwttoken")), "e2e-jwt");
+    assert.equal(await other.page.evaluate(() => localStorage.getItem("forgejwttoken")), "e2e-jwt");
     await other.page.getByRole("button", { name: "切换", exact: true }).click();
     await other.page.getByRole("button", { name: "退出并切换", exact: true }).click();
     await other.page.getByRole("button", { name: /连接 Z.ai 继续使用/ }).waitFor();
-    assert.equal(await other.page.evaluate(() => localStorage.getItem("zcodejwttoken")), null);
+    assert.equal(await other.page.evaluate(() => localStorage.getItem("forgejwttoken")), null);
     assert.deepEqual(other.errors, []);
     results.push({ case: "MD04 失败页换设备跳过最近直连；MD05 列表切换账号", result: "passed" });
   } finally {
@@ -307,7 +307,7 @@ try {
             assert.equal(await login.page.getByRole("dialog").count(), 0);
             assert.equal(login.page.url(), `${origin}${loginQrPath}`);
             assert.equal(
-              await login.page.evaluate(() => localStorage.getItem("zcodejwttoken")),
+              await login.page.evaluate(() => localStorage.getItem("forgejwttoken")),
               null,
             );
             assert.equal(login.traffic.tokens, signedIn ? 1 : 0);
@@ -331,7 +331,7 @@ try {
                 process.env.REMOTE_LOGIN_E2E_BIGMODEL_ORIGIN || "https://bigmodel.cn",
               );
               assert.equal(login.traffic.authorize.pathname, "/login");
-              assert.equal(login.traffic.authorize.searchParams.get("appId"), "zcode");
+              assert.equal(login.traffic.authorize.searchParams.get("appId"), "forge");
               assert.equal(login.traffic.authorize.searchParams.has("redirect_uri"), false);
             }
             const payload = JSON.parse(Buffer.from(state, "base64url").toString());
@@ -352,7 +352,7 @@ try {
             assert.equal(login.traffic.tokens, signedIn ? 2 : 1);
             assert.equal(login.traffic.sockets, 1);
             assert.equal(
-              await login.page.evaluate(() => localStorage.getItem("zcodejwttoken")),
+              await login.page.evaluate(() => localStorage.getItem("forgejwttoken")),
               "e2e-jwt",
             );
             assert.equal(
@@ -408,7 +408,7 @@ try {
       assert.equal(login.traffic.exchange.provider, provider);
       assert.equal(login.traffic.exchange.redirect_uri, redirectUri);
       assert.equal(
-        await callbackPage.evaluate(() => localStorage.getItem("zcodejwttoken")),
+        await callbackPage.evaluate(() => localStorage.getItem("forgejwttoken")),
         "e2e-jwt",
       );
       assert.equal(
@@ -431,7 +431,7 @@ try {
         if (tokenStatus === 200) await assertEventually(() => h.traffic.bootstraps === 1);
         else {
           await h.page.getByRole("button", { name: /连接 Z.ai 继续使用/ }).waitFor();
-          assert.equal(await h.page.evaluate(() => localStorage.getItem("zcodejwttoken")), null);
+          assert.equal(await h.page.evaluate(() => localStorage.getItem("forgejwttoken")), null);
           assert.equal(h.page.url(), `${origin}${qrPath}`);
           assert.equal(h.traffic.sockets, 0);
           await h.page.getByRole("button", { name: /连接 BigModel 继续使用/ }).click();
@@ -474,11 +474,11 @@ try {
     try {
       await h.page.goto(`${origin}${qrPath}`);
       await assertEventually(() => authorizations.length === 1);
-      await h.page.evaluate(() => localStorage.setItem("zcodejwttoken", "e2e-jwt-2"));
+      await h.page.evaluate(() => localStorage.setItem("forgejwttoken", "e2e-jwt-2"));
       releaseStale();
       await assertEventually(() => h.traffic.bootstraps === 1);
       assert.deepEqual(authorizations, ["Bearer e2e-jwt", "Bearer e2e-jwt-2"]);
-      assert.equal(await h.page.evaluate(() => localStorage.getItem("zcodejwttoken")), "e2e-jwt-2");
+      assert.equal(await h.page.evaluate(() => localStorage.getItem("forgejwttoken")), "e2e-jwt-2");
       assert.equal(await h.page.getByRole("button", { name: /连接 Z.ai 继续使用/ }).count(), 0);
       assert.equal(h.traffic.sockets, 1);
       assert.equal(h.page.url(), `${origin}${qrPath}`);

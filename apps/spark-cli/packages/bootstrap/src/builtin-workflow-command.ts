@@ -5,7 +5,7 @@ import { DYNAMIC_WORKFLOW_SKILL_NAME } from "./app/bundled-skills.js";
 /**
  * The builtin `/workflow` command (docs/dynamic-workflow/authoring.md, The `/workflow` command and the skill).
  *
- * It used to be `commands/workflow.md` of the zcode-guide builtin plugin: once the plugin was uninstalled/disabled, the command and the plus-menu entry disappeared together,
+ * It used to be `commands/workflow.md` of the forge-guide builtin plugin: once the plugin was uninstalled/disabled, the command and the plus-menu entry disappeared together,
  * while the ten workflow tools remained (the 2026-09-19 incident). Now the command body compiles with the CLI, a code-defined
  * prompt-type builtin command like `/init`; the name enters the reserved-word table, and same-named user or plugin commands no longer expand.
  *
@@ -55,7 +55,7 @@ export const BUILTIN_WORKFLOW_COMMAND: CustomCommandContent = {
     rootPath: "builtin:",
     scope: "system",
     skills: [DYNAMIC_WORKFLOW_SKILL_NAME],
-    source: "zcode",
+    source: "forge",
   },
   sizeBytes: Buffer.byteLength(BUILTIN_WORKFLOW_COMMAND_BODY),
   truncated: false,

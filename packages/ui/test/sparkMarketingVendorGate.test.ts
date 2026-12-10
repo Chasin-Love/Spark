@@ -61,7 +61,7 @@ describe("vendor-endpoints master switch keeps the marketing runtime off", () =>
 
   it("RISK DOCUMENTED: building with VITE_SPARK_ALLOW_VENDOR_ENDPOINTS=1 turns on vendor polling, banners, promo and plan-claim", () => {
     // With the flag on, the same createRuntime builds a poller that queries the vendor marketing
-    // service and can run open_url and claim_zcode_plan actions. Spark builds must never set it.
+    // service and can run open_url and claim_forge_plan actions. Spark builds must never set it.
     expect(createRuntime).toContain("createMarketingTouchPoller(");
     expect(src).toContain("claimManualPlan");
     expect(src).toContain("openExternal(action.args.url)");

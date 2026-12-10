@@ -33,19 +33,19 @@ The App's Windows signing already runs in CI, and this ticket reuses it:
 ## What to build
 
 - **Recipe field** `windowsSigning`:
-  - Value is `zcode` or `none`. `none` must carry a `reason`.
-  - `zcode` may carry `exclude`, each item with an exact path and reason.
+  - Value is `forge` or `none`. `none` must carry a `reason`.
+  - `forge` may carry `exclude`, each item with an exact path and reason.
   - A Windows recipe missing this field fails the build.
 - **Recipe changes**:
-  - Python win32-x64 and win32-arm64 use `zcode`, with `exclude` listing pip's 6 launcher templates.
-  - qpdf win32-x64, win32-arm64, and Poppler win32-x64 use `zcode`.
+  - Python win32-x64 and win32-arm64 use `forge`, with `exclude` listing pip's 6 launcher templates.
+  - qpdf win32-x64, win32-arm64, and Poppler win32-x64 use `forge`.
   - Pandoc win32-x64 and LibreOffice's two Windows recipes use `none`.
 - **Converter check**: when a Windows resource's `rewrite` points to a PE file, the build fails. Other converter behavior is unchanged, producing an unsigned intermediate archive.
 - **Signing command**: placed in `scripts/preinstalled-tools/common/`, runs only on Windows.
   - Input: intermediate archives and intermediate resource descriptions.
   - Steps: unpack the archive; pick the files to sign per the spec, calling `scripts/sign-windows.ps1` one by one; complete all spec checks; repack with the shared-layer archive function; write out the final resource description and `provenance.windowsSigning`.
   - File selection, checks and the "compare after stripping signatures" live in testable functions. The signing program is replaceable for engineering tests.
-- **Publish command**: a resource whose `windowsSigning` is `zcode` is rejected without `provenance.windowsSigning`.
+- **Publish command**: a resource whose `windowsSigning` is `forge` is rejected without `provenance.windowsSigning`.
 - **CI job**: add a manually triggered job, for example `sign:preinstalled-tools:windows`.
   - Runs on the Windows signing runner, with the same signing environment variables as the Windows packaging job.
   - Takes one or more intermediate archives, produces the final archives and resource descriptions as job artifacts.
@@ -63,7 +63,7 @@ The App's Windows signing already runs in CI, and this ticket reuses it:
   - Missing `windowsSigning`; `exclude` pointing to a nonexistent file, a non-PE file or an already-signed file; `rewrite` pointing to a PE file.
   - File selection looks only at `MZ` and signature status; already-signed files and non-PE files are not fed to the signing program.
   - Signing program failure; post-signing status not `Valid` or missing a timestamp; two certificate fingerprints in one resource; a signed file differing from the original after stripping the signature; other files modified.
-  - The publish command rejects a `zcode` resource without a signing record.
+  - The publish command rejects a `forge` resource without a signing record.
   - Tests use a local self-signed certificate or a stand-in signing program, needing no real certificate.
 - [ ] The CI signing job runs once on each of Python, qpdf, Poppler's win32-x64 intermediate archives, all checks passing. Record each resource's signed-file count, total time and average per-file time.
 - [x] The certificate fingerprints of the signed files match the main program's fingerprint in the current App installer. (2026-11-04 manually signed version, see Comments)
@@ -81,7 +81,7 @@ The App's Windows signing already runs in CI, and this ticket reuses it:
 1. **Where the intermediate archives live**: where does the signing runner fetch them from? For example a shared directory on the Windows runner, an intranet file server, or passed in as the previous job's artifact.
 2. ~~**qpdf numbering**~~: decided, the first release keeps the existing numbering; see What to build.
 3. **Signing rules and certificate**:
-   - Do the timestamp fallback rule `zcode` and the main rule `zcodedigicert` use the same certificate? If not, per the spec, two fingerprints in one resource fail.
+   - Do the timestamp fallback rule `forge` and the main rule `forgedigicert` use the same certificate? If not, per the spec, two fingerprints in one resource fail.
    - What signing mode is `sign-windows.ps1`'s default `-m 3`? Is it SHA-1 plus SHA-256 dual signing?
 4. **SAC VM**: where to prepare a clean Windows 11 with SAC enforcement mode on? SAC can only be enabled on a freshly installed system.
 

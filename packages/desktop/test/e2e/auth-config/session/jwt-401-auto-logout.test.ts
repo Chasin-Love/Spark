@@ -7,10 +7,10 @@ const OAUTH_CREDENTIAL_KEYS = [
   "oauth:active_provider",
   "oauth:zai:access_token",
   "oauth:zai:user_info",
-  "zcodejwttoken",
+  "forgejwttoken",
 ] as const;
 
-describe("ZCode JWT 401 自动退出", () => {
+describe("Forge JWT 401 自动退出", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();

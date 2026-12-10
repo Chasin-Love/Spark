@@ -80,7 +80,7 @@ describe("preinstalled document tool contract", () => {
   it.skipIf(process.platform === "win32")(
     "finds entries published and removed after Bash snapshot creation in the same session",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-preinstalled-tools-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-preinstalled-tools-"));
       const home = join(root, "中文 空格");
       const bin = join(home, "bin");
       await mkdir(bin, { recursive: true });

@@ -12,8 +12,8 @@ const HISTORY_BODY = "E2E_MISSING_PRIMARY_HISTORY_BODY";
 const REASON = "该项目主文件夹已被删除或移动";
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: "zh-CN" | "en-US"): void; setTheme(theme: string): void };
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-  __zcodeSessionStoreE2E?: {
+  __forgeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): {
         activeTaskId: string | null;
@@ -35,7 +35,7 @@ describe("项目主目录失效", () => {
     this.timeout(150_000);
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45_000);
     await browser.execute(() => (window as TestWindow).__testActions!.setLocale("zh-CN"));
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "missing-primary");
+    const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "missing-primary");
     const primary = join(root, "primary");
     const extra = join(root, "extra");
     const moved = join(root, "moved");
@@ -90,7 +90,7 @@ describe("项目主目录失效", () => {
     await empty.waitForDisplayed();
     const readActive = () =>
       browser.execute(
-        () => (window as TestWindow).__zcodeTabStoreE2E!.getState().activeWorkspacePath,
+        () => (window as TestWindow).__forgeTabStoreE2E!.getState().activeWorkspacePath,
       );
     if ((await toggle.getAttribute("aria-expanded")) === "true") await toggle.click();
     const activeBefore = await readActive();
@@ -386,7 +386,7 @@ describe("项目主目录失效", () => {
 
 async function readTaskState(path: string) {
   return browser.execute((path) => {
-    const state = (window as TestWindow).__zcodeSessionStoreE2E!.getState().getWorkspaceState(path);
+    const state = (window as TestWindow).__forgeSessionStoreE2E!.getState().getWorkspaceState(path);
     return {
       task: state.activeTaskId,
       project: state.draftProjectId,

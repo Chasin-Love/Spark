@@ -5,7 +5,7 @@ In remote-control scenarios, the phone app's (KMP) logs travel over the paired r
 - **Live upload**: the phone actively pushes `mobile-log` frames; the desktop writes them to per-device, per-session files.
 - **On-demand pull**: the desktop sends `mobile-log-pull-request`; the phone replies with cursor-paged `mobile-log-pull-response` shards; the desktop exports a single JSONL file.
 
-All messages are ordinary remote-control app payloads (distinguished by `zcode_type`) over the existing encrypted relay channel, with no new connections. The schema is defined in `packages/shared/src/web-remote-relay/mobileLog.ts`; the desktop validates incoming payloads with `parseWebRemoteControlAppPayload` and drops invalid ones outright. The schema is not strict: extra fields are ignored, so newer phone versions can extend it freely.
+All messages are ordinary remote-control app payloads (distinguished by `forge_type`) over the existing encrypted relay channel, with no new connections. The schema is defined in `packages/shared/src/web-remote-relay/mobileLog.ts`; the desktop validates incoming payloads with `parseWebRemoteControlAppPayload` and drops invalid ones outright. The schema is not strict: extra fields are ignored, so newer phone versions can extend it freely.
 
 ## Shared structure
 
@@ -23,7 +23,7 @@ All messages are ordinary remote-control app payloads (distinguished by `zcode_t
 
 ```json
 {
-  "zcode_type": "mobile-log",
+  "forge_type": "mobile-log",
   "device": {
     "id": "install-uuid",
     "name": "Pixel 8",
@@ -58,7 +58,7 @@ All messages are ordinary remote-control app payloads (distinguished by `zcode_t
 
 ```json
 {
-  "zcode_type": "mobile-log-pull-request",
+  "forge_type": "mobile-log-pull-request",
   "requestId": "mobile-log-pull-<uuid>",
   "sinceTs": 1761098400000,
   "untilTs": 1761184800000,
@@ -112,7 +112,7 @@ A single relay physical frame caps at 1 MiB. The gzip shard's base64 cap of 700k
 
 ```json
 {
-  "zcode_type": "mobile-log-pull-response",
+  "forge_type": "mobile-log-pull-response",
   "requestId": "…",
   "success": false,
   "reason": "busy",
@@ -139,7 +139,7 @@ Defenses:
 
 When the phone does not support pulling, in descending priority:
 
-1. Reply `app-error`: `{"zcode_type":"app-error","requestId":"<the request's requestId>","reason":"unsupported-action","error":"…"}`. **Recommended**; the desktop immediately shows "The phone's app version does not support log pulling" (「手机端版本不支持日志拉取」).
+1. Reply `app-error`: `{"forge_type":"app-error","requestId":"<the request's requestId>","reason":"unsupported-action","error":"…"}`. **Recommended**; the desktop immediately shows "The phone's app version does not support log pulling" (「手机端版本不支持日志拉取」).
 2. Reply `success:false` with `reason:"unsupported-action"`; the effect is the same.
 3. Do not reply at all (old versions ignore unknown payloads): the desktop reports a timeout after 30s.
 
@@ -153,10 +153,10 @@ When the phone does not support pulling, in descending priority:
 
 ### Desktop logging
 
-Pull logging uniformly uses the `[web-remote-control]` prefix with keyword `zcode_rc_log_pull`:
+Pull logging uniformly uses the `[web-remote-control]` prefix with keyword `forge_rc_log_pull`:
 
-- `[web-remote-control] zcode_rc_log_pull_start`: pull started, carrying `window`, `since_ts`, `until_ts`, `max_entries`.
-- `[web-remote-control] zcode_rc_log_pull_result`: pull ended; info on success, warn on failure. Fields: `request_id` (on success), `outcome` (`ok` / `error`), `error_code`, `error_msg`, `duration_ms`, `bytes` (bytes written to the file, including header and summary), `entries`, `shards`, `compressed_shards`, `truncated`, `file` (file name only).
+- `[web-remote-control] forge_rc_log_pull_start`: pull started, carrying `window`, `since_ts`, `until_ts`, `max_entries`.
+- `[web-remote-control] forge_rc_log_pull_result`: pull ended; info on success, warn on failure. Fields: `request_id` (on success), `outcome` (`ok` / `error`), `error_code`, `error_msg`, `duration_ms`, `bytes` (bytes written to the file, including header and summary), `entries`, `shards`, `compressed_shards`, `truncated`, `file` (file name only).
 
 ## Code locations
 

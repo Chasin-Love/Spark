@@ -17,9 +17,9 @@ import {
   type TraceId,
   type TurnId,
 } from "@spark/contracts";
-import { conversationSnapshotSchema } from "@spark/shared/zcode-protocol-v4";
+import { conversationSnapshotSchema } from "@spark/shared/forge-protocol-v4";
 import { builtInTools } from "@spark/core";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
 
 // ---- The event-sequence builders (same shape as product-projection.test.ts) ----
 

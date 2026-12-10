@@ -68,7 +68,7 @@ export async function listMcpServerStatuses(
   const statuses: Record<string, McpServerStatus> = {};
 
   for (const [name, config] of Object.entries(servers)) {
-    // After migration, the old zcode-cua MCP is only historical config and no longer enters the state projection; CUA
+    // After migration, the old forge-cua MCP is only historical config and no longer enters the state projection; CUA
     // is carried by shared node_repl, avoiding the settings page continuing to show the deleted server as available.
     if (isRetiredCuaMcpServer(name, config)) continue;
     const configuredStatus = getConfiguredServerStatus(name, config, untrustedServerNames);
@@ -172,8 +172,8 @@ function isSparkCuaStdioServer(
 ): config is McpStdioServerConfig {
   if (config.type !== "stdio") return false;
   if (name === "computer-use") return true;
-  // The MCP server of the builtin official zcode-cua plugin goes through __zcode-plugin-host, with command being Helper
-  // (not zcode-cua), and args being [spark.cjs, __zcode-plugin-host, server.js] (not the zcode-cua package arg),
+  // The MCP server of the builtin official forge-cua plugin goes through __forge-plugin-host, with command being Helper
+  // (not forge-cua), and args being [spark.cjs, __forge-plugin-host, server.js] (not the forge-cua package arg),
   // so none of the three name/command/args rules above match. _plugin id is authoritatively written into env by the adapters resolver
   // (manifest/user env cannot override), and it identifies the official plugin server.
   if (

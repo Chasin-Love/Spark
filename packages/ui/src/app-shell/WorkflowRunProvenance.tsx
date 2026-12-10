@@ -6,7 +6,7 @@
 // A run launched via the tool path has none - its origin is the CreateWorkflow row in the transcript. Read-only, no actions.
 
 import { Fragment, memo } from "react";
-import type { WorkflowLaunchMeta } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowLaunchMeta } from "@spark/shared/forge-protocol-v4";
 import { workflowSettingsProvenanceRows } from "@/components/workflow-timeline/workflowSettingsChange.js";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 

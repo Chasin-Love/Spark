@@ -3,7 +3,7 @@ import type { IpcRenderer } from "electron";
 /** Consistent with the ARMS SDK's built-in preload */
 export const ARMS_RUM_BRIDGE_CHANNEL = "arms:rum-bridge";
 
-type PatchedIpcRenderer = IpcRenderer & { __zcodeArmsIpcPatched?: boolean };
+type PatchedIpcRenderer = IpcRenderer & { __forgeArmsIpcPatched?: boolean };
 
 /**
  * The SDK browser-reporter sends JSON.stringify(events[]), and the main process IPC rejects Arrays.
@@ -29,7 +29,7 @@ export function expandArmsRumBridgePayloads(payload: string): string[] {
 
 type ArmsEventBridgeLike = {
   send: (payload: string) => void;
-  __zcodeArmsBridgeForwardPatched?: boolean;
+  __forgeArmsBridgeForwardPatched?: boolean;
 };
 
 /**
@@ -37,7 +37,7 @@ type ArmsEventBridgeLike = {
  * Bridge.send itself must be wrapped, splitting events[] into single items before calling the inner send.
  */
 export function patchArmsEventBridgeSend(bridge: ArmsEventBridgeLike): void {
-  if (bridge.__zcodeArmsBridgeForwardPatched) {
+  if (bridge.__forgeArmsBridgeForwardPatched) {
     return;
   }
   const innerSend = bridge.send.bind(bridge);
@@ -47,7 +47,7 @@ export function patchArmsEventBridgeSend(bridge: ArmsEventBridgeLike): void {
       innerSend(item);
     }
   };
-  bridge.__zcodeArmsBridgeForwardPatched = true;
+  bridge.__forgeArmsBridgeForwardPatched = true;
 }
 
 export function patchArmsEventBridgeIfPresent(): boolean {
@@ -82,7 +82,7 @@ export function scheduleArmsEventBridgePatch(maxAttempts = 100): void {
 
 export function installArmsRumBridgeIpcForward(ipc: IpcRenderer): void {
   const patched = ipc as PatchedIpcRenderer;
-  if (patched.__zcodeArmsIpcPatched) {
+  if (patched.__forgeArmsIpcPatched) {
     return;
   }
   const originalSend = ipc.send.bind(ipc);
@@ -103,5 +103,5 @@ export function installArmsRumBridgeIpcForward(ipc: IpcRenderer): void {
     }
     return originalSend(channel, ...args);
   }) as IpcRenderer["send"];
-  patched.__zcodeArmsIpcPatched = true;
+  patched.__forgeArmsIpcPatched = true;
 }

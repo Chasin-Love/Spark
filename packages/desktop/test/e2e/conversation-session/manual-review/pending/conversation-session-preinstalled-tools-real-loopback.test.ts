@@ -31,9 +31,9 @@ const state = () =>
   browser.execute(async () =>
     (
       window as typeof window & {
-        zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+        forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
       }
-    ).zcode.getPreinstalledToolsState(),
+    ).forge.getPreinstalledToolsState(),
   );
 const http = async () =>
   (await fetch(`${fixture()}/status`)).json() as Promise<{
@@ -56,9 +56,9 @@ async function waitStatus(id: string, expected: string) {
       const current = await browser.execute(async (toolId: string) => {
         const snapshot = await (
           window as typeof window & {
-            zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+            forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
           }
-        ).zcode.getPreinstalledToolsState();
+        ).forge.getPreinstalledToolsState();
         const tool = snapshot.tools.find((item) => item.toolId === toolId)!;
         return { status: tool.status, phase: tool.phase, errorKind: tool.error };
       }, id);

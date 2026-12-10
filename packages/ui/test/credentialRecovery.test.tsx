@@ -132,6 +132,6 @@ describe("recovery screen text and wiring", () => {
     const texts = [...en.matchAll(/"login\.credentialStore\.\w+":\s*\n?\s*"([^"]*)"/g)].map((m) => m[1]).join(" ");
     expect(texts.length).toBeGreaterThan(200);
     expect(texts).toMatch(/back/i);
-    expect(texts).not.toMatch(/z\.ai|zcode|bigmodel|browser login|china/i);
+    expect(texts).not.toMatch(/z\.ai|forge|bigmodel|browser login|china/i);
   });
 });

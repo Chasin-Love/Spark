@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { CuaAccessibilitySettingsResult, CuaPermissionKind } from "@spark/shared";
-import { requiredCuaPermissionsForRequestAccessStatus } from "@spark/shared/zcode-protocol-v4";
+import { requiredCuaPermissionsForRequestAccessStatus } from "@spark/shared/forge-protocol-v4";
 import {
   isCuaPermissionStatusAvailable,
   type CuaPermissionRestartOptions,

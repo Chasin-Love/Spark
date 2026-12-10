@@ -78,7 +78,7 @@ describe("turn error 后打开历史任务不刷新侧栏修改时间", () => {
     expect(await readTaskRowText(sessionId)).toMatch(/\d+(天|d)/);
     // Observe only the config ACK after this click, to avoid the startup draft's sync making the assertion pass early.
     await browser.execute(() => {
-      (window as Window & { __zcodeV4CommandAcksE2E?: unknown[] }).__zcodeV4CommandAcksE2E = [];
+      (window as Window & { __forgeV4CommandAcksE2E?: unknown[] }).__forgeV4CommandAcksE2E = [];
     });
     await selectV4TaskById(sessionId);
     await waitForV4TimelineContaining(SOURCE_MARKER, 60_000);

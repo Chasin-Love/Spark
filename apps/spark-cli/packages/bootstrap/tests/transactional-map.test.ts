@@ -1,7 +1,7 @@
 // TransactionalMap: the shared large side tables inside atomic event transactions (docs/v4-refactor/02-projection.md "Atomic event transactions").
 // After a rollback, content and iteration order must both return to transaction start; after a commit, the in-transaction writes survive, same as doing the operations on a copy.
 import { describe, expect, it, vi } from "vitest";
-import { TransactionalMap } from "../src/zcode-protocol-v4/product-projection.js";
+import { TransactionalMap } from "../src/forge-protocol-v4/product-projection.js";
 
 type Op = readonly ["set", string, number] | readonly ["delete", string] | readonly ["clear"];
 

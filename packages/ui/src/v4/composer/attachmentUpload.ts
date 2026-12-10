@@ -12,7 +12,7 @@ import type {
   AttachmentRef,
   V4AttachmentPutParams,
   V4AttachmentPutResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 import type { AttachmentUploadOptions } from "@/v4/attachmentUploadTransaction.js";
 

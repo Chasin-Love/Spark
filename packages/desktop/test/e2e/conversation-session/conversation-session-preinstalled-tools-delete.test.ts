@@ -252,9 +252,9 @@ describe("预装工具删除与存储（待审核）", () => {
       await browser.execute(async () =>
         (
           window as typeof window & {
-            zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+            forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
           }
-        ).zcode.getPreinstalledToolsState(),
+        ).forge.getPreinstalledToolsState(),
       );
       expect((await stat(oldAfterPublish)).isDirectory()).toBe(true);
       const oldBusy = join(versions, "fixture-old-busy");

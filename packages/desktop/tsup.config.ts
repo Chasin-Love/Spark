@@ -81,7 +81,7 @@ function parseCsvEnv(value: string | undefined): string[] {
 
 export function resolveBuildRemoteCdnReleaseRoots(runtimeEnv: Record<string, string | undefined>) {
   const domains = parseCsvEnv(runtimeEnv.CDN_DOMAIN);
-  const pathPrefixes = parseCsvEnv(runtimeEnv.OSS_PATH_PREFIX || "zcode/electron/releases");
+  const pathPrefixes = parseCsvEnv(runtimeEnv.OSS_PATH_PREFIX || "forge/electron/releases");
   if (domains.length === 0) {
     return [];
   }
@@ -103,7 +103,7 @@ export function resolveBuildPackagedAgentTelemetryEnv(
   const endpoint = runtimeEnv.SPARK_PACKAGED_AGENT_OTEL_ENDPOINT?.trim();
   const headers = runtimeEnv.SPARK_PACKAGED_AGENT_OTEL_HEADERS?.trim();
   const serviceName =
-    runtimeEnv.SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME?.trim() || "zcode-cli-agent";
+    runtimeEnv.SPARK_PACKAGED_AGENT_OTEL_SERVICE_NAME?.trim() || "forge-cli-agent";
 
   if (!endpoint && !headers) {
     if (
@@ -299,7 +299,7 @@ export default defineConfig([
       "main/index": "src/main/index.ts",
       "preinstalled-tools/process": "src/preinstalled-tools/process.ts",
       "main/browserWebmRecorder": "src/main/browserView/electronBrowserWebmRecorder.ts",
-      "main/zcodeDataSizeWorker": "src/main/zcodeDataSizeWorker.ts",
+      "main/forgeDataSizeWorker": "src/main/forgeDataSizeWorker.ts",
       // The scan Worker for the resource manager's "Storage" tab: main holds the StorageService, traversal runs in a separate thread, for new Worker(new URL()) resolution.
       "main/storageScanWorker": "src/main/storageScanWorker.ts",
     },
@@ -370,7 +370,7 @@ export default defineConfig([
     ...offPeakMockStripOptions,
   },
   {
-    // The window.zcode / window.openai alias scripts inside the plugin iframe (a thin wrapper over the official ext-apps `App`): IIFE, browser platform,
+    // The window.forge / window.openai alias scripts inside the plugin iframe (a thin wrapper over the official ext-apps `App`): IIFE, browser platform,
     // same-origin served by the spark-sandbox:// protocol handler.
     name: "plugin-sandbox-alias",
     loader: { ".css": "text" },

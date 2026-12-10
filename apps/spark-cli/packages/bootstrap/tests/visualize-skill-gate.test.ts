@@ -13,12 +13,12 @@ import { setSparkPluginEnabled } from "../src/plugins.js";
 import { inspectSparkSkill, listSparkSkills } from "../src/skills.js";
 import { StartupTimer } from "../src/startup-logging.js";
 import { setWorkspacePluginEnableConsent } from "../src/workspace-plugin-trust/enable-consent.js";
-import { getSkillReferenceCatalog } from "../src/zcode-protocol/skill-reference-catalog.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createWorkspaceSparkApp } from "../src/zcode-protocol/workspace-model-runtime.js";
+import { getSkillReferenceCatalog } from "../src/forge-protocol/skill-reference-catalog.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { createWorkspaceSparkApp } from "../src/forge-protocol/workspace-model-runtime.js";
 import { createRegistryBackedTestApp } from "./helpers/registry-backed-test-app.js";
 
-const VISUALIZE_PLUGIN_ID = "visualize@zcode-plugins-official";
+const VISUALIZE_PLUGIN_ID = "visualize@spark-plugins-official";
 const VISUALIZE_SKILL = "visualize:visualize";
 const logger = {
   debug() {},
@@ -211,7 +211,7 @@ describe("visualize protocol-only skill discovery", () => {
         sessionStore,
         runtimeConfig: {
           workingDirectory: root,
-          presentationSurface: "zcode_desktop",
+          presentationSurface: "forge_desktop",
           mcp: { enabled: false },
         },
         modelExecutor: {
@@ -294,7 +294,7 @@ describe("visualize protocol-only skill discovery", () => {
       const context = {
         deps: { createSparkApp, env },
         sessions: new Map(),
-      } as unknown as ZCodeProtocolAgentServerContext;
+      } as unknown as ForgeProtocolAgentServerContext;
       const workspace = { workspacePath: root, workspaceKey: root };
       await createWorkspaceSparkApp(context, workspace, {
         providerRuntimeHeadersPort: {} as SparkAppOptions["providerRuntimeHeadersPort"],

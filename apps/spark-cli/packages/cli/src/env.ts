@@ -149,7 +149,7 @@ function resolveCliRuntimeEnv(env: CliEnv, argv: readonly string[]): SparkRuntim
 function applyBetaStorageDefault(env: CliEnv, argv: readonly string[]): void {
   if (env.SPARK_STORAGE_DIR?.trim()) return;
   const explicitBeta = env.SPARK_BETA === "1" || env.SPARK_ENV === "beta";
-  const invokedAsBeta = argv.some((arg) => /(^|[/\\])zcode-beta(?:$|\.)/u.test(arg));
+  const invokedAsBeta = argv.some((arg) => /(^|[/\\])forge-beta(?:$|\.)/u.test(arg));
   if (!explicitBeta && !invokedAsBeta) return;
-  env.SPARK_STORAGE_DIR = join(homedir(), ".zcode-beta");
+  env.SPARK_STORAGE_DIR = join(homedir(), ".forge-beta");
 }

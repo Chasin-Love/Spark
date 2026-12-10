@@ -36,7 +36,7 @@ function disposeAll(registrations: IDisposable[]): void {
  * Bash slow-command completion facts, and MCP lifecycle telemetry.
  *
  * Called once each by local host services and by every remote workspace connection; `runtimeSurface` is supplied by the caller:
- * the local CLI is local, a CLI on a remote zcode-server is remote, and the hardware dimension self-reported by samples is overridden by main's global default.
+ * the local CLI is local, a CLI on a remote forge-server is remote, and the hardware dimension self-reported by samples is overridden by main's global default.
  * The subscription lives as long as its collection; when the remote connection is released, the handle calls `dispose()`, leaving no listener.
  * Multiple dedicated connections to the same remote machine create multiple subscriptions; main merges the latest CLI/MCP
  * readings by environment and instance, and Bash completion facts are deduped by main via completionToken, avoiding double counting across connections or windows.

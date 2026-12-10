@@ -48,7 +48,7 @@ or MCS. When the cache is missing on resume it is rebuilt from the durable data 
 The derived cache handles only MIME types that can produce a real image extension; unsupported image MIME types continue to be sent through the original image/base64
 provider chain but generate no cache/path and do not interrupt the request. Real read/write failures of a supported MIME or a durable
 artifact still fail explicitly before the provider call, to avoid sending an invalid path.
-Only inline images with a `zcode-artifact://` URI and local-file images with a real `path` take part in the above
+Only inline images with a `forge-artifact://` URI and local-file images with a real `path` take part in the above
 path projection; other provider-ready inline images (including those missing a URI or whose URI is a data URL) keep the original image block,
 only continue through the existing media capability projection, do not try to generate a path, and do not block the model request for lacking a durable artifact identity.
 This path isolation adds no periodic cleanup or old-path migration semantics.
@@ -58,7 +58,7 @@ is reused directly; inline video is lazily materialized before the model request
 `<storageRoot>/cli/video-cache/<sessionId>/`. When `properties.input_format.support_video=true` the video block and
 `[Video: source: <path>]` are kept, and when `false` the video block is replaced with the existing omitted text and the path is kept.
 Like image, the video path is not persisted; on cold resume it is ensured again from the durable artifact. Only inline video that carries a
-`zcode-artifact://` URI or local-file video with a real path takes part in the projection; unsupported MIME types
+`forge-artifact://` URI or local-file video with a real path takes part in the projection; unsupported MIME types
 keep the original base64/capability chain and generate no path. This change adds no cache cleanup, migration or other media-type semantics.
 
 Status update as of 2026-08-19: video input has been wired into the current main line as an independent modality. CLI, V4
@@ -66,7 +66,7 @@ Status update as of 2026-08-19: video input has been wired into the current main
 capability and provider wire capability are gated separately, and stripped when unsupported. Model capability is determined by the Active Model's
 `properties.input_format.support_video`; the 30MiB input limit is a Spark global product policy of the same kind as image, and does not vary with catalog, session or
 turn model configuration. User and tool-result
-video both use `FilePart + zcode-artifact://` as the durable fact across providers/cold resume, and the base64 the current provider
+video both use `FilePart + forge-artifact://` as the durable fact across providers/cold resume, and the base64 the current provider
 needs is projected only at request time. The core/Read video input policy is 30MiB; V4 upload keeps the existing 20MiB,
 64 chunks and 64MiB staging boundaries, and the desktop continuous, mobile replayable and shared-host boundaries are unchanged.
 Large video transfer on web/mobile is out of scope for this phase. The later statement "phase one does not do video" describes only the initial phase and no longer represents the current implementation.
@@ -170,7 +170,7 @@ The persistence layer keeps three kinds of information:
 
 - `file://...`: a local file reference at user submit time, readable only by the attachment resolver.
 - `data:<mime>;base64,...`: small, provider-ready inline content.
-- `zcode-artifact://<artifactId>`: content that has entered the attachment artifact store.
+- `forge-artifact://<artifactId>`: content that has entered the attachment artifact store.
 - `mcp-resource://...` or the `resource` source: content from an MCP/resource link.
 
 `FilePart.source.text` keeps the byte range and value of the placeholder in the user input. When the TUI deletes `[Image 1]` / `[PDF 1]` it deletes the matching `FilePart`, instead of guessing by rescanning same-named text.
@@ -182,7 +182,7 @@ The key point: when a user part enters the session it is first expanded into "co
 - `resource`: read through the MCP/resource adapter; text content produces a synthetic `TextPart`, binary content produces a `[Binary content: <mime>]` fallback, and the `FilePart` is kept.
 - `file://` + `text/plain`: goes through the unified Read capability or an equivalent `FileSystemPort` read, supports `start/end`, symbol range and budget limits; the model sees synthetic text with "Called Read..." semantics + the file content, and the session still keeps the `FilePart`.
 - `file://` + directory: phase one does not send a directory to the model as a file part; it goes through a directory summary/Read result or an explicit error.
-- `image/*` / `application/pdf`: not turned into synthetic text; parsed into a media attachment, enters `data:` or `zcode-artifact:` by size, and is loaded again at the provider projection stage.
+- `image/*` / `application/pdf`: not turned into synthetic text; parsed into a media attachment, enters `data:` or `forge-artifact:` by size, and is loaded again at the provider projection stage.
 - Empty base64, corrupted image, MIME mismatch: produce a stable error text part and do not hand the bad payload to the provider.
 
 Note the module boundary here: prompt expansion may only call controlled adapters/ports, and must not call `fs.readFile`, `fetch` or a shell directly from session/core.
@@ -239,7 +239,7 @@ Default policy:
 - Small text may be inlined directly as a text part; beyond the budget only a preview is inlined, and the full content or a recoverable reference goes into the artifact store.
 - Media is snapshotted into the attachment artifact store at submit time, ensuring resume/fork do not depend on whether the user's local file is later renamed or deleted.
 - Files over the attachment limit keep only metadata and a stable error, with no snapshot, to avoid quietly using local storage for an unusable large file.
-- A small data URL may be kept in the part; a data URL over `sqliteInlineDataUrlMaxBytes` must go into an artifact, with only `zcode-artifact://...` kept in the part.
+- A small data URL may be kept in the part; a data URL over `sqliteInlineDataUrlMaxBytes` must go into an artifact, with only `forge-artifact://...` kept in the part.
 - A provider-ready data URL is a projection result and not the source of truth, unless it is small enough and is itself the user input.
 - The video provider payload is always generated from the artifact as a data URL/base64; both in-session switching and cold resume must project again by
   the current provider wire, and the message DB must not keep only the temporary payload of one request.
@@ -258,7 +258,7 @@ Initial thresholds are suggested to be expressed as code constants or config ite
 - `mediaSnapshotMaxBytes`: 20 MiB, above which it is rejected or only metadata is kept. Lower limits of a specific provider are gated again by the provider adapter.
 - `toolAttachmentMaxBytes`: 20 MiB, media produced by tools enters the same artifact store.
 
-If these thresholds are later to be exposed as config, config precedence, error behavior and test coverage must be written separately; do not add `ZCODE_*` environment variables directly.
+If these thresholds are later to be exposed as config, config precedence, error behavior and test coverage must be written separately; do not add `FORGE_*` environment variables directly.
 
 ### Projection layer
 
@@ -451,7 +451,7 @@ The business layer only expresses the intent "the user attached this resource" a
 
 Phase one recommends adding an explicit input shape, rather than magically parsing all text:
 
-- `zcode --attach path --prompt "..."`。
+- `forge --attach path --prompt "..."`。
 - The TUI generates an attachment list after pasting or choosing files; images/PDFs render as the virtual placeholders `[Image N]` / `[PDF N]`.
 - After an external editor or manual deletion of a placeholder, the matching attachment is deleted or reordered according to `TextElement` / `FilePart.source.text`.
 - UX such as `@file` or dragged paths appearing in plain text can come later, but the parse result must also be turned into the same `AttachmentRef`.
@@ -690,7 +690,7 @@ Must-test scenarios:
 Composer PDF uses a standalone `TurnAttachment.type = "pdf"` and the shared
 `SparkPromptPdfAttachment`. Local/remote paths and Web V4 bytes are all validated at admission for MIME, the 20MiB
 boundary and the `%PDF` magic, and written into a durable artifact; the session `part.data` keeps only the FilePart's
-`zcode-artifact://` link, MIME, file name and metadata. `pdf-cache/<sessionId>/` is the path used by requests and preview for a
+`forge-artifact://` link, MIME, file name and metadata. `pdf-cache/<sessionId>/` is the path used by requests and preview for a
 rebuildable derived `.pdf` path, not written into the DB, snapshot or replayable event.
 
 Cold resume and model switching re-materialize the path artifact-first; when `supportsPdf=false`, the PDF data is

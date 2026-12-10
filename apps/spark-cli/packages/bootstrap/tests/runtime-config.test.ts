@@ -92,10 +92,10 @@ describe("resolveAppRuntimeConfig", () => {
     "passes the current additional directories into runtime context: %j",
     (additionalDirectories) => {
       const resolved = resolveAppRuntimeConfig({
-        cliStorageRoot: "/tmp/zcode-cli",
+        cliStorageRoot: "/tmp/forge-cli",
         configResult: createConfigResult(),
         options: { additionalDirectories },
-        subagentOutputRootDir: "/tmp/zcode-cli/agents",
+        subagentOutputRootDir: "/tmp/forge-cli/agents",
         workingDirectory,
       });
 
@@ -142,10 +142,10 @@ describe("resolveAppRuntimeConfig", () => {
     },
   ])("injects the Bash timeout policy from $name env", ({ env, expected }) => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: { env },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -155,7 +155,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("preserves an explicitly injected Bash timeout policy", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         env: { BASH_DEFAULT_TIMEOUT_MS: "250" },
@@ -163,7 +163,7 @@ describe("resolveAppRuntimeConfig", () => {
           bashTimeoutPolicy: { defaultTimeoutMs: 10, maxTimeoutMs: 20 },
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -176,7 +176,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("projects canonical memory inputs and supported switches", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfig({
         cliOverrides: {
           features: { memory: false },
@@ -197,14 +197,14 @@ describe("resolveAppRuntimeConfig", () => {
         workingDirectory,
       }),
       options: {},
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
       workspaceIdentity: "  ssh:example:/workspace/app  ",
     });
 
     expect(resolved.runtimeConfig.memory).toEqual({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       enabled: false,
       use: false,
       workspaceIdentity: "ssh:example:/workspace/app",
@@ -213,16 +213,16 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("defaults the runtime memory switches to enabled", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {},
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
 
     expect(resolved.runtimeConfig.memory).toEqual({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       enabled: true,
       use: true,
       workspaceIdentity: undefined,
@@ -245,10 +245,10 @@ describe("resolveAppRuntimeConfig", () => {
     ({ value, expected }) => {
       // Illegal values do not override (core uses the 15-minute default); below 10 seconds clamps to 10 seconds, avoiding waking the parent session every second (!3563 review SG-03).
       const resolved = resolveAppRuntimeConfig({
-        cliStorageRoot: "/tmp/zcode-cli",
+        cliStorageRoot: "/tmp/forge-cli",
         configResult: createConfigResult(),
         options: { env: { SPARK_SUBAGENT_STALL_NOTIFY_MS: value } },
-        subagentOutputRootDir: "/tmp/zcode-cli/agents",
+        subagentOutputRootDir: "/tmp/forge-cli/agents",
         subagentProfiles: [],
         workingDirectory,
       });
@@ -261,13 +261,13 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("lets an explicit runtimeConfig stall threshold win over SPARK_SUBAGENT_STALL_NOTIFY_MS", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         env: { SPARK_SUBAGENT_STALL_NOTIFY_MS: "60000" },
         runtimeConfig: { subagents: { backgroundStallNotifyMs: 30 } },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -276,14 +276,14 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("preserves an explicit disabled memory Extraction gate and logs it", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
           memory: { extractionEnabled: false },
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -303,7 +303,7 @@ describe("resolveAppRuntimeConfig", () => {
       options: { reasoningLevel: "high" },
     };
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createMainOnlyConfigResult(),
       options: {
         runtimeConfig: {
@@ -312,7 +312,7 @@ describe("resolveAppRuntimeConfig", () => {
         },
       },
       workingDirectory,
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
     });
 
@@ -322,7 +322,7 @@ describe("resolveAppRuntimeConfig", () => {
   it("进程 Registry 模式不从通用 RuntimeConfig 补全未知模型", () => {
     const configResult = createMainOnlyConfigResult();
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult,
       options: {
         providerRegistry: new ProviderRegistry([]),
@@ -335,7 +335,7 @@ describe("resolveAppRuntimeConfig", () => {
         },
       },
       workingDirectory,
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
     });
 
@@ -345,7 +345,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("keeps default title generation bound to the current runtime model", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -354,7 +354,7 @@ describe("resolveAppRuntimeConfig", () => {
         },
       },
       workingDirectory,
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
     });
 
@@ -363,7 +363,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("preserves an explicit title generation timeout override", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -374,7 +374,7 @@ describe("resolveAppRuntimeConfig", () => {
         },
       },
       workingDirectory,
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
     });
 
@@ -401,21 +401,21 @@ describe("resolveAppRuntimeConfig", () => {
     });
 
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult,
       options: {
         runtimeConfig: {
-          toolAllowlist: ["mcp__zcode-cua__open_application"],
+          toolAllowlist: ["mcp__forge-cua__open_application"],
           toolDisallowlist: ["TodoWrite"],
           workingDirectory,
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
 
-    expect(resolved.runtimeConfig.toolAllowlist).toEqual(["mcp__zcode-cua__open_application"]);
+    expect(resolved.runtimeConfig.toolAllowlist).toEqual(["mcp__forge-cua__open_application"]);
     expect(resolved.runtimeConfig.toolDisallowlist).toEqual(["TodoWrite"]);
   });
 
@@ -444,14 +444,14 @@ describe("resolveAppRuntimeConfig", () => {
     });
 
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult,
       options: {
         runtimeConfig: {
           workingDirectory,
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -467,7 +467,7 @@ describe("resolveAppRuntimeConfig", () => {
       options: { reasoningLevel: "high" },
     };
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -478,7 +478,7 @@ describe("resolveAppRuntimeConfig", () => {
         },
       },
       workingDirectory,
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
     });
 
@@ -487,11 +487,11 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("configures the explicit internal embedded search compatibility backend", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         env: {
-          SPARK_EMBEDDED_SEARCH_COMMAND: "/tmp/zcode-test",
+          SPARK_EMBEDDED_SEARCH_COMMAND: "/tmp/forge-test",
         },
       },
       workingDirectory,
@@ -499,7 +499,7 @@ describe("resolveAppRuntimeConfig", () => {
 
     expect(resolved.runtimeConfig.embeddedSearchBackend).toEqual({
       kind: "internal-cli",
-      command: "/tmp/zcode-test",
+      command: "/tmp/forge-test",
       args: ["__internal-search"],
     });
   });
@@ -507,10 +507,10 @@ describe("resolveAppRuntimeConfig", () => {
   it("preserves an explicit embedded search backend override", () => {
     const backend = {
       kind: "argv0-dispatch" as const,
-      command: "/tmp/zcode-argv0",
+      command: "/tmp/forge-argv0",
     };
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -526,10 +526,10 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("enables runtime hooks when enabled plugins provide hooks", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {},
-      subagentOutputRootDir: "/tmp/zcode-cli/agents",
+      subagentOutputRootDir: "/tmp/forge-cli/agents",
       subagentProfiles: [],
       pluginHooks: {
         SessionStart: [
@@ -541,7 +541,7 @@ describe("resolveAppRuntimeConfig", () => {
                 command: "echo hook",
                 plugin: {
                   dataPath: "/tmp/plugin-data",
-                  id: "superpowers@zcode-plugins-official",
+                  id: "superpowers@spark-plugins-official",
                   name: "superpowers",
                   rootPath: "/tmp/superpowers",
                 },
@@ -562,7 +562,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("merges plugin MCP servers when protocol provides user MCP overrides", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -586,7 +586,7 @@ describe("resolveAppRuntimeConfig", () => {
           args: ["-y", "chrome-devtools-mcp@latest"],
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -610,14 +610,14 @@ describe("resolveAppRuntimeConfig", () => {
     const name = "plugin:computer-use:computer-use";
     const officialPluginConfig = {
       type: "stdio" as const,
-      command: "/Applications/ZCode Computer Use.app/Contents/MacOS/server",
+      command: "/Applications/Forge Computer Use.app/Contents/MacOS/server",
       env: { [SPARK_PLUGIN_ID_ENV_KEY]: SPARK_CUA_OFFICIAL_PLUGIN_ID },
     };
     const baseInput = {
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       pluginMcpServers: { [name]: officialPluginConfig },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       subagentProfiles: [],
       workingDirectory,
     };
@@ -660,7 +660,7 @@ describe("resolveAppRuntimeConfig", () => {
     };
     const resolved = resolveAppRuntimeConfig({
       builtInMcpServers: { node_repl: builtInNodeRepl },
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -673,7 +673,7 @@ describe("resolveAppRuntimeConfig", () => {
           workingDirectory,
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       workingDirectory,
     });
 
@@ -685,11 +685,11 @@ describe("resolveAppRuntimeConfig", () => {
       builtInMcpServers: {
         node_repl: { type: "stdio", command: process.execPath, args: ["/runtime/node-repl.js"] },
       },
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: { runtimeConfig: { mcp: { enabled: true } }, workingDirectory },
       pluginRuntimeFeatures: { computerUse: true },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       workingDirectory,
     });
 
@@ -699,7 +699,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("merges loaded subagent profiles into runtime config", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       options: {
         runtimeConfig: {
@@ -715,7 +715,7 @@ describe("resolveAppRuntimeConfig", () => {
           },
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       subagentProfiles: [
         {
           name: "loaded-agent",
@@ -727,7 +727,7 @@ describe("resolveAppRuntimeConfig", () => {
       workingDirectory,
     });
 
-    expect(resolved.runtimeConfig.subagents?.outputRootDir).toBe("/tmp/zcode-cli/agents-output");
+    expect(resolved.runtimeConfig.subagents?.outputRootDir).toBe("/tmp/forge-cli/agents-output");
     expect(resolved.runtimeConfig.subagents?.profiles?.map((profile) => profile.name)).toEqual([
       "inline-agent",
       "loaded-agent",
@@ -736,7 +736,7 @@ describe("resolveAppRuntimeConfig", () => {
 
   it("merges built-in subagent model overrides with explicit runtime config taking precedence", () => {
     const resolved = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli",
+      cliStorageRoot: "/tmp/forge-cli",
       configResult: createConfigResult(),
       builtInSubagentModelSelectionOverrides: {
         Explore: {
@@ -759,7 +759,7 @@ describe("resolveAppRuntimeConfig", () => {
           },
         },
       },
-      subagentOutputRootDir: "/tmp/zcode-cli/agents-output",
+      subagentOutputRootDir: "/tmp/forge-cli/agents-output",
       subagentProfiles: [],
       workingDirectory,
     });
@@ -785,10 +785,10 @@ describe("resolveAppRuntimeConfig：dynamicWorkflowEnabled 透传", () => {
     { input: {}, expected: undefined },
   ])("%j", ({ input, expected }) => {
     const { runtimeConfig } = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli-storage",
+      cliStorageRoot: "/tmp/forge-cli-storage",
       configResult: createConfigResult(),
       options: { runtimeConfig: input },
-      subagentOutputRootDir: "/tmp/zcode-subagent-output",
+      subagentOutputRootDir: "/tmp/forge-subagent-output",
       workingDirectory,
     });
     expect(runtimeConfig.dynamicWorkflowEnabled).toBe(expected);
@@ -801,10 +801,10 @@ describe("resolveAppRuntimeConfig：dynamicWorkflowEnabled 透传", () => {
     { input: {}, expected: undefined },
   ])("dynamicWorkflowToolsOnDemand %j", ({ input, expected }) => {
     const { runtimeConfig } = resolveAppRuntimeConfig({
-      cliStorageRoot: "/tmp/zcode-cli-storage",
+      cliStorageRoot: "/tmp/forge-cli-storage",
       configResult: createConfigResult(),
       options: { runtimeConfig: input },
-      subagentOutputRootDir: "/tmp/zcode-subagent-output",
+      subagentOutputRootDir: "/tmp/forge-subagent-output",
       workingDirectory,
     });
     expect(runtimeConfig.dynamicWorkflowToolsOnDemand).toBe(expected);

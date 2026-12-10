@@ -497,7 +497,7 @@ function CodingPlanQuotaCards({
                         id: "sidebar.usage.plan.sparkMcpDescription",
                       })}
                       className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-foreground-subtle transition-colors hover:text-foreground"
-                      data-zcode-mcp-info="usage-stats"
+                      data-forge-mcp-info="usage-stats"
                     >
                       <InfoIcon className="size-3.5" aria-hidden="true" />
                     </button>

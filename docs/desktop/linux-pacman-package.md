@@ -27,7 +27,7 @@ AppImage deb     rpm     pacman (.pkg.tar.zst)
 
 ## Package contract
 
-- The filename follows the existing naming: `ZCode-<version>-linux-<arch>.pkg.tar.zst`.
+- The filename follows the existing naming: `Forge-<version>-linux-<arch>.pkg.tar.zst`.
 - The package name uses the same flavor-isolated name as deb/rpm, so Preview/Production never overwrite each other.
 - The pacman dependencies are generated from the configured Arch official-repo runtime dependency list (gtk3, nss, libxss, libxtst, libnotify, alsa-lib, mesa, xdg-utils); install, launch and uninstall smoke tests are planned on Arch x64/arm64.
 - `.pkg.tar.zst` enters the CI artifact manifest, OSS upload and release metadata, but does not replace the AppImage update path.
@@ -54,4 +54,4 @@ Acceptance: tests must run the Linux install-type matrix on any dev machine, cov
 
 - Artifact collection, shared directory cleanup, OSS glob and release validation must recognize the compound suffix `.pkg.tar.zst`.
 - Source code, source maps, keys or CI credentials must never enter the package; the existing app.asar trimming policy applies.
-- Verify the pacman package's architecture, dependencies, desktop entry, `zcode://` protocol registration, and package identity when coexisting with deb/rpm.
+- Verify the pacman package's architecture, dependencies, desktop entry, `forge://` protocol registration, and package identity when coexisting with deb/rpm.

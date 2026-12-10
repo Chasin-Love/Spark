@@ -50,7 +50,7 @@ function extractRawDestination(node: MarkdownNode, slice: string): string | null
  *
  * `[x](C:\Users\developer\.spark\a.png)` has its `\.`
  * eaten as a punctuation escape already at the remark-parse stage (`\U` `\z` `\w` survive because what follows is not punctuation), and what mdast gets
- * is `C:\Users\developer.zcode\a.png`. The loss happens at parse time, and the existing rewrite plugins at the rehype stage
+ * is `C:\Users\developer.forge\a.png`. The loss happens at parse time, and the existing rewrite plugins at the rehype stage
  * see the already-lost string and have no way to restore it, so it must be done at the remark stage.
  *
  * The slice is considered correct and the restoration unambiguous only when "the original text, unescaped by CommonMark rules, exactly equals node.url";

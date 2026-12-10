@@ -44,7 +44,7 @@ function sha256(text: string): string {
 
 describe("读取状态快照只存正文哈希", () => {
   it("新快照只存 contentSha256，不存正文", () => {
-    const file = resolve("/tmp/zcode-read-state-hash/big.md");
+    const file = resolve("/tmp/forge-read-state-hash/big.md");
     const content = "大文件正文\n".repeat(200_000);
     const sizeBytes = Buffer.byteLength(content, "utf8");
 
@@ -81,7 +81,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("按字段区分新旧快照：有 contentSha256 得到哈希，没有时降级读正文", () => {
-    const file = resolve("/tmp/zcode-read-state-hash/parse.ts");
+    const file = resolve("/tmp/forge-read-state-hash/parse.ts");
     const freshness = {
       isPartialView: false,
       mtimeMs: INITIAL_MTIME_MS,
@@ -114,7 +114,7 @@ describe("读取状态快照只存正文哈希", () => {
     const before = "x\uD800y";
     const after = "x\uDC00y";
     const hashOnly = {
-      path: resolve("/tmp/zcode-read-state-hash/surrogate.txt"),
+      path: resolve("/tmp/forge-read-state-hash/surrogate.txt"),
       contentSha256: hashReadFileStateContent(before),
       isPartialView: false,
       readAt: new Date(1),
@@ -126,7 +126,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("hydrator 把新快照恢复成只有哈希的记录，旧快照仍恢复正文", async () => {
-    const workspaceRoot = resolve("/tmp/zcode-read-state-hash-hydrate");
+    const workspaceRoot = resolve("/tmp/forge-read-state-hash-hydrate");
     const currentFile = resolve(workspaceRoot, "current.ts");
     const legacyFile = resolve(workspaceRoot, "legacy.ts");
     const sessionID = createSessionId("read-state-hash-hydrate");
@@ -194,7 +194,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("冷恢复只有哈希的 Edit 快照：只 touch 时放行，内容变化时报 stale", async () => {
-    const workingDirectory = resolve("/tmp/zcode-read-state-hash-edit");
+    const workingDirectory = resolve("/tmp/forge-read-state-hash-edit");
     const file = resolve(workingDirectory, "target.txt");
     const sessionId = createSessionId("read-state-hash-edit");
     const store = await createSessionStore(sessionId, workingDirectory);
@@ -266,7 +266,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("冷恢复只有哈希的 Read / Write 快照：只 touch 时 Write 放行，内容变化时报 stale", async () => {
-    const workingDirectory = resolve("/tmp/zcode-read-state-hash-write");
+    const workingDirectory = resolve("/tmp/forge-read-state-hash-write");
     const file = resolve(workingDirectory, "target.txt");
     const sessionId = createSessionId("read-state-hash-write");
     const store = await createSessionStore(sessionId, workingDirectory);
@@ -320,7 +320,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("同进程 rewind 从新快照重建只有哈希的记录：内容变化报 stale，内容相同时放行", async () => {
-    const workingDirectory = resolve("/tmp/zcode-read-state-hash-rewind");
+    const workingDirectory = resolve("/tmp/forge-read-state-hash-rewind");
     const file = resolve(workingDirectory, "target.txt");
     const sessionId = createSessionId("read-state-hash-rewind");
     const store = await createSessionStore(sessionId, workingDirectory);
@@ -395,7 +395,7 @@ describe("读取状态快照只存正文哈希", () => {
   });
 
   it("升级前带正文、没有 contentSha256 的旧快照冷恢复后，只 touch 仍放行", async () => {
-    const workingDirectory = resolve("/tmp/zcode-read-state-hash-legacy");
+    const workingDirectory = resolve("/tmp/forge-read-state-hash-legacy");
     const file = resolve(workingDirectory, "target.txt");
     const sessionId = createSessionId("read-state-hash-legacy");
     const store = await createSessionStore(sessionId, workingDirectory);

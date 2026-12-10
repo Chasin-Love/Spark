@@ -124,10 +124,10 @@ function hoistLocalJsonSchemaRefsToDefs(toolName: string, schema: JsonSchema): J
   const defKeyByRef = new Map<string, string>();
   let nextDefIndex = 0;
   for (const ref of refs) {
-    let defKey = `zcode_ref_${nextDefIndex}`;
+    let defKey = `forge_ref_${nextDefIndex}`;
     while (usedDefKeys.has(defKey)) {
       nextDefIndex += 1;
-      defKey = `zcode_ref_${nextDefIndex}`;
+      defKey = `forge_ref_${nextDefIndex}`;
     }
     nextDefIndex += 1;
     usedDefKeys.add(defKey);

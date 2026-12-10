@@ -17,7 +17,7 @@ it("Source 记账失败回滚新表，Agent 与 Source 都拒绝已有 checksum 
       "injected identity ledger failure",
     );
     expect(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE name='zcode_database_identity'").get(),
+      db.prepare("SELECT 1 FROM sqlite_master WHERE name='forge_database_identity'").get(),
     ).toBeUndefined();
     expect(db.prepare("SELECT * FROM schema_migration").all()).toEqual([]);
     db.exec("DROP TRIGGER reject_identity");
@@ -37,8 +37,8 @@ it("Source 记账失败回滚新表，Agent 与 Source 都拒绝已有 checksum 
 it("Agent 正式迁移接管已有 Source identity，不覆盖代际且重复打开不改账本", async () => {
   const db = new DatabaseSync(":memory:");
   try {
-    db.exec(`CREATE TABLE zcode_database_identity (scope TEXT PRIMARY KEY, identity TEXT NOT NULL);
-      INSERT INTO zcode_database_identity VALUES ('session', 'existing-generation')`);
+    db.exec(`CREATE TABLE forge_database_identity (scope TEXT PRIMARY KEY, identity TEXT NOT NULL);
+      INSERT INTO forge_database_identity VALUES ('session', 'existing-generation')`);
     await runSqliteSessionMigrations(db, ":memory:");
     expect(
       db.prepare("SELECT id FROM schema_migration WHERE id='0024_session_database_identity'").get(),
@@ -48,7 +48,7 @@ it("Agent 正式迁移接管已有 Source identity，不覆盖代际且重复打
     const ledger = db.prepare("SELECT * FROM schema_migration ORDER BY id").all();
     await runSqliteSessionMigrations(db, ":memory:");
     expect(db.prepare("SELECT * FROM schema_migration ORDER BY id").all()).toEqual(ledger);
-    expect(db.prepare("SELECT identity FROM zcode_database_identity").get()).toEqual({
+    expect(db.prepare("SELECT identity FROM forge_database_identity").get()).toEqual({
       identity: "existing-generation",
     });
   } finally {
@@ -81,7 +81,7 @@ it("Agent/Source 共用应用原语，identity SQL 成功但记账失败时保�
     });
     expect(db.isTransaction).toBe(false);
     expect(
-      db.prepare("SELECT 1 FROM sqlite_master WHERE name='zcode_database_identity'").get(),
+      db.prepare("SELECT 1 FROM sqlite_master WHERE name='forge_database_identity'").get(),
     ).toBeUndefined();
     expect(
       db.prepare("SELECT 1 FROM sqlite_master WHERE name='schema_migration'").get(),

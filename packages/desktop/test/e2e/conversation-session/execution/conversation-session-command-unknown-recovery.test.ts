@@ -194,14 +194,14 @@ function readActiveWorkspace(): Promise<{
   return browser.execute(() => {
     const tabs = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             activeWorkspacePath: string | null;
             activeWorkspaceIdentity: string | null;
           };
         };
       }
-    ).__zcodeTabStoreE2E?.getState();
+    ).__forgeTabStoreE2E?.getState();
     if (!tabs?.activeWorkspacePath) throw new Error("PV4-25U 缺少活动 workspace 身份");
     return {
       workspacePath: tabs.activeWorkspacePath,

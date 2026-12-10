@@ -17,7 +17,7 @@ import {
   reduceWorkflowRunsState,
   type WorkflowRunsState,
   type WorkflowRunState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { toProgressPayload } from "../src/app/dynamic-workflow-run-launch.js";
 import { buildWorkflowRunRoster } from "../src/app/dynamic-workflow-run-roster.js";
 

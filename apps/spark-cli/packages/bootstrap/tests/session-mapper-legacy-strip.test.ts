@@ -13,7 +13,7 @@ import {
   type TraceId,
 } from "@spark/contracts";
 import { sparkSessionEventSchema, type SparkDeliveryKind } from "@spark/shared";
-import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
+import { mapSessionEvent } from "../src/forge-protocol/session-mapper.js";
 
 function event(type: SessionEvent["type"], payload: Record<string, unknown>): SessionEvent {
   return {

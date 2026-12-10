@@ -13,9 +13,9 @@ const HISTORY_BODY = "E2E_READONLY_NOTICE_HISTORY_BODY";
 const NOTICE = '[data-testid="v4-workspace-readonly-notice"]';
 const COPY = {
   "zh-CN":
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 ZCode 即可继续使用。",
+    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 Forge 即可继续使用。",
   "en-US":
-    "The workspace directory does not exist or cannot be accessed. You can only view history for now. Restore the directory and restart ZCode to continue.",
+    "The workspace directory does not exist or cannot be accessed. You can only view history for now. Restore the directory and restart Forge to continue.",
 };
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: string): void; setTheme(theme: string): void };
@@ -25,7 +25,7 @@ describe("VP-ROOT-02：目录失效时的会话输入区提示", () => {
   it("冷启动只读历史在原输入区说明原因，目录恢复并重启后恢复输入", async function () {
     this.timeout(240_000);
     const artifact = process.env.SPARK_E2E_ARTIFACT_DIR!;
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "readonly-notice");
+    const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "readonly-notice");
     const primary = join(root, "primary");
     const moved = join(root, "moved");
     await prepareV4ConversationE2E({ skipProvider: true });

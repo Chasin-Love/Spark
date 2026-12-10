@@ -23,8 +23,8 @@ A controlled view belongs to a spark session (key=sessionId). T7 P0: add a side-
 
 ### Contract / IPC (`packages/shared/src/channels.ts`)
 - Add to `PlatformChannels`:
-  - `BrowserViewSetBounds: "zcode:browser-view-set-bounds"`（renderer→main，invoke/send，payload `{key, rect:{x,y,width,height}}`）。
-  - `BrowserViewSetVisible: "zcode:browser-view-set-visible"`（payload `{key, visible}`）。
+  - `BrowserViewSetBounds: "forge:browser-view-set-bounds"`（renderer→main，invoke/send，payload `{key, rect:{x,y,width,height}}`）。
+  - `BrowserViewSetVisible: "forge:browser-view-set-visible"`（payload `{key, visible}`）。
 - Add request/response to the channel type table (response void).
 
 ### main

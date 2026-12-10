@@ -6,7 +6,7 @@
 
 ## Confirmed problem
 
-`origin/staging_backup` is the old-format baseline. The old config stores the Provider outer `enabled`, and the reader reads it correctly from the outer layer or the old `zcode.enabled`. The current `importLegacyPersonalProviderConfig()` does not copy that field when creating new Provider rules, while the shared Resolver uses `rule.enabled ?? true`.
+`origin/staging_backup` is the old-format baseline. The old config stores the Provider outer `enabled`, and the reader reads it correctly from the outer layer or the old `forge.enabled`. The current `importLegacyPersonalProviderConfig()` does not copy that field when creating new Provider rules, while the shared Resolver uses `rule.enabled ?? true`.
 
 ```text
 Old config enabled=false
@@ -20,7 +20,7 @@ The real importer and Resolver were called for an offline in-memory verification
 
 Related entries:
 
-- `packages/services/src/model-provider/legacyZCodeConfigProviderReader.ts`
+- `packages/services/src/model-provider/legacyForgeConfigProviderReader.ts`
 - `packages/services/src/model-provider/legacyPersonalProviderConfigImporter.ts`
 - `packages/provider/src/resolver.ts`
 - `packages/services/test/legacyPersonalProviderConfigImporter.test.ts`

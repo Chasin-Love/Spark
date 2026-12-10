@@ -68,7 +68,7 @@ const BROKEN_SCRIPT = 'const x: number = "s";';
 // The executor's default working directory is ".", which resolves to the vitest process's cwd - that is, this package's directory - so every run
 // would leak dozens of drafts into the source tree (the directory carries its own `*` .gitignore, so git status cannot see them). So every call
 // lands in this temporary directory, which is deleted when the run finishes.
-const TEST_CWD = mkdtempSync(join(tmpdir(), "zcode-create-workflow-permission-"));
+const TEST_CWD = mkdtempSync(join(tmpdir(), "forge-create-workflow-permission-"));
 
 afterAll(() => {
   rmSync(TEST_CWD, { recursive: true, force: true });

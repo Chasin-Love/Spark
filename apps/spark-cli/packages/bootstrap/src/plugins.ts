@@ -1076,9 +1076,9 @@ function applySparsePaths(
  * so the core must not acquire the promise-chain lock again; the public entry provides the lock protection.
  */
 async function restoreBuiltinPluginCore(options: RestoreBuiltinPluginOptions): Promise<void> {
-  const zcodeCuaPluginId = SPARK_CUA_OFFICIAL_PLUGIN_ID;
+  const forgeCuaPluginId = SPARK_CUA_OFFICIAL_PLUGIN_ID;
   if (
-    options.pluginId === zcodeCuaPluginId &&
+    options.pluginId === forgeCuaPluginId &&
     !isSparkCuaInternalFeatureEnabled(options.env ?? process.env)
   ) {
     // Although the overview hides the restore entry, protocol calls can still bypass the UI and write user config.

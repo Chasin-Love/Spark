@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, sparkSessionMessagesResultSchema } from "@spark/shared";
+import { forgeProtocolMethods, sparkSessionMessagesResultSchema } from "@spark/shared";
 import { createSqliteSessionStore } from "@spark/adapters/storage";
 import { createMessageId, createPartId, createProjectId, createSessionId } from "@spark/contracts";
-import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
+import { ForgeProtocolAgentServer } from "../../src/forge-protocol/server.js";
 import type { SparkAppOptions } from "../../src/app/types.js";
-import { createFakeApp } from "../helpers/fake-zcode-app.js";
+import { createFakeApp } from "../helpers/fake-forge-app.js";
 
 const workspace = { workspacePath: "/workspace", workspaceKey: "/workspace" };
-function advertiseAppControl(server: ZCodeProtocolAgentServer, enabled = true) {
+function advertiseAppControl(server: ForgeProtocolAgentServer, enabled = true) {
   server.setNotificationSink((message) => {
     if (
       "id" in message &&
-      message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+      message.method === forgeProtocolMethods.sessionRequestRuntimePreferences
     ) {
       void server.handleMessage({
         id: message.id,
@@ -39,7 +39,7 @@ describe("production protocol session control materialization", () => {
     const filePartId = createPartId("wire-image");
     const toolPartId = createPartId("wire-tool");
     const mediaMetadata = {
-      artifactUri: "zcode-artifact://session/image",
+      artifactUri: "forge-artifact://session/image",
       originalFilename: "sample.png",
     };
     const readArtifact = vi.fn(async () => ({
@@ -49,7 +49,7 @@ describe("production protocol session control materialization", () => {
       sizeBytes: 8,
       truncated: false,
     }));
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => ({ ...fakeApp(options), readToolResultArtifact: readArtifact }),
       cwd: workspace.workspacePath,
       sessionStore: store,
@@ -137,14 +137,14 @@ describe("production protocol session control materialization", () => {
       });
       const restored = await server.handleMessage({
         id: "restore-wire",
-        method: zcodeProtocolMethods.sessionResume,
+        method: forgeProtocolMethods.sessionResume,
         params: { sessionId, workspace },
       });
       expect(restored, JSON.stringify(restored)).toHaveProperty("result");
       readArtifact.mockClear();
       const response = await server.handleMessage({
         id: "read-wire",
-        method: zcodeProtocolMethods.sessionMessages,
+        method: forgeProtocolMethods.sessionMessages,
         params: { sessionId },
       });
       expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -211,7 +211,7 @@ describe("production protocol session control materialization", () => {
       );
       const page = await server.handleMessage({
         id: "read-page",
-        method: zcodeProtocolMethods.sessionMessages,
+        method: forgeProtocolMethods.sessionMessages,
         params: { sessionId, afterMessageId: userId, limit: 1 },
       });
       const parsedPage = sparkSessionMessagesResultSchema.parse(
@@ -227,7 +227,7 @@ describe("production protocol session control materialization", () => {
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const sessionId = createSessionId("read-messages-pages");
     const ids = ["first", "second", "third", "fourth"].map(createMessageId);
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: fakeApp,
       cwd: workspace.workspacePath,
       sessionStore: store,
@@ -268,14 +268,14 @@ describe("production protocol session control materialization", () => {
       }
       const restored = await server.handleMessage({
         id: "restore-pages",
-        method: zcodeProtocolMethods.sessionResume,
+        method: forgeProtocolMethods.sessionResume,
         params: { sessionId, workspace },
       });
       expect(restored, JSON.stringify(restored)).toHaveProperty("result");
       const read = async (params: Record<string, unknown>) => {
         const response = await server.handleMessage({
           id: "read-pages",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: forgeProtocolMethods.sessionMessages,
           params: { sessionId, ...params },
         });
         expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -300,7 +300,7 @@ describe("production protocol session control materialization", () => {
       for (const missing of [reminderId, "msg_missing"]) {
         const response = await server.handleMessage({
           id: "read-missing-cursor",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: forgeProtocolMethods.sessionMessages,
           params: { sessionId, afterMessageId: missing, limit: 1, direction: "forward" },
         });
         expect(response).toHaveProperty("error");
@@ -319,7 +319,7 @@ describe("production protocol session control materialization", () => {
     const deletedId = createSessionId("read-messages-cold-deleted");
     const visible = ["cold-first", "cold-second"].map(createMessageId);
     const reminderId = createMessageId("cold-reminder");
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: fakeApp,
       cwd: workspace.workspacePath,
       sessionStore: store,
@@ -365,7 +365,7 @@ describe("production protocol session control materialization", () => {
       const read = (params: Record<string, unknown>) =>
         server.handleMessage({
           id: "read-cold",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: forgeProtocolMethods.sessionMessages,
           params,
         });
       const cold = await read({ sessionId, limit: 20, direction: "forward" });
@@ -413,7 +413,7 @@ describe("production protocol session control materialization", () => {
       taskType,
       ...(taskType === "fork" ? { parentID: createSessionId("fork-source") } : {}),
     });
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         createdOptions = options;
         return fakeApp(options);
@@ -425,7 +425,7 @@ describe("production protocol session control materialization", () => {
     advertiseAppControl(server);
     const response = await server.handleMessage({
       id: `resume-${taskType}`,
-      method: zcodeProtocolMethods.sessionResume,
+      method: forgeProtocolMethods.sessionResume,
       params: { workspace, sessionId },
     });
     expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -446,7 +446,7 @@ describe("production protocol session control materialization", () => {
     "hides App tools when capabilities are unavailable: %s",
     async (kind) => {
       let createdOptions: SparkAppOptions | undefined;
-      const server = new ZCodeProtocolAgentServer({
+      const server = new ForgeProtocolAgentServer({
         createSparkApp: (options) => {
           createdOptions = options;
           return fakeApp(options);
@@ -465,7 +465,7 @@ describe("production protocol session control materialization", () => {
         });
       const response = await server.handleMessage({
         id: "root",
-        method: zcodeProtocolMethods.sessionCreate,
+        method: forgeProtocolMethods.sessionCreate,
         params: { workspace },
       });
       expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -476,7 +476,7 @@ describe("production protocol session control materialization", () => {
 
   it("does not inherit App control into a parent-linked interactive session", async () => {
     let createdOptions: SparkAppOptions | undefined;
-    const server = new ZCodeProtocolAgentServer({
+    const server = new ForgeProtocolAgentServer({
       createSparkApp: (options) => {
         createdOptions = options;
         return fakeApp(options);
@@ -487,7 +487,7 @@ describe("production protocol session control materialization", () => {
     advertiseAppControl(server);
     const response = await server.handleMessage({
       id: "child",
-      method: zcodeProtocolMethods.sessionCreate,
+      method: forgeProtocolMethods.sessionCreate,
       params: { workspace, parentSessionId: "parent" },
     });
     expect(response).toHaveProperty("result");

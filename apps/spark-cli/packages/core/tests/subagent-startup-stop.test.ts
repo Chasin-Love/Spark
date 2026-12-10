@@ -422,8 +422,8 @@ function createRunnerHarness(options: RunnerHarnessOptions) {
       turnId,
     },
     turnId,
-    workingDirectory: "/tmp/zcode-subagent-startup-stop",
-    workspaceRoot: "/tmp/zcode-subagent-startup-stop",
+    workingDirectory: "/tmp/forge-subagent-startup-stop",
+    workspaceRoot: "/tmp/forge-subagent-startup-stop",
   });
   return { agentId, emitted, log, parentToolCallId, port, request };
 }

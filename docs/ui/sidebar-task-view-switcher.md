@@ -49,7 +49,7 @@ does not take part in sorting, and does not change the priority of the leading 1
 The spinner icon still only recognizes `prewarming/running`, and background work does not light the spinner. Pinned remains an independent structural area, and Grouped still obeys the user's
 persisted explicit `sort_order`; neither is scattered across areas by the running layer.
 
-The `Projects` / `Tasks` second-level sections use the independent renderer-local preference `zcode-sidebar-purpose-section-preferences`, persisting `projectsExpanded`, `conversationsExpanded` and `sectionOrder` respectively; on first use, old-version preference, bad data or unavailable storage, all are expanded by default and arranged as `Projects -> Tasks`.
+The `Projects` / `Tasks` second-level sections use the independent renderer-local preference `forge-sidebar-purpose-section-preferences`, persisting `projectsExpanded`, `conversationsExpanded` and `sectionOrder` respectively; on first use, old-version preference, bad data or unavailable storage, all are expanded by default and arranged as `Projects -> Tasks`.
 
 ## Interaction Layout
 

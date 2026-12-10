@@ -9,7 +9,7 @@ import { WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS } from "#e2e/helpers/web-remote-
 
 async function remoteStatus(): Promise<WebRemoteControlStatus> {
   const raw = await browser.execute(async () =>
-    JSON.stringify(await (window as any).zcode.getWebRemoteControlStatus()),
+    JSON.stringify(await (window as any).forge.getWebRemoteControlStatus()),
   );
   return JSON.parse(raw);
 }
@@ -38,7 +38,7 @@ describe("中国区桌面与手机 Web 共享身份", () => {
         },
         {
           ...WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS,
-          zcodejwttoken: "mobile-own-token",
+          forgejwttoken: "mobile-own-token",
           "oauth:zai:access_token": "mobile-own-upstream",
         },
       );
@@ -52,7 +52,7 @@ describe("中国区桌面与手机 Web 共享身份", () => {
           const frame = JSON.parse(String(raw)) as { type?: string; payload?: unknown };
           const payload =
             frame.type === "data" ? parseWebRemoteControlAppPayload(frame.payload) : null;
-          if (payload?.zcode_type === "bootstrap-response" && payload.success)
+          if (payload?.forge_type === "bootstrap-response" && payload.success)
             state.loadedWorkspace = payload.result.workspaces.some(
               (workspace) => workspace.workspacePath === DEFAULT_WORKSPACE,
             );

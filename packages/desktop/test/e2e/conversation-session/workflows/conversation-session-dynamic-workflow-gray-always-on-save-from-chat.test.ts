@@ -144,7 +144,7 @@ describe("动态工作流 · 从对话保存", () => {
     await pinE2ELocale("zh-CN");
     await rm(WORKFLOWS_DIR, { recursive: true, force: true });
     await mkdir(GLOBAL_DIR, { recursive: true });
-    await writeFile(SHADOWED_FILE, `/* zcode-workflow\ndescription: E2E 全局同名\n*/\nreturn 1;\n`);
+    await writeFile(SHADOWED_FILE, `/* forge-workflow\ndescription: E2E 全局同名\n*/\nreturn 1;\n`);
   });
 
   after(async () => {
@@ -179,9 +179,9 @@ describe("动态工作流 · 从对话保存", () => {
     await approveV4Permission();
     await waitForV4AssistantMessageContaining("E2E_DWS_A_DONE", 60000);
 
-    // File: the `/* zcode-workflow` metadata block + the byte-exact script; name and scope are not written into the file.
+    // File: the `/* forge-workflow` metadata block + the byte-exact script; name and scope are not written into the file.
     const saved = await readFile(WORKFLOW_FILE, "utf-8");
-    expect(saved.startsWith("/* zcode-workflow\n")).toBe(true);
+    expect(saved.startsWith("/* forge-workflow\n")).toBe(true);
     expect(saved.endsWith(`*/\n${SCRIPT_V1}`)).toBe(true);
     expect(saved).toContain("description: E2E 发布前检查");
     expect(saved).toContain("whenToUse: 用户要做发布前检查时");

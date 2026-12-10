@@ -1,9 +1,9 @@
 import { resolveExecutionState, type ModelSelection } from "@spark/shared";
-import { submissionModeSchema, type SubmissionMode } from "@spark/shared/zcode-protocol-v4";
+import { submissionModeSchema, type SubmissionMode } from "@spark/shared/forge-protocol-v4";
 import type { ModelSelectionView } from "@spark/services";
 import { validateModelSelectionOptions } from "@spark/provider";
 import type { ModelSelectionState } from "@/hooks/useModelSelectionView.js";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 
 export interface ComposerSubmissionConfig {
   modelSelection: ModelSelection;

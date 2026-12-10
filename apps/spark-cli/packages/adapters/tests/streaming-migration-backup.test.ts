@@ -13,7 +13,7 @@ const roots: string[] = [];
 const databases: DatabaseSync[] = [];
 const exec = promisify(execFile);
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "zcode-streaming-backup-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-streaming-backup-"));
   roots.push(root);
   return root;
 }

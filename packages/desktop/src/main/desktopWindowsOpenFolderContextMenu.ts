@@ -2,10 +2,10 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { toZhOrEnLocale, type Locale } from "@spark/shared";
 
-// New installs register the Spark key. The `ZCode` key name is kept ONLY as a legacy
+// New installs register the Spark key. The `Forge` key name is kept ONLY as a legacy
 // recognizer so cleanup still finds and removes entries written by historical installs.
 const MENU_KEY_NAME = "Spark.OpenInSpark";
-const LEGACY_MENU_KEY_NAME = "ZCode.OpenInZCode";
+const LEGACY_MENU_KEY_NAME = "Forge.OpenInForge";
 const DIRECTORY_MENU_KEY = `HKCU\\Software\\Classes\\Directory\\shell\\${MENU_KEY_NAME}`;
 const DRIVE_MENU_KEY = `HKCU\\Software\\Classes\\Drive\\shell\\${MENU_KEY_NAME}`;
 // The system context menu only ships Chinese and English; other UI languages use English.
@@ -60,7 +60,7 @@ export function buildWindowsOpenFolderRegistryOperations(options: {
   ]);
 }
 
-/** Decision (his, 6:59 PM): the Explorer right-click entry is removed. Only our own keys are deleted (current Spark pair + legacy `ZCode` pair). */
+/** Decision (his, 6:59 PM): the Explorer right-click entry is removed. Only our own keys are deleted (current Spark pair + legacy `Forge` pair). */
 export function buildWindowsOpenFolderRemoveOperations(): WindowsOpenFolderRegistryOperation[] {
   const legacyKeys = [
     `HKCU\\Software\\Classes\\Directory\\shell\\${LEGACY_MENU_KEY_NAME}`,

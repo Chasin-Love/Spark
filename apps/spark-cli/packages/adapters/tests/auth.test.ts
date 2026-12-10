@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("shared Spark credentials", () => {
   it("clears the associated account when the current global login is cleared", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-clear-associated-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-clear-associated-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
@@ -47,7 +47,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("replaces China-region credentials and associated account when starting a new global login", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-cn-replace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-cn-replace-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
@@ -72,7 +72,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("rejects an old snapshot after the same account logs in again with identical tokens", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-repeat-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-repeat-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     const login = {
       accessToken: "same-token",
@@ -83,20 +83,20 @@ describe("shared Spark credentials", () => {
       await store.saveZaiLoginCredentials(login);
       const expected = await store.loadOAuthSessionSnapshot();
       await store.saveZaiLoginCredentials(login);
-      expect(await store.updateMany({ zcodejwttoken: null }, { expected })).toBe(false);
-      expect(await store.load("zcodejwttoken")).toBe("same-jwt");
+      expect(await store.updateMany({ forgejwttoken: null }, { expected })).toBe(false);
+      expect(await store.load("forgejwttoken")).toBe("same-jwt");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
 
   it("does not decrypt inactive provider leftovers when reading the active session", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-inactive-broken-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-inactive-broken-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
         "oauth:active_provider": "bigmodel",
-        zcodejwttoken: "valid-jwt",
+        forgejwttoken: "valid-jwt",
         "oauth:bigmodel:access_token": "valid-token",
       });
       const raw = JSON.parse(await readFile(store.filePath, "utf8"));
@@ -111,30 +111,30 @@ describe("shared Spark credentials", () => {
   });
 
   it("rejects a stale whole-session update without deleting unchanged sibling fields", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-group-cas-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-group-cas-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
         "oauth:active_provider": "zai",
-        zcodejwttoken: "old",
+        forgejwttoken: "old",
         "oauth:zai:user_info": "same-user",
       });
       const expected = await store.loadMany([
         "oauth:active_provider",
-        "zcodejwttoken",
+        "forgejwttoken",
         "oauth:zai:user_info",
         "oauth:zai:refresh_token",
       ]);
-      await store.save("zcodejwttoken", "new");
+      await store.save("forgejwttoken", "new");
       expect(
         await store.updateMany(
-          { "oauth:active_provider": null, zcodejwttoken: null, "oauth:zai:user_info": null },
+          { "oauth:active_provider": null, forgejwttoken: null, "oauth:zai:user_info": null },
           { expected },
         ),
       ).toBe(false);
       expect(await store.loadMany(Object.keys(expected))).toEqual({
         ...expected,
-        zcodejwttoken: "new",
+        forgejwttoken: "new",
       });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -142,7 +142,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("clears a previous account and stale refresh token when committing a ZAI login", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-switch-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-switch-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
@@ -165,17 +165,17 @@ describe("shared Spark credentials", () => {
   });
 
   it("does not clear the active BigModel JWT when removing inactive ZAI credentials", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-inactive-clear-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-inactive-clear-"));
     const store = createSharedSparkCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       await store.saveMany({
         "oauth:active_provider": "bigmodel",
-        zcodejwttoken: "bigmodel-jwt",
+        forgejwttoken: "bigmodel-jwt",
         "oauth:zai:access_token": "old-zai",
       });
       await store.clearZaiLoginCredentials();
       expect(await store.load("oauth:active_provider")).toBe("bigmodel");
-      expect(await store.load("zcodejwttoken")).toBe("bigmodel-jwt");
+      expect(await store.load("forgejwttoken")).toBe("bigmodel-jwt");
       expect(await store.load("oauth:zai:access_token")).toBeNull();
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -183,7 +183,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("stores ZAI login credentials with z-code compatible encrypted keys", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-"));
 
     try {
       const store = createSharedSparkCredentialStore({
@@ -193,7 +193,7 @@ describe("shared Spark credentials", () => {
 
       await store.saveZaiLoginCredentials({
         accessToken: "zai-access-token",
-        jwtToken: "zcode-jwt-token",
+        jwtToken: "forge-jwt-token",
         user: {
           email: "alice@example.com",
           name: "Alice",
@@ -208,7 +208,7 @@ describe("shared Spark credentials", () => {
       expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.zcodeJwtToken)).toBe("zcode-jwt-token");
+      expect(await store.load(SHARED_SPARK_CREDENTIAL_KEYS.forgeJwtToken)).toBe("forge-jwt-token");
       expect(
         await loadSharedSparkCredential(SHARED_SPARK_CREDENTIAL_KEYS.zaiAccessToken, {
           baseDir: dir,
@@ -221,7 +221,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("reads legacy plaintext credential values", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-"));
     const credentialsDir = join(dir, ".spark", "v2");
     const credentialsPath = join(credentialsDir, "credentials.json");
 
@@ -246,7 +246,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("preserves every key across concurrent read-modify-write mutations", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-concurrent-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-concurrent-"));
     const store = createSharedSparkCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
@@ -267,7 +267,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("deletes a credential only when its expected plaintext value is still current", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-compare-delete-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-compare-delete-"));
     const store = createSharedSparkCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
@@ -286,7 +286,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("publishes a replacement credential and removes legacy keys in one mutation", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-replace-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-replace-"));
     const store = createSharedSparkCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
@@ -310,7 +310,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("preserves every key across independent Node processes", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-processes-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-processes-"));
     const credentialsPath = join(dir, "credentials.json");
     const processCount = 4;
     const keysPerProcess = 8;
@@ -336,7 +336,7 @@ describe("shared Spark credentials", () => {
   }, 15_000);
 
   it("backs up corrupt JSON and refuses to overwrite it", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-corrupt-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-corrupt-"));
     const credentialsPath = join(dir, "credentials.json");
     const store = createSharedSparkCredentialStore({
       env: TEST_ENV,
@@ -372,7 +372,7 @@ describe("shared Spark credentials", () => {
   });
 
   it("deduplicates corrupt credential backups across independent Node processes", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-corrupt-processes-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-corrupt-processes-"));
     const credentialsPath = join(dir, "credentials.json");
 
     try {
@@ -395,7 +395,7 @@ describe("shared Spark credentials path", () => {
   const credentialsFileEnv = "SPARK_CREDENTIALS_FILE";
 
   it("uses the host-assigned credentials file before the data base dir", () => {
-    const assigned = join(tmpdir(), "zcode-server-root", "credentials", "credentials.json");
+    const assigned = join(tmpdir(), "forge-server-root", "credentials", "credentials.json");
     expect(
       resolveSharedSparkCredentialsPath({
         env: { [credentialsFileEnv]: assigned, SPARK_DATA_BASE_DIR: join(tmpdir(), "other") },
@@ -415,7 +415,7 @@ describe("shared Spark credentials path", () => {
   });
 
   it("treats an empty host-assigned file as unset", () => {
-    const dataBaseDir = join(tmpdir(), "zcode-data-base");
+    const dataBaseDir = join(tmpdir(), "forge-data-base");
     expect(
       resolveSharedSparkCredentialsPath({
         env: { [credentialsFileEnv]: "  ", SPARK_DATA_BASE_DIR: dataBaseDir },
@@ -430,7 +430,7 @@ describe("shared Spark credentials path", () => {
   });
 
   it("reads and writes only the host-assigned file", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-auth-assigned-file-"));
+    const dir = await mkdtemp(join(tmpdir(), "forge-auth-assigned-file-"));
     const assigned = join(dir, "server", "credentials", "credentials.json");
     const dataBaseDir = join(dir, "home");
     const env = { ...TEST_ENV, [credentialsFileEnv]: assigned, SPARK_DATA_BASE_DIR: dataBaseDir };
@@ -438,12 +438,12 @@ describe("shared Spark credentials path", () => {
       await mkdir(join(dir, "server", "credentials"), { recursive: true });
       const store = createSharedSparkCredentialStore({ env });
       expect(store.filePath).toBe(assigned);
-      await store.save("zcodejwttoken", "server-owned-token");
+      await store.save("forgejwttoken", "server-owned-token");
 
-      expect(await createSharedSparkCredentialStore({ env }).load("zcodejwttoken")).toBe(
+      expect(await createSharedSparkCredentialStore({ env }).load("forgejwttoken")).toBe(
         "server-owned-token",
       );
-      expect(JSON.parse(await readFile(assigned, "utf-8"))).toHaveProperty("zcodejwttoken");
+      expect(JSON.parse(await readFile(assigned, "utf-8"))).toHaveProperty("forgejwttoken");
       await expect(
         stat(join(dataBaseDir, ".spark", "v2", "credentials.json")),
       ).rejects.toMatchObject({ code: "ENOENT" });
@@ -550,7 +550,7 @@ describe("CLI OAuth client", () => {
       }),
     ]);
     const client = createCliOAuthClient({
-      baseUrl: "https://zcode.example/api/v1/",
+      baseUrl: "https://forge.example/api/v1/",
       httpClient,
       providerId: "zai",
     });
@@ -565,7 +565,7 @@ describe("CLI OAuth client", () => {
 
     expect(httpClient.requests[0]).toMatchObject({
       method: "POST",
-      url: "https://zcode.example/api/v1/oauth/cli/init",
+      url: "https://forge.example/api/v1/oauth/cli/init",
       headers: {
         Authorization: "Bearer poll-token",
         "Content-Type": "application/json",
@@ -574,7 +574,7 @@ describe("CLI OAuth client", () => {
     expect(new TextDecoder().decode(httpClient.requests[0]?.body)).toBe('{"provider":"zai"}');
     expect(httpClient.requests[1]).toMatchObject({
       method: "GET",
-      url: "https://zcode.example/api/v1/oauth/cli/poll/flow-1",
+      url: "https://forge.example/api/v1/oauth/cli/poll/flow-1",
       headers: {
         Authorization: "Bearer poll-token",
       },
@@ -622,7 +622,7 @@ describe("Coding Plan API key resolver", () => {
         jsonResponse({ code: 200, data: [] }),
         jsonResponse({
           code: 200,
-          data: { apiKey: "key", name: "zcode-api-key" },
+          data: { apiKey: "key", name: "forge-api-key" },
         }),
         jsonResponse({
           code: 200,
@@ -645,14 +645,14 @@ describe("Coding Plan API key resolver", () => {
       expect(issuance.url).toMatch(/\/api_keys\/key\/access_tokens$/);
       expect(issuance.method).toBe("POST");
       expect(JSON.parse(new TextDecoder().decode(issuance.body))).toMatchObject({
-        clientType: "zcode",
+        clientType: "forge",
       });
       const create = httpClient.requests.find(
         (request) => request.method === "POST" && request.url.endsWith("/api_keys"),
       );
       expect(create).toBeDefined();
       expect(JSON.parse(new TextDecoder().decode(create!.body))).toEqual({
-        name: "zcode-api-key",
+        name: "forge-api-key",
         usageScene: 1,
       });
     },
@@ -675,7 +675,7 @@ describe("Coding Plan API key resolver", () => {
           ],
         },
       }),
-      jsonResponse({ code: 200, data: [{ apiKey: "key", name: "zcode-api-key" }] }),
+      jsonResponse({ code: 200, data: [{ apiKey: "key", name: "forge-api-key" }] }),
       jsonResponse({
         code: 200,
         data: {
@@ -713,7 +713,7 @@ describe("Coding Plan API key resolver", () => {
         code: 200,
         data: {
           apiKey: "zai-api-key",
-          name: "zcode-api-key",
+          name: "forge-api-key",
         },
       }),
       jsonResponse({
@@ -750,7 +750,7 @@ describe("Coding Plan API key resolver", () => {
         data: [
           {
             apiKey: "bigmodel-api-key",
-            name: "zcode-api-key",
+            name: "forge-api-key",
           },
         ],
       }),
@@ -789,7 +789,7 @@ describe("Coding Plan API key resolver", () => {
         data: [
           {
             apiKey: "bigmodel-api-key",
-            name: "zcode-api-key",
+            name: "forge-api-key",
           },
         ],
       }),
@@ -841,7 +841,7 @@ describe("BigModel OAuth client", () => {
     const tokenSet = await client.exchangeCode({ code: "auth-code" });
 
     expect(authorizeUrl).toContain("https://bigmodel.cn/login?");
-    expect(authorizeUrl).toContain("appId=zcode");
+    expect(authorizeUrl).toContain("appId=forge");
     expect(authorizeUrl).toContain("state=state-1");
     expect(tokenSet).toEqual({
       accessToken: "bigmodel-access-token",
@@ -925,7 +925,7 @@ function jsonResponse(body: unknown, status = 200): HttpClientResponse {
     },
     status,
     statusText: status === 200 ? "OK" : "Error",
-    url: "https://zcode.example/api/v1",
+    url: "https://forge.example/api/v1",
   };
 }
 

@@ -15,7 +15,7 @@ import {
   type DynamicWorkflowRunSnapshot,
   type SessionEvent,
 } from "@spark/contracts";
-import { workflowNotificationMetaSchema } from "@spark/shared/zcode-protocol-v4";
+import { workflowNotificationMetaSchema } from "@spark/shared/forge-protocol-v4";
 import { AgentRuntime } from "../src/index.js";
 import { InMemoryRuntimeTaskRegistry } from "../src/runtime-task/registry.js";
 import { BackgroundTaskTracker } from "../src/tool/executor/background-tasks.js";
@@ -69,7 +69,7 @@ function makeRuntime(name: string): {
   const terminal = makeTerminalQueue();
   const runtime = new AgentRuntime(
     createSessionId(name),
-    { agentName: "dwf-track-test", workingDirectory: "/tmp/zcode-dwf-track" },
+    { agentName: "dwf-track-test", workingDirectory: "/tmp/forge-dwf-track" },
     {
       eventStore: createTestSessionEventStore(),
       modelAdapter: {} as never,

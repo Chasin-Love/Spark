@@ -89,14 +89,14 @@ interface V8CoveragePayload {
       url?: string | null;
     }
   >;
-  "zcode-e2e-normalized-source-map-root"?: string;
+  "forge-e2e-normalized-source-map-root"?: string;
 }
 
 const COVERAGE_ENABLED_VALUE = "1";
 const DOMAINS: E2ENodeCoverageDomain[] = ["main", "host", "cli"];
 const SOURCE_EXTENSIONS = [".cjs", ".cts", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx"];
-const SOURCE_MAP_CACHE_INDEX_MARKER = ".zcode-source-map-cache-index-v2.marker";
-const COMPACTED_FILE_INDEX_MARKER = ".zcode-compacted-coverage-files-v1.marker";
+const SOURCE_MAP_CACHE_INDEX_MARKER = ".forge-source-map-cache-index-v2.marker";
+const COMPACTED_FILE_INDEX_MARKER = ".forge-compacted-coverage-files-v1.marker";
 
 export function createE2ENodeCoverageCollector(
   options: E2ENodeCoverageCollectorOptions,
@@ -194,7 +194,7 @@ export function compactV8CoverageDirectory(params: {
     } catch {
       continue;
     }
-    if (payload["zcode-e2e-normalized-source-map-root"] === normalizedSourceMapRoot) {
+    if (payload["forge-e2e-normalized-source-map-root"] === normalizedSourceMapRoot) {
       compactedFileNames.add(rawFileName);
       compactedFileIndexChanged = true;
       continue;
@@ -203,7 +203,7 @@ export function compactV8CoverageDirectory(params: {
     normalizeV8CoveragePayload(payload, params.sourceMapRoot, {
       excludeSourceMapUrls: retainedSourceMapUrls,
     });
-    payload["zcode-e2e-normalized-source-map-root"] = normalizedSourceMapRoot;
+    payload["forge-e2e-normalized-source-map-root"] = normalizedSourceMapRoot;
     const retainedByThisFile = Object.keys(payload["source-map-cache"] ?? {});
     // Bug root cause: V8 re-persists the whole bundle
     // source map for every short-lived Electron/Host/CLI process, and the full run (including manual-review) can exceed a hundred GB before finalize. Right after the process exits,
@@ -437,7 +437,7 @@ function writeNodeIstanbulReports(params: {
     if (loadedPaths.has(normalizePath(resolve(sourceFile)))) continue;
     try {
       const instrumenter = createInstrumenter({
-        coverageVariable: "__zcode_e2e_node_baseline__",
+        coverageVariable: "__forge_e2e_node_baseline__",
         parserPlugins: ["typescript", "jsx"],
         produceSourceMap: false,
       });

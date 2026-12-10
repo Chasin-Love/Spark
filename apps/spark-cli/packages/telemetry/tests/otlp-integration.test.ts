@@ -49,7 +49,7 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
         runtimeDistribution: "packaged",
         runtimeSurface: "desktop_local_host",
         serviceInstanceId: "instance-1",
-        serviceName: "zcode-cli-agent",
+        serviceName: "forge-cli-agent",
       },
     });
     closeOwner = async () => {
@@ -141,12 +141,12 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
       ]),
     );
     expect(attributes).toMatchObject({
-      "service.name": "zcode-cli-agent",
+      "service.name": "forge-cli-agent",
       "service.version": "0.16.1",
-      "zcode.device.installation_id": "installation-1",
-      "zcode.product.version": "3.6.1",
-      "zcode.telemetry.schema_owner": "cli",
-      "zcode.telemetry.schema_version": 6,
+      "forge.device.installation_id": "installation-1",
+      "forge.product.version": "3.6.1",
+      "forge.telemetry.schema_owner": "cli",
+      "forge.telemetry.schema_version": 6,
     });
     const spanNames = decoded.resourceSpans
       .flatMap((item) => item.scopeSpans)
@@ -172,12 +172,12 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
       ]),
     );
     expect(metricResourceAttributes).toMatchObject({
-      "service.name": "zcode-cli-agent",
+      "service.name": "forge-cli-agent",
       "service.version": "0.16.1",
-      "zcode.product.version": "3.6.1",
-      "zcode.telemetry.schema_version": 6,
+      "forge.product.version": "3.6.1",
+      "forge.telemetry.schema_version": 6,
     });
-    expect(metricResourceAttributes["zcode.device.installation_id"]).toBeUndefined();
+    expect(metricResourceAttributes["forge.device.installation_id"]).toBeUndefined();
     expect(metricResourceAttributes["service.instance.id"]).toBeUndefined();
     const metricNames = decodedMetrics.resourceMetrics
       .flatMap((item) => item.scopeMetrics)
@@ -185,13 +185,13 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
       .map((item) => item.name);
     expect(metricNames).toEqual(
       expect.arrayContaining([
-        "zcode.agent.turn.duration",
-        "zcode.agent.step.duration",
-        "zcode.model.attempt.duration",
-        "zcode.model.attempt.time_to_first_content",
-        "zcode.model.attempt.tokens",
-        "zcode.model.call.attempts",
-        "zcode.model.call.duration",
+        "forge.agent.turn.duration",
+        "forge.agent.step.duration",
+        "forge.model.attempt.duration",
+        "forge.model.attempt.time_to_first_content",
+        "forge.model.attempt.tokens",
+        "forge.model.call.attempts",
+        "forge.model.call.duration",
       ]),
     );
     const metricAttributeKeys = decodedMetrics.resourceMetrics
@@ -205,10 +205,10 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
       .flatMap((point) => point.attributes.map((attribute) => attribute.key));
     expect(metricAttributeKeys).not.toEqual(
       expect.arrayContaining([
-        "zcode.device.installation_id",
-        "zcode.execution.session_id",
-        "zcode.execution.turn_id",
-        "zcode.model_attempt.request_id",
+        "forge.device.installation_id",
+        "forge.execution.session_id",
+        "forge.execution.turn_id",
+        "forge.model_attempt.request_id",
       ]),
     );
   });
@@ -236,7 +236,7 @@ describe("ARMS-compatible OTLP/HTTP V4", () => {
         runtimeDistribution: "packaged",
         runtimeSurface: "desktop_local_host",
         serviceInstanceId: "instance-unsampled",
-        serviceName: "zcode-cli-agent",
+        serviceName: "forge-cli-agent",
       },
       traceSampleRatio: 0,
     });

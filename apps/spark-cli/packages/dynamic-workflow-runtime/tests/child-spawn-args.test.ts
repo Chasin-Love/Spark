@@ -188,7 +188,7 @@ describe("sandbox child spawn strategy", () => {
     // The stand-in script only accepts argv.length === 3, so one extra token makes it fail its own check - which exactly proves
     // "prefix passes through verbatim, entry path last" does not hold by coincidence.
     const { settlement } = await runOnce({
-      childSpawn: { argsPrefix: [standIn, "__zcode-dwf-child"] },
+      childSpawn: { argsPrefix: [standIn, "__forge-dwf-child"] },
       timeoutMs: 20000,
     });
 
@@ -196,7 +196,7 @@ describe("sandbox child spawn strategy", () => {
     expect(settlement).toMatchObject({ status: "stopped", reason: "interrupted" });
     expect(spawnCalls[0]!.args).toEqual([
       standIn,
-      "__zcode-dwf-child",
+      "__forge-dwf-child",
       expect.stringMatching(/run\.mjs$/),
     ]);
   });

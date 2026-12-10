@@ -207,13 +207,13 @@ async function counts() {
   const workspaceScopes = await browser.execute(() => {
     const store = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __forgeTabStoreE2E?: {
           getState(): {
             tabs: Array<{ type: string; workspacePath?: string; workspaceIdentity?: string }>;
           };
         };
       }
-    ).__zcodeTabStoreE2E;
+    ).__forgeTabStoreE2E;
     if (!store) throw new Error("E2E tab store unavailable");
     return store
       .getState()
@@ -638,7 +638,7 @@ describe(`${marker}: 设置内连接独立完成`, () => {
     await card.$('[data-remote-connection-status="offline"]').waitForExist({ timeout: 30_000 });
 
     // Change the host to an unresolvable .invalid domain; after connecting a real ENOTFOUND gives the "Edit host" action.
-    const missingHost = "zcode-e2e-missing.invalid";
+    const missingHost = "forge-e2e-missing.invalid";
     await selectRemoteDeviceMenuItem(cardSourceId, ["编辑", "Edit"], marker);
     await $(editConnectionDialog).waitForDisplayed();
     await replaceInputValue(

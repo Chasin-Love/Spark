@@ -4,7 +4,7 @@
 // (the subscription needs applySessionEvent, which in turn needs the setters of this hook; putting them together would loop).
 import React from "react";
 import type { TuiCopy } from "@spark/i18n";
-import type { WorkflowRunProgressEnvelope } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunProgressEnvelope } from "@spark/shared/forge-protocol-v4";
 import type { Message } from "./app-model.js";
 import type { TuiOptions } from "./types.js";
 import { useWorkflowRunSeeding } from "./app-workflow-seed.js";

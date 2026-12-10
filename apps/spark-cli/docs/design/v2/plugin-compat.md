@@ -23,11 +23,11 @@ Official plugins are built as workspace packages, including
 `packages/browser-use-plugin`, `packages/ios-simulator-plugin`,
 `packages/android-emulator-plugin`, and content-only packages such as
 `packages/document-skills-plugin`, `packages/skill-creator-plugin`,
-`packages/zcode-guide-plugin`, and `packages/restore-legacy-sessions-plugin`,
+`packages/forge-guide-plugin`, and `packages/restore-legacy-sessions-plugin`,
 but runtime plugin loading does not execute from those workspace paths and does
 not import plugin code into the Spark app bundle. Spark seeds first-party plugin
 files into the official plugin cache under
-`~/.spark/cli/plugins/cache/zcode-plugins-official/...` and executes plugin MCP
+`~/.spark/cli/plugins/cache/spark-plugins-official/...` and executes plugin MCP
 servers from that cache. Users only enable or disable each capability.
 
 The Android Emulator plugin P0 supports macOS and Windows only. Linux hosts are
@@ -67,9 +67,9 @@ version.
 - Catalog `componentTypes` may advertise `extension`. The CLI passes it through
   to `availablePlugins[].componentTypes` exactly like `ui`. Like `ui`, it is
   only a catalog claim; installed capability comes from the installed manifest.
-- A catalog entry may carry `extensionSummary: { engines: { zcode }, grants }`.
+- A catalog entry may carry `extensionSummary: { engines: { forge }, grants }`.
   The CLI reads it from the raw entry on every overview (old manifest caches
-  need no migration). It keeps the entry only when `engines.zcode` is a
+  need no migration). It keeps the entry only when `engines.forge` is a
   non-empty string, keeps only string `grants` (default `[]`), and drops every
   other key. It does not validate the range syntax.
 - Manifest synthesis for entries without `plugin.json`
@@ -100,47 +100,47 @@ Spark stores plugin state under the CLI storage root:
 ~/.spark/cli/plugins/
   installed_plugins.json
   marketplaces/
-    zcode-plugins-official/
+    spark-plugins-official/
       marketplace.json
   cache/
-    zcode-plugins-official/
+    spark-plugins-official/
       android-emulator/
         0.1.0/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           .claude-plugin/plugin.json
           .mcp.json
           skills/
           commands/
       ios-simulator/
         0.1.0/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           .claude-plugin/plugin.json
           .mcp.json
           skills/
           commands/
       browser-use/
         0.3.0/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           skills/
           docs/
       document-skills/
         0.1.4/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           agents/
           skills/
       skill-creator/
         0.1.0/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           skills/
       restore-legacy-sessions/
         0.1.0/
-          .zcode-plugin/plugin.json
+          .forge-plugin/plugin.json
           skills/
           commands/
   data/
-    android-emulator@zcode-plugins-official/
-    ios-simulator@zcode-plugins-official/
-    restore-legacy-sessions@zcode-plugins-official/
+    android-emulator@spark-plugins-official/
+    ios-simulator@spark-plugins-official/
+    restore-legacy-sessions@spark-plugins-official/
 ```
 
 `cache` contains plugin code and static assets. It is version-scoped and can be
@@ -186,7 +186,7 @@ There is no separate unregister step.
 Uninstall is idempotent: removing a plugin id that is not installed is a no-op
 that reports nothing was removed, rather than an error.
 
-The built-in marketplace name is `zcode-plugins-official`.
+The built-in marketplace name is `spark-plugins-official`.
 
 Explicit installation requires the requested plugin entry in the local catalog.
 If the manifest or requested entry is missing, the installer loads the registered
@@ -288,19 +288,19 @@ The normal seeding layout is:
 
 ```text
 packages/android-emulator-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/android-emulator/0.1.1/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/android-emulator/0.1.1/
 packages/ios-simulator-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/ios-simulator/0.1.0/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/ios-simulator/0.1.0/
 packages/browser-use-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/browser-use/0.3.0/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/browser-use/0.3.0/
 packages/document-skills-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/document-skills/0.1.4/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/document-skills/0.1.4/
 packages/restore-legacy-sessions-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/restore-legacy-sessions/0.1.0/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/restore-legacy-sessions/0.1.0/
 packages/skill-creator-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/skill-creator/0.1.0/
-packages/zcode-guide-plugin/
-  -> ~/.spark/cli/plugins/cache/zcode-plugins-official/zcode-guide/0.3.0/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/skill-creator/0.1.0/
+packages/forge-guide-plugin/
+  -> ~/.spark/cli/plugins/cache/spark-plugins-official/forge-guide/0.3.0/
 ```
 
 `packages/bundled-skills/` is deliberately absent from this list: it is the CLI's
@@ -370,15 +370,15 @@ exists, and does not fail session startup or session resume. `EXDEV` is not
 retried, because it does not go away on retry.
 
 For bundled official plugins only, Spark rewrites the seeded
-`.zcode-plugin/plugin.json` MCP server command at seed time. The rewritten
+`.forge-plugin/plugin.json` MCP server command at seed time. The rewritten
 command launches the current Spark executable through the hidden
-`__zcode-plugin-host` entrypoint and asks it to import the cached MCP server file
+`__forge-plugin-host` entrypoint and asks it to import the cached MCP server file
 and call its exported `main()` function. In a SEA build this means the official
 plugin MCP servers run on the SEA-embedded Node.js runtime, but each server
 module is still loaded from
-`~/.spark/cli/plugins/cache/zcode-plugins-official/...`.
+`~/.spark/cli/plugins/cache/spark-plugins-official/...`.
 
-The CLI main entry dispatches `__zcode-plugin-host` before importing the Agent
+The CLI main entry dispatches `__forge-plugin-host` before importing the Agent
 command runner or provider initialization. It retains environment sanitization,
 SEA runtime tool preparation, product broker authorization, argument forwarding,
 and the existing success/failure shutdown policy. Hosted server arguments are
@@ -400,18 +400,18 @@ A plugin id is:
 
 Session/local development plugin directories use the marketplace `inline`, for
 example `ios-simulator@inline`. Official bundled plugins use
-`zcode-plugins-official`.
+`spark-plugins-official`.
 
 The bundled official capabilities use these ids:
 
 ```text
-android-emulator@zcode-plugins-official
-browser-use@zcode-plugins-official
-document-skills@zcode-plugins-official
-ios-simulator@zcode-plugins-official
-restore-legacy-sessions@zcode-plugins-official
-skill-creator@zcode-plugins-official
-zcode-guide@zcode-plugins-official
+android-emulator@spark-plugins-official
+browser-use@spark-plugins-official
+document-skills@spark-plugins-official
+ios-simulator@spark-plugins-official
+restore-legacy-sessions@spark-plugins-official
+skill-creator@spark-plugins-official
+forge-guide@spark-plugins-official
 ```
 
 P0 enablement is config-driven:
@@ -422,16 +422,16 @@ P0 enablement is config-driven:
     "enabled": true,
     "dirs": ["/absolute/path/to/plugin"],
     "enabledPlugins": {
-      "android-emulator@zcode-plugins-official": true,
-      "ios-simulator@zcode-plugins-official": true,
-      "restore-legacy-sessions@zcode-plugins-official": true
+      "android-emulator@spark-plugins-official": true,
+      "ios-simulator@spark-plugins-official": true,
+      "restore-legacy-sessions@spark-plugins-official": true
     },
     "options": {
-      "android-emulator@zcode-plugins-official": {
+      "android-emulator@spark-plugins-official": {
         "default_avd": "medium_phone",
         "api_level": "35"
       },
-      "ios-simulator@zcode-plugins-official": {
+      "ios-simulator@spark-plugins-official": {
         "default_device": "iPhone 16"
       }
     }
@@ -452,10 +452,10 @@ User level and project level are migrated separately, see [Visualize loading bou
 
 For a plugin root, Spark reads the first manifest that exists:
 
-1. `.zcode-plugin/plugin.json`
+1. `.forge-plugin/plugin.json`
 2. `.claude-plugin/plugin.json`
 
-`.zcode-plugin/plugin.json` intentionally uses the same field names as Claude
+`.forge-plugin/plugin.json` intentionally uses the same field names as Claude
 Code. P0 supports these fields:
 
 - `name`
@@ -469,7 +469,7 @@ Code. P0 supports these fields:
 - `userConfig`
 
 The selected manifest may contain MCP configuration directly in `mcpServers`.
-This is the preferred override point when `.zcode-plugin/plugin.json` needs
+This is the preferred override point when `.forge-plugin/plugin.json` needs
 Spark-specific runtime wiring while `.claude-plugin/plugin.json` and `.mcp.json`
 remain Claude-compatible.
 
@@ -593,7 +593,7 @@ Spark loads MCP server config from both:
 2. `manifest.mcpServers`
 
 `manifest.mcpServers` may be either an inline object or a relative path to an
-MCP config file. It is valid inside `.zcode-plugin/plugin.json`, for example:
+MCP config file. It is valid inside `.forge-plugin/plugin.json`, for example:
 
 ```json
 {
@@ -610,7 +610,7 @@ MCP config file. It is valid inside `.zcode-plugin/plugin.json`, for example:
 
 Manifest `mcpServers` wins on server-name collisions. That means a plugin can
 keep a Claude-compatible `.mcp.json` for Claude Code and put a Spark-specific
-MCP command in `.zcode-plugin/plugin.json`.
+MCP command in `.forge-plugin/plugin.json`.
 
 A `.mcp.json` file may use Claude's wrapper shape:
 
@@ -626,7 +626,7 @@ A `.mcp.json` file may use Claude's wrapper shape:
 ```
 
 A plugin MCP server runs once per session by default. Official plugins
-(`zcode-plugins-official`) may declare `"isolation": "workspace"` to share one
+(`spark-plugins-official`) may declare `"isolation": "workspace"` to share one
 process among all sessions of a workspace; such a server must keep its own state
 apart per session using the host's `_meta.session_id` (the document viewer
 plugins do, see `docs/plugins/2026-10-15-office-viewer-builtin-panels-spec.md`
@@ -675,7 +675,7 @@ placeholder.
 
 Arbitrary process environment variables are intentionally not expanded in
 model-visible or process-list-visible fields such as `command`, `args`, `cwd`,
-`url`, OAuth `clientId`, or OAuth `scope`. Existing `ZCODE_*` runtime wiring
+`url`, OAuth `clientId`, or OAuth `scope`. Existing `FORGE_*` runtime wiring
 variables remain available in those fields for backward compatibility.
 
 `userConfig` defaults are used when no explicit trusted plugin option exists. Repository
@@ -700,7 +700,7 @@ Sensitive values (`userConfig[key].sensitive === true`) and ordinary values are 
 
 - The workspace config can go into Git, and the token would be committed.
 - The user config is often copied, pasted and synced, and the token goes out with it.
-- When `plugins/list` projects, sensitive values are already filtered (`bootstrap/src/zcode-protocol/plugins.ts`),
+- When `plugins/list` projects, sensitive values are already filtered (`bootstrap/src/forge-protocol/plugins.ts`),
   but the file itself is still plaintext.
 
 ### Design
@@ -728,7 +728,7 @@ arguments, environment variables or request addresses, and the identity of an in
 ```
 
 - `<workspace root>` is the absolute path of the directory where the workspace config lives, that is the baseDir of the project config file
-  (`<dir>/.spark/config.json` and `<dir>/zcode.json` are both `<dir>`). The comparison rule is the same as
+  (`<dir>/.spark/config.json` and `<dir>/forge.json` are both `<dir>`). The comparison rule is the same as
   `normalizePluginConfigPathForComparison`; when writing, the key stores the normalized path.
 - The read layers correspond one to one with `config.json`: the user layer is read with the user config (not read when the user config is skipped);
   each discovered project config file is a workspace layer, and its baseDir is used to find the entry in the private file.
@@ -805,8 +805,8 @@ The `settings` capability of the extension host needs this plugin's sensitive va
 
 > Status: implemented (extension host P2c). For the overall design see
 > [Extension host](../../../../../docs/plugins/extension-host.md) §16.6.
-> Code: `bootstrap/src/zcode-protocol/plugin-mention-items.ts`; the wire format is in
-> `packages/shared/src/zcode-protocol/plugin-host-queries/contract.ts`。
+> Code: `bootstrap/src/forge-protocol/plugin-mention-items.ts`; the wire format is in
+> `packages/shared/src/forge-protocol/plugin-host-queries/contract.ts`。
 
 The `tool` target of the manifest `slots["composer.mention"]` is executed by the CLI. The Window Host reads the manifest and validates entries,
 and the CLI is only responsible for calling the tool in the session and validating the result. The CLI does not parse `slots`.
@@ -815,7 +815,7 @@ and the CLI is only responsible for calling the tool in the session and validati
   returning `{ items }`. `tool` is the raw tool name on the plugin's MCP server (not the
   `mcp__...` name visible to the model). `query` can be an empty string, at most 1000 characters.
 - Executed only on a session in memory: it does not start or resume a session, and does not create a new MCP connection. When the session is not in memory ->
-  `-32004` (`zcodeProtocolErrorCodes.sessionUnavailable`). A draft uses the App's warm-up session.
+  `-32004` (`forgeProtocolErrorCodes.sessionUnavailable`). A draft uses the App's warm-up session.
 - The plugin identity is taken from the plugin catalog frozen when the session was created (`getPluginReferenceCatalog()`). When the plugin is not in the
   catalog, not enabled, or conflicts with a same-name plugin (`conflictingPluginIds` non-empty) ->
   `plugin_mention_plugin_unavailable`。
@@ -950,7 +950,7 @@ operation through an Uninstall control with a confirmation dialog.
   user-configured enablement.
 - Official plugin seeding is data-driven from the bundled plugin definition
   list. Adding another official plugin requires a workspace package with a
-  `.zcode-plugin/plugin.json`, SEA asset inclusion through the same official
+  `.forge-plugin/plugin.json`, SEA asset inclusion through the same official
   plugin manifest, Electron/remote asset staging entries, and service-side
   default-enabled mirrors when the plugin is content-only and default-enabled.
   Runtime-backed plugins must also include a Node-built `dist/mcp/server.js`.
@@ -966,7 +966,7 @@ operation through an Uninstall control with a confirmation dialog.
 
 Minimum P0 coverage:
 
-- Prefers `.zcode-plugin/plugin.json` over `.claude-plugin/plugin.json`.
+- Prefers `.forge-plugin/plugin.json` over `.claude-plugin/plugin.json`.
 - Loads local plugin `skills`, `commands`, and `.mcp.json`.
 - Infers stdio MCP type when `command` is present.
 - Expands Claude and Spark plugin variables.

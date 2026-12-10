@@ -5,7 +5,7 @@ import { openFirstBrowserTab, clickCloseButton } from "#e2e/helpers/browser-side
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
 type ScopeStoreWindow = Window & {
-  __zcodeSessionStoreE2E?: {
+  __forgeSessionStoreE2E?: {
     getState(): {
       workspaces: Record<string, { activeTaskId: string | null }>;
       setActiveTaskId(path: string, id: string): void;
@@ -95,7 +95,7 @@ describe("Side pane scope（manual review）", () => {
 
 async function switchConversation(owner: string) {
   await browser.execute((id) => {
-    const store = (window as ScopeStoreWindow).__zcodeSessionStoreE2E;
+    const store = (window as ScopeStoreWindow).__forgeSessionStoreE2E;
     if (!store) throw new Error("Missing E2E store bridge");
     const state = store.getState();
     const workspace = Object.keys(state.workspaces)[0];
@@ -105,7 +105,7 @@ async function switchConversation(owner: string) {
   // The scope effect picks the visible tab uniformly after the current store updates, with no fixed delay.
   await browser.waitUntil(async () =>
     browser.execute((id) => {
-      const state = (window as ScopeStoreWindow).__zcodeSessionStoreE2E!.getState();
+      const state = (window as ScopeStoreWindow).__forgeSessionStoreE2E!.getState();
       return Object.values(state.workspaces)[0]?.activeTaskId === id;
     }, owner),
   );

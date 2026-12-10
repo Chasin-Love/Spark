@@ -1,7 +1,7 @@
 // RET-012: when the in-memory store evicts a sealed turn, model_request is slimmed to messageCount; the mapped result must match the complete payload.
 import { describe, expect, it } from "vitest";
 import { SessionEventType, createSessionEvent, type SessionId } from "@spark/contracts";
-import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
+import { mapSessionEvent } from "../src/forge-protocol/session-mapper.js";
 
 const sessionId = "session_mapper_model_request" as SessionId;
 

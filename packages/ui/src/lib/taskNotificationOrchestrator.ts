@@ -5,7 +5,7 @@ import type {
   SessionPhase,
   SessionSummary,
   UserInputRequestPayload,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { IntlInstance } from "@/i18n/index.js";
 
 type FormatMessage = IntlInstance["formatMessage"];

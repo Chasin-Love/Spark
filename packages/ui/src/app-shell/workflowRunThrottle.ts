@@ -9,7 +9,7 @@
  * "the moment this state was first seen". Registration is by object identity (WeakMap): the reducer keeps the same object
  * reference for an unchanged `concurrency`, and once a new event replaces it, it is a new object, re-registered. This is not in the protocol because it is a local observation, not an engine fact.
  */
-import type { WorkflowRunConcurrency, WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunConcurrency, WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { isWorkflowRunConfigurable } from "@/components/workflow-timeline/workflowRunSettings.js";
 import type { WorkflowRunEventItem, WorkflowRunEventLine } from "./workflowRunPanel.js";
 

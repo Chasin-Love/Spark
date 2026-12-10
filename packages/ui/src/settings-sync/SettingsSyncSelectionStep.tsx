@@ -30,8 +30,8 @@ function agentsWithCategory(
 
 function formatAgentName(agent: string, intl: ReturnType<typeof useSparkIntl>["intl"]): string {
   switch (agent) {
-    case "zcode":
-      return intl.formatMessage({ id: "settingsSync.agent.zcode" });
+    case "forge":
+      return intl.formatMessage({ id: "settingsSync.agent.forge" });
     case "claudeCode":
       return intl.formatMessage({ id: "settingsSync.agent.claudeCode" });
     case "codexCli":

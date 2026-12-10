@@ -9,7 +9,7 @@ Follow the checklist below strictly when making tool calls with the `Bash` tool.
 3. Execute strictly in series: go one by one in the order S1, S2, S3 ..., and send the next Bash tool call only after the previous Bash tool result has returned. Optional cases that do not apply to the platform can be skipped.
 4. Unless a case writes its own tool parameters, pass only `command` and `description`.
 5. Do not use other tools such as `Read` / `Grep` / `Glob` / `Edit` / `Write` / `Agent` / `WebSearch`.
-6. Apart from `/tmp/zcode-bash-shell-profile-*` and `/tmp/zcode-bash-shell-profile-last-*`, do not create or modify other test files.
+6. Apart from `/tmp/forge-bash-shell-profile-*` and `/tmp/forge-bash-shell-profile-last-*`, do not create or modify other test files.
 7. Even if a command returns non-zero, keep executing the later Bash tool calls.
 8. After execution is complete, reply with only one line: `DONE`.
 
@@ -57,7 +57,7 @@ Tool parameters: `timeout: 3000`
 {
   "description": "Confirm stdin closes without blocking",
   "timeout": 3000,
-  "command": "cat >/tmp/zcode-bash-shell-profile-stdin.txt\nprintf 'CASE05 after-cat\\n'"
+  "command": "cat >/tmp/forge-bash-shell-profile-stdin.txt\nprintf 'CASE05 after-cat\\n'"
 }
 ```
 
@@ -66,7 +66,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Set persisted working directory inside workspace",
-  "command": "START=\"$(pwd -P)\"\nif [ -d \"$START/apps/spark-cli\" ]; then\n  NEXT=\"$START/apps/spark-cli\"\nelif [ -d \"$START/packages/core\" ]; then\n  NEXT=\"$START/packages/core\"\nelif [ -d \"$START/src\" ]; then\n  NEXT=\"$START/src\"\nelse\n  NEXT=\"$START\"\nfi\nprintf '%s\\n' \"$START\" > /tmp/zcode-bash-shell-profile-last-start-cwd\nprintf '%s\\n' \"$NEXT\" > /tmp/zcode-bash-shell-profile-last-inside-cwd\ncd \"$NEXT\"\nprintf 'CASE06 start=%s\\n' \"$START\"\nprintf 'CASE06 pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE06 cwd-set-inside\\n'"
+  "command": "START=\"$(pwd -P)\"\nif [ -d \"$START/apps/spark-cli\" ]; then\n  NEXT=\"$START/apps/spark-cli\"\nelif [ -d \"$START/packages/core\" ]; then\n  NEXT=\"$START/packages/core\"\nelif [ -d \"$START/src\" ]; then\n  NEXT=\"$START/src\"\nelse\n  NEXT=\"$START\"\nfi\nprintf '%s\\n' \"$START\" > /tmp/forge-bash-shell-profile-last-start-cwd\nprintf '%s\\n' \"$NEXT\" > /tmp/forge-bash-shell-profile-last-inside-cwd\ncd \"$NEXT\"\nprintf 'CASE06 start=%s\\n' \"$START\"\nprintf 'CASE06 pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE06 cwd-set-inside\\n'"
 }
 ```
 
@@ -75,7 +75,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Use persisted working directory",
-  "command": "printf 'CASE07 pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE07 saved=%s\\n' \"$(cat /tmp/zcode-bash-shell-profile-last-inside-cwd)\"\nprintf 'CASE07 cwd-persisted-inside\\n'"
+  "command": "printf 'CASE07 pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE07 saved=%s\\n' \"$(cat /tmp/forge-bash-shell-profile-last-inside-cwd)\"\nprintf 'CASE07 cwd-persisted-inside\\n'"
 }
 ```
 
@@ -84,7 +84,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Fail after changing directory",
-  "command": "FAILED_OUT=\"/tmp/zcode-bash-shell-profile-failed-cwd-${USER:-user}-$(date +%s)-$$\"\nmkdir -p \"$FAILED_OUT\"\ncd \"$FAILED_OUT\"\nprintf 'CASE08 before-fail-pwd=%s\\n' \"$(pwd -P)\"\nexit 3"
+  "command": "FAILED_OUT=\"/tmp/forge-bash-shell-profile-failed-cwd-${USER:-user}-$(date +%s)-$$\"\nmkdir -p \"$FAILED_OUT\"\ncd \"$FAILED_OUT\"\nprintf 'CASE08 before-fail-pwd=%s\\n' \"$(pwd -P)\"\nexit 3"
 }
 ```
 
@@ -102,7 +102,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Change to outside temp directory successfully",
-  "command": "OUTSIDE=\"/tmp/zcode-bash-shell-profile-reset-cwd-${USER:-user}-$(date +%s)-$$\"\nmkdir -p \"$OUTSIDE\"\nprintf '%s\\n' \"$OUTSIDE\" > /tmp/zcode-bash-shell-profile-last-outside-cwd\ncd \"$OUTSIDE\"\nprintf 'CASE10 outside-success-pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE10 outside-success\\n'"
+  "command": "OUTSIDE=\"/tmp/forge-bash-shell-profile-reset-cwd-${USER:-user}-$(date +%s)-$$\"\nmkdir -p \"$OUTSIDE\"\nprintf '%s\\n' \"$OUTSIDE\" > /tmp/forge-bash-shell-profile-last-outside-cwd\ncd \"$OUTSIDE\"\nprintf 'CASE10 outside-success-pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE10 outside-success\\n'"
 }
 ```
 
@@ -111,7 +111,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Print working directory after outside reset",
-  "command": "printf 'CASE11 after-reset-pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE11 start=%s\\n' \"$(cat /tmp/zcode-bash-shell-profile-last-start-cwd)\"\nprintf 'CASE11 outside=%s\\n' \"$(cat /tmp/zcode-bash-shell-profile-last-outside-cwd)\""
+  "command": "printf 'CASE11 after-reset-pwd=%s\\n' \"$(pwd -P)\"\nprintf 'CASE11 start=%s\\n' \"$(cat /tmp/forge-bash-shell-profile-last-start-cwd)\"\nprintf 'CASE11 outside=%s\\n' \"$(cat /tmp/forge-bash-shell-profile-last-outside-cwd)\""
 }
 ```
 
@@ -174,7 +174,7 @@ Tool parameters: `timeout: 3000`
 ```json
 {
   "description": "Run ripgrep no match command",
-  "command": "TMP=\"$(mktemp -d /tmp/zcode-bash-shell-profile-rg.XXXXXX)\"\nprintf 'abc\\n' > \"$TMP/file.txt\"\nrg 'definitely-no-match-zcode-shell-profile' \"$TMP\""
+  "command": "TMP=\"$(mktemp -d /tmp/forge-bash-shell-profile-rg.XXXXXX)\"\nprintf 'abc\\n' > \"$TMP/file.txt\"\nrg 'definitely-no-match-forge-shell-profile' \"$TMP\""
 }
 ```
 

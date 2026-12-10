@@ -44,8 +44,8 @@ This round of checking confirms the skill P0 main line has landed, and the later
 - Contracts: `packages/contracts/src/skills/index.ts` has defined `SkillRoot`, `SkillScope`, `SkillMetadata`, `SkillDiagnostic`, `SkillContent`, `SkillLoadOutcome`, `SkillPort` and `SkillConfig`; `packages/contracts/src/tools/skill.ts` has provided the runtime schema and provider JSON schema of the `Skill` tool.
 - Adapter loader: `packages/adapters/src/skills/index.ts` has, through the Node adapter, discovered `.spark/skills`, `.agents/skills`, `.claude/skills` and the corresponding user roots from the cwd up to the worktree root, supporting config extra roots, flat YAML frontmatter, unknown-field diagnostics, same-name priority dedup, on-demand body reading and 100KB truncation.
 - Core runtime: `packages/core/src/context/sections/skills.ts` has rendered skill metadata as a `meta_user` section, without putting the body in the system prompt; `packages/core/src/tool/handlers/skill.ts` has loaded the body through `SkillPort`, and declared read-only, session side effect, runtime input/output schema, result budget, timeout, cancellation and trace propagation.
-- Bootstrap / CLI / Spark app-server: `packages/bootstrap/src/index.ts` has injected `SkillPort` by the feature gate and `skills.*` config; `listSparkSkills()` reuses the same adapter; `zcode skills` / `zcode skills list` support human, `--json` and `--verbose` diagnostics; the bare `/skill` of the TUI/command-center only lists skills read-only, and `/skill <name> [task]` is rewritten into a prompt that must first call the `Skill` tool; the Spark app-server exposes `/skill <skill-name> [task]`, and the bare `/skill` returns usage in the Spark app-server and does not start a model turn.
-- Tests: `packages/adapters/tests/skills.test.ts` covers discovery, body loading and duplicate-name priority; `packages/core/tests/skill-tool.test.ts` and `packages/core/tests/context-builder.test.ts` cover metadata injection and the `Skill` tool; `packages/cli/tests/cli.unit.test.ts` covers CLI/TUI `/skill`; `packages/bootstrap/tests/zcode-protocol.test.ts` covers Spark app-server command exposure, disabling and prompt rewrite.
+- Bootstrap / CLI / Spark app-server: `packages/bootstrap/src/index.ts` has injected `SkillPort` by the feature gate and `skills.*` config; `listSparkSkills()` reuses the same adapter; `forge skills` / `forge skills list` support human, `--json` and `--verbose` diagnostics; the bare `/skill` of the TUI/command-center only lists skills read-only, and `/skill <name> [task]` is rewritten into a prompt that must first call the `Skill` tool; the Spark app-server exposes `/skill <skill-name> [task]`, and the bare `/skill` returns usage in the Spark app-server and does not start a model turn.
+- Tests: `packages/adapters/tests/skills.test.ts` covers discovery, body loading and duplicate-name priority; `packages/core/tests/skill-tool.test.ts` and `packages/core/tests/context-builder.test.ts` cover metadata injection and the `Skill` tool; `packages/cli/tests/cli.unit.test.ts` covers CLI/TUI `/skill`; `packages/bootstrap/tests/forge-protocol.test.ts` covers Spark app-server command exposure, disabling and prompt rewrite.
 
 Still not landed, and remaining as later scope:
 
@@ -162,7 +162,7 @@ Implemented extra roots:
 
 - **bundled skill pack** (`bootstrap/src/app/bundled-skills.ts`): the skill pack built into the CLI
   `apps/spark-cli/packages/bundled-skills/skills/`, entering discovery with `source: "bundled"`, `scope: "system"`,
-  injected into the runtime alongside the plugin roots, `zcode skills list` and the protocol skill catalog. It is not a
+  injected into the runtime alongside the plugin roots, `forge skills list` and the protocol skill catalog. It is not a
   plugin: it does not enter the marketplace catalog, has no enable/disable switch, cannot be uninstalled, and does not appear in Settings or the `$` reference panel
   (`skills/referenceCatalog` filters `bundled`). Dev/desktop/Spark Server release packages read it in place next to the entry along the same
   candidate directories as the official plugin (the Server release package stages it at `runtime/packages/bundled-skills`); SEA
@@ -312,7 +312,7 @@ Semantics:
 
 - `skills list` only does local skill discovery, and does not create a session, load a model, submit a prompt, or call the `Skill` tool.
 - The discovery logic must reuse the `SkillPort`/Node skill adapter contract injected by bootstrap; the CLI is only responsible for parsing subcommands, formatting output and the exit code, and does not traverse skill directories directly.
-- `zcode skills` without a subcommand is equivalent to `zcode skills list`.
+- `forge skills` without a subcommand is equivalent to `forge skills list`.
 - The ordinary output shows the skill name, scope/source, description and path, making it easy for the user to copy `<skill-name>` for `/skill <name>`.
 - `--json` outputs `{ skills, diagnostics, totalDiscovered, cwd }`, where `skills` keeps name, description, whenToUse, scope, source, path, directory, rootPath.
 - `--verbose` appends discovery diagnostics after the ordinary output; the default ordinary output prints no warning, to avoid flooding the screen with recoverable diagnostics during normal use.
@@ -321,7 +321,7 @@ Semantics:
 - The ordinary output of `skills inspect <name>` shows name, scope/source, path, directory, description, whenToUse, safe-to-auto-load, size/truncation and the body with the frontmatter removed.
 - `skills inspect <name> --json` outputs `{ cwd, skill, diagnostics }`, where `skill` keeps metadata, baseDirectory, content, bytesRead, sizeBytes and truncated.
 - `skills inspect <name> --verbose` appends discovery diagnostics after the ordinary output; the default ordinary output prints no warning.
-- An unknown `skills` subcommand or a wrong argument count returns non-0 and prints `Usage: zcode skills [list|inspect <name>]`.
+- An unknown `skills` subcommand or a wrong argument count returns non-0 and prints `Usage: forge skills [list|inspect <name>]`.
 
 Error behavior:
 
@@ -347,7 +347,7 @@ skills.rules
 
 The Skill config declares no environment variable entry. When the skill switch, compatible directories or metadata budget need adjusting, go through the config file, a CLI/session override or a higher-level runtime config contract.
 
-Adding a new `ZCODE_` environment variable must first complete a spec, clarifying the purpose, priority, error behavior and test coverage, to avoid spreading temporary implementation details into a long-term config surface.
+Adding a new `FORGE_` environment variable must first complete a spec, clarifying the purpose, priority, error behavior and test coverage, to avoid spreading temporary implementation details into a long-term config surface.
 
 Config merging still follows the system/user/project/session/env/cli priority, and core does not read environment variables.
 
@@ -456,10 +456,10 @@ Acceptance:
 
 ### Phase 5：CLI/TUI
 
-Status: partially completed. `zcode skills` / `zcode skills list`, `zcode skills inspect <name>`, `--json`, `--verbose` diagnostics, the TUI/command-center bare `/skill` list, the `/skill <name> [task]` prompt rewrite, and the Spark app-server `/skill <name> [task]` are implemented. The TUI/debug diagnostics projection is not yet implemented.
+Status: partially completed. `forge skills` / `forge skills list`, `forge skills inspect <name>`, `--json`, `--verbose` diagnostics, the TUI/command-center bare `/skill` list, the `/skill <name> [task]` prompt rewrite, and the Spark app-server `/skill <name> [task]` are implemented. The TUI/debug diagnostics projection is not yet implemented.
 
-- `zcode skills list`: implemented, read-only discovery, does not start a model/session.
-- `zcode skills inspect <name>`: implemented, read-only discovery plus body reading, does not start a model/session, and the CLI does not read `SKILL.md` directly.
+- `forge skills list`: implemented, read-only discovery, does not start a model/session.
+- `forge skills inspect <name>`: implemented, read-only discovery plus body reading, does not start a model/session, and the CLI does not read `SKILL.md` directly.
 - The TUI/debug projection shows skill discovery diagnostics.
 
 Acceptance:

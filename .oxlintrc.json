@@ -132,14 +132,14 @@
         "**/apps/spark-cli/packages/bootstrap/src/app/create-app.ts",
         "**/apps/spark-cli/packages/bootstrap/src/app/session-facade.ts",
         // v4 权威投影沿用上游存量大文件；队列身份修复不为行数机械拆分投影器。
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts",
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/v4-gateway.ts",
         // 后台 Agent 终态改为 originMeta 结构化下发，只补充透传与冷恢复回读；不为行数机械拆分投影。
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts",
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts",
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol/server.ts",
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol/session-mapper.ts",
-        "**/apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol/server.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol/session-mapper.ts",
+        "**/apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts",
         "**/apps/spark-cli/packages/contracts/src/interfaces/session-store.port.ts",
         // model 契约继承上游存量 901 行；本次仅增加配置网络错误码，不为此拆分公共契约。
         "**/apps/spark-cli/packages/contracts/src/model/index.ts",

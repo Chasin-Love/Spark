@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createInMemorySessionEventStore, createSqliteSessionStore } from "@spark/adapters/storage";
-import { conversationTopic, type WorkflowRunsState } from "@spark/shared/zcode-protocol-v4";
+import { conversationTopic, type WorkflowRunsState } from "@spark/shared/forge-protocol-v4";
 import type {
   DynamicWorkflowRunProgressPayload,
   EventId,
@@ -27,15 +27,15 @@ import type {
   TraceId,
 } from "@spark/contracts";
 import { SessionEventType } from "@spark/contracts";
-import { createConversationV4Gateway } from "../src/zcode-protocol/v4-bridge.js";
+import { createConversationV4Gateway } from "../src/forge-protocol/v4-bridge.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  ForgeProtocolAgentServerContext,
+  ForgeProtocolSessionRecord,
+} from "../src/forge-protocol/server-types.js";
 
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-const WORKSPACE_PATH = "/tmp/zcode-workflow-cold-replay";
+const WORKSPACE_PATH = "/tmp/forge-workflow-cold-replay";
 const PARENT_SESSION_ID = "sess_parent_replay" as SessionId;
 const CHILD_SESSION_ID = "sess_actor_replay" as SessionId;
 
@@ -97,7 +97,7 @@ function makeRecord(
   replay?: (input: {
     excludeRunIds: ReadonlySet<string>;
   }) => Promise<DynamicWorkflowRunProgressPayload[]>,
-): ZCodeProtocolSessionRecord {
+): ForgeProtocolSessionRecord {
   return {
     app: {
       readToolResultArtifact: async () => ({ content: "" }),
@@ -116,14 +116,14 @@ function makeRecord(
     stateRevision: 1,
     updatedAt: 0,
     workspace: { workspaceKey: `local:${WORKSPACE_PATH}`, workspacePath: WORKSPACE_PATH },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as ForgeProtocolSessionRecord;
 }
 
 function makeContext(input: {
-  sessions: Map<string, ZCodeProtocolSessionRecord>;
+  sessions: Map<string, ForgeProtocolSessionRecord>;
   store: TestSessionStore;
   warnings: string[];
-}): ZCodeProtocolAgentServerContext {
+}): ForgeProtocolAgentServerContext {
   return {
     appRuntimePreferences: {
       askUserQuestionAutoResolutionEnabled: false,
@@ -145,7 +145,7 @@ function makeContext(input: {
     sessions: input.sessions,
     v4Interactions: { resolve: () => false },
     workspaceModelCatalogs: new Map(),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 async function subscribeWorkflowRuns(
@@ -168,7 +168,7 @@ describe("v4 冷物化 · dwf run 的冷回放", () => {
   let warnings: string[];
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-cold-replay-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "forge-workflow-cold-replay-"));
     store = await createSqliteSessionStore({ dbPath: join(tempRoot, "sessions.db") });
     warnings = [];
   });
@@ -207,7 +207,7 @@ describe("v4 冷物化 · dwf run 的冷回放", () => {
       excludeSeen.push([...excludeRunIds]);
       return [...replayedRun("dwfrun-old", "stopped"), ...replayedRun("dwfrun-done", "completed")];
     });
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
     const context = makeContext({ sessions, store, warnings });
     const gateway = createConversationV4Gateway(context);
     context.v4Gateway = gateway;
@@ -335,7 +335,7 @@ describe("v4 冷物化 · dwf run 的冷回放", () => {
       replayCalls += 1;
       return replayedRun("dwfrun-old", "completed");
     });
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
     const context = makeContext({ sessions, store, warnings });
     const gateway = createConversationV4Gateway(context);
     context.v4Gateway = gateway;
@@ -374,7 +374,7 @@ describe("v4 冷物化 · dwf run 的冷回放", () => {
     const record = makeRecord(eventStore, async () => {
       throw new Error("journal exploded");
     });
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
+    const sessions = new Map<string, ForgeProtocolSessionRecord>([[PARENT_SESSION_ID, record]]);
     const context = makeContext({ sessions, store, warnings });
     const gateway = createConversationV4Gateway(context);
     context.v4Gateway = gateway;

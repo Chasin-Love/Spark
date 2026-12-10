@@ -1,12 +1,12 @@
 import { expect, it, vi } from "vitest";
 // Large factory modules load in the preparation phase, keeping transform overhead out of the port-behavior case timeout budget.
-import { createWorkspaceSparkApp } from "../src/zcode-protocol/workspace-model-runtime.js";
+import { createWorkspaceSparkApp } from "../src/forge-protocol/workspace-model-runtime.js";
 import {
   ProtocolRequestError,
-  type ZCodeProtocolAgentServerContext,
-} from "../src/zcode-protocol/server-types.js";
+  type ForgeProtocolAgentServerContext,
+} from "../src/forge-protocol/server-types.js";
 import type { SparkAppOptions } from "../src/app/types.js";
-import { SPARK_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, zcodeProtocolMethods } from "@spark/shared";
+import { SPARK_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, forgeProtocolMethods } from "@spark/shared";
 
 const workspace = {
   workspacePath: "/work",
@@ -22,7 +22,7 @@ async function readerWith(requestClient: ReturnType<typeof vi.fn>) {
       deps: { createSparkApp },
       requestClient,
       notify: vi.fn(),
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as ForgeProtocolAgentServerContext,
     workspace,
     {},
   );
@@ -35,7 +35,7 @@ it("reads the Host reply language with a dedicated bounded request", async () =>
   const controller = new AbortController();
   await expect(read({ ...input, signal: controller.signal })).resolves.toBe("Português (Brasil)");
   expect(requestClient).toHaveBeenCalledWith(
-    zcodeProtocolMethods.sessionReadReplyLanguage,
+    forgeProtocolMethods.sessionReadReplyLanguage,
     { sessionId: "session" },
     expect.anything(),
     expect.objectContaining({

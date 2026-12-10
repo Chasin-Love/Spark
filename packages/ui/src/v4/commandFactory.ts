@@ -7,7 +7,7 @@ import {
   type CommandEnvelope,
   type CommandPayloadMap,
   type CommandType,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { uuidv7 } from "@spark/shared";
 export { uuidv7 } from "@spark/shared";
 

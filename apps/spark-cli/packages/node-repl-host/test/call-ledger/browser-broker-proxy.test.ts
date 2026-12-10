@@ -15,7 +15,7 @@ const UPSTREAM_TOKEN = "u".repeat(64);
 
 function socketPath(name: string): string {
   return process.platform === "win32"
-    ? `\\\\.\\pipe\\zcode-ledger-test-${name}-${randomUUID()}`
+    ? `\\\\.\\pipe\\forge-ledger-test-${name}-${randomUUID()}`
     : join(tmpdir(), `zlt-${name}-${randomUUID()}.sock`);
 }
 

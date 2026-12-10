@@ -388,7 +388,7 @@
           "name": "Write",
           "input": {
             "file_path": ".spark/workflow-drafts/e2e-dwe-path.dwf.ts",
-            "content": "/* zcode-workflow\ndescription: E2E_DWE_PATH draft\n*/\nphase(\"检查\");\nconst total: number = \"E2E_DWE_PATH_BAD\";\nreturn String(total);\n"
+            "content": "/* forge-workflow\ndescription: E2E_DWE_PATH draft\n*/\nphase(\"检查\");\nconst total: number = \"E2E_DWE_PATH_BAD\";\nreturn String(total);\n"
           }
         }
       }

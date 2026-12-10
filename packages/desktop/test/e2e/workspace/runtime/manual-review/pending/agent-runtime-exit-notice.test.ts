@@ -20,7 +20,7 @@ import {
 } from "#e2e/helpers/v4-conversation";
 
 /**
- * The app-server process of this E2E workspace: the command line contains app-server (or the renamed zcode-cli), and its cwd is under this isolated
+ * The app-server process of this E2E workspace: the command line contains app-server (or the renamed forge-cli), and its cwd is under this isolated
  * HOME's workspace.
  * Not judged by the HOME environment variable: the HOME Host gives the agent is not necessarily the E2E HOME. The plugin-workspace lane is excluded.
  */
@@ -30,8 +30,8 @@ async function findE2EAppServerPids(homeDir: string): Promise<number[]> {
     if (!/^\d+$/.test(entry)) continue;
     try {
       const cmdline = (await readFile(`/proc/${entry}/cmdline`, "utf8")).split("\0");
-      // After the CLI starts it retitles the process to zcode-cli, overwriting cmdline; both forms must be recognized.
-      if (!cmdline.includes("app-server") && !cmdline[0]?.startsWith("zcode-cli")) continue;
+      // After the CLI starts it retitles the process to forge-cli, overwriting cmdline; both forms must be recognized.
+      if (!cmdline.includes("app-server") && !cmdline[0]?.startsWith("forge-cli")) continue;
       const cwd = await readlink(`/proc/${entry}/cwd`);
       if (cwd.startsWith(`${homeDir}/`) && !cwd.includes("/.spark/")) pids.push(Number(entry));
     } catch {

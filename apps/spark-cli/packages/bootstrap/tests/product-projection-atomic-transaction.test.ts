@@ -19,8 +19,8 @@ import {
   type TraceId,
   type TurnId,
 } from "@spark/contracts";
-import { ConversationTopicPublisher, ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { TransactionalMap } from "../src/zcode-protocol-v4/product-projection.js";
+import { ConversationTopicPublisher, ProductProjection } from "../src/forge-protocol-v4/index.js";
+import { TransactionalMap } from "../src/forge-protocol-v4/product-projection.js";
 
 const BASE_TIMESTAMP_MS = 1_700_000_000_000;
 const USAGE = { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 };

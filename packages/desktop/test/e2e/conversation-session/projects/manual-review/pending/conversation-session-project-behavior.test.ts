@@ -57,11 +57,11 @@ describe("虚拟项目旧产品体验", () => {
     if (
       !home ||
       !(
-        isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-project-behavior-e2e-")
+        isE2EHomeDirName(basename(home)) || basename(home).startsWith("forge-project-behavior-e2e-")
       )
     )
       throw new Error("isolated project behavior E2E HOME required");
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-behavior");
+    const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "project-behavior");
     await mkdir(root, { recursive: true });
     await writeFile(join(root, "E2E_TASK_FILES.txt"), "project root file");
     const taskRoot = join(root, "task-cwd");
@@ -741,7 +741,7 @@ describe("虚拟项目旧产品体验", () => {
 
   it("SBV07：按未读分页、重载、已读移除与空态，切换不改变导航", async () => {
     const before = await readNavigation();
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-behavior");
+    const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "project-behavior");
     const setUnread = (index: number, unread: boolean) =>
       callHandoffHost(ServiceChannels.WindowController, "mutateTask", [
         {
@@ -1090,10 +1090,10 @@ async function sampleProjectMotion(reverse: boolean) {
 async function readNavigation() {
   return browser.execute(() => {
     const bridge = window as Window & {
-      __zcodeTabStoreE2E?: {
+      __forgeTabStoreE2E?: {
         getState(): { activeWorkspacePath: string | null; activeWorkspaceIdentity?: string | null };
       };
-      __zcodeSessionStoreE2E?: {
+      __forgeSessionStoreE2E?: {
         getState(): {
           getWorkspaceState(
             path: string,
@@ -1106,8 +1106,8 @@ async function readNavigation() {
         };
       };
     };
-    const tabs = bridge.__zcodeTabStoreE2E?.getState();
-    const sessions = bridge.__zcodeSessionStoreE2E?.getState();
+    const tabs = bridge.__forgeTabStoreE2E?.getState();
+    const sessions = bridge.__forgeSessionStoreE2E?.getState();
     if (!tabs || !sessions || !tabs.activeWorkspacePath)
       throw new Error("missing E2E navigation bridge");
     const state = sessions.getWorkspaceState(

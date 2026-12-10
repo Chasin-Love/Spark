@@ -15,7 +15,7 @@
 // dwf gained its own `phase("name")` phase marker (docs/dynamic-workflow/presentation.md), so the blacklist
 // became a false positive, replaced by the "marker shape" positive assertion.
 //
-// Since 2026-09-21 the command and the skill no longer ship with the zcode-guide plugin: the command compiles into the CLI (builtin-workflow-command.ts),
+// Since 2026-09-21 the command and the skill no longer ship with the forge-guide plugin: the command compiles into the CLI (builtin-workflow-command.ts),
 // the skill goes into packages/bundled-skills (bundled-skills.ts). The accident shape of "uninstall/disable the plugin and the entry vanishes wholesale"
 // is thereby closed; this file also pins the new addresses of both assets.
 
@@ -47,8 +47,8 @@ const PACKAGES_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const PACK_ROOT = join(PACKAGES_ROOT, "bundled-skills");
 const SKILL_NAME = DYNAMIC_WORKFLOW_SKILL_NAME;
 const SKILL_DIR = join(PACK_ROOT, "skills", SKILL_NAME);
-/** zcode-guide stays an ordinary plugin skill root: proves the gray gate does not implicate skills outside the skill package. */
-const GUIDE_PLUGIN_SKILLS_ROOT = join(PACKAGES_ROOT, "zcode-guide-plugin", "skills");
+/** forge-guide stays an ordinary plugin skill root: proves the gray gate does not implicate skills outside the skill package. */
+const GUIDE_PLUGIN_SKILLS_ROOT = join(PACKAGES_ROOT, "forge-guide-plugin", "skills");
 
 /** The skill body trio: SKILL.md resident, the other two Read by the model on demand. */
 const SKILL_FILES = ["SKILL.md", "patterns.md", "examples.md"] as const;
@@ -557,7 +557,7 @@ describe("bundled dynamic-workflows skill", () => {
  */
 describe("gray release gate names stay pinned to the real bundled assets", () => {
   function bundledRoots(): SkillRoot[] {
-    return resolveBundledSkillRoots({ cliStorageRoot: join(tmpdir(), "zcode-unused-cli-storage") });
+    return resolveBundledSkillRoots({ cliStorageRoot: join(tmpdir(), "forge-unused-cli-storage") });
   }
 
   it("内置技能包解析到真实的 skills 目录，且剔除路径正好落在 dynamic-workflows SKILL.md 上", () => {
@@ -611,7 +611,7 @@ describe("gray release gate names stay pinned to the real bundled assets", () =>
       const names = skills.map((skill) => skill.name);
       expect(names).not.toContain(SKILL_NAME);
       // The reverse assertion: the gate removes only one SKILL.md; other roots are not implicated.
-      expect(names).toContain("zcode-configuration-guide");
+      expect(names).toContain("forge-configuration-guide");
       expect(names.length).toBeGreaterThan(1);
     });
   });

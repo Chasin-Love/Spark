@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isVendorEndpointsAllowed } from "../src/zcodeEndpoint.js";
+import { isVendorEndpointsAllowed } from "../src/forgeEndpoint.js";
 
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(root, p), "utf8");

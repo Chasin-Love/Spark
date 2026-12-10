@@ -2,7 +2,7 @@
 
 ## Behavior
 
-The built-in `visualize@zcode-plugins-official` provides interactive views inside conversations, and plain terminals have no corresponding host.
+The built-in `visualize@spark-plugins-official` provides interactive views inside conversations, and plain terminals have no corresponding host.
 The plugin stays built-in but is off by default. On the first read of an old config after upgrade, any saved visualize enabled value is uniformly changed to
 `false`, and `plugins.visualizeDefaultOffMigrated: true` is written in the same config file. The origin of an old value cannot be distinguished,
 so this migration covers both past default-on and manual-on. After the migration, the user can re-enable it, and later starts keep the new value.

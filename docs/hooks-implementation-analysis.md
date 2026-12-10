@@ -66,7 +66,7 @@ Spark hooks **不是单一模块**，分两层，行为可能不一致：
 
 插件发现规范见 `docs/plugin-hooks-compat.md`：
 
-- manifest 优先级：`.zcode-plugin` > `.claude-plugin` > `.codex-plugin`
+- manifest 优先级：`.forge-plugin` > `.claude-plugin` > `.codex-plugin`
 - 标准路径 `hooks/hooks.json` 自动加载
 - 未知 event 记 warning，不阻断插件加载
 

@@ -2,7 +2,7 @@
 // apps/spark-cli/docs/design/v2/model/context-composition.md。
 import { describe, expect, it, vi } from "vitest";
 import { createSessionId, type ModelRequest } from "@spark/contracts";
-import { contextCompositionSchema } from "@spark/shared/zcode-protocol-v4";
+import { contextCompositionSchema } from "@spark/shared/forge-protocol-v4";
 import { countContextPrefixMessages } from "../../src/agent/message-history.js";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import type { ContextCompositionChangeReason } from "../../src/runtime/context-composition/index.js";

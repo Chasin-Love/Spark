@@ -5,8 +5,8 @@ import {
   observeSessionDebug,
   readSessionDebug,
   querySessionDebug,
-} from "../src/zcode-protocol/session-debug.js";
-import { onSessionEvent } from "../src/zcode-protocol/server-operations.js";
+} from "../src/forge-protocol/session-debug.js";
+import { onSessionEvent } from "../src/forge-protocol/server-operations.js";
 
 const record = () => ({ app: { sessionId: "session-1" } });
 function event(id: number, overrides: Record<string, unknown> = {}): SessionEvent {

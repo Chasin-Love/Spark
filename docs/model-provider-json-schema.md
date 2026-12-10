@@ -1,6 +1,6 @@
 # Model Provider JSON Schema
 
-> Historical document: the next phase no longer uses the `zcode.model-providers.v1` catalog schema, nor
+> Historical document: the next phase no longer uses the `forge.model-providers.v1` catalog schema, nor
 > the `reasoning.levels[level][kind]` patch as the main new-config format. For the new authoritative design, see
 > `docs/model-provider-opencode-config.md`。
 
@@ -21,7 +21,7 @@ Core constraints:
 
 ```jsonc
 {
-  "schemaVersion": "zcode.model-providers.v1",
+  "schemaVersion": "forge.model-providers.v1",
   "providers": [
     {
       "id": "example",
@@ -255,7 +255,7 @@ type ModelProviderKind = "anthropic" | "openai" | "openai-compatible";
 type Modality = "text" | "image" | "video" | "audio";
 
 interface ProviderCatalogFile {
-  schemaVersion: "zcode.model-providers.v1";
+  schemaVersion: "forge.model-providers.v1";
   providers: ProviderSpec[];
 }
 
@@ -315,7 +315,7 @@ interface FieldUnsetPatch {
 
 ```jsonc
 {
-  "schemaVersion": "zcode.model-providers.v1",
+  "schemaVersion": "forge.model-providers.v1",
   "providers": [
     {
       "id": "zai",
@@ -423,7 +423,7 @@ interface FieldUnsetPatch {
 - `ReasoningSpec.levels` is only used to project reasoning level values and the default level; the app no longer converts
   `ReasoningSpec.levels[level][kind]` into
   `ModelReasoningCapability.providerOptionsByLevel[level]`。
-- The mapping from reasoning-strength levels to provider request fields is maintained by zcode-cli; the app side no longer maintains
+- The mapping from reasoning-strength levels to provider request fields is maintained by forge-cli; the app side no longer maintains
   the `anthropic` / `openai` / `openaiCompatible` provider options namespace conversion.
 
 ## OpenAI Compatible Streaming Usage

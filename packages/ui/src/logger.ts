@@ -5,7 +5,7 @@ export type LogLevel = "debug" | "info" | "warn" | "error";
 type DesktopLogLevel = Exclude<LogLevel, "debug">;
 
 type DesktopLogBridgeWindow = Window & {
-  zcode?: {
+  forge?: {
     log?: (level: DesktopLogLevel, args: unknown[]) => void;
   };
 };
@@ -55,7 +55,7 @@ function log(level: LogLevel, ...args: unknown[]) {
     // Pure frontend state modules such as tabStore now also print info logs in Vitest's Node environment.
     // If window were accessed unconditionally here, a test would throw a ReferenceError as soon as it triggered logging,
     // turning into "introducing new test noise for the sake of troubleshooting". First confirm it is running in a browser environment, then go through the desktop bridge.
-    (window as DesktopLogBridgeWindow).zcode?.log?.(level, args);
+    (window as DesktopLogBridgeWindow).forge?.log?.(level, args);
   }
 }
 
@@ -67,7 +67,7 @@ function lifecycleLog(level: DesktopLogLevel, ...args: unknown[]) {
   }
   if (isRendererProductionBuild()) {
     if (typeof window !== "undefined") {
-      (window as DesktopLogBridgeWindow).zcode?.log?.(level, args);
+      (window as DesktopLogBridgeWindow).forge?.log?.(level, args);
     }
     return;
   }
@@ -100,7 +100,7 @@ export function logMemoryDiagnostics(line: string): void {
     return;
   }
   if (typeof window !== "undefined") {
-    const bridge = (window as DesktopLogBridgeWindow).zcode?.log;
+    const bridge = (window as DesktopLogBridgeWindow).forge?.log;
     if (bridge) {
       bridge("info", [line]);
       return;

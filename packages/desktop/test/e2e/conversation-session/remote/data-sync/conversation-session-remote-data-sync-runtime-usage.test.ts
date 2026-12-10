@@ -144,22 +144,22 @@ async function writeText(path: string, content: string): Promise<void> {
 
 /** Prepare six categories of local content: skills, subagents, commands, MCP, hooks, inline plugins; config.json is read-modified-written, keeping existing fields. */
 async function writeLocalContent(homeDir: string): Promise<void> {
-  const zcode = join(homeDir, ".spark");
+  const forge = join(homeDir, ".spark");
   await writeText(
-    join(zcode, "skills", SKILL_NAME, "SKILL.md"),
+    join(forge, "skills", SKILL_NAME, "SKILL.md"),
     `---\nname: ${SKILL_NAME}\ndescription: ${SKILL_DESC} data sync runtime skill\n---\n\n${SKILL_BODY}\n`,
   );
   await writeText(
-    join(zcode, "agents", `${AGENT_NAME}.md`),
+    join(forge, "agents", `${AGENT_NAME}.md`),
     `---\nname: ${AGENT_NAME}\ndescription: ${AGENT_DESC} data sync runtime subagent\ntools: [Read]\n---\n${AGENT_BODY} Reply exactly as the task asks.\n`,
   );
   await writeText(
-    join(zcode, "commands", `${COMMAND_NAME}.md`),
+    join(forge, "commands", `${COMMAND_NAME}.md`),
     `---\ndescription: data sync runtime command\n---\n${COMMAND_BODY} $ARGUMENTS\n`,
   );
-  const inlineDir = join(zcode, "plugins", INLINE_PLUGIN);
+  const inlineDir = join(forge, "plugins", INLINE_PLUGIN);
   await writeText(
-    join(inlineDir, ".zcode-plugin", "plugin.json"),
+    join(inlineDir, ".forge-plugin", "plugin.json"),
     `${JSON.stringify(
       {
         name: INLINE_PLUGIN,
@@ -178,7 +178,7 @@ async function writeLocalContent(homeDir: string): Promise<void> {
     `${mcpServerScript(INLINE_PLUGIN, INLINE_RESULT)}\n`,
   );
 
-  const configPath = join(zcode, "cli", "config.json");
+  const configPath = join(forge, "cli", "config.json");
   const config = await readFile(configPath, "utf-8")
     .then((text) => JSON.parse(text) as LocalCliConfig)
     .catch((): LocalCliConfig => ({}));

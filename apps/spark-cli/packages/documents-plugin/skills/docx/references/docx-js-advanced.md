@@ -235,7 +235,7 @@ const doc = new Document({
 
 ```bash
 # Using LibreOffice (headless)
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf output.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf output.docx
 
 # ⚠️ TOC Rule: If document has TOC, warn user that:
 # 1. LibreOffice conversion may show empty TOC
@@ -247,7 +247,7 @@ const doc = new Document({
 
 ```bash
 # Step 1: Convert to PDF
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf output.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$DOCX_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf output.docx
 
 # Step 2: Convert PDF to images
 pdftoppm -png -r 200 output.pdf output_page

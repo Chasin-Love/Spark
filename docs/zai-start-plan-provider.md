@@ -22,7 +22,7 @@ Start 余额查询与个人 Coding Plan 查询独立；Team 需要具体组织/�
 
 Start 跟随当前 App 登录，无需单独连接。`current` 表示匹配账号访问上下文：同一品牌的 Start 与当前个人／团队可以同时为 true；Start 的 connectionKey 不包含付费套餐选择。到期、未知、模型禁用等仍按原权益及 Registry 校验，登录不代表自动领取。
 
-国内入口（`zai_cn`）不是套餐家族，它的 Start 固定属于 BigModel（共享映射 `resolveStartPlanFamilyFromOAuthProvider`，Host 与设置页共用）。未关联 BigModel 的国内账号同样以 Spark 主体与共享 JWT 查询、领取和使用 BigModel Start；Z.ai Start 对它不可用。身份解析规则见[登录方案 5.5](zcode-login-rework.md#55-套餐凭据解析核心链路已实现)。
+国内入口（`zai_cn`）不是套餐家族，它的 Start 固定属于 BigModel（共享映射 `resolveStartPlanFamilyFromOAuthProvider`，Host 与设置页共用）。未关联 BigModel 的国内账号同样以 Spark 主体与共享 JWT 查询、领取和使用 BigModel Start；Z.ai Start 对它不可用。身份解析规则见[登录方案 5.5](forge-login-rework.md#55-套餐凭据解析核心链路已实现)。
 
 设置页在“智谱”分组并列显示独立 `Start Plan`，两家共用用户提供的 Z 字图标（`model-provider-start-plan.png`，深浅主题使用同一原图），保留原 `account:*` ID；个人／团队套餐继续使用各自品牌图标。Start 详情保留权益、额度、领取和模型管理，移除连接／断开以及付费连接下拉；浏览和领取不改变付费连接。
 
@@ -49,17 +49,17 @@ builtin:zai-start-plan
 builtin:bigmodel-start-plan
 ```
 
-Both providers intentionally reuse the same `zcode-plan` runtime endpoint and
+Both providers intentionally reuse the same `forge-plan` runtime endpoint and
 free model set. OAuth preset sync derives each Start Plan provider from its own
 brand login domain, so runtime model calls can continue to use the same
-`zcode-plan` endpoint while keeping credentials isolated by provider id.
+`forge-plan` endpoint while keeping credentials isolated by provider id.
 
 Status checks are separate from paid Coding Plan checks. `builtin:zai-start-plan`
 reads the active free plan identity and the daily quota bucket renewal time from
 one balance request:
 
 ```http
-GET https://zcode.z.ai/api/v1/zcode-plan/billing/balance?app_version=<SPARK_VERSION>
+GET https://forge.z.ai/api/v1/forge-plan/billing/balance?app_version=<SPARK_VERSION>
 Authorization: Bearer <sparkjwttoken>          # Z.AI
 Authorization: Bearer <sparkjwttoken>          # BigModel
 X-Device-Mid: <telemetry-state.json deviceMid>  # required; missing -> 400 {"code":3001,"msg":"parameter error"}
@@ -67,9 +67,9 @@ X-Device-Mid: <telemetry-state.json deviceMid>  # required; missing -> 400 {"cod
 
 `X-Device-Mid` is required by the backend for this endpoint even though it is an
 optional field in the generic source-header rules. Every runtime that issues
-this request (Desktop host, remote `zcode-server`, CLI) must therefore ensure
+this request (Desktop host, remote `forge-server`, CLI) must therefore ensure
 its own `deviceMid` exists before the first balance query; see
-`docs/zcode-endpoint-device-mid-header.md`. A `400 parameter error` here is
+`docs/forge-endpoint-device-mid-header.md`. A `400 parameter error` here is
 classified as `unknown` availability and disables executable Start models, so a
 missing header must never be treated as a backend outage.
 
@@ -81,9 +81,9 @@ before `balance` or issue a second `balance` request for the same snapshot.
 `app_version` always uses the current app `SPARK_VERSION`, including development
 builds, so backend gating observes the same version identity as the running app.
 
-`zcodejwttoken` is the OAuth backend JWT saved during Z.AI or BigModel login.
+`forgejwttoken` is the OAuth backend JWT saved during Z.AI or BigModel login.
 BigModel passes the one-time callback `code` directly to
-`https://zcode.z.ai/api/v1/oauth/token` with `state`, `redirect_uri`, and
+`https://forge.z.ai/api/v1/oauth/token` with `state`, `redirect_uri`, and
 `provider: "bigmodel"` to save the same JWT shape used by Z.AI Start Plan.
 Paid Coding Plan providers continue to use `/api/biz/subscription/list`;
 monitor quota APIs remain reserved for Coding Plan usage/limit views.
@@ -241,7 +241,7 @@ pricing cards, and any other client-config consumers in the same provider
 instance:
 
 ```http
-GET https://zcode.z.ai/api/v1/client/configs?app_version=<SPARK_VERSION>&platform=<platform>-<arch>
+GET https://forge.z.ai/api/v1/client/configs?app_version=<SPARK_VERSION>&platform=<platform>-<arch>
 ```
 
 `StartPlanCard` uses `configs.startPlanPreview`:
@@ -294,7 +294,7 @@ Coding Plan card with no next action.
 
 ## Manual claim banner
 
-The workspace sidebar queries `GET /api/v1/zcode-plan/billing/preview` with the
+The workspace sidebar queries `GET /api/v1/forge-plan/billing/preview` with the
 current client version/platform. A Spark JWT is attached when available, while
 signed-out preview is sent without Authorization. It renders one banner
 directly above the profile footer only when `data.plans` contains a claimable
@@ -328,7 +328,7 @@ idle -> checking-auth -> verifying -> claiming -> success-dialog -> refreshing -
 - 同一时刻最多存在一次领取请求，pending 期间 Banner 禁止重复点击。
 - 官方版本的领取前安全校验成功后才调用 claim；失败、取消或交互总超时则结束 pending 并显示
   领取失败结果，禁止让 Banner 无限旋转。
-- `POST /api/v1/zcode-plan/billing/claim` 使用当前 Spark JWT，body 为
+- `POST /api/v1/forge-plan/billing/claim` 使用当前 Spark JWT，body 为
   `{ "plan_id": plan.planId }`；官方版本的安全校验结果通过请求头传递。
 - 请求成功时显示 Start Plan 专属结果弹窗；请求失败时复用标准 `AlertDialog` 模板。成功弹窗
   上部是随弹窗宽度响应式缩放的 `4:3` 主题 Hero 权益展示区（480px 宽时为 480 × 360px），
@@ -376,7 +376,7 @@ idle -> checking-auth -> verifying -> claiming -> success-dialog -> refreshing -
   `effective_at = 0` 继续按立即生效处理，不展示待生效说明。
   分享面板复制文案成功后，复制按钮应原位短暂切换为“✓ 已复制”，避免用户视线离开当前操作；
   复制图片成功使用全局 Toast。剪贴板或图片生成失败时显示失败 Toast，不能只写日志后静默结束。
-  分享文案必须包含 `https://zcode.z.ai` 入口，并邀请接收者下载安装 Spark 后领取。中文链接独占最后一行；
+  分享文案必须包含 `https://forge.z.ai` 入口，并邀请接收者下载安装 Spark 后领取。中文链接独占最后一行；
   英文链接直接跟在完整句子后。两种语言都不使用冒号引出链接，且链接必须位于文案末尾，避免社交平台把后续文字错误识别为 URL 的一部分。
 
   设置页 Start Plan 套餐卡中，若套餐 entitlement 的 `effective_at` 晚于当前时间，状态行显示
@@ -448,8 +448,8 @@ idle -> checking-auth -> verifying -> claiming -> success-dialog -> refreshing -
   `h-10 min-w-32 rounded-full` 主次按钮：主按钮“模型设置 / Model settings”负责导航，
   secondary 按钮“复制分享 / Copy & share”直接复制面向 Twitter/X 的分享文案；复制成功后
   原位短暂显示“内容已复制 / Text copied”，不展开额外面板。
-  推文按当前语言本地化，只包含模型权益、`#ZCode` 和 `@zcode_ai`，不重复套餐名、总额度或
-  起止时间，避免社交文案过长。中文格式示例：`我在 ZCode 领取了 {权益明细}。#ZCode @zcode_ai`。
+  推文按当前语言本地化，只包含模型权益、`#Forge` 和 `@forge_ai`，不重复套餐名、总额度或
+  起止时间，避免社交文案过长。中文格式示例：`我在 Forge 领取了 {权益明细}。#Forge @forge_ai`。
   主按钮与复制分享按钮之间使用 `gap-2`。领取成功标题与说明组成
   居中状态区，内部使用 `gap-3`；状态区与操作区的外层使用 `gap-6`。
   失败文案按业务码本地化，未知错误与网络错误使用通用失败文案，不向用户暴露服务端
@@ -484,8 +484,8 @@ idle -> checking-auth -> verifying -> claiming -> success-dialog -> refreshing -
   为右上角关闭按钮预留空间。领取期间胶囊文字替换为 `size-3` 旋转 loading 图标，
   Banner 禁止重复领取；右上角关闭图标保持不变但暂时禁用。
 
-Banner 顶部按 `ZCode 图标与 wordmark SVG [gap-1.5] plan.name` 排列，不显示分隔点；
-为避免品牌名重复，Banner 展示前从 `plan.name` 中移除独立的 `ZCode`（忽略大小写）
+Banner 顶部按 `Forge 图标与 wordmark SVG [gap-1.5] plan.name` 排列，不显示分隔点；
+为避免品牌名重复，Banner 展示前从 `plan.name` 中移除独立的 `Forge`（忽略大小写）
 并清理多余空格。活动名称使用普通前景色而非蓝色，并在剩余宽度内截断。服务端原始 `plan.name` 同时用于
 领取结果 Ticket 的套餐名称。Banner 最小高度为 `96px`，内部使用 `gap-1.5`，内容在容器中
 整体垂直居中；内容增高时允许自然撑开。主标题取全部

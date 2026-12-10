@@ -50,12 +50,12 @@ Both enter `startNewTaskFromActiveWorkspace` (source is `"sidebar new task"` in 
 ### 3.2 Natural failure timeline (two independent reproductions, same shape)
 
 ```
-03:19:54.733 [zcode-host] remote-projects.connectHost OK                      ← A
-03:19:54.734 [zcode-host] connecting window-scoped remote source, requestId=6cb12fa7…
-03:19:54.825 [zcode-host] window Host topology, reason=remote-connected, logicalSessions=1
-03:19:55.119 [zcode-host] remote-projects.connectHost OK                      ← B（与 A 相隔 386ms）
+03:19:54.733 [forge-host] remote-projects.connectHost OK                      ← A
+03:19:54.734 [forge-host] connecting window-scoped remote source, requestId=6cb12fa7…
+03:19:54.825 [forge-host] window Host topology, reason=remote-connected, logicalSessions=1
+03:19:55.119 [forge-host] remote-projects.connectHost OK                      ← B（与 A 相隔 386ms）
 03:19:55.121 [renderer] [DIAG] {"at":"attach.findSession",...,"existing":null}
-03:19:55.123 [zcode-host] connecting window-scoped remote source, requestId=806bbcce…
+03:19:55.123 [forge-host] connecting window-scoped remote source, requestId=806bbcce…
 03:19:55.158 [error] [main] [connect-remote] caught error: {"message":"远程 workspace route 尚无可用 renderer attachment，sessionId=[redacted]",...}
 03:19:55.162 [renderer] [DIAG] {"at":"startNewTask.catch","sequence":2,"current":true,"error":"Error: 远程 workspace route 尚无可用 renderer attachment…"}
 03:19:55.326 [main] [provider-provisioning] Environment sync completed {...,"durationMs":501.09}
@@ -63,7 +63,7 @@ Both enter `startNewTaskFromActiveWorkspace` (source is `"sidebar new task"` in 
 03:19:55.338 [renderer] [DIAG] {"at":"attach.connected","sessionId":"cb16a52d…","reused":false,"current":false}
 03:19:55.339 [renderer] [DIAG] {"at":"attach.catch",...,"willCancel":true,"current":false,"error":"Error: project.navigation-cancelled"}
 03:19:55.339 [renderer] [DIAG] {"at":"cancelRemoteProject","sessionId":"cb16a52d…"}
-03:19:55.340 [zcode-host] window Host topology, reason=remote-session-disposed, connections=0, logicalSessions=0
+03:19:55.340 [forge-host] window Host topology, reason=remote-session-disposed, connections=0, logicalSessions=0
 ```
 
 Second reproduction under load: the two connectHost calls are 510ms apart, provisioning takes 784ms, B likewise reports "尚无可用 renderer attachment" (no usable renderer attachment yet), and A likewise cancels and disposes immediately after ready.
@@ -75,7 +75,7 @@ Second reproduction under load: the two connectHost calls are 510ms apart, provi
 03:14:16.245 [renderer] [DIAG] {"at":"startNewTask","sequence":2}                              ← B
 03:14:16.263 [renderer] [DIAG] {"at":"attach.findSession",...,"existing":"f30e0f64…"}            ← B 复用 A 的 session
 03:14:17.124 [renderer] [DIAG] {"at":"attach.catch","sessionId":"f30e0f64…","existing":null,"willCancel":true,"error":"…navigation-cancelled"}
-03:14:17.126 [zcode-host] window Host topology, reason=remote-session-disposed, connections=0  ← A 销毁了 B 正在用的 session
+03:14:17.126 [forge-host] window Host topology, reason=remote-session-disposed, connections=0  ← A 销毁了 B 正在用的 session
 03:14:17.275 [renderer] [DIAG] {"at":"select.addTab","sessionId":"f30e0f64…"}                    ← B 把 tab 挂到一个已死的 session
 03:14:17.331 [renderer] [DIAG] {"at":"attach.catch",...,"error":"Error: project.workspace-identity-mismatch"}
 ```

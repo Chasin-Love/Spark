@@ -47,7 +47,7 @@ interface CodingPlanEmbeddedWebviewDialogProps {
   /**
    * Callback after a successful purchase on the official site page.
    *
-   * The official site page, through window.zcodeBridge.notifyPurchaseComplete({ provider }) injected by preload,
+   * The official site page, through window.forgeBridge.notifyPurchaseComplete({ provider }) injected by preload,
    * sends a message on the spark:coding-plan-purchase-complete channel; this component recognizes that channel in the webview's
    * ipc-message event and triggers this callback (through onPurchaseCompleteRef to avoid a stale closure).
    * The upper layer (CodingPlanUpgradeDialog) refreshes entitlements/providers in this callback and closes the webview.
@@ -195,7 +195,7 @@ export function CodingPlanEmbeddedWebviewDialog({
           throw new Error("OAuth session changed during website handoff");
         }
         const credentials: CodingPlanEmbeddedCredentials = {
-          zcodeJwtToken: session?.zcodeJwtToken,
+          forgeJwtToken: session?.forgeJwtToken,
           zaiAccessToken:
             session?.loginProvider === "zai" && provider === "zai"
               ? session.legacyOAuthToken
@@ -381,7 +381,7 @@ export function CodingPlanEmbeddedWebviewDialog({
         setLoadError(event.details.reason);
         onOpenResultRef.current?.(false);
       };
-      // ipc-message: the official site page, through the preload's window.zcodeBridge.notifyPurchaseComplete,
+      // ipc-message: the official site page, through the preload's window.forgeBridge.notifyPurchaseComplete,
       // sends back the purchase-complete signal (spark:coding-plan-purchase-complete).
       // Follows the ipc-message handler pattern of useEmbeddedBrowserWheelChain.ts.
       const handleIpcMessage = (event: ElectronWebviewIpcMessageEvent) => {

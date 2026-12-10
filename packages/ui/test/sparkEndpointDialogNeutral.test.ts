@@ -9,8 +9,8 @@ describe("endpoint dialog example is neutral", () => {
     "utf8",
   );
   it("has no z.ai example", () => {
-    expect(src).not.toMatch(/placeholder="https:\/\/zcode\.z\.ai"/);
-    expect(src).not.toMatch(/for example https:\/\/zcode\.z\.ai/);
+    expect(src).not.toMatch(/placeholder="https:\/\/forge\.z\.ai"/);
+    expect(src).not.toMatch(/for example https:\/\/forge\.z\.ai/);
   });
   it("shows a local example", () => {
     expect(src).toContain('placeholder="http://localhost:8080"');

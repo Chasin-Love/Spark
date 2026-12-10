@@ -304,7 +304,7 @@ describe("OpenAI Responses 加密推理回传", () => {
 async function createModel(options: { reasoningMap?: string } = {}) {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../config/provider/forge-builtin.json", import.meta.url),
       "utf8",
     ),
   );

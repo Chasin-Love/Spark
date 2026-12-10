@@ -45,7 +45,7 @@ The checks covered the construction sites of the production `AgentRuntime`, wher
 The assembly chain of the ordinary Runtime is already clear:
 
 ```text
-createZCodeApp
+createForgeApp
     |
     v
 Runtime Model Factory

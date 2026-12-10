@@ -2,8 +2,8 @@
 
 The chat input placeholder now splits by task state and terminal width:
 
-- Idle, no history messages (desktop): `Ask ZCode anything, @ for files, folders, or whiteboards, / for commands or agents, $ for skills, # for related conversations`
-- Idle, no history messages (mobile Web remote control): `Ask ZCode anything…`
+- Idle, no history messages (desktop): `Ask Forge anything, @ for files, folders, or whiteboards, / for commands or agents, $ for skills, # for related conversations`
+- Idle, no history messages (mobile Web remote control): `Ask Forge anything…`
 - Idle, with history messages: `Ask for follow-up changes`
 - Task in progress: `Keep typing to queue follow-up changes`
 

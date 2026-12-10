@@ -207,7 +207,7 @@ describe("SaveWorkflow", () => {
     // Byte for byte: the script body is the baseline of the run's script_hash, and serialization must not normalize it in passing.
     expect(readFileSync(output.path, "utf8")).toBe(
       [
-        "/* zcode-workflow",
+        "/* forge-workflow",
         "description: Review a pull request",
         "whenToUse: When the user asks for a PR review",
         "args:",
@@ -326,7 +326,7 @@ describe("SaveWorkflow", () => {
       input: {
         name: "double",
         description: "already has frontmatter",
-        script: `/* zcode-workflow\ndescription: smuggled\n*/\n${cleanScript("save-sentinel")}`,
+        script: `/* forge-workflow\ndescription: smuggled\n*/\n${cleanScript("save-sentinel")}`,
         scope: "project",
       },
       name: "save-sentinel",

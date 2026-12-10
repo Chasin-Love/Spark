@@ -49,7 +49,7 @@ function sendRequest(agentId: string, sessionId: SessionId = PARENT_SESSION) {
 // The previous generation's runtime left a subagent behind; running means it was still running when the process crashed, and metadata.json stopped at running.
 // Return its output file: in a real run, settlement writes it into the Agent part of the parent transcript.
 async function leaveAgent(kind: "completed" | "failed" | "stopped" | "running", agentId: string) {
-  const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-cold-resume-"));
+  const outputRootDir = await mkdtemp(join(tmpdir(), "forge-subagent-cold-resume-"));
   const runExploreAgent: ExploreSubagentPortOptions["runExploreAgent"] = async (request, opts) => {
     await request.onSessionReady?.();
     if (kind === "failed") throw new Error("Provider rate limited the request (HTTP 429)");
@@ -98,7 +98,7 @@ function nextPort(
     findTranscriptAgentOutputFile: (agentId) =>
       inTranscript && agentId === previous.agentId ? previous.outputFile : undefined,
     logger: { debug() {}, info, warn() {}, error() {} } as unknown as Logger,
-    outputRootDir: join(tmpdir(), `zcode-subagent-cold-resume-other-${crypto.randomUUID()}`),
+    outputRootDir: join(tmpdir(), `forge-subagent-cold-resume-other-${crypto.randomUUID()}`),
     readChildSessionUpdatedAt: async () =>
       childUpdatedAt === "missing" ? undefined : childUpdatedAt,
     runExploreAgent: async (request) => {
@@ -248,7 +248,7 @@ describe("SendMessage after a cold resume", () => {
     const config = {
       mode: "build" as const,
       workingDirectory: "/workspace/project",
-      subagents: { outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-cold-runtime-")) },
+      subagents: { outputRootDir: await mkdtemp(join(tmpdir(), "forge-subagent-cold-runtime-")) },
     };
     const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
     let parentCalls = 0;

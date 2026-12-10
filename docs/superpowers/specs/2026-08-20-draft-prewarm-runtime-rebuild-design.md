@@ -31,7 +31,7 @@ In the draft state `effectiveSessionId = sessionId ?? prewarmSessionId` (`Sessio
 - `reconcile()` returns directly when `blockedInvalidationVersion === requestedVersion` (`:313-315`), and **does not rebuild for the same version**;
 - so `prewarmSessionId` stays null forever and the attachment is stuck at `waitingSession`, which is symptom 1.
 
-On a cold start, `createSession` fails with `ZCode Protocol client disposed` (`useDraftSessionPrewarm.ts:139-144` only warns, with no retry), reaching the same final state.
+On a cold start, `createSession` fails with `Forge Protocol client disposed` (`useDraftSessionPrewarm.ts:139-144` only warns, with no retry), reaching the same final state.
 
 ## Option choice
 
@@ -41,7 +41,7 @@ Reason: the services layer's recycle semantics are not changed (this branch intr
 
 Rejected/deferred alternatives:
 - On the recycle side, distinguish the trigger source (`onHelperHealthy` first cold-start readiness vs `onHelperCredentialsRotated`), so a workspace being served is not recycled;
-- Add an active turn query to `ZCodeAgentService`, and really wire up `hasActiveTurnRef` (currently `() => false` at `node.ts:1467`).
+- Add an active turn query to `ForgeAgentService`, and really wire up `hasActiveTurnRef` (currently `() => false` at `node.ts:1467`).
 
 These two do not conflict with this plan and can be pushed forward separately later.
 

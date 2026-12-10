@@ -16,7 +16,7 @@ const TEXT_FILES = [
 const MANIFESTS = [
   "pdf-plugin/.spark-plugin/plugin.json",
   "documents-plugin/.spark-plugin/plugin.json",
-  "zcode-guide-plugin/.spark-plugin/plugin.json",
+  "forge-guide-plugin/.spark-plugin/plugin.json",
 ];
 
 describe("skill docs and templates carry Spark, not the vendor, as author/creator", () => {

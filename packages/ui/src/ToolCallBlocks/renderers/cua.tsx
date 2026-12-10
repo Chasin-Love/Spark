@@ -55,7 +55,7 @@ function readCuaToolName(value: string | null | undefined): string | null {
   if (!normalized.includes("computer_use")) return null;
   // action = the segment after the last "__". Compatible with both namings:
   //   feat:        mcp__computer_use__<action>
-  //   main namesp: mcp__plugin_zcode_cua_computer_use__<action>
+  //   main namesp: mcp__plugin_forge_cua_computer_use__<action>
   // both take the trailing <action> (get_app_state / left_click / type ...).
   const lastSep = normalized.lastIndexOf("__");
   const shortName = lastSep >= 0 ? normalized.slice(lastSep + 2) : normalized;

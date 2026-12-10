@@ -120,7 +120,7 @@ export interface DesignCssVariable {
 
 /** Page signals deciding whether the design tools should auto-appear (readable without installing the runtime) */
 export interface DesignPageSignals {
-  /** The `<html data-zcode-design>` marker */
+  /** The `<html data-forge-design>` marker */
   isDesignDocument: boolean;
   cssVariableNames: string[];
   variants: string[];
@@ -130,7 +130,7 @@ export interface DesignPageSignals {
 export interface DesignPageInfo {
   pageUrl: string;
   pageTitle: string;
-  /** The `<html data-zcode-design>` marker */
+  /** The `<html data-forge-design>` marker */
   isDesignDocument: boolean;
   variants: string[];
   activeVariant: string | null;

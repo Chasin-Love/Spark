@@ -50,8 +50,8 @@ const HIGHSPEED_E2E_CONNECTION = {
 
 declare global {
   interface Window {
-    __zcodeHighspeedEntranceProbe?: HighspeedEntranceProbe;
-    __zcodeHighspeedComposerProbe?: HighspeedComposerProbe;
+    __forgeHighspeedEntranceProbe?: HighspeedEntranceProbe;
+    __forgeHighspeedComposerProbe?: HighspeedComposerProbe;
   }
 }
 
@@ -186,7 +186,7 @@ async function forceMotionPreference() {
 export async function startHighspeedEntranceProbe() {
   await forceMotionPreference();
   await browser.execute(() => {
-    window.__zcodeHighspeedEntranceProbe?.observer.disconnect();
+    window.__forgeHighspeedEntranceProbe?.observer.disconnect();
     const state = { diffusionMounted: false };
     const observer = new MutationObserver((records) => {
       for (const record of records) {
@@ -202,16 +202,16 @@ export async function startHighspeedEntranceProbe() {
       }
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    window.__zcodeHighspeedEntranceProbe = { observer, state };
+    window.__forgeHighspeedEntranceProbe = { observer, state };
   });
 }
 
 /** Stop the probe and read the entry snapshot: entry style, background stage, whether the model identity was presented, and whether the diffusion Canvas mounted meanwhile. */
 export function takeHighspeedEntranceProbe(): Promise<HighspeedEntranceSnapshot> {
   return browser.execute(() => {
-    const probe = window.__zcodeHighspeedEntranceProbe;
+    const probe = window.__forgeHighspeedEntranceProbe;
     probe?.observer.disconnect();
-    delete window.__zcodeHighspeedEntranceProbe;
+    delete window.__forgeHighspeedEntranceProbe;
     const surface = document.querySelector<HTMLElement>('[data-highspeed-composer="true"]');
     return {
       diffusionMounted: probe ? probe.state.diffusionMounted : null,
@@ -232,7 +232,7 @@ export function takeHighspeedEntranceProbe(): Promise<HighspeedEntranceSnapshot>
  */
 export async function startHighspeedComposerProbe() {
   await browser.execute(() => {
-    window.__zcodeHighspeedComposerProbe?.observer.disconnect();
+    window.__forgeHighspeedComposerProbe?.observer.disconnect();
     const state = {
       highspeedSeen: document.querySelector('[data-highspeed-composer="true"]') !== null,
     };
@@ -245,16 +245,16 @@ export async function startHighspeedComposerProbe() {
       childList: true,
       subtree: true,
     });
-    window.__zcodeHighspeedComposerProbe = { observer, state };
+    window.__forgeHighspeedComposerProbe = { observer, state };
   });
 }
 
 /** Stop the probe; returns null when the probe is missing, and the caller asserting `toBe(false)` avoids a negative assertion passing on empty. */
 export function takeHighspeedComposerProbe(): Promise<boolean | null> {
   return browser.execute(() => {
-    const probe = window.__zcodeHighspeedComposerProbe;
+    const probe = window.__forgeHighspeedComposerProbe;
     probe?.observer.disconnect();
-    delete window.__zcodeHighspeedComposerProbe;
+    delete window.__forgeHighspeedComposerProbe;
     return probe ? probe.state.highspeedSeen : null;
   });
 }

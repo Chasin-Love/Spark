@@ -1,4 +1,4 @@
-import { conversationTopicWireFrameSchema } from "@spark/shared/zcode-protocol-v4";
+import { conversationTopicWireFrameSchema } from "@spark/shared/forge-protocol-v4";
 
 // Provides only completed history and produces no model requests; the snapshot is validated by the real protocol schema before being sent to the renderer.
 export function taskSnapshotFrame(sessionId, subscriptionId) {

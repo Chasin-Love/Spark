@@ -16,7 +16,7 @@ locator, action expected-effect and popup dual-registry atomic observation guida
 All current version fact sources must be unified to `0.1.3`:
 
 1. workspace package `package.json`；
-2. `.zcode-plugin/plugin.json`；
+2. `.forge-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS`；
 4. SEA `officialSeaPlugins`；
 5. Bootstrap cache-path contract and SEA/version alignment contract;
@@ -41,7 +41,7 @@ Historical/migration tests may keep the old version, but must explicitly mark it
 
 | User scenario | UI entry | Shared implementation | Display/draft owner | Default/inherit source | Validation/gating | Commit action | Authority/persistence | Mode boundary | Must remain isolated from |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Use the built-in Browser Use after startup | Plugin settings / agent skill discovery | bundled official plugin seeding | No local draft; UI reads the discovered plugin | `OFFICIAL_PLUGIN_DEFINITIONS` + packaged manifest | package/manifest/seed/SEA versions must be equal | Seeded into the version-scoped cache at startup | `~/.spark/cli/plugins/cache/zcode-plugins-official/browser-use/0.1.3` | Desktop filesystem seed and SEA seed use the same version; remote follows the existing runtime asset staging | conversation stream、workspace identity、browser tab runtime |
+| Use the built-in Browser Use after startup | Plugin settings / agent skill discovery | bundled official plugin seeding | No local draft; UI reads the discovered plugin | `OFFICIAL_PLUGIN_DEFINITIONS` + packaged manifest | package/manifest/seed/SEA versions must be equal | Seeded into the version-scoped cache at startup | `~/.spark/cli/plugins/cache/spark-plugins-official/browser-use/0.1.3` | Desktop filesystem seed and SEA seed use the same version; remote follows the existing runtime asset staging | conversation stream、workspace identity、browser tab runtime |
 
 ### 2.3 Shared And Divergent Behavior
 
@@ -68,7 +68,7 @@ Historical/migration tests may keep the old version, but must explicitly mark it
 | State/fact | Draft/display owner | Authoritative owner | Commit command/service | Persistence/cache | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | workspace plugin version | package metadata | `package.json` | build/package collection | workspace package | package file |
-| runtime plugin identity | plugin manifest | `.zcode-plugin/plugin.json` | plugin discovery | seeded cache manifest | manifest |
+| runtime plugin identity | plugin manifest | `.forge-plugin/plugin.json` | plugin discovery | seeded cache manifest | manifest |
 | bundled current version | Bootstrap | `OFFICIAL_PLUGIN_DEFINITIONS` | `resolveOfficialPluginRoots` | official cache + marketplace partition | bundled plugin source/tests |
 | SEA embedded version | SEA asset collector | `officialSeaPlugins` | SEA build | embedded manifest then official cache | SEA source/tests |
 

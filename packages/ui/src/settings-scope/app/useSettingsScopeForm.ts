@@ -16,7 +16,7 @@ export interface SettingsScopeForm<T> {
  *
  * Bug root cause: the subagent page's showForm / editingAgent and the hook page's viewMode / editingHook were originally two pieces of state without device ownership.
  * When a device is offline or connecting the form is only hidden (rpcReady=false) while the state remains; after the user switches the Scope to another device on the list page the old form reappears,
- * and saving hands the old device's path and content to the new device's service. Hooks are more dangerous: every device's user hook IDs are numbered from hook-zcode-user-0,
+ * and saving hands the old device's path and content to the new device's service. Hooks are more dangerous: every device's user hook IDs are numbered from hook-forge-user-0,
  * so saving by the old hook ID would overwrite a different hook on the new device.
  * The fix: compose one form state with a device owner; at render time if the owner is not the current device it is not rendered and is cleared (a render-time update, no effect,
  * so the old form never appears in the first committed frame). The owner is device-level: switching "User" / project within the same device does not clear the form, and after the same device comes back online it still writes back to the original device.

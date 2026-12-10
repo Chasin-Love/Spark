@@ -444,7 +444,7 @@ describe(`${CASE_MARKER}: 更新进行中的连接不覆盖更新，向导保留
       "sh",
       "-c",
       'set -e; R="$HOME/.spark/server"; ' +
-        '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true; ' +
+        '"$R/bin/forge" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true; ' +
         "NEW=$(cat /proc/sys/kernel/random/uuid); " +
         'sed -i -E "s/(\\"installationId\\"[[:space:]]*:[[:space:]]*\\")[0-9a-f-]{36}/\\1$NEW/" "$R/install.json"; ' +
         'grep -q "$NEW" "$R/install.json"; echo "$NEW"',

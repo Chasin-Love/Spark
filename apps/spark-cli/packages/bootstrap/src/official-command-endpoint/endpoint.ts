@@ -1,6 +1,6 @@
 /* The local proxy endpoint for official plugin command processes (Spark Sites tech plan 5.8).
    The CLI holds no login credentials: it sends requests here; the endpoint recognizes the session by session token,
-   fetches official identity headers fresh from the host, then forwards to zcode-server, responses returned as-is.
+   fetches official identity headers fresh from the host, then forwards to forge-server, responses returned as-is.
    Credentials exist only in this process memory for this one forward: never cached, never persisted, never in env, never in logs.
    So even if a session token leaks, only the allowed interfaces can be called while the agent lives, and no JWT can be obtained. */
 import { randomBytes } from "node:crypto";
@@ -63,10 +63,10 @@ export function createOfficialCommandEndpoint(
     listening ??= (async () => {
       // The UDS sits in a temp directory only the current user can enter; on Windows a randomly named pipe is used.
       const dir =
-        platform === "win32" ? undefined : await mkdtemp(join(tmpdir(), "zcode-official-"));
+        platform === "win32" ? undefined : await mkdtemp(join(tmpdir(), "forge-official-"));
       const address = dir
         ? join(dir, "endpoint.sock")
-        : `\\\\.\\pipe\\zcode-official-${process.pid}-${randomBytes(8).toString("hex")}`;
+        : `\\\\.\\pipe\\forge-official-${process.pid}-${randomBytes(8).toString("hex")}`;
       const server = createServer((req, res) => {
         void handle(req, res);
       });
@@ -78,7 +78,7 @@ export function createOfficialCommandEndpoint(
         });
       });
       options.logger?.info("Official command endpoint listening", {
-        event: "zcode_protocol.official_command_endpoint.listening",
+        event: "forge_protocol.official_command_endpoint.listening",
       });
       return { address, server, ...(dir ? { dir } : {}) };
     })();
@@ -129,14 +129,14 @@ export function createOfficialCommandEndpoint(
         (): OfficialMcpAuthHeadersResult => ({ ok: false, reason: "official_auth_unavailable" }),
       );
     if (!auth.ok) {
-      // With no login identity, return 401 exactly like a logged-out zcode-server, and the CLI prompts the user to log in.
+      // With no login identity, return 401 exactly like a logged-out forge-server, and the CLI prompts the user to log in.
       if (auth.reason === "official_auth_unavailable") {
         res.writeHead(401, { [OFFICIAL_ENDPOINT_ERROR_HEADER]: "unauthenticated" }).end();
       } else {
         reject(res, 502, "auth", auth.reason);
       }
       options.logger?.info("Official command endpoint has no identity", {
-        event: "zcode_protocol.official_command_endpoint.auth_unavailable",
+        event: "forge_protocol.official_command_endpoint.auth_unavailable",
         pluginId: route.pluginId,
         reason: auth.reason,
         sessionId,
@@ -150,7 +150,7 @@ export function createOfficialCommandEndpoint(
       if (typeof value === "string") headers.set(name, value);
     }
     for (const [name, value] of Object.entries(auth.headers)) headers.set(name, value);
-    if (options.appVersion) headers.set("X-ZCode-App-Version", options.appVersion);
+    if (options.appVersion) headers.set("X-Forge-App-Version", options.appVersion);
 
     const method = (req.method ?? "GET").toUpperCase();
     const hasBody = method !== "GET" && method !== "HEAD";
@@ -167,9 +167,9 @@ export function createOfficialCommandEndpoint(
       } as RequestInit);
     } catch (error) {
       if (abort.signal.aborted) return;
-      options.logger?.warn("Official command endpoint cannot reach zcode-server", {
+      options.logger?.warn("Official command endpoint cannot reach forge-server", {
         error: error instanceof Error ? error.message : String(error),
-        event: "zcode_protocol.official_command_endpoint.network_error",
+        event: "forge_protocol.official_command_endpoint.network_error",
         pluginId: route.pluginId,
       });
       reject(res, 502, "network", error instanceof Error ? error.message : String(error));
@@ -234,7 +234,7 @@ function readBearerToken(header: string | undefined): string | undefined {
   return match?.[1];
 }
 
-/** The endpoint own errors reuse the zcode-server error body with code 2007 (upstream error), so the CLI needs no extra branch. */
+/** The endpoint own errors reuse the forge-server error body with code 2007 (upstream error), so the CLI needs no extra branch. */
 function reject(
   res: ServerResponse,
   status: number,
@@ -265,7 +265,7 @@ export function withOfficialCommandEnv(
     const set = await resolveEnv().catch((error: unknown) => {
       logger?.warn("Official command endpoint env unavailable", {
         error: error instanceof Error ? error.message : String(error),
-        event: "zcode_protocol.official_command_endpoint.env_unavailable",
+        event: "forge_protocol.official_command_endpoint.env_unavailable",
       });
       return {};
     });

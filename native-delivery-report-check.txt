@@ -62,7 +62,7 @@ file: C:\spark-native-data\home\.spark\v2\logs\2026-12-10.log  modified Thu Dec 
 [2026-12-10 15:14:44.544] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.440] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (20.8ms)
 [2026-12-10 15:14:44.546] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.444] [pid:24392] [spark-host] [rpc:call] project.readTree OK (1.7ms)
 [2026-12-10 15:14:44.549] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.456] [pid:24392] [spark-host] [rpc:call] remote-projects.readDirectory OK (7.6ms)
-[2026-12-10 15:14:44.552] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.458] [pid:24392] [spark-agent-service] The account provider config was delivered to the Spark agent {"providerCount":10,"reason":"workspace_read_presentation","receivedRevision":"account:[\"zcode-builtin:49:[hidden-long-string]\",[{\"providerId\":\"account:zai-individual-coding-plan\",\"config\":{\
+[2026-12-10 15:14:44.552] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:44.458] [pid:24392] [spark-agent-service] The account provider config was delivered to the Spark agent {"providerCount":10,"reason":"workspace_read_presentation","receivedRevision":"account:[\"forge-builtin:49:[hidden-long-string]\",[{\"providerId\":\"account:zai-individual-coding-plan\",\"config\":{\
 [2026-12-10 15:14:44.565] [debug] [pid:29180] [main] [browser-use] execute start browserId=iab:[hidden-long-string] sessionId=[hidden-long-string] method=closeSession
 [2026-12-10 15:14:44.569] [debug] [pid:29180] [main] [browser-use] execute requestId=[hidden-long-string] browserId=iab:[hidden-long-string] generation=1 windowId=1 sessionId=[hidden-long-string] method=closeSession
 [2026-12-10 15:14:44.573] [debug] [pid:29180] [main] [browser-use] execute done sessionId=[hidden-long-string] method=closeSession ok=true elapsedMs=0
@@ -73,10 +73,10 @@ file: C:\spark-native-data\home\.spark\v2\logs\2026-12-10.log  modified Thu Dec 
 [2026-12-10 15:14:45.411] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.409] [pid:24392] [extensions] static table rev=1 plugins=11 extensions=0 held=0 items=0 (startup)
 [2026-12-10 15:14:45.414] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.413] [pid:24392] [extensions] declarations pushed gen=1 extensions=0
 [2026-12-10 15:14:45.417] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.414] [pid:24392] [extensions] declarations pushed gen=1 extensions=0
-[2026-12-10 15:14:45.419] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-agent-service] ZCode Protocol workspace/readPresentation finished {"durationMs":1996,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\Desktop\\test","workspacePath":"C:\\Users\\Chasin-Love\\Desktop\\test"}
-[2026-12-10 15:14:45.422] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-host] [rpc:call] zcode-session.readWorkspacePresentation OK (1996.4ms)
+[2026-12-10 15:14:45.419] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-agent-service] Forge Protocol workspace/readPresentation finished {"durationMs":1996,"slashCommandCount":4,"workspaceKey":"C:\\Users\\Chasin-Love\\Desktop\\test","workspacePath":"C:\\Users\\Chasin-Love\\Desktop\\test"}
+[2026-12-10 15:14:45.422] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.417] [pid:24392] [spark-host] [rpc:call] forge-session.readWorkspacePresentation OK (1996.4ms)
 [2026-12-10 15:14:45.630] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.629] [pid:24392] [spark-host] [rpc:call] spark-agent.sendConversationCommandV4 OK (2176.5ms)
-[2026-12-10 15:14:45.634] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.630] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (8.8ms)
+[2026-12-10 15:14:45.634] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.630] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (8.8ms)
 [2026-12-10 15:14:45.644] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.643] [pid:24392] [spark-host] [rpc:listen] spark-agent.onDynamicSessionLifecycle subscribed
 [2026-12-10 15:14:45.648] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.644] [pid:24392] [spark-host] [rpc:listen] spark-agent.onAgentRuntimeRestarted subscribed
 [2026-12-10 15:14:45.651] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:45.649] [pid:24392] [spark-host] [rpc:call] spark-agent.getSessionLifecycle OK (4.6ms)
@@ -99,30 +99,30 @@ file: C:\spark-native-data\home\.spark\v2\logs\2026-12-10.log  modified Thu Dec 
 [2026-12-10 15:14:47.234] [info] [pid:29180] [main] [welcome-fx] real window shown in its place under the clip (the clip's frames are opaque) (25330 ms after the welcome began)
 [2026-12-10 15:14:47.739] [info] [pid:29180] [main] [welcome-fx] clip told 'app ready': its own end fade shows the live window (25835 ms after the welcome began)
 [2026-12-10 15:14:47.747] [info] [pid:29180] [main] [welcome-fx] mouse and keys now go through to the live window (25843 ms after the welcome began)
-[2026-12-10 15:14:48.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:48.131] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (3.7ms)
+[2026-12-10 15:14:48.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:48.131] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (3.7ms)
 [2026-12-10 15:14:48.401] [info] [pid:29180] [main] [welcome-fx] welcome ended: skipped (26497 ms after the welcome began)
 [2026-12-10 15:14:48.430] [info] [pid:29180] [main] [welcome-fx] front-check (0 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
 [2026-12-10 15:14:48.603] [info] [pid:29180] [main] [welcome-fx] front-check (200 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
 [2026-12-10 15:14:49.297] [info] [pid:29180] [main] [welcome-fx] front-check (900 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
 [2026-12-10 15:14:49.985] [info] [pid:29180] [main] [welcome-fx] finished window picture saved: 1920x1080, 109 KB
 [2026-12-10 15:14:49.986] [info] [pid:29180] [main] [welcome-fx] picture of the finished window saved for the next start (28082 ms after the welcome began)
-[2026-12-10 15:14:50.621] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:50.621] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.9ms)
+[2026-12-10 15:14:50.621] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:50.621] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.9ms)
 [2026-12-10 15:14:50.908] [info] [pid:29180] [main] [welcome-fx] front-check (2500 ms after the overlay closed): before minimized=false visible=true focused=true maximized=false; action none; after minimized=false focused=true
-[2026-12-10 15:14:53.129] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:53.128] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.3ms)
-[2026-12-10 15:14:55.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:55.622] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.6ms)
-[2026-12-10 15:14:58.134] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:58.133] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.4ms)
-[2026-12-10 15:15:00.625] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:00.624] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.7ms)
-[2026-12-10 15:15:03.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:03.133] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
-[2026-12-10 15:15:05.624] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:05.623] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.3ms)
-[2026-12-10 15:15:08.122] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:08.121] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.7ms)
-[2026-12-10 15:15:10.627] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:10.626] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.1ms)
-[2026-12-10 15:15:13.128] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:13.127] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (1.8ms)
+[2026-12-10 15:14:53.129] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:53.128] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (1.3ms)
+[2026-12-10 15:14:55.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:55.622] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.6ms)
+[2026-12-10 15:14:58.134] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:14:58.133] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (1.4ms)
+[2026-12-10 15:15:00.625] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:00.624] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.7ms)
+[2026-12-10 15:15:03.133] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:03.133] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.8ms)
+[2026-12-10 15:15:05.624] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:05.623] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (1.3ms)
+[2026-12-10 15:15:08.122] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:08.121] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.7ms)
+[2026-12-10 15:15:10.627] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:10.626] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (1.1ms)
+[2026-12-10 15:15:13.128] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:13.127] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (1.8ms)
 [2026-12-10 15:15:13.175] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:13.174] [pid:24392] [spark-host] [rpc:call] off-peak-task.list OK (0.9ms)
-[2026-12-10 15:15:15.620] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:15.619] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
-[2026-12-10 15:15:18.121] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:18.120] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (2.0ms)
-[2026-12-10 15:15:20.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:20.621] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (2.0ms)
+[2026-12-10 15:15:15.620] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:15.619] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.8ms)
+[2026-12-10 15:15:18.121] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:18.120] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (2.0ms)
+[2026-12-10 15:15:20.622] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:20.621] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (2.0ms)
 [2026-12-10 15:15:21.932] [info] [pid:29180] [main] [memory] role=main reason=first rssKb=138120 heapUsedKb=33658 heapTotalKb=34936 externalKb=3706 arrayBuffersKb=0 app.willDownloadListeners=0 app.windows=1 broadcast.claims=0 broadcast.processes=1 guest.closedTabIds=0 guest.tabs=0 taskBus.leases=0 taskBus.sessionRoutes=5 taskBus.streamBatches=0 ws.chromium_other=230632 ws.gpu=121336 ws.host=115356
-[2026-12-10 15:15:23.123] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:23.123] [pid:24392] [spark-host] [rpc:call] zcode-session.listStagedAiComments OK (0.8ms)
+[2026-12-10 15:15:23.123] [info] [pid:29180] [main] [host-log] (local-1) [host] [2026-12-10 15:15:23.123] [pid:24392] [spark-host] [rpc:call] forge-session.listStagedAiComments OK (0.8ms)
 
 Lines about paths and taskbar icon in that file (last 4):
 [2026-12-10 15:14:21.457] [info] [pid:29180] [main] [spark-paths] app=Spark userData=C:\spark-native-data\userdata dataRoot=C:\spark-native-data\home\.spark appPath=C:\spark-native\Spark\resources\app.asar

@@ -11,7 +11,7 @@
 | Change | Fix `message_completion` wrongly accumulating the whole session history, and lock the message scope with a failure-reproducing E2E |
 | User-visible surfaces | No new UI behavior; verify the `agent_trace` payload of `/report` |
 | Existing docs | `docs/monitoring/business-monitoring.md`、`docs/monitoring/performance-telemetry-catalog.md`、`docs/conversation-session-case-catalog.md` |
-| Existing code owners | `packages/ui/src/lib/messageTelemetry.ts`、`packages/ui/src/hooks/useZCodeChat.ts`、`packages/ui/src/hooks/taskStreamEventHandlers.ts` |
+| Existing code owners | `packages/ui/src/lib/messageTelemetry.ts`、`packages/ui/src/hooks/useForgeChat.ts`、`packages/ui/src/hooks/taskStreamEventHandlers.ts` |
 | Out of scope | queue/stop, cross-session, phone replayable recovery protocol, real telemetry server receipt |
 
 ## Clarification Log

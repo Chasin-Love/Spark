@@ -30,7 +30,7 @@ import {
   TID_CHAT_LOADING,
   testId,
 } from "@spark/shared/test-ids";
-import type { ApiRetryState, ConversationRowTarget } from "@spark/shared/zcode-protocol-v4";
+import type { ApiRetryState, ConversationRowTarget } from "@spark/shared/forge-protocol-v4";
 import { ChatLoading } from "@/components/ai-elements/chat-loading.js";
 import { ChatApiRetryStatus } from "@/chat-input-toolbar/display.js";
 import { cn } from "@/components/lib/utils.js";
@@ -228,7 +228,7 @@ function TurnChatLoadingSlot({
       : null;
   if (!visibleRetryStatus && !eligible) return null;
   return (
-    <div data-zcode-chat-loading-slot="true" className="min-h-5">
+    <div data-forge-chat-loading-slot="true" className="min-h-5">
       {visibleRetryStatus ? (
         <ChatApiRetryStatus apiRetry={visibleRetryStatus} intl={intl} locale={locale} />
       ) : (
@@ -935,7 +935,7 @@ function ConversationTurnFlow({
   // Even after the guide's row total order is restored, all history chunks must not share the same
   // Collapsible. An accepted guide is now delimited by the CLI workSegments, and each segment component maintains its own collapse state.
   return (
-    <div className="flex flex-col gap-5 [&>[data-zcode-chat-loading-slot]:not(:first-child)]:-mt-2">
+    <div className="flex flex-col gap-5 [&>[data-forge-chat-loading-slot]:not(:first-child)]:-mt-2">
       {workSegments.map((segment) => (
         <ConversationWorkSegmentFlow
           key={segment.key}
@@ -1142,7 +1142,7 @@ function ConversationBackgroundResultWork({
       open={open}
       onOpenChange={hasHistory ? setHistoryOpen : undefined}
       // Consistent with the ordinary work segment, history spacing goes into the animation layer, to avoid deleting the flex gap only in the last frame of collapse.
-      className="history-message flex flex-col [&>*+*:not([data-slot='collapsible-content'])]:mt-5 [&>[data-zcode-chat-loading-slot]:not(:first-child)]:mt-3"
+      className="history-message flex flex-col [&>*+*:not([data-slot='collapsible-content'])]:mt-5 [&>[data-forge-chat-loading-slot]:not(:first-child)]:mt-3"
     >
       {!unit.isRunning && unit.workStatus ? (
         <AssistantHistoryStatus

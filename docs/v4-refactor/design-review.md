@@ -32,7 +32,7 @@
 
 ### 2.1 属实（抽查全中）
 
-四个 renderer 锚点行为与描述一致（sparkChatMessages.ts:549/:904/:1457/:2431）；规模数字全部准确（3089 / 1056 / 2141 / 5871 行）；`afterSeq`+`includeSnapshot`（zcode-protocol:2109）、`expectedRevision`（:2270）、`reduce()`（event-reducer.ts:517）、`buildTraceTree`（model.ts:241）、channelClient.ts:173 无合批、base64 双编码（webRemoteControlManager.ts:781）、`Pause=7` 确为未实现空位（`ReplayRequest=6`/`Resume=8` 同样只在枚举里）、`@tanstack/react-virtual` 依赖与 GitPane 等参考实现、`content-visibility` 兜底（ChatConversationContent.tsx:9）、旧协议源码已清。
+四个 renderer 锚点行为与描述一致（sparkChatMessages.ts:549/:904/:1457/:2431）；规模数字全部准确（3089 / 1056 / 2141 / 5871 行）；`afterSeq`+`includeSnapshot`（forge-protocol:2109）、`expectedRevision`（:2270）、`reduce()`（event-reducer.ts:517）、`buildTraceTree`（model.ts:241）、channelClient.ts:173 无合批、base64 双编码（webRemoteControlManager.ts:781）、`Pause=7` 确为未实现空位（`ReplayRequest=6`/`Resume=8` 同样只在枚举里）、`@tanstack/react-virtual` 依赖与 GitPane 等参考实现、`content-visibility` 兜底（ChatConversationContent.tsx:9）、旧协议源码已清。
 
 ### 2.2 失真 / 需要改写（按影响排序）
 

@@ -77,7 +77,7 @@ Old logic retained that is not part of this round: TaskIndex's ACP task ID clean
 
 ### Pro Centralized Desktop Verification
 
-- Pro isolated directory `/Users/dev/Desktop/projects/Z.AI/zcode-db109-e2e.L1ztpm`; its original workspace and real user databases were not overwritten. One whole-batch build, reusing the pending `conversation-session-unbound-resume.test.ts`.
+- Pro isolated directory `/Users/dev/Desktop/projects/Z.AI/forge-db109-e2e.L1ztpm`; its original workspace and real user databases were not overwritten. One whole-batch build, reusing the pending `conversation-session-unbound-resume.test.ts`.
 - Run ID: `desktop-e2e-20260910130906791-p75075-7e14793053e6f24c`. The report is in `packages/desktop/.e2e-artifacts/<Run ID>/summary.md` under the directory above. **1 spec / 1 test PASS, zero flaky, zero infrastructure failures**; one case chains four cold-start scenarios.
 - Verification: the first real start first migrates the old selection with original fields kept; a missing level / invalid Provider does not prevent showing history; when a rollback write leaves new fields missing, 0020 is not re-run and the model selection stays empty; after the user reselects, the same Session submits successfully and gets a replay reply. No real model service was called, and pending is not auto-promoted.
 - The key database/Reader/protocol assertions of DB109-01～13 are covered; DB109-14 is **partially verified**: desktop local real-device, both protocol clientModes and workspace identity unit tests passed, but the phone shared-host + real SSH/WSL joint E2E was not run, and protocol unit tests are not equated with joint real-device runs. Windows / the full old desktop binary were likewise not run for real.

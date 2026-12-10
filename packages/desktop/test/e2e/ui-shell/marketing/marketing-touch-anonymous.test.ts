@@ -34,7 +34,7 @@ async function reset(options: Record<string, boolean> = {}) {
 async function expectAnonymous() {
   const credentials = JSON.parse(await readFile(getE2EAppDataPaths().credentialsFile, "utf8"));
   // Only judge whether the credential exists; failure output must not carry the credential content either.
-  expect(Boolean(credentials.zcodejwttoken)).toBe(false);
+  expect(Boolean(credentials.forgejwttoken)).toBe(false);
 }
 
 describe("Marketing Touch anonymous boundaries", () => {

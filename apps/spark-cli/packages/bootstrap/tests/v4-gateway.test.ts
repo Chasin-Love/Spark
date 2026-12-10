@@ -33,24 +33,24 @@ import type {
   RoutedTopicWireFrame,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   DELIVERY_PROFILES,
   PROTOCOL_V4_LIMITS,
   utf8JsonByteLength,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import {
   ConversationTopicPublisher,
   ConversationV4Gateway,
   PROJECTION_TERMINAL_RESERVE_BYTES,
   type CommandInbox,
   V4CommandNotImplementedError,
-} from "../src/zcode-protocol-v4/index.js";
-import type { SessionConfigSeed } from "../src/zcode-protocol-v4/index.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import type { V4SessionRecordView } from "../src/zcode-protocol-v4/commands/types.js";
-import { loadPersistentCommandFacts } from "../src/zcode-protocol-v4/persistent-command-facts.js";
-import { registerCommittedForkBestEffort } from "../src/zcode-protocol/v4-bridge.js";
+} from "../src/forge-protocol-v4/index.js";
+import type { SessionConfigSeed } from "../src/forge-protocol-v4/index.js";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import type { V4SessionRecordView } from "../src/forge-protocol-v4/commands/types.js";
+import { loadPersistentCommandFacts } from "../src/forge-protocol-v4/persistent-command-facts.js";
+import { registerCommittedForkBestEffort } from "../src/forge-protocol/v4-bridge.js";
 
 // ---- event construction (same set as conversation-topic-publisher.test.ts) ----
 
@@ -763,7 +763,7 @@ describe("订阅与帧调度", () => {
           {
             toolCallId: "skill-private",
             duration: 10,
-            skillMetadata: { name, source: "zcode" },
+            skillMetadata: { name, source: "forge" },
             result: { success: true, content: "not-for-telemetry" },
           },
           { turnId: "turn-skill" },
@@ -773,7 +773,7 @@ describe("订阅与帧调度", () => {
         host.telemetryFacts.find(
           (fact) => fact.kind === "tool.lifecycle" && fact.phase === "completed",
         ),
-      ).toMatchObject({ skillName: "unknown", skillSource: "zcode" });
+      ).toMatchObject({ skillName: "unknown", skillSource: "forge" });
       expect(JSON.stringify(host.telemetryFacts)).not.toContain(name);
     },
   );
@@ -806,7 +806,7 @@ describe("订阅与帧调度", () => {
           skillMetadata: {
             name: "pptx",
             qualifiedName: "document-skills:pptx",
-            pluginId: "document-skills@zcode-plugins-official",
+            pluginId: "document-skills@spark-plugins-official",
             source: "plugin",
           },
           result: { success: true, content: "<skill_content>正文不进入 fact</skill_content>" },
@@ -822,7 +822,7 @@ describe("订阅与帧调度", () => {
       toolName: "Skill",
       skillName: "pptx",
       skillQualifiedName: "document-skills:pptx",
-      skillPluginId: "document-skills@zcode-plugins-official",
+      skillPluginId: "document-skills@spark-plugins-official",
       skillSource: "plugin",
     });
     expect(JSON.stringify(host.telemetryFacts)).not.toContain("正文不进入 fact");
@@ -855,7 +855,7 @@ describe("订阅与帧调度", () => {
           skillMetadata: {
             name: "pptx",
             qualifiedName: "document-skills:pptx",
-            pluginId: "document-skills@zcode-plugins-official",
+            pluginId: "document-skills@spark-plugins-official",
             source: "plugin",
           },
           error: { type: "SERIALIZATION_ERROR", message: "post hook failed" },
@@ -872,7 +872,7 @@ describe("订阅与帧调度", () => {
           toolName: "Skill",
           skillName: "pptx",
           skillQualifiedName: "document-skills:pptx",
-          skillPluginId: "document-skills@zcode-plugins-official",
+          skillPluginId: "document-skills@spark-plugins-official",
           skillSource: "plugin",
         }),
       ]),

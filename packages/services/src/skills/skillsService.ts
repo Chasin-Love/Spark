@@ -47,7 +47,7 @@ const HOME_PREFIX = "~/";
 const SPARK_OFFICIAL_PLUGIN_MARKETPLACE = "spark-plugins-official";
 const SPARK_INLINE_PLUGIN_MARKETPLACE = "inline";
 const SPARK_PLUGIN_MANIFEST_PATH = join(".spark-plugin", "plugin.json");
-const ZCODE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
+const FORGE_PLUGIN_MANIFEST_PATH = join(".forge-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 
@@ -63,7 +63,7 @@ interface SkillsServiceOptions {
 }
 
 /** Spark Agent workspace-level skill directory. */
-function getWorkspaceZcodeSkillRoot(workspacePath: string): string {
+function getWorkspaceForgeSkillRoot(workspacePath: string): string {
   return join(workspacePath, ".spark", "skills");
 }
 
@@ -73,7 +73,7 @@ function getWorkspaceAgentsSkillRoot(workspacePath: string): string {
 }
 
 /** Spark Agent user-level skill directory. */
-function getUserZcodeSkillRoot(): string {
+function getUserForgeSkillRoot(): string {
   return join(resolveUserHomeDir(), ".spark", "skills");
 }
 
@@ -109,19 +109,19 @@ async function collectSkillNameKeysInRoot(rootPath: string): Promise<Set<string>
   return nameKeys;
 }
 
-async function isUserAgentsSkillCoveredByZcode(params: {
+async function isUserAgentsSkillCoveredByForge(params: {
   skillPath: string;
   rootPath: string;
-  userZcodeSkillNameKeys: Set<string>;
+  userForgeSkillNameKeys: Set<string>;
 }): Promise<boolean> {
-  const { skillPath, rootPath, userZcodeSkillNameKeys } = params;
+  const { skillPath, rootPath, userForgeSkillNameKeys } = params;
   if (rootPath !== getUserAgentsSkillRoot()) {
     return false;
   }
-  if (await exists(join(getUserZcodeSkillRoot(), basename(dirname(skillPath)), SKILL_FILE_NAME))) {
+  if (await exists(join(getUserForgeSkillRoot(), basename(dirname(skillPath)), SKILL_FILE_NAME))) {
     return true;
   }
-  return userZcodeSkillNameKeys.has(await readSkillNameKey(skillPath));
+  return userForgeSkillNameKeys.has(await readSkillNameKey(skillPath));
 }
 
 /**
@@ -150,7 +150,7 @@ async function resolveAncestorWorkspaceRoots(workspacePath: string): Promise<str
     // The Agent runtime scans both workspace skill roots merged. The UI used to treat `.agents`
     // as a fallback of `.spark`, so as soon as the same-level `.spark` had one skill, `/`, `$` and the settings page
     // would miss the `.agents` skills for the whole root, a split in discovery semantics: "the model can run it but the UI cannot reference it".
-    roots.push(getWorkspaceZcodeSkillRoot(dir));
+    roots.push(getWorkspaceForgeSkillRoot(dir));
     roots.push(getWorkspaceAgentsSkillRoot(dir));
   }
   return roots;
@@ -753,7 +753,7 @@ async function readPluginManifest(rootPath: string): Promise<PluginManifestSumma
 async function findPluginManifestPath(rootPath: string): Promise<string | null> {
   for (const manifestPath of [
     join(rootPath, SPARK_PLUGIN_MANIFEST_PATH),
-    join(rootPath, ZCODE_PLUGIN_MANIFEST_PATH),
+    join(rootPath, FORGE_PLUGIN_MANIFEST_PATH),
     join(rootPath, CLAUDE_PLUGIN_MANIFEST_PATH),
     join(rootPath, CODEX_PLUGIN_MANIFEST_PATH),
   ]) {
@@ -866,7 +866,7 @@ async function discoverSkills(params: {
     // would make an external Agent's global skills vanish from the settings page after import.
     roots.push({
       scope: "user" as const,
-      rootPath: getUserZcodeSkillRoot(),
+      rootPath: getUserForgeSkillRoot(),
     });
     roots.push({
       scope: "user" as const,
@@ -878,8 +878,8 @@ async function discoverSkills(params: {
   const diagnostics: SkillDiagnostic[] = [];
   const skills: SkillSummary[] = [];
   const seenSkillPaths = new Set<string>();
-  const userZcodeSkillNameKeys = params.includeUserSkills
-    ? await collectSkillNameKeysInRoot(getUserZcodeSkillRoot())
+  const userForgeSkillNameKeys = params.includeUserSkills
+    ? await collectSkillNameKeysInRoot(getUserForgeSkillRoot())
     : new Set<string>();
   // A plugin's parent and child declarations are both independent entries, and the parent entry must not be trimmed by recursive-coverage relations.
   const standaloneRoots = await filterNestedScanRoots(
@@ -907,10 +907,10 @@ async function discoverSkills(params: {
     );
     for (const skillPath of skillPaths) {
       if (
-        await isUserAgentsSkillCoveredByZcode({
+        await isUserAgentsSkillCoveredByForge({
           skillPath,
           rootPath: root.rootPath,
-          userZcodeSkillNameKeys,
+          userForgeSkillNameKeys,
         })
       ) {
         continue;
@@ -1160,8 +1160,8 @@ export function createSkillsService(options?: SkillsServiceOptions): ISkillsServ
       // The generic directory decides user or workspace level from the skill's original scope
       const commonRoot =
         skill.scope === "workspace"
-          ? getWorkspaceZcodeSkillRoot(params.workspacePath)
-          : getUserZcodeSkillRoot();
+          ? getWorkspaceForgeSkillRoot(params.workspacePath)
+          : getUserForgeSkillRoot();
       const targetDir = join(commonRoot, basename(sourceDir));
       // Do not overwrite an existing directory
       if (await exists(targetDir)) {
@@ -1186,8 +1186,8 @@ export function createSkillsService(options?: SkillsServiceOptions): ISkillsServ
         throw new Error(`Skill not found: ${params.skillId}`);
       }
       const normalizedPath = skill.path.replaceAll("\\", "/").toLowerCase();
-      const userCommonRoot = getUserZcodeSkillRoot().replaceAll("\\", "/").toLowerCase();
-      const workspaceCommonRoot = getWorkspaceZcodeSkillRoot(params.workspacePath)
+      const userCommonRoot = getUserForgeSkillRoot().replaceAll("\\", "/").toLowerCase();
+      const workspaceCommonRoot = getWorkspaceForgeSkillRoot(params.workspacePath)
         .replaceAll("\\", "/")
         .toLowerCase();
       const inUserCommon = normalizedPath.includes(`${userCommonRoot}/`);
@@ -1233,7 +1233,7 @@ export function createSkillsService(options?: SkillsServiceOptions): ISkillsServ
       // Safety guardrail: delete is a destructive `rm -rf` directory operation, allowed only when it hits a controlled skill root.
       // Collect the .spark/skills and .agents/skills of every workspace level (walking up along the worktree), plus the two user-level roots.
       const allowedRootCandidates = await resolveAncestorWorkspaceRoots(params.workspacePath);
-      allowedRootCandidates.push(getUserZcodeSkillRoot());
+      allowedRootCandidates.push(getUserForgeSkillRoot());
       allowedRootCandidates.push(getUserAgentsSkillRoot());
 
       // Compare the realpathed parent directory with the realpathed roots: the parent directory must fall within (or equal) some controlled root.

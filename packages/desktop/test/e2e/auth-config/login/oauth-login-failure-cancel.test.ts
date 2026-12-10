@@ -17,7 +17,7 @@ const CASE_TIMEOUT_MS = 240_000;
 const OAUTH_CALLBACK_CHANNEL = "spark:oauth-callback";
 // A callback with a mismatched state: oauthService.handleCallback throws when there is no pending flow
 // "OAuth state mismatch or expired", reproducing the real chain of an OAuth deep link failure.
-const TAMPERED_OAUTH_CALLBACK_URL = "zcode://oauth/callback?state=e2e-tampered-state&code=e2e-code";
+const TAMPERED_OAUTH_CALLBACK_URL = "forge://oauth/callback?state=e2e-tampered-state&code=e2e-code";
 
 describe("OAuth 登录失败态的取消交互", () => {
   after(async () => {

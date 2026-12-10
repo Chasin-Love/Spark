@@ -7,14 +7,14 @@
 > Source: the additional Provider scope already confirmed in the Spark Built-in Config content consolidation; split out of Todo 21 to avoid config-responsibility refactoring and new
 > Provider/Access integration blocking each other
 >
-> Related tasks: [`21`](./todo-21-zcode-builtin-config-ownership-and-model-activation-order.md)
+> Related tasks: [`21`](./todo-21-forge-builtin-config-ownership-and-model-activation-order.md)
 >
 > Related design: [`Provider and Model configuration system overview`](../design/registry/provider-and-model-configuration-overview.md),
 > [`configuration.md`](../design/registry/configuration.md)
 
 ## 0. Task positioning
 
-This Todo independently takes over the ordinary aggregation-gateway and cloud-platform Providers not yet in the current `config/provider/zcode-builtin.json`. Todo 21 continues
+This Todo independently takes over the ordinary aggregation-gateway and cloud-platform Providers not yet in the current `config/provider/forge-builtin.json`. Todo 21 continues
 closing out Provider/Model config responsibility, enablement, ordering, Settings and Access ownership; it does not, while waiting for new Provider Adapters or Access Types,
 expand the implementation critical path.
 

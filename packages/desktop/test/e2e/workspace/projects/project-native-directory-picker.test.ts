@@ -24,7 +24,7 @@ type ThemeWindow = typeof window & {
 };
 
 describe("本地项目原生多目录选择", () => {
-  const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "native-project-picker");
+  const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "native-project-picker");
   const paths = ["one", "two", "three"].map((name) => join(root, name));
   const project = '[data-project-name="E2E_NATIVE_PROJECT_PICKER"]';
 

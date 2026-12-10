@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { MCP_APPS_UI_READ_RESOURCE_MAX_BYTES } from "@spark/shared/mcp-apps";
-import { createExampleSessionAccess } from "../src/zcode-protocol/mcp-ui/contract.example.js";
-import type { McpUiReadResourceParams } from "../src/zcode-protocol/mcp-ui/contract.js";
-import { createMcpUiHandlers } from "../src/zcode-protocol/mcp-ui/handlers.js";
+import { createExampleSessionAccess } from "../src/forge-protocol/mcp-ui/contract.example.js";
+import type { McpUiReadResourceParams } from "../src/forge-protocol/mcp-ui/contract.js";
+import { createMcpUiHandlers } from "../src/forge-protocol/mcp-ui/handlers.js";
 
 const params: McpUiReadResourceParams = {
   instance: { runtimeId: "test", token: "test-token", generation: 1, appIdentity: "a".repeat(64) },

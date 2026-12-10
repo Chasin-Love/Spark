@@ -8,10 +8,10 @@ import {
   type TraceId,
   type TurnId,
 } from "@spark/contracts";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { buildColdFileChangeSummaries } from "../src/zcode-protocol-v4/cold-file-change-summaries.js";
-import * as coldEventMerge from "../src/zcode-protocol-v4/cold-event-merge.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+import { ProductProjection } from "../src/forge-protocol-v4/product-projection.js";
+import { buildColdFileChangeSummaries } from "../src/forge-protocol-v4/cold-file-change-summaries.js";
+import * as coldEventMerge from "../src/forge-protocol-v4/cold-event-merge.js";
+import { synthesizeEventsFromMessages } from "../src/forge-protocol-v4/transcript-hydration.js";
 
 const { loadPersistedConversationMaterialization, mergeColdConversationEvents } = coldEventMerge;
 

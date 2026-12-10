@@ -8,13 +8,13 @@ The MacBook Air's Spark 3.12.2 failed testing OpenCode Go (Responses) `gpt-5.6-l
 
 - Reproduced with the Air's original Key, address, prompt and request parameters; the server's raw error was: `[integer_below_min_value] Invalid 'max_output_tokens': integer below minimum value. Expected a value >= 16, but got 1 instead.`
 - The control request only changed `max_output_tokens` to `16`, returning HTTP 200, normal text and `response.completed`. This evidence shows the connection failure was triggered by the output budget floor; 512 has not been live-tested, so the 16 control result must not be recorded as 512 acceptance passing.
-- The raw failure records live in the Air's `~/.spark/cli/log/zcode-2026-09-17.jsonl` and `~/.spark/cli/rollout/model-io-sess_8c93aadb-89ce-4f3e-bee9-8aaa0de12488.jsonl`. The docs never store Keys.
+- The raw failure records live in the Air's `~/.spark/cli/log/forge-2026-09-17.jsonl` and `~/.spark/cli/rollout/model-io-sess_8c93aadb-89ce-4f3e-bee9-8aaa0de12488.jsonl`. The docs never store Keys.
 - Before the change, the [Core connectivity test entry](../../../../apps/spark-cli/packages/core/src/runtime/methods/workspace-generate-text.ts) pinned `CONNECTIVITY_PROBE_MAX_OUTPUT_TOKENS` to `1`; [error normalization](../../../../apps/spark-cli/packages/adapters/src/model/failure-classifier.ts) displayed that 400 as the generic `Provider rejected the model request.` Error copy polish is out of scope for this item.
 
 ## Confirmed goals and boundaries
 
 1. Core `testModelConnectivity()`'s standalone output budget uniformly changes from `1` to `min(512, maxOutputTokens.max)`, targeting `512` and bounded by the model output cap, applying to every Provider's connectivity test, with no Luna/OpenCode special case and no dynamic budget increase on failure.
-2. It still takes the first of the model's public ordered reasoning levels; the texts, roles and order of system `You are ZCode connectivity probe.` and user `hi` keep the original contract, never mixing in history or tools.
+2. It still takes the first of the model's public ordered reasoning levels; the texts, roles and order of system `You are Forge connectivity probe.` and user `hi` keep the original contract, never mixing in history or tools.
 3. The formal flow and error handling stay: a normal finish (including length) is success, empty body allowed; error, missing finish, timeout, auth and parameter rejection still fail. The existing empty-response retry stays, reusing the same budget already bounded by the model cap.
 4. Only the connectivity test budget changes. Normal sessions and the Git, title and other auxiliary generation budgets, model output capability caps, and the user's saved config and selections all stay unchanged; no new config, protocol, persistence or migration.
 5. The budget strategy is still held solely by the Core connectivity test entry; desktop, remote Worker and phone shared-host reuse the existing chain, keeping the workspaceIdentity, owner and continuous/replayable boundaries.

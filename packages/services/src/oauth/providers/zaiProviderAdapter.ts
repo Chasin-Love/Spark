@@ -190,7 +190,7 @@ function sanitizeTokenPayloadForLog(tokenPayload: ZaiBackendTokenPayload): unkno
   return {
     code: typeof tokenPayload.code === "number" ? tokenPayload.code : undefined,
     hasData: Boolean(data),
-    hasZcodeToken: typeof data?.token === "string" && data.token.length > 0,
+    hasForgeToken: typeof data?.token === "string" && data.token.length > 0,
     hasZaiToken: typeof data?.zai?.access_token === "string" && data.zai.access_token.length > 0,
     hasUser: Boolean(data?.user),
   };

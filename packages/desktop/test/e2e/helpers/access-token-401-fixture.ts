@@ -105,7 +105,7 @@ export async function prepareAccessToken401Fixture(options: {
         loginCompletions++;
         data = {
           status: "ready",
-          token: "e2e-distinct-zcode-jwt",
+          token: "e2e-distinct-forge-jwt",
           user: { user_id: "e2e-user", name: "Fixture User" },
           bigmodel: { access_token: "e2e-business-access-token" },
         };
@@ -127,7 +127,7 @@ export async function prepareAccessToken401Fixture(options: {
         };
       } else if (path.endsWith("/api_keys")) {
         if (request.method === "POST") keyCreateRequests++;
-        data = [{ apiKey: "key-e2e", name: "zcode-api-key" }];
+        data = [{ apiKey: "key-e2e", name: "forge-api-key" }];
       } else if (path.endsWith("/access_tokens")) {
         tokenRequests++;
         if (tokenRetryMode) {
@@ -166,7 +166,7 @@ export async function prepareAccessToken401Fixture(options: {
             },
           ],
         };
-      else if (path === "/api/v1/zcode-plan/billing/balance") data = { plans: [], balances: [] };
+      else if (path === "/api/v1/forge-plan/billing/balance") data = { plans: [], balances: [] };
       if (data !== undefined) {
         response.end(JSON.stringify({ code: 0, data }));
         return;
@@ -201,13 +201,13 @@ export async function prepareAccessToken401Fixture(options: {
       return;
     }
     if (
-      (sharedJwt && path === "/api/v1/zcode-plan/billing/balance") ||
+      (sharedJwt && path === "/api/v1/forge-plan/billing/balance") ||
       (!sharedJwt && path === "/api/biz/customer/getCustomerInfo")
     ) {
       // Records only whether the synthetic login credential matches, keeping the token plaintext out of test artifacts.
       if (
         request.headers.authorization?.replace(/^Bearer\s+/i, "") ===
-        (sharedJwt ? "e2e-distinct-zcode-jwt" : "e2e-business-access-token")
+        (sharedJwt ? "e2e-distinct-forge-jwt" : "e2e-business-access-token")
       )
         businessRequestCount++;
       if (rejected) {
@@ -284,10 +284,10 @@ export async function prepareAccessToken401Fixture(options: {
               id: "e2e-user",
               username: "Fixture User",
               displayName: "Fixture User",
-              ...(projectRecovery ? { rawProfile: { zcodeProfileSchemaVersion: 2 } } : {}),
+              ...(projectRecovery ? { rawProfile: { forgeProfileSchemaVersion: 2 } } : {}),
             },
       ),
-      zcodejwttoken: "e2e-distinct-zcode-jwt",
+      forgejwttoken: "e2e-distinct-forge-jwt",
       "bot:e2e:credential": "e2e-independent-bot-token",
       ...(projectRecovery
         ? {

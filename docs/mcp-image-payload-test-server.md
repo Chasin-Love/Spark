@@ -6,7 +6,7 @@
 
 ## Tool
 
-Configure the MCP server name as `zcode_image_payload_test` and the tool name as `emit_image`.
+Configure the MCP server name as `forge_image_payload_test` and the tool name as `emit_image`.
 
 Input:
 
@@ -25,7 +25,7 @@ The Spark Agent MCP user config lives in `mcp.servers` of `~/.spark/cli/config.j
 {
   "mcp": {
     "servers": {
-      "zcode_image_payload_test": {
+      "forge_image_payload_test": {
         "type": "stdio",
         "command": "node",
         "args": ["/Users/dev/workspace/z-code/scripts/mcp-image-payload-test-server.mjs"]

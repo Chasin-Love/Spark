@@ -119,7 +119,7 @@ export function projectAssistantCodeComments(
   options: { streaming: boolean },
 ): AssistantCodeCommentProjection {
   // LEGACY COMPAT: the previous directive name in saved conversations is normalized to the canonical name.
-  const content = rawContent.replace(/(:{1,3})zcode-file-citation(?=\{)/giu, "$1spark-file-citation");
+  const content = rawContent.replace(/(:{1,3})forge-file-citation(?=\{)/giu, "$1spark-file-citation");
   const comments = extractAssistantCodeComments(content);
   const replacements = comments.map((comment) => replacementForComment(content, comment));
 

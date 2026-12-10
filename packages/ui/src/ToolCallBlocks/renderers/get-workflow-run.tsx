@@ -1,6 +1,6 @@
 import { Gauge } from "lucide-react";
 import { useCallback, useMemo } from "react";
-import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/zcode-protocol-v4";
+import type { ToolCallGetWorkflowRunDisplay } from "@spark/shared/forge-protocol-v4";
 import { CodeBlock, CodeBlockHeader } from "@/components/ai-elements/code-block.js";
 import {
   RUN_STATUS_TEXT,

@@ -25,7 +25,7 @@ function publish(next: EditorIdentity) {
 function holdEditorLock(locks: LockManager, editorId: string): Promise<boolean> {
   return new Promise((acquired) => {
     void locks
-      .request(`zcode-v4-editor:${editorId}`, { ifAvailable: true }, (lock) => {
+      .request(`forge-v4-editor:${editorId}`, { ifAvailable: true }, (lock) => {
         acquired(lock !== null);
         // Return a Promise that never ends: the lock is held until the page unloads.
         return lock ? new Promise<never>(() => {}) : undefined;

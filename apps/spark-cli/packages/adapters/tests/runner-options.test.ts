@@ -20,12 +20,12 @@ describe("shouldIncludeStreamResponseBody", () => {
     vi.resetModules();
   });
 
-  it("enables responseBody capture for zcode-plan openai-compatible providers", () => {
+  it("enables responseBody capture for forge-plan openai-compatible providers", () => {
     expect(
       shouldIncludeStreamResponseBody(
         resolved({
           providerKind: "openai-compatible",
-          baseURL: "https://zcode.z.ai/api/v1/zcode-plan",
+          baseURL: "https://forge.z.ai/api/v1/forge-plan",
           accountAccess: { mode: "start-plan" } as ResolvedAiSdkModel["accountAccess"],
         }),
       ),
@@ -305,7 +305,7 @@ describe("createStreamTextOptions", () => {
     },
   );
 
-  it("passes experimental_include.responseBody for zcode-plan streams", () => {
+  it("passes experimental_include.responseBody for forge-plan streams", () => {
     const options = createStreamTextOptions({
       includeModelIO: false,
       request: {
@@ -316,7 +316,7 @@ describe("createStreamTextOptions", () => {
         providerId: "builtin:zai-coding-plan",
         modelId: "glm-5.1",
         providerKind: "openai-compatible",
-        baseURL: "https://zcode.z.ai/api/v1/zcode-plan",
+        baseURL: "https://forge.z.ai/api/v1/forge-plan",
         accountAccess: { mode: "start-plan" } as ResolvedAiSdkModel["accountAccess"],
       }),
       statusContext: {
@@ -439,8 +439,8 @@ describe("createStreamTextOptions", () => {
       "x-query-id": "generate",
       "x-request-id": "req_generate",
       "x-session-id": "generate",
-      "x-zcode-session-type": "main",
-      "x-zcode-trace-id": "trace_generate",
+      "x-forge-session-type": "main",
+      "x-forge-trace-id": "trace_generate",
     });
   });
 
@@ -455,7 +455,7 @@ describe("createStreamTextOptions", () => {
           "X-Os-Category": "macos",
           "X-Os-Version": "25.0.0",
           "X-Platform": "darwin-arm64",
-          "x-zcode-session-type": "spoofed",
+          "x-forge-session-type": "spoofed",
         },
         model: {} as ResolvedAiSdkModel["model"],
         providerId: "test",
@@ -479,8 +479,8 @@ describe("createStreamTextOptions", () => {
       "X-Platform": "darwin-arm64",
       "x-request-id": "req_platform",
       "x-session-id": "platform",
-      "x-zcode-session-type": "subagent",
-      "x-zcode-trace-id": "trace_platform",
+      "x-forge-session-type": "subagent",
+      "x-forge-trace-id": "trace_platform",
     });
   });
 
@@ -544,8 +544,8 @@ describe("createStreamTextOptions", () => {
       "x-query-id": "stream",
       "x-request-id": "req_stream",
       "x-session-id": "stream",
-      "x-zcode-session-type": "other",
-      "x-zcode-trace-id": "trace_stream",
+      "x-forge-session-type": "other",
+      "x-forge-trace-id": "trace_stream",
     });
   });
 
@@ -583,8 +583,8 @@ describe("createStreamTextOptions", () => {
   );
 });
 
-describe("x-zcode-session-features attribution header", () => {
-  const SESSION_FEATURES_HEADER = "x-zcode-session-features";
+describe("x-forge-session-features attribution header", () => {
+  const SESSION_FEATURES_HEADER = "x-forge-session-features";
 
   function optionsWith(
     createOptions: typeof createGenerateTextOptions | typeof createStreamTextOptions,
@@ -645,16 +645,16 @@ describe("x-zcode-session-features attribution header", () => {
   it.each([createGenerateTextOptions, createStreamTextOptions])(
     "%s 剔除 provider 静态同名 header（不区分大小写）",
     (createOptions) => {
-      const headers = { "X-ZCode-Session-Features": "spoofed", "x-static-marker": "kept" };
+      const headers = { "X-Forge-Session-Features": "spoofed", "x-static-marker": "kept" };
       const withFeatures = optionsWith(createOptions, { features: ["workflow_cmd"], headers });
       expect(withFeatures.headers).toMatchObject({
         [SESSION_FEATURES_HEADER]: "workflow_cmd",
         "x-static-marker": "kept",
       });
-      expect(withFeatures.headers).not.toHaveProperty("X-ZCode-Session-Features");
+      expect(withFeatures.headers).not.toHaveProperty("X-Forge-Session-Features");
 
       const withoutFeatures = optionsWith(createOptions, { headers });
-      expect(withoutFeatures.headers).not.toHaveProperty("X-ZCode-Session-Features");
+      expect(withoutFeatures.headers).not.toHaveProperty("X-Forge-Session-Features");
       expect(withoutFeatures.headers).not.toHaveProperty(SESSION_FEATURES_HEADER);
     },
   );

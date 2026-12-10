@@ -492,7 +492,7 @@ describe("Marketing Touch delivery", () => {
     await browser.switchFrame(await frame);
     try {
       await browser.execute((instanceId) => {
-        const base = { channel: "zcode-cloud-hero-v1", instanceId };
+        const base = { channel: "forge-cloud-hero-v1", instanceId };
         for (const message of [
           null,
           { ...base, type: "error", code: "wrong-instance", instanceId: `${instanceId}-other` },
@@ -526,7 +526,7 @@ describe("Marketing Touch delivery", () => {
     const instanceId = await frame.getAttribute("data-instance-id");
     await browser.executeAsync((instanceId, done) => {
       window.postMessage(
-        { channel: "zcode-cloud-hero-v1", instanceId, type: "error", code: "forged" },
+        { channel: "forge-cloud-hero-v1", instanceId, type: "error", code: "forged" },
         "*",
       );
       // Wait for the paint after the browser message dispatch, instead of a fixed delay substituting for state sync.

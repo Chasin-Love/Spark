@@ -1,6 +1,6 @@
 import type { BrowserClientTransport } from "@spark/core/browser-client";
 
-export const NODE_REPL_BROWSER_BRIDGE_SYMBOL = Symbol.for("zcode.node-repl.browser-control-bridge");
+export const NODE_REPL_BROWSER_BRIDGE_SYMBOL = Symbol.for("forge.node-repl.browser-control-bridge");
 
 export interface NodeReplBrowserRuntimeBridge extends BrowserClientTransport {
   documentationRoot: string;

@@ -7,7 +7,7 @@ import {
   hostSupportsWorkflowRunDeltas,
   type ClientHello,
   type HelloMessage,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { getV4ClientId } from "@/v4/commandFactory.js";
 
 type AgentV4HandshakeService = Pick<

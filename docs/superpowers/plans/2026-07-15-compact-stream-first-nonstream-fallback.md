@@ -229,7 +229,7 @@ setup main stream success
 
 ```bash
 pnpm --dir apps/spark-cli build
-pnpm --filter zcode-cli exec tsx \
+pnpm --filter forge-cli exec tsx \
   ../../apps/spark-cli/e2e/compact-microcompact/run.mjs \
   --case=openai-responses-compact --keep-tmp
 

@@ -35,7 +35,7 @@ const PROXY_NO_PROXY = [
   ".z.ai",
   ".codegeex.cn",
   ".z.ai",
-  ".zcode-ai.com",
+  ".forge-ai.com",
   "js.stripe.com",
 ].join(",");
 

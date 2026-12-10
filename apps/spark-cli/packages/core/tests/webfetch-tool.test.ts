@@ -34,11 +34,11 @@ describe("WebFetch tool", () => {
   it("upgrades explicit http URLs before fetching and answers with the active model", async () => {
     const httpClient = createHttpClient([
       response({
-        body: "<html><body><h1>Install</h1><p>Run <strong>zcode</strong>.</p></body></html>",
+        body: "<html><body><h1>Install</h1><p>Run <strong>forge</strong>.</p></body></html>",
         url: "https://example.com:12345/docs",
       }),
     ]);
-    const model = createTestModel("Use zcode.");
+    const model = createTestModel("Use forge.");
 
     const output = await webFetchHandler(
       {
@@ -92,11 +92,11 @@ describe("WebFetch tool", () => {
     expect(output).toMatchObject({
       cacheHit: false,
       finalUrl: "https://example.com:12345/docs",
-      result: "Use zcode.",
+      result: "Use forge.",
       truncated: false,
       url: "http://example.com:12345/docs",
     });
-    expect(webFetchToolEntry.formatModelContent?.(output)).toBe("Use zcode.");
+    expect(webFetchToolEntry.formatModelContent?.(output)).toBe("Use forge.");
   });
 
   it("rejects local IP literal URLs before any network request", async () => {
@@ -965,8 +965,8 @@ function createContext(options: {
     toolCallId: "webfetch-call",
     traceId: "trace-webfetch" as never,
     turnId: createTurnId("webfetch"),
-    workingDirectory: "/tmp/zcode-webfetch-tool",
-    workspaceRoot: "/tmp/zcode-webfetch-tool",
+    workingDirectory: "/tmp/forge-webfetch-tool",
+    workspaceRoot: "/tmp/forge-webfetch-tool",
   };
 }
 

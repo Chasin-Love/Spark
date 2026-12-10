@@ -8,7 +8,7 @@
 
 - Start SHA: `64d48f6eee`
 - Local workspace: a dedicated worktree
-- MacBook Pro run directory: `/private/tmp/zcode-todo64-run.SWhC6y`
+- MacBook Pro run directory: `/private/tmp/forge-todo64-run.SWhC6y`
 - Initial evidence: of 55 cases meeting the local environment conditions, 43 passed and 12 failed; 1 Remote SSH case was blocked by environment conditions.
 - Current evidence: the currently affected list has 52 cases, 51 passing; 1 Remote SSH case skipped for environment conditions. The difference between the initial and current counts comes from test splitting, merging, and old-case deletion; historical numbers are not presented as the current list.
 

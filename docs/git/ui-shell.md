@@ -15,8 +15,8 @@ The current stage has connected the main chain of the Git pane "reading real rep
 - The commit panel includes unstaged changes by default, and the user can turn off `包含未暂存的更改` (Include unstaged changes), in which case committing, statistics and message generation all refer only to staged changes.
 - Generating a commit message carries the recent user / assistant text context of the current session with the request, so the model understands the intent of this round of changes; the context is trimmed by message count and character count, and the generated result must not explicitly write meta-narration such as "according to the conversation" or "as the user requested".
 - Commit message generation reuses the current model selection of the current workspace; the Git service is only responsible for reading Git status/diff, building the restricted prompt, and validating the Conventional Commit output.
-- The model call chain is unified as `Git service -> IZCodeAgentService -> ZCode Protocol workspace/generateText -> AgentRuntime -> modelAdapter.generateText`.
-- The UI no longer prefetches request-time auth material for Start Plan / zcode-plan for commit message generation, and does not pass scoped runtime headers to the Git service.
+- The model call chain is unified as `Git service -> IForgeAgentService -> Forge Protocol workspace/generateText -> AgentRuntime -> modelAdapter.generateText`.
+- The UI no longer prefetches request-time auth material for Start Plan / forge-plan for commit message generation, and does not pass scoped runtime headers to the Git service.
 - The request-time runtime headers of Start Plan are refreshed automatically by AgentRuntime through `providerRuntimeHeaders.request` before every real request of `modelAdapter.generateText`; this mechanism is the same as for ordinary conversation, prompt enhance and other independent model requests.
 - The Git service no longer connects directly to OpenAI / Anthropic compatible HTTP endpoints, and does not parse provider response / SSE; after the protocol layer returns plain text, the Git service does output cleaning and error convergence.
 

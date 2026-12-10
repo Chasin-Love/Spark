@@ -24,7 +24,7 @@ import {
   readWorkflowArtifactField,
   reduceWorkflowRunsState,
   type WorkflowRunsState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { buildImportedCache, preflightAmendImport } from "../src/app/dynamic-workflow-import.js";
 import { listArtifactItemsFrom } from "../src/app/dynamic-workflow-run-artifact-queries.js";
 import { artifactsOf, snapshotOf } from "../src/app/dynamic-workflow-run-observation.js";
@@ -50,7 +50,7 @@ let store: Awaited<ReturnType<typeof createSqliteSessionStore>>;
 let journal: SqliteJournal;
 
 beforeEach(async () => {
-  tempRoot = await mkdtemp(join(tmpdir(), "zcode-dwf-report-reads-"));
+  tempRoot = await mkdtemp(join(tmpdir(), "forge-dwf-report-reads-"));
   store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
   const resolved = resolveDynamicWorkflowJournalStore(store as never);
   if (resolved === undefined) throw new Error("sqlite store must expose the dwf journal");

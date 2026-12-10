@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods } from "@spark/shared";
+import { forgeProtocolMethods } from "@spark/shared";
 import {
   createProtocolOffPeakPort,
   OFF_PEAK_CREATE_BOUND_SESSION_CHECK_ERROR,
   OFF_PEAK_CREATE_FROM_OFF_PEAK_RUN_ERROR,
   OFF_PEAK_CREATE_IN_BOUND_SESSION_ERROR,
-} from "../src/zcode-protocol/offpeak-port.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createSessionRecordForV4, closeSession } from "../src/zcode-protocol/server-operations.js";
+} from "../src/forge-protocol/offpeak-port.js";
+import type { ForgeProtocolAgentServerContext } from "../src/forge-protocol/server-types.js";
+import { ForgeProtocolAgentServer } from "../src/forge-protocol/server.js";
+import { createSessionRecordForV4, closeSession } from "../src/forge-protocol/server-operations.js";
 import type { SparkAppOptions } from "../src/app/types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { createFakeApp } from "./helpers/fake-forge-app.js";
 
 it.each([
   { enabled: true, preference: false, expected: true },
@@ -18,13 +18,13 @@ it.each([
   { enabled: false, preference: false, expected: false },
 ])("协议工厂保留闲时能力装配门禁：%j", async ({ enabled, preference, expected }) => {
   let appOptions: SparkAppOptions | undefined;
-  const server = new ZCodeProtocolAgentServer({
+  const server = new ForgeProtocolAgentServer({
     createSparkApp: (options) => {
       appOptions = options;
       return createFakeApp(options);
     },
   });
-  const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+  const context = (server as unknown as { context: ForgeProtocolAgentServerContext }).context;
   context.appRuntimePreferences.offPeakToolEnabled = preference;
   const result = await createSessionRecordForV4(context, {
     workspace: { workspacePath: "/fixture", workspaceKey: "/fixture" },
@@ -38,7 +38,7 @@ it.each([
         [],
       );
       expect(requestClient).toHaveBeenCalledWith(
-        zcodeProtocolMethods.offPeakList,
+        forgeProtocolMethods.offPeakList,
         {},
         expect.anything(),
       );
@@ -59,11 +59,11 @@ const protocolTask = {
 function contextOf(params: {
   requestClient: ReturnType<typeof vi.fn>;
   session?: Record<string, unknown>;
-}): ZCodeProtocolAgentServerContext {
+}): ForgeProtocolAgentServerContext {
   return {
     requestClient: params.requestClient,
     sessions: new Map(params.session ? [["session-1", params.session]] : []),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
 }
 
 /** The binding guard walks offPeak/list first; absent returns an empty list, letting the create path go straight through. */
@@ -72,7 +72,7 @@ function requestClientWith(
   listed: Array<Record<string, unknown>> = [],
 ) {
   return vi.fn(async (method: string, params?: unknown) => {
-    if (method === zcodeProtocolMethods.offPeakList) return { tasks: listed };
+    if (method === forgeProtocolMethods.offPeakList) return { tasks: listed };
     const handler = handlers[method];
     if (!handler) throw new Error(`unexpected method ${method}`);
     return handler(params);
@@ -97,7 +97,7 @@ describe("createProtocolOffPeakPort", () => {
 
   it("automation 执行 turn 放行 OffPeakCreate（D49-3：不查 activeAutomationId、不查 cron 绑定）", async () => {
     const requestClient = requestClientWith({
-      [zcodeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }),
+      [forgeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }),
     });
     const port = createProtocolOffPeakPort(
       contextOf({
@@ -112,7 +112,7 @@ describe("createProtocolOffPeakPort", () => {
     // Opposite of automation-port: no cron binding lookup (cron wheels deriving off-peak tasks is the D49-3 combination play),
     // and the sole authority of amplification protection is the server-side number-issuing quota.
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.automationCheckTaskBinding,
+      forgeProtocolMethods.automationCheckTaskBinding,
       expect.anything(),
       expect.anything(),
     );
@@ -121,7 +121,7 @@ describe("createProtocolOffPeakPort", () => {
   it("create 透传显式入参 + 绑定当前会话（D50），不注入会话运行态，也不冻结会话标题（D49-4/5）", async () => {
     const setCustomSessionTitle = vi.fn(async () => undefined);
     const requestClient = requestClientWith({
-      [zcodeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }),
+      [forgeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }),
     });
     const port = createProtocolOffPeakPort(
       contextOf({
@@ -140,7 +140,7 @@ describe("createProtocolOffPeakPort", () => {
 
     await port.create({ title: "重构 utils", prompt: "do it" }, { sessionId: "session-1" });
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.offPeakCreate,
+      forgeProtocolMethods.offPeakCreate,
       { title: "重构 utils", prompt: "do it", boundSessionId: "session-1" },
       expect.anything(),
     );
@@ -149,7 +149,7 @@ describe("createProtocolOffPeakPort", () => {
 
   it("本会话已绑定未终态闲时任务时拒绝再建，且不调用 offPeak/create（D50）", async () => {
     const requestClient = requestClientWith(
-      { [zcodeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }) },
+      { [forgeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }) },
       [{ ...protocolTask, status: "running", sessionId: "session-1" }],
     );
     const port = createProtocolOffPeakPort(contextOf({ requestClient, session: { app: {} } }));
@@ -158,7 +158,7 @@ describe("createProtocolOffPeakPort", () => {
       port.create({ title: "again", prompt: "again" }, { sessionId: "session-1" }),
     ).rejects.toThrow(OFF_PEAK_CREATE_IN_BOUND_SESSION_ERROR);
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.offPeakCreate,
+      forgeProtocolMethods.offPeakCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -166,7 +166,7 @@ describe("createProtocolOffPeakPort", () => {
 
   it("绑定任务已终态或属于其他会话时放行（D50：一次性任务，跑完可再建）", async () => {
     const requestClient = requestClientWith(
-      { [zcodeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }) },
+      { [forgeProtocolMethods.offPeakCreate]: () => ({ ok: true, task: protocolTask }) },
       [
         {
           ...protocolTask,
@@ -191,7 +191,7 @@ describe("createProtocolOffPeakPort", () => {
 
   it("绑定查询失败 fail-closed，不放行创建", async () => {
     const requestClient = vi.fn(async (method: string) => {
-      if (method === zcodeProtocolMethods.offPeakList) throw new Error("db locked");
+      if (method === forgeProtocolMethods.offPeakList) throw new Error("db locked");
       return { ok: true, task: protocolTask };
     });
     const port = createProtocolOffPeakPort(contextOf({ requestClient, session: { app: {} } }));
@@ -200,7 +200,7 @@ describe("createProtocolOffPeakPort", () => {
       port.create({ title: "t", prompt: "p" }, { sessionId: "session-1" }),
     ).rejects.toThrow(OFF_PEAK_CREATE_BOUND_SESSION_CHECK_ERROR);
     expect(requestClient).not.toHaveBeenCalledWith(
-      zcodeProtocolMethods.offPeakCreate,
+      forgeProtocolMethods.offPeakCreate,
       expect.anything(),
       expect.anything(),
     );
@@ -214,7 +214,7 @@ describe("createProtocolOffPeakPort", () => {
       errorCode: "3103",
     };
     const requestClient = requestClientWith({
-      [zcodeProtocolMethods.offPeakCreate]: () => failure,
+      [forgeProtocolMethods.offPeakCreate]: () => failure,
     });
     const port = createProtocolOffPeakPort(contextOf({ requestClient }));
 
@@ -236,7 +236,7 @@ describe("createProtocolOffPeakPort", () => {
       },
     ]);
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.offPeakList,
+      forgeProtocolMethods.offPeakList,
       {},
       expect.anything(),
     );
@@ -250,13 +250,13 @@ it.each([false, true])("闲时任务列表按协商能力携带自身工作区�
     {
       requestClient,
       sessionWorkspaceRoutingEnabled: enabled,
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as ForgeProtocolAgentServerContext,
     () =>
-      ({ workspace }) as import("../src/zcode-protocol/server-types.js").ZCodeProtocolSessionRecord,
+      ({ workspace }) as import("../src/forge-protocol/server-types.js").ForgeProtocolSessionRecord,
   );
   await port.list({ sessionId: "session-b" });
   expect(requestClient).toHaveBeenCalledWith(
-    zcodeProtocolMethods.offPeakList,
+    forgeProtocolMethods.offPeakList,
     enabled ? { workspace } : {},
     expect.anything(),
   );

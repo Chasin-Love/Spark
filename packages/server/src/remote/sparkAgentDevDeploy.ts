@@ -128,7 +128,7 @@ async function hashDevelopmentOfficialPluginPackage(
   packageName: string,
 ): Promise<void> {
   // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older trees.
-  const manifestPath = [".spark-plugin", ".zcode-plugin"]
+  const manifestPath = [".spark-plugin", ".forge-plugin"]
     .map((marker) => join(packageRoot, marker, "plugin.json"))
     .find((candidate) => existsSync(candidate));
   if (!manifestPath) {
@@ -291,7 +291,7 @@ async function stageDevelopmentOfficialPluginPackages(params: {
   for (const packageName of REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES) {
     const sourceRoot = join(params.repoRoot, "apps", "spark-cli", "packages", packageName);
     // LEGACY COMPAT: prefer the new marker, accept the pre-rename one for older trees.
-    const manifestPath = [".spark-plugin", ".zcode-plugin"]
+    const manifestPath = [".spark-plugin", ".forge-plugin"]
       .map((marker) => join(sourceRoot, marker, "plugin.json"))
       .find((candidate) => existsSync(candidate));
     if (!manifestPath) {
@@ -322,7 +322,7 @@ async function uploadDevelopmentOfficialPluginPackages(params: {
   remoteProviderDir: string;
   loggers: DeployLoggers;
 }): Promise<void> {
-  const tempDir = await mkdtemp(join(tmpdir(), "zcode-remote-agent-packages-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "forge-remote-agent-packages-"));
   const packagesDir = join(tempDir, REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME);
   const archivePath = join(tempDir, `${REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME}.tar.gz`);
   try {

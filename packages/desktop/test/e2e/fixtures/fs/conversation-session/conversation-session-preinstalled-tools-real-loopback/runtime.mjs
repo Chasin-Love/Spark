@@ -11,7 +11,7 @@ export const config = JSON.parse(await readFile(join(directory, "config.json"), 
 export const isWindows = process.platform === "win32";
 // The Agent's Bash on Windows is Git Bash; a bare bash may resolve to WSL, so the absolute path passed by the test must be used.
 export const bash = config.bash ?? "/bin/bash";
-export const agentCommand = /(?:spark-agent|spark-cli|zcode-cli|agent-cli|zcode-agent|[\\/]cli[\\/]dist[\\/])/;
+export const agentCommand = /(?:spark-agent|spark-cli|forge-cli|agent-cli|forge-agent|[\\/]cli[\\/]dist[\\/])/;
 export const docs = join(directory, "中文 空格");
 export const tools = ["python", "qpdf", "pandoc", "poppler", "libreoffice"];
 export const entries = {
@@ -80,11 +80,11 @@ export async function selected(name) {
   return (await execute(bash, ["-c", 'cygpath -w "$1"', "probe", found])).stdout.trim();
 }
 export async function plugin(name) {
-  const cache = join(config.storageRoot, "cli/plugins/cache/zcode-plugins-official", name);
+  const cache = join(config.storageRoot, "cli/plugins/cache/spark-plugins-official", name);
   const versions = await readdir(cache);
   assert.equal(versions.length, 1);
   const root = join(cache, versions[0]);
-  const metadata = JSON.parse(await readFile(join(root, ".zcode-plugin/plugin.json"), "utf8"));
+  const metadata = JSON.parse(await readFile(join(root, ".forge-plugin/plugin.json"), "utf8"));
   assert.equal(metadata.version, versions[0]);
   assert.equal(await hash(join(root, "scripts/spark_libreoffice.py")), config.helperSha256);
   return root;

@@ -32,7 +32,7 @@ function ensureGitWorkspace(): string {
       "git",
       [
         "-c",
-        "user.name=ZCode E2E",
+        "user.name=Forge E2E",
         "-c",
         "user.email=e2e@example.com",
         "commit",

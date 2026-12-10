@@ -3,9 +3,9 @@ import { SPARK_VERSION, type SparkEnv } from "@spark/shared";
 declare const __SPARK_REMOTE_CDN_RELEASE_ROOTS__: readonly string[] | undefined;
 
 const REMOTE_CDN_RELEASE_ROOTS = {
-  domestic: "https://cdn.codegeex.cn/zcode/electron/releases",
+  domestic: "https://cdn.codegeex.cn/forge/electron/releases",
   // A dev build without CDN_DOMAIN injected must still use the current release domain, avoiding requests to the old domain.
-  overseas: "https://cdn-zcode.z.ai/zcode/electron/releases",
+  overseas: "https://cdn-forge.z.ai/forge/electron/releases",
 } as const;
 const TEST_REMOTE_CDN_RELEASE_ROOT = "http://intranet.example.invalid:12345/ssh-remote-assets";
 
@@ -66,7 +66,7 @@ export function resolveRemoteCdnBaseUrls(options: ResolveRemoteCdnOptions = {}):
     // Bugfix: the remote runtime's manifest/components download root must no longer stay hardcoded to the old CDN.
     // At build time, CI's CDN_DOMAIN/OSS_PATH_PREFIX inject an ordered list; switching only changes CI variables.
     if (process.env.SPARK_ALLOW_VENDOR_ENDPOINTS !== "1") {
-      return [`http://127.0.0.1:9/zcode/electron/releases/${version}`];
+      return [`http://127.0.0.1:9/forge/electron/releases/${version}`];
     }
     return configuredReleaseRoots.map(
       (releaseRoot) => `${normalizeBaseUrl(releaseRoot)}/${version}`,
@@ -75,7 +75,7 @@ export function resolveRemoteCdnBaseUrls(options: ResolveRemoteCdnOptions = {}):
 
   // Vendor master switch: vendor CDN roots are used only when SPARK_ALLOW_VENDOR_ENDPOINTS=1.
   if (process.env.SPARK_ALLOW_VENDOR_ENDPOINTS !== "1") {
-    return [`http://127.0.0.1:9/zcode/electron/releases/${version}`];
+    return [`http://127.0.0.1:9/forge/electron/releases/${version}`];
   }
   return orderedReleaseRoots.map((releaseRoot) => `${releaseRoot}/${version}`);
 }

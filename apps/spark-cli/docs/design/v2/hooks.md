@@ -34,7 +34,7 @@ Not adopted:
 4. The side effects of a hook itself converge through adapters such as `HookExecutionPort`, `HttpClient` and `ExecutionPort`.
 5. A hook result can affect agent behavior, but must go through an explicit `HookDecision` and cannot directly modify core internal state.
 6. Hook progress, results, failures and blocks all enter the session event stream, and the UI only consumes the projection.
-7. The first version avoids adding `ZCODE_` environment variables. Config goes through the config file, a CLI/session override or SDK injection.
+7. The first version avoids adding `FORGE_` environment variables. Config goes through the config file, a CLI/session override or SDK injection.
 
 ## Non-goals
 
@@ -371,7 +371,7 @@ Logging requirements:
 - User/project hooks should later connect to workspace trust or an equivalent security confirmation; in P0 the TUI/CLI can first require, by default, that local project config explicitly enable `hooks.enabled`.
 - For the product spec of Workspace Hook Trust see `docs/specs/workspace-hook-trust.md`. The CLI-side Trust identity (D23) is computed only through `resolveWorkspaceHookTrustIdentityForWorkspace` of `@spark/adapters/config`. It calls the shared resolver of `@spark/shared/managed-worktree`, the file port is provided by the adapter, and the data root directory keeps using `SPARK_DATA_BASE_DIR` (homedir when empty), with no new environment variable. Usage locations:
   - Runtime snapshot: `createSparkApp` computes the identity first and then writes it into the snapshot through `createConfig({ workspaceHookTrustIdentity })`;
-  - The `zcode hooks trust` command and the protocol `workspaceHookTrust/grant`: both the record key and the policy evaluation use the Trust identity;
+  - The `forge hooks trust` command and the protocol `workspaceHookTrust/grant`: both the record key and the policy evaluation use the Trust identity;
   - Review controller: the target of `requestReview`, `respond` and `revokeCurrent` carries a workspaceKey, which is first resolved into a Trust identity and then compared with the snapshot;
   - Trust reload notification within the same process: active sessions are matched by Trust identity, so after the source repo is granted, its managed worktree sessions also reload; cross-process notification is the Host's responsibility.
 - Security Revision is counted by the snapshot's Trust identity. The source repo and its managed worktrees share the same revision key.

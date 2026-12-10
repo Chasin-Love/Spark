@@ -79,11 +79,11 @@ interface WorkflowRecoveryAction {
 
 Spark protocol clients use extension methods:
 
-- `zcode.dev/workflow/get`: returns `snapshot.failure`, `snapshot.recoveryActions`, and
+- `forge.dev/workflow/get`: returns `snapshot.failure`, `snapshot.recoveryActions`, and
   `snapshot.sessionLinks`.
-- `zcode.dev/workflow/retry`: retries a paused workflow, optionally scoped by `nodeId`,
+- `forge.dev/workflow/retry`: retries a paused workflow, optionally scoped by `nodeId`,
   `activityId`, or `phase`.
-- `zcode.dev/workflow/cancel`: remains the terminal stop operation.
+- `forge.dev/workflow/cancel`: remains the terminal stop operation.
 
 ## Tests
 

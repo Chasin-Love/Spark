@@ -66,7 +66,7 @@ function fixture(family: "bigmodel" | "zai", phase: "metadata" | "pat" | "busine
         data = { access_token: "business-jwt", expires_in: phase === "business" ? 600 : 3600 };
       else if (req.url.endsWith("getCustomerInfo"))
         data = { organizations: [{ organizationId: "org", projects: [{ projectId: "project" }] }] };
-      else if (req.url.endsWith("api_keys")) data = [{ apiKey: "key", name: "zcode-api-key" }];
+      else if (req.url.endsWith("api_keys")) data = [{ apiKey: "key", name: "forge-api-key" }];
       else {
         issues++;
         data = {

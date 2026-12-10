@@ -156,7 +156,7 @@ content.
 
 ## 2026-08-24 verification record
 
-- `zcodeAgentProcessManager.test.ts` passed 10 consecutive rounds under real-machine permissions: 360/360;
+- `forgeAgentProcessManager.test.ts` passed 10 consecutive rounds under real-machine permissions: 360/360;
 - Process terminator, stdio transport and manager related test set: 55 passed / 11 skipped;
 - Deterministic cases cover taskkill flight, exit delay, cumulative deadline, PID reuse, identity query failure and
   shared process table freshness; among them the unverified branch with no signal target does not reserve a taskkill timeout, and the unverified branch with verified

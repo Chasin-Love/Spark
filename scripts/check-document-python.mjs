@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root =
   process.argv[2] || fileURLToPath(new URL("../apps/spark-cli/packages", import.meta.url));
 const extensions = new Set([".md", ".sh", ".ps1", ".py", ".js", ".mjs", ".ts"]);
-const selection = /\$\(command -v spark-python \|\| command -v zcode-python \|\| command -v python3\)/g;
+const selection = /\$\(command -v spark-python \|\| command -v forge-python \|\| command -v python3\)/g;
 
 // Only command shapes are matched; language names, package names, fence labels, shebangs and dictionary keys are not invocations.
 function hasBareCommand(line, extension) {

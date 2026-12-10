@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: a view whose MCP server comes from the plugin (factory form).",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "contributes": {
       "views": [

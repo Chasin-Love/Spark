@@ -12,7 +12,7 @@ import { READ_FILE_UNCHANGED_STUB } from "../src/tool/handlers/read-text.js";
 import { createReadFileStatePathKey } from "../src/tool/read-file-state.js";
 import type { ReadFileStateEntry, ReadFileStateMap } from "../src/tool/types.js";
 
-const workspaceRoot = "/tmp/zcode-read-state-hydrator";
+const workspaceRoot = "/tmp/forge-read-state-hydrator";
 
 describe("read file state hydrator", () => {
   it("restores full Read state from structured completed metadata", async () => {

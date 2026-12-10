@@ -110,7 +110,7 @@
      find() { ... "$@"; }
      grep() { ... "$@"; }
      ```
-   - 接收 `EmbeddedSearchBackend`，不硬编码 `zcode __internal-search`。
+   - 接收 `EmbeddedSearchBackend`，不硬编码 `forge __internal-search`。
 3. Embedded search backend
    - 第一版使用 `internal-cli` 降低实现成本。
    - 未来允许切换到 `argv0-dispatch`。

@@ -995,7 +995,7 @@ describe("session fork history", () => {
     const config = {
       agentName: "spark-agent",
       mode: "build",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
       ...(options.genUi === false ? {} : { genUiOutputRoot: "/gen-ui" }),
       workspacePath: "/workspace",
     };

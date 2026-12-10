@@ -3,7 +3,7 @@ import type {
   CommandAck,
   CommandEnvelope,
   WorkspaceHookReviewRequestPayload,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 // The single source for the review monotonicity ruling; the store's apply policy is that cross_flow accepts the new Runtime authority
 // (the renderer obeys the latest delivery of the canonical snapshot).
 import { verdictWorkspaceHookReviewRequest } from "@spark/shared/workspace-hook-review-monotonicity";

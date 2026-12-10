@@ -9,7 +9,7 @@ const cli = resolve(import.meta.dirname, "../dist/spark.cjs");
 
 test("sets the visible process name before running commands", async () => {
   const { stdout } = await execFileAsync(process.execPath, [cli, "doctor", "--json"], {
-    env: { ...process.env, SPARK_PLUGIN_ID: "documents@zcode-plugins-official" },
+    env: { ...process.env, SPARK_PLUGIN_ID: "documents@spark-plugins-official" },
   });
   const payload = JSON.parse(stdout);
 

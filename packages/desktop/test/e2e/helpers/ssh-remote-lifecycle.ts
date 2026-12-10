@@ -410,9 +410,9 @@ export async function reconnectRemoteProjectHost(
 export async function listRemoteSparkServerPids(config: SSHConnectionConfig): Promise<number[]> {
   const result = await runSSHCommand(config, "ps -eo pid=,args=");
   if (result.code !== 0) {
-    throw new Error(`读取远端 zcode-server PID 失败: ${result.stderr}`);
+    throw new Error(`读取远端 forge-server PID 失败: ${result.stderr}`);
   }
-  // Defect cause: this originally matched `zcode-server.cjs`, while the 3.12 release layout had long since replaced the daemon with
+  // Defect cause: this originally matched `forge-server.cjs`, while the 3.12 release layout had long since replaced the daemon with
   // <release>/runtime/server-cli.js serve --supervisor (the worker process is server-core.js). The old name
   // does not exist at all on the remote, so the match was always an empty array, and SSH-P0-LIFE-02 only reported before=/current= all empty,
   // making it impossible to tell the probe had failed rather than the product not starting a server (full on-server run, 2026-09-15).
@@ -435,7 +435,7 @@ async function listRemoteServerCorePids(
 ): Promise<number[]> {
   const result = await runSSHCommand(config, "ps -eo pid=,ppid=,args=");
   if (result.code !== 0) {
-    throw new Error(`读取远端 zcode server core PID 失败: ${result.stderr}`);
+    throw new Error(`读取远端 forge server core PID 失败: ${result.stderr}`);
   }
   return result.stdout
     .split("\n")
@@ -459,7 +459,7 @@ export async function stopOwnedSSHServer(
   const owned = currentPids.filter((pid) => !beforePids.includes(pid));
   if (owned.length !== 1) {
     throw new Error(
-      `${caseMarker}: 只允许终止本 case 新建的一个 zcode-server，before=${beforePids.join(",")}, current=${currentPids.join(",")}`,
+      `${caseMarker}: 只允许终止本 case 新建的一个 forge-server，before=${beforePids.join(",")}, current=${currentPids.join(",")}`,
     );
   }
   const pid = owned[0]!;
@@ -470,7 +470,7 @@ export async function stopOwnedSSHServer(
   const corePids = await listRemoteServerCorePids(config, pid);
   const result = await runSSHCommand(config, `kill -TERM -- ${pid}`);
   if (result.code !== 0) {
-    throw new Error(`${caseMarker}: 终止远端 zcode-server ${pid} 失败: ${result.stderr}`);
+    throw new Error(`${caseMarker}: 终止远端 forge-server ${pid} 失败: ${result.stderr}`);
   }
   if (corePids.length > 0) {
     await runSSHCommand(config, `kill -TERM -- ${corePids.join(" ")}`).catch(() => undefined);
@@ -485,7 +485,7 @@ export async function stopOwnedSSHServer(
     },
     {
       timeout: SSH_WORKSPACE_READY_TIMEOUT_MS,
-      timeoutMsg: `${caseMarker}: 远端 zcode-server ${pid}（core=${corePids.join(",") || "none"}）没有退出`,
+      timeoutMsg: `${caseMarker}: 远端 forge-server ${pid}（core=${corePids.join(",") || "none"}）没有退出`,
     },
   );
   return pid;
@@ -580,7 +580,7 @@ export async function readRemoteCoreIdentity(
 export async function listRemoteAgentProcesses(
   config: SSHConnectionConfig,
 ): Promise<Array<RemoteProcessIdentity & { cwd: string }>> {
-  // The CLI renames its argv to zcode-cli; the old full-text regex missed the real Agent and also hit the query shell.
+  // The CLI renames its argv to forge-cli; the old full-text regex missed the real Agent and also hit the query shell.
   // First filter by Core's direct child processes, then read /proc identity, excluding SSH commands and Agent-spawned plugins.
   const corePids = new Set(await listRemoteServerCorePids(config));
   const processes = await runSSHCommand(config, "ps -eo pid=,ppid=,args=");
@@ -589,7 +589,7 @@ export async function listRemoteAgentProcesses(
     const match = line.match(/^\s*(\d+)\s+(\d+)\s+(.+)$/u);
     if (!match || !corePids.has(Number(match[2]))) return [];
     const command = match[3]!;
-    return /^zcode-cli(?:\s|$)/u.test(command) || /\bapp-server\s+--stdio\b/u.test(command)
+    return /^forge-cli(?:\s|$)/u.test(command) || /\bapp-server\s+--stdio\b/u.test(command)
       ? [Number(match[1])]
       : [];
   });

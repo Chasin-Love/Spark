@@ -60,7 +60,7 @@ try {
       // Fix: the TUI renderer inserts SGR/cursor positioning sequences between adjacent characters, so the prompt in raw PTY output is not contiguous;
       // strip terminal control sequences before matching the visible text, so a ready UI isn't judged a timeout.
       const visible = stripVTControlCharacters(screen);
-      return /ZCode/.test(visible) && /(?:登录|\/login|输入提示词|Type a prompt)/i.test(visible);
+      return /Forge/.test(visible) && /(?:登录|\/login|输入提示词|Type a prompt)/i.test(visible);
     },
     "TUI initialized render",
     () => stripVTControlCharacters(screen),

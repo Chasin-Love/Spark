@@ -149,7 +149,7 @@ test("Web mode passes its runtime configuration and terminates its child on shut
   assert.deepEqual(await exited, [0, null]);
 });
 
-test("installer creates spark (plus zcode alias) and the installed command defaults to CLI", async (t) => {
+test("installer creates spark (plus forge alias) and the installed command defaults to CLI", async (t) => {
   const { directory, root } = await fixture(t);
   const downloads = join(directory, "downloads");
   const releaseDir = join(downloads, "releases/1.2.3");
@@ -174,9 +174,9 @@ test("installer creates spark (plus zcode alias) and the installed command defau
   await rm(root, { recursive: true });
   const sparkResult = await exec(join(bin, "spark"), [], { cwd: directory });
   assert.deepEqual(JSON.parse(sparkResult.stdout).argv, []);
-  const result = await exec(join(bin, "zcode"), [], { cwd: directory });
+  const result = await exec(join(bin, "forge"), [], { cwd: directory });
   assert.deepEqual(JSON.parse(result.stdout).argv, []);
-  const webHelp = await exec(join(bin, "zcode"), ["--web", "--help"]);
+  const webHelp = await exec(join(bin, "forge"), ["--web", "--help"]);
   assert.match(webHelp.stdout, /spark --web/);
 });
 

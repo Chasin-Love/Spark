@@ -75,15 +75,15 @@ async function installTelemetryFetchRecorder(): Promise<TelemetryFetchRecorder> 
   await browser.electron.execute((electron) => {
     type Recorded = [string, { body?: string }];
     type RecordingFetch = ((input: unknown, init?: { body?: unknown }) => Promise<unknown>) & {
-      __zcodeTelemetryRecorder?: true;
+      __forgeTelemetryRecorder?: true;
     };
     const host = globalThis as typeof globalThis & {
-      __zcodeTelemetryFetchE2E?: { calls: Recorded[] };
+      __forgeTelemetryFetchE2E?: { calls: Recorded[] };
     };
-    const recorder = (host.__zcodeTelemetryFetchE2E ??= { calls: [] });
+    const recorder = (host.__forgeTelemetryFetchE2E ??= { calls: [] });
     recorder.calls.length = 0;
     const net = electron.net as unknown as { fetch: RecordingFetch };
-    if (net.fetch.__zcodeTelemetryRecorder) return;
+    if (net.fetch.__forgeTelemetryRecorder) return;
     const recording: RecordingFetch = (input, init) => {
       recorder.calls.push([
         String(input),
@@ -91,7 +91,7 @@ async function installTelemetryFetchRecorder(): Promise<TelemetryFetchRecorder> 
       ]);
       return Promise.resolve({ ok: true, status: 204 });
     };
-    recording.__zcodeTelemetryRecorder = true;
+    recording.__forgeTelemetryRecorder = true;
     net.fetch = recording;
   });
   const recorder: TelemetryFetchRecorder = {
@@ -101,17 +101,17 @@ async function installTelemetryFetchRecorder(): Promise<TelemetryFetchRecorder> 
         () =>
           (
             globalThis as typeof globalThis & {
-              __zcodeTelemetryFetchE2E?: { calls: Array<[string, { body?: string }]> };
+              __forgeTelemetryFetchE2E?: { calls: Array<[string, { body?: string }]> };
             }
-          ).__zcodeTelemetryFetchE2E?.calls ?? [],
+          ).__forgeTelemetryFetchE2E?.calls ?? [],
       );
     },
     async mockClear() {
       await browser.electron.execute(() => {
         const host = globalThis as typeof globalThis & {
-          __zcodeTelemetryFetchE2E?: { calls: unknown[] };
+          __forgeTelemetryFetchE2E?: { calls: unknown[] };
         };
-        if (host.__zcodeTelemetryFetchE2E) host.__zcodeTelemetryFetchE2E.calls.length = 0;
+        if (host.__forgeTelemetryFetchE2E) host.__forgeTelemetryFetchE2E.calls.length = 0;
       });
       recorder.mock.calls = [];
     },
@@ -243,15 +243,15 @@ async function prepareArmsCapture(): Promise<FinalArmsCaptureMode> {
   const hasFinalBridge = await browser.execute(
     async (targetArmsEvents) => {
       type DebugWindow = Window & {
-        __zcodeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
-        __zcodeFinalArmsCustomEventsE2E?: {
+        __forgeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
+        __forgeFinalArmsCustomEventsE2E?: {
           clear(): Promise<void>;
           configure(request: { suppressedEventNames: string[] }): Promise<void>;
         };
       };
       const host = window as DebugWindow;
-      host.__zcodeArmsCustomEventsE2E = [];
-      const finalBridge = host.__zcodeFinalArmsCustomEventsE2E;
+      host.__forgeArmsCustomEventsE2E = [];
+      const finalBridge = host.__forgeFinalArmsCustomEventsE2E;
       if (!finalBridge) return false;
       await finalBridge.clear();
       await finalBridge.configure({ suppressedEventNames: [...targetArmsEvents] });
@@ -322,9 +322,9 @@ async function readTargetRendererArms(): Promise<ArmsCustomEventPayload[]> {
       const buffer =
         (
           window as Window & {
-            __zcodeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
+            __forgeArmsCustomEventsE2E?: Array<ArmsCustomEventPayload & { recordedAt?: number }>;
           }
-        ).__zcodeArmsCustomEventsE2E ?? [];
+        ).__forgeArmsCustomEventsE2E ?? [];
       return buffer
         .filter(
           (entry) =>
@@ -471,11 +471,11 @@ async function readTargetFinalArms(mode: FinalArmsCaptureMode): Promise<JsonReco
     async (targetArmsEvents) => {
       const bridge = (
         window as Window & {
-          __zcodeFinalArmsCustomEventsE2E?: {
+          __forgeFinalArmsCustomEventsE2E?: {
             read(): Promise<Array<{ payload: JsonRecord }>>;
           };
         }
-      ).__zcodeFinalArmsCustomEventsE2E;
+      ).__forgeFinalArmsCustomEventsE2E;
       if (!bridge) return [];
       const entries = await bridge.read();
       return entries

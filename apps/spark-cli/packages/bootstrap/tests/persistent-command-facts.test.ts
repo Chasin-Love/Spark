@@ -10,7 +10,7 @@ import {
   loadPersistentCommandFacts,
   savePersistentCommandFact,
   V4_COMMAND_FACT_SESSION_ENTRY,
-} from "../src/zcode-protocol-v4/persistent-command-facts.js";
+} from "../src/forge-protocol-v4/persistent-command-facts.js";
 
 const sessionId = "session-1" as SessionId;
 

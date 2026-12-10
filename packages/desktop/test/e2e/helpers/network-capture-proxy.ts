@@ -27,10 +27,10 @@ export const DEFAULT_E2E_NETWORK_CAPTURE_NO_PROXY = [
   "127.0.0.1",
   "::1",
   "js.stripe.com",
-  "zcode.z.ai",
+  "forge.z.ai",
   // The Plugin store's original icon CDN does not need to enter model request capture; direct connection also avoids Electron MITM certificates causing image fallback.
-  "cdn-zcode.z.ai",
-  "cdn.zcode-ai.com",
+  "cdn-forge.z.ai",
+  "cdn.forge-ai.com",
 ].join(",");
 export interface E2ENetworkCaptureRecord {
   completedAt?: string;
@@ -324,7 +324,7 @@ export async function startE2ENetworkCaptureProxy(
   };
 
   function recordForContext(ctx: IContext): MutableCaptureRecord | undefined {
-    const id = stringValue(ctx.tags?.zcodeCaptureId) ?? ctx.uuid;
+    const id = stringValue(ctx.tags?.forgeCaptureId) ?? ctx.uuid;
     return records.get(id);
   }
 
@@ -590,8 +590,8 @@ function isSseResponse(record: Pick<E2ENetworkCaptureRecord, "responseHeaders">)
 function tagContext(ctx: IContext, id: string) {
   // Fix reason: one http-mitm-proxy request flows across multiple callback stages, and e2e needs a
   // stable id to merge request/response data into the same artifact record.
-  const tags = (ctx.tags ?? {}) as IContext["tags"] & { zcodeCaptureId?: string };
-  tags.zcodeCaptureId = id;
+  const tags = (ctx.tags ?? {}) as IContext["tags"] & { forgeCaptureId?: string };
+  tags.forgeCaptureId = id;
   ctx.tags = tags;
 }
 

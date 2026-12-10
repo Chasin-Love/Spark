@@ -21,9 +21,9 @@ describe("git context sharing toggle wiring", () => {
   });
   it("defaults are ON in shared schemas and the runtime", () => {
     expect(shared("app-runtime-preferences.ts")).toContain("gitContextSharingEnabled: z.boolean().default(true)");
-    expect(shared("zcode-protocol/index.ts").match(/gitContextEnabled: z\.boolean\(\)\.default\(true\)/g)?.length).toBe(2);
-    expect(boot("zcode-protocol/server.ts")).toContain("gitContextSharingEnabled: true");
-    expect(boot("zcode-protocol/model-io-preferences.ts")).toContain("setGitContextSharingEnabled");
+    expect(shared("forge-protocol/index.ts").match(/gitContextEnabled: z\.boolean\(\)\.default\(true\)/g)?.length).toBe(2);
+    expect(boot("forge-protocol/server.ts")).toContain("gitContextSharingEnabled: true");
+    expect(boot("forge-protocol/model-io-preferences.ts")).toContain("setGitContextSharingEnabled");
     expect(boot("app/create-app.ts")).toContain("setGitContextSharingEnabled(options.gitContextSharingEnabled ?? true)");
   });
 });

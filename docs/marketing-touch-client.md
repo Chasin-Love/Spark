@@ -2,7 +2,7 @@
 
 ## Banner hover 桥接（2026-09-15）
 
-Banner iframe 保留 pointer-events:none、inert、不可聚焦及忽略包内 action。App Banner 是 hover 唯一 owner：鼠标移入/移出整块 Banner，经已有 `zcode-cloud-hero-v1` 发送 `{type:"hover",instanceId,hovered:boolean}`；不发送坐标、点击或业务事件，不改服务端投放字段。
+Banner iframe 保留 pointer-events:none、inert、不可聚焦及忽略包内 action。App Banner 是 hover 唯一 owner：鼠标移入/移出整块 Banner，经已有 `forge-cloud-hero-v1` 发送 `{type:"hover",instanceId,hovered:boolean}`；不发送坐标、点击或业务事件，不改服务端投放字段。
 
 ```text
 鼠标移入/移出 → App Banner hovered → ready 后发 hover → 资源包动画
@@ -20,7 +20,7 @@ iframe ready 前不发 hover；ready 后同步当前值。减少动态效果时�
 
 ### 领取结果不再使用 toast（2026-09-14）
 
-`claim_zcode_plan` 成功或失败均不弹 toast。成功沿用服务端 `success_popup`（未配置则不额外提示）；失败、安全校验取消及结果不确定沿用现有失败弹窗。删除 Provider 的额外成功 toast，不新增状态/计时器，不修改服务端协议、权益刷新、轮询与 confirm/cancel 上报。复制成功、导航等非领取动作的 toast 保留，桌面与 Web 共用行为。
+`claim_forge_plan` 成功或失败均不弹 toast。成功沿用服务端 `success_popup`（未配置则不额外提示）；失败、安全校验取消及结果不确定沿用现有失败弹窗。删除 Provider 的额外成功 toast，不新增状态/计时器，不修改服务端协议、权益刷新、轮询与 confirm/cancel 上报。复制成功、导航等非领取动作的 toast 保留，桌面与 Web 共用行为。
 
 ```text
 领取结果 → Controller → 成功：success_popup（如有）
@@ -40,13 +40,13 @@ iframe ready 前不发 hover；ready 后同步当前值。减少动态效果时�
 
 ### 领取失败提示（2026-09-11）
 
-`POST /api/v1/zcode-plan/billing/claim` 失败响应的 `msg` 不展示；仅使用
+`POST /api/v1/forge-plan/billing/claim` 失败响应的 `msg` 不展示；仅使用
 `data.message`（服务端已翻译）作为纯文本，保留换行，不解释 HTML/Markdown。
 message 缺失、非字符串或纯空白时，App 使用本地化通用失败文案，不再按 1005 等错误码
 推导日期和文案。领取接口兼容数字及数字字符串 code，缺失 code 仍失败，成功仍要求
 code=0 且 data.plan 存在；其他接口解包不变。
 
-Controller 是唯一错误状态源，携带错误所属 action；仅 claim_zcode_plan 的失败提示由
+Controller 是唯一错误状态源，携带错误所属 action；仅 claim_forge_plan 的失败提示由
 toast 改为 Dialog。弹窗无可见标题、无 Hero/关闭 X；内容为既有 Alert + InfoIcon +
 AlertDescription，下方「知道了」右对齐。保留屏幕阅读器隐藏标题，长文案可换行、滚动。
 Alert 仅复用语义和图文布局，移除背景、边框及内边距，不形成第二层可见容器；外层 Dialog 不变。
@@ -232,7 +232,7 @@ GET -> shared Schema -> 资源授权 -> prepareMarketingHero(background)
 App 整图按钮/关闭 -> 原 Controller -> 安全校验/领取 -> confirm/cancel
 ```
 
-Banner bundle 展示比例为 236:100，宽度随侧栏自适应；包内画面应响应此 viewport。外层无卡片背景/边框/圆角/阴影，iframe 透明且不可聚焦、不接收指针；App 整图按钮接收点击和键盘，关闭与 loading 覆盖其上。包只负责画面与自主动画，包内 action 消息不执行业务，也不提供包内独立点击/拖拽交互。继续使用 `zcode-cloud-hero-v1` 的 init/theme/visibility/destroy/ready/error 消息；args 经现有套餐展示映射传入 data，原始 args 字段保留，不携带凭据。resize 不改变固定比例。
+Banner bundle 展示比例为 236:100，宽度随侧栏自适应；包内画面应响应此 viewport。外层无卡片背景/边框/圆角/阴影，iframe 透明且不可聚焦、不接收指针；App 整图按钮接收点击和键盘，关闭与 loading 覆盖其上。包只负责画面与自主动画，包内 action 消息不执行业务，也不提供包内独立点击/拖拽交互。继续使用 `forge-cloud-hero-v1` 的 init/theme/visibility/destroy/ready/error 消息；args 经现有套餐展示映射传入 data，原始 args 字段保留，不携带凭据。resize 不改变固定比例。
 
 Controller 仍是投放/动作唯一 owner；组件仅持有 iframe 就绪状态。下载、解压完成后离屏裁切挂载 iframe，ready 前不展示或启用控件；错误使用已校验解码的 fallback，否则隐藏且不上报。替换/撤下/关闭/身份切换按既有 generation 丢弃迟到资源并释放 lease，success_popup 的资源与 Banner 资源分别持有、共同释放。相同下发不重挂载，资源按现有缓存复用；不新增 campaign 去重。Web 不请求桌面 loopback，只显示 fallback；无 fallback 隐藏。共享组件覆盖主题/语言/窄屏，task continuous/replayable、远控 attachment 不变。
 
@@ -272,7 +272,7 @@ GET banner -> Schema -> Service 资源授权 -> Controller -> MarketingBanner
 
 `style:null` 回归：修改前1条测试失败，修改后14条相关单测通过；使用 null 样式 fixture 的 macOS App E2E 3条通过（run `desktop-e2e-20260910104035687-p56768-d8445a96ab6405e9`）。类型/E2E类型/架构检查通过，Lint 0错误、46条已有警告；未新增其他平台实机验证。
 
-GET /api/v1/marketing/touch 返回 data.server_time、language、deliveries；每条按 resource_position 使用 banner 或 popup 字段，不使用 content 包装。POST /api/v1/marketing/touch/action 只发送 campaign_id、action_type(confirm/cancel)。两接口携带 X-Device-Mid、X-Client-Language、X-ZCode-App-Version 和可选 Authorization。
+GET /api/v1/marketing/touch 返回 data.server_time、language、deliveries；每条按 resource_position 使用 banner 或 popup 字段，不使用 content 包装。POST /api/v1/marketing/touch/action 只发送 campaign_id、action_type(confirm/cancel)。两接口携带 X-Device-Mid、X-Client-Language、X-Forge-App-Version 和可选 Authorization。
 
 Banner 为左下角图片或 ZIP 展示位。buttons 最多一个 close、一个非 close；close 复用右上角 X，常规动作绑定整图，无 banner.action。未知 layout/action、多个常规动作、image/bundle 以外的 Banner 独立拒绝，不影响另一资源位。Popup Hero 可空；支持 image/video/bundle，服务端暂无 lottie。文本使用 plaintext/html/markdown 的既有渲染能力（Banner 按钮空 format 按 plaintext；markdown 暂按原文），忽略远端 style。按钮文字提取安全纯文本用于标签。
 

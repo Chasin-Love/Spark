@@ -6,7 +6,7 @@ process.env.GIT_CONFIG_COUNT = "2";
 
 // Bugfix: Git Bash injects /usr/bin (GNU tar 1.35) at the very front of PATH, and a subprocess spawning "tar"
 // resolves to GNU tar, which treats `C:` in archive arguments as a remote host ("Cannot connect to C"),
-// so zcode-server-cli packaging/publishing and native-search archive tests fail wholesale on Windows dev machines.
+// so forge-server-cli packaging/publishing and native-search archive tests fail wholesale on Windows dev machines.
 // In a real Windows user PATH System32 is already early and the product environment always uses bsdtar; the same order is restored here.
 if (process.platform === "win32") {
   const system32 = join(process.env.SystemRoot ?? "C:\\Windows", "System32");

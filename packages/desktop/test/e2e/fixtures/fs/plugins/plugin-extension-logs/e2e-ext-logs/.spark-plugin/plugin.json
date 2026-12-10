@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E fixture for the extension log console: logs at info, warn and error on activation and on a command.",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {

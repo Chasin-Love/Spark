@@ -11,8 +11,8 @@ import { reloadElectronSessionSafely } from "#e2e/helpers/e2e-electron-reload";
 async function remoteStatus() {
   const serialized = await browser.execute(async () => {
     const bridge = (
-      window as Window & { zcode?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
-    ).zcode;
+      window as Window & { forge?: { getWebRemoteControlStatus(): Promise<{ status: string }> } }
+    ).forge;
     if (!bridge) throw new Error("缺少 preload 远控接口");
     // WebDriver treats a returned object's error field as a protocol error; serialize it and restore the real state on the test side.
     return JSON.stringify(await bridge.getWebRemoteControlStatus());

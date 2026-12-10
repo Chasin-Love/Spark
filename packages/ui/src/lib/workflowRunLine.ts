@@ -5,8 +5,8 @@ import type {
   SessionWorkflowActivity,
   SessionWorkflowPhaseSummary,
   SessionWorkflowRunSummary,
-} from "@spark/shared/zcode-protocol-v4";
-import { isSessionWorkflowRunLive } from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
+import { isSessionWorkflowRunLive } from "@spark/shared/forge-protocol-v4";
 import { bandOf, foldPhaseBands, trackOf } from "../components/workflow-timeline/timeline-bands.js";
 
 /** The most run rows drawn for one session; the rest fold into "+n". */

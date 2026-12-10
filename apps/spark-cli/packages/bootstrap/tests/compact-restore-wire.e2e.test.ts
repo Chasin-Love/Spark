@@ -238,7 +238,7 @@ describe.skipIf(process.platform === "win32")("compaction restore over the wire"
 });
 
 async function createFixture(options: { mcs: boolean }): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-compact-wire-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-compact-wire-"));
   const workspace = join(root, "workspace");
   const storageDir = join(root, "storage");
   await mkdir(workspace, { recursive: true });

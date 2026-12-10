@@ -10,7 +10,7 @@ const exec = promisify(execFile);
 const root = resolve(import.meta.dirname, "../..");
 
 test("800 行为默认阻断阈值，已接纳的大文件仅降级行数诊断", async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "zcode-size-policy-"));
+  const cwd = await mkdtemp(join(tmpdir(), "forge-size-policy-"));
   try {
     const { config } = ts.parseConfigFileTextToJson(
       ".oxlintrc.json",
@@ -20,7 +20,7 @@ test("800 行为默认阻断阈值，已接纳的大文件仅降级行数诊断"
     config.ignorePatterns = [];
     await writeFile(join(cwd, ".oxlintrc.json"), JSON.stringify(config));
     const regular = "packages/example/src/new.ts";
-    const accepted = "apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts";
+    const accepted = "apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/v4-gateway.ts";
     async function lint(file, lines) {
       await mkdir(dirname(join(cwd, file)), { recursive: true });
       await writeFile(

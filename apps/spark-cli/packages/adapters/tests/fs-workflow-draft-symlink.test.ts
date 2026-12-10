@@ -17,7 +17,7 @@ let project: string;
 let outside: string;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "zcode-draft-symlink-"));
+  root = await mkdtemp(join(tmpdir(), "forge-draft-symlink-"));
   project = join(root, "project");
   outside = join(root, "outside");
   await mkdir(join(project, ".spark"), { recursive: true });

@@ -79,9 +79,9 @@ they regain a Node 24-compatible FFI backend.
 
 The extractor writes to a per-user cache directory:
 
-- macOS: `~/Library/Caches/zcode/sea-assets`
-- Linux: `$XDG_CACHE_HOME/zcode/sea-assets` or `~/.cache/zcode/sea-assets`
-- Windows: `%LOCALAPPDATA%/zcode/Cache/sea-assets`
+- macOS: `~/Library/Caches/forge/sea-assets`
+- Linux: `$XDG_CACHE_HOME/forge/sea-assets` or `~/.cache/forge/sea-assets`
+- Windows: `%LOCALAPPDATA%/forge/Cache/sea-assets`
 
 The full directory includes spark version, target key, and manifest hash:
 
@@ -135,7 +135,7 @@ a message that names the missing package and suggests running `pnpm install`.
 2. Add a CLI loader that chooses between normal package import and SEA extracted
    import.
 3. Add SEA asset collection and runtime extraction for the TUI runtime.
-4. Prove the host SEA binary can run `zcode tui` from a clean directory without
+4. Prove the host SEA binary can run `forge tui` from a clean directory without
    access to the repo `node_modules`.
 5. Expand validation for every supported release target in CI or on matching
    machines.

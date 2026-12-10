@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: a composer status command that opens a new draft with text prefilled through ctx.workbench.startDraft.",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "contributes": {
       "commands": [
         {
           "id": "start-draft",
-          "title": { "zh-CN": "用 ZCode 审查", "en-US": "Review with ZCode" }
+          "title": { "zh-CN": "用 Forge 审查", "en-US": "Review with Forge" }
         }
       ]
     }

@@ -191,7 +191,7 @@ describe("Node logging adapter", () => {
   });
 
   it("ignores SPARK_LOG_LEVEL so development mode keeps debug logging", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-dev-env-ignored-"));
+    const logDir = await mkdtemp(join(tmpdir(), "forge-log-dev-env-ignored-"));
 
     try {
       const logger = createNodeLoggerFactory({
@@ -213,7 +213,7 @@ describe("Node logging adapter", () => {
   });
 
   it("writes error cause chains with redacted diagnostic context", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-cause-"));
+    const logDir = await mkdtemp(join(tmpdir(), "forge-log-cause-"));
 
     try {
       const logger = createNodeLoggerFactory({ logDir, minLevel: LogLevel.Debug })
@@ -279,15 +279,15 @@ describe("Node logging adapter", () => {
     }
   });
 
-  it("cleans only zcode JSONL logs older than the retention window", async () => {
+  it("cleans only forge JSONL logs older than the retention window", async () => {
     const logDir = await mkdtemp(join(tmpdir(), "spark-log-retention-"));
 
     try {
       await Promise.all([
-        writeFile(join(logDir, "zcode-2026-05-01.jsonl"), "old\n"),
-        writeFile(join(logDir, "zcode-2026-05-02.jsonl"), "cutoff\n"),
-        writeFile(join(logDir, "zcode-2026-05-08.jsonl"), "today\n"),
-        writeFile(join(logDir, "zcode-2026-04-30.txt"), "other\n"),
+        writeFile(join(logDir, "forge-2026-05-01.jsonl"), "old\n"),
+        writeFile(join(logDir, "forge-2026-05-02.jsonl"), "cutoff\n"),
+        writeFile(join(logDir, "forge-2026-05-08.jsonl"), "today\n"),
+        writeFile(join(logDir, "forge-2026-04-30.txt"), "other\n"),
         writeFile(join(logDir, "other-2026-04-30.jsonl"), "other\n"),
       ]);
 
@@ -298,13 +298,13 @@ describe("Node logging adapter", () => {
 
       await expect(readdir(logDir).then((files) => files.sort())).resolves.toEqual([
         "other-2026-04-30.jsonl",
-        "zcode-2026-04-30.txt",
-        "zcode-2026-05-02.jsonl",
-        "zcode-2026-05-08.jsonl",
+        "forge-2026-04-30.txt",
+        "forge-2026-05-02.jsonl",
+        "forge-2026-05-08.jsonl",
       ]);
       expect(result).toMatchObject({
         cutoffDate: "2026-05-02",
-        deletedFiles: ["zcode-2026-05-01.jsonl"],
+        deletedFiles: ["forge-2026-05-01.jsonl"],
         failedFiles: [],
         retentionDays: 7,
         scannedFiles: 3,
@@ -316,7 +316,7 @@ describe("Node logging adapter", () => {
   });
 
   it("schedules retention cleanup once with the startup delay and unrefs the timer", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-schedule-"));
+    const logDir = await mkdtemp(join(tmpdir(), "forge-log-schedule-"));
     const factory = createNodeLoggerFactory({ logDir });
     const timer = {
       unrefCalls: 0,

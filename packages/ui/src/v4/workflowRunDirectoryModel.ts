@@ -1,7 +1,7 @@
 import type {
   V4ConversationWorkflowRunSummary,
   WorkflowRunState,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 
 /**
  * The pure model of the run directory, with the journal as the single source of truth.

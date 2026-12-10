@@ -35,7 +35,7 @@ import type {
   LogoutSparkCliOptions,
   resolveLatestSession,
   ResolveLatestSessionOptions,
-  RunZCodeProtocolAgentOptions,
+  RunForgeProtocolAgentOptions,
   prepareSparkTelemetryEnv,
   startProcessProviderRegistryRuntime,
   shutdownSparkTelemetry,
@@ -50,7 +50,7 @@ export type BootstrapModule = typeof import("@spark/bootstrap");
 
 export interface RunDependencies extends PluginsCommandOverrides {
   migrateStorage?: () => Promise<import("@spark/shared/sqlite-migrations").MigrationResult>;
-  protocolLifecycle?: RunZCodeProtocolAgentOptions["lifecycle"];
+  protocolLifecycle?: RunForgeProtocolAgentOptions["lifecycle"];
   protocolInput?: NodeJS.ReadableStream;
   createManagedCdpBrowserRuntime?: (
     options?: ManagedCdpBrowserRuntimeOptions,
@@ -109,7 +109,7 @@ export interface RunDependencies extends PluginsCommandOverrides {
   ) => ReturnType<typeof resolveLatestSession>;
   resolveWorkspaceGitBranch?: typeof resolveWorkspaceGitBranch;
   logoutSparkCli?: (options?: LogoutSparkCliOptions) => ReturnType<typeof logoutSparkCli>;
-  runZCodeProtocolAgent?: (options?: RunZCodeProtocolAgentOptions) => Promise<void>;
+  runForgeProtocolAgent?: (options?: RunForgeProtocolAgentOptions) => Promise<void>;
   runTui?: typeof import("@spark/tui").runTui;
   skipUserConfig?: boolean;
   userConfigPath?: string;

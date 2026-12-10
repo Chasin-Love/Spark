@@ -54,7 +54,7 @@ Facade 暂不拥有 Renderer draft，也不直接写文件。Personal 保存、�
 
 ## 6. 不接入旧 Registry Snapshot
 
-已确认 Official Config、Personal Config 与 Account Access 是唯一事实来源，而且该收敛应高优先级完成。M2 不实现 `ZCodeProviderRegistrySnapshot -> ProviderConfigSnapshot` 适配器，也不让新 Registry 继续消费旧 ModelProviderService 已经混合完成的执行快照。
+已确认 Official Config、Personal Config 与 Account Access 是唯一事实来源，而且该收敛应高优先级完成。M2 不实现 `ForgeProviderRegistrySnapshot -> ProviderConfigSnapshot` 适配器，也不让新 Registry 继续消费旧 ModelProviderService 已经混合完成的执行快照。
 
 后续遇到现有 Catalog/Preset/hardcode 时，仍然有效的静态定义迁入 Official Config；用户配置迁入 Personal Config；登录与套餐判断收敛为 Account Access；API Key、JWT、Team Plan Runtime Key 和一次性安全校验 Header 留在请求期鉴权。完成对应迁移后删除旧分支，不保留双事实源。
 
@@ -250,7 +250,7 @@ each Spark App / Session runtime
    └─ ModelFactory
 ```
 
-Registry 是进程级事实视图；Adapter 与 Model Runtime 是 App/Session 级执行装配。后续 M2.5c 让每个 `createZCodeApp` 借用进程 Registry 创建自己的 Model Runtime，并在 App 释放时对称 dispose。Registry 自身只在 Worker 退出时释放。
+Registry 是进程级事实视图；Adapter 与 Model Runtime 是 App/Session 级执行装配。后续 M2.5c 让每个 `createForgeApp` 借用进程 Registry 创建自己的 Model Runtime，并在 App 释放时对称 dispose。Registry 自身只在 Worker 退出时释放。
 
 ## 27. Worker Registry 先以 shadow runtime 启动
 
@@ -278,7 +278,7 @@ shadow runtime 只提前验证文件定位、进程所有权、watcher 与 Regis
 
 ## 28. App 已支持由 Provider Runtime 独占执行投影
 
-`createZCodeApp` 增加可注入的进程 Registry。注入后，每个 App 创建自己的 `ApiProviderModelRuntime`，借用进程 Registry、拥有自己的 `AiSdkModelAdapter` 与 ModelFactory，并在 App 关闭时释放订阅。未注入时继续使用原 Runtime Model Factory。
+`createForgeApp` 增加可注入的进程 Registry。注入后，每个 App 创建自己的 `ApiProviderModelRuntime`，借用进程 Registry、拥有自己的 `AiSdkModelAdapter` 与 ModelFactory，并在 App 关闭时释放订阅。未注入时继续使用原 Runtime Model Factory。
 
 当前 Workspace/Turn Model Overlay 过去会直接调用 `replaceRegistryConfig()`。新模式明确把 Adapter 执行投影的所有权交给 Provider Model Runtime；Overlay 仍可维护迁移期 Session 状态与旧投影数据，但不会再覆盖 Adapter Registry。`createModelAdapter` 同时支持直接接收一个空的、由外部管理的初始执行 Registry，因此新模式不需要用旧 Runtime Model Config 先构造一遍 Provider 事实。
 
@@ -533,7 +533,7 @@ Provider Config 与精确 Model Config 是同一设置对象的两个持久部�
 
 ## 50. 草稿启动门禁优先读取 Model Selection Service
 
-V4 草稿首发只需要判断当前是否至少存在一个可选择模型。新 Host 已装配 `ModelSelectionService` 时，挂载检查、变化订阅和发送前复查都读取同一 Selection View；空 View 表示 Registry 已确认没有可绑定模型。旧 `ZCodeProviderRegistrySnapshot` 只在迁移期服务缺失时回退，继续承担旧 Host 与独立测试兼容。Host 的进程级 admission 仍保留，负责 UI 复查之后发生的配置竞态。
+V4 草稿首发只需要判断当前是否至少存在一个可选择模型。新 Host 已装配 `ModelSelectionService` 时，挂载检查、变化订阅和发送前复查都读取同一 Selection View；空 View 表示 Registry 已确认没有可绑定模型。旧 `ForgeProviderRegistrySnapshot` 只在迁移期服务缺失时回退，继续承担旧 Host 与独立测试兼容。Host 的进程级 admission 仍保留，负责 UI 复查之后发生的配置竞态。
 
 ## 51. Prompt CLI 与 TUI 先接入可注入的进程 Registry
 
@@ -547,7 +547,7 @@ V4 草稿首发只需要判断当前是否至少存在一个可选择模型。�
 
 > 本节及下一节记录当时的物理路径实现。后续 [`Human in the Loop #10`](./02-provider-config-and-registry-human-in-the-loop.md#10-personal-config-保持原路径并以-schema-version-1-首次发布) 已裁决 Personal Config 保持原 `config.json` 路径、迁移前备份，并以最终 Schema Version 1 首次发布。
 
-普通 CLI bundle 在 `zcode.cjs` 旁携带仓库的 `config/provider/official.json`。SEA 构建把同一物理文件声明为 asset，启动时读取 asset 内容并按 SHA-256 物化到 `.spark/v2/runtime-assets/provider/`；文件名包含完整内容哈希，因此新版本不会原地改写正在被其他进程读取的 Official 文件。两种打包方式最终都只向 `@spark/provider-node` 注入文件路径。
+普通 CLI bundle 在 `forge.cjs` 旁携带仓库的 `config/provider/official.json`。SEA 构建把同一物理文件声明为 asset，启动时读取 asset 内容并按 SHA-256 物化到 `.spark/v2/runtime-assets/provider/`；文件名包含完整内容哈希，因此新版本不会原地改写正在被其他进程读取的 Official 文件。两种打包方式最终都只向 `@spark/provider-node` 注入文件路径。
 
 Personal Config 默认指向当前数据根下的 `.spark/v2/provider-config.json`，与 Desktop 使用同一 Environment 文件。`SPARK_DATA_BASE_DIR` 继续决定数据根；Desktop Worker、测试和远端部署显式注入的 Official / Personal 路径优先，不会被 CLI 默认值覆盖。Doctor、登录和插件管理等不创建 Core 的命令不准备 Provider asset。
 
@@ -575,7 +575,7 @@ Standalone 适配器当前迁移 Provider 名称、API Format、Base URL、API K
 
 ## 54. Session 模型选择按 Provider 切换到 Registry
 
-Standalone Prompt CLI / TUI 已经拥有进程级 Registry，但 `ZCodeApp.listModels()`、`setModel()` 和 `setThoughtLevel()` 仍由旧 Runtime Model Config 与 Catalog 解释。只替换模型列表会产生一个不可接受的中间状态：用户能够看到 Registry 模型，切换时却被旧配置拒绝。
+Standalone Prompt CLI / TUI 已经拥有进程级 Registry，但 `ForgeApp.listModels()`、`setModel()` 和 `setThoughtLevel()` 仍由旧 Runtime Model Config 与 Catalog 解释。只替换模型列表会产生一个不可接受的中间状态：用户能够看到 Registry 模型，切换时却被旧配置拒绝。
 
 本次把这组行为作为一个整体切换：
 
@@ -739,7 +739,7 @@ Repo Wiki 的模型请求已经进入统一 Worker Model，但 Host 在生成前
 
 本地 Host 现在优先从 `ModelSelectionService` 读取 Registry 发布的 View。迁移适配器只投影现有 Wiki 解析器需要的静态字段，不携带 API Key、Account Secret 或 Provider-native 请求参数；实际请求仍只携带 ModelRef，由 Worker Registry 创建 Model。已经装配新 Provider Runtime 时不会再读取旧 Source。
 
-现有 Wiki 解析器暂时保留 `ZCodeProviderRegistrySnapshot` 输入形状，用来限制本切片的影响面。未装配 Provider Runtime 的旧 Entry 仍可回退旧 Source；desktop-attached remote 继续读取 workspace 镜像。两项兼容边界会在对应 Entry 和远端 Registry 迁移时删除，不能作为本地正式事实源扩散。
+现有 Wiki 解析器暂时保留 `ForgeProviderRegistrySnapshot` 输入形状，用来限制本切片的影响面。未装配 Provider Runtime 的旧 Entry 仍可回退旧 Source；desktop-attached remote 继续读取 workspace 镜像。两项兼容边界会在对应 Entry 和远端 Registry 迁移时删除，不能作为本地正式事实源扩散。
 
 ## 74. OpenAI Compatible 始终请求流式 Usage
 
@@ -797,7 +797,7 @@ Start Plan 原有两个消费方：权益校验只读 `plans`，Preset 构建另
 
 Account Access 已经收敛为第三层 `ProviderConfigMap`，生产本地 Host 因此直接组装 `AccountProviderService + Account Connection Resolver`。Resolver 读取同一份 Official/Personal Config、当前账号域、Family 模式、已选 Personal/Team 连接与现有权益接口，输出 `available / unavailable / unknown`；领域 Service 再形成带 `accessId/models` 的 Account Config。
 
-账号状态变化暂时复用旧 ModelProviderService 的 change event 作为 invalidation 信号，但事件只负责触发 `AccountProviderService.refresh()`。刷新结果不读取旧 `ZCodeProviderRegistrySnapshot`，旧 Snapshot 因而不再是本地 Host Account Provider 或模型成员的事实来源。`desktop-attached-remote` 保留原兼容 Source，等待 M2.8 的远端切片处理。
+账号状态变化暂时复用旧 ModelProviderService 的 change event 作为 invalidation 信号，但事件只负责触发 `AccountProviderService.refresh()`。刷新结果不读取旧 `ForgeProviderRegistrySnapshot`，旧 Snapshot 因而不再是本地 Host Account Provider 或模型成员的事实来源。`desktop-attached-remote` 保留原兼容 Source，等待 M2.8 的远端切片处理。
 
 Personal Coding Plan API Key 的物理迁移没有夹带进本切片：Connection Resolver 与 Request Auth 仍可从旧 Provider Store 读取它，但只能把它当作凭据兼容输入。下一切片把该 Key 迁入 Credential Service 并删除旧读取后，Account 静态事实与请求凭据两条链路才会完全摆脱旧 Provider Store。
 
@@ -847,7 +847,7 @@ Bot 为活动任务选择 custom model 时，旧链路会先 `applyToProvider()`
 
 设置页保存 Provider 后会收集所有打开的 workspace，并调用 `workspace/updateProviderRegistry` 刷新旧 Agent 内存目录。此前 target 列表同时包含本地和远端 tab，因此即使本地 Worker 已经通过文件 watcher 更新进程 Registry，Renderer 仍会把旧完整 Snapshot 再下发一次，并以回包覆盖本地 configOptions。
 
-target resolver 现在只返回能够解析到 `remoteSessionId` 的远端 workspace，并为每个 target 绑定对应 Remote Session Service。本地 tab 直接跳过；本地模型选择由 Host Model Selection View 更新，执行由 Worker Registry 更新。远端断连、同路径不同 identity 以及 session-bound 去重规则保持不变。相应接口删除了已无用途的 `baseZCodeSessionService` 参数，测试固定本地 tab 不进入同步列表。
+target resolver 现在只返回能够解析到 `remoteSessionId` 的远端 workspace，并为每个 target 绑定对应 Remote Session Service。本地 tab 直接跳过；本地模型选择由 Host Model Selection View 更新，执行由 Worker Registry 更新。远端断连、同路径不同 identity 以及 session-bound 去重规则保持不变。相应接口删除了已无用途的 `baseForgeSessionService` 参数，测试固定本地 tab 不进入同步列表。
 
 ## 88. Welcome API Key 登录的读取裁决切到新 View
 
@@ -1192,7 +1192,7 @@ Remote client。Host 在本地 `createLocalServices` 组合根中取用这一运
 本切片不扩张范围。
 
 测试使用 Account Provider 固定字段与动态 Auth Resolver 两个独立 fixture，不再构造旧
-`ZCodeProviderRegistrySnapshot`。覆盖个人/Team 连接、跨账号拒绝、选择切换、JWT 缺失和动态 API
+`ForgeProviderRegistrySnapshot`。覆盖个人/Team 连接、跨账号拒绝、选择切换、JWT 缺失和动态 API
 Key 缺失；模块与测试均不再引用旧 Snapshot 读取接口。
 
 ## 115. Subagent 设置页删除 Legacy Provider 假兼容
@@ -1711,7 +1711,7 @@ Registry，Provider Config 更新只影响以后创建的 Model；已经持有�
 的 execution-scoped `runtimeModel` 仍保留，因此闲时任务等迁移期临时 Provider 没有被这次改动删除。
 
 实现过程中还发现 `createLocalServices()` 创建了正式 `AccountProviderConfigSource`，但传给
-`ZCodeAgentService` 的仍只有 desktop-attached remote 使用的 Legacy Source。该遗漏会使本地
+`ForgeAgentService` 的仍只有 desktop-attached remote 使用的 Legacy Source。该遗漏会使本地
 `provider/updateAccountConfig` 同步永远取不到新 Account Overlay。本轮将正式 Source 接入 Agent
 Service；远端缺少同源 Registry 时继续使用 Legacy Source，不扩大本次迁移边界。
 
@@ -1804,12 +1804,12 @@ Remote Host
 ```
 
 远端 server 使用 `desktop-attached-remote` authority mode 启动，当前没有装配 Official/Personal
-Provider Config Runtime，也没有 Desktop 账号的 Credential Store。远端 `ZCodeAgentService` 收到 Worker
+Provider Config Runtime，也没有 Desktop 账号的 Credential Store。远端 `ForgeAgentService` 收到 Worker
 的鉴权请求后，只能调用远端进程自己的旧 `modelProviderService.accountRequestAuthResolver`。该 Resolver
 读取远端用户目录和远端账号状态，不能代表 Desktop Environment 的登录态。
 
 现有 UI bridge 也没有修正这个边界。`V4WorkspaceProviderRuntimeHeadersBridge` 会把 Controller 包在目标
-Workspace 的 `ServiceProvider` 中；远端 tab 因而同时取得远端 `zcodeAgentService`、远端
+Workspace 的 `ServiceProvider` 中；远端 tab 因而同时取得远端 `forgeAgentService`、远端
 `modelProviderService` 和远端 `codingPlanSubscriptionService`。它可以把响应送回 Remote Host，却不能
 天然取得 Desktop Local Host 的 Account Request Auth Material。
 
@@ -1877,7 +1877,7 @@ AccountRequestAuthMaterial
 ```
 
 Local Services 使用现有 Resolver 装配该服务。服务层只做委托，不读取 Config、不缓存凭据、不回退旧
-Provider，也不吞掉鉴权失败。`ZCodeAgentService`、集合内 Off-Peak Service 与 Desktop Host Off-Peak
+Provider，也不吞掉鉴权失败。`ForgeAgentService`、集合内 Off-Peak Service 与 Desktop Host Off-Peak
 Runtime 现在都依赖这份窄契约；旧 `ModelProviderService.accountRequestAuthResolver` 只在
 `createLocalServices()` composition root 中用于产生迁移实现。
 
@@ -1957,7 +1957,7 @@ accessId + OAuth Credential Port + ApiClient
         v
 Team Plan Request Key Resolver
 ├─ 校验选中的 organization / project
-├─ 查找或创建 zcode-team-api-key
+├─ 查找或创建 forge-team-api-key
 ├─ 复制 Secret
 └─ 返回本次请求使用的 Key
 ```
@@ -1975,7 +1975,7 @@ Header 行为均保持原样。
 
 Prompt CLI 与 TUI 已经启动进程级 Registry，并在首次启动时把旧 CLI Provider Config 导入 Personal Config。
 但两个 Entry 创建 App 时只注入了 `providerRegistry`，没有显式设置
-`workspaceProviderCompatibilityMode: "registry-only"`。`createZCodeApp()` 的迁移期缺省值因此仍会装配
+`workspaceProviderCompatibilityMode: "registry-only"`。`createForgeApp()` 的迁移期缺省值因此仍会装配
 Workspace Legacy Compatibility Source：当新 Registry 缺少整个 Provider 时，Standalone 执行仍可能回读
 旧 Runtime Model Overlay。
 
@@ -2302,7 +2302,7 @@ Provider、Services 与 UI 共 274 条定向测试通过；Provider、Shared、S
 ## 161. 远端 Environment 建立自己的 Provider Runtime
 
 检查 desktop-attached remote 的真实启动链路后发现，新 Config/Registry 虽已能在 Services 中装配，远端
-`zcode-server.cjs` 却没有携带 Official Config。`createStdioServices()` 因而无法创建 Provider Runtime，实际
+`forge-server.cjs` 却没有携带 Official Config。`createStdioServices()` 因而无法创建 Provider Runtime，实际
 执行仍依赖 Desktop Renderer 把本地完整 Registry 与 `runtimeModel` 推给远端。
 
 本轮先补齐远端事实来源。远端 Server 构建时嵌入仓库唯一的 `config/provider/official.json`；启动时按内容
@@ -2537,7 +2537,7 @@ Promise，避免为 Start/Coding/最终 selectedKey 重复复制 Key。
 重新建立第二套 Provider 事实。
 
 本轮先在进程 Registry 的组合边界关闭这三条旧命令：只要 Worker 已装配进程 Registry，协议统一返回
-`Method not found`。同时删除 `IZCodeAgentService` 与 `IZCodeSessionService` 暴露的三组方法、参数和返回类型，
+`Method not found`。同时删除 `IForgeAgentService` 与 `IForgeSessionService` 暴露的三组方法、参数和返回类型，
 Host、Remote Service Proxy 与 Renderer 因此不再拥有调用旧写协议的静态接口。未装配新 Registry 的手工测试
 Entry 暂时保留旧 handler，供下一步把测试 fixture 迁到新 Registry 后整体删除协议 Schema 与实现。
 
@@ -2551,7 +2551,7 @@ Official Config 建立 Selection View 后启动”。测试由此直接覆盖已
 
 ## 170. 删除 Desktop Provider Snapshot 的远端内存回退
 
-上一切片删除 Host 写入口后，`ZCodeAgentService` 中的 `providerRegistryByWorkspaceKey` 已经失去唯一写入点，
+上一切片删除 Host 写入口后，`ForgeAgentService` 中的 `providerRegistryByWorkspaceKey` 已经失去唯一写入点，
 但模型解析、启动就绪和请求期 Header 处理仍保留读取分支。这些分支在运行时永远无法命中，同时继续表达
 “远端可以回退到 Desktop 推送 Snapshot”的过时架构。
 
@@ -2670,7 +2670,7 @@ Model 在其连续执行期间保持不变，Registry 更新只影响以后创�
 `provider-registry-model-runtime` 的“Registry 更新后只替换后续执行配置”测试覆盖。
 
 迁移后的 `v4-cold-resume` 32 条测试全部通过。下一步可以在保留产品行为证据的前提下删除
-`zcode-protocol.test` 中用于验证旧 Workspace Provider 写入和模型名 reasoning 推断的历史测试。
+`forge-protocol.test` 中用于验证旧 Workspace Provider 写入和模型名 reasoning 推断的历史测试。
 
 ## 175. 删除 Agent 侧 Workspace Provider Writer
 
@@ -2696,7 +2696,7 @@ Workspace deferred Adapter，也不再同步 Workspace Catalog。随后删除三
 生命周期与 Model Config reasoning mapping 取代。Session 冷恢复、模型选择、临时 App 释放等产品行为
 均保留在新事实源测试中。
 
-`zcode-protocol.test` 剩余 115 条测试全部通过。Shared 协议 Schema/常量与 Services 的历史 Host 推送
+`forge-protocol.test` 剩余 115 条测试全部通过。Shared 协议 Schema/常量与 Services 的历史 Host 推送
 测试仍待下一切片同步删除；暂时保留它们不会重新开启 Agent handler。
 
 ## 176. 删除 Host 到 Agent 的旧 Provider Writer 协议
@@ -2709,7 +2709,7 @@ Services 测试中的 fake agent 也继续返回这些方法的成功响应。�
 `service.updateProviderRegistry()` 用例。fake agent 不再接受旧 writer；仍保留的字符串只用于断言 Host
 没有发送这些方法，Bootstrap 协议测试则明确断言旧方法返回 `Method not found`。
 
-`ZCodeProviderRegistrySnapshot` 暂时保留。它目前仍是 Host 模型选择、请求鉴权和迁移期 Runtime Model
+`ForgeProviderRegistrySnapshot` 暂时保留。它目前仍是 Host 模型选择、请求鉴权和迁移期 Runtime Model
 投影使用的兼容数据结构，不再具有向 Agent Workspace 写入 Provider 事实的能力。后续应随着 Config / Registry
 视图收敛逐项替换，而不是在本切片连带删除。
 
@@ -2719,7 +2719,7 @@ Shared 协议、Services Provider Registry、Runtime Headers、Repo Wiki Lane、
 ## 177. 补齐 HTTP Server 与 Standalone Server Core 的进程 Registry
 
 审计所有生产 Entry 后发现，Desktop、Remote stdio、Prompt CLI 和 TUI 已经提供 Official Config，
-`packages/server` 的 HTTP Entry 与 `zcode-server-cli` 的 Standalone Server Core 仍直接调用
+`packages/server` 的 HTTP Entry 与 `forge-server-cli` 的 Standalone Server Core 仍直接调用
 `createLocalServices()`。这两个入口因此没有创建 Provider Runtime，会回退到旧 `ModelProviderService`。
 
 本轮把 Official Config 的内容版本物化能力收敛到 `@spark/provider-node`：构建时把唯一的
@@ -2796,7 +2796,7 @@ API Key 的不可逆摘要形成进程内需要的稳定身份；未来 Account 
 Team Plan 或闲时任务。
 
 旧 CLI Config 现在只作为 Personal Config 与 configured default 的一次性导入输入。新文件一旦生成，后续修改旧
-Provider/Model 字段不会再次进入 Registry。`createZCodeApp` 仍读取旧文件中的 MCP、Hooks、Permission 等尚未迁移
+Provider/Model 字段不会再次进入 Registry。`createForgeApp` 仍读取旧文件中的 MCP、Hooks、Permission 等尚未迁移
 领域，但 Registry 模式明确忽略其 `model` 与 `modelCatalog`。
 
 当前 Credential 变化通知覆盖同一进程内的多个 Store 实例；新进程启动时会读取最新落盘事实。一个已经长期运行
@@ -2920,7 +2920,7 @@ Selection View 投影成 Repo Wiki 内部尚在消费的 Snapshot 形状；这�
 
 ## 186. 启动门禁测试开始退出旧 Registry Snapshot
 
-审计 `ZCodeAgentService.providerRegistrySource` 时确认它已无生产装配，但测试仍让它同时承担启动门禁、
+审计 `ForgeAgentService.providerRegistrySource` 时确认它已无生产装配，但测试仍让它同时承担启动门禁、
 Runtime Model 解析、Session 热更新和安全校验恢复四种职责。直接删除会让二十多项协议测试在真正断言前因
 “Provider 未就绪”失败，无法区分产品语义回归与夹具失真。
 
@@ -2934,7 +2934,7 @@ Registry 34 条测试和独立启动门禁测试通过。
 
 ## 187. 共享 Agent 测试 Helper 分离 Readiness 与 Runtime Model Source
 
-`zcodeAgentService.test`、V4、Provider Runtime Header 和 Repo Wiki Lane 的共享夹具此前只注入
+`forgeAgentService.test`、V4、Provider Runtime Header 和 Repo Wiki Lane 的共享夹具此前只注入
 `providerRegistrySource`。同一份旧 Snapshot 因而既决定进程能否启动，又提供 Runtime Model 解析数据；测试
 很难证明生产已经由 Selection View 负责启动门禁。
 
@@ -2943,7 +2943,7 @@ Runtime Model 缓存、Header 恢复和兼容投影。V4 并发模型决策用�
 次数；分离后第一次旧 Registry 读取就是命令 ACK 后的 Runtime Model 重建，测试屏障已按真实职责调整。
 
 这一步不改变生产代码。它继续降低删除 `providerRegistrySource` readiness fallback 的测试迁移面；剩余工作
-主要集中在 `zcodeAgentService.providerRegistry.test.ts` 中逐项构造旧 Runtime Model 的用例。
+主要集中在 `forgeAgentService.providerRegistry.test.ts` 中逐项构造旧 Runtime Model 的用例。
 
 ## 188. Agent 启动门禁退出旧 Registry Snapshot
 
@@ -2951,7 +2951,7 @@ Runtime Model 缓存、Header 恢复和兼容投影。V4 并发模型决策用�
 可选模型，旧 `providerRegistrySource` 只为尚未迁移的 Runtime Model 解析、Header 恢复和热更新用例提供兼容
 数据。新增回归用例先证明：仅注入一份含模型的旧 Registry Snapshot 时，旧实现仍会错误地解锁 Worker。
 
-生产 `ZCodeAgentService` 随后删除 Registry-to-readiness 转换、Registry change 触发启动和
+生产 `ForgeAgentService` 随后删除 Registry-to-readiness 转换、Registry change 触发启动和
 `startupRegistry` 旁路。现在的启动时序固定为：
 
 ```text
@@ -2969,7 +2969,7 @@ Worker。Provider Registry 35 条测试和 Agent Service、V4、Runtime Header�
 
 ## 189. Host 退出 Runtime Model 重建与热同步
 
-继续审计确认，`ZCodeAgentService.providerRegistrySource` 已经没有生产装配点；剩余行为全部由历史测试维持。
+继续审计确认，`ForgeAgentService.providerRegistrySource` 已经没有生产装配点；剩余行为全部由历史测试维持。
 它仍允许 Host 从旧 Registry Snapshot 重建 `runtimeModel`、监听 Snapshot 变化并更新已存在 Session，还让动态
 鉴权回执顺手修改 Session Runtime。上述行为会让 Host 和目标 Worker 各自解释 Provider 事实，与“所属
 Environment 的 Worker Registry 是执行权威”冲突。
@@ -3185,7 +3185,7 @@ Session Facade 的 Registry 分支负责模型选择与 reasoning 档位。因�
 - models.dev 的 `modalities.input` 将 `video` 转换为旧 Catalog 能力；
 - Catalog Override 合并保留 `supportsVideo`；
 - 运行时兼容能力解析在显式配置、Catalog 和缺省投影之间传递 `supportsVideo`；
-- 旧模型选择投影把该属性带到 `ZCodeModelOption`。
+- 旧模型选择投影把该属性带到 `ForgeModelOption`。
 
 这项改动只补齐已经确定的媒体属性，不改变 Registry 主链路，也没有扩大旧 Catalog 的事实职责。新增回归覆盖 models.dev 视频事实、显式视频 Override 和模型选择投影。
 
@@ -3233,7 +3233,7 @@ Registry Snapshot 的实现仍单独存在，下一步继续审计它的测试�
 执行 Model 都已经使用新的 Registry / Facade 链路。
 
 本轮删除旧 Service 的 Snapshot 接口、缓存、代际失效和完整快照构造器，并移除只验证旧快照投影、旧运行凭据
-覆盖和旧并发初始化的测试。`ZCodeProviderRegistrySnapshot` 协议类型及 Repo Wiki 的兼容输入暂时保留，因为它们
+覆盖和旧并发初始化的测试。`ForgeProviderRegistrySnapshot` 协议类型及 Repo Wiki 的兼容输入暂时保留，因为它们
 仍是独立的历史数据形状；它们不再由 `ModelProviderService` 生成，也不再参与当前模型创建。
 
 删除后的 Model Provider Service 测试保留 100 条，覆盖旧 Store 的迁移、预置同步、Account 可用性和 Personal
@@ -3518,7 +3518,7 @@ Catalog 过滤，避免把隐藏 CLI base model 暴露为可选项。新增测�
 继续沿 Workspace Catalog 调用链审计后发现，成员 preflight 之外仍有四条旧事实回流：
 
 - `syncAppWorkspaceModelCatalog()` 会把旧 Catalog Overlay 和模型容量写回 Registry App；
-- `createWorkspaceZCodeApp()` 只检查直接传入的 `providerRegistry`，看不到 Entry 包装器注入的
+- `createWorkspaceForgeApp()` 只检查直接传入的 `providerRegistry`，看不到 Entry 包装器注入的
   进程 Registry，仍可能生成旧 `bootstrapModelConfig`；
 - Workspace State 会把 App Registry View 与旧 Catalog Provider 合并，并发布旧
   `providerRevision`；
@@ -3556,7 +3556,7 @@ thought level 写入 Session，并更新 `record.modelRuntime`。这使目录补
 
 本轮将 `workspace/readState` 收敛为严格的只读投影：协议 Schema、Services 参数和 Bootstrap
 实现均删除 `runtimeModel`；Active Session 只读取当前 App Runtime，不再由 Workspace 查询修改。
-UI 的 `prepareWorkspaceWithZCodeSessionService` 同时删除 `preferredRuntimeModel`，Deferred Session
+UI 的 `prepareWorkspaceWithForgeSessionService` 同时删除 `preferredRuntimeModel`，Deferred Session
 只提交 ModelSelection；Repo Wiki 也沿用同一入口。模型或 reasoning 的修改继续通过明确的
 Session/Submission 命令完成。
 
@@ -3698,12 +3698,12 @@ rebase 后根 typecheck 和 lint 通过；MCP、Usage、Provider、Repo Wiki、�
 唯一业务读取者是闲时首次派发，Workspace `state.updated` 发出的 `{ modelCatalog }` 也无法被
 Services 现有 Settings 解析器识别。
 
-本轮删除 `ZCodeWorkspaceModelCatalogState`、Snapshot 字段、Bootstrap 映射和 Provider 分组逻辑。
+本轮删除 `ForgeWorkspaceModelCatalogState`、Snapshot 字段、Bootstrap 映射和 Provider 分组逻辑。
 闲时派发改为直接继承目标 Environment 已解析完成的 `settings.model.current`，并在
 `settings.model.available` 中验证其仍然可用。Workspace 更新通知发送同一份 Settings Patch，
 default、thought level 与 mode 的 revision 语义保持不变。
 
-引用审计同时确认 `convertModelProviderConfigToZCodeProviderInput()` 已经没有生产调用者，只剩旧
+引用审计同时确认 `convertModelProviderConfigToForgeProviderInput()` 已经没有生产调用者，只剩旧
 协议投影专项测试，因此连同其私有 endpoint、媒体能力与 Provider 转换辅助逻辑一起删除。CLI
 Adapter 内部仍名为 `modelCatalog` 的 reasoning/capability 迁移结构属于执行侧兼容边界，本轮没有
 混同处理。
@@ -3713,7 +3713,7 @@ lint 为 0 error、36 条当前基线 warning。
 
 ## 235. 删除 App 的 Workspace Provider Overlay 写入口
 
-协议与 Snapshot 清理后继续审计 Bootstrap，发现 `ZCodeApp.setModelCatalogOverlay()` 已经没有生产
+协议与 Snapshot 清理后继续审计 Bootstrap，发现 `ForgeApp.setModelCatalogOverlay()` 已经没有生产
 调用者，但 App 仍保存 Workspace 级 Provider/Model Overlay，并会把它混入模型列表、Properties
 和旧 Adapter Registry。它使已退出协议的完整 Workspace Snapshot 仍可从公共 App API 重新进入，
 与进程 Registry 的唯一事实源原则冲突。
@@ -3729,7 +3729,7 @@ Overlay 专项测试 5 条、Registry 写入口测试 1 条、Session Facade、�
 
 ## 236. 裸 App Factory 的 Legacy 删除改为测试基座迁移
 
-Workspace Overlay 删除后，审计继续发现 `createZCodeApp()` 仍允许不注入 Process Registry，并保留
+Workspace Overlay 删除后，审计继续发现 `createForgeApp()` 仍允许不注入 Process Registry，并保留
 旧 Runtime Config、Model Catalog 与 `includeLegacyProviderModels` 分叉。先补门禁测试并在工厂入口
 拒绝缺少 Registry 后，正式 Registry 用例按预期通过，但 Bootstrap 的 Session Persistence、MCP、
 Workspace Hook 与 Script Workflow 套件共有 56 条用例失败。
@@ -3754,7 +3754,7 @@ Human in the Loop 全部条目均为已确认、已完成或明确被后续裁�
 
 ## 238. 完成裸 App Factory 与内部 Harness 迁移
 
-最终上线审计重新执行了第 236 项中暂缓的迁移。先以门禁测试固定 `createZCodeApp` 缺少 Registry
+最终上线审计重新执行了第 236 项中暂缓的迁移。先以门禁测试固定 `createForgeApp` 缺少 Registry
 必须失败，再把 Session Persistence、MCP、Workspace Hook、Script Workflow 等测试切换到
 Registry-backed Harness。Harness 使用完整 Model Config 和可执行 Model Factory，继续保留原测试
 注入的模型响应，不用空 Registry 掩盖执行差异。
@@ -3809,7 +3809,7 @@ Selection 和显式 Turn Overlay 取得模型，但通用 `RuntimeConfig`、`Con
 和 Configured Default 的一次性迁移；它们在 ConfigPort 边界被丢弃，无法再影响 Agent Runtime。
 
 CLI 全包 TypeScript 检查随后暴露出 Prompt CLI 与 TUI 的装配类型仍把 Process Registry 启动器视为
-可选依赖，实际 `createZCodeApp` 已经要求 Registry。正式 Entry 因此改为在启动器缺失时直接报告装配
+可选依赖，实际 `createForgeApp` 已经要求 Registry。正式 Entry 因此改为在启动器缺失时直接报告装配
 错误，并始终向 App 注入 Registry；三个通用 CLI 测试基座补入最小 Registry Runtime，专项生命周期
 用例继续验证 Prompt CLI 借用后释放、TUI 跨 App 替换复用同一进程 Registry。该调整没有增加新的
 模型来源，只把类型和测试基座收敛到已经生效的生产约束。
@@ -3969,7 +3969,7 @@ OAuth Service 与 Logout Handler 78 条测试通过。该修复补齐 MR 审查 
 ## 250. 删除孤立的旧模型覆盖 Header
 
 继续运行 `knip`、无 scope `dep:refs` 和全仓字符串扫描后，确认
-`providers/codexModelOverride.ts` 只导出 `X-ZCode-Codex-Model-Override` 常量，引用、再导出和动态使用均为
+`providers/codexModelOverride.ts` 只导出 `X-Forge-Codex-Model-Override` 常量，引用、再导出和动态使用均为
 零。当前模型选择、Submission、Registry、Request Auth 与 Adapter 请求都不读取该 Header；它已经不是
 一项兼容行为，而是孤立的旧入口形状。
 
@@ -3982,7 +3982,7 @@ OAuth Service 与 Logout Handler 78 条测试通过。该修复补齐 MR 审查 
 上线前首次完整执行 `verify:pre-push`，Provider 主链路测试暴露了两处随 M2 接口切换遗漏的测试与
 源码运行边界。
 
-Official MCP 路由测试仍向 `ZCodeAgentService` 注入已经退役的 `providerRegistrySource`。Service 当前
+Official MCP 路由测试仍向 `ForgeAgentService` 注入已经退役的 `providerRegistrySource`。Service 当前
 通过 `ModelSelectionView` 判断 Provider 与模型是否就绪，因此旧夹具实际没有提供任何可执行模型，9 条
 测试都在启动门禁处提前结束。夹具现在改为注入正式的 `modelSelectionReadinessSource`，继续测试原有
 MCP 鉴权与远端路由行为。
@@ -4156,7 +4156,7 @@ Registry 的 `selectable` 产生两种答案。
 
 ## 263. 删除旧 Agent Registry Provider 过滤器
 
-Shared 中还保留 `shouldIncludeModelProviderInZCodeAgentRegistry()`，按旧 Provider Store 的 enabled、API Key、
+Shared 中还保留 `shouldIncludeModelProviderInForgeAgentRegistry()`，按旧 Provider Store 的 enabled、API Key、
 Builtin ID 和 Plan 特例决定是否进入 Agent Registry。生产调用方早已全部退出，只剩该函数自己的旧单测；
 继续保留会暗示旧 Store 仍可建立另一份 Registry 成员关系。
 
@@ -4222,7 +4222,7 @@ Desktop Provider Seed 与边界测试共 4 条通过，Desktop E2E TypeScript �
 ## 268. 旧 Store 迁移类型退出 Spark Protocol 出口
 
 符号级引用审计确认，`ModelProviderStoreFile` 迁移 Schema 和裸数组迁移函数仍由
-`packages/shared/src/zcode-protocol/index.ts` 再导出，但没有生产协议消费者。它们描述的是旧物理存储格式，
+`packages/shared/src/forge-protocol/index.ts` 再导出，但没有生产协议消费者。它们描述的是旧物理存储格式，
 不属于 App 与 Worker 的通信契约；保留这个出口会继续把一次性存储迁移误表示成协议能力。
 
 本轮删除 Protocol 的导入与再导出。旧 Store Reader 继续从 Shared Provider 类型直接使用迁移函数，原有
@@ -4362,7 +4362,7 @@ Provider 相关输出只包含其他领域的公共或待独立整理类型。17
 
 ## 278. 收回 Services 路径实现的多余公共出口
 
-Services 路径审计发现，`getWorkspaceKey()` 与 `getProviderWorkspaceZCodeConfigIsolationDir()` 只在
+Services 路径审计发现，`getWorkspaceKey()` 与 `getProviderWorkspaceForgeConfigIsolationDir()` 只在
 `paths.ts` 内部用于 Session 路径和外部 Agent 的技能、插件、运行状态隔离，却仍被导出为公共 API。
 后者名称中的 Provider 表示 Claude、Gemini 等外部 Agent Runtime，不是 M2 的模型 Provider Config
 事实源，因此保留其行为，只收回模块导出。
@@ -4467,7 +4467,7 @@ Provider ID、Provider Family 与旧 Store 相关引用。审计结论按职责�
 并校验 `provider`、`model`、`modelCatalog` 与 `small_model`。因此一个已经不再参与执行的旧 Provider 字段
 只要格式错误，仍会让同文件中的 MCP、权限、网络等正式运行配置整体加载失败。
 
-本轮把这四个字段移入 `LegacyCliModelConfigFileSchema`。普通 `ZCodeConfigFileSchema` 不再拥有它们，
+本轮把这四个字段移入 `LegacyCliModelConfigFileSchema`。普通 `ForgeConfigFileSchema` 不再拥有它们，
 运行配置解析把残留旧字段视为无关扩展；一次性 Personal Importer 继续使用 Legacy Schema 严格校验并
 拒绝无法迁移的旧格式。这个调整不增加兼容事实源，反而把旧格式的读取和失败影响限制在迁移边界。
 

@@ -10,7 +10,7 @@ WSL 连接项目时，左侧任务栏与聊天区的任务运行状态持续不�
 - 症状②：任务列表没有转圈，聊天区任务仍在进行中。
 
 事发环境：Spark 3.9.0（commit cb07e825，Windows 11，production），workspace `remote:wsl:default:/home/dev`。
-证据材料：用户日志 bundle `zcode-logs-20260821-202010-wsl-status`（含 4 天桌面日志、Windows 侧 CLI 日志、tasks-index.sqlite）。
+证据材料：用户日志 bundle `forge-logs-20260821-202010-wsl-status`（含 4 天桌面日志、Windows 侧 CLI 日志、tasks-index.sqlite）。
 
 ## 结论
 
@@ -114,11 +114,11 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
 | 2   | error 态保留旧投影且无出口；dormant 分支才正确清空                                     | `packages/ui/src/v4/sessionsIndexStore.ts:522-527,459-468`（对照 :585-590）                          |
 | 3   | 消费方不查 status，error 排除在 hydrating 外                                           | `packages/ui/src/v4/useWorkspaceSessionsIndexItems.ts:85-91,177-191`                                 |
 | 4   | store 是 workspace 级长命对象，切 tab/关面板不重建，error 卡死无用户可救               | `packages/ui/src/v4/sessionsIndexRegistry.ts:88-142`                                                 |
-| 5   | CLI 无订阅者门禁 + existing publisher 不重放种子                                       | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts:816,932-960`                  |
+| 5   | CLI 无订阅者门禁 + existing publisher 不重放种子                                       | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/v4-gateway.ts:816,932-960`                  |
 | 6   | `flushIndex` 对空订阅自 no-op、deltaLog 有界（去门禁安全）                             | `v4-gateway.ts:845-850`、`sessions-index-publisher.ts:93-99`                                         |
 | 7   | sessions-index 是 conversation 投影的下游窄投影（两 surface 同源）                     | `v4-gateway.ts:817-822`                                                                              |
-| 8   | 冷启动种子无条件 completedSuccess（不会发布 running）                                  | `apps/spark-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts:1239-1250`                        |
-| 9   | hydration 把未收口 turn 合成 cancelled 收口（聊天区自愈）                              | `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts:786-788`            |
+| 8   | 冷启动种子无条件 completedSuccess（不会发布 running）                                  | `apps/spark-cli/packages/bootstrap/src/forge-protocol/v4-bridge.ts:1239-1250`                        |
+| 9   | hydration 把未收口 turn 合成 cancelled 收口（聊天区自愈）                              | `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts:786-788`            |
 | 10  | 远程 lifecycle/restart 靠两跳 RPC 隐式透传，无显式 relay；RepoWiki 有失效前科          | `packages/desktop/src/host/remoteWorkspaceServiceCollection.ts:173,300-307`                          |
 | 11  | conversation 侧换代走 ReplaceableConversationTransport.replace()，每次打开会话全新建立 | `packages/ui/src/v4/workspaceConnectionRegistry.ts:167-189`                                          |
 | 12  | 生产构建 renderer 全部日志 no-op（本次定位最大盲区）                                   | `packages/ui/src/logger.ts:38-41`                                                                    |
@@ -132,7 +132,7 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
 - 手机远控链路干扰 → 截图为桌面端，web-remote bridge 日志全部指向本地 test-00x 工作区。
 - 远程 lifecycle 事件完全不转发 → 反证：per-remote-session attachment 通道 + ProxyChannel
   延迟发现分支可透传（`packages/rpc/src/proxy-channel.ts:64-80`），Local Host 自身消费到了
-  remote lifecycle（`zcodeAgentConnectionScope.ts:627-645`）。可靠性未被 e2e 覆盖，列为后续项。
+  remote lifecycle（`forgeAgentConnectionScope.ts:627-645`）。可靠性未被 e2e 覆盖，列为后续项。
 
 ## 推荐修复（最小连贯变更，两处互补，均为根因修复）
 
@@ -349,4 +349,4 @@ R-C（生产 renderer 放行 `warn/error`）以及远程 lifecycle e2e 仍是独
   或 facade 在 `remember()` 驱逐 owned entry 时通知旧 owner。
 - D3 mitigation（不建议）：让 tasks-index 中更新且已终态的行覆盖陈旧 running activity，会掩盖症状且与
   "loading 必须由 runtime 证明"方向相反。
-- 顺带发现（另开工单）：14:50:36–14:51:38 十二次 `zcode-agent.createSession FAIL`，本地工作区键被路由到 WSL 远端服务。
+- 顺带发现（另开工单）：14:50:36–14:51:38 十二次 `forge-agent.createSession FAIL`，本地工作区键被路由到 WSL 远端服务。

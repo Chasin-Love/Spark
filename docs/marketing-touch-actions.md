@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | close | 已实现，保持 | 关闭营销内容 |
 | open_url | 已实现，保持 | 打开 HTTP/HTTPS 网页 |
-| claim_zcode_plan | 已实现，保持 | 复用资格、安全校验与领取流程 |
+| claim_forge_plan | 已实现，保持 | 复用资格、安全校验与领取流程 |
 | navigate | 本期新增，客户端已实现 | 设置分区、提供商设置、插件市场与详情导航 |
 | copy_text | 本期新增，客户端已实现 | 复制原始纯文本，不执行 |
 
@@ -206,7 +206,7 @@ Controller 防连点
 - 指定目标不存在时失败，不静默回退首页；列表未加载完成时等待既有加载结果，避免误判。
 - 通过既有机制协调营销弹窗和目标页面的模态层，避免焦点争抢；失败保留/恢复重试入口。
 - navigate 成功后不展示 success_popup，避免遮住新页面。这只适用于新增动作，不改现有领取/外链行为。
-- 只有 claim_zcode_plan 成功后立即查询领取资格。open_url/navigate/copy_text 不触发该查询，避免与异步 confirm 竞争导致已关闭的旧弹窗重开；正常定时轮询和服务端重投放仍保留，不做历史去重。
+- 只有 claim_forge_plan 成功后立即查询领取资格。open_url/navigate/copy_text 不触发该查询，避免与异步 confirm 竞争导致已关闭的旧弹窗重开；正常定时轮询和服务端重投放仍保留，不做历史去重。
 - 插件市场位于工作区：发送市场意图后激活原工作区（带 workspaceIdentity），目标组件验证活动工作区身份和列表/详情状态再确认，不能把设置层背后的挂载视为成功。
 
 ### 剪贴板适配
@@ -241,7 +241,7 @@ POST /api/v1/marketing/touch/action
 Content-Type: application/json
 X-Device-Mid: <合法 UUID>
 X-Client-Language: zh-CN
-X-ZCode-App-Version: <实际 App 版本>
+X-Forge-App-Version: <实际 App 版本>
 Authorization: Bearer <登录时附带>
 ```
 

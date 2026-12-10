@@ -622,12 +622,12 @@ function truncateSurrogateSafe(value: string, maxLength: number): string {
 
 /**
  * Turns **any script value** in a workflow run (the top-level returned artifact, `report(item)` entries) into
- * text for the model or a reader. The implementation moved with the shared workflowRuns reducer into `@spark/shared/zcode-protocol-v4`
+ * text for the model or a reader. The implementation moved with the shared workflowRuns reducer into `@spark/shared/forge-protocol-v4`
  * (workflow-artifact.ts; the rules and their history in the comments there): the reduction of `reports[].preview` sinking into
  * shared became the fourth consumer, and with the dependency direction contracts -> shared the function had to move with it. The re-export stays here,
  * and the existing three consumers (the completion notification, TaskOutput resultText, the v4 projection) do not change a line.
  */
-export { serializeWorkflowArtifact } from "@spark/shared/zcode-protocol-v4";
+export { serializeWorkflowArtifact } from "@spark/shared/forge-protocol-v4";
 
 /**
  * The narrow port of a workflow run. Beside, not merged with, the legacy {@link import("./workflow.port.js").WorkflowPort}:

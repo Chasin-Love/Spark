@@ -4,7 +4,7 @@ import { appToolSearchModeSchema, type AppToolSearchMode } from "./app-runtime-p
 /**
  * Lean tools for small local models. Tool search "local" loads most tool schemas on demand,
  * which cuts a bare first prompt from about 56k to about 35k characters (measured with the
- * real CLI, see ZCODE-LOGBOOK). The setting never blocks anything: "off" keeps the user's
+ * real CLI, see FORGE-LOGBOOK). The setting never blocks anything: "off" keeps the user's
  * own Tool search choice.
  */
 export const leanToolsModeSchema = z.enum(["auto", "on", "plus", "off"]);

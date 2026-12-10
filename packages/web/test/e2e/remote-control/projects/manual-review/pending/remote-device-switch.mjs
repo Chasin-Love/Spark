@@ -56,7 +56,7 @@ try {
               if (message.type === "pair_status_query")
                 socket.send(JSON.stringify({ type: "pair_status_ack", pair_status: "matched" }));
               const payload = message.payload;
-              if (payload?.zcode_type === "rpc-frame" || payload?.zcode_type === "rpc-frame-ack") {
+              if (payload?.forge_type === "rpc-frame" || payload?.forge_type === "rpc-frame-ack") {
                 connection.bridge?.acceptPayload(payload);
                 return;
               }
@@ -69,7 +69,7 @@ try {
                 ...(mode === "bridge" ? { remoteSessionId: `remote-${connection.sid}` } : {}),
               };
               connection.result ??= { workspaces: [workspace] };
-              if (payload?.zcode_type === "workspace-bridge-open") {
+              if (payload?.forge_type === "workspace-bridge-open") {
                 const bridge = {
                   ...workspace,
                   workspaceKey: workspace.workspaceIdentity,
@@ -77,7 +77,7 @@ try {
                   bridgeGeneration: payload.bridgeGeneration,
                 };
                 send(socket, {
-                  zcode_type: "workspace-bridge-ready",
+                  forge_type: "workspace-bridge-ready",
                   requestId: payload.requestId,
                   bridgeSessionId: payload.bridgeSessionId,
                   bridgeGeneration: payload.bridgeGeneration,
@@ -88,9 +88,9 @@ try {
                   theme,
                 });
               }
-              if (payload?.zcode_type === "bootstrap-request") {
+              if (payload?.forge_type === "bootstrap-request") {
                 const response = {
-                  zcode_type: "bootstrap-response",
+                  forge_type: "bootstrap-response",
                   requestId: payload.requestId,
                   success: true,
                   result: {
@@ -102,16 +102,16 @@ try {
                 if (connection.holdBootstrap) connection.pendingBootstrap = response;
                 else send(socket, response);
               }
-              if (payload?.zcode_type === "workspace-list-request")
+              if (payload?.forge_type === "workspace-list-request")
                 send(socket, {
                   ...(connection.failList
                     ? {
-                        zcode_type: "app-error",
+                        forge_type: "app-error",
                         reason: "unexpected-error",
                         error: "E2E_REFRESH_FAILED",
                       }
                     : {
-                        zcode_type: "workspace-list-response",
+                        forge_type: "workspace-list-response",
                         success: true,
                         result: connection.result,
                       }),

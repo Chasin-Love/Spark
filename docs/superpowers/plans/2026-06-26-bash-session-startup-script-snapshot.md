@@ -42,7 +42,7 @@ This plan's goal is to evolve Bash startup from an "inline command prefix" to "t
 The pre-execution Bash command conceptually becomes:
 
 ```sh
-. '/path/to/zcode/session-startup/<script-id>-<hash>.sh'
+. '/path/to/forge/session-startup/<script-id>-<hash>.sh'
 <model command>
 ```
 
@@ -318,13 +318,13 @@ import {
 
 describe("bash startup script materializer", () => {
   it("writes a hash-scoped script and sources it before the command", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       const materialized = materializeBashStartupScript(
         {
           kind: "session-script",
           id: "session/with spaces:bash-startup",
-          content: "zcode_startup_marker() { echo startup-ok; }\n",
+          content: "forge_startup_marker() { echo startup-ok; }\n",
         },
         {
           rootDir,
@@ -336,19 +336,19 @@ describe("bash startup script materializer", () => {
       expect(materialized).toBeDefined();
       expect(materialized?.path).toContain("session-with-spaces");
       expect(readFileSync(materialized!.path, "utf8")).toBe(
-        "zcode_startup_marker() { echo startup-ok; }\n",
+        "forge_startup_marker() { echo startup-ok; }\n",
       );
       expect(statSync(materialized!.path).isFile()).toBe(true);
 
-      const command = applyBashStartupScriptSource("zcode_startup_marker", materialized!);
-      expect(command).toBe(`. '${materialized!.path}'\nzcode_startup_marker`);
+      const command = applyBashStartupScriptSource("forge_startup_marker", materialized!);
+      expect(command).toBe(`. '${materialized!.path}'\nforge_startup_marker`);
     } finally {
       rmSync(rootDir, { force: true, recursive: true });
     }
   });
 
   it("skips CMD and legacy shell dialects", () => {
-    const rootDir = mkdtempSync(join(tmpdir(), "zcode-bash-startup-"));
+    const rootDir = mkdtempSync(join(tmpdir(), "forge-bash-startup-"));
     try {
       for (const shellDialect of ["cmd", "legacy-shell"] as const) {
         expect(
@@ -508,7 +508,7 @@ In `apps/spark-cli/packages/adapters/tests/exec.test.ts`, add a POSIX-only integ
 const posixOnly = process.platform === "win32" ? it.skip : it;
 
 posixOnly("sources Bash startup script before executing the command", async () => {
-  const outputRootDir = mkdtempSync(join(tmpdir(), "zcode-exec-startup-"));
+  const outputRootDir = mkdtempSync(join(tmpdir(), "forge-exec-startup-"));
   try {
     const adapter = new NodeExecutionAdapter({
       outputRootDir,
@@ -519,13 +519,13 @@ posixOnly("sources Bash startup script before executing the command", async () =
     const result = await adapter.run({
       command: {
         mode: "shell",
-        command: "zcode_startup_marker",
+        command: "forge_startup_marker",
         shellProfile: "posix-bash",
       },
       bashStartup: {
         kind: "session-script",
         id: "integration-startup",
-        content: "zcode_startup_marker() { echo startup-ok; }\n",
+        content: "forge_startup_marker() { echo startup-ok; }\n",
       },
       cwd: process.cwd(),
       timeoutMs: 30_000,

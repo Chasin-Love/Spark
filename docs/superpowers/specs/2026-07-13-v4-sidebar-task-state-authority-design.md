@@ -21,7 +21,7 @@
 2. `useWorkspaceTaskNavigation` 清未读仍先查旧 `taskListCache`/optimistic cache；当前任务实际在 task query cache，导致已点开但判断不到 `unreadAt`。
 3. active pane 从 `ConversationSnapshot.pendingInteractions` 渲染阻塞卡片，侧栏仍读旧 `taskUiByTaskId`；`SessionSummary` 又没有轻量 attention 字段，权限和用户输入请求无法同步。
 4. `mapSessionSummaryToTaskMeta` 把实时 `phase/lastActivityAt` 填入持久化语义的 `status/updatedAt`，而 query cache 的 whole-meta merge 使用“较新 updatedAt 获胜”。tasks-index mutation 因此可以篡改列表排序，旧 optimistic `unreadAt` 也可以压住权威清除结果。
-5. V4 `usePaneSessionPersistence` 把 `activeTaskId=null` 同时解释成“冷启动尚未恢复”和“用户明确进入新草稿”。当用户从 workspace A 点击非当前 workspace B 的“新建对话”时，B 先执行 `startDraft`，随后首次挂载的恢复 effect 仍会读取 `zcode-v4-last-session` 并选择旧 task。workspace 行入口还绕过了全局新建已有的 `deactivateActiveGroup + resetToPrimaryPane`，导致 last-session、group primary binding 和 pane layout 都可能覆盖新建意图。
+5. V4 `usePaneSessionPersistence` 把 `activeTaskId=null` 同时解释成“冷启动尚未恢复”和“用户明确进入新草稿”。当用户从 workspace A 点击非当前 workspace B 的“新建对话”时，B 先执行 `startDraft`，随后首次挂载的恢复 effect 仍会读取 `forge-v4-last-session` 并选择旧 task。workspace 行入口还绕过了全局新建已有的 `deactivateActiveGroup + resetToPrimaryPane`，导致 last-session、group primary binding 和 pane layout 都可能覆盖新建意图。
 
 现有“配置/打开任务不 bump activity”的修复是正确的；本设计保留该修复，并进一步禁止 membership/meta mutation 进入 activity 排序字段。
 
@@ -93,7 +93,7 @@ type PendingInteractionSummary = {
 
 ### 侧栏行投影
 
-新增 UI-only `TaskListRowState`（最终命名可按现有目录约定调整），不再把实时 provenance 藏进持久化 `ZCodeTaskMeta.status/updatedAt`：
+新增 UI-only `TaskListRowState`（最终命名可按现有目录约定调整），不再把实时 provenance 藏进持久化 `ForgeTaskMeta.status/updatedAt`：
 
 ```ts
 type TaskListRowState = {
@@ -117,7 +117,7 @@ type TaskListRowState = {
 };
 ```
 
-query cache 可以继续缓存列表实体和查询结果，但 mutation API 必须按字段 owner patch。禁止把 `setTaskUnread`、rename、pin/archive 返回的整个 `ZCodeTaskMeta` 覆盖 activity 字段；禁止用 tasks-index 的 `updatedAt` 排 Updated 视图。
+query cache 可以继续缓存列表实体和查询结果，但 mutation API 必须按字段 owner patch。禁止把 `setTaskUnread`、rename、pin/archive 返回的整个 `ForgeTaskMeta` 覆盖 activity 字段；禁止用 tasks-index 的 `updatedAt` 排 Updated 视图。
 
 ### 指示器派生
 
@@ -369,7 +369,7 @@ renderer query {requestGeneration}
 
 ## 非目标
 
-- 不删除 Zustand 包或整个 `zcodeSessionStore`。
+- 不删除 Zustand 包或整个 `forgeSessionStore`。
 - 不把 pin/archive/group/unread 移入 sessions-index。
 - 不把完整 pending interaction payload 放入列表 topic。
 - 不重写 task list 虚拟化、搜索、分组拖拽或全局通知系统。

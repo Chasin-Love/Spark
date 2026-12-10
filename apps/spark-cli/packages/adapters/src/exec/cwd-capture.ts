@@ -27,7 +27,7 @@ export function createCwdCapturePlan(
 
   const cwdCaptureDir = tmpdir();
   mkdirSync(cwdCaptureDir, { recursive: true });
-  const cwdFilePath = join(cwdCaptureDir, `zcode-${crypto.randomUUID()}-cwd`);
+  const cwdFilePath = join(cwdCaptureDir, `forge-${crypto.randomUUID()}-cwd`);
 
   // Every Bash still starts a new shell; after success only the final pwd -P is written back to the main process, and env/alias/function must not be persisted.
   // The default shell, hooks and background commands do not take this branch, to avoid changing other execution surfaces.
@@ -51,18 +51,18 @@ export function createCwdCapturePlan(
 function createPosixCwdCaptureCommand(command: string, cwdFilePath: string): string {
   return [
     command,
-    "__zcode_status=$?",
-    `if [ "$__zcode_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi`,
-    'exit "$__zcode_status"',
+    "__forge_status=$?",
+    `if [ "$__forge_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi`,
+    'exit "$__forge_status"',
   ].join("\n");
 }
 
 function createWindowsCmdCwdCaptureCommand(command: string, cwdFilePath: string): string {
   return [
     command,
-    'set "__zcode_status=%ERRORLEVEL%"',
-    `if "%__zcode_status%"=="0" cd > ${cmdQuote(cwdFilePath)}`,
-    "exit /b %__zcode_status%",
+    'set "__forge_status=%ERRORLEVEL%"',
+    `if "%__forge_status%"=="0" cd > ${cmdQuote(cwdFilePath)}`,
+    "exit /b %__forge_status%",
   ].join("\r\n");
 }
 

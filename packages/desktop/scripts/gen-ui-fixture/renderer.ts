@@ -8,7 +8,7 @@ const harness = (window as any).harness;
 let portListener: ((event: PluginSandboxPortsEvent) => void) | undefined;
 let stateListener: ((event: GenUiStateChange) => void) | undefined;
 window.addEventListener("message", (event) => {
-  if (event.data?.type === "zcode:plugin-sandbox-ports")
+  if (event.data?.type === "forge:plugin-sandbox-ports")
     portListener?.({ ...event.data, port: event.ports[0] });
   if (event.data?.type === "fixture-notification") stateListener?.(event.data.payload);
 });

@@ -34,7 +34,7 @@ ErrorBoundary all use it, no longer each writing `startsWith("zh")`.
 
 Rule: for requests sent to Spark/BigModel servers, `X-Client-Language` equals the BCP-47 value of the current UI language
 (such as `ja-JP`), taking effect on the very next request after switching; it must not first degrade to Chinese/English. Detailed chain see
-[Spark Endpoint Client Language Header](../zcode-endpoint-client-language-header.md)。
+[Spark Endpoint Client Language Header](../forge-endpoint-client-language-header.md)。
 
 ## setting.json Storage Format and Downgrade Compatibility
 
@@ -67,7 +67,7 @@ Storage format (read and written uniformly by functions in `packages/shared/src/
   but its disk writes drop the new fields: after downgrade then upgrade, the UI language returns to the old field's degraded value (such as `en-US`), and other settings are not lost.
 - Internal development builds once wrote `ja-JP` and the like directly into the old fields: new versions recognize this as usual; when `shouldPersistSettingsMigrations`
   detects that an old field contains a value the old version does not recognize (`hasLegacyIncompatiblePersistedLocale`), it immediately migrates to the new format on disk.
-- The renderer-process localStorage `zcode-locale-preference` may store `ja-JP`; old versions validate on read and ignore unknown values, without affecting settings.
+- The renderer-process localStorage `forge-locale-preference` may store `ja-JP`; old versions validate on read and ignore unknown values, without affecting settings.
 - E2E: CLH-03/04/05 of `settings/general/settings-client-language-header.test.ts` assert the on-disk format and the cold-start request language.
 
 ## Steps to Add a New Language

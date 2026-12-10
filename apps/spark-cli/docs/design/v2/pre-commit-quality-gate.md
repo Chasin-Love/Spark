@@ -10,7 +10,7 @@ This doc defines the repo-level Git pre-commit quality gate, with maturity `L1 L
 - Automatically run the root `pnpm test` after lint passes.
 - Reuse the existing npm scripts, and do not copy lint or test rules into the Git hook.
 - Use Husky to manage Git hooks, keeping the install experience of a standard Node.js CLI repo.
-- Add no `ZCODE_` environment variable, read no external config, and touch no database structure.
+- Add no `FORGE_` environment variable, read no external config, and touch no database structure.
 
 ## Non-goals
 

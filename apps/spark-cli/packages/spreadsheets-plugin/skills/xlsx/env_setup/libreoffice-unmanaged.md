@@ -37,7 +37,7 @@ task needs it.
    the same several-hundred-MB package to be downloaded twice. **The mechanism differs per OS**
    (Linux/macOS: symlink into `/usr/local/bin`; Windows: append the program dir to the user `PATH`
    with `setx`). Full per-OS commands: [`env_setup/setup.md`](setup.md) → *"Register the
-   binary on PATH"*. Re-run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` and only continue once it prints a version.
+   binary on PATH"*. Re-run `"$(command -v spark-python || command -v forge-python || command -v python3)" "$XLSX_SKILL_DIR/../../scripts/spark_libreoffice.py" check` and only continue once it prints a version.
    Corollary: **probe before installing** — if the binary already exists on disk but off-`PATH`,
    register it instead of reinstalling.
 5. **If the user declined, or an attempted install failed,** you may use software already

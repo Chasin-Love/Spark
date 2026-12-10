@@ -902,7 +902,7 @@ importers:
 
   apps/spark-cli/packages/visualize-plugin: {}
 
-  apps/spark-cli/packages/zcode-cua-plugin:
+  apps/spark-cli/packages/forge-cua-plugin:
     dependencies:
       '@spark/cua':
         specifier: workspace:*
@@ -915,9 +915,9 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
-  apps/spark-cli/packages/zcode-guide-plugin: {}
+  apps/spark-cli/packages/forge-guide-plugin: {}
 
-  apps/spark-cli/packages/zcode-site-plugin:
+  apps/spark-cli/packages/forge-site-plugin:
     devDependencies:
       '@modelcontextprotocol/client':
         specifier: 2.0.0
@@ -2246,7 +2246,7 @@ importers:
         specifier: ^8.0.2
         version: 8.0.8(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.0)
 
-  packages/zcode-server-cli:
+  packages/forge-server-cli:
     dependencies:
       '@hono/node-server':
         specifier: ^1.19.11

@@ -124,7 +124,7 @@ function buildUserConfigPath(descriptor: DirectoryMcpDescriptor): string {
   return buildDirectoryConfigPath(descriptor, "user");
 }
 
-export function getUserZcodeMcpConfigPath(): string {
+export function getUserForgeMcpConfigPath(): string {
   return buildUserConfigPath(SPARK_MCP_DESCRIPTOR);
 }
 
@@ -276,11 +276,11 @@ async function writeSparkServersToFile(
 }
 
 async function readUserCliConfig(): Promise<Record<string, unknown>> {
-  return (await readJsonObject(getUserZcodeMcpConfigPath())) ?? {};
+  return (await readJsonObject(getUserForgeMcpConfigPath())) ?? {};
 }
 
 async function writeUserCliConfig(config: Record<string, unknown>): Promise<void> {
-  await writeTextAtomic(getUserZcodeMcpConfigPath(), `${JSON.stringify(config, null, 2)}\n`);
+  await writeTextAtomic(getUserForgeMcpConfigPath(), `${JSON.stringify(config, null, 2)}\n`);
 }
 
 function removeLegacyMcpEnabledOverride(
@@ -487,14 +487,14 @@ function writeServerMapToJson(
 }
 
 /** Reads `mcp.servers` of `config.json` (the historical enable field already folded), for data sync to use after re-reading before write. */
-export function readZcodeServerMap(
+export function readForgeServerMap(
   config: Record<string, unknown>,
 ): Record<string, Record<string, unknown>> {
   return migrateLegacyEnableFlag(readServerMapFromJson(config, SPARK_MCP_DESCRIPTOR.configKeyName))
     .servers;
 }
 
-export function writeZcodeServerMap(
+export function writeForgeServerMap(
   config: Record<string, unknown>,
   servers: Record<string, Record<string, unknown>>,
 ): Record<string, unknown> {

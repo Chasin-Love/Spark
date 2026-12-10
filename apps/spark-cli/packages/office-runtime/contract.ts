@@ -24,7 +24,7 @@ export const OFFICE_RUNTIME_OUTPUTS = [
 ] as const;
 
 export interface OfficeRuntimeContract {
-  /** The panel config declared by the plugin; the plugin name is taken from its .zcode-plugin/plugin.json and decides the MCP service and the ui:// resource address. */
+  /** The panel config declared by the plugin; the plugin name is taken from its .forge-plugin/plugin.json and decides the MCP service and the ui:// resource address. */
   config: OfficePluginConfig;
   /** Files the build guarantees to produce, relative to the plugin root. */
   outputs: typeof OFFICE_RUNTIME_OUTPUTS;

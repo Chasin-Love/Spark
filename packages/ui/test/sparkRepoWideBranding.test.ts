@@ -1,9 +1,9 @@
-// Spark item 32 (user mandate via WhatsApp reply 23:59 Nov 30, relayed by main: scrub EVERYWHERE): no unprotected ZCode/zcode survives in any
+// Spark item 32 (user mandate via WhatsApp reply 23:59 Nov 30, relayed by main: scrub EVERYWHERE): no unprotected Forge/forge survives in any
 // prose file in the repo (docs, READMEs, AGENTS.md, non-English files, assets).
 // Protected (load-bearing, never renamed): backticked code, fenced code blocks
 // (CLI examples may name the real binary), URLs, window.spark bridge globals,
-// glued identifiers (zcode-python, spark_libreoffice.py, zcode-plugins-official,
-// zcode.json, .zcode-site.json, apps/spark-cli paths, ZCODE_* build variables),
+// glued identifiers (forge-python, spark_libreoffice.py, spark-plugins-official,
+// forge.json, .forge-site.json, apps/spark-cli paths, FORGE_* build variables),
 // mcp__* tool names, skill `name:` frontmatter, Apache/license/copyright
 // attribution lines, and XML attribute values (deep-link schemes, package ids,
 // style refs). Build scripts (*.txt CMake files) are out of scope: identifiers.
@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = join(__dirname, "../../..");
 const EXTS = new Set([".md", ".html", ".xml", ".xlb", ".yaml", ".yml", ".rst"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", "out", "zcode-site-plugin"]); // zcode-site-plugin: removed-from-product plugin source deliberately held unshipped (logbook #242)
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", "out", "forge-site-plugin"]); // forge-site-plugin: removed-from-product plugin source deliberately held unshipped (logbook #242)
 
 function* walk(dir: string, exts: Set<string> = EXTS): Generator<string> {
   for (const entry of readdirSync(dir)) {
@@ -33,41 +33,41 @@ function stripProtected(text: string, isXml: boolean): string {
   t = t.replace(/^~~~[\s\S]*?^~~~/gm, "");
   t = t.replace(/`[^`\n]*`/g, ""); // inline code/identifiers
   t = t.replace(/https?:\/\/[^\s)\]"'<>]+/g, ""); // URLs
-  t = t.replace(/window\\?\.zcode[\w\\.*]*/g, ""); // bridge global
-  t = t.replace(/[\w$.\/-]*zcode[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path/package glue (zcode.json, zcode-cli, zcode.z.ai); separator needs an alphanumeric continuation so sentence-ending "ZCode." stays visible
-  t = t.replace(/[\w$.\/-]*[.\/-]zcode[\w$.\/-]*/g, ""); // prefix-glued lowercase (apps/spark-cli)
-  t = t.replace(/ZCODE_[A-Z0-9_]+/g, ""); // env/const identifiers
-  t = t.replace(/ZCODE\\_[A-Za-z0-9_*\\]*/g, ""); // md-escaped env vars (ZCODE\_*)
-  t = t.replace(/X-ZCode-[\w-]*/g, ""); // live wire headers (X-ZCode-App-Version, X-ZCode-Official-Endpoint-Error, X-ZCode-Authorization) - renaming breaks the vendor protocol
-  t = t.replace(/zai-org\/ZCode/g, ""); // upstream GitHub repo path
-  t = t.replace(/,?\s+no?t? ZCode/g, ""); // guard-intent meta phrases ("must say Spark, not ZCode")
-  t = t.replace(/ZCode[A-Z][A-Za-z0-9_$]*/g, ""); // PascalCase identifiers (SparkAppLogo)
-  t = t.replace(/zcode[A-Z][A-Za-z0-9_$]*/g, ""); // camelCase identifiers starting with zcode (sparkSessionSettingsToSparkConfigOptions)
-  t = t.replace(/ZCode [Pp]rotocol/g, ""); // kept protocol name (logbook #243 flagged keeper)
-  t = t.replace(/zcode\.\*/g, ""); // telemetry attribute namespace glob (zcode.*)
-  t = t.replace(/zcode\.<[^>]*>/g, ""); // telemetry schema templates (zcode.<span>.<prop>)
-  t = t.replace(/zcode\\-/g, ""); // md-escaped hyphen paths (zcode\-protocol)
-  t = t.replace(/[\w$]+zcode[\w$]+/gi, "");
-  t = t.replace(/mcp__[\w-]*zcode[\w-]*/gi, ""); // tool names
-  t = t.replace(/^\s*name:\s*.*zcode.*$/gim, ""); // skill frontmatter
-  t = t.replace(/^.*Modified by ZCode.*$/gm, ""); // Apache 4(b) attribution
-  t = t.replace(/^.*(Copyright|License|licensed under).*zcode.*$/gim, ""); // legal
-  if (isXml) t = t.replace(/="[^"]*zcode[^"]*"/gi, ""); // attribute values
+  t = t.replace(/window\\?\.forge[\w\\.*]*/g, ""); // bridge global
+  t = t.replace(/[\w$.\/-]*forge[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path/package glue (forge.json, forge-cli, forge.z.ai); separator needs an alphanumeric continuation so sentence-ending "Forge." stays visible
+  t = t.replace(/[\w$.\/-]*[.\/-]forge[\w$.\/-]*/g, ""); // prefix-glued lowercase (apps/spark-cli)
+  t = t.replace(/FORGE_[A-Z0-9_]+/g, ""); // env/const identifiers
+  t = t.replace(/FORGE\\_[A-Za-z0-9_*\\]*/g, ""); // md-escaped env vars (FORGE\_*)
+  t = t.replace(/X-Forge-[\w-]*/g, ""); // live wire headers (X-Forge-App-Version, X-Forge-Official-Endpoint-Error, X-Forge-Authorization) - renaming breaks the vendor protocol
+  t = t.replace(/zai-org\/Forge/g, ""); // upstream GitHub repo path
+  t = t.replace(/,?\s+no?t? Forge/g, ""); // guard-intent meta phrases ("must say Spark, not Forge")
+  t = t.replace(/Forge[A-Z][A-Za-z0-9_$]*/g, ""); // PascalCase identifiers (SparkAppLogo)
+  t = t.replace(/forge[A-Z][A-Za-z0-9_$]*/g, ""); // camelCase identifiers starting with forge (sparkSessionSettingsToSparkConfigOptions)
+  t = t.replace(/Forge [Pp]rotocol/g, ""); // kept protocol name (logbook #243 flagged keeper)
+  t = t.replace(/forge\.\*/g, ""); // telemetry attribute namespace glob (forge.*)
+  t = t.replace(/forge\.<[^>]*>/g, ""); // telemetry schema templates (forge.<span>.<prop>)
+  t = t.replace(/forge\\-/g, ""); // md-escaped hyphen paths (forge\-protocol)
+  t = t.replace(/[\w$]+forge[\w$]+/gi, "");
+  t = t.replace(/mcp__[\w-]*forge[\w-]*/gi, ""); // tool names
+  t = t.replace(/^\s*name:\s*.*forge.*$/gim, ""); // skill frontmatter
+  t = t.replace(/^.*Modified by Forge.*$/gm, ""); // Apache 4(b) attribution
+  t = t.replace(/^.*(Copyright|License|licensed under).*forge.*$/gim, ""); // legal
+  if (isXml) t = t.replace(/="[^"]*forge[^"]*"/gi, ""); // attribute values
   return t;
 }
 
-describe("repo-wide prose says Spark, not ZCode (item 32)", () => {
-  it("no unprotected ZCode/zcode survives in any prose file", () => {
+describe("repo-wide prose says Spark, not Forge (item 32)", () => {
+  it("no unprotected Forge/forge survives in any prose file", () => {
     const offenders: string[] = [];
     let scanned = 0;
     for (const file of walk(REPO_ROOT)) {
       const text = readFileSync(file, "utf8");
-      if (!/zcode/i.test(text)) continue;
+      if (!/forge/i.test(text)) continue;
       scanned += 1;
       const isXml = [".xml", ".xlb"].includes(extname(file).toLowerCase());
       const cleaned = stripProtected(text, isXml);
-      if (/zcode/i.test(cleaned)) {
-        const line = cleaned.split("\n").find((l) => /zcode/i.test(l));
+      if (/forge/i.test(cleaned)) {
+        const line = cleaned.split("\n").find((l) => /forge/i.test(l));
         offenders.push(
           `${relative(REPO_ROOT, file)}: ${line?.trim().slice(0, 300)}`,
         );
@@ -88,9 +88,9 @@ describe("repo-wide prose says Spark, not ZCode (item 32)", () => {
 });
 
 const KNOWN_PROSE_LEFTOVER_FILES = [
-  "apps/spark-cli/docs/design/v2/auth-login.md", // B3: vendor pairing "ZCode/Z.AI CLI OAuth device flow" - renaming changes meaning, his call
+  "apps/spark-cli/docs/design/v2/auth-login.md", // B3: vendor pairing "Forge/Z.AI CLI OAuth device flow" - renaming changes meaning, his call
   "apps/spark-cli/docs/design/v2/commands.md", // B3: same vendor pairing, x2 lines
-  "apps/spark-cli/docs/design/v2/network-capture-debug.md", // B3: "Jcode/ZCode CLI" vendor pairing, x3 lines
+  "apps/spark-cli/docs/design/v2/network-capture-debug.md", // B3: "Jcode/Forge CLI" vendor pairing, x3 lines
 ];
 
 const LOCALE_FILES = [
@@ -103,26 +103,26 @@ function stripProtectedLocale(text: string): string {
   t = t.replace(/^\s*import .*$/gm, ""); // import lines (module paths)
   t = t.replace(/"[A-Za-z0-9_.$-]*"\s*:/g, ""); // i18n keys
   t = t.replace(/https?:\/\/[^\s)\]"'<>]+/g, "");
-  t = t.replace(/[a-z][a-z0-9+.-]*:\/\/[\w./?#&=%-]*zcode[\w./?#&=%-]*/gi, "");
-  t = t.replace(/window\\?\.zcode[\w\\.*]*/g, "");
-  t = t.replace(/[\w$.\/-]*zcode[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path glue only; sentence-ending "ZCode." and escaped-newline "ZCode\n" stay visible
-  t = t.replace(/[\w$.\/-]*[.\/-]zcode[\w$.\/-]*/g, "");
-  t = t.replace(/ZCODE_[A-Z0-9_]+/g, "");
-  t = t.replace(/X-ZCode-[\w-]*/g, "");
-  t = t.replace(/zai-org\/ZCode/g, "");
-  t = t.replace(/[A-Za-z0-9_$]+zcode[A-Za-z0-9_$]+/gi, "");
-  t = t.replace(/mcp__[\w-]*zcode[\w-]*/gi, "");
+  t = t.replace(/[a-z][a-z0-9+.-]*:\/\/[\w./?#&=%-]*forge[\w./?#&=%-]*/gi, "");
+  t = t.replace(/window\\?\.forge[\w\\.*]*/g, "");
+  t = t.replace(/[\w$.\/-]*forge[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path glue only; sentence-ending "Forge." and escaped-newline "Forge\n" stay visible
+  t = t.replace(/[\w$.\/-]*[.\/-]forge[\w$.\/-]*/g, "");
+  t = t.replace(/FORGE_[A-Z0-9_]+/g, "");
+  t = t.replace(/X-Forge-[\w-]*/g, "");
+  t = t.replace(/zai-org\/Forge/g, "");
+  t = t.replace(/[A-Za-z0-9_$]+forge[A-Za-z0-9_$]+/gi, "");
+  t = t.replace(/mcp__[\w-]*forge[\w-]*/gi, "");
   return t;
 }
 
-describe("locale UI strings say Spark, not ZCode (item 32b)", () => {
-  it("no unprotected ZCode/zcode survives in locale values", () => {
+describe("locale UI strings say Spark, not Forge (item 32b)", () => {
+  it("no unprotected Forge/forge survives in locale values", () => {
     const offenders: string[] = [];
     for (const rel of LOCALE_FILES) {
       const text = readFileSync(join(REPO_ROOT, rel), "utf8");
       const cleaned = stripProtectedLocale(text);
-      if (/zcode/i.test(cleaned)) {
-        const line = cleaned.split("\n").find((l) => /zcode/i.test(l));
+      if (/forge/i.test(cleaned)) {
+        const line = cleaned.split("\n").find((l) => /forge/i.test(l));
         offenders.push(`${rel}: ${line?.trim().slice(0, 300)}`);
       }
     }
@@ -134,27 +134,27 @@ const CODE_EXTS = new Set([".ts", ".tsx", ".mjs", ".js", ".py", ".sh", ".kt"]);
 const HASH_COMMENT = new Set([".py", ".sh"]);
 
 /** Comment protections: URLs, glued identifiers, camelCase tokens (useSparkSessionStore,
- *  SparkIntlProvider, zcodeMobilePage, bizCode), CONST names, mcp__ tools, legal lines. */
+ *  SparkIntlProvider, forgeMobilePage, bizCode), CONST names, mcp__ tools, legal lines. */
 function stripProtectedComment(text: string): string {
   let t = text;
   t = t.replace(/`[^`\n]*`/g, ""); // inline code/identifiers inside comments
-  t = t.replace(/,?\s+no?t? ZCode/g, ""); // guard-intent meta phrases ("must say Spark, not ZCode")
+  t = t.replace(/,?\s+no?t? Forge/g, ""); // guard-intent meta phrases ("must say Spark, not Forge")
   t = t.replace(/https?:\/\/[^\s)\]"'<>]+/g, "");
-  t = t.replace(/window\\?\.zcode[\w\\.*]*/g, "");
-  t = t.replace(/[\w$.\/-]*zcode[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path glue only; sentence-ending "ZCode." and escaped-newline "ZCode\n" stay visible
-  t = t.replace(/[\w$.\/-]*[.\/-]zcode[\w$.\/-]*/g, "");
-  t = t.replace(/ZCODE_[A-Z0-9_]+/g, "");
-  t = t.replace(/X-ZCode-[\w-]*/g, "");
-  t = t.replace(/zai-org\/ZCode/g, "");
-  t = t.replace(/zcode-(?=[*）)\]\}\s])/g, ""); // bare prefix mentions ("zcode-* title glob", "deliberately without zcode-")
-  t = t.replace(/[A-Za-z0-9_$]+zcode[A-Za-z0-9_$]+/gi, "");
-  t = t.replace(/[A-Za-z0-9_$]+zcode\b/gi, ""); // bizCode-style field names
-  t = t.replace(/zcode[A-Z][A-Za-z0-9_$]*/g, "");
-  t = t.replace(/ZCode[A-Z][A-Za-z0-9_$]*/g, "");
-  t = t.replace(/ZCODE[A-Z0-9_$]*/g, "");
-  t = t.replace(/mcp__[\w-]*zcode[\w-]*/gi, "");
-  t = t.replace(/^.*Modified by ZCode.*$/gm, "");
-  t = t.replace(/^.*(Copyright|License|SPDX|licensed under).*zcode.*$/gim, "");
+  t = t.replace(/window\\?\.forge[\w\\.*]*/g, "");
+  t = t.replace(/[\w$.\/-]*forge[._\/-][A-Za-z0-9][\w$.\/-]*/g, ""); // lowercase path glue only; sentence-ending "Forge." and escaped-newline "Forge\n" stay visible
+  t = t.replace(/[\w$.\/-]*[.\/-]forge[\w$.\/-]*/g, "");
+  t = t.replace(/FORGE_[A-Z0-9_]+/g, "");
+  t = t.replace(/X-Forge-[\w-]*/g, "");
+  t = t.replace(/zai-org\/Forge/g, "");
+  t = t.replace(/forge-(?=[*）)\]\}\s])/g, ""); // bare prefix mentions ("forge-* title glob", "deliberately without forge-")
+  t = t.replace(/[A-Za-z0-9_$]+forge[A-Za-z0-9_$]+/gi, "");
+  t = t.replace(/[A-Za-z0-9_$]+forge\b/gi, ""); // bizCode-style field names
+  t = t.replace(/forge[A-Z][A-Za-z0-9_$]*/g, "");
+  t = t.replace(/Forge[A-Z][A-Za-z0-9_$]*/g, "");
+  t = t.replace(/FORGE[A-Z0-9_$]*/g, "");
+  t = t.replace(/mcp__[\w-]*forge[\w-]*/gi, "");
+  t = t.replace(/^.*Modified by Forge.*$/gm, "");
+  t = t.replace(/^.*(Copyright|License|SPDX|licensed under).*forge.*$/gim, "");
   return t;
 }
 
@@ -176,18 +176,18 @@ function* fullLineComments(lines: string[], ext: string): Generator<string> {
   }
 }
 
-describe("code comments say Spark, not ZCode (item 32c)", () => {
-  it("no unprotected ZCode/zcode survives in full-line comments", () => {
+describe("code comments say Spark, not Forge (item 32c)", () => {
+  it("no unprotected Forge/forge survives in full-line comments", () => {
     const offenders: string[] = [];
     let scanned = 0;
     for (const file of walk(REPO_ROOT, CODE_EXTS)) {
       const ext = extname(file).toLowerCase();
       const text = readFileSync(file, "utf8");
-      if (!/zcode/i.test(text)) continue;
+      if (!/forge/i.test(text)) continue;
       scanned += 1;
       for (const comment of fullLineComments(text.split("\n"), ext)) {
         const cleaned = stripProtectedComment(comment);
-        if (/zcode/i.test(cleaned)) {
+        if (/forge/i.test(cleaned)) {
           offenders.push(
             `${relative(REPO_ROOT, file)}: ${comment.trim().slice(0, 110)}`,
           );
@@ -233,14 +233,14 @@ function findTrailingComment(line: string, marker: string): number | null {
   return null;
 }
 
-describe("trailing and JSX comments say Spark, not ZCode (item 32d)", () => {
-  it("no unprotected ZCode/zcode survives in trailing or JSX comments", () => {
+describe("trailing and JSX comments say Spark, not Forge (item 32d)", () => {
+  it("no unprotected Forge/forge survives in trailing or JSX comments", () => {
     const offenders: string[] = [];
     for (const file of walk(REPO_ROOT, CODE_EXTS)) {
       if (SELF_TESTS.has(file.split("/").pop() ?? "")) continue;
       const ext = extname(file).toLowerCase();
       const text = readFileSync(file, "utf8");
-      if (!/zcode/i.test(text)) continue;
+      if (!/forge/i.test(text)) continue;
       const marker = HASH_COMMENT.has(ext) ? "#" : "//";
       let inblock = false;
       for (const l of text.split("\n")) {
@@ -264,7 +264,7 @@ describe("trailing and JSX comments say Spark, not ZCode (item 32d)", () => {
           const idx = findTrailingComment(l, marker);
           if (idx !== null) comment = l.slice(idx);
         }
-        if (comment !== null && /zcode/i.test(stripProtectedComment(comment))) {
+        if (comment !== null && /forge/i.test(stripProtectedComment(comment))) {
           offenders.push(
             `${relative(REPO_ROOT, file)}: ${comment.trim().slice(0, 110)}`,
           );

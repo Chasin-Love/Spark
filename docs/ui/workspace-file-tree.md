@@ -34,7 +34,7 @@ Implementation constraints:
 - Git status colors uniformly use design tokens: `--color-git-modified`, `--color-git-added`, `--color-git-deleted`, `--color-git-renamed`, `--color-git-untracked`, `--color-git-none`, `--color-git-ignored`, `--color-git-descendant`, so the file tree does not scatter status colors into ad-hoc borrowings from diff / warning.
 - A more menu sits left of the title bar's refresh button: a local workspace can open the system file manager at the workspace root and can copy the workspace path; a remote workspace disables the local file-manager entry so a remote path is never handed to the local machine to open.
 - The Desktop Project Memory project list can reuse the Shell dispatch entry of Markdown local-directory links, opening the Memory root safely resolved through the Base Local Host as a temporary external directory; this entry changes no current workspace identity and exposes no local path to Web Remote / Mobile.
-- File drag uses the custom MIME `application/x-zcode-workspace-file`, also writing `text/plain` as fallback text.
+- File drag uses the custom MIME `application/x-forge-workspace-file`, also writing `text/plain` as fallback text.
 - Once a file or directory drag starts, the drag-source row's hierarchy guide lines hide, restoring on drag end, drop, or window blur, so the vertical lines do not cut through the system drag preview.
 - The Prompt input converts this MIME into a Markdown mention identical to an `@` file mention.
 

@@ -1,17 +1,17 @@
 /**
  * The cli-official-command-endpoint outward contract (Spark Sites tech plan 5.8).
- * An official plugin command (such as zcode-site) holds no credentials and calls zcode-server through the agent local endpoint;
+ * An official plugin command (such as forge-site) holds no credentials and calls forge-server through the agent local endpoint;
  * the endpoint recognizes the session by session token, lets only OFFICIAL_COMMAND_ROUTES through, and fetches identity headers fresh from the host per request.
  */
 import type { ExecutionPort, Logger, OfficialMcpAuthHeadersResult } from "@spark/contracts";
 
 /** The allowed path prefixes and the official plugin each belongs to. Only the interfaces listed here may borrow the user identity. */
 export const OFFICIAL_COMMAND_ROUTES: readonly { prefix: string; pluginId: string }[] = [
-  { prefix: "/api/v1/sites", pluginId: "zcode-site" },
+  { prefix: "/api/v1/sites", pluginId: "forge-site" },
 ];
 
 /** The endpoint own error kinds (invalid / auth / network), told to the CLI via a response header so the CLI tells network errors from server errors. */
-export const OFFICIAL_ENDPOINT_ERROR_HEADER = "X-ZCode-Official-Endpoint-Error";
+export const OFFICIAL_ENDPOINT_ERROR_HEADER = "X-Forge-Official-Endpoint-Error";
 
 /** The workspace of the session that fired the command; the same pair of values as that session MCP connections. */
 export interface OfficialCommandWorkspace {

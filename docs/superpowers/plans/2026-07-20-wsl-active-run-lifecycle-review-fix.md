@@ -4,7 +4,7 @@
 
 **Goal:** Fix the window-scoped WSL Host Pool mistaking a `sendPrompt` ACK for run completion, and make workspace release synchronously reclaim the Host side's task metadata and dynamic event subscriptions.
 
-**Architecture:** `IZCodeTaskService` exposes a task-ready dynamic event driven by `ZCodeTaskIndexSyncer.onSessionReadyEvent`; the Host uses workspace/task as the only active-run source of truth, ending the count on ready or startup failure, and the Host total is aggregated by that tracker. After the workspace runtime is released successfully, the Host synchronously deletes that workspace's task meta, ready listeners, and dynamic event subscriptions, which can be re-established on re-attach.
+**Architecture:** `IForgeTaskService` exposes a task-ready dynamic event driven by `ForgeTaskIndexSyncer.onSessionReadyEvent`; the Host uses workspace/task as the only active-run source of truth, ending the count on ready or startup failure, and the Host total is aggregated by that tracker. After the workspace runtime is released successfully, the Host synchronously deletes that workspace's task meta, ready listeners, and dynamic event subscriptions, which can be re-established on re-attach.
 
 **Tech Stack:** TypeScript、Vitest、Electron UtilityProcess、`@spark/rpc` dynamic event、Spark task index syncer。
 
@@ -21,13 +21,13 @@
 ### Task 1: Expose the authoritative task-ready event
 
 **Files:**
-- Modify: `packages/services/src/session/zcodeTaskService.ts`
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
-- Test: `packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts`
+- Modify: `packages/services/src/session/forgeTaskService.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
+- Test: `packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts`
 
 **Interfaces:**
-- Consumes: `ZCodeTaskIndexSyncer.onSessionReadyEvent`; the event reasons are `prompt_completed | prompt_failed`.
-- Produces: `ZCodeTaskReadyOutcome` and `IZCodeTaskService.onDynamicTaskReady(taskId): Event<ZCodeTaskReadyOutcome>`.
+- Consumes: `ForgeTaskIndexSyncer.onSessionReadyEvent`; the event reasons are `prompt_completed | prompt_failed`.
+- Produces: `ForgeTaskReadyOutcome` and `IForgeTaskService.onDynamicTaskReady(taskId): Event<ForgeTaskReadyOutcome>`.
 
 - [x] **Step 1: Write failing tests**
 
@@ -35,7 +35,7 @@
 
 - [x] **Step 2: Verify the tests fail first**
 
-  Run: `pnpm vitest run packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts`
+  Run: `pnpm vitest run packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts`
 
   Expected: FAIL, saying `onDynamicTaskReady` does not exist.
 
@@ -60,7 +60,7 @@
 
 - [x] **Step 4: Verify the service tests pass**
 
-  Run: `pnpm vitest run packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts`
+  Run: `pnpm vitest run packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts`
 
   Expected: PASS。
 
@@ -132,7 +132,7 @@
   Run:
 
   ```powershell
-  pnpm vitest run packages/desktop/test/hostWorkspaceTaskTracker.test.ts packages/desktop/test/hostRemoteWorkspaceProxyState.test.ts packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts
+  pnpm vitest run packages/desktop/test/hostWorkspaceTaskTracker.test.ts packages/desktop/test/hostRemoteWorkspaceProxyState.test.ts packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts
   pnpm typecheck
   pnpm lint
   ```
@@ -142,6 +142,6 @@
 - [x] **Step 5: Commit**
 
   ```powershell
-  git add docs/superpowers/plans/2026-07-20-wsl-active-run-lifecycle-review-fix.md packages/services/src/session/zcodeTaskService.ts packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts packages/desktop/src/host/hostWorkspaceTaskTracker.ts packages/desktop/src/host/hostRemoteWorkspaceProxyState.ts packages/desktop/src/host/index.ts packages/desktop/test/hostWorkspaceTaskTracker.test.ts packages/desktop/test/hostRemoteWorkspaceProxyState.test.ts
+  git add docs/superpowers/plans/2026-07-20-wsl-active-run-lifecycle-review-fix.md packages/services/src/session/forgeTaskService.ts packages/services/src/spark-agent/forgeTaskServiceAdapter.ts packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts packages/desktop/src/host/hostWorkspaceTaskTracker.ts packages/desktop/src/host/hostRemoteWorkspaceProxyState.ts packages/desktop/src/host/index.ts packages/desktop/test/hostWorkspaceTaskTracker.test.ts packages/desktop/test/hostRemoteWorkspaceProxyState.test.ts
   git commit -m "fix(remote): track WSL active runs until ready"
   ```

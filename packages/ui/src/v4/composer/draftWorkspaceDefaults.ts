@@ -1,7 +1,7 @@
 // The toolbar shows only the Composer's next-submission selection; Session is not a source for backfilling the live editor.
 import type { SparkConfigOption } from "@spark/shared";
 import type { ModelSelectionView } from "@spark/services";
-import type { SessionConfigState } from "@spark/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@spark/shared/forge-protocol-v4";
 import { resolveModelThoughtOption } from "@/lib/modelThoughtOption.js";
 /** Project only the structured selection to the existing display controls; an old Snapshot or flat aliases must not be used to fill an empty selection. */
 export function resolveDraftDisplayedConfig(

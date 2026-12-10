@@ -130,7 +130,7 @@ E2E handoff: before implementation, re-check the existing account fixture/manual
 
 Verification: 6 targeted files 57 tests passed, 2 Toast files 11 tests passed; root typecheck passed, lint 0 errors / 40 existing warnings.
 
-Pro isolated directory: /Users/dev/zcode-todo93-e2e.88xgST. SPMC second round 4/4 passed, run desktop-e2e-20260908-100921-925. SPMC-08 verified by real run: invalidation does not write, click save fails, manual retry succeeds after restoring directory permissions, and disk read; the daily account directory was not touched.
+Pro isolated directory: /Users/dev/forge-todo93-e2e.88xgST. SPMC second round 4/4 passed, run desktop-e2e-20260908-100921-925. SPMC-08 verified by real run: invalidation does not write, click save fails, manual retry succeeds after restoring directory permissions, and disk read; the daily account directory was not touched.
 
 First round desktop-e2e-20260908-100502-105 was 3/4: 93's SPMC-08 passed, and the old SPMC-02 could not find the refresh button after publishing the balance. Logs confirm the background had obtained the new balance and the button disappeared normally; changed to first verify the card refresh request, then publish the balance and verify convergence with the stable global refresh. Only the fixture order was adjusted, no product change and no swallowed failure; the second round's full claim/navigation/dynamic model edit/selection change coverage is kept.
 

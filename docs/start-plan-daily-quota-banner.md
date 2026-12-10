@@ -13,7 +13,7 @@
 
 ## Data and boundaries
 
-`GET /api/v1/zcode-plan/billing/balance`'s `balances[]` really returns bucket_id, user_plan_id, period_start, period_end, expires_at. The Service adds optional fields on the existing UsageQuotaLimit; times uniformly convert to milliseconds. The period copy type is resolved from the owning plans[].entitlements[] by user_plan_id (plan_id for old data missing it) and entitlement_id.
+`GET /api/v1/forge-plan/billing/balance`'s `balances[]` really returns bucket_id, user_plan_id, period_start, period_end, expires_at. The Service adds optional fields on the existing UsageQuotaLimit; times uniformly convert to milliseconds. The period copy type is resolved from the owning plans[].entitlements[] by user_plan_id (plan_id for old data missing it) and entitlement_id.
 
 Only model usage buckets are read; buckets known expired or not yet effective are excluded. Validity is based on snapshot.serverTime (generatedAt when missing), consistent with the server snapshot, never guessing the device date. Missing fields or non-finite numbers must not be misread as 0; old snapshots lacking bucket_id/valid period never trigger the low-quota one-shot reminder, but exhaustion may still be judged from an explicit remaining value. Period end and bucket expiry are independent meanings; expires_at must not substitute for period identity again.
 

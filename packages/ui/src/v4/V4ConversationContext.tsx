@@ -30,7 +30,7 @@ import type {
   V4ConversationWorkflowRunsParams,
   V4ConversationWorkflowRunEventsResult,
   V4ConversationWorkflowRunsResult,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import type { IServiceAccessor } from "@spark/services";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
@@ -166,7 +166,7 @@ function ReadyV4ConversationProvider({
       workspacePath,
       workspaceIdentity,
       // The main workspace resolver already recognized the remote endpoint, but here
-      // the remoteSessionId was once dropped, so a remote absolute path was handed to the local zcode-media. Inject the converter only for local endpoints.
+      // the remoteSessionId was once dropped, so a remote absolute path was handed to the local forge-media. Inject the converter only for local endpoints.
       ...(remoteSessionId === null && platform.createLocalMediaPreviewUrl
         ? { createLocalMediaPreviewUrl: platform.createLocalMediaPreviewUrl }
         : {}),

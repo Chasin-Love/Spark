@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect } from "react";
-import type { SessionSummary } from "@spark/shared/zcode-protocol-v4";
+import type { SessionSummary } from "@spark/shared/forge-protocol-v4";
 import { useServices } from "@/hooks/useServices.js";
 import {
   acquireSessionsIndex,

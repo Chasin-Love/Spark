@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import type { QueueItem, UserInputRow } from "@spark/shared/zcode-protocol-v4";
+import type { QueueItem, UserInputRow } from "@spark/shared/forge-protocol-v4";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { ConversationTurnRow } from "@/v4/ConversationTurnRow.js";
 import type { ConversationRowRenderContext } from "@/v4/conversationRowContext.js";

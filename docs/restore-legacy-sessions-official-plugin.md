@@ -9,7 +9,7 @@ To avoid exposing the high-risk local migration capability in default sessions, 
 ## Plugin Identity
 
 - Plugin name: `restore-legacy-sessions`
-- Plugin id: `restore-legacy-sessions@zcode-plugins-official`
+- Plugin id: `restore-legacy-sessions@spark-plugins-official`
 - Version: `0.1.0`
 - Type: official bundled plugin
 - Default state: disabled
@@ -27,7 +27,7 @@ apps/spark-cli/packages/restore-legacy-sessions-plugin/
 It contains:
 
 ```text
-.zcode-plugin/plugin.json
+.forge-plugin/plugin.json
 README.md
 package.json
 skills/restore-legacy-sessions/SKILL.md
@@ -79,11 +79,11 @@ The official plugin seed logic must discover this plugin in source runs, the Ele
 
 - `apps/spark-cli/packages/bootstrap/src/app/official-plugin-definitions.ts` registers the official plugin root candidates.
 - `apps/spark-cli/packages/cli/scripts/sea-official-plugin-assets.mjs` registers the SEA asset, `requiresRuntime: false`.
-- Because there is no MCP runtime, the seed stage does not need to rewrite `.zcode-plugin/plugin.json`.
+- Because there is no MCP runtime, the seed stage does not need to rewrite `.forge-plugin/plugin.json`.
 
 ## Verification
 
-- `zcode plugins list` shows `restore-legacy-sessions@zcode-plugins-official`, disabled by default.
+- `forge plugins list` shows `restore-legacy-sessions@spark-plugins-official`, disabled by default.
 - The disabled state injects no skill roots or command roots.
 - After enabling, `skillCount = 1` and `commandRootCount = 1`.
 - The SEA asset manifest contains `skills/restore-legacy-sessions/SKILL.md`, the two scripts and `commands/restore-legacy-sessions.md`.

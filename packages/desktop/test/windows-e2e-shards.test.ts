@@ -105,7 +105,7 @@ describe("Windows E2E shard runner", () => {
       SPARK_E2E_SSH_HOST: "ssh.example.test",
       SPARK_E2E_SSH_USERNAME: "root",
       SPARK_E2E_SSH_PASSWORD: "secret-from-test-env",
-      SPARK_E2E_SSH_CONTAINER: "zcode-r3-server-example",
+      SPARK_E2E_SSH_CONTAINER: "forge-r3-server-example",
     });
     expect(harnessSpecs).toContain(
       "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-connection-p0.test.ts",

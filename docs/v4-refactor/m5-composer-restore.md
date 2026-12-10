@@ -39,13 +39,13 @@ Lexical editor, mode selection, model selector, thinking depth, context usage, t
 ## e2e contract
 
 - `TID_V4_COMPOSER_INPUT` becomes a Lexical contenteditable: `setInputValueByTestIdDom`
-  gains a `__zcodeLexicalInputE2E` bridge branch (driving the real editor state; a Lexical update
+  gains a `__forgeLexicalInputE2E` bridge branch (driving the real editor state; a Lexical update
   commits only after a microtask, so writes use poll confirmation); spec assertion semantics unchanged.
 - Radix control driving: a controlled DropdownMenu is triggered with a real WebDriver click (element.click()
   does not include pointerdown); a Radix SelectItem confirmation synthesized as a pointer gesture is ignored, so everything goes through
   the "focus item + Enter" keyboard path (the `selectRadixOption` helper) + menu-closed verification.
 - Observability: with production renderer logging off, v4 command ack summaries are written to the
-  `window.__zcodeV4CommandAcksE2E` bounded ring buffer (`v4/commandAckObservability.ts`),
+  `window.__forgeV4CommandAcksE2E` bounded ring buffer (`v4/commandAckObservability.ts`),
   automatically attached to spec failure messages.
 - The M4 debug form (4 testids including v4-model-provider-input) is retired; the `switchV4Model` helper is adapted to
   drive `TID_CHAT_MODEL_SELECT_*` / `TID_CHAT_THOUGHT_LEVEL_SELECT_*` (the real selectors).

@@ -66,11 +66,11 @@ describe("Bot provider interaction E2E", () => {
     const callback = (command: string, formValue?: Record<string, string>) =>
       harness.service.handleProviderCallbackResponse("feishu", {
         botId: "feishu-e2e",
-        zcodeFeishuSynchronousCardAction: true,
+        forgeFeishuSynchronousCardAction: true,
         event: {
           operator: { operator_id: { open_id: "ou_e2e_user" } },
           action: {
-            behaviors: [{ type: "callback", value: { command, zcodeCardText: "Question" } }],
+            behaviors: [{ type: "callback", value: { command, forgeCardText: "Question" } }],
             ...(formValue ? { form_value: formValue } : {}),
           },
           context: { card_update_token: "card-update-token-e2e" },
@@ -186,7 +186,7 @@ describe("Bot provider interaction E2E", () => {
               type: "callback",
               value: {
                 command: `/elicitation ${token} approve`,
-                zcodeCardText: "Review this implementation plan.",
+                forgeCardText: "Review this implementation plan.",
               },
             },
           ],

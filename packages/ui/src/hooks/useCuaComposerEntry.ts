@@ -73,7 +73,7 @@ export function useCuaComposerEntry({
   const togglingPluginId = usePluginManagementStore((state) => state.togglingPluginId);
   const pluginStoreError = usePluginManagementStore((state) => state.error);
   // store.error is a field shared across the plugin surface (written on failures of marketplace/validate/load/any plugin setEnabled
-  // failure). It maps to this button's error state only when the target of the failed operation is zcode-cua;
+  // failure). It maps to this button's error state only when the target of the failed operation is forge-cua;
   // ownership is recorded by the store's lastFailedPluginId.
   const lastFailedPluginId = usePluginManagementStore((state) => state.lastFailedPluginId);
   const initializePlugins = usePluginManagementStore((state) => state.initialize);

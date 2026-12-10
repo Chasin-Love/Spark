@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: reads the session list, conversation state and rows through ctx.sessions.",
   "extension": {
-    "engines": { "zcode": "^1.2.0" },
+    "engines": { "forge": "^1.2.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "grants": ["sessions.read"],

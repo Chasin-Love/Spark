@@ -17,7 +17,7 @@ attachment.put`）；不复活旧 hooks 编排 / 旧 store 会话态。
 | Lexical 编辑器 + 动作菜单 + sticky 底座             | ChatPromptEditor                                                           | `ChatPromptEditor`（同组件）                                                                                                                                                                       | 完成                                                                                                        |
 | 动态 placeholder（phase/history 变文案）            | `resolveChatPlaceholderKey`                                                | 同函数：`hasHistoryMessages=rows.totalCount>0`、`isTaskProcessing=control.canStop`                                                                                                                 | 完成（parity）                                                                                              |
 | Enter 提交策略                                      | `resolveChatEnterSubmits(preferEnterNewline=isWebRemoteControl)`           | 同函数；桌面端 Enter 发送，手机 Web 远控 Enter 换行                                                                                                                                                | 完成（多端语义一致，见 §三）                                                                                |
-| 草稿 per-session 持久化                             | 旧 `zcodeSessionStore.composerDraftByScopeId` + `chatComposerDraftStorage` | `composer/composerDraftStore.ts`（独立 v4 键空间，text+editorStateJson，scope=sessionId/`__draft__`）                                                                                              | 完成（新做，不与旧键互写）                                                                                  |
+| 草稿 per-session 持久化                             | 旧 `forgeSessionStore.composerDraftByScopeId` + `chatComposerDraftStorage` | `composer/composerDraftStore.ts`（独立 v4 键空间，text+editorStateJson，scope=sessionId/`__draft__`）                                                                                              | 完成（新做，不与旧键互写）                                                                                  |
 | prompt history ↑/↓                                  | `promptHistoryStorage`                                                     | `readPromptHistoryEntries` / `appendPromptHistoryEntry` / `persistPromptHistoryEntries`                                                                                                            | 完成；写入仅过滤 trim 后与上一条相同的连续重复，旧历史读取不清理（见 `docs/ui/composer-prompt-history.md`） |
 | 附件：文件选择（native picker / hidden input 回退） | useChatComposer                                                            | `useComposerAttachments.openAttachmentPicker`                                                                                                                                                      | 完成                                                                                                        |
 | 附件：粘贴图片 / 文件                               | useChatComposer                                                            | `handlePaste`                                                                                                                                                                                      | 完成                                                                                                        |
@@ -151,7 +151,7 @@ v4 现状载体：`SessionPane`（`sessionId===null` → `draftMode`）、`Conve
   UI 删除 M5 迁移期的 `extraSlashCommands`、内建白名单和 GLM `/goal` fallback；`/goal`、
   `/compact`、`/init` 与 custom command 均以 CLI 返回为准。UI 私有 `/resume-goal` alias 删除，
   恢复 goal 使用 CLI 已声明的 `/goal resume`。提交边界保留 command 路由，但不再参与目录声明。
-- 写面：复用存活的 `lib/zcodeWorkspaceDefaultConfigControl.ts`（写 workspace default，
+- 写面：复用存活的 `lib/forgeWorkspaceDefaultConfigControl.ts`（写 workspace default，
   保证「下一个新会话继承上次选择」语义——线上修过只写 draft 不写 default 的 bug，注释保真）。
 - 首发：`createSession` 携带 `config`（partial，协议 `command.ts` 已支持），CLI 按 R-19 以
   runtime 真值 + 请求 config 归并出会话初值；UI 不再依赖「先建会话再切配置」。
@@ -427,7 +427,7 @@ Coding Plan、Team Plan 或 Start Plan 后才展示。
 实现批次（批准后执行）：
 
 1. **一期（usage 数据面，纯三层透传）**：
-   - `packages/shared/src/zcode-protocol-v4/snapshot.ts`：`sessionUsageStateSchema` additive
+   - `packages/shared/src/forge-protocol-v4/snapshot.ts`：`sessionUsageStateSchema` additive
      增加 `cache: { hitRate: number|null } | null` 与 `breakdown: ContextUsageBreakdownItem[] | null`
      （P-05 conflation 不变；G-02 usage 语义扩展需同步 10-protocol-spec §4.2.4）。
    - CLI `product-projection.ts` `onModelComplete`：main_turn 时从 `payload.cacheHit.hitRate` /

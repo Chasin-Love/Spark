@@ -16,7 +16,7 @@ async function seedRows() {
   const home = process.env.SPARK_E2E_HOME_DIR;
   // Reason: the runner's isolated HOME may be .e2e-home, .e2e-home-<runId>, or a shard directory under an explicit root.
   if (!isIsolatedE2EHomeDir(home)) throw new Error("需要本 case 的隔离 HOME");
-  const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "show-more");
+  const root = join(DEFAULT_WORKSPACE, ".forge-e2e", "show-more");
   await mkdir(root, { recursive: true });
   const db = new DatabaseSync(join(home, ".spark/v2/tasks-index.sqlite"));
   try {

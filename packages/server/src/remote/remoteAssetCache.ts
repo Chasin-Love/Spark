@@ -1840,7 +1840,7 @@ async function isValidReleaseDir(releaseDir: string, platformArch: string): Prom
     return false;
   }
 
-  if (!(await fileExists(releaseDir, "server", "zcode-server.cjs"))) {
+  if (!(await fileExists(releaseDir, "server", "forge-server.cjs"))) {
     return false;
   }
 
@@ -1892,7 +1892,7 @@ export async function readCachedRemoteAssetMarker(cacheDir: string): Promise<str
 }
 
 export function resolveFallbackRemoteAssetCacheDir(): string {
-  return join(tmpdir(), "zcode-remote-assets-cache");
+  return join(tmpdir(), "forge-remote-assets-cache");
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {

@@ -9,7 +9,7 @@ import { readPluginName } from "./plugin-name.mjs";
 
 // Builds the plugin package in the current directory into its dist/. The package declares its
 // panel title and formats under "office" in package.json.
-// The plugin name is taken from .zcode-plugin/plugin.json: the built-in plugin package directory name (such as pdf-plugin) differs from the plugin name.
+// The plugin name is taken from .forge-plugin/plugin.json: the built-in plugin package directory name (such as pdf-plugin) differs from the plugin name.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = process.cwd();
 const pkg = JSON.parse(await readFile(join(target, "package.json"), "utf8"));

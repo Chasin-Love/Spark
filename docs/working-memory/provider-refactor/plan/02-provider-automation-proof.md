@@ -26,7 +26,7 @@ targeted and full regression verification
 
 ## 2. Automation Proof
 
-1. Directly read the real `config/provider/zcode-builtin.json`, fill in the minimal runtime access material for API Key, Account and Request Auth Providers, and prove every Built-in Provider and model member resolves into a complete Registry Config.
+1. Directly read the real `config/provider/forge-builtin.json`, fill in the minimal runtime access material for API Key, Account and Request Auth Providers, and prove every Built-in Provider and model member resolves into a complete Registry Config.
 2. Use the real Built-in Config end to end through Overlay, Resolver, Registry, ModelFactory and Adapter, proving the final Provider/Model Config is not re-inferred.
 3. Re-check that ordinary requests, Compact, Memory, Subagent and Off-Peak all consume the same Active Model; chains with direct evidence already get no duplicate tests.
 4. Complete fixture, replay and human-review gating for the four pending E2E: Provider identity, Registry cold start, off-peak child Agent and candidate filtering; no promotion without human confirmation.
@@ -81,8 +81,8 @@ Human review on 2026-08-25 confirmed the following proof boundaries:
 
 | Proof layer | Automation evidence | Result |
 | --------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Real Built-in Config completeness | `packages/provider-node/test/zcode-builtin-integrity.test.ts` | The Providers of the real JSON, model members, access-material Overlay, complete Model Config, hidden off-peak models and legacy-field zeroing all pass |
-| API Key vertical chain | `apps/spark-cli/packages/bootstrap/tests/zcode-builtin-model-runtime-integration.test.ts` | `builtin:zai` goes from Built-in + Personal Overlay through Resolver/Registry/ModelFactory into the Adapter unchanged |
+| Real Built-in Config completeness | `packages/provider-node/test/forge-builtin-integrity.test.ts` | The Providers of the real JSON, model members, access-material Overlay, complete Model Config, hidden off-peak models and legacy-field zeroing all pass |
+| API Key vertical chain | `apps/spark-cli/packages/bootstrap/tests/forge-builtin-model-runtime-integration.test.ts` | `builtin:zai` goes from Built-in + Personal Overlay through Resolver/Registry/ModelFactory into the Adapter unchanged |
 | Account vertical chain | Same as above | The Start Plan Account member constraint takes effect, and the Personal Provider Overlay keeps the last override |
 | Request Auth vertical chain | Same as above | The hidden off-peak Provider can be created exactly from the ordinary Registry, and the Request Auth Source binds only at execution time |
 | Missing Request Auth | `apps/spark-cli/packages/adapters/tests/model.test.ts` | generate/stream both return `ModelRequestAuthMissing` before any network call |

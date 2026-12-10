@@ -66,7 +66,7 @@ function isPathProjectableUserMedia(
     ((block.source?.kind === "inline" &&
       (block.source?.uri?.startsWith("spark-artifact://") === true ||
         // LEGACY COMPAT: references written before the scheme rename use the old scheme.
-        block.source?.uri?.startsWith("zcode-artifact://") === true)) ||
+        block.source?.uri?.startsWith("forge-artifact://") === true)) ||
       (block.source?.kind === "local_file" && Boolean(block.source.path)))
   );
 }
@@ -80,7 +80,7 @@ async function resolveMediaAttachmentPath(
   if (source.kind === "local_file" && source.path) return source.path;
 
   const uri = source.uri;
-  if (!(uri?.startsWith("spark-artifact://") || uri?.startsWith("zcode-artifact://")) || !artifactStore?.ensureMediaAttachmentPath) {
+  if (!(uri?.startsWith("spark-artifact://") || uri?.startsWith("forge-artifact://")) || !artifactStore?.ensureMediaAttachmentPath) {
     throw mediaAttachmentMaterializationError(mediaType, source.placeholder ?? uri ?? source.id);
   }
   try {

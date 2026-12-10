@@ -53,12 +53,12 @@ you make **before** the first mutating call, not after:
 ## Environment Check
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" env.check
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" env.check
 ```
 
 Reports availability but does **not** auto-install. Required: Python 3, pikepdf, pdfplumber.
 
-Entry point: `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" <group>.<action> [options]`
+Entry point: `"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" <group>.<action> [options]`
 
 All commands return JSON on stdout (`{"status": "success", "data": {...}}`) or stderr (`{"status": "error", ...}`).
 Exit codes: 0 = success, 1 = bad args, 2 = file not found, 3 = parse error, 4 = operation failed.
@@ -69,15 +69,15 @@ Exit codes: 0 = success, 1 = bad args, 2 = file not found, 3 = parse error, 4 = 
 
 ```bash
 # Text (full or page range)
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf -p 1-3
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf -p 1,4,7
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf -p 1-3
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text report.pdf -p 1,4,7
 
 # Tables — returns structured JSON with page/rows/cols/data
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.table report.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.table report.pdf
 
 # Images — dumps embedded rasters to directory
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.image report.pdf -o ./images/
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.image report.pdf -o ./images/
 ```
 
 ---
@@ -85,12 +85,12 @@ Exit codes: 0 = success, 1 = bad args, 2 = file not found, 3 = parse error, 4 = 
 ## §Pages
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.merge a.pdf b.pdf -o combined.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.split book.pdf -o ./chapters/
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.rotate doc.pdf 90 -o rotated.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.rotate doc.pdf 180 -o rotated.pdf -p 1-3
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.crop doc.pdf 50,50,550,750 -o trimmed.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean doc.pdf -o cleaned.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.merge a.pdf b.pdf -o combined.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.split book.pdf -o ./chapters/
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.rotate doc.pdf 90 -o rotated.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.rotate doc.pdf 180 -o rotated.pdf -p 1-3
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.crop doc.pdf 50,50,550,750 -o trimmed.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean doc.pdf -o cleaned.pdf
 ```
 
 ---
@@ -98,9 +98,9 @@ Exit codes: 0 = success, 1 = bad args, 2 = file not found, 3 = parse error, 4 = 
 ## §Metadata
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.get doc.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.set doc.pdf -o out.pdf -d '{"Title": "Report", "Author": "Jane"}'
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.brand doc.pdf -o branded.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.get doc.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.set doc.pdf -o out.pdf -d '{"Title": "Report", "Author": "Jane"}'
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.brand doc.pdf -o branded.pdf
 ```
 
 Recognised keys: `Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`.
@@ -114,7 +114,7 @@ Recognised keys: `Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`
 ### Step 1 — Check if fillable
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.info input.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.info input.pdf
 ```
 
 If `has_fields: true` → **Fillable workflow**. If `false` → **Non-fillable workflow**.
@@ -123,10 +123,10 @@ If `has_fields: true` → **Fillable workflow**. If `false` → **Non-fillable w
 
 ```bash
 # Inspect fields
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.info input.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.info input.pdf
 
 # Fill (auto-maps "true"/"false" for checkboxes)
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.fill input.pdf -o filled.pdf \
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.fill input.pdf -o filled.pdf \
   -d '{"name": "John", "agree": "true", "country": "US"}'
 ```
 
@@ -142,8 +142,8 @@ If `has_fields: true` → **Fillable workflow**. If `false` → **Non-fillable w
 For complex forms, use `form.detail` and `form.render` for deeper inspection:
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.detail input.pdf -o fields.json   # full field info (types, options, defaults)
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.render input.pdf -o ./pages/       # render pages as PNG for visual check
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.detail input.pdf -o fields.json   # full field info (types, options, defaults)
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.render input.pdf -o ./pages/       # render pages as PNG for visual check
 ```
 
 ### Non-Fillable Workflow (Annotation-Based)
@@ -152,7 +152,7 @@ For PDFs without interactive fields (scanned forms, image-based). All four steps
 
 **Step 1 — Render pages as PNG** (required):
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.render input.pdf -o ./pages/
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.render input.pdf -o ./pages/
 ```
 
 **Step 2 — Create `fields.json`** with annotation regions.
@@ -184,17 +184,17 @@ Schema: `pg` = 1-based page, `dims` = [w,h] in pixels, `label.bbox` / `target.bb
 **Step 3 — Validate bounding boxes** (required):
 ```bash
 # Auto-check for intersections
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.check-bbox fields.json
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.check-bbox fields.json
 
 # Visual validation (red=target, blue=label)
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.validate 1 fields.json page1.png validation.png
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.validate 1 fields.json page1.png validation.png
 ```
 
 Fix any issues, regenerate, re-check. Red rectangles must only cover input areas.
 
 **Step 4 — Fill via annotations**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.annotate input.pdf fields.json -o filled.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" form.annotate input.pdf fields.json -o filled.pdf
 ```
 
 ---
@@ -219,9 +219,9 @@ When user provides a reference PDF to match:
 
 ```
 1. ANALYZE  → Extract design DNA from template:
-               - "$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.get template.pdf       (page size)
-               - "$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.image template.pdf   (color samples)
-               - "$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text template.pdf    (text structure)
+               - "$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" meta.get template.pdf       (page size)
+               - "$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.image template.pdf   (color samples)
+               - "$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" extract.text template.pdf    (text structure)
                - pdftoppm -png -r 150 template.pdf preview           (visual reference)
 2. DOCUMENT → Record: page size, margins, colors, fonts, layout grid,
                header/footer pattern, decorative elements
@@ -244,14 +244,14 @@ When user provides a reference PDF to match:
 
 **Simple conversion** (no TOC needed):
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office input.docx -o output.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office input.docx -o output.pdf
 ```
 
-**When to use the 5-step DOCX Pipeline instead**: If the DOCX has (or should have) a Table of Contents, always use §DOCX Pipeline below. Signs: the document has 3+ headings, or the user mentions "table of contents" / "TOC", or the document already contains a TOC section. When in doubt, run `"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-docx input.docx -o fixed.docx` — if it returns `no_toc_needed`, a simple conversion is fine.
+**When to use the 5-step DOCX Pipeline instead**: If the DOCX has (or should have) a Table of Contents, always use §DOCX Pipeline below. Signs: the document has 3+ headings, or the user mentions "table of contents" / "TOC", or the document already contains a TOC section. When in doubt, run `"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-docx input.docx -o fixed.docx` — if it returns `no_toc_needed`, a simple conversion is fine.
 
 Or directly:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf --outdir ./output input.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/../../scripts/spark_libreoffice.py" run -- --convert-to pdf --outdir ./output input.docx
 ```
 
 **Supported**: `.docx`, `.doc`, `.odt`, `.rtf`, `.pptx`, `.ppt`, `.xlsx`, `.xls`, `.ods`, `.csv`, `.html`
@@ -291,18 +291,18 @@ Step 5: soffice     → Convert final DOCX to PDF + pages.clean
 
 **Step 1 — Pass 1 Convert**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office input.docx -o pass1.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office input.docx -o pass1.pdf
 ```
 
 **Step 2 — Clean Blank Pages**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean pass1.pdf -o pass1_clean.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean pass1.pdf -o pass1_clean.pdf
 ```
 If `blank_pages_removed == 0`, use pass1.pdf directly.
 
 **Step 3 — Fix TOC**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-docx input.docx -o fixed.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-docx input.docx -o fixed.docx
 ```
 
 Auto-detects and fixes: placeholder TOC, stale TOC (>50% drift), empty TOC, missing TOC (≥3 headings). Each entry gets `<w:hyperlink>` + `PAGEREF` + bookmarks for clickable PDF navigation.
@@ -311,21 +311,21 @@ Check output `action` field: `fixed` → use fixed.docx, `skipped` → use origi
 
 **Step 4 — Fix Page Numbers**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-pages fixed.docx pass1_clean.pdf -o final.docx
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" fix-pages fixed.docx pass1_clean.pdf -o final.docx
 ```
 
 Corrects PAGEREF display text using actual page positions from pass1 + TOC page offset.
 
 **Step 5 — Final Convert + Clean**:
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office final.docx -o output.pdf
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean output.pdf -o output_clean.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" convert.office final.docx -o output.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/pdf.py" pages.clean output.pdf -o output_clean.pdf
 ```
 
 ### Post-Conversion Validation (Optional)
 
 ```bash
-"$(command -v spark-python || command -v zcode-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" check-conversion final.docx output_clean.pdf
+"$(command -v spark-python || command -v forge-python || command -v python3)" "$PDF_SKILL_DIR/scripts/toc_validate.py" check-conversion final.docx output_clean.pdf
 ```
 
 Issues caught: `CONV_TOC_LOST` (TOC disappeared), `CONV_HINT_LEAKED` (placeholder text in PDF), `CONV_HEADING_DRIFT` (heading count mismatch).

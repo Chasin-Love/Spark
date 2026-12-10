@@ -11,7 +11,7 @@
 
 ## 1. Problem
 
-Today the Personal Provider Config lands by default in `config.json` in the Environment config directory. That file name is also used by the old ZCode/CLI <!-- spark-brand-keep: compat statement about the old CLI, accurate history -->
+Today the Personal Provider Config lands by default in `config.json` in the Environment config directory. That file name is also used by the old Forge/CLI <!-- spark-brand-keep: compat statement about the old CLI, accurate history -->
 combined config, so the official Personal file, the Legacy Importer input and other product configs collide in physical naming. To rewrite the old format in place on the same file, the Repository also
 introduced the `pre-provider-v1` backup and corruption recovery overwrite.
 
@@ -173,7 +173,7 @@ Write failing tests first, then change the production implementation:
   is no longer treated as unversioned input, and `.bak` is no longer generated or restored; an invalid official file is left as is and degrades to an in-memory empty Overlay;
 - The Local Host waits for Provider Runtime initialization before dispatching the Agent Runtime Env, and the Worker receives only the official file path and keeps using
   content-revision polling;
-- The old Reader was renamed by its remaining responsibility to `legacyZCodeConfigProviderReader`, and reads only the published old `config.json`; references to
+- The old Reader was renamed by its remaining responsibility to `legacyForgeConfigProviderReader`, and reads only the published old `config.json`; references to
   `model-providers.json` in production source dropped to zero;
 - `legacyAccountProviderApiKeyLoader`, the `loadLegacy` parameter of the Credential Store/Service and the old Key
   carrying in Remote Workspace were all deleted;

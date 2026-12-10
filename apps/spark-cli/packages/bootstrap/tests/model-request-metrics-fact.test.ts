@@ -4,8 +4,8 @@ import { SessionEventType, type SessionEvent } from "@spark/contracts";
 import {
   conversationTelemetryFactSchema,
   modelRequestMetricsFactSchema,
-} from "@spark/shared/zcode-protocol-v4";
-import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
+} from "@spark/shared/forge-protocol-v4";
+import { ConversationTelemetryFactNormalizer } from "../src/forge-protocol-v4/conversation-telemetry-facts.js";
 
 function event(type: SessionEvent["type"], payload: unknown, seq: number): SessionEvent {
   return {

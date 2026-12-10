@@ -8,7 +8,7 @@
  * Entries only ever **append** (the journal is append-only), so all four foldings can complete in a single pass in arrival order.
  */
 
-import { readWorkflowArtifactField } from "@spark/shared/zcode-protocol-v4";
+import { readWorkflowArtifactField } from "@spark/shared/forge-protocol-v4";
 import {
   artifactFieldLabel,
   chartSeriesFields,

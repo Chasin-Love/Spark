@@ -50,7 +50,7 @@ class SparkPcmCapture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("zcode-pcm-capture", SparkPcmCapture);
+registerProcessor("forge-pcm-capture", SparkPcmCapture);
 `;
 
 export interface PcmCaptureStats {
@@ -100,7 +100,7 @@ export async function startPcmCapture(handlers: {
     throw error;
   }
   const source = context.createMediaStreamSource(stream);
-  const node = new AudioWorkletNode(context, "zcode-pcm-capture", {
+  const node = new AudioWorkletNode(context, "forge-pcm-capture", {
     numberOfInputs: 1,
     numberOfOutputs: 0,
   });

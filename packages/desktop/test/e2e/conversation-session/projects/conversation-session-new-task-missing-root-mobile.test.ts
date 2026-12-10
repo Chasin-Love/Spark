@@ -15,8 +15,8 @@ import { selectNativeProjectDirectories } from "#e2e/helpers/project-sidebar";
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: "zh-CN" | "en-US"): void; setTheme(theme: string): void };
   __restoreRoot03Clipboard?: () => void;
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null; tabs: unknown[] } };
-  __zcodeSessionStoreE2E?: {
+  __forgeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null; tabs: unknown[] } };
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): {
         activeTaskId: string | null;
@@ -48,7 +48,7 @@ describe("手机新建任务的目录失效反馈", () => {
     await $(selector).waitForDisplayed();
     const projectId = await $(selector).getAttribute("data-project-id");
     const desktopTabs = await browser.execute(
-      () => (window as TestWindow).__zcodeTabStoreE2E!.getState().tabs.length,
+      () => (window as TestWindow).__forgeTabStoreE2E!.getState().tabs.length,
     );
 
     // Pairing material passes only through memory and loopback, and is not written to the WebDriver log.
@@ -128,8 +128,8 @@ describe("手机新建任务的目录失效反馈", () => {
       const readDraft = () =>
         page!.evaluate(() => {
           const target = window as TestWindow;
-          const path = target.__zcodeTabStoreE2E!.getState().activeWorkspacePath!;
-          const state = target.__zcodeSessionStoreE2E!.getState().getWorkspaceState(path);
+          const path = target.__forgeTabStoreE2E!.getState().activeWorkspacePath!;
+          const state = target.__forgeSessionStoreE2E!.getState().getWorkspaceState(path);
           return {
             path,
             projectId: state.draftProjectId,
@@ -233,7 +233,7 @@ describe("手机新建任务的目录失效反馈", () => {
       expect(restored.taskId).toBeNull();
       expect(
         await browser.execute(
-          () => (window as TestWindow).__zcodeTabStoreE2E!.getState().tabs.length,
+          () => (window as TestWindow).__forgeTabStoreE2E!.getState().tabs.length,
         ),
       ).toBe(desktopTabs);
       await page.screenshot({

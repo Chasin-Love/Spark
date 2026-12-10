@@ -18,7 +18,7 @@ import { startDraftFromProject } from "#e2e/helpers/project-sidebar";
 
 /** Design defaults to off; design interaction cases must enable it explicitly like a user. */
 export async function enableDesignPlugin(): Promise<void> {
-  const pluginId = "design@zcode-plugins-official";
+  const pluginId = "design@spark-plugins-official";
   if ((await getPluginList()).plugins.some((plugin) => plugin.id === pluginId && plugin.enabled))
     return;
   await openPluginSettings();

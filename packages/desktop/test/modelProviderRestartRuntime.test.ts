@@ -25,7 +25,7 @@ describe("model provider restart runtime", () => {
       const mappingKey = `spark-composer-workspace-scope:v1:${JSON.stringify(["desktop", getE2EAppDataPaths().workspace])}`;
       const values = { [mappingKey]: JSON.stringify(scope), ...records };
       vi.stubGlobal("window", {
-        __zcodeSessionStoreE2E: {
+        __forgeSessionStoreE2E: {
           getState: () => ({
             workspaces: { [getE2EAppDataPaths().workspace]: { draftProjectId: scope.projectId } },
           }),
@@ -94,7 +94,7 @@ describe("model provider restart runtime", () => {
     expect((await readLastSelectedAgentConfig())?.thoughtLevel).toBe("max");
     expect(values[otherKey]).toBe(otherSelection);
     expect(
-      Object.keys(values).some((key) => key.startsWith("zcode-model-selection-recent-v1")),
+      Object.keys(values).some((key) => key.startsWith("forge-model-selection-recent-v1")),
     ).toBe(false);
   });
 
@@ -122,7 +122,7 @@ describe("model provider restart runtime", () => {
   });
 
   it("通过正式 Model Selection Config 设置冷启动默认模型", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-restart-selection-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "forge-restart-selection-"));
     vi.stubEnv("SPARK_E2E_HOME_DIR", homeDir);
     const { seedTurboAgentStartupModel } =
       await import("./e2e/helpers/model-provider-restart-runtime.js");

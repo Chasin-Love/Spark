@@ -16,7 +16,7 @@ AI-generated Git commit messages must follow the current UI language. When the u
 
 ## Data flow
 
-- The UI reads the currently resolved `locale` through `useZCodeIntl()`.
+- The UI reads the currently resolved `locale` through `useForgeIntl()`.
 - The Git commit message generation request passes `locale` to the service layer.
 - The same request also carries the current session's recent text context; the language rule still follows `locale`, with the session context used only to understand the change intent.
 - If the current session already has a file-change summary, the UI also passes `currentSessionFilePaths`; the service layer generates the commit message only from the staged/unstaged changes and diffs matching those files, so other workspace changes never pollute the subject.

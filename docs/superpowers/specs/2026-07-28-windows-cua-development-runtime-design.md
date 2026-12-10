@@ -6,7 +6,7 @@
 >
 > 范围：Windows 本地桌面源码开发环境
 >
-> 关联仓库：`z-code`、`C:\Users\dev\zcode-cua`
+> 关联仓库：`z-code`、`C:\Users\dev\forge-cua`
 
 ## 1. 背景
 
@@ -16,7 +16,7 @@ Spark 当前的 Computer Use 产品链路以 macOS 为主：
 Spark Host
   -> 安装、校验并启动独立 Helper.app
   -> 生成 socket + bearer token
-  -> 向官方 zcode-cua plugin 注入凭据
+  -> 向官方 forge-cua plugin 注入凭据
   -> plugin 通过 MCP 向 Agent 暴露工具
   -> Helper.app 通过 AX / ScreenCaptureKit / CGEvent 执行
 ```
@@ -130,7 +130,7 @@ SEA / signed native executable
 Spark Host 负责：
 
 - 判断本地 Windows 开发态是否启用；
-- 解析受控的本地 `zcode-cua` 源码根目录；
+- 解析受控的本地 `forge-cua` 源码根目录；
 - 启动、停止和健康检查 Helper；
 - 生成 pipe、token 和 capability generation；
 - 仅向官方 CUA plugin authority 注入凭据；
@@ -145,7 +145,7 @@ Spark Host 不负责：
 - HWND、element token 或 screenshot revision 管理；
 - CUA 工具参数到平台动作的解释。
 
-这些业务能力全部留在 `zcode-cua` Helper/backend。
+这些业务能力全部留在 `forge-cua` Helper/backend。
 
 ### 5.3 Windows Graphics Capture
 
@@ -156,7 +156,7 @@ Windows.Graphics.Capture
   -> Direct3D11CaptureFramePool.CreateFreeThreaded
   -> ID3D11Texture2D / SoftwareBitmap
   -> BGRA buffer or encoded image
-  -> existing zcode-cua image pipeline
+  -> existing forge-cua image pipeline
 ```
 
 不把 `BitBlt`、PowerShell `System.Drawing` 或外部截图命令作为正式主路径。
@@ -238,7 +238,7 @@ Windows Computer Use Helper (Node child)
              ^
              | authenticated broker RPC
              |
-official zcode-cua MCP plugin
+official forge-cua MCP plugin
              ^
              | MCP stdio
              |
@@ -326,7 +326,7 @@ STOPPED
 新增显式开发配置：
 
 ```text
-SPARK_CUA_DEV_ROOT=C:\Users\dev\zcode-cua
+SPARK_CUA_DEV_ROOT=C:\Users\dev\forge-cua
 ```
 
 语义：
@@ -343,13 +343,13 @@ SPARK_CUA_DEV_ROOT=C:\Users\dev\zcode-cua
 建议开发命令：
 
 ```text
-cd C:\Users\dev\zcode-cua
+cd C:\Users\dev\forge-cua
 pnpm install
 pnpm build
 pnpm rebuild:native
 
 set SPARK_CUA_PRODUCT_HELPER=1
-set SPARK_CUA_DEV_ROOT=C:\Users\dev\zcode-cua
+set SPARK_CUA_DEV_ROOT=C:\Users\dev\forge-cua
 pnpm dev:desktop
 ```
 
@@ -454,7 +454,7 @@ Bearer token 不得出现在：
 - Windows Host 单测与集成测试；
 - 开发启动说明。
 
-### `zcode-cua`
+### `forge-cua`
 
 - Windows Helper CLI/entry；
 - Windows named-pipe broker host；
@@ -467,7 +467,7 @@ Bearer token 不得出现在：
 - 跨平台测试修复；
 - native 与 live desktop 验收。
 
-### 官方 `zcode-cua-plugin`
+### 官方 `forge-cua-plugin`
 
 - 继续作为 broker-only 薄壳；
 - 缺 socket/token 时继续 fail closed；
@@ -529,7 +529,7 @@ Bearer token 不得出现在：
 
 ### 自动化
 
-`zcode-cua`：
+`forge-cua`：
 
 - `pnpm typecheck`
 - `pnpm lint`
@@ -550,7 +550,7 @@ Bearer token 不得出现在：
 按明确理由 skip，但平台中立测试不得为了获得绿色结果而整体跳过。
 
 Broker 的 live transport 测试必须使用当前平台真实支持的地址：Windows 使用每例唯一的
-`\\.\pipe\zcode-cua-test-<random>` named pipe，macOS/Linux 使用受控临时目录中的
+`\\.\pipe\forge-cua-test-<random>` named pipe，macOS/Linux 使用受控临时目录中的
 Unix socket。认证、NDJSON、dispatch、超时与 graceful-stop 等平台中立契约必须在
 Windows named pipe 上继续执行；只有依赖 socket 文件节点的 `0600/0700`、symlink、
 stale-file 与 unlink 断言允许在 Windows 跳过，并由独立 Windows named-pipe 分支测试
@@ -579,7 +579,7 @@ stale-file 与 unlink 断言允许在 Windows 跳过，并由独立 Windows name
 - Node 版本和 ABI；
 - addon 构建架构；
 - Spark commit；
-- zcode-cua commit；
+- forge-cua commit；
 - 测试应用；
 - 是否本地交互 session；
 - 失败日志路径；
@@ -616,7 +616,7 @@ stale-file 与 unlink 断言允许在 Windows 跳过，并由独立 Windows name
 
 1. **已确认：Windows dev Helper 使用当前进程的 Node runtime。** resolver 固定返回
    `command = process.execPath`，并在 child 环境中设置
-   `ELECTRON_RUN_AS_NODE = "1"`。Desktop Host 已对 zcode-agent 使用相同模式；
+   `ELECTRON_RUN_AS_NODE = "1"`。Desktop Host 已对 forge-agent 使用相同模式；
    CLI/test host 的 `process.execPath` 自然指向 Node。`ax_native.node` 为 N-API addon，
    必须在目标 Windows 机器针对该 runtime 重建。该 resolver 阶段不注入 broker token。
 2. WGC native 层返回 BGRA buffer 还是直接返回 JPEG/PNG。

@@ -32,11 +32,11 @@ export interface CuaComposerEntryInputs {
   hiddenBySettings: boolean;
   /** Whether cuaPermissionService exists; false on a remote host. */
   permissionServiceAvailable: boolean;
-  /** The zcode-cua plugin's enabled state. */
+  /** The forge-cua plugin's enabled state. */
   pluginEnabled: boolean;
-  /** The zcode-cua plugin is mid-toggle. */
+  /** The forge-cua plugin is mid-toggle. */
   pluginToggling: boolean;
-  /** The most recent zcode-cua plugin operation failed. */
+  /** The most recent forge-cua plugin operation failed. */
   pluginError: boolean;
   /** Helper permission state. The entry does not query permissions, so it is always null (the idle neutral state); real values are read only on the settings page. */
   permissionStatus: CuaPermissionStatusResult | null;

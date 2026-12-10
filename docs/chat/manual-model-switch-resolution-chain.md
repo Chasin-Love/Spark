@@ -286,10 +286,10 @@ N05、N09–N14 仍应标为 planned；旧 legacy implementation plan 不能视�
 - `packages/ui/src/v4/configCommandBarrier.ts`
 - `packages/ui/src/v4/composer/modelConfigPreferenceConfirmation.ts`
 - `packages/ui/src/v4/composer/useDraftConfigControl.ts`
-- `packages/ui/src/lib/zcodeModelPreference.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- `packages/ui/src/lib/forgeModelPreference.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/model-config.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`
 - `apps/spark-cli/packages/core/src/runtime/methods/subagent.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts`
-- `packages/shared/src/zcode-protocol-v4/rows.ts`
-- `packages/shared/src/zcode-protocol-v4/command.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/transcript-hydration.ts`
+- `packages/shared/src/forge-protocol-v4/rows.ts`
+- `packages/shared/src/forge-protocol-v4/command.ts`

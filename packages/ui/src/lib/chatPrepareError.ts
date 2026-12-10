@@ -4,7 +4,7 @@ import {
   type SparkProvider,
   type SparkError,
 } from "@spark/shared";
-import { normalizeSparkUiError } from "@/lib/zcodeUiError.js";
+import { normalizeSparkUiError } from "@/lib/forgeUiError.js";
 
 export const MODEL_CONFIG_MISSING_UI_ERROR_CODE = "model_config_missing";
 

@@ -15,14 +15,14 @@ import {
   registerBuiltInTools,
   PermissionService,
 } from "@spark/core";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { createProtocolInteractionBroker } from "../src/zcode-protocol/interaction-broker.js";
+import { ProductProjection } from "../src/forge-protocol-v4/index.js";
+import { V4InteractionRegistry } from "../src/forge-protocol-v4/interaction-registry.js";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import { createProtocolInteractionBroker } from "../src/forge-protocol/interaction-broker.js";
 import {
   ProtocolRequestError,
-  type ZCodeProtocolAgentServerContext,
-} from "../src/zcode-protocol/server-types.js";
+  type ForgeProtocolAgentServerContext,
+} from "../src/forge-protocol/server-types.js";
 
 const QUESTION = "Which color?";
 const questionInput = {
@@ -85,7 +85,7 @@ function harness(
         else callOptions.signal?.addEventListener("abort", abort, { once: true });
       });
     },
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as ForgeProtocolAgentServerContext;
   const executor = createToolExecutor({
     mode: "guarded",
     workingDirectory: process.cwd(),

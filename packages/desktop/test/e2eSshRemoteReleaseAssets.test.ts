@@ -13,10 +13,10 @@ const DESCRIPTOR_PATH = `${RELEASE_DIR}/source-server-release.json`;
 // the descriptor is written atomically last, and the four archives are named per target.
 const RELEASE_FILES = [
   "source-server-release.json",
-  "zcode-server-linux-x64.tar.gz",
-  "zcode-server-linux-arm64.tar.gz",
-  "zcode-server-darwin-x64.tar.gz",
-  "zcode-server-darwin-arm64.tar.gz",
+  "forge-server-linux-x64.tar.gz",
+  "forge-server-linux-arm64.tar.gz",
+  "forge-server-darwin-x64.tar.gz",
+  "forge-server-darwin-arm64.tar.gz",
 ];
 
 function normalize(path: string) {
@@ -31,10 +31,10 @@ function descriptor(targets: string[]) {
     archives: targets.map((target) => ({
       target,
       version: "3.12.0",
-      fileName: `zcode-server-${target}.tar.gz`,
+      fileName: `forge-server-${target}.tar.gz`,
       sha256: "a".repeat(64),
       sizeBytes: 1024,
-      urls: [`zcode-server-${target}.tar.gz`],
+      urls: [`forge-server-${target}.tar.gz`],
     })),
   });
 }
@@ -196,7 +196,7 @@ describe("ensureSshRemoteReleaseAssets（默认全平台判断）", () => {
     const prepareReleaseAssets = vi.fn();
     const release = createFakeRelease({
       "source-server-release.json": descriptor(ALL_TARGETS),
-      "zcode-server-linux-x64.tar.gz": "x64",
+      "forge-server-linux-x64.tar.gz": "x64",
     });
 
     await expect(
@@ -206,7 +206,7 @@ describe("ensureSshRemoteReleaseAssets（默认全平台判断）", () => {
         releaseDir: RELEASE_DIR,
       }),
     ).rejects.toThrow(
-      /prepare:remote-assets.*\/releases\/3\.12\.0.*zcode-server-linux-arm64\.tar\.gz, zcode-server-darwin-x64\.tar\.gz, zcode-server-darwin-arm64\.tar\.gz/u,
+      /prepare:remote-assets.*\/releases\/3\.12\.0.*forge-server-linux-arm64\.tar\.gz, forge-server-darwin-x64\.tar\.gz, forge-server-darwin-arm64\.tar\.gz/u,
     );
     expect(prepareReleaseAssets).toHaveBeenCalledOnce();
   });
@@ -226,7 +226,7 @@ describe("ensureSshRemoteReleaseAssets（all → linux → all 切换）", () =>
       const publish = (targets: readonly string[]) => () => {
         // Consistent with the publisher: only this round's targets' archives are covered, and the descriptor only registers this round's targets.
         for (const target of targets)
-          release.table.set(`${RELEASE_DIR}/zcode-server-${target}.tar.gz`, "fresh");
+          release.table.set(`${RELEASE_DIR}/forge-server-${target}.tar.gz`, "fresh");
         release.table.set(DESCRIPTOR_PATH, descriptor([...targets]));
       };
 
@@ -238,7 +238,7 @@ describe("ensureSshRemoteReleaseAssets（all → linux → all 切换）", () =>
         scope: "linux",
         prepareReleaseAssets: publish(["linux-x64", "linux-arm64"]),
       });
-      expect(release.table.has(`${RELEASE_DIR}/zcode-server-darwin-x64.tar.gz`)).toBe(true);
+      expect(release.table.has(`${RELEASE_DIR}/forge-server-darwin-x64.tar.gz`)).toBe(true);
 
       // 2. Switch back to all platforms: even if the receipt matches (or the local machine passes no commit), it must rebuild.
       const prepareAll = vi.fn(publish(ALL_TARGETS));
@@ -297,8 +297,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("accepts a descriptor that lists only the two Linux targets", async () => {
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64", "linux-arm64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "arm64",
+      "forge-server-linux-x64.tar.gz": "x64",
+      "forge-server-linux-arm64.tar.gz": "arm64",
     });
     const prepareReleaseAssets = vi.fn();
 
@@ -317,8 +317,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
     // Linux packages exist on disk but the descriptor only lists linux-x64: file existence alone is no basis for reuse.
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "stale",
+      "forge-server-linux-x64.tar.gz": "x64",
+      "forge-server-linux-arm64.tar.gz": "stale",
     });
     const prepareReleaseAssets = vi.fn((_request: SshRemoteReleasePrepareRequest) => {
       release.table.set(DESCRIPTOR_PATH, descriptor(["linux-x64", "linux-arm64"]));
@@ -342,7 +342,7 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("does not require darwin archives and fails closed when a Linux archive is still missing", async () => {
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64", "linux-arm64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
+      "forge-server-linux-x64.tar.gz": "x64",
     });
     const prepareReleaseAssets = vi.fn();
 
@@ -353,7 +353,7 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
         releaseDir: RELEASE_DIR,
         scope: "linux",
       }),
-    ).rejects.toThrow(/prepare:remote-assets:linux.*zcode-server-linux-arm64\.tar\.gz/u);
+    ).rejects.toThrow(/prepare:remote-assets:linux.*forge-server-linux-arm64\.tar\.gz/u);
     expect(prepareReleaseAssets).toHaveBeenCalledOnce();
     expect(prepareReleaseAssets.mock.calls[0]?.[0]?.script).toBe("prepare:remote-assets:linux");
   });
@@ -361,8 +361,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("treats an unreadable descriptor as incomplete", async () => {
     const release = createFakeRelease({
       "source-server-release.json": "{not json",
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "arm64",
+      "forge-server-linux-x64.tar.gz": "x64",
+      "forge-server-linux-arm64.tar.gz": "arm64",
     });
     const prepareReleaseAssets = vi.fn(() => {
       release.table.set(DESCRIPTOR_PATH, descriptor(["linux-x64", "linux-arm64"]));
@@ -414,7 +414,7 @@ describe("wdio.conf.ts SSH remote assets wiring", () => {
     );
     expect(stageDesktopE2EAppOutput).not.toContain('"--skip-agent-build"');
     expect(stageDesktopE2EAppOutput).toContain("agentBundleBuiltThisRun");
-    expect(stageDesktopE2EAppOutput).not.toMatch(/@zcode\/desktop",\s*"prepare:remote-assets/u);
+    expect(stageDesktopE2EAppOutput).not.toMatch(/@forge\/desktop",\s*"prepare:remote-assets/u);
     // The prepare call site must carry timeoutMs: when a download/build hangs on CI, let onPrepare fail and exit,
     // rather than holding the dedicated runner until the job's global timeout. (Within this snippet, prepare is the only pnpm call.)
     expect(stageDesktopE2EAppOutput).toContain("timeoutMs: ");

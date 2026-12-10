@@ -2,14 +2,14 @@
 
 ## Status
 
-- This document defines the desktop and Web clients' auth-recovery semantics after `zcodejwttoken` expires.
-- The signature and final validity of `zcodejwttoken` remain the server's responsibility; the client only parses the JWT `exp`, to avoid restoring a clearly expired local session.
+- This document defines the desktop and Web clients' auth-recovery semantics after `forgejwttoken` expires.
+- The signature and final validity of `forgejwttoken` remain the server's responsibility; the client only parses the JWT `exp`, to avoid restoring a clearly expired local session.
 
 ## Problem
 
-The old implementation restored the logged-in display state from the cached `user_info`, checking only whether `zcodejwttoken` exists, never the JWT `exp`. So after the JWT expired, the UI still showed logged-in, while balance, model, and other business requests kept carrying the expired credentials and failing.
+The old implementation restored the logged-in display state from the cached `user_info`, checking only whether `forgejwttoken` exists, never the JWT `exp`. So after the JWT expired, the UI still showed logged-in, while balance, model, and other business requests kept carrying the expired credentials and failing.
 
-The old `useTokenRefresh` only exposed a callback and never actually listened for 401; meanwhile Z.AI / BigModel currently has no client refresh implementation that can renew `zcodejwttoken`, so a confirmed expiry must re-login.
+The old `useTokenRefresh` only exposed a callback and never actually listened for 401; meanwhile Z.AI / BigModel currently has no client refresh implementation that can renew `forgejwttoken`, so a confirmed expiry must re-login.
 
 ## Product semantics
 

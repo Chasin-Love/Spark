@@ -6,7 +6,7 @@ Desktop WDIO E2E uses one run identity for both file isolation and process clean
 
 - `SPARK_E2E_RUN_ID`
 - `SPARK_E2E_HOME_DIR`
-- Electron app arg `--zcode-e2e-run-id=<runId>`
+- Electron app arg `--forge-e2e-run-id=<runId>`
 
 `SPARK_E2E_HOME_DIR` isolates persisted app data. `SPARK_E2E_RUN_ID` is also passed on the Electron command line so process scans can identify the root process for the current WDIO run without relying on shared build paths.
 
@@ -19,7 +19,7 @@ host or crash handler command lines still carry the current run's HOME/profile p
 exactly matched descendants to complete the continuous Electron main and ChromeDriver parent chain, then from the resulting root
 reclaim the whole tree downward; on hitting a WDIO controller, shell, terminal or any other non-Electron/ChromeDriver
 parent it must stop. Reverse tracing must be triggered by an exact match on the current runId/HOME; it must not pick
-a cleanup root from `ZCode E2E`, a shared build path or a process name alone.
+a cleanup root from `Forge E2E`, a shared build path or a process name alone.
 
 The `beforeSession` process exit barrier, fixture/mock initialization and HOME reset form one fail-closed
 precondition transaction. The WDIO config hook swallows plain rejections, so on transaction failure the original error must be saved and
@@ -28,7 +28,7 @@ root-hook failure and must not keep running product assertions with missing repl
 
 Shared markers are intentionally not cleanup identities:
 
-- `ZCode E2E`
+- `Forge E2E`
 - `APP_ENTRY_POINT`
 - `out/main`
 

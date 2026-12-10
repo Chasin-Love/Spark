@@ -101,7 +101,7 @@ export interface HostInitMessage {
   /** The Agent reply language Main holds (null = unset); later changes are pushed via reply-language-changed. */
   replyLanguage: string | null;
   /** The Spark Built-in Provider Config path Main resolved; Host/Services stay unaware of the Electron install layout. */
-  zcodeBuiltinProviderConfigFilePath: string;
+  forgeBuiltinProviderConfigFilePath: string;
   /** A fixed build target, excluding install state; the local Host resolves the record address with a shared pure function. */
   /** The local runtime environment Main collected and filtered asynchronously in advance; may only be passed to InitLocal. */
   runtimeProcessEnvPatch?: Record<string, string>;
@@ -289,8 +289,8 @@ export function spawnHostProcess(
         ? {}
         : { NODE_COMPILE_CACHE: join(app.getPath("userData"), "host-compile-cache") }),
       // macOS-only: the Computer Use Helper launcher runs inside this forked host utilityProcess, whose
-      // code-signing identity is a nested Electron helper (NOT dev.zcode.app). Publish THIS (main
-      // Electron) process's pid — which IS dev.zcode.app — so helperLauncher passes it as
+      // code-signing identity is a nested Electron helper (NOT dev.forge.app). Publish THIS (main
+      // Electron) process's pid — which IS dev.forge.app — so helperLauncher passes it as
       // `--launcher-pid` and the Helper's signature/peer verification succeeds instead of
       // health-timing out. Env-name mirror of services' LAUNCHER_PID_ENV. Not set on
       // Windows/Linux (CUA is macOS-only; nothing reads it there) to keep the host env pristine.
@@ -820,7 +820,7 @@ export function disposeHostProcess(
   }
 
   // After receiving Dispose, the host needs to wait for the SIGTERM/SIGKILL backstop on the agent process tree to finish.
-  // If main still force-killed the host at 150/300ms, the host would exit first, and the zcode-cli/app-server child processes could be adopted by init as orphans.
+  // If main still force-killed the host at 150/300ms, the host would exit first, and the forge-cli/app-server child processes could be adopted by init as orphans.
   const effectiveForceKillDelayMs = Math.max(forceKillDelayMs, 3_500);
   const killTimer = setTimeout(() => {
     disposingHostProcessTimers.delete(child);

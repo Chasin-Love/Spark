@@ -59,7 +59,7 @@ const WORKFLOW_SKILL_METADATA = {
   directory: "/skills/dynamic-workflows",
   rootPath: "/skills",
   scope: "project",
-  source: "zcode",
+  source: "forge",
   safeToAutoLoad: true,
   frontmatterKeys: ["name", "description"],
   policy: { allowImplicitInvocation: true },
@@ -93,7 +93,7 @@ async function withApp(
   }) => Promise<void>,
   options: { skillPort?: SkillPort } = {},
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-dwf-on-demand-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-dwf-on-demand-"));
   const sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
   const requests: ModelRequest[] = [];
   const script: unknown[] = [];

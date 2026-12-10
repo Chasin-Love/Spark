@@ -16,7 +16,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("persists tool result artifacts under a session directory", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -33,7 +33,7 @@ describe("Node tool artifact store", () => {
         retention: "session",
       });
 
-      expect(result.uri).toContain("zcode-artifact://");
+      expect(result.uri).toContain("forge-artifact://");
       expect(result.path).toBeDefined();
       expect(result.bytes).toBe(Buffer.byteLength("large output", "utf8"));
       await expect(readFile(result.path!, "utf8")).resolves.toBe("large output");
@@ -59,7 +59,7 @@ describe("Node tool artifact store", () => {
 
   // Uploaded attachments land on disk as data URL text; stat must give the decoded byte count without reading the whole body.
   it("reports the decoded payload size of data URL artifacts", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -100,7 +100,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("injects fs faults before text artifact writes", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -132,7 +132,7 @@ describe("Node tool artifact store", () => {
       ).rejects.toMatchObject({
         code: "ENOSPC",
         syscall: "writeFile",
-        zcodeFsFaultId: "D05-artifact-write-enospc",
+        forgeFsFaultId: "D05-artifact-write-enospc",
       });
 
       await expect(readdir(join(rootDir, sessionId))).resolves.toEqual([]);
@@ -142,7 +142,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("persists binary tool result artifacts without text encoding", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -201,7 +201,7 @@ describe("Node tool artifact store", () => {
   // Bug root cause (2026-09-04): text readback inferred contentType from the filename; office file extensions are not in the table -> treated as
   // application/json and utf8-decoded -> byte corruption. Binary readback returns raw bytes, without any encoding.
   it("reads binary artifacts back as raw bytes regardless of extension", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -246,7 +246,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("primes one derived image path and rebuilds it from the durable data URL artifact", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const rootDir = join(tempRoot, "artifacts");
     const imageCacheRootDir = join(tempRoot, "image-cache");
     const store = createNodeToolArtifactStore({
@@ -306,7 +306,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("materializes one video path and rebuilds it from the durable data URL artifact", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const rootDir = join(tempRoot, "artifacts");
     const videoCacheRootDir = join(tempRoot, "video-cache");
     const store = createNodeToolArtifactStore({
@@ -358,7 +358,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("materializes one PDF path and rebuilds it from the durable data URL artifact", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const rootDir = join(tempRoot, "artifacts");
     const pdfCacheRootDir = join(tempRoot, "pdf-cache");
     const store = createNodeToolArtifactStore({
@@ -411,7 +411,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("skips unsupported image cache media types without interrupting the attachment flow", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const imageCacheRootDir = join(rootDir, "image-cache");
     const store = createNodeToolArtifactStore({
       imageCacheRootDir,
@@ -458,7 +458,7 @@ describe("Node tool artifact store", () => {
   });
 
   it("injects fs faults before binary artifact directory creation", async () => {
-    const rootDir = await mkdtemp(join(tmpdir(), "zcode-tool-artifacts-"));
+    const rootDir = await mkdtemp(join(tmpdir(), "forge-tool-artifacts-"));
     const store = createNodeToolArtifactStore({
       imageCacheRootDir: join(rootDir, "image-cache"),
       rootDir,
@@ -491,7 +491,7 @@ describe("Node tool artifact store", () => {
       ).rejects.toMatchObject({
         code: "EACCES",
         syscall: "mkdir",
-        zcodeFsFaultId: "D05-artifact-mkdir-eacces",
+        forgeFsFaultId: "D05-artifact-mkdir-eacces",
       });
 
       await expect(readdir(rootDir)).resolves.toEqual([]);

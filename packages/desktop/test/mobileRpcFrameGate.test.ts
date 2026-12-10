@@ -57,7 +57,7 @@ describe("mobile RPC fixture gate", () => {
     }
     inbound.receive(frame(1), () => false);
     const ack = JSON.stringify({
-      payload: { zcode_type: "rpc-frame-ack", bridgeSessionId: "bridge-a", ackMessageSeq: 1 },
+      payload: { forge_type: "rpc-frame-ack", bridgeSessionId: "bridge-a", ackMessageSeq: 1 },
     });
     outbound.receive(ack, () => {
       throw new Error("control must not enter frame gate");

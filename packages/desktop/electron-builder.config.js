@@ -607,7 +607,7 @@ export function installerProcessHelperDefineLine(appOutDir) {
     "resources",
     "tools",
     "runtime-host",
-    "zcode-installer-process-helper.exe",
+    "forge-installer-process-helper.exe",
   );
   // The File directive of NSIS accepts only absolute paths with backslashes; in a quoted string $ and " need escaping, which is defensive handling.
   const escaped = helperPath.replaceAll("$", "$$").replaceAll('"', '$\\"');
@@ -620,7 +620,7 @@ async function writeInstallerProcessHelperDefine(context, archName) {
     "resources",
     "tools",
     "runtime-host",
-    "zcode-installer-process-helper.exe",
+    "forge-installer-process-helper.exe",
   );
   if (!existsSync(helperPath)) {
     throw new Error(`Installer process helper missing after pack: ${helperPath}`);
@@ -788,8 +788,8 @@ export default {
         context,
         actualWindowsTarget?.arch ?? targetPlatform.arch,
       );
-      signWindowsHelper(context, "tools/runtime-host/zcode-runtime-host.exe");
-      signWindowsHelper(context, "tools/runtime-host/zcode-installer-process-helper.exe");
+      signWindowsHelper(context, "tools/runtime-host/forge-runtime-host.exe");
+      signWindowsHelper(context, "tools/runtime-host/forge-installer-process-helper.exe");
     }
     if (shouldPackageWindowsBrowserImportHelper) {
       runTimedSync("afterPack:signWindowsBrowserImportHelper", () =>
@@ -809,8 +809,8 @@ export default {
   },
   afterSign: async (context) => {
     if (context.electronPlatformName === "win32") {
-      assertSignedWindowsHelper(context, "tools/runtime-host/zcode-runtime-host.exe");
-      assertSignedWindowsHelper(context, "tools/runtime-host/zcode-installer-process-helper.exe");
+      assertSignedWindowsHelper(context, "tools/runtime-host/forge-runtime-host.exe");
+      assertSignedWindowsHelper(context, "tools/runtime-host/forge-installer-process-helper.exe");
       runTimedSync("afterSign:assertSignedPreinstalledEntryShim", () =>
         assertSignedWindowsHelper(context, PREINSTALLED_ENTRY_SHIM),
       );
@@ -837,12 +837,12 @@ export default {
     ...(targetPlatform.os === "win32"
       ? [
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-runtime-host.exe`,
-            to: "tools/runtime-host/zcode-runtime-host.exe",
+            from: `bundled-tools/${targetPlatform.key}/runtime-host/forge-runtime-host.exe`,
+            to: "tools/runtime-host/forge-runtime-host.exe",
           },
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-installer-process-helper.exe`,
-            to: "tools/runtime-host/zcode-installer-process-helper.exe",
+            from: `bundled-tools/${targetPlatform.key}/runtime-host/forge-installer-process-helper.exe`,
+            to: "tools/runtime-host/forge-installer-process-helper.exe",
           },
         ]
       : []),
@@ -876,7 +876,7 @@ export default {
       // The Spark Built-in Config of the Provider Registry is the only built-in source of static Provider/Model facts.
       // Ship it with the package explicitly, to avoid the official Host falling back to the old Catalog/Preset hardcode.
       from: builtinProviderConfig.sourcePath,
-      to: "config/provider/zcode-builtin.json",
+      to: "config/provider/forge-builtin.json",
     },
     {
       // App icon: placed into the resources directory after packaging, and the main process loads it through process.resourcesPath

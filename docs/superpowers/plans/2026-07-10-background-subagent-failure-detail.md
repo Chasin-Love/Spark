@@ -61,8 +61,8 @@
 
 - Modify: `apps/spark-cli/packages/core/tests/subagent-background.test.ts`
 - Modify: `packages/shared/test/backgroundTaskNotifications.test.ts`
-- Modify: `packages/ui/test/zcodeSessionProjection.test.ts`
-- Modify: `packages/services/test/zcodeLegacyTaskCompatTaskIndex.test.ts`
+- Modify: `packages/ui/test/forgeSessionProjection.test.ts`
+- Modify: `packages/services/test/forgeLegacyTaskCompatTaskIndex.test.ts`
 
 **Interfaces:**
 
@@ -81,8 +81,8 @@
 - Modify: `apps/spark-cli/packages/core/src/subagent/runner.ts`
 - Modify: `apps/spark-cli/packages/core/src/subagent/completion-notification.ts`
 - Modify: `packages/shared/src/background-task-notifications.ts`
-- Modify: `packages/ui/src/lib/zcodeSessionProjection.ts`
-- Modify: `packages/services/src/spark-agent/zcodeTaskServiceAdapter.ts`
+- Modify: `packages/ui/src/lib/forgeSessionProjection.ts`
+- Modify: `packages/services/src/spark-agent/forgeTaskServiceAdapter.ts`
 
 **Interfaces:**
 

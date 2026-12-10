@@ -18,7 +18,7 @@ import {
 
 const CASE_MARKER = "E2E_OUTPUT_LIMIT_CONTINUE_MARKDOWN_PROTOCOLS";
 const FINAL_ANCHOR = "自动链接";
-const IMAGE_DIR = join(DEFAULT_WORKSPACE, ".zcode-e2e", "continue-markdown-protocols");
+const IMAGE_DIR = join(DEFAULT_WORKSPACE, ".forge-e2e", "continue-markdown-protocols");
 const IMAGE_PATH = join(IMAGE_DIR, "cross-seam.svg");
 const EXTERNAL_LINK = "https://example.com/continue-edge";
 const AUTOLINK = "https://example.com/autolink";

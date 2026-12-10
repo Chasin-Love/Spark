@@ -59,7 +59,7 @@ Task pinning and archiving no longer write to task meta.
 ## Related Implementation
 
 - Persistence: `packages/services/src/session/taskIndexRepo.ts`
-- Service interface: `packages/services/src/session/zcodeTaskService.ts`
+- Service interface: `packages/services/src/session/forgeTaskService.ts`
 - UI global list: `packages/ui/src/hooks/useGlobalTaskList.ts`
 - UI workspace grouped list: `packages/ui/src/hooks/useWorkspaceTaskLists.ts`
 - Frontend query cache: `packages/ui/src/store/taskQueryCacheStore.ts`

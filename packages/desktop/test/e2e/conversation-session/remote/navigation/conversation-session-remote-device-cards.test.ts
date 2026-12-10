@@ -149,7 +149,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
       const projectId = await browser.execute(
         (path, identity) => {
           const bridge = window as Window & {
-            __zcodeSessionStoreE2E?: {
+            __forgeSessionStoreE2E?: {
               getState(): {
                 getWorkspaceState(
                   path: string,
@@ -158,7 +158,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
               };
             };
           };
-          return bridge.__zcodeSessionStoreE2E?.getState().getWorkspaceState(path, identity)
+          return bridge.__forgeSessionStoreE2E?.getState().getWorkspaceState(path, identity)
             .draftProjectId;
         },
         config.workspacePaths[0],

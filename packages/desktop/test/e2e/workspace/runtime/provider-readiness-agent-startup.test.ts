@@ -100,7 +100,7 @@ describe("Provider/model readiness 只门禁模型执行", () => {
     // Fix reason: sessions-index is the source of truth for activity and details. If workspace CLI startup were fully blocked
     // while the provider is not ready, an existing task-index row could not read its body either; here only read-only topics are allowed,
     // and the write path is still rejected by the gate.
-    await waitForAgentProcessCount(1, { workspaceNameSuffix: "-zcodeproject" });
+    await waitForAgentProcessCount(1, { workspaceNameSuffix: "-forgeproject" });
 
     await switchToElectronRendererTarget(isMainRendererUrl);
     await clickModelSettingsFromMissingBanner();
@@ -137,12 +137,12 @@ describe("Provider/model readiness 只门禁模型执行", () => {
     ).toBeNull();
 
     await switchToElectronRendererTarget(isResourceManagerUrl);
-    await waitForAgentProcessCount(1, { workspaceNameSuffix: "-zcodeproject" });
+    await waitForAgentProcessCount(1, { workspaceNameSuffix: "-forgeproject" });
 
     // Fix reason: read-only sessions-index already started the workspace CLI; provider readiness only upgrades write capability,
     // and within a stable window there can still be only one Agent, preventing the read->write upgrade from creating a duplicate process.
     await browser.pause(1500);
-    expect(await countAgentProcessRows({ workspaceNameSuffix: "-zcodeproject" })).toBe(1);
+    expect(await countAgentProcessRows({ workspaceNameSuffix: "-forgeproject" })).toBe(1);
   });
 });
 

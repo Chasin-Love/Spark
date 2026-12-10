@@ -300,7 +300,7 @@ describe("PERF04 long history streaming", () => {
       browser.execute(
         (expectedQuery, expectedCount, expectedIndex) => {
           const ranges = (CSS as unknown as { highlights: Map<string, Set<Range>> }).highlights.get(
-            "zcode-v4-conversation-find-active",
+            "forge-v4-conversation-find-active",
           );
           const range = ranges?.values().next().value;
           const timeline = document.querySelector<HTMLElement>('[data-testid="v4-timeline"]');
@@ -400,7 +400,7 @@ describe("PERF04 long history streaming", () => {
         const snapshot = await browser.execute(() => {
           const timeline = document.querySelector<HTMLElement>('[data-testid="v4-timeline"]');
           const ranges = (CSS as unknown as { highlights: Map<string, Set<Range>> }).highlights.get(
-            "zcode-v4-conversation-find-active",
+            "forge-v4-conversation-find-active",
           );
           const range = ranges?.values().next().value;
           return {
@@ -431,7 +431,7 @@ describe("PERF04 long history streaming", () => {
               )?.nextElementSibling?.textContent;
               const ranges = (
                 CSS as unknown as { highlights: Map<string, Set<Range>> }
-              ).highlights.get("zcode-v4-conversation-find-active");
+              ).highlights.get("forge-v4-conversation-find-active");
               return (
                 timeline?.textContent?.includes("E2E_FIND_MARKUP") &&
                 counter === `1/${expected}` &&

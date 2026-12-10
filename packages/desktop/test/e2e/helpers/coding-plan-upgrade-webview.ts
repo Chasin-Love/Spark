@@ -158,7 +158,7 @@ export async function triggerCodingPlanWebviewPurchaseComplete(provider: "bigmod
                   if (expectedProvider !== "zai" && expectedProvider !== "bigmodel") {
                     return { ok: false, reason: "invalid-provider", body, readyState, title, url };
                   }
-                  const bridge = window.zcodeBridge;
+                  const bridge = window.forgeBridge;
                   if (!bridge || typeof bridge.notifyPurchaseComplete !== "function") {
                     return { ok: false, reason: "bridge-missing", body, readyState, title, url };
                   }

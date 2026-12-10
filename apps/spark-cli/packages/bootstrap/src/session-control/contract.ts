@@ -1,8 +1,8 @@
 import type { AppSessionControl, AppSessionTrustedContext } from "@spark/session-control/contracts";
-import type { ZCodeProtocolAgentServerContext } from "../zcode-protocol/server-types.js";
+import type { ForgeProtocolAgentServerContext } from "../forge-protocol/server-types.js";
 
 export interface AppSessionControlBindingOptions {
-  requestClient: ZCodeProtocolAgentServerContext["requestClient"];
+  requestClient: ForgeProtocolAgentServerContext["requestClient"];
   sessionId: string;
   workspacePath: string;
   workspaceIdentity?: string;

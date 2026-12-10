@@ -7,7 +7,7 @@
 
 import { Fragment } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
-import type { WorkflowSettingsAmendMeta } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowSettingsAmendMeta } from "@spark/shared/forge-protocol-v4";
 import { useSparkIntl } from "@/i18n/IntlProvider.js";
 import { workflowSettingsChangeSegments } from "./workflowSettingsChange.js";
 

@@ -19,7 +19,7 @@ import { useSparkSessionStore } from "@/store/sparkSessionStore.js";
 import { AssistantCodeCommentFeatureProvider } from "@/AssistantCodeCommentFeatureProvider.js";
 import { projectAssistantCodeComments } from "@/lib/assistantCodeComment.js";
 import { useConversationTimelineFind } from "@/v4/useConversationTimelineFind.js";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import type { ConversationFindMatchState } from "@/v4/legacyChatViewTypes.js";
 import "@/styles.css";
 
@@ -43,7 +43,7 @@ function DraftOwner() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const owner = useDraftConfigControl({
     workspacePath: workspace,
-    provider: "zcode",
+    provider: "forge",
     sessionId,
     sessionConfig: null,
     agentStartupAllowed: false,

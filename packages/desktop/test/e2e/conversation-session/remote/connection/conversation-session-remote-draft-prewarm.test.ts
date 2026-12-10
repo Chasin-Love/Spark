@@ -54,11 +54,11 @@ const REPLY = "REMOTE_DRAFT_PREWARM_REPLY";
 type Address = { path: string; identity?: string };
 type Ack = { type: string; status: string; reasonCode?: string };
 type ProbeWindow = Window & {
-  __zcodeV4CommandAcksE2E?: Ack[];
-  __zcodeTabStoreE2E?: {
+  __forgeV4CommandAcksE2E?: Ack[];
+  __forgeTabStoreE2E?: {
     getState(): { activeWorkspacePath: string; activeWorkspaceIdentity?: string };
   };
-  __zcodeSessionStoreE2E?: {
+  __forgeSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(
         path: string,
@@ -77,20 +77,20 @@ type ProbeWindow = Window & {
 // Read the actual Composer, the workspace owner and the real command receipt together, and do not use a simulated createSession result.
 function readDraft(address?: Address) {
   const w = window as ProbeWindow;
-  const tab = w.__zcodeTabStoreE2E!.getState();
+  const tab = w.__forgeTabStoreE2E!.getState();
   const path = address?.path ?? tab.activeWorkspacePath;
   const identity = address?.identity ?? tab.activeWorkspaceIdentity;
-  const state = w.__zcodeSessionStoreE2E!.getState().getWorkspaceState(path, identity);
+  const state = w.__forgeSessionStoreE2E!.getState().getWorkspaceState(path, identity);
   return {
     path,
     identity,
     activeTaskId: state.activeTaskId,
     projectId: state.draftProjectId ?? null,
-    createAcks: (w.__zcodeV4CommandAcksE2E ?? []).filter((a) => a.type === "createSession"),
+    createAcks: (w.__forgeV4CommandAcksE2E ?? []).filter((a) => a.type === "createSession"),
   };
 }
 function clearAcks() {
-  (window as ProbeWindow).__zcodeV4CommandAcksE2E = [];
+  (window as ProbeWindow).__forgeV4CommandAcksE2E = [];
 }
 
 function assertNoCreateErrors(facts: ReturnType<typeof readDraft>) {
@@ -277,7 +277,7 @@ describe(`${CASE}: 远端草稿先确定项目归属再预热`, () => {
       await row.getByTestId("virtual-project-create-task").click();
       await page!.waitForFunction(
         ({ path, identity, projectId }) => {
-          const state = (window as ProbeWindow).__zcodeSessionStoreE2E
+          const state = (window as ProbeWindow).__forgeSessionStoreE2E
             ?.getState()
             .getWorkspaceState(path, identity);
           return state?.draftProjectId === projectId && !state.activeTaskId;
@@ -363,7 +363,7 @@ describe(`${CASE}: 远端草稿先确定项目归属再预热`, () => {
     // Normal phone navigation explicitly delivers the project; here only the missing ownership is a controlled precondition, and later recovery still goes through the real UI.
     await page.evaluate(({ path, identity }) => {
       (window as ProbeWindow)
-        .__zcodeSessionStoreE2E!.getState()
+        .__forgeSessionStoreE2E!.getState()
         .startDraft(path, undefined, identity, { projectId: null });
     }, address);
     const input = page.getByTestId(TID_V4_COMPOSER_INPUT).first();

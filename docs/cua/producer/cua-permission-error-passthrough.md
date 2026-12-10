@@ -36,7 +36,7 @@ trusted Spark Host may ask the user whether to open onboarding
 - There is no producer-level macOS permission translation branch.
 - There is no consumer-level error text scanning or automatic permission dialog triggered by ordinary errors.
 - `request_access` stays read-only, only reporting the current authorization subject, permission states, and capabilities; it never pops a system dialog itself.
-- A macOS success result carries a strict, versioned permission snapshot in MCP result `_meta["zcode.cua/request-access-status-v1"]`,
+- A macOS success result carries a strict, versioned permission snapshot in MCP result `_meta["forge.cua/request-access-status-v1"]`,
   for trusted Hosts that have verified official-CUA authority to act on; the model-visible JSON
   text stays untouched. The metadata is not emitted on non-macOS, missing fields, or invalid enums.
 - `accessibility=denied|stale` and `screenRecording=denied` are definite missing permissions; `unknown`

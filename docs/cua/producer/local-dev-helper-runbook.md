@@ -11,7 +11,7 @@
 Accessibility + Screen Recording again; every dev iteration round needed manual authorization, badly slowing things down.
 
 **Solution** (z-code repo `scripts/ensure-cua-helper-dev-identity.mjs`): create a self-signed
-certificate `zcode-cua-helper-dev` once and store it in the login keychain; all dev Helpers are signed with it from then on →
+certificate `forge-cua-helper-dev` once and store it in the login keychain; all dev Helpers are signed with it from then on →
 the designated requirement anchors the certificate's public key (stable) instead of the CDHash → **TCC authorization persists across rebuilds**.
 
 **Standard flow** (new machine / first time):

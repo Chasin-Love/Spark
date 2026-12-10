@@ -17,7 +17,7 @@ interface FinalArmsEntry {
 }
 
 interface FinalArmsBridgeWindow extends Window {
-  __zcodeFinalArmsCustomEventsE2E?: {
+  __forgeFinalArmsCustomEventsE2E?: {
     read(): Promise<FinalArmsEntry[]>;
     clear(): Promise<void>;
     configure(request: { suppressedEventNames: string[] }): Promise<void>;
@@ -45,7 +45,7 @@ describe("进程资源遥测 ARMS 角色事件", () => {
 
     const bridgeReady = await browser.execute(
       async (suppressed: string[]) => {
-        const bridge = (window as FinalArmsBridgeWindow).__zcodeFinalArmsCustomEventsE2E;
+        const bridge = (window as FinalArmsBridgeWindow).__forgeFinalArmsCustomEventsE2E;
         if (!bridge) return false;
         // Suppress real reporting and only check the final payload in main's in-memory ring, avoiding E2E posting to production ARMS.
         await bridge.configure({ suppressedEventNames: suppressed });
@@ -61,7 +61,7 @@ describe("进程资源遥测 ARMS 角色事件", () => {
     await browser.waitUntil(
       async () => {
         entries = await browser.execute(async () => {
-          const bridge = (window as FinalArmsBridgeWindow).__zcodeFinalArmsCustomEventsE2E;
+          const bridge = (window as FinalArmsBridgeWindow).__forgeFinalArmsCustomEventsE2E;
           return bridge ? await bridge.read() : [];
         });
         const roles = new Set(

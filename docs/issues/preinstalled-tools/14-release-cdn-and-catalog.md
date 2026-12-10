@@ -8,7 +8,7 @@ Status: in-progress
 
 ## What to build
 
-The resource publisher deploys the verified resources to the CDN, and the built-in catalog fills in relative paths. On 2026-11-06 the user confirmed wiring in the 15 already-uploaded resources, defaulting to only `https://cdn-zcode.z.ai/zcode/preinstalled-tools`; the environment variable override still keeps an ordered candidate list. Once done, users can download the preinstalled tools for their platform.
+The resource publisher deploys the verified resources to the CDN, and the built-in catalog fills in relative paths. On 2026-11-06 the user confirmed wiring in the 15 already-uploaded resources, defaulting to only `https://cdn-forge.z.ai/forge/preinstalled-tools`; the environment variable override still keeps an ordered candidate list. Once done, users can download the preinstalled tools for their platform.
 
 This ticket takes over the real-CDN part of the old ticket [Document tool preinstall 11](../document-tool-preinstall/11-real-resources-and-local-full-chain.md). The first step is done by the publisher (manual); after deployment completes, the Agent writes the catalog and verifies.
 
@@ -25,7 +25,7 @@ This ticket takes over the real-CDN part of the old ticket [Document tool preins
 ## Acceptance criteria
 
 - [ ] An official build can download and install the five macOS arm64 resources from the real CDN.
-- [ ] Only `cdn-zcode.z.ai` is requested by default; when multiple base URLs are explicitly configured, the next candidate is tried in configured order after a failure (PT-10).
+- [ ] Only `cdn-forge.z.ai` is requested by default; when multiple base URLs are explicitly configured, the next candidate is tried in configured order after a failure (PT-10).
 - [x] Each catalog entry's size and SHA-256 match the delivered resources.
 - [ ] GPL component source packages are archived on the CDN, and the addresses in `SOURCES.json` are reachable.
 - [ ] All materials required by 01's conclusion are in place.

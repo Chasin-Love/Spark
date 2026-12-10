@@ -7,7 +7,7 @@ import type {
   CommandAck,
   ConversationRowTarget,
   ConversationSnapshot,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { createUuid, isHighspeedProviderId, type ConversationSelectionText } from "@spark/shared";
 import {
   isConversationSelectionReference,

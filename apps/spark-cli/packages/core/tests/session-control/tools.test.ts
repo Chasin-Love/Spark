@@ -237,7 +237,7 @@ describe("session control production tools", () => {
   // Conversation input source (docs/design/v2/conversation-input-source.md §3): the source is written only by the trusted Host.
   // Session control tools that the model can call never expose source, and an extra one is rejected by the strict input, so the facade is never called.
   it("never lets the model set a conversation input source", async () => {
-    const forged = { kind: "extension", pluginId: "forged@zcode-plugins-example" };
+    const forged = { kind: "extension", pluginId: "forged@forge-plugins-example" };
     for (const kind of ["cli", "app"] as const)
       for (const tool of sessionControlToolsByKind[kind]) {
         expect(

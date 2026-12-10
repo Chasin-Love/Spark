@@ -12,7 +12,7 @@ To keep one log class from exhausting the budget of the other sources, bytes and
 are still processed first. `about.txt` gains truncation counts, splitting skip reasons into non-current-day, hard link, single-file/source/total limits, and so on,
 instead of lumping them into `metadata-policy`. UTF-8/UTF-16 truncation keeps complete characters and records; when no recognizable record exists, the file is skipped.
 
-Crash diagnostics only process, at export time, existing complete log records of `ZCode agent process exited unexpectedly`:
+Crash diagnostics only process, at export time, existing complete log records of `Forge agent process exited unexpectedly`:
 the raw `stderr` is still deleted per the body rules; only an error summary and stack frames are selected from the bounded tail, passed through the shared Agent crash diagnoser
 and feedback redaction to produce the `agentCrash` safe projection, which keeps the error category, error code, summary, location, and fingerprint; it does not keep arbitrary
 stderr object dumps, tool bodies, environment variables, or source lines. The stdout/stderr rules for other logs are not relaxed.

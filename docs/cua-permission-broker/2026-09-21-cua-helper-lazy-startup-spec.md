@@ -4,7 +4,7 @@
 
 - 状态：已实现（MR1/MR2 落地于 feat/cua-helper-lazy-startup + producer feat/win-lazy-fork@5bcdde06）；全部门禁绿（typecheck/lint/architecture/services 单测 3141）；darwin 实机 MC-1/2/3 与 Windows 全链路 MC-4~7/9 待实机验证
 - 日期：2026-09-21
-- 适用范围：Desktop Host（services）、Agent spawn/session 链路、zcode-cua SDK（producer）、
+- 适用范围：Desktop Host（services）、Agent spawn/session 链路、forge-cua SDK（producer）、
   Computer Use Helper
 - 平台：macOS 与 Windows；Linux 不在本规范范围
 - 前置：M7 已在 darwin 落地懒启动基线（spawn 恒注入稳定 socket、SDK 首次 CUA 调用自拉、

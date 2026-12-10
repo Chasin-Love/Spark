@@ -17,7 +17,7 @@
  * The server_name used for legacy-format rewrites and for filling upstream gaps. The AI SDK schema requires it to be a string;
  * downstream does not depend on its value (cards use the constant in core's provider-tool-rounds/cards.ts).
  */
-export const PROVIDER_BUILTIN_TOOL_SERVER_NAME = "zcode-provider-builtin";
+export const PROVIDER_BUILTIN_TOOL_SERVER_NAME = "forge-provider-builtin";
 
 // server_tool_use names @ai-sdk/anthropic 3.0.81 can parse itself stay as-is.
 const SDK_KNOWN_SERVER_TOOL_NAMES = new Set([

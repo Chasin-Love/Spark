@@ -18,7 +18,7 @@ CLI core (apps/spark-cli/packages/core/src/hooks/)
     （durationMs:0, outcome:"blocked"；成功执行的 hook 发 Started/Completed）
         │
         ▼
-Bootstrap 投影 (apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts,
+Bootstrap 投影 (apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/product-projection.ts,
 onHookRunLifecycle)
   onHookRunLifecycle: HookRunBlocked/Completed ⇒ hookInvocation row
   （state:"completed"，row.appended 进会话 rows）

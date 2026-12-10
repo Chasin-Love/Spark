@@ -1,6 +1,6 @@
 # Session fork commit
 
-Based on the stable fork and single-owner rules in [session tool design](../../../../../../../docs/architecture/zcode-app-control-design.md). This is a pure responsibility refactor that keeps the existing behavior, runtime owner, database transaction, message identity and event order, and adds no product operation, protocol field or configuration.
+Based on the stable fork and single-owner rules in [session tool design](../../../../../../../docs/architecture/forge-app-control-design.md). This is a pure responsibility refactor that keeps the existing behavior, runtime owner, database transaction, message identity and event order, and adds no product operation, protocol field or configuration.
 
 `methods/session-fork.ts` is responsible for the runtime entry, the active transcript and stable target selection, and the existing legacy checkpoint fork. This module is responsible for child-local identity pre-allocation of the selected history, building the model/Goal/verifier/notice, the permission check of the complete bundle, and one commit. `buildAtomicConversationForkBundle` provides a synchronous planner with no I/O, so SQLite can reuse the same rules inside the transaction. The public entry is `index.ts` and the type entry is `contract.ts`; the old method file forwards `createForkIdentityMap` and `buildAtomicForkNotice`, so the original callers and tests keep using the original path.
 

@@ -20,7 +20,7 @@ export interface StageOptions {
   appVersion: string;
   /** tsup 产物目录（server-cli.js / server-core.js） */
   distDir: string;
-  /** 既有 CLI/Agent bundle（zcode.cjs，自包含 CJS） */
+  /** 既有 CLI/Agent bundle（forge.cjs，自包含 CJS） */
   agentBundlePath: string;
   /** CLI 内置技能包；不依赖官方插件缓存。 */
   bundledSkillsDir: string;
@@ -52,7 +52,7 @@ export interface StagedRelease {
 }
 
 const POSIX_LAUNCHER = `#!/bin/sh
-# 由 zcode-server staging 生成：定位发行根后用随包 Node 启动 Server CLI。
+# 由 forge-server staging 生成：定位发行根后用随包 Node 启动 Server CLI。
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 exec "$DIR/runtime/node" "$DIR/runtime/server-cli.js" "$@"
 `;
@@ -80,7 +80,7 @@ async function copyDirectoryIfPresent(
     .filter((name) => name !== "superpowers-plugin")
     .sort();
   // Bug 原因：只按 "-plugin" 后缀识别官方插件，会把 checkout 残留的僵尸目录也算进去。CI 用
-  // GIT_CLEAN_FLAGS "-e node_modules/" 跨 job 保留 node_modules，别的分支（例如把 zcode-cua-plugin
+  // GIT_CLEAN_FLAGS "-e node_modules/" 跨 job 保留 node_modules，别的分支（例如把 forge-cua-plugin
   // 改名为 computer-use-plugin 的分支）install 过的插件目录切回来后只剩 node_modules；tracked 文件
   // 全没了，但目录还在。官方插件的 package.json 都是 tracked 文件，以它是否存在判定"该目录属于
   // 当前 checkout"；通过判定的插件仍走下方 fail-closed 校验，不放松对残缺插件的拒绝。
@@ -112,7 +112,7 @@ const PLUGIN_ROOT_PLACEHOLDER_PREFIX = "${SPARK_PLUGIN_ROOT}/";
  * 文件不在 staged 目录里，staging 直接失败，而不是产出残缺 archive。
  */
 async function assertOfficialPluginRuntime(stagedDir: string, name: string): Promise<void> {
-  const manifestPath = join(stagedDir, ".zcode-plugin", "plugin.json");
+  const manifestPath = join(stagedDir, ".forge-plugin", "plugin.json");
   let manifest: {
     mcpServers?: Record<string, { command?: unknown; args?: unknown } | undefined>;
   };
@@ -190,12 +190,12 @@ async function copyNativeTools(
   return copied;
 }
 
-/** 组装 `zcode-server-<os>-<arch>/` 发行目录（spec §7.1）；只做本地组装，不上传、不发布。 */
+/** 组装 `forge-server-<os>-<arch>/` 发行目录（spec §7.1）；只做本地组装，不上传、不发布。 */
 export async function stageRelease(options: StageOptions): Promise<StagedRelease> {
   for (const [name, value] of Object.entries(options.notices)) {
     if (!value.trim()) throw new Error(`Missing distribution notice: ${name}`);
   }
-  const releaseName = `zcode-server-${options.target}`;
+  const releaseName = `forge-server-${options.target}`;
   const outputRoot = resolve(options.outputDir);
   const releaseDir = join(outputRoot, releaseName);
   const runtimeDir = join(releaseDir, "runtime");
@@ -231,10 +231,10 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
   }
   await writeFile(
     join(runtimeDir, "package.json"),
-    `${JSON.stringify({ name: releaseName, private: true, type: "module", zcodeCredentialFormat: SERVER_CREDENTIAL_FORMAT }, null, 2)}\n`,
+    `${JSON.stringify({ name: releaseName, private: true, type: "module", forgeCredentialFormat: SERVER_CREDENTIAL_FORMAT }, null, 2)}\n`,
     "utf8",
   );
-  await cp(options.agentBundlePath, join(runtimeDir, "zcode.cjs"), {
+  await cp(options.agentBundlePath, join(runtimeDir, "forge.cjs"), {
     dereference: true,
   });
   // 修复原因：dynamic-workflows 已迁出插件，按 -plugin 复制会漏带工作流的必需技能。
@@ -313,8 +313,8 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
     const targetDir = join(runtimeDir, "tools/runtime-host");
     await mkdir(targetDir, { recursive: true });
     await cp(
-      join(options.nativeToolsDir, "runtime-host/zcode-runtime-host.exe"),
-      join(targetDir, "zcode-runtime-host.exe"),
+      join(options.nativeToolsDir, "runtime-host/forge-runtime-host.exe"),
+      join(targetDir, "forge-runtime-host.exe"),
     );
   }
   const plugins = await copyDirectoryIfPresent(
@@ -325,7 +325,7 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
   const launcherPath = join(
     releaseDir,
     "bin",
-    options.target.startsWith("win32-") ? "zcode.cmd" : "zcode",
+    options.target.startsWith("win32-") ? "forge.cmd" : "forge",
   );
   await writeFile(launcherPath, POSIX_LAUNCHER, "utf8");
   if (options.target.startsWith("win32-")) {
@@ -356,7 +356,7 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
     },
     {
       id: "agent-runtime",
-      paths: ["runtime/zcode.cjs", "runtime/packages/bundled-skills", "runtime/licenses/agent"],
+      paths: ["runtime/forge.cjs", "runtime/packages/bundled-skills", "runtime/licenses/agent"],
     },
     ...(plugins.length > 0
       ? [

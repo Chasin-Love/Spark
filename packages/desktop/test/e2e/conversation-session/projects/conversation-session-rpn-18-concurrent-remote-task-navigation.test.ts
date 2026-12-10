@@ -664,14 +664,14 @@ async function closeWorkspaceTabs(identities: string[]) {
     await browser.execute((workspaceIdentity) => {
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __forgeTabStoreE2E?: {
             getState(): {
               tabs: Array<{ id: string; workspaceIdentity?: string }>;
               closeTab(id: string, origin?: "user-close"): void;
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__forgeTabStoreE2E;
       const tab = store
         ?.getState()
         .tabs.find((item) => item.workspaceIdentity === workspaceIdentity);

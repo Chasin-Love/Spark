@@ -41,8 +41,8 @@ import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 const MARKER = "E2E_SSH_LEGACY_INSTALL_HANDOFF";
 const PROJECT_DIR = "legacy-install-project";
 // The ordinary failure of LIH-03: the remote PAM first records every authentication attempt, then rejects authentication (not a wait point).
-const AUTH_ATTEMPTS_FILE = "/tmp/zcode-e2e-auth-attempts";
-const AUTH_ATTEMPT_SCRIPT = "/usr/local/bin/zcode-e2e-auth-attempt";
+const AUTH_ATTEMPTS_FILE = "/tmp/forge-e2e-auth-attempts";
+const AUTH_ATTEMPT_SCRIPT = "/usr/local/bin/forge-e2e-auth-attempt";
 const PAM_COUNT_LINE = `auth optional pam_exec.so quiet ${AUTH_ATTEMPT_SCRIPT}`;
 const PAM_DENY_LINE = "auth requisite pam_deny.so";
 const artifactDir = resolve(
@@ -230,7 +230,7 @@ describe(`${MARKER}: 迁移的密码 SSH 项目首次安装`, () => {
       await execInRemoteContainer(container, [
         "sh",
         "-c",
-        `test -e /home/${config.username}/.spark/server/bin/zcode && echo installed || echo absent`,
+        `test -e /home/${config.username}/.spark/server/bin/forge && echo installed || echo absent`,
       ])
     ).stdout.trim();
   }

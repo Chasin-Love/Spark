@@ -14,14 +14,14 @@ Config changes made after the startup connections finish take effect immediately
 ## Timeline (`desktop-e2e-20261105102132133-p44915-45ddc399ec796406`, macOS, load about 33)
 
 ```
-10:23:01.867  task B created, startup connections begin (the official zcode-site plugin is very slow under high load)
+10:23:01.867  task B created, startup connections begin (the official forge-site plugin is very slow under high load)
 10:23:04.620  the new config (adding shared09) reaches task B's config view
               → the session reconcile calls connectConfiguredServers
               → the workspace trust layer's mutate queue: queued behind the startup batch
 10:23:05.719  task B's prompt; 10:23:06.142 ToolSearch returns
-              "No matching deferred tools found. Some MCP servers are still connecting: plugin:zcode-site:sites"
+              "No matching deferred tools found. Some MCP servers are still connecting: plugin:forge-site:sites"
               (without shared09)
-10:23:07.255  zcode-site connects, the startup batch ends
+10:23:07.255  forge-site connects, the startup batch ends
 10:23:07.346  task B only now starts connecting shared09
 ```
 

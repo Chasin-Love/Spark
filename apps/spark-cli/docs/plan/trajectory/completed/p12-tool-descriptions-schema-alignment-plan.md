@@ -289,7 +289,7 @@ Blocker notes:
 
 - root `pnpm typecheck` / `pnpm lint` were blocked by the pnpm deps status check: with no TTY it refuses to clean `node_modules` and exits.
 - `pnpm typecheck` / `pnpm lint` of `apps/spark-cli` were blocked by the local `turbo` shim: `apps/spark-cli/node_modules/turbo/bin/turbo` cannot be found.
-- The broader package `oxlint src tests` hits existing `max-lines` / unused / optional-chaining problems, for example `core/src/workflow/lifecycle.ts`, `core/src/subagent/runner.ts`, `contracts/src/model/index.ts`, `bootstrap/src/zcode-protocol/session-mapper.ts` and so on, which are not P-12 touched files of this round.
+- The broader package `oxlint src tests` hits existing `max-lines` / unused / optional-chaining problems, for example `core/src/workflow/lifecycle.ts`, `core/src/subagent/runner.ts`, `contracts/src/model/index.ts`, `bootstrap/src/forge-protocol/session-mapper.ts` and so on, which are not P-12 touched files of this round.
 
 ### Expected verification commands
 

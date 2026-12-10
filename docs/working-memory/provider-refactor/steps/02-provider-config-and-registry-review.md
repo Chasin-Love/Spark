@@ -65,7 +65,7 @@ Process Provider Registry
       └-- request execution
 ```
 
-Production protocol Entry, Prompt CLI and TUI all start a process-level Registry and pass it into `createZCodeApp()`. With the Registry enabled, the old model list explicitly does not participate in model candidates, and the old `modelCatalog` serves only as first-time migration input. The steady-state responsibilities of the old `ModelProviderService`, OAuth Preset Repo, Catalog Sources and Workspace Provider Catalog have been deleted.
+Production protocol Entry, Prompt CLI and TUI all start a process-level Registry and pass it into `createForgeApp()`. With the Registry enabled, the old model list explicitly does not participate in model candidates, and the old `modelCatalog` serves only as first-time migration input. The steady-state responsibilities of the old `ModelProviderService`, OAuth Preset Repo, Catalog Sources and Workspace Provider Catalog have been deleted.
 
 So the current main problem is not the old Provider Store still deciding execution in the background, but the new facts having to pass through several old interface shapes to reach not-yet-migrated consumers.
 
@@ -95,7 +95,7 @@ patch DTO.
 
 ### The Core no-Registry assembly branch has retired
 
-The final closeout made `providerRegistry` a required dependency of `createZCodeApp`, and migrated the Bootstrap tests, Compact /
+The final closeout made `providerRegistry` a required dependency of `createForgeApp`, and migrated the Bootstrap tests, Compact /
 Memory E2E and Prompt Trajectory. The old `RuntimeModelConfig / ModelCatalog` no longer carries Provider facts for the bare
 App Factory; tests needing custom models explicitly create a test Registry, and protocol Entry keeps using the process Registry.
 
@@ -195,6 +195,6 @@ The recommended post-launch closeout order:
 2. In the Adapter/Reasoning stage, keep converging the AI SDK Runtime Registry projection, avoiding business layers re-understanding `providerOptions`.
 3. After the compatibility window ends, delete the old Personal Config, Account Key and unscoped-accessId migration code.
 
-The Registry dependency of production `createZCodeApp()` has become a required mechanical constraint, and test Harnesses must also explicitly assemble the Registry;
+The Registry dependency of production `createForgeApp()` has become a required mechanical constraint, and test Harnesses must also explicitly assemble the Registry;
 it is no longer a follow-up item. M2 can now enter launch closeout, but "the fact source is unified" must not be miswritten as "all old types and execution
 mechanisms are already deleted". The former already holds; the latter still needs the explicit, measurable retirement steps above.

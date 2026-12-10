@@ -22,7 +22,7 @@ import {
 const roots: string[] = [];
 
 function makeRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), "zcode-hook-script-entry-"));
+  const root = mkdtempSync(join(tmpdir(), "forge-hook-script-entry-"));
   roots.push(root);
   return root;
 }

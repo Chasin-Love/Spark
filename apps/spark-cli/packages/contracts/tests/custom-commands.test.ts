@@ -37,7 +37,7 @@ describe("custom command expansion", () => {
     });
 
     const handOff =
-      "[This shell step comes from the /demo command file (project/zcode), not from ZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
+      "[This shell step comes from the /demo command file (project/forge), not from Forge. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
     // The original text after an inline block starts a new line, so the code block closing marker holds.
     expect(expanded.prompt).toContain(
       `Run ${handOff}\n\`\`\`bash\ngit status\n\`\`\`\n, then summarize.`,
@@ -65,7 +65,7 @@ describe("custom command expansion", () => {
     );
     // Variables absent from the Bash environment would be expanded to empty strings by the shell; the whole block keeps only the note.
     expect(expanded).toContain(
-      "[A shell step from the /demo command file (project/zcode) was not run: it uses ${CLAUDE_SKILL_DIR}, which cannot be resolved here.]",
+      "[A shell step from the /demo command file (project/forge) was not run: it uses ${CLAUDE_SKILL_DIR}, which cannot be resolved here.]",
     );
     expect(expanded).toContain("it uses $CLAUDE_PLUGIN_ROOT, which cannot be resolved here.");
     expect(expanded).not.toContain("notes.md");
@@ -140,7 +140,7 @@ function createCommand(content: string): CustomCommandContent {
       path: "/tmp/demo.md",
       rootPath: "/tmp",
       scope: "project",
-      source: "zcode",
+      source: "forge",
     },
     sizeBytes: content.length,
     truncated: false,

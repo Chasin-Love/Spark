@@ -6,7 +6,7 @@ Status: first stage (macOS, Windows; the darwin / win SEA single-file release ca
 
 When the desktop app starts the CLI (`app-server --stdio`) it injects a set of CUA credentials: the broker socket and the plugin authority.
 The CLI captures them into an in-process snapshot, then injects them in a targeted way into the official `node_repl`; `node_repl` connects to the signed
-`ZCode Computer Use` Helper. When the user runs `zcode` directly in a terminal there is no such set of credentials, `node_repl`
+`Forge Computer Use` Helper. When the user runs `forge` directly in a terminal there is no such set of credentials, `node_repl`
 does not create a CUA runtime, and Computer Use is unavailable.
 
 The external Helper cannot be used by the standalone CLI (measured 2026-11-13):
@@ -27,7 +27,7 @@ spark (top-level CLI, darwin or win32, no host credentials received)
   ▼
 bootstrap ── same as desktop: injects the credentials into the env of the official node_repl
   ▼
-spark __zcode-plugin-host → node_repl-host
+spark __forge-plugin-host → node_repl-host
   │ socket == "in-process"
   ├─ first CUA call: startInProcessComputerUseBroker (this process, random socket)
   └─ createComputerUseRuntime ── unix socket / named pipe ──▶ same-process broker
@@ -38,7 +38,7 @@ macOS TCC principal: the terminal App that launched spark; Windows has no TCC
 
 When all of the following conditions are met, the CLI self-signs a credential group:
 
-1. Top-level CLI process: not a protocol server (`app-server` / `agent-server` / storage migration), not `__zcode-plugin-host`;
+1. Top-level CLI process: not a protocol server (`app-server` / `agent-server` / storage migration), not `__forge-plugin-host`;
 2. `process.platform` is `darwin` or `win32`;
 3. No host credentials were captured after entry cleaning.
 
@@ -56,7 +56,7 @@ restore logic need no change.
 
 - The native addon is loaded and listening only on the first CUA call; reused afterwards. A startup failure is not cached, and is retried on the next call.
 - socket: `mintBrokerSocketPath()`. On macOS it is a randomly named unix socket in a user-private 0700 directory; on Windows it is a randomly named named
-  pipe (`\\.\pipe\zcode-cua-helper-<hex>`). One per `node_repl` process, with no conflict between them.
+  pipe (`\\.\pipe\forge-cua-helper-<hex>`). One per `node_repl` process, with no conflict between them.
 - No peer validation is installed, and there is no token handshake. This is an accepted risk, not "no risk"; see "Security Boundary and Accepted Risk".
 - No socket singleton lock and no idle self-exit; the lifecycle follows the `node_repl` process, and it stops on `dispose`.
 - No `process.exit` / signal handlers are registered: the host process lifecycle is managed by `node_repl`.
@@ -159,11 +159,11 @@ plugin; the linux target does not embed it, behavior unchanged. The plugin seed 
 
 macOS：
 
-1. `xattr -d com.apple.quarantine ./zcode && chmod +x ./zcode` (the SEA only has an ad-hoc signature);
-2. `./zcode login`；
+1. `xattr -d com.apple.quarantine ./forge && chmod +x ./forge` (the SEA only has an ad-hoc signature);
+2. `./forge login`；
 3. In System Settings, turn on "Accessibility" and "Screen Recording" for the terminal App that runs spark, and restart the terminal.
 
-Windows: use directly after `.\zcode.exe login`; when SmartScreen blocks it, choose "Run anyway".
+Windows: use directly after `.\forge.exe login`; when SmartScreen blocks it, choose "Run anyway".
 
 ## To Do
 
@@ -178,4 +178,4 @@ Windows: use directly after `.\zcode.exe login`; when SmartScreen blocks it, cho
 - CLI: the protocol server and plugin-host do not self-sign.
 - SEA: the seed of darwin / win targets contains `native/ax_native.node` and sharp; linux does not contain `computer-use`; the build fails when the addon architecture does not match.
 - Windows: on a real Windows, call `list_apps` / `get_app_state` / click with the `js` tool of the node_repl MCP (the preview VM cannot reach the model interface, so it does not go through the model). **Not yet done.**
-- End to end: run `zcode` in a terminal (once with source and once with the SEA binary), and let the model call `list_apps` / `get_app_state`.
+- End to end: run `forge` in a terminal (once with source and once with the SEA binary), and let the model call `list_apps` / `get_app_state`.

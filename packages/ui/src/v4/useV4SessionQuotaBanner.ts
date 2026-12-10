@@ -3,7 +3,7 @@ import { buildStartPlanEntitlementOptions } from "@/lib/startPlanEntitlementOpti
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { BUILTIN_MODEL_PROVIDER_IDS, isStartPlanModelProviderId } from "@spark/shared";
 import type { IUsageStatsService } from "@spark/services";
-import type { SessionErrorInfo, SessionPhase } from "@spark/shared/zcode-protocol-v4";
+import type { SessionErrorInfo, SessionPhase } from "@spark/shared/forge-protocol-v4";
 import { useUsageEntitlementWithService } from "@/hooks/useUsageEntitlement.js";
 import {
   resolveGlmQuotaBannerBusinessCode,

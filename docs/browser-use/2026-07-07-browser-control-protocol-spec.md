@@ -17,8 +17,8 @@
 
 ## 3. Protocol method interaction/browserExecute
 
-`packages/shared/src/zcode-protocol/index.ts`：
-- `zcodeProtocolMethods` gains `interactionBrowserExecute: "interaction/browserExecute"` (under interaction/, an agent→app reverse request, not a session method).
+`packages/shared/src/forge-protocol/index.ts`：
+- `forgeProtocolMethods` gains `interactionBrowserExecute: "interaction/browserExecute"` (under interaction/, an agent→app reverse request, not a session method).
 - New schema (paired + type):
   ```ts
   sparkBrowserExecuteParamsSchema = z.object({
@@ -36,8 +36,8 @@
     elapsedMs: z.number().nonnegative(),
   }).strict();
   ```
-  Note: the protocol file has historically been schema self-contained: `zcodeBrowserCommandSchema` is defined directly here (isomorphic to browser-use/commands.ts, with a keep-in-sync comment + round-trip test against drift); or imported from browser-use/commands. Prefer importing for reuse.
-- The contract table `zcodeProtocolSessionMethodContracts` gains `[interactionBrowserExecute]: { params, result }`.
+  Note: the protocol file has historically been schema self-contained: `forgeBrowserCommandSchema` is defined directly here (isomorphic to browser-use/commands.ts, with a keep-in-sync comment + round-trip test against drift); or imported from browser-use/commands. Prefer importing for reuse.
+- The contract table `forgeProtocolSessionMethodContracts` gains `[interactionBrowserExecute]: { params, result }`.
 
 ## 4. BrowserControlPort (agent-side port)
 
@@ -57,7 +57,7 @@
 ## 5. Port injection chain (same path as executionPort)
 
 `browserControlPort` passes through the whole chain exactly like `executionPort`:
-- `ZCodeAppOptions` (`bootstrap/src/app/types.ts`) gains `browserControlPort?: BrowserControlPort` (optional; when absent, agent.browsers reports unavailable).
+- `ForgeAppOptions` (`bootstrap/src/app/types.ts`) gains `browserControlPort?: BrowserControlPort` (optional; when absent, agent.browsers reports unavailable).
 - `create-app.ts` passes `options.browserControlPort` into the agent-runtime deps (mirroring executionPort at lines 220/346/394/437).
 - `ToolExecutionContext` (`core/src/tool/types.ts`) gains `browserControlPort?`; `call-runner.ts`/`impl.ts`/`agent-runtime.ts` pass it through when assembling context (mirroring executionPort).
 - T6's node_repl handler picks it up from `context.browserControlPort` and injects it into the browser-client's `execute`.
@@ -65,7 +65,7 @@
 ## 6. Verification points (T3 unit tests)
 
 - `browserCommandSchema` parse/reject (each method + strict rejects extra fields).
-- `zcodeBrowserExecuteParamsSchema`/`ResultSchema` round-trip (construct → parse → identical).
-- Method table entry exists: `zcodeProtocolMethods.interactionBrowserExecute === "interaction/browserExecute"`; the contract table holds the entry and params/result are zod schemas.
+- `forgeBrowserExecuteParamsSchema`/`ResultSchema` round-trip (construct → parse → identical).
+- Method table entry exists: `forgeProtocolMethods.interactionBrowserExecute === "interaction/browserExecute"`; the contract table holds the entry and params/result are zod schemas.
 - If the protocol command schema and browser-use/commands are declared separately: one round-trip test proves both parse the same object identically (drift guard).
 - typecheck: the whole chain compiles after SparkAppOptions/ToolExecutionContext gain the fields.

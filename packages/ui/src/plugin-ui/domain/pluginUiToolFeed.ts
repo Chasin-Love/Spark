@@ -1,6 +1,6 @@
 import type { McpAppsToolResultPayload } from "@spark/shared/mcp-apps";
 import { MCP_APPS_TRUNCATED_META_KEY } from "@spark/shared/mcp-apps";
-import type { ConversationRow, ToolCallRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow, ToolCallRow } from "@spark/shared/forge-protocol-v4";
 import type { PluginUiPresentation } from "../contract.js";
 import { parseJsonText, readPluginUiPresentation } from "./readPluginUiPresentation.js";
 
@@ -51,7 +51,7 @@ export function buildPluginUiToolResult(
       : [];
   const baseMeta =
     typeof meta === "object" && meta !== null ? (meta as Record<string, unknown>) : {};
-  // H12: over-limit fields have been omitted by the agent; the page learns this from _meta["zcode/truncated"].bytes and can refetch with tools/call.
+  // H12: over-limit fields have been omitted by the agent; the page learns this from _meta["forge/truncated"].bytes and can refetch with tools/call.
   const mergedMeta = presentation.truncated
     ? { ...baseMeta, [MCP_APPS_TRUNCATED_META_KEY]: { bytes: presentation.truncatedBytes ?? 0 } }
     : baseMeta;

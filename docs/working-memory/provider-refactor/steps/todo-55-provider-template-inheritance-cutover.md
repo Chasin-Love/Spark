@@ -604,7 +604,7 @@ createPersonalProvider({
 在测试和生产代码之前，先把本 Todo 已裁决语义写回当前事实文档与 Feature Graph，至少覆盖：
 
 - `design.md`、`configuration.md`、`provider-and-model-configuration-overview.md`；
-- `zcode-builtin-provider-config.md`、`model-membership-and-enablement.md`、`settings.md`；
+- `forge-builtin-provider-config.md`、`model-membership-and-enablement.md`、`settings.md`；
 - `request-compatibility-and-access-protocols.md` 中固定 API Provider / Account Type 边界；
 - Feature Graph 中普通 Built-in placement、Provider enabled、Family 按量 API 与 Welcome 固定 Provider seed。
 

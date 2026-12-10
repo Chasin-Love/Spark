@@ -13,16 +13,16 @@ import type { McpAppsToolVisibility } from "@spark/shared/mcp-apps";
 import {
   SPARK_PLUGIN_MENTION_ERROR_CODES,
   sparkPluginsMentionItemsResultSchema,
-  zcodeProtocolErrorCodes,
-  zcodeProtocolMethods,
+  forgeProtocolErrorCodes,
+  forgeProtocolMethods,
 } from "@spark/shared";
 import { DefaultRuntimeConfig } from "@spark/contracts";
 import { createSessionFacade } from "../src/app/session-facade.js";
-import { getPluginMentionItems } from "../src/zcode-protocol/plugin-mention-items.js";
+import { getPluginMentionItems } from "../src/forge-protocol/plugin-mention-items.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  ForgeProtocolAgentServerContext,
+  ForgeProtocolSessionRecord,
+} from "../src/forge-protocol/server-types.js";
 
 const SESSION_ID = "sess_mention";
 const PLUGIN_ID = "gitlab@mkt";
@@ -37,7 +37,7 @@ const MAX_ITEMS = 50;
 const MAX_INSERT_TEXT = 4000;
 
 interface Stub {
-  context: ZCodeProtocolAgentServerContext;
+  context: ForgeProtocolAgentServerContext;
   callTool: ReturnType<typeof vi.fn>;
   debug: ReturnType<typeof vi.fn>;
 }
@@ -81,13 +81,13 @@ function createStub(input: {
         toolName === TOOL ? (visibility[serverName] ?? null) : null,
       callMcpToolForUi: callTool,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as ForgeProtocolSessionRecord;
   return {
     context: {
       deps: {},
       logger,
       sessions: new Map([[SESSION_ID, record]]),
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as ForgeProtocolAgentServerContext,
     callTool,
     debug,
   };
@@ -103,14 +103,14 @@ const params = (overrides: Record<string, unknown> = {}) => ({
 
 describe("plugins/mentionItems", () => {
   it("registers the method name", () => {
-    expect(zcodeProtocolMethods.pluginsMentionItems).toBe("plugins/mentionItems");
+    expect(forgeProtocolMethods.pluginsMentionItems).toBe("plugins/mentionItems");
   });
 
   it("1. rejects a session that is not in memory without calling any tool", async () => {
     const stub = createStub({});
     await expect(
       getPluginMentionItems(stub.context, params({ sessionId: "sess_missing" })),
-    ).rejects.toMatchObject({ code: zcodeProtocolErrorCodes.sessionUnavailable });
+    ).rejects.toMatchObject({ code: forgeProtocolErrorCodes.sessionUnavailable });
     expect(stub.callTool).not.toHaveBeenCalled();
   });
 

@@ -32,7 +32,7 @@ element write -> producer native dispatch
     v                v
 action_sent=false   never replay from native error
 
-zcode-cua MCP result -> official authority gate
+forge-cua MCP result -> official authority gate
     |
     +-- image_ref + image: final-raster protection remains special and fail-closed
     +-- action_receipt/text/structuredContent: generic MCP result projection and budget
@@ -65,8 +65,8 @@ zcode-cua MCP result -> official authority gate
 
 | State/fact                            | Display owner                | Authoritative owner           | Commit sink                            | Persistence/cache                |
 | ------------------------------------- | ---------------------------- | ----------------------------- | -------------------------------------- | -------------------------------- |
-| `state_id` and mutation epoch          | explicit observation result  | `zcode-cua` transport session | `get_app_state` / frame-producing tools | producer in-memory session       |
-| broker/Helper dispatch fact           | CUA action receipt           | `zcode-cua` + signed Helper   | per-server MCP/Broker RPC               | existing tool result/session history |
+| `state_id` and mutation epoch          | explicit observation result  | `forge-cua` transport session | `get_app_state` / frame-producing tools | producer in-memory session       |
+| broker/Helper dispatch fact           | CUA action receipt           | `forge-cua` + signed Helper   | per-server MCP/Broker RPC               | existing tool result/session history |
 | receipt text/structuredContent projection   | provider tool-result history | generic MCP bridge            | tool executor serialization             | existing tool result/session history |
 | UI tool lifecycle                     | conversation row             | existing session event/projection | generic MCP tool lifecycle             | existing conversation persistence    |
 
@@ -104,7 +104,7 @@ zcode-cua MCP result -> official authority gate
 ## Verification Results
 
 All results below use Node `24.14.0`. The producer has been merged
-[`zcode-cua!533`](https://git.example.invalid/codegeex/zcode-cua/-/merge_requests/533) into
+[`forge-cua!533`](https://git.example.invalid/codegeex/forge-cua/-/merge_requests/533) into
 `main`; the Spark consumer pins exactly the reviewed source commit from before the merge
 `589dc68d4127457ca3d48bb9894cabae393e9668`, not guessing the implementation source from semver.
 
@@ -118,7 +118,7 @@ All results below use Node `24.14.0`. The producer has been merged
 | wrapper/provenance           | 13/13; host authority 1/1                                                      | version, skill bytes, producer SHA and runtime contract consistent         |
 | Spark full unit tests               | 1309 files passed, 1 skipped; 11475 passed, 12 skipped                         | full regression of consumer and product chain passed                                            |
 | Spark static gates               | root typecheck passed; CLI 24/24 typecheck; root lint 0 error, 38 pre-existing warnings | this change added no new lint error                                                                  |
-| standalone MCP                     | 30 tools; initialize, request_access, list_apps, Chrome full state succeeded       | `zcode-cua@0.5.6` can be used directly over stdio without the Spark wrapper                                   |
+| standalone MCP                     | 30 tools; initialize, request_access, list_apps, Chrome full state succeeded       | `forge-cua@0.5.6` can be used directly over stdio without the Spark wrapper                                   |
 
 The standalone MCP also verified the failure path: when the Godot AX tree does not finish within the 8-second traversal budget it safely returns an error, with no action
 dispatched; the currently installed new Dev Helper has not yet been granted macOS Screen Recording permission, so in the consumer environment the

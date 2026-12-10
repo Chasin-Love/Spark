@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import type { SparkTaskListItem } from "@spark/services";
 import type { SparkTaskMeta } from "@spark/shared";
-import { matchesTaskListMembershipKind } from "@spark/shared/zcode-protocol-v4";
+import { matchesTaskListMembershipKind } from "@spark/shared/forge-protocol-v4";
 import { mergeTaskMetaCandidates } from "@/lib/sparkTaskMetaMerge.js";
 import { compareSparkTaskListItems } from "@/lib/taskListOrdering.js";
 import { getTaskListRowActivity, mergeTaskListMembershipFields } from "@/v4/taskListRowActivity.js";

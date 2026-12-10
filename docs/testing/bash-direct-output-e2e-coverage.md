@@ -176,7 +176,7 @@ Terminal fixture 同步补齐本 case 的自动标题响应，避免隔离回放
 | `node-execution-adapter-run.ts`               | 192、314                                                   | open 完成后的取消窗口、spawn error；由执行层确定性测试补充                                         |
 | 同上                                          | 278–280、284–287、298、300、306、312                       | 通用 pipe progress / drain / collector close                                                       |
 | `output-collector.ts`                         | 81–83、88、133、141、171                                   | 通用 collector 保留分支，普通 Bash 不再创建 collector                                              |
-| `packages/shared/src/zcode-protocol/index.ts` | 141、144–146                                               | 旧协议结果校验；V4 Desktop 入口不触发。CLI/Host/Main 中均未命中                                    |
+| `packages/shared/src/forge-protocol/index.ts` | 141、144–146                                               | 旧协议结果校验；V4 Desktop 入口不触发。CLI/Host/Main 中均未命中                                    |
 
 仅为共享 pipe 选取的既有 `HK-LC-01` 在 `bash-output-compat-r5-20260908` 中完成了
 stdin/输出及 provider-visible Hook context 断言，随后因 UI 在英文环境显示 `Hooks`、

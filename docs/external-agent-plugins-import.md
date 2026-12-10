@@ -30,7 +30,7 @@ Gemini is not supported, and user-level or project-level `.agents/plugins` is no
 
 - A plugin candidate is a directory containing a manifest.
 - Manifest priority:
-  1. `.zcode-plugin/plugin.json`
+  1. `.forge-plugin/plugin.json`
   2. `.claude-plugin/plugin.json`
   3. `.codex-plugin/plugin.json`
 - The manifest must be a JSON object, and `name` a non-empty string; when `version` cannot be read, it is not shown.
@@ -65,6 +65,6 @@ Gemini is not supported, and user-level or project-level `.agents/plugins` is no
 ## Verification
 
 - Cover missing directories, empty directories, same-name skips, user-level import, workspace-level import, and copy/symlink modes.
-- Cover both `.zcode-plugin/plugin.json` and `.claude-plugin/plugin.json` manifests.
+- Cover both `.forge-plugin/plugin.json` and `.claude-plugin/plugin.json` manifests.
 - UI coverage: the import button, the dialog source list, and refresh after import completion.
 - Must run `pnpm typecheck` and `pnpm lint`.

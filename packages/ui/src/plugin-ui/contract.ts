@@ -6,7 +6,7 @@ import type {
   PluginUiScopeRef,
 } from "@spark/shared/mcp-apps";
 import { buildPluginSandboxScopeId } from "@spark/shared/mcp-apps";
-import type { AttachmentRef, ConversationInputSource } from "@spark/shared/zcode-protocol-v4";
+import type { AttachmentRef, ConversationInputSource } from "@spark/shared/forge-protocol-v4";
 import type { ReactNode } from "react";
 import type { PluginUiImageBlock } from "./domain/pluginUiImageBlocks.js";
 

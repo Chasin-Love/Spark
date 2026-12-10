@@ -2801,7 +2801,7 @@ function mcpRequestMeta(request: McpCallToolRequest): Record<string, unknown> {
   };
   return {
     ...requestContext,
-    "com.zcode/request-context": requestContext,
+    "com.forge/request-context": requestContext,
   };
 }
 
@@ -2903,7 +2903,7 @@ function resolveAuthorizationCodeOAuthConfig(
 function isOfficialAuthConfig(config: McpServerConfig): boolean {
   return (
     (config.type === "http" || config.type === "stdio") &&
-    config.auth?.type === "zcode_official" &&
+    config.auth?.type === "forge_official" &&
     config.auth.provider === "jwt_token" &&
     config.official !== undefined
   );

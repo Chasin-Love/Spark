@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { gateVendorOrigin, INERT_ENDPOINT_ORIGIN, isVendorHost } from "../src/zcodeEndpoint.js";
+import { gateVendorOrigin, INERT_ENDPOINT_ORIGIN, isVendorHost } from "../src/forgeEndpoint.js";
 
 describe("one vendor host list for every gate (v135)", () => {
   it("covers z.ai, bigmodel.cn, zhipuai.cn and codegeex.cn, with subdomains", () => {
     for (const h of [
-      "https://zcode.z.ai", "https://api.z.ai", "https://open.bigmodel.cn", "https://bigmodel.cn",
+      "https://forge.z.ai", "https://api.z.ai", "https://open.bigmodel.cn", "https://bigmodel.cn",
       "https://open.zhipuai.cn", "https://cdn.codegeex.cn", "https://codegeex.cn",
     ]) expect(isVendorHost(h)).toBe(true);
   });

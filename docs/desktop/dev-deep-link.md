@@ -4,11 +4,11 @@
 
 - Current-facts spec, dated 2026-09-09.
 - Target scenario: run `pnpm dev:desktop:test` first, then click "去 Spark 继续" (continue in Spark) on the live test Share page.
-- The live Share page and the `zcode://share/import` protocol stay unchanged.
+- The live Share page and the `forge://share/import` protocol stay unchanged.
 
 ## Problem boundary
 
-The live Share CTA can only produce a stable `zcode://share/import?code=...`. Protocol handling on macOS is decided by
+The live Share CTA can only produce a stable `forge://share/import?code=...`. Protocol handling on macOS is decided by
 LaunchServices, which cannot tell which terminal started the project through pnpm.
 
 The current `pnpm dev:desktop:test` launches `node_modules/electron/dist/Electron.app` directly. This raw
@@ -17,17 +17,17 @@ Electron bundle's `Info.plist` has no `CFBundleURLTypes`, so the handler registe
 
 ## Plan
 
-Prepare a local `ZCode Dev.app` bundle only in the macOS Dev launch script:
+Prepare a local `Forge Dev.app` bundle only in the macOS Dev launch script:
 
 1. Using the current checkout's Electron runtime as the source, prepare a copy under `.codex-runtime/desktop-dev/`.
 2. Modify only the copy's `Info.plist`, writing:
-   - `CFBundleIdentifier=dev.zcode.app.development`；
-   - `CFBundleName/CFBundleDisplayName=ZCode Dev`；
-   - the `zcode` scheme in `CFBundleURLTypes`.
+   - `CFBundleIdentifier=dev.forge.app.development`；
+   - `CFBundleName/CFBundleDisplayName=Forge Dev`；
+   - the `forge` scheme in `CFBundleURLTypes`.
 3. Still launch the copy with the `packages/desktop` directory as Electron's dev entry, keeping Vite, HMR,
    `ELECTRON_RENDERER_URL`, `SPARK_ENV`, and the existing single-instance lock semantics.
 4. The existing main process keeps calling `registerDeepLinkProtocol`; since the current process now comes from the Dev bundle carrying the
-   `zcode` declaration, LaunchServices registers the Dev bundle, not raw Electron.
+   `forge` declaration, LaunchServices registers the Dev bundle, not raw Electron.
 5. `open-url`, `second-instance`, ShareImport delivery, and import persistence logic are unchanged.
 
 ## Event order
@@ -54,10 +54,10 @@ pnpm dev:desktop:test
 
 ## Acceptance criteria
 
-1. The `pnpm dev:desktop:test` launch log records the Dev bundle path and successful `zcode` registration.
-2. macOS LaunchServices' `zcode` handler points at `dev.zcode.app.development`, not
+1. The `pnpm dev:desktop:test` launch log records the Dev bundle path and successful `forge` registration.
+2. macOS LaunchServices' `forge` handler points at `dev.forge.app.development`, not
    `com.github.electron`。
-3. The live Share page still shows the original CTA and the original `zcode://share/import` href.
+3. The live Share page still shows the original CTA and the original `forge://share/import` href.
 4. Clicking the CTA with Dev already running shows no Electron default page, and the existing Dev window receives `ShareImport`.
-5. The Dev endpoint is `https://zcode.z.ai`, and import requests match the page environment.
+5. The Dev endpoint is `https://forge.z.ai`, and import requests match the page environment.
 6. The existing deep-link parser/route unit tests keep passing.

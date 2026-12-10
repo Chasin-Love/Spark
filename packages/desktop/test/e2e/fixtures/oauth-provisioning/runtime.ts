@@ -17,7 +17,7 @@ if (!base?.includes("oauth-provisioning-e2e-"))
 const configDir = join(base, ".spark", "v2");
 const personalConfigFilePath = join(configDir, "provider_config.json");
 const configRuntime = createProviderConfigRuntime({
-  sparkBuiltinFilePath: resolve("../../config/provider/zcode-builtin.json"),
+  sparkBuiltinFilePath: resolve("../../config/provider/forge-builtin.json"),
   personalFilePath: personalConfigFilePath,
   watch: false,
   personalPollingIntervalMs: false,
@@ -59,7 +59,7 @@ store.updateMany = async (changes, options) => {
     await update({
       ...changes,
       "oauth:session_revision": "e2e-concurrent-revision",
-      zcodejwttoken: "e2e-concurrent-primary",
+      forgejwttoken: "e2e-concurrent-primary",
     });
   }
   throw new Error("e2e failure after atomic credential write");

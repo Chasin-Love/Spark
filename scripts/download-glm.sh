@@ -26,7 +26,7 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-GLM_RUNTIME_VERSION="$(node -e "const fs=require('fs');const source=fs.readFileSync('$REPO_ROOT/packages/shared/src/zcode-agent-runtime.ts','utf8');const match=source.match(/version:\\s*['\"]([^'\"]+)['\"]/);if(!match){throw new Error('Unable to parse ZCode Agent runtime version');}process.stdout.write(match[1]);")"
+GLM_RUNTIME_VERSION="$(node -e "const fs=require('fs');const source=fs.readFileSync('$REPO_ROOT/packages/shared/src/forge-agent-runtime.ts','utf8');const match=source.match(/version:\\s*['\"]([^'\"]+)['\"]/);if(!match){throw new Error('Unable to parse Forge Agent runtime version');}process.stdout.write(match[1]);")"
 LOCAL_PLATFORM="${SPARK_TARGET_OS:-$(uname -s | tr '[:upper:]' '[:lower:]')}"
 LOCAL_ARCH="${SPARK_TARGET_ARCH:-$(uname -m)}"
 
@@ -55,12 +55,12 @@ if [ "$PLATFORM" = "win32" ]; then
   BINARY_NAME="spark-agent.exe"
 fi
 
-# Bugfix: GLM binaries are released per zcode-cli version, so the default download directory must follow glm.version in the shared runtime.
-DOWNLOAD_BASE_URL="${GLM_BINARY_DOWNLOAD_BASE_URL:-http://${INTRANET_MACHINE_HOST}:12345/zcode/deps/zcode-cli-${GLM_RUNTIME_VERSION}}"
-# Bugfix: the Windows artifact naming was restored to zcode-windows-*.exe, avoiding continued requests for the wrong filename.
-DOWNLOAD_NAME="zcode-${PLATFORM}-${ARCH}"
+# Bugfix: GLM binaries are released per forge-cli version, so the default download directory must follow glm.version in the shared runtime.
+DOWNLOAD_BASE_URL="${GLM_BINARY_DOWNLOAD_BASE_URL:-http://${INTRANET_MACHINE_HOST}:12345/forge/deps/forge-cli-${GLM_RUNTIME_VERSION}}"
+# Bugfix: the Windows artifact naming was restored to forge-windows-*.exe, avoiding continued requests for the wrong filename.
+DOWNLOAD_NAME="forge-${PLATFORM}-${ARCH}"
 if [ "$PLATFORM" = "win32" ]; then
-  DOWNLOAD_NAME="zcode-windows-${ARCH}.exe"
+  DOWNLOAD_NAME="forge-windows-${ARCH}.exe"
 fi
 DOWNLOAD_URL="${DOWNLOAD_BASE_URL}/${DOWNLOAD_NAME}"
 

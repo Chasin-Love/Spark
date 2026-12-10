@@ -281,7 +281,7 @@ This response omits only the two confirmed fields. The case asserts:
 Add `openai-responses-compact` to `CASE_NAMES`, `FAKE_CASE_NAMES` and `suite-cases.mjs`; add to the README:
 
 ```bash
-pnpm --filter zcode-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs \
+pnpm --filter forge-cli exec tsx ../../apps/spark-cli/e2e/compact-microcompact/run.mjs \
   --case=openai-responses-compact
 ```
 
@@ -291,7 +291,7 @@ Run:
 
 ```bash
 pnpm --dir apps/spark-cli build
-pnpm --filter zcode-cli exec tsx \
+pnpm --filter forge-cli exec tsx \
   ../../apps/spark-cli/e2e/compact-microcompact/run.mjs \
   --case=openai-responses-compact
 pnpm audit:conversation-session-coverage

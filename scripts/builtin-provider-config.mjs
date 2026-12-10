@@ -41,7 +41,7 @@ export async function resolveBuiltinProviderBuildEnvironment({
 /** @param {{root?: string, env?: Record<string, string | undefined>}} options */
 export async function loadBuiltinProviderConfig({ root = repositoryRoot, env = process.env } = {}) {
   const environment = await resolveBuiltinProviderBuildEnvironment({ root, env });
-  const filename = environment === "production" ? "zcode-builtin.json" : "zcode-builtin.test.json";
+  const filename = environment === "production" ? "forge-builtin.json" : "forge-builtin.test.json";
   const sourcePath = resolve(root, "config/provider", filename);
   try {
     const content = await readFile(sourcePath, "utf8");
@@ -49,7 +49,7 @@ export async function loadBuiltinProviderConfig({ root = repositoryRoot, env = p
     // tsx only lets build tooling load repository TS; it does not enter the product bundle, and the validation rules are not duplicated.
     // The drive letter of a Windows absolute path is treated as a protocol by ESM; converting to a file URL gives all platforms the same loading entry.
     const { decodeSparkBuiltinRelease } = await tsImport(
-      pathToFileURL(resolve(repositoryRoot, "packages/provider-node/src/zcode-builtin-release.ts"))
+      pathToFileURL(resolve(repositoryRoot, "packages/provider-node/src/forge-builtin-release.ts"))
         .href,
       import.meta.url,
     );
@@ -67,6 +67,6 @@ export async function stageBuiltinProviderConfig({ directory, ...options }) {
   const config = await loadBuiltinProviderConfig(options);
   await mkdir(directory, { recursive: true });
   // Bootstrap may reuse the JS, but it must not also reuse the previous environment's / previous version's standalone configuration resources.
-  await writeFile(resolve(directory, "zcode-builtin.json"), config.content, "utf8");
+  await writeFile(resolve(directory, "forge-builtin.json"), config.content, "utf8");
   return config;
 }

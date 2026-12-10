@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 在 Settings 面板新增用户级 subagent 管理界面，支持全局 user agents 的查看、创建、编辑、删除、启用和禁用，并保证 GUI 写出的 Markdown 被当前 zcode-cli runtime 真实加载和消费。
+**Goal:** 在 Settings 面板新增用户级 subagent 管理界面，支持全局 user agents 的查看、创建、编辑、删除、启用和禁用，并保证 GUI 写出的 Markdown 被当前 forge-cli runtime 真实加载和消费。
 
 **Architecture:** 先把 subagent 的用户级文件路径、profile 字段、启用状态从 UI/service 的临时实现收敛到 runtime 实际消费的边界，再接入 Settings UI。P0 只管理 global/user agents；workspace/project agents、plugin agents、structured MCP object editor 和 provider-visible agent 列表载体调整都不进入本计划。
 
-**Tech Stack:** TypeScript、React、Zustand、@spark/services、@spark/shared、zcode-cli bootstrap/core、Vitest、Tailwind semantic tokens、现有 Settings 页面组件。
+**Tech Stack:** TypeScript、React、Zustand、@spark/services、@spark/shared、forge-cli bootstrap/core、Vitest、Tailwind semantic tokens、现有 Settings 页面组件。
 
 ## Global Constraints
 
 - P0 只支持用户级/global subagent 管理；不支持工作区级创建/编辑。
 - 用户级 agent Markdown 的默认运行时根目录是 `~/.spark/agents`，不是 `~/.spark/cli/agents`。
-- GUI 的 enabled/disabled 状态必须被 zcode-cli runtime 启动时消费；不能只影响 Settings 列表或 mention 面板。
+- GUI 的 enabled/disabled 状态必须被 forge-cli runtime 启动时消费；不能只影响 Settings 列表或 mention 面板。
 - built-in agents `general-purpose` 和 `Explore` 在 P0 只读展示，不支持编辑/删除。
 - workspace/project agents 如果需要继续供 mention 使用，必须从 runtime 实际路径 `<workspace>/.spark/agents` 读取；Settings P0 不提供编辑入口。
 - 不让 `packages/services` 直接依赖 `@spark/core` 或 runtime 具体实现。
@@ -61,7 +61,7 @@
   - 加载 user/project Markdown 后过滤 disabled user profiles。
   - 保持 project profiles 继续加载，但 P0 UI 不管理它们。
 - Modify: `apps/spark-cli/packages/bootstrap/src/app/create-app.ts`
-  - 如果需要，把 state file path 或 disabled set 传入 `loadZCodeAgentProfiles`。
+  - 如果需要，把 state file path 或 disabled set 传入 `loadForgeAgentProfiles`。
 - Modify: `apps/spark-cli/packages/core/src/subagent/profile.ts`
   - 如需暴露 builtin summary helper，保持 core 内部，不让 service 依赖 core。
 
@@ -398,7 +398,7 @@ pnpm test -- --run packages/services/test/subagentsService.test.ts
 
 ```ts
 it("uses runtime storage.dir agents root for user subagents", async () => {
-  const home = await mkdtemp(join(tmpdir(), "zcode-subagents-home-"));
+  const home = await mkdtemp(join(tmpdir(), "forge-subagents-home-"));
   const storageRoot = join(home, "custom-storage");
   await mkdir(join(home, ".spark", "cli"), { recursive: true });
   await writeFile(
@@ -479,7 +479,7 @@ Expected:
 **Interfaces:**
 
 - Consumes: `${storageRoot}/v2/agents-state.json`
-- Produces: `loadZCodeAgentProfiles(...)` 返回已过滤 disabled user profiles。
+- Produces: `loadForgeAgentProfiles(...)` 返回已过滤 disabled user profiles。
 
 - [ ] **Step 1: 写 failing runtime disabled test**
 
@@ -487,7 +487,7 @@ Expected:
 
 ```ts
 it("does not load disabled user agent profiles into runtime config", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-subagents-disabled-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-subagents-disabled-"));
   const storageRoot = join(root, "home");
   const workingDirectory = join(root, "workspace");
   await mkdir(join(storageRoot, "agents"), { recursive: true });
@@ -507,7 +507,7 @@ review prompt`,
     "utf8",
   );
 
-  const result = loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+  const result = loadForgeAgentProfiles({ storageRoot, workingDirectory });
 
   expect(result.profiles.map((profile) => profile.name)).not.toContain("reviewer");
 });

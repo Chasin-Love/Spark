@@ -198,7 +198,7 @@ export async function createConfigWithPluginMigrations(
         const loggerFactory =
           options.loggerFactory ?? createNodeLoggerFactory({ env: options.env });
         loggerFactory
-          .createLogger("zcode")
+          .createLogger("forge")
           .child({ module: "adapters.config" })
           .warn("Visualize config migration deferred", {
             event: "config.visualize_migration.deferred",
@@ -229,7 +229,7 @@ export async function createConfigWithPluginMigrations(
  * 1. System defaults
  * 2. User config file (~/.spark/cli/config.json)
  * 3. Project config files (root to cwd, then explicit projectConfigPath)
- * 4. Environment variables (ZCODE_*)
+ * 4. Environment variables (FORGE_*)
  * 5. CLI overrides
  */
 export function createConfig(options: ConfigFactoryOptions = {}): ConfigResult {
@@ -285,7 +285,7 @@ function assembleConfig(
     projectPath: projectConfigResult.path,
     warn: (message, fields) =>
       (options.loggerFactory ?? createNodeLoggerFactory({ env: options.env }))
-        .createLogger("zcode")
+        .createLogger("forge")
         .child({ module: "adapters.config" })
         .warn(message, fields),
   });
@@ -554,7 +554,7 @@ function logConfigDiagnostics(input: {
   if (diagnostics.length === 0) return;
 
   const loggerFactory = input.loggerFactory ?? createNodeLoggerFactory({ env: input.env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("forge").child({
     module: "adapters.config",
   });
 

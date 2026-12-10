@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@spark/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import type { V4CommandCoreHost } from "../src/zcode-protocol-v4/commands/types.js";
+import type { CommandEnvelope } from "@spark/shared/forge-protocol-v4";
+import { V4CommandExecutor } from "../src/forge-protocol-v4/commands/executor.js";
+import type { V4CommandCoreHost } from "../src/forge-protocol-v4/commands/types.js";
 
 function envelope(): CommandEnvelope {
   return {

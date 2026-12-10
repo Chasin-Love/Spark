@@ -62,8 +62,8 @@ import {
 
 const MAX_SYNC_TIMEOUT_MS = 120_000;
 const UNTRUSTED_SESSION_KEY = "__unscoped__";
-const WORKER_KIND = "zcode-node-repl-call";
-export const NODE_REPL_MCP_PROCESS_TITLE = "zcode-node-repl-mcp";
+const WORKER_KIND = "forge-node-repl-call";
+export const NODE_REPL_MCP_PROCESS_TITLE = "forge-node-repl-mcp";
 const pluginRoot = process.env.SPARK_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? process.cwd();
 // CUA and Browser Use share the node_repl host, but docs and native dependencies must be isolated by domain;
 // otherwise the CUA skill would again gain an implicit dependency because the host root happens to come from Browser Use.
@@ -376,7 +376,7 @@ function invalidParams(message: string): never {
 }
 
 function buildRequestMeta(meta: Record<string, unknown> | undefined): NodeReplRequestMeta {
-  const parsed = requestContextSchema.safeParse(meta?.["com.zcode/request-context"]);
+  const parsed = requestContextSchema.safeParse(meta?.["com.forge/request-context"]);
   // Security boundary: the top-level MCP _meta is a third-party extensible field and cannot become the Spark session routing credential.
   // Only namespaces written by the host client enter the Browser bridge; plain JS from old clients still executes.
   return parsed.success ? parsed.data : {};

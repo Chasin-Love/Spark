@@ -81,7 +81,7 @@ After changing Agent source code, run `pnpm --filter @spark/cli... build` and re
 
 ### Spark CLI distribution
 
-The command-line distribution includes the TUI, Web client, and Agent behind one `spark` command (also installed as `zcode` for compatibility). With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
+The command-line distribution includes the TUI, Web client, and Agent behind one `spark` command (also installed as `forge` for compatibility). With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
 
 ```bash
 # Start the terminal UI by default
@@ -102,7 +102,7 @@ In Web mode, it uses the current directory as the workspace, listens on `127.0.0
 
 When starting the general Web service's HTTP entry directly, configure API/WebSocket authentication with `SPARK_SERVER_AUTH_TOKEN`. When creating the service programmatically, use the `authToken` option.
 
-See Packaging below for build instructions. `pnpm build:spark` only creates the distribution; it does not replace an existing `zcode` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v spark` on macOS / Linux or `where.exe spark` on Windows.
+See Packaging below for build instructions. `pnpm build:spark` only creates the distribution; it does not replace an existing `forge` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v spark` on macOS / Linux or `where.exe spark` on Windows.
 
 ### CLI Source Development
 
@@ -125,7 +125,7 @@ This entry runs the Agent CLI directly and does not handle the distribution's `-
 
 See the [UI Plugin guide](UI_PLUGIN.en.md) for the Excalidraw workflow, supported APIs, plugin installation and updates, and host debugging.
 
-**Plugin PRs in `zcode-plugins` must declare whether they affect a UI Plugin and list the plugin names in the PR template.** See the [required plugin-type declaration](UI_PLUGIN.en.md#declare-the-plugin-type-in-pull-requests).
+**Plugin PRs in `forge-plugins` must declare whether they affect a UI Plugin and list the plugin names in the PR template.** See the [required plugin-type declaration](UI_PLUGIN.en.md#declare-the-plugin-type-in-pull-requests).
 
 ## Configuration
 
@@ -182,7 +182,7 @@ The version defaults to the root `package.json` version. Output is written to `d
 - `releases/<version>/sha256.txt`: checksum file.
 - `latest.json` and `install.sh`: version index and installer.
 
-Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.spark/runtime` by default, and creates the `spark` command in `~/.local/bin` (plus a `zcode` alias for compatibility). Override these directories with `SPARK_DIST_HOME` and `SPARK_DIST_BIN_DIR`, respectively.
+Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.spark/runtime` by default, and creates the `spark` command in `~/.local/bin` (plus a `forge` alias for compatibility). Override these directories with `SPARK_DIST_HOME` and `SPARK_DIST_BIN_DIR`, respectively.
 
 Existing Lite users should switch to the new build command, environment variables, and installer. Installation does not remove old Lite directories or migrate/delete session data.
 

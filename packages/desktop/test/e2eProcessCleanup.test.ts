@@ -44,7 +44,7 @@ describe("desktop e2e process cleanup", () => {
   it("passes both run and HOME identity markers through Electron appArgs", () => {
     const wdioSource = readFileSync(new URL("../wdio.conf.ts", import.meta.url), "utf8");
 
-    expect(CURRENT_HOME_MARKER).toBe(`--zcode-e2e-home=${CURRENT_HOME}`);
+    expect(CURRENT_HOME_MARKER).toBe(`--forge-e2e-home=${CURRENT_HOME}`);
     expect(wdioSource).toMatch(
       /appArgs:\s*\[[\s\S]*?buildE2ERunIdArg\(E2E_RUN_ID\)[\s\S]*?createWindowsE2EHomeMarkerArg\(E2E_HOME_DIR\)[\s\S]*?\]/u,
     );
@@ -150,7 +150,7 @@ describe("desktop e2e process cleanup", () => {
         ppid: 1,
       },
       { command: "node host-process", pid: 11, ppid: 10 },
-      { command: "node zcode-agent", pid: 12, ppid: 11 },
+      { command: "node forge-agent", pid: 12, ppid: 11 },
       {
         command: `Electron --app=${sharedEntryPoint} --no-sandbox ${buildE2ERunIdArg("run-b")}`,
         pid: 20,
@@ -162,7 +162,7 @@ describe("desktop e2e process cleanup", () => {
     expect(
       collectE2EProcessTreePids(processes, {
         currentPid: 999,
-        homeDir: "/tmp/zcode-e2e-run-a",
+        homeDir: "/tmp/forge-e2e-run-a",
         runId: "run-a",
       }),
     ).toEqual([12, 11, 10]);
@@ -173,13 +173,13 @@ describe("desktop e2e process cleanup", () => {
       { command: "Electron", pid: 10, ppid: 1 },
       { command: "Electron Helper (Renderer)", pid: 11, ppid: 10 },
       { command: "node host-process", pid: 12, ppid: 10 },
-      { command: "node zcode-agent", pid: 13, ppid: 12 },
+      { command: "node forge-agent", pid: 13, ppid: 12 },
     ];
 
     expect(
       collectE2EProcessTreePids(processes, {
         currentPid: 999,
-        homeDir: "/tmp/zcode-e2e-run-a",
+        homeDir: "/tmp/forge-e2e-run-a",
         rootPids: [10],
         runId: "run-a",
       }),
@@ -187,11 +187,11 @@ describe("desktop e2e process cleanup", () => {
   });
 
   it("recovers markerless ChromeDriver and Electron ancestors from a marked renderer", () => {
-    const currentHome = "/tmp/zcode-e2e-run-a";
+    const currentHome = "/tmp/forge-e2e-run-a";
     const processes = [
       { command: "node wdio.conf.ts", pid: 9, ppid: 1 },
       { command: "chromedriver --port=55089", pid: 10, ppid: 9 },
-      { command: "ZCode E2E", pid: 11, ppid: 10 },
+      { command: "Forge E2E", pid: 11, ppid: 10 },
       {
         command: `Electron Helper (Renderer) --user-data-dir=/repo/.e2e-cache/run-a/chromium-profiles/0-51 --config=${currentHome}/.spark/config.json`,
         pid: 12,
@@ -203,7 +203,7 @@ describe("desktop e2e process cleanup", () => {
         pid: 22,
         ppid: 21,
       },
-      { command: "ZCode E2E", pid: 21, ppid: 20 },
+      { command: "Forge E2E", pid: 21, ppid: 20 },
     ];
 
     expect(
@@ -216,11 +216,11 @@ describe("desktop e2e process cleanup", () => {
   });
 
   it("keeps ChromeDriver out of the per-session reload exit barrier", () => {
-    const currentHome = "/tmp/zcode-e2e-run-a";
+    const currentHome = "/tmp/forge-e2e-run-a";
     const processes = [
       { command: "node wdio.conf.ts", pid: 9, ppid: 1 },
       { command: "chromedriver --port=55089", pid: 10, ppid: 9 },
-      { command: "ZCode E2E", pid: 11, ppid: 10 },
+      { command: "Forge E2E", pid: 11, ppid: 10 },
       {
         command: `Electron Helper (Renderer) --config=${currentHome}/.spark/config.json`,
         pid: 12,
@@ -244,21 +244,21 @@ describe("desktop e2e process cleanup", () => {
     const processes = [
       { command: "node wdio.conf.ts", pid: 9, ppid: 1 },
       { command: "chromedriver --port=55089", pid: 10, ppid: 9 },
-      { command: "ZCode E2E", pid: 11, ppid: 10 },
+      { command: "Forge E2E", pid: 11, ppid: 10 },
       {
         command: `Electron Helper --type=gpu-process --user-data-dir=${chromiumProfileRootDir}/0-2`,
         pid: 12,
         ppid: 11,
       },
       { command: "Electron Helper", pid: 13, ppid: 11 },
-      { command: "node zcode-agent", pid: 14, ppid: 13 },
+      { command: "node forge-agent", pid: 14, ppid: 13 },
       {
-        command: "chrome_crashpad_handler --database=/tmp/zcode-e2e-run-a/.spark/crash",
+        command: "chrome_crashpad_handler --database=/tmp/forge-e2e-run-a/.spark/crash",
         pid: 15,
         ppid: 1,
       },
       { command: "chromedriver --port=55090", pid: 20, ppid: 9 },
-      { command: "ZCode E2E", pid: 21, ppid: 20 },
+      { command: "Forge E2E", pid: 21, ppid: 20 },
       {
         command:
           "Electron Helper --user-data-dir=/repo/.e2e-cache/run-a-other/chromium-profiles/0-2",
@@ -274,7 +274,7 @@ describe("desktop e2e process cleanup", () => {
     const identity = {
       chromiumProfileRootDir,
       currentPid: 9,
-      homeDir: "/tmp/zcode-e2e-run-a",
+      homeDir: "/tmp/forge-e2e-run-a",
       runId: "run-a",
     };
 
@@ -325,10 +325,10 @@ describe("desktop e2e process cleanup", () => {
       { command: "zsh", pid: 6, ppid: 5 },
       { command: "node old-wdio-worker.js", pid: 7, ppid: 6 },
       { command: "chromedriver --port=55089", pid: 10, ppid: 7 },
-      { command: "ZCode E2E", pid: 11, ppid: 10 },
+      { command: "Forge E2E", pid: 11, ppid: 10 },
       {
         command:
-          "Electron Helper --user-data-dir=/repo/.e2e-cache/run-a/chromium-profiles/0-51 --config=/tmp/zcode-e2e-run-a/.spark/config.json",
+          "Electron Helper --user-data-dir=/repo/.e2e-cache/run-a/chromium-profiles/0-51 --config=/tmp/forge-e2e-run-a/.spark/config.json",
         pid: 12,
         ppid: 11,
       },
@@ -337,7 +337,7 @@ describe("desktop e2e process cleanup", () => {
     expect(
       collectE2EProcessTreePids(processes, {
         currentPid: 99,
-        homeDir: "/tmp/zcode-e2e-run-a",
+        homeDir: "/tmp/forge-e2e-run-a",
         runId: "run-a",
       }),
     ).toEqual([12, 11, 10]);
@@ -348,13 +348,13 @@ describe("desktop e2e process cleanup", () => {
       [
         `10 1 Electron ${buildE2ERunIdArg("run-a")}`,
         "11 10 node host-process",
-        "12 11 node zcode-agent",
+        "12 11 node forge-agent",
       ].join("\n"),
     );
 
     expect(
       listE2EProcessTreePids(
-        { currentPid: 999, homeDir: "/tmp/zcode-e2e-run-a", runId: "run-a" },
+        { currentPid: 999, homeDir: "/tmp/forge-e2e-run-a", runId: "run-a" },
         { platform: "linux", runCommand },
       ),
     ).toEqual([12, 11, 10]);
@@ -364,10 +364,10 @@ describe("desktop e2e process cleanup", () => {
   it("lists and scopes a read-only system process snapshot by explicit roots", async () => {
     const runCommand = vi.fn(async () =>
       [
-        "10 1 ZCode E2E",
+        "10 1 Forge E2E",
         "11 10 spark-host-local-1",
-        "12 11 zcode-cli",
-        "13 12 zcode-browser-use-mcp",
+        "12 11 forge-cli",
+        "13 12 forge-browser-use-mcp",
         "20 1 unrelated",
       ].join("\n"),
     );
@@ -378,10 +378,10 @@ describe("desktop e2e process cleanup", () => {
     });
 
     expect(collectProcessTreeByRootPids(processes, [10])).toEqual([
-      { command: "ZCode E2E", pid: 10, ppid: 1 },
+      { command: "Forge E2E", pid: 10, ppid: 1 },
       { command: "spark-host-local-1", pid: 11, ppid: 10 },
-      { command: "zcode-cli", pid: 12, ppid: 11 },
-      { command: "zcode-browser-use-mcp", pid: 13, ppid: 12 },
+      { command: "forge-cli", pid: 12, ppid: 11 },
+      { command: "forge-browser-use-mcp", pid: 13, ppid: 12 },
     ]);
   });
 
@@ -416,7 +416,7 @@ describe("desktop e2e process cleanup", () => {
     const sharedMainDir = "/repo/packages/desktop/out/main";
     const processes = [
       {
-        command: `Electron "ZCode E2E" --app=${sharedEntryPoint} --inspect=${sharedMainDir}`,
+        command: `Electron "Forge E2E" --app=${sharedEntryPoint} --inspect=${sharedMainDir}`,
         pid: 10,
         ppid: 1,
       },
@@ -426,7 +426,7 @@ describe("desktop e2e process cleanup", () => {
     expect(
       collectE2EProcessTreePids(processes, {
         currentPid: 999,
-        homeDir: "/tmp/zcode-e2e-run-a",
+        homeDir: "/tmp/forge-e2e-run-a",
         runId: "run-a",
       }),
     ).toEqual([]);
@@ -458,17 +458,17 @@ describe("desktop e2e process cleanup", () => {
     const sharedApp = "C:\\repo\\packages\\desktop\\out\\main\\index.js";
     const output = toProcessJson([
       {
-        command: `electron.exe --app=${sharedApp} --name="ZCode E2E" ${CURRENT_HOME_MARKER}`,
+        command: `electron.exe --app=${sharedApp} --name="Forge E2E" ${CURRENT_HOME_MARKER}`,
         parentPid: 1,
         pid: 201,
       },
       {
-        command: `electron.exe --app=${sharedApp} --name="ZCode E2E" ${createWindowsE2EHomeMarkerArg("C:\\e2e\\shards\\other")}`,
+        command: `electron.exe --app=${sharedApp} --name="Forge E2E" ${createWindowsE2EHomeMarkerArg("C:\\e2e\\shards\\other")}`,
         parentPid: 1,
         pid: 202,
       },
       {
-        command: `electron.exe --app=${sharedApp} --name="ZCode E2E" ${createWindowsE2EHomeMarkerArg(`${CURRENT_HOME}-copy`)}`,
+        command: `electron.exe --app=${sharedApp} --name="Forge E2E" ${createWindowsE2EHomeMarkerArg(`${CURRENT_HOME}-copy`)}`,
         parentPid: 1,
         pid: 203,
       },
@@ -516,7 +516,7 @@ describe("desktop e2e process cleanup", () => {
     expect(
       collectE2EProcessTreePids(processes, {
         currentPid: 999,
-        homeDir: "/tmp/zcode-e2e-run-1",
+        homeDir: "/tmp/forge-e2e-run-1",
         runId: "run-1",
       }),
     ).toEqual([20]);

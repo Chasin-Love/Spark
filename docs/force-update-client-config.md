@@ -6,7 +6,7 @@ Spark Desktop needs to support remote version gating. When the remote config exp
 
 ## Config fields
 
-The remote `GET {activeZCodeEndpointOrigin}/api/v1/client/configs` `data.configs` may add:
+The remote `GET {activeForgeEndpointOrigin}/api/v1/client/configs` `data.configs` may add:
 
 ```json
 {
@@ -16,7 +16,7 @@ The remote `GET {activeZCodeEndpointOrigin}/api/v1/client/configs` `data.configs
 }
 ```
 
-The Desktop main pre-startup guard reads the active Spark endpoint resolved from the current `SPARK_ENV` / endpoint override: `pnpm dev:desktop` defaults to the same as `dev:desktop:prod`, so it requests the production server; test environments must explicitly run `pnpm dev:desktop:test`. The same-named field shape in the static `https://cdn.zcode-ai.com/zcode/config/default.json` is only kept for parse compatibility and is no longer the fixed read address of the Desktop pre-startup guard. Client config parsing in business services keeps reusing the same field semantics.
+The Desktop main pre-startup guard reads the active Spark endpoint resolved from the current `SPARK_ENV` / endpoint override: `pnpm dev:desktop` defaults to the same as `dev:desktop:prod`, so it requests the production server; test environments must explicitly run `pnpm dev:desktop:test`. The same-named field shape in the static `https://cdn.forge-ai.com/forge/config/default.json` is only kept for parse compatibility and is no longer the fixed read address of the Desktop pre-startup guard. Client config parsing in business services keeps reusing the same field semantics.
 
 ## Decision rules
 

@@ -3,7 +3,7 @@ import { BUILTIN_SPARK_SLASH_COMMAND_HELP_ENTRIES } from "@spark/shared";
 /**
  * The App `/` panel and the plus menu display in this order (the UI maintains no sorting whitelist). `workflow` follows `goal`: both are
  * entries for starting-a-piece-of-work (docs/ui/chat-composer-action-menu.md, the workflow entry); it is bound by the gray gate,
- * removed at assembly by zcode-protocol/slash-commands.ts.
+ * removed at assembly by forge-protocol/slash-commands.ts.
  */
 export const APP_PROTOCOL_VISIBLE_BUILTIN_SLASH_COMMAND_NAMES = [
   "goal",

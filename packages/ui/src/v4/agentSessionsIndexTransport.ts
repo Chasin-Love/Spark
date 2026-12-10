@@ -10,8 +10,8 @@ import {
   type TopicFrameDeliveryKind,
   type V4ConversationResyncResult,
   type V4SessionsIndexSubscribeResult,
-} from "@spark/shared/zcode-protocol-v4";
-import { sessionsIndexTopic } from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
+import { sessionsIndexTopic } from "@spark/shared/forge-protocol-v4";
 import { logger } from "@/logger.js";
 import { ensureAgentV4ConnectionHandshake } from "@/v4/agentV4ConnectionHandshake.js";
 import { createAckActivationBarrier } from "@/v4/ackActivationBarrier.js";

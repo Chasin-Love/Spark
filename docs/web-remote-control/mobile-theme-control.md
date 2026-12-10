@@ -3,7 +3,7 @@
 Mobile remote control theming is handled in two parts:
 
 1. QR code links no longer append a `theme` query parameter, so the desktop theme no longer couples to the mobile first-entry chain.
-2. When the mobile `/remote` page first opens, if the local browser has no `localStorage["zcode-theme"]`, the default `zai-dark` is the initial theme; afterwards only the mobile local preference is used.
+2. When the mobile `/remote` page first opens, if the local browser has no `localStorage["forge-theme"]`, the default `zai-dark` is the initial theme; afterwards only the mobile local preference is used.
 
 This keeps the two ends independent afterwards: switching theme on mobile only changes the mobile browser's local storage, and on desktop only the desktop renderer's local storage.
 

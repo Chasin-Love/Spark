@@ -154,7 +154,7 @@ describe("provider built-in tool rounds", () => {
   ])(
     "replays a server-executed analyze_image (%s) as its own round, live and after cold resume",
     async (_format, fixturePath, edit) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-provider-builtin-"));
+      const root = await mkdtemp(join(tmpdir(), "forge-provider-builtin-"));
       const sessionID = createSessionId("provider-builtin");
       const fixture = edit(await readFile(fixturePath, "utf8"));
       const bodies: WireBody[] = [];
@@ -278,7 +278,7 @@ async function openScenario(
   respond: (index: number, fixture: string, body: WireBody) => Response,
   fixturePath = FIXTURE,
 ) {
-  const root = await mkdtemp(join(tmpdir(), "zcode-provider-builtin-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-provider-builtin-"));
   const sessionID = createSessionId("provider-builtin-regression");
   const fixture = await readFile(fixturePath, "utf8");
   const bodies: WireBody[] = [];

@@ -7,7 +7,7 @@ The current source manages model config and run config separately:
 ```text
 Personal provider, model selection -> ~/.spark/v2/provider_config.json
 Run, permissions, MCP, hooks, plugins -> ~/.spark/cli/config.json
-Project run settings -> <project>/zcode.json, <project>/.spark/config.json
+Project run settings -> <project>/forge.json, <project>/.spark/config.json
 Account login credentials -> credential store, not exposed as ordinary model config
 ```
 

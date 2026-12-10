@@ -202,14 +202,14 @@ function buildLegacyCommonMcpStorageCandidates(request?: MigrateLegacyCommonMcpR
   const appData = process.env.APPDATA ?? join(homedir(), "AppData", "Roaming");
 
   // Prefer reading common MCP config from the old store.json
-  candidates.push(join(appData, "ai.z.zcode", "store.json"));
+  candidates.push(join(appData, "ai.z.forge", "store.json"));
 
   candidates.push(
     join(localAppData, "ai.z.work", "EBWebView", "Default", "Local Storage", "leveldb"),
-    join(appData, "ZCode", "Local Storage", "leveldb"),
-    join(appData, "ZCode", "Partitions", "zcode-embedded-browser", "Local Storage", "leveldb"),
-    join(appData, "ZCode Dev", "Local Storage", "leveldb"),
-    join(appData, "ZCode Dev", "Partitions", "zcode-embedded-browser", "Local Storage", "leveldb"),
+    join(appData, "Forge", "Local Storage", "leveldb"),
+    join(appData, "Forge", "Partitions", "forge-embedded-browser", "Local Storage", "leveldb"),
+    join(appData, "Forge Dev", "Local Storage", "leveldb"),
+    join(appData, "Forge Dev", "Partitions", "forge-embedded-browser", "Local Storage", "leveldb"),
   );
 
   return Array.from(new Set(candidates));

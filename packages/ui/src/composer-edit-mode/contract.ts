@@ -1,7 +1,7 @@
 // The composer-edit-mode contract (docs/ui/composer-edit-mode.md): the edit mode's target, invalidation reasons, and edit scope rules.
 // Editing the last message and editing a queued message both reuse the bottom composer: edit content lives in a separate edit scope, and the original draft stays untouched in its original
 // scope, so after cancel, successful submit, or invalidation, switching back to the original scope fully restores it, with no separate snapshot needed.
-import type { V4ConversationFileRewindPreviewResult } from "@spark/shared/zcode-protocol-v4";
+import type { V4ConversationFileRewindPreviewResult } from "@spark/shared/forge-protocol-v4";
 
 /** The edit scope's draft stays only in memory: edit content is not written to localStorage, and after a refresh only the original draft is restored. */
 export const COMPOSER_EDIT_SCOPE_MARKER = "::composer-edit:";

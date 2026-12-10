@@ -47,7 +47,7 @@ describe(`${marker}: 同机 Desktop 已固定系统库时远端使用 Server 自
       // The shared store and the Server's own store preset by this case belong only to this run; clean up after stopping the Server started by this connection.
       await ssh.runSSHCommand(
         ownedConfig,
-        `"$HOME/.spark/server/bin/zcode" stop --wait --json >/dev/null 2>&1; rm -rf ${SERVER_CREDENTIALS_DIR} ${SHARED_DIR}/credential-source ${SHARED_DIR}/credentials.json`,
+        `"$HOME/.spark/server/bin/forge" stop --wait --json >/dev/null 2>&1; rm -rf ${SERVER_CREDENTIALS_DIR} ${SHARED_DIR}/credential-source ${SHARED_DIR}/credentials.json`,
       );
     }
   });
@@ -146,8 +146,8 @@ describe(`${marker}: 同机 Desktop 已固定系统库时远端使用 Server 自
 
     // The Agent started by Core must read and write the same credential file as Core. The remote Agent exits after the turn ends (the measured process tree
     // has only Supervisor/Core left), so read during the controlled-stream delayed reply: the request has reached the replay service,
-    // and the Agent that issued the request must still be running. The Agent changes its process title to zcode-cli (overriding cmdline), and its plugin child process
-    // is still spark.cjs __zcode-plugin; both are checked against the environment at exec time. Core's value is written into process.env at runtime,
+    // and the Agent that issued the request must still be running. The Agent changes its process title to forge-cli (overriding cmdline), and its plugin child process
+    // is still spark.cjs __forge-plugin; both are checked against the environment at exec time. Core's value is written into process.env at runtime,
     // and /proc can only show the environment at exec time, so Core is not counted.
     const agent = await ssh.runSSHCommand(
       activeConfig,
@@ -155,7 +155,7 @@ describe(`${marker}: 同机 Desktop 已固定系统库时远端使用 Server 自
         `echo "expected=SPARK_CREDENTIALS_FILE=$(cd ${SERVER_CREDENTIALS_DIR} && pwd -P)/credentials.json"`,
         "for d in /proc/[0-9]*; do",
         `  cmd=$(tr '\\0' ' ' < "$d/cmdline" 2>/dev/null) || continue`,
-        '  case "$cmd" in spark-cli*|zcode-cli*) kind=agent;; */runtime/spark.cjs\\ *|*/runtime/zcode.cjs\\ *) kind=plugin;; *) continue;; esac',
+        '  case "$cmd" in spark-cli*|forge-cli*) kind=agent;; */runtime/spark.cjs\\ *|*/runtime/forge.cjs\\ *) kind=plugin;; *) continue;; esac',
         `  value=$(tr '\\0' '\\n' < "$d/environ" 2>/dev/null | grep '^SPARK_CREDENTIALS_FILE=' || echo '<missing>')`,
         '  echo "agent=${d#/proc/}|$kind|$value"',
         "done",

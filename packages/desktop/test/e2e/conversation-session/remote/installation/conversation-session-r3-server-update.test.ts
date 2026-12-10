@@ -344,7 +344,7 @@ describe(`${CASE_MARKER}: 同版本异 SHA 更新在 running task 下被守卫�
       );
     // running-tasks is a Server root command; adding an extra server would go through the old CLI and distort the guard evidence.
     facts.runningTasksBeforeUpdate = (
-      await dockerSh('"$HOME/.spark/server/bin/zcode" running-tasks --json')
+      await dockerSh('"$HOME/.spark/server/bin/forge" running-tasks --json')
     ).stdout;
     // A manual connection to the original project should automatically try one protected update; wait directly for the running-task guard, and do not click update manually to mask a missing handoff.
     await browser
@@ -363,7 +363,7 @@ describe(`${CASE_MARKER}: 同版本异 SHA 更新在 running task 下被守卫�
         facts.guardFailure = {
           body: await browser.execute(() => document.body.innerText.slice(-3500)),
           currentSha: await readRemoteCurrentShaOrNull(prepared.config),
-          runningTasks: (await dockerSh('"$HOME/.spark/server/bin/zcode" running-tasks --json'))
+          runningTasks: (await dockerSh('"$HOME/.spark/server/bin/forge" running-tasks --json'))
             .stdout,
           core: await readRemoteCoreIdentityViaDocker().catch(() => null),
         };
@@ -407,7 +407,7 @@ describe(`${CASE_MARKER}: 同版本异 SHA 更新在 running task 下被守卫�
       );
       expect(await readRemoteCurrentSha(prepared.config)).toBe(shaBefore);
       const runningAfterCancel = await dockerSh(
-        '"$HOME/.spark/server/bin/zcode" running-tasks --json',
+        '"$HOME/.spark/server/bin/forge" running-tasks --json',
       );
       expect(runningAfterCancel.code).toBe(0);
       expect(JSON.parse(runningAfterCancel.stdout).length).toBeGreaterThan(0);
@@ -420,7 +420,7 @@ describe(`${CASE_MARKER}: 同版本异 SHA 更新在 running task 下被守卫�
       await releaseControlledReplay("r3-update-slow-turn");
       await browser.waitUntil(
         async () => {
-          const result = await dockerSh('"$HOME/.spark/server/bin/zcode" running-tasks --json');
+          const result = await dockerSh('"$HOME/.spark/server/bin/forge" running-tasks --json');
           return result.code === 0 && JSON.parse(result.stdout).length === 0;
         },
         { timeout: 120_000, timeoutMsg: `${CASE_MARKER}: 释放回合后运行任务未收口` },

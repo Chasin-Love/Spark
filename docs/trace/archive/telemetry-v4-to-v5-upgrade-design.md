@@ -35,7 +35,7 @@ OpenTelemetry
 Spark 领域语义
   Turn / Step / Tool / Command
   Model Call / Model Attempt / Compaction
-  zcode.* canonical attributes
+  forge.* canonical attributes
   Typed Writer / 隐私清洗 / 查询投影
                     │
                     ▼
@@ -321,7 +321,7 @@ ARMS 不保证任意祖先 Attribute 联表，因此部分投影必要；但不�
 
 V4：
 
-- OTel 原生 trace/span/parent 不镜像成 `zcode.*`；
+- OTel 原生 trace/span/parent 不镜像成 `forge.*`；
 - Span 本地事实只写本地 canonical；
 - 只投影独立检索必需 correlation；
 - 投影需声明来源、目的、隐私等级、目标 Span；
@@ -364,7 +364,7 @@ tool
 2026-07-30：当前实现基线的仓库根产品版本为 `3.6.1`，CLI 构建版本为
 `0.16.1`。`apps/spark-cli/packages/cli/package.json` 的 `0.1.0` 只是 workspace 子包
 元数据。仓库中存在 `v3.6.2` Tag，但它不是当前分支的版本真相；本机旧
-`dist/zcode.cjs` 和 Desktop staging `bundled-agents/darwin-arm64/glm/zcode.cjs`
+`dist/forge.cjs` 和 Desktop staging `bundled-agents/darwin-arm64/glm/forge.cjs`
 也不能作为版本真相。
 
 旧 dist/staging bundle 不是版本真相。现行 CLI build 从 `apps/spark-cli/package.json`
@@ -373,13 +373,13 @@ tool
 
 历史缺口是 Resource 只保留 Agent 自己的运行版本，无法单独确认外层 Desktop/产品版本。
 
-V5 沿用 `service.version=CLI bundle 实际内置版本` 和 `zcode.product.version`；
+V5 沿用 `service.version=CLI bundle 实际内置版本` 和 `forge.product.version`；
 Standalone 没有外层产品时省略后者。App 显式注入产品版本，发布重新生成 bundle，
 并验证：
 
 - `--version`=`apps/spark-cli/package.json`=`service.version`；
-- About=产品 package/build metadata=`zcode.product.version`；
-- `zcode.build.commit_id` 可用；
+- About=产品 package/build metadata=`forge.product.version`；
+- `forge.build.commit_id` 可用；
 - Schema Version 独立为整数 `5`。
 
 V4 已经上线；本轮源事实、Metric 与 Subagent 拓扑发生破坏性变化，因此原子升级为 V5，
@@ -592,14 +592,14 @@ model_call
 三类输出：
 
 1. OTel 结构：trace/span/parent/status/time/kind；
-2. Spark canonical：`zcode.<span_name>.<property>`；
+2. Spark canonical：`forge.<span_name>.<property>`；
 3. 外部兼容：GenAI、OTel semconv、ARMS alias。
 
 业务只调用 Writer：
 
 ```text
 writer.setRequestedModel(model)
-          ├─ zcode.model_attempt.requested_model
+          ├─ forge.model_attempt.requested_model
           └─ adapter -> gen_ai.request.model
 ```
 
@@ -971,20 +971,20 @@ pnpm lint
 | 字段                             | 来源                    | 示例              | 变化时机     |
 | -------------------------------- | ----------------------- | ----------------- | ------------ |
 | `service.version`                | 实际 CLI bundle         | `0.16.1`          | CLI 发布     |
-| `zcode.product.version`          | 外层产品 build metadata | `3.6.1`           | 产品发布     |
-| `zcode.build.commit_id`          | build metadata          | commit SHA        | 每次构建     |
-| `zcode.telemetry.schema_version` | contract                | `5`               | 数据契约变化 |
-| `service.name`                   | Telemetry 固定常量      | `zcode-cli-agent` | 不随部署变化 |
+| `forge.product.version`          | 外层产品 build metadata | `3.6.1`           | 产品发布     |
+| `forge.build.commit_id`          | build metadata          | commit SHA        | 每次构建     |
+| `forge.telemetry.schema_version` | contract                | `5`               | 数据契约变化 |
+| `service.name`                   | Telemetry 固定常量      | `forge-cli-agent` | 不随部署变化 |
 
 打包门禁：
 
-1. 执行 `zcode.cjs --version`；
+1. 执行 `forge.cjs --version`；
 2. 读取 CLI project package、仓库根 product package 与 Desktop build metadata；
 3. 读取 Desktop build metadata；
 4. 启动打包 Agent 发送 Trace；
 5. 解码 OTLP Resource；
 6. 断言 `--version`=`service.version`=CLI project package；
-7. 断言 About=`zcode.product.version`=产品 package/build metadata；
+7. 断言 About=`forge.product.version`=产品 package/build metadata；
 8. 断言 Schema=`4` 且 commit 非 `unknown`。
 
 它防止旧 dist、错误 cache、Desktop 内置旧 Agent、Resource 版本漂移。

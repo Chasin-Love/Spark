@@ -109,7 +109,7 @@ Start Plan is currently the clearest example: `billing/balance` returns the mode
 
 ## Endpoints and Product Environments
 
-Account Provider Endpoints currently have environment branches like production and testing. For example the Z.ai Coding Plan uses `resolveZaiBusinessBaseUrl(process.env)`, and Start Plan uses the zcode-plan gateway derived from the current Spark Endpoint.
+Account Provider Endpoints currently have environment branches like production and testing. For example the Z.ai Coding Plan uses `resolveZaiBusinessBaseUrl(process.env)`, and Start Plan uses the forge-plan gateway derived from the current Spark Endpoint.
 
 Once Official Config becomes the single fact source, the Registry and Provider Factory must not rewrite these fields with `process.env` again. Each product environment should get an already fully resolved Official Config:
 

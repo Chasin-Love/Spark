@@ -29,7 +29,7 @@ row delta → authoritative projection → timeline / current text
 
 ## Invariants for per-frame derivation cost
 
-The desktop continuous profile's `flushWindowMs` is 30ms (`packages/shared/src/zcode-protocol-v4/core.ts`),
+The desktop continuous profile's `flushWindowMs` is 30ms (`packages/shared/src/forge-protocol-v4/core.ts`),
 and adjacent deltas with the same `(rowId, path)` are already merged server-side by `coalesceConversationDeltas`.
 The renderer therefore receives about one append per ~33 frames/second, and **does not throttle a second time**.
 

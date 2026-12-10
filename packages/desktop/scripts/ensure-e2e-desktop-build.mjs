@@ -52,9 +52,9 @@ export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
   "tsconfig.base.json",
   "packages/desktop/scripts/build-metadata.mjs",
   "scripts/builtin-provider-config.mjs",
-  "config/provider/zcode-builtin.json",
-  "config/provider/zcode-builtin.test.json",
-  "packages/provider-node/src/zcode-builtin-release.ts",
+  "config/provider/forge-builtin.json",
+  "config/provider/forge-builtin.test.json",
+  "packages/provider-node/src/forge-builtin-release.ts",
   "packages/desktop/scripts/run-production-build.mjs",
   "packages/desktop/tsconfig.json",
   "packages/desktop/tsconfig.host.json",
@@ -113,7 +113,7 @@ const WORKSPACE_DEPENDENCY_FIELDS = [
  * The E2E desktop package is always built for the test environment.
  *
  * Bug root cause: a shell launched from the Spark client carries the app's own environment (observed SPARK_ENV=production,
- * SPARK_BASE_URL=https://zcode.z.ai). tsup treats these variables as build inputs and compiles them into the main/host bundles,
+ * SPARK_BASE_URL=https://forge.z.ai). tsup treats these variables as build inputs and compiles them into the main/host bundles,
  * so `resolveSparkEndpointOrigin` takes the production branch and ignores the endpoint in settings,
  * and the local mock server started by the spec through fixtures receives no requests at all, showing up as a large batch of config-type cases failing.
  * Normalize uniformly before building; the runner and this script share the same result; runtime variables such as SPARK_BASE_URL must not enter the build either.

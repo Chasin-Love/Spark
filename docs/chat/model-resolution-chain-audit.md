@@ -49,13 +49,13 @@ The following concepts may still appear in June 2026 historical plans, test migr
 current model:
 
 - `ChatInputToolbar` / `useToolbarModelChange`'s active-task branches;
-- `useZCodeChatSendPrompt`'s resume hint parsing;
+- `useForgeChatSendPrompt`'s resume hint parsing;
 - `taskConfigOptionsByTaskId` as conversation config authority;
 - renderer-local busy prompt queue；
 - `session/setModel`, `workspace/setDefaultModel` as V4 session write entries;
 - deriving the toolbar's current value from a message's last model or task meta.
 
-`zcodeSessionStore` still serves the workspace shell, task list, unread state, compatibility service projection and draft catalog; that does not mean it still owns the V4
+`forgeSessionStore` still serves the workspace shell, task list, unread state, compatibility service projection and draft catalog; that does not mean it still owns the V4
 conversation transcript or session config.
 
 ## Verified Invariants
@@ -85,8 +85,8 @@ conversation transcript or session config.
 - `packages/ui/src/v4/SessionPane.tsx`
 - `packages/ui/src/v4/composer/useDraftConfigControl.ts`
 - `packages/ui/src/v4/composer/useDraftSessionPrewarm.ts`
-- `packages/shared/src/zcode-protocol-v4/command.ts`
-- `packages/shared/src/zcode-protocol-v4/snapshot.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-mgmt.ts`
-- `apps/spark-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- `packages/shared/src/forge-protocol-v4/command.ts`
+- `packages/shared/src/forge-protocol-v4/snapshot.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/model-config.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol-v4/commands/handlers/session-mgmt.ts`
+- `apps/spark-cli/packages/bootstrap/src/forge-protocol/workspace-model-catalog.ts`

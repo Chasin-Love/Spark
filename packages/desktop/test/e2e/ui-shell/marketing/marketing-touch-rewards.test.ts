@@ -46,7 +46,7 @@ async function assertAppReportHeaders(authenticated: boolean) {
   await browser.execute(async (elementName) => {
     const api = (
       window as typeof window & {
-        zcode: {
+        forge: {
           reportTelemetryEvent: (payload: {
             context: { clientLanguage: string; clientTimezone: string; screenResolution: string };
             elementName: string;
@@ -56,7 +56,7 @@ async function assertAppReportHeaders(authenticated: boolean) {
           }) => Promise<void>;
         };
       }
-    ).zcode;
+    ).forge;
     await api.reportTelemetryEvent({
       context: {
         clientLanguage: "zh-CN",
@@ -174,7 +174,7 @@ describe("Rewards website embedded integration", () => {
       const target = globalThis as typeof globalThis & { rewardsHeaderProbe?: unknown[] };
       target.rewardsHeaderProbe = [];
       electron.session
-        .fromPartition("persist:zcode-rewards")
+        .fromPartition("persist:forge-rewards")
         .webRequest.onSendHeaders((details) => {
           if (details.resourceType !== "mainFrame") return;
           const headers = Object.fromEntries(
@@ -187,7 +187,7 @@ describe("Rewards website embedded integration", () => {
             path: new URL(details.url).pathname,
             authenticated: Boolean(headers.authorization),
             device: Boolean(headers["x-device-mid"]),
-            version: Boolean(headers["x-zcode-app-version"]),
+            version: Boolean(headers["x-forge-app-version"]),
             platform: Boolean(headers["x-platform"]),
             timezone: Boolean(headers["x-client-timezone"]),
             language: Boolean(headers["x-client-language"]),
@@ -216,12 +216,12 @@ describe("Rewards website embedded integration", () => {
     await browser.waitUntil(
       async () =>
         guestValue(
-          `Boolean(window.zcodeBridge?.getTheme() && document.querySelector('[data-app-auth]'))`,
+          `Boolean(window.forgeBridge?.getTheme() && document.querySelector('[data-app-auth]'))`,
         ) as Promise<boolean>,
       { timeout: 60000 },
     );
-    expect(await guestValue(`typeof window.zcodeBridge.notifyPurchaseComplete`)).toBe("undefined");
-    expect(await guestValue(`window.zcodeBridge.getAuthState().status`)).toBe("ready");
+    expect(await guestValue(`typeof window.forgeBridge.notifyPurchaseComplete`)).toBe("undefined");
+    expect(await guestValue(`window.forgeBridge.getAuthState().status`)).toBe("ready");
     const firstHeaders = await browser.electron.execute(
       () =>
         (globalThis as typeof globalThis & { rewardsHeaderProbe: unknown[] }).rewardsHeaderProbe[0],
@@ -235,17 +235,17 @@ describe("Rewards website embedded integration", () => {
       language: false,
     });
     expect(await $('[data-testid="rewards-webview"]').getAttribute("partition")).toBe(
-      "persist:zcode-rewards",
+      "persist:forge-rewards",
     );
     expect(await guestValue(`location.pathname`)).toMatch(/^\/(cn|en)\/rewards$/);
     expect(
       await guestValue(
-        `(() => { const before = JSON.stringify(window.zcodeBridge.getAuthState()); window.dispatchEvent(new CustomEvent('zcode-referrals-context', { detail: { theme: 'zai-dark', locale: 'en-US', auth: {status:'anonymous',provider:null,revision:99999} } })); return JSON.stringify(window.zcodeBridge.getAuthState()) === before; })()`,
+        `(() => { const before = JSON.stringify(window.forgeBridge.getAuthState()); window.dispatchEvent(new CustomEvent('forge-referrals-context', { detail: { theme: 'zai-dark', locale: 'en-US', auth: {status:'anonymous',provider:null,revision:99999} } })); return JSON.stringify(window.forgeBridge.getAuthState()) === before; })()`,
       ),
     ).toBe(true);
     expect(
       await guestValue(
-        `(() => { const provider = window.zcodeBridge.getAuthState().provider; return { oauth: Boolean(localStorage.getItem('oauth:' + provider + ':access_token')), jwt: Boolean(localStorage.getItem('zcodejwttoken')), other: localStorage.getItem('oauth:' + (provider === 'zai' ? 'bigmodel' : 'zai') + ':access_token') === null }; })()`,
+        `(() => { const provider = window.forgeBridge.getAuthState().provider; return { oauth: Boolean(localStorage.getItem('oauth:' + provider + ':access_token')), jwt: Boolean(localStorage.getItem('forgejwttoken')), other: localStorage.getItem('oauth:' + (provider === 'zai' ? 'bigmodel' : 'zai') + ':access_token') === null }; })()`,
       ),
     ).toEqual({ oauth: true, jwt: true, other: true });
     await guestValue(`window.__rewardsNoReload = "same-document"`);
@@ -317,7 +317,7 @@ describe("Rewards website embedded integration", () => {
       .$('button[aria-label="Refresh"],button[aria-label="刷新"]')
       .click();
     await browser.waitUntil(
-      async () => (await guestValue(`window.zcodeBridge?.getAuthState()?.status`)) === "ready",
+      async () => (await guestValue(`window.forgeBridge?.getAuthState()?.status`)) === "ready",
     );
     expect(await guestValue(`document.querySelector('[data-embedded]').dataset.theme`)).toBe(
       "dark",
@@ -337,7 +337,7 @@ describe("Rewards website embedded integration", () => {
         language: false,
       });
     await browser.electron.execute((electron) => {
-      electron.session.fromPartition("persist:zcode-rewards").webRequest.onSendHeaders(null);
+      electron.session.fromPartition("persist:forge-rewards").webRequest.onSendHeaders(null);
       delete (globalThis as typeof globalThis & { rewardsHeaderProbe?: unknown[] })
         .rewardsHeaderProbe;
     });
@@ -348,7 +348,7 @@ describe("Rewards website embedded integration", () => {
     await $(`[data-testid="${TID_LOGIN_TRIGGER}"]`).click();
     await $('[data-testid="rewards-menu-item"]').click();
     await browser.waitUntil(
-      async () => (await guestValue(`window.zcodeBridge?.getAuthState()?.status`)) === "ready",
+      async () => (await guestValue(`window.forgeBridge?.getAuthState()?.status`)) === "ready",
     );
     await $('[data-testid="rewards-surface"]')
       .$('button[aria-label="Close"],button[aria-label="关闭"]')
@@ -462,7 +462,7 @@ describe("Rewards website embedded integration", () => {
         customerId: "e2e-user",
         accessToken: "e2e-linked-bigmodel-jwt",
       }),
-      zcodejwttoken: "e2e-cn-zcode-jwt",
+      forgejwttoken: "e2e-cn-forge-jwt",
     });
     await writeFile(credentialsFile, JSON.stringify(saved), "utf8");
     const origin = process.env.SPARK_CODING_PLAN_UPGRADE_MOCK_BASE_URL;
@@ -476,12 +476,12 @@ describe("Rewards website embedded integration", () => {
     await $('[data-testid="rewards-menu-item"]').click();
     await $('[data-testid="rewards-webview"]').waitForDisplayed();
     await browser.waitUntil(
-      async () => (await guestValue(`window.zcodeBridge?.getAuthState()?.provider`)) === "zai_cn",
+      async () => (await guestValue(`window.forgeBridge?.getAuthState()?.provider`)) === "zai_cn",
       { timeout: 15000 },
     );
     expect(
       await guestValue(
-        `({ status: window.zcodeBridge.getAuthState().status, jwt: localStorage.getItem("zcodejwttoken") === "e2e-cn-zcode-jwt", noUpstream: !localStorage.getItem("oauth:zai_cn:access_token"), noLinked: !localStorage.getItem("oauth:bigmodel:access_token") })`,
+        `({ status: window.forgeBridge.getAuthState().status, jwt: localStorage.getItem("forgejwttoken") === "e2e-cn-forge-jwt", noUpstream: !localStorage.getItem("oauth:zai_cn:access_token"), noLinked: !localStorage.getItem("oauth:bigmodel:access_token") })`,
       ),
     ).toEqual({ status: "ready", jwt: true, noUpstream: true, noLinked: true });
     await $('[data-testid="rewards-surface"]')

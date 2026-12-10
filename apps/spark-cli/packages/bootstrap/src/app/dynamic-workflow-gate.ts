@@ -5,7 +5,7 @@ import { DYNAMIC_WORKFLOW_SKILL_NAME } from "./bundled-skills.js";
 /**
  * The dynamic-workflow rollout gate as skill subtraction at the App assembly layer (docs/dynamic-workflow/launch.md "Gray release").
  * The tool-surface subtraction lives in core registerBuiltInTools; the `/` catalog and `/workflow` expansion subtractions live in
- * zcode-protocol/slash-commands.ts and builtin-prompt-command.ts respectively; here only the skill removal needing bootstrap-side path derivation.
+ * forge-protocol/slash-commands.ts and builtin-prompt-command.ts respectively; here only the skill removal needing bootstrap-side path derivation.
  */
 
 const SKILL_MANIFEST_FILE_NAME = "SKILL.md";

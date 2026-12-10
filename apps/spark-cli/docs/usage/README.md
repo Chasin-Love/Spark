@@ -20,7 +20,7 @@ This guide is for users who build the CLI from the open-source repo, and focuses
 
 ## Version and verification
 
-Each run should save at least `zcode --version`, `zcode doctor --json`, and the build commit number or the binary SHA-256. Record the plugin versions, the model ID, the model config and the task workspace. The model catalog or the plugin marketplace may update independently, so the same CLI version does not mean the same run conditions.
+Each run should save at least `forge --version`, `forge doctor --json`, and the build commit number or the binary SHA-256. Record the plugin versions, the model ID, the model config and the task workspace. The model catalog or the plugin marketplace may update independently, so the same CLI version does not mean the same run conditions.
 
 This guide describes the current source interface. Old builds may lack `--workflow-mode`, or still use the old model config. First use the small self-check of the corresponding section to determine the capability; `--help` may not show all the parameters the parser supports, so the help text alone cannot be used to decide.
 

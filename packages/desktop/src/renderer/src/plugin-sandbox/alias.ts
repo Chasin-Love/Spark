@@ -3,15 +3,15 @@ import { SPARK_GLOBALS_EVENT, createPluginSandboxAliasRuntime } from "./aliasRun
 import { OPENAI_SET_GLOBALS_EVENT } from "./openaiAlias.js";
 
 /**
- * The `window.zcode` / `window.openai` aliases injected at the top of plugin HTML (packed as an IIFE to out/plugin-sandbox/plugin-sandbox-alias.js).
+ * The `window.forge` / `window.openai` aliases injected at the top of plugin HTML (packed as an IIFE to out/plugin-sandbox/plugin-sandbox-alias.js).
  * A thin wrapper over the official `App`: talks only to the parent window (the trusted relay shell, origin shell-<id>); lazily connected,
  * so a page building its own official `App` does not get an extra ui/initialize from the alias.
  */
 // No `declare global` Window extension here: the alias script shares tsconfig with the host renderer, and `spark?: unknown` would overwrite the host's typing of
-// `window.zcode` (the preload bridge). Only defineProperty / `in` checks are used here; no type declaration is needed.
+// `window.forge` (the preload bridge). Only defineProperty / `in` checks are used here; no type declaration is needed.
 
 const app = new App(
-  { name: "zcode-alias", version: "1" },
+  { name: "forge-alias", version: "1" },
   {},
   // Pages using the alias call notifyIntrinsicHeight themselves; an automatic ResizeObserver would double-report against a page-built App.
   { autoResize: false },
@@ -36,16 +36,16 @@ window.addEventListener("message", (event) => {
 });
 
 Object.defineProperty(window, "spark", {
-  value: runtime.zcode,
+  value: runtime.forge,
   writable: false,
   configurable: false,
   enumerable: true,
 });
-// LEGACY COMPAT (the only place `window.zcode` exists): old marketplace plugins built against the previous
-// vendor alias still read `window.zcode`. New plugins must use `window.spark`. This alias is deleted once the
+// LEGACY COMPAT (the only place `window.forge` exists): old marketplace plugins built against the previous
+// vendor alias still read `window.forge`. New plugins must use `window.spark`. This alias is deleted once the
 // installed-plugin base no longer needs it.
-Object.defineProperty(window, "zcode", {
-  value: runtime.zcode,
+Object.defineProperty(window, "forge", {
+  value: runtime.forge,
   writable: false,
   configurable: false,
   enumerable: true,

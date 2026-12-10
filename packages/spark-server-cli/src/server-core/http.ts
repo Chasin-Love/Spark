@@ -219,7 +219,7 @@ export async function createCoreHttpServer(
   }
   const ingressToken = options.ingressToken?.trim();
   const info: ServerRemoteInfo = serverRemoteInfoOutputSchema.parse({
-    serverId: options.serverId ?? hostname() ?? "zcode-server",
+    serverId: options.serverId ?? hostname() ?? "forge-server",
     version: SPARK_VERSION,
     protocolVersion: SERVER_REMOTE_PROTOCOL_VERSION,
     authRequired: Boolean(ingressToken),

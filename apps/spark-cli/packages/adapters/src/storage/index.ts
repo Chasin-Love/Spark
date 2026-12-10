@@ -487,7 +487,7 @@ function parseArtifactUri(uri: string): { artifactId: string; sessionId: string 
   }
 
   // LEGACY COMPAT: artifact URIs written before the scheme rename use the old scheme.
-  if (parsed.protocol !== "spark-artifact:" && parsed.protocol !== "zcode-artifact:") {
+  if (parsed.protocol !== "spark-artifact:" && parsed.protocol !== "forge-artifact:") {
     throw new Error(`Unsupported tool artifact URI: ${uri}`);
   }
 

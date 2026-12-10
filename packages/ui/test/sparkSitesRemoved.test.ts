@@ -10,14 +10,14 @@ import { resolveOpenTabLauncherItemIds } from "../src/app-shell/animatedSidePane
 // He ruled the Sites plugin out (publish-to-vendor-server only): it must not ship,
 // not list, not default-enable, and not offer a launcher entry. Real imports/calls.
 describe("Sites plugin is removed from shipping surfaces", () => {
-  it("no official plugin definition named zcode-site (real import)", () => {
-    expect(OFFICIAL_PLUGIN_DEFINITIONS.map((d) => d.name)).not.toContain("zcode-site");
+  it("no official plugin definition named forge-site (real import)", () => {
+    expect(OFFICIAL_PLUGIN_DEFINITIONS.map((d) => d.name)).not.toContain("forge-site");
   });
-  it("bootstrap default-enabled set has no zcode-site (real import)", () => {
-    for (const id of DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS) expect(id).not.toMatch(/^zcode-site@/);
+  it("bootstrap default-enabled set has no forge-site (real import)", () => {
+    for (const id of DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS) expect(id).not.toMatch(/^forge-site@/);
   });
-  it("shared default-enabled set has no zcode-site (real import)", () => {
-    for (const id of SHARED_DEFAULT_ENABLED) expect(id).not.toMatch(/^zcode-site@/);
+  it("shared default-enabled set has no forge-site (real import)", () => {
+    for (const id of SHARED_DEFAULT_ENABLED) expect(id).not.toMatch(/^forge-site@/);
   });
   it("open-tab launcher never offers a sites entry (real call)", () => {
     const ids = resolveOpenTabLauncherItemIds({
@@ -34,13 +34,13 @@ describe("Sites plugin is removed from shipping surfaces", () => {
     expect(src).not.toContain('"sidePane.sites"');
     expect(src).not.toContain('"sidePane.launcher.sites"');
   });
-  it("bundle and asset lists carry no zcode-site (source wiring check, weaker)", () => {
+  it("bundle and asset lists carry no forge-site (source wiring check, weaker)", () => {
     for (const f of [
       "packages/server/src/remote/sparkAgentOfficialPluginAssets.ts",
       "packages/desktop/scripts/prepare-agent-node-bundle.mjs",
       "apps/spark-cli/packages/cli/scripts/sea-official-plugin-assets.mjs",
     ]) {
-      expect(readFileSync(f, "utf-8"), f).not.toMatch(/zcode-site/);
+      expect(readFileSync(f, "utf-8"), f).not.toMatch(/forge-site/);
     }
   });
 });

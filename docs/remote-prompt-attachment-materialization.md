@@ -1,11 +1,11 @@
 # Remote prompt attachment materialization
 
-> **Current status**: the first `zcodeTaskService.sendPrompt` description below is kept as the pre-V4 failure background;
+> **Current status**: the first `forgeTaskService.sendPrompt` description below is kept as the pre-V4 failure background;
 > the current implementation follows the "V4 eager staging" section and `IPromptAttachmentTransferService`.
 
 ## Background
 
-In a WSL/SSH/Docker remote workspace, the desktop renderer and host still run on the local machine, while the Spark Agent runtime runs remotely. `ZCodePromptAttachment.localPath` used to only express "a local path", without saying whether the path belongs to the desktop host or the remote runtime.
+In a WSL/SSH/Docker remote workspace, the desktop renderer and host still run on the local machine, while the Spark Agent runtime runs remotely. `ForgePromptAttachment.localPath` used to only express "a local path", without saying whether the path belongs to the desktop host or the remote runtime.
 
 This breaks the following paths under WSL remote:
 
@@ -24,7 +24,7 @@ After the remote agent receives these attachments, it `stat/read`s the `localPat
 
 ## Approach
 
-When the desktop host wraps the remote `zcodeTaskService.sendPrompt`, it materializes prompt attachments:
+When the desktop host wraps the remote `forgeTaskService.sendPrompt`, it materializes prompt attachments:
 
 1. Scan `attachments` for attachments with a `localPath`.
 2. Upload host-readable attachments to a user-private temp directory the remote runtime can read: `~/.spark/tmp/prompt-attachments/<trace>/<random>/...`.

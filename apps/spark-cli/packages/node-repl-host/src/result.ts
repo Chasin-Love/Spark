@@ -64,7 +64,7 @@ function parseEmbeddedMcpResult(value: string): EmbeddedMcpResult | undefined {
  * and the exact-raster gate atomically vetoes the whole frame per only-one-final-raster-per-result - the model got neither.
  *
  * Latest-wins is the established producer semantics: coordinates are only valid for the latest raster
- * (the frame-pixel-latest-only test of zcode-cua is exactly this contract); older frames have no use value for the model.
+ * (the frame-pixel-latest-only test of forge-cua is exactly this contract); older frames have no use value for the model.
  * So here the last image/authority pair is kept and earlier ones dropped, consistent with the contract, not a gate relaxation -
  * two genuinely different rasters being valid at once is still not allowed.
  *
@@ -251,7 +251,7 @@ export function toMcpRunResult(
           _meta: {
             ...responseMeta,
             ...((run.images?.length ?? 0) > 0 || structuredContent.some((block) => block.type === "image")
-              ? { "zcode/nodeReplEmittedImage": true }
+              ? { "forge/nodeReplEmittedImage": true }
               : {}),
             ...(browserScreenshotContentIndices && browserScreenshotContentIndices.length > 0
               ? {

@@ -17,7 +17,7 @@ non-API links.
 - Docs, purchase pages, and model runtime subdomains such as `open.bigmodel.cn`
   are not changed by this environment switch.
 - The selected origin is resolved by the shared endpoint resolver in
-  `packages/shared/src/zcodeEndpoint.ts`; service-side OAuth and provider code should
+  `packages/shared/src/forgeEndpoint.ts`; service-side OAuth and provider code should
   pass runtime `env` into that resolver instead of reading compiled globals.
 
 ## Covered Request Types

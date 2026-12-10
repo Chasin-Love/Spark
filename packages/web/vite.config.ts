@@ -14,14 +14,14 @@ import {
   resolveRuntimeSparkEndpointOrigin,
   resolveZaiOAuthClientId,
   resolveZaiOAuthOrigin,
-} from "@spark/shared/zcodeEndpoint";
+} from "@spark/shared/forgeEndpoint";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
-const { version, zcodeCompatibility } = JSON.parse(
+const { version, forgeCompatibility } = JSON.parse(
   readFileSync(resolve(REPO_ROOT, "package.json"), "utf-8"),
-) as { version: string; zcodeCompatibility?: { minCompatibleVersion?: string } };
-const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
+) as { version: string; forgeCompatibility?: { minCompatibleVersion?: string } };
+const minCompatibleVersion = forgeCompatibility?.minCompatibleVersion ?? version;
 
 function resolveSparkEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";

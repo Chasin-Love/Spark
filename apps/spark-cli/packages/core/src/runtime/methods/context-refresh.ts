@@ -286,7 +286,7 @@ async function resolveCurrentEnvironment(
 }
 
 /**
- * When the context builder adds the Desktop section (zcode_desktop, and not a custom system prompt, workflow sub-agent or subagent),
+ * When the context builder adds the Desktop section (forge_desktop, and not a custom system prompt, workflow sub-agent or subagent),
  * the environment announcement carries the Desktop section and the session's Gen UI output directory; otherwise it carries neither.
  * The directory is keyed by sessionId (default current session); on fork the child session id is passed, writing the environment update for the child (buildChildEnvironmentUpdate).
  * When forking to another cwd, the child session's workspace path (its cwd) is also passed, so the directory and the child's own announcement use the same key.

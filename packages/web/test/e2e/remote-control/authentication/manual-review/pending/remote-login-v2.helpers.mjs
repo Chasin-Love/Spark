@@ -57,7 +57,7 @@ export async function setup(
       localStorage.setItem("spark-theme", theme);
       if (signedIn && !sessionStorage.getItem("e2e-seeded")) {
         sessionStorage.setItem("e2e-seeded", "1");
-        localStorage.setItem("zcodejwttoken", "e2e-jwt");
+        localStorage.setItem("forgejwttoken", "e2e-jwt");
         localStorage.setItem("oauth:active_provider", provider);
         localStorage.setItem(`oauth:${provider}:access_token`, "e2e-access");
         localStorage.setItem(
@@ -157,7 +157,7 @@ export async function setup(
           ),
         );
       }
-      if (message.payload?.zcode_type === "bootstrap-request") traffic.bootstraps++;
+      if (message.payload?.forge_type === "bootstrap-request") traffic.bootstraps++;
     });
   });
   return { page, context, errors, traffic };
@@ -183,7 +183,7 @@ export async function checkSwitchConfirmation(h, { screen, width, theme, locale,
   for (const dismissal of ["cancel", "escape", "overlay"]) {
     await trigger.click();
     await dialog.waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem("zcodejwttoken")), "e2e-jwt");
+    assert.equal(await page.evaluate(() => localStorage.getItem("forgejwttoken")), "e2e-jwt");
     assert.equal(await cancel.evaluate((element) => element === document.activeElement), true);
     await page.keyboard.press("Shift+Tab");
     assert.equal(await confirm.evaluate((element) => element === document.activeElement), true);
@@ -202,13 +202,13 @@ export async function checkSwitchConfirmation(h, { screen, width, theme, locale,
     else await page.locator('[data-slot="dialog-overlay"]').click({ position: { x: 5, y: 5 } });
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
-    assert.equal(await page.evaluate(() => localStorage.getItem("zcodejwttoken")), "e2e-jwt");
+    assert.equal(await page.evaluate(() => localStorage.getItem("forgejwttoken")), "e2e-jwt");
     assert.equal(page.url(), originalUrl);
   }
   await trigger.click();
   await confirm.click();
   await page.getByRole("button", { name: /连接 Z.ai 继续使用|Connect provider account \(global\)/ }).waitFor();
-  assert.equal(await page.evaluate(() => localStorage.getItem("zcodejwttoken")), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem("forgejwttoken")), null);
   assert.equal(page.url(), originalUrl);
   assert.deepEqual(h.errors, []);
   return {

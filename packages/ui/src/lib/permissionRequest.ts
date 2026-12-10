@@ -1,4 +1,4 @@
-import { PERMISSION_FULL_ACCESS_OPTION_ID } from "@spark/shared/zcode-protocol-v4";
+import { PERMISSION_FULL_ACCESS_OPTION_ID } from "@spark/shared/forge-protocol-v4";
 import type { SparkPermissionOption } from "@spark/shared";
 
 export {

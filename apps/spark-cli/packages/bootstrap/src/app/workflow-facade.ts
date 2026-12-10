@@ -287,7 +287,7 @@ async function createWorkflowChildRuntime(
     {
       ...deps.runtimeConfig,
       mcp: childMcp.config,
-      agentName: options.workflowKind === "expert" ? "zcode-expert" : "zcode-workflow",
+      agentName: options.workflowKind === "expert" ? "forge-expert" : "forge-workflow",
       // The workflow child is outside the Guarded contract; only the parent task mode is isolated, approvals are not inherited.
       mode: "yolo",
       modelSelection: deps.runtime.getSessionModelSelection(),
@@ -352,7 +352,7 @@ async function createWorkflowChildRuntime(
       // session no client can find, and the response would never come back.
       ...deps.runtime.createChildClientPorts({
         agentId: options.childSessionId,
-        agentType: options.workflowKind === "expert" ? "zcode-expert" : "zcode-workflow",
+        agentType: options.workflowKind === "expert" ? "forge-expert" : "forge-workflow",
         childSessionId: options.childSessionId,
         description: `${options.workflowKind} workflow agent`,
         ...(options.childTraceContext.turnId === undefined

@@ -19,7 +19,7 @@ const node = (...args: string[]) => spawnSync(process.execPath, args, { encoding
 
 let workspace = "";
 beforeEach(async () => {
-  workspace = await mkdtemp(join(tmpdir(), "zcode-design-import-"));
+  workspace = await mkdtemp(join(tmpdir(), "forge-design-import-"));
   cpSync(fixture, workspace, { recursive: true });
   // Dependency directories do not count as the project-own design system (node_modules cannot enter the repo, placed ad hoc for tests).
   mkdirSync(join(workspace, "node_modules", "some-lib"), { recursive: true });
@@ -90,7 +90,7 @@ describe("import-design-system", () => {
       page,
       [
         "<!doctype html>",
-        '<html lang="en" data-zcode-design>',
+        '<html lang="en" data-forge-design>',
         "<style>",
         "  :root { --brand-ink: #1b2a41; --brand-paper: #f7f4ec; --brand-accent: #d1495b; }",
         '  body { color: var(--brand-ink); background: var(--brand-paper); font-family: "Inter", sans-serif; padding: 16px; }',

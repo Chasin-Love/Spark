@@ -30,7 +30,7 @@ to this contract reach existing sessions only at those points; see
 | Dynamic Default Body | Code style, pronouns, risk, session guidance, memory, context management, finishing work, memory notes.       |
 
 The provider-visible `system[0]` CLI prefix is exactly
-`You are ZCode, an interactive agent`. The provider-visible static
+`You are Forge, an interactive agent`. The provider-visible static
 default body is a compact `system[1]` block after that short CLI prefix. It
 intentionally does not render `# Agent Identity` or separate `Task Behavior`,
 `Risky Actions`, or `Communication Style` headings. The legacy `task_behavior`,

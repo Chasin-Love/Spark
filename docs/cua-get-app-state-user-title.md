@@ -16,7 +16,7 @@
 - The official CUA `get_app_state` model-visible input schema must include a required `title`:
   1-120 characters, in the user's current language, describing the purpose of this read, not restating
   implementation names like `get_app_state`, CUA, or MCP.
-- `title` is Spark display metadata, not an upstream `zcode-cua` runtime parameter. The Core MCP bridge
+- `title` is Spark display metadata, not an upstream `forge-cua` runtime parameter. The Core MCP bridge
   must remove it before calling `McpPort.callTool`, to avoid breaking the upstream strict schema.
 - The Conversation tool card prefers `input.title`. When an old conversation or historical provider call has no title, keep
   falling back to "Read {app} app UI" or "Read app UI".
@@ -45,7 +45,7 @@ Model tool contract -----> model emits { title, app_ref, ... }
                     |                           |
                     | display input.title          | strip title
                     v                           v
-             CUA tool summary          zcode-cua get_app_state
+             CUA tool summary          forge-cua get_app_state
                                                 |
                                                 v
                                       Helper observation result
@@ -102,7 +102,7 @@ feature-graph code seeds and exact symbol search, without claiming a complete st
 
 | Boundary       | Decision                                  | Includes                                                            | Excludes / prunes                       | Source                    |
 | -------------- | ----------------------------------------- | ------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
-| Tool scope       | only `get_app_state` changes                      | current official, `computer-use`, and legacy `zcode-cua` server identities | other tools like screenshot, click, type      | user request                  |
+| Tool scope       | only `get_app_state` changes                      | current official, `computer-use`, and legacy `forge-cua` server identities | other tools like screenshot, click, type      | user request                  |
 | Title authority | the model input.title is the display authority for new calls | 1-120 characters, user language                                                | the UI rewriting the model title a second time by app name          | user request + node_repl precedent |
 | Upstream compatibility       | title is stripped before Core dispatch             | provider contract, history projection                               | modifying or upgrading the external CUA package schema       | current dependency boundary              |
 | History compatibility       | missing title uses the existing i18n fallback           | old sessions, old providers                                             | migrating historical inputs                        | compatibility invariant              |

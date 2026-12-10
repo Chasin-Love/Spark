@@ -86,7 +86,7 @@ async function ensureNodeBinary(repoRoot: string, target: ServerTarget): Promise
   const nodeTarget = isWindows ? target.replace(/^win32-/u, "win-") : target;
   const cacheDir = join(
     repoRoot,
-    "node_modules/.cache/zcode-server-cli",
+    "node_modules/.cache/forge-server-cli",
     `node-${nodeVersion}-${target}`,
   );
   const cachedBinaryPath = join(cacheDir, isWindows ? "node.exe" : "node");
@@ -98,7 +98,7 @@ async function ensureNodeBinary(repoRoot: string, target: ServerTarget): Promise
   const archiveName = `node-${nodeVersion}-${nodeTarget}.${isWindows ? "zip" : "tar.xz"}`;
   const url = `${resolveNodeDistBase()}/${nodeVersion}/${archiveName}`;
   log(`download node runtime: ${url}`);
-  const tempDir = await mkdtemp(join(tmpdir(), "zcode-server-node-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "forge-server-node-"));
   try {
     const archivePath = join(tempDir, archiveName);
     await downloadFile(url, archivePath);
@@ -163,7 +163,7 @@ async function resolveNativeToolsDir(repoRoot: string, target: ServerTarget): Pr
   // prepare-native-search-tools.mjs to prepare into server-cli's own cache per the target release plan: download when the internal dependency source is configured,
   // unpack the repo archive otherwise; a cache hit must also pass version, digest and architecture checks, and refresh the notices in the same directory.
   const [platform, arch] = target.split("-");
-  const cacheDir = join(repoRoot, "node_modules/.cache/zcode-server-cli", "tools", target);
+  const cacheDir = join(repoRoot, "node_modules/.cache/forge-server-cli", "tools", target);
   log(`prepare native search target assets: ${target}`);
   await runCommand(
     process.execPath,

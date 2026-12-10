@@ -24,7 +24,7 @@ describe("product runtime regression", () => {
           const body = JSON.parse(String(init?.body));
           requests.push(body);
           expect(new Headers(init?.headers).get("x-title")).toBeNull();
-          expect(new Headers(init?.headers).get("x-zcode-app-version")).toBeNull();
+          expect(new Headers(init?.headers).get("x-forge-app-version")).toBeNull();
           expect(body.stream).toBe(true);
           expect(body.messages.some((m: { role: string }) => m.role === "system")).toBe(true);
           return chatResponse();

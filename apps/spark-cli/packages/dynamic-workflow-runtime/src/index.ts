@@ -3,7 +3,7 @@
  *
  * Exposes the harness entry, the wire protocol types, entry-file rendering and persistence (`renderChildEntry` /
  * `writeChildEntryFile`, with which tests and tools mint entry files of the same shape as production), and the child-process exit `childMain`.
- * The SEA hidden subcommand (`__zcode-dwf-child`) no longer imports this package: the entry file carries its own childMain, and the subcommand only
+ * The SEA hidden subcommand (`__forge-dwf-child`) no longer imports this package: the entry file carries its own childMain, and the subcommand only
  * `import()`s the file and calls its `start`.
  */
 

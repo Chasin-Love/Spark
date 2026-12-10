@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "E2E extension fixture: the host capabilities Jarvis needs (app-scoped view, data path, models, nav badge, grant requests, notifications).",
   "extension": {
-    "engines": { "zcode": "^1.0.0" },
+    "engines": { "forge": "^1.0.0" },
     "main": "./extension.js",
     "activationEvents": ["onAvailable"],
     "grants": ["sessions.read", "notifications"],

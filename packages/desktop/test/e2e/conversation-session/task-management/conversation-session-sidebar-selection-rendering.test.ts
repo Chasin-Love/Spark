@@ -199,7 +199,7 @@ describe("SPT08 full App session selection rendering", () => {
         }
         // Reproduces the missing-categorization state after first reopening a tab from a historical session; the create entry should fill it in itself, never dragging the whole column along.
         await browser.execute((path) => {
-          const store = (window as any).__zcodeTabStoreE2E;
+          const store = (window as any).__forgeTabStoreE2E;
           store.setState((state: any) => ({
             tabs: state.tabs.map((tab: any) =>
               tab.workspacePath === path ? { ...tab, workspacePurpose: undefined } : tab,
@@ -213,7 +213,7 @@ describe("SPT08 full App session selection rendering", () => {
         await browser.waitUntil(
           () =>
             browser.execute((path) => {
-              const state = (window as any).__zcodeTabStoreE2E.getState();
+              const state = (window as any).__forgeTabStoreE2E.getState();
               return (
                 state.tabs.find((tab: any) => tab.workspacePath === path)?.workspacePurpose ===
                 "project"

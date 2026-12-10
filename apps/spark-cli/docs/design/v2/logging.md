@@ -141,35 +141,35 @@ Spark app-server `session/new` records at least:
 
 ## Environment Variables
 
-All first-party environment variables use the `ZCODE_` prefix:
+All first-party environment variables use the `FORGE_` prefix:
 
 - `SPARK_LOG_DIR`: overrides the default log directory.
 - `SPARK_LOG_CONSOLE`: when `1`, also writes diagnostic logs to stderr.
 
 Log level is not configured via environment variables. Callers can pass a logger `minLevel` explicitly or adjust the level through the logger factory runtime interface; when not passed explicitly, development defaults to `debug` so local debug apps can see `context.built` and `context_usage_snapshot`, and normal runs default to `info`. Development is detected via `SPARK_RUNTIME_ENV=development` or a local source/tsx CLI entry; `SPARK_RUNTIME_ENV=production` and `SPARK_RUNTIME_ENV=test` explicitly use the normal defaults. `NODE_ENV` does not participate in Spark runtime detection, so user shell or package-manager variables cannot affect agent behavior. `SPARK_LOG_LEVEL` is not part of the supported environment-variable surface and must be ignored when set.
 
-The default log directory comes from cross-platform directory resolution; the first version may use `{home}/.spark/cli/log`. The default log filename is `zcode-YYYY-MM-DD.jsonl`, where the date is the machine's local calendar day, not the UTC date; otherwise positive timezones such as Beijing time would write logs into the previous day's file when started after local midnight, making startup-time debugging misread it as missing logs.
+The default log directory comes from cross-platform directory resolution; the first version may use `{home}/.spark/cli/log`. The default log filename is `forge-YYYY-MM-DD.jsonl`, where the date is the machine's local calendar day, not the UTC date; otherwise positive timezones such as Beijing time would write logs into the previous day's file when started after local midnight, making startup-time debugging misread it as missing logs.
 
 ## Log retention and automatic cleanup
 
-By default only the structured log files of the most recent 7 local calendar days are kept. Cleanup targets only `zcode-YYYY-MM-DD.jsonl` files matching the default log naming contract; other files, subdirectories, artifacts, session events, SQLite DBs and debug output must never be deleted by the log cleanup task.
+By default only the structured log files of the most recent 7 local calendar days are kept. Cleanup targets only `forge-YYYY-MM-DD.jsonl` files matching the default log naming contract; other files, subdirectories, artifacts, session events, SQLite DBs and debug output must never be deleted by the log cleanup task.
 
 Log cleanup is not a startup gate and must not add user-perceived startup latency. After `createSparkApp()` and the Spark app-server agent finish starting, the logging adapter schedules one cleanup in the background with a 60-second delay; it does not run immediately before config loading, SQLite migration, runtime construction or Spark Protocol connection. Short-lived commands may skip this cleanup round because the process exits.
 
 Cleanup boundaries are judged by the local date in the filename, not mtime. With local date `2026-05-08` as an example, logs from `2026-05-02` through `2026-05-08` are kept and matching logs from `2026-05-01` and earlier are deleted. A missing log directory, concurrent deletion, permission errors or a single-file deletion failure must not affect the agent main flow; failures only write a structured warn containing the directory, filename, retentionDays, cutoffDate and a safe error summary.
 
-This capability adds no environment variables. If retention days or delay configuration is ever opened up in the future, this spec must first define the config layers, priority, error behavior and test coverage; capabilities expressible via config file, CLI argument or session config should preferably not become `ZCODE_` environment variables.
+This capability adds no environment variables. If retention days or delay configuration is ever opened up in the future, this spec must first define the config layers, priority, error behavior and test coverage; capabilities expressible via config file, CLI argument or session config should preferably not become `FORGE_` environment variables.
 
 ## Default log payload boundary
 
-`{home}/.spark/cli/log/zcode-YYYY-MM-DD.jsonl` is the default locating log. Its goal is to answer "which session/turn/trace/protocol seq/event type had a problem at what time", not to store complete protocol messages, model streaming content or tool input/output mirrors. Default logs may record indexes, states, counts, durations, byte counts, key lists and short summaries; high-frequency paths must never write complete `protocolMessage`, complete stream deltas, complete tool input/result, complete stdout/stderr tails or complete request/response headers.
+`{home}/.spark/cli/log/forge-YYYY-MM-DD.jsonl` is the default locating log. Its goal is to answer "which session/turn/trace/protocol seq/event type had a problem at what time", not to store complete protocol messages, model streaming content or tool input/output mirrors. Default logs may record indexes, states, counts, durations, byte counts, key lists and short summaries; high-frequency paths must never write complete `protocolMessage`, complete stream deltas, complete tool input/result, complete stdout/stderr tails or complete request/response headers.
 
 High-frequency events must be written in summarized form:
 
 - `event_store.appended` does not write default logs per event for `model_streaming`, `tool_call_progress`, `streaming_tool_ledger_updated`, `model_network_status` and other events at or near message-stream frequency; they are aggregated per session/turn/event type into `event_store.appended.summary`, recording `firstSessionEventSequenceNumber`, `lastSessionEventSequenceNumber`, `eventCount`, `payloadBytes`, `payloadKinds`, `firstEventId`, `lastEventId` and the flush reason.
 - Spark Protocol `session/event` send logs keep `deliveryKind`, `protocolSeq`, `eventId`, `protocolEventType`, `payloadKind`, `sessionEventType` and the source event sequence; by default only `protocolMessageBytes`, `protocolPayloadBytes`, `payloadKeys` and `payloadSummary` are recorded, never the complete `protocolMessage`.
 - context usage writes a compact snapshot by default: total token/char, categories, message breakdown, per-category contributor counts and Top contributors. Complete `mcpTools`, `systemTools`, `skills`, `systemPromptSections` and full contributor details belong only to explicit diagnostic logs and do not enter the default daily log.
-- `zcode_protocol.process.memory_sample` reuses the 60s sampling cadence of `process/resourceSample` to write process memory samples (`rssKb` / `heapUsedKb` / `heapTotalKb` / `externalKb` / `arrayBuffersKb` plus counters such as resident sessions and event store row counts), but only writes when heapUsed changed more than 5% since the last write, any counter changed, or a full 5 minutes elapsed since the last write; see the repo-root `docs/monitoring/memory-diagnostics-log.md` for gating and field definitions. Samples contain no session id, path or any content.
+- `forge_protocol.process.memory_sample` reuses the 60s sampling cadence of `process/resourceSample` to write process memory samples (`rssKb` / `heapUsedKb` / `heapTotalKb` / `externalKb` / `arrayBuffersKb` plus counters such as resident sessions and event store row counts), but only writes when heapUsed changed more than 5% since the last write, any counter changed, or a full 5 minutes elapsed since the last write; see the repo-root `docs/monitoring/memory-diagnostics-log.md` for gating and field definitions. Samples contain no session id, path or any content.
 
 Error and warning logs may keep more context than debug indexes, but must still obey size caps and sensitive-information redaction: by default prefer locating fields such as `errorMessage`, `code`, `statusCode`, `requestId`, `toolCallId`, `payloadBytes`, `tailBytes`, `outputPath`; raw content may only appear in bounded tails or diagnostic artifacts.
 
@@ -179,7 +179,7 @@ Error and warning logs may keep more context than debug indexes, but must still 
 2. `AgentRuntime.executeTurn()` creates the turn span and passes the same `traceId` to the event store, model adapter, tool executor and permission service.
 3. model/tool/permission only create child spans, never a new root trace.
 4. adapter I/O must receive the current context, and logs record the same `traceId` and the current `spanId`.
-5. Outbound network adapters must propagate the current `traceId` into request headers; model requests send `x-request-id`, `x-zcode-trace-id`, `x-zcode-session-type`, `x-query-id` (when a query exists) and `x-session-id` (when a session exists). `x-zcode-session-type` may only be `main`, `subagent`, `side_chat` or `other`, used only for statistics and diagnostics. Fine-grained diagnostics such as `turnId`, `spanId` and `parentSpanId` stay in status events, session events, trace spans and structured logs, and never enter provider-visible HTTP headers.
+5. Outbound network adapters must propagate the current `traceId` into request headers; model requests send `x-request-id`, `x-forge-trace-id`, `x-forge-session-type`, `x-query-id` (when a query exists) and `x-session-id` (when a session exists). `x-forge-session-type` may only be `main`, `subagent`, `side_chat` or `other`, used only for statistics and diagnostics. Fine-grained diagnostics such as `turnId`, `spanId` and `parentSpanId` stay in status events, session events, trace spans and structured logs, and never enter provider-visible HTTP headers.
 6. Error wrapping must preserve the cause and use structured error fields in logs and session events.
 
 `cause` recording should have a depth limit and handle circular references; logging failures must not affect the main flow. Logs may keep error messages and stable diagnostic fields, but must never record secret values, complete prompts, complete provider response bodies or unredacted headers.
@@ -188,15 +188,15 @@ Error and warning logs may keep more context than debug indexes, but must still 
 
 - Session events produced by the same prompt use the same `traceId`.
 - The `traceId` a tool handler receives matches its owning turn.
-- Outbound model HTTP request headers contain the same `x-request-id` and `x-zcode-trace-id` as the model status event, plus the `x-zcode-session-type` resolved from the call source.
+- Outbound model HTTP request headers contain the same `x-request-id` and `x-forge-trace-id` as the model status event, plus the `x-forge-session-type` resolved from the call source.
 - CLI `--json` output contains `traceId`.
 - Log files are JSONL with sensitive fields redacted.
 - `turn.failed` logs contain the outer runtime error plus the original `cause`'s `name`, `message`, `code` / `type` and redacted `context`, so common failure causes can be located without querying SQLite.
 - When the TUI catches a turn failure it shows a safe cause-chain summary so the user can directly see deep failure states such as `provider_not_configured`.
 - Logger file write failures do not affect the agent main flow.
 - Spark app-server `session/new` logs cover the validate/config/create app/register/notify commands/total phases, each phase log containing a non-negative `durationMs` and the same `traceId/sessionId`.
-- Log filenames use the local calendar day; `2026-05-05 02:46 +0800` must be written to `zcode-2026-05-05.jsonl` and must not fall into the previous day's file because UTC is still `2026-05-04`.
-- Log retention cleanup is scheduled after startup completes, delayed 60 seconds by default, keeping at most the most recent 7 local calendar days of `zcode-YYYY-MM-DD.jsonl`, and cleanup failure does not affect the CLI/TUI/Spark app-server main flow.
+- Log filenames use the local calendar day; `2026-05-05 02:46 +0800` must be written to `forge-2026-05-05.jsonl` and must not fall into the previous day's file because UTC is still `2026-05-04`.
+- Log retention cleanup is scheduled after startup completes, delayed 60 seconds by default, keeping at most the most recent 7 local calendar days of `forge-YYYY-MM-DD.jsonl`, and cleanup failure does not affect the CLI/TUI/Spark app-server main flow.
 
 ## Message first-response attribution facts
 

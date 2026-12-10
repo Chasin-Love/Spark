@@ -123,6 +123,6 @@ tryAcquire(authz-lock:<hash>, maxWaitMs≈0)          // standalone lock file, n
 
 ## 4. Runtime evidence (collected during locating, for verification)
 
-- Logs: `~/.spark/cli/log/zcode-2026-08-1{1,2,3}.jsonl`; the only successful authorization was 8-11 11:27, and after the refresh failed on 8-12 09:00 there were 121 authorization.required and 0 completed.
+- Logs: `~/.spark/cli/log/forge-2026-08-1{1,2,3}.jsonl`; the only successful authorization was 8-11 11:27, and after the refresh failed on 8-12 09:00 there were 121 authorization.required and 0 completed.
 - Credentials: `~/.spark/v2/credentials.json` key prefix `mcp:oauth:c50fd1fa...`; exa's `client_information` is present (redirect_uris locked to 127.0.0.1:54735) and `tokens` has been deleted. notion/linear/canva/atlassian likewise lock historical random ports, the same kind of hazard.
 - Reproduction: the authorization page's rendering for a mismatched redirect_uri was verified live (auth.exa.ai renders the error page in place).

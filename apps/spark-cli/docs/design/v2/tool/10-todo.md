@@ -127,7 +127,7 @@ This round's check confirms that the Todo toolchain has moved from the minimal c
 - Resume now reads todos from `SessionStorePort.readTodos()`, injects an unpersisted `<system-reminder>`, and carries `resumedTodoCount` in the `SessionResumed` payload.
 - Manual, auto and reactive compact share `compactActiveConversation()`, which reads the current todos before persisting the summary and appends a non-empty todo state to the summary body.
 
-Corresponding test coverage: `packages/core/tests/todo-tool.test.ts`, `packages/adapters/tests/session-store.test.ts`, `packages/core/tests/runtime-tool-loop.test.ts`, `packages/core/tests/runtime-compact.test.ts`, `packages/tui/tests/tui.unit.test.ts`, `packages/bootstrap/tests/zcode-protocol.test.ts` and `packages/core/tests/tool-contracts.test.ts`.
+Corresponding test coverage: `packages/core/tests/todo-tool.test.ts`, `packages/adapters/tests/session-store.test.ts`, `packages/core/tests/runtime-tool-loop.test.ts`, `packages/core/tests/runtime-compact.test.ts`, `packages/tui/tests/tui.unit.test.ts`, `packages/bootstrap/tests/forge-protocol.test.ts` and `packages/core/tests/tool-contracts.test.ts`.
 
 Implemented in the first version:
 

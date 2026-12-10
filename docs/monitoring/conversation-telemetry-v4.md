@@ -47,7 +47,7 @@ persisted hydration / initial / recovery
                MUST NOT emit telemetry facts
 ```
 
-不得复活旧 `zcodeTaskRuntimeMonitor`，也不得把 supervisor 放在 `SessionPane`、
+不得复活旧 `forgeTaskRuntimeMonitor`，也不得把 supervisor 放在 `SessionPane`、
 `SessionDataLayer` 或受 30 秒 keep-warm 控制的 connection 上。supervisor 归属于窗口的
 workspace/service attachment，隔离 key 为：
 
@@ -163,7 +163,7 @@ interface ModelRequestMetricsFact {
   `model.request.status`。原因：上面每个分支都是 strict，旧 App 解析到未知字段会丢掉整条事实；
   加新 `kind` 会让旧 App 每个请求记一条 warn。旧 App 对未知通知方法不做处理，新通知对它无影响。
 - 区分用途看 `querySource`：消费方只取 `main_turn` 才算主轮速率。
-- App 侧经 `IZCodeAgentService.onDynamicModelRequestMetrics(target)` 订阅；不接 renderer reporter，
+- App 侧经 `IForgeAgentService.onDynamicModelRequestMetrics(target)` 订阅；不接 renderer reporter，
   不产生网络上报。
 
 ## 界面模式归属
@@ -355,7 +355,7 @@ conversation 正式用例编号与剪枝结论见 case catalog 的 `TEL` 分组�
 它只表示会话运行实例创建时采用的 App Memory 设置，不表示 CLI memory 最终生效、
 记忆读取命中或写入成功；不新增 read/write 指标，不改变 Memory 开关行为。
 
-唯一数据源为 CLI `ZCodeProtocolSessionRecord.memoryEnabled`，不在发送或完成时重新读取
+唯一数据源为 CLI `ForgeProtocolSessionRecord.memoryEnabled`，不在发送或完成时重新读取
 App 当前设置。用户中途修改设置不会改变存量运行实例；新建/冷恢复实例使用其创建期值。
 
 ```text
@@ -435,7 +435,7 @@ completion 新增六个字符串属性：`is_first_message`（1/0/unknown）、`
 旧客户端缺少事实保持 unknown/空值；兼容入口只记录首响时间但无类型时为 unknown。
 
 `isFirstMessage` 在旧 `turn.started` 上的发送与接收规则见
-[Spark Protocol「兼容回合开始事件」](../zcode-protocol.md)。
+[Spark Protocol「兼容回合开始事件」](../forge-protocol.md)。
 
 ```text
 CLI 持久 session_input → TurnStarted
@@ -497,7 +497,7 @@ connection-scoped desktop-continuous 门禁与执行侧 remote owner 分流；�
 
 ## 工具失败原因码（2026-11-17）
 
-`agent_step` 新增 `error_code`：取 `tool.lifecycle` 终态 fact 已有的 `errorCode`，经 `ZCodeToolCallUpdate.errorCode`
+`agent_step` 新增 `error_code`：取 `tool.lifecycle` 终态 fact 已有的 `errorCode`，经 `ForgeToolCallUpdate.errorCode`
 带到工具 step 收口，本地按白名单归一后上报，原文不出本机。不改 CLI 协议与 fact union。
 取值见[业务质量监控](./business-monitoring.md#工具失败原因码agent_steperror_code2026-11-17)。
 

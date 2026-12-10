@@ -10,7 +10,7 @@
  *   - files are **kept**, never deleted (overwritten in place per runId), the directory doubling as the archive of each run actual execution body;
  *   - this module writes one `.gitignore` (`*`) in the directory, once, only when absent, never touching the project own `.gitignore`;
  *   - the project directory unwritable (read-only checkout, cwd missing, `.spark` being a plain file, etc.) -> falls back to
- *     `os.tmpdir()/zcode-workflow-runs/` with a notice through `onWarning`, and the run starts as usual. If the fallback also fails, throw,
+ *     `os.tmpdir()/forge-workflow-runs/` with a notice through `onWarning`, and the run starts as usual. If the fallback also fails, throw,
  *     and the harness normalizes it to a failed settlement.
  */
 
@@ -49,7 +49,7 @@ export function workflowRunsDir(cwd: string): string {
 
 /** The fallback directory (under the OS temp dir, shared across projects). */
 export function fallbackWorkflowRunsDir(): string {
-  return join(tmpdir(), "zcode-workflow-runs");
+  return join(tmpdir(), "forge-workflow-runs");
 }
 
 /** Everything outside the runId safe character set becomes `_`, keeping path separators and the like out of the filename. */

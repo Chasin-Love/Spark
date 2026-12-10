@@ -9,7 +9,7 @@ import {
   type SessionSummary,
   type SessionsIndexTopicFrame,
   type TopicFrameDeliveryKind,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 import { isSparkFileLockTimeoutError } from "@spark/shared";
 import { SPARK_AGENT_RUNTIME_UNAVAILABLE_CODE } from "@spark/services";
 import { logger } from "@/logger.js";

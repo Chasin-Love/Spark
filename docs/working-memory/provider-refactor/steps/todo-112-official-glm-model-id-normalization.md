@@ -15,7 +15,7 @@ The user asked to unify the real `modelId` of official GLM, not to add display n
 
 ### 2.1 Official Templates: Change the List and the Exact Rules Together
 
-In `config/provider/zcode-builtin.json`, `zai-api` and `bigmodel-api` currently each have 21 lowercase GLM members, 42 GLM `templateModelRules` in total.
+In `config/provider/forge-builtin.json`, `zai-api` and `bigmodel-api` currently each have 21 lowercase GLM members, 42 GLM `templateModelRules` in total.
 
 - Change the `builtinModelIds` of both templates and the corresponding `templateModelRules[].modelId`; the latter matches strictly, so changing only the list is not enough.
 - For example `glm-5.3` → `GLM-5.3`, `glm-5.3-flash` → `GLM-5.3-Flash`, `glm-5-turbo` → `GLM-5-Turbo`.

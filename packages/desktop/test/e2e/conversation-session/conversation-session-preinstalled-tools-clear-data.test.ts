@@ -40,9 +40,9 @@ describe("预装工具清除数据边界（待审核）", () => {
           await browser.execute(async () =>
             (
               window as typeof window & {
-                zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+                forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
               }
-            ).zcode.getPreinstalledToolsState(),
+            ).forge.getPreinstalledToolsState(),
           )
         ).tools.find((tool) => tool.toolId === "libreoffice")?.status === "ready",
       { timeout: 30000 },
@@ -90,9 +90,9 @@ describe("预装工具清除数据边界（待审核）", () => {
     await browser.execute(() => {
       void (
         window as typeof window & {
-          zcode: { executeDesktopCommand(command: string): Promise<void> };
+          forge: { executeDesktopCommand(command: string): Promise<void> };
         }
-      ).zcode.executeDesktopCommand("clearAllData");
+      ).forge.executeDesktopCommand("clearAllData");
     });
     let exitState = "";
     await browser.waitUntil(
@@ -111,9 +111,9 @@ describe("预装工具清除数据边界（待审核）", () => {
     const restored = await browser.execute(async () =>
       (
         window as typeof window & {
-          zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+          forge: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
         }
-      ).zcode.getPreinstalledToolsState(),
+      ).forge.getPreinstalledToolsState(),
     );
     expect(restored.tools.find((tool) => tool.toolId === "libreoffice")?.status).toBe("ready");
     expect(restored.tools.find((tool) => tool.toolId === "libreoffice")?.installed).toMatchObject({

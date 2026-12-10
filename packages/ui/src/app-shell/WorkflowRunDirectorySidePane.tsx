@@ -1,6 +1,6 @@
 import { stationLampClass } from "@/components/workflow-timeline/WorkflowTimelineLedge.js";
 import { memo, useEffect, useMemo, useState } from "react";
-import type { WorkflowRunState } from "@spark/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@spark/shared/forge-protocol-v4";
 import { WorkflowAgentFace } from "@/components/workflow-timeline/WorkflowAgentFace.js";
 import { cn } from "@/components/lib/utils.js";
 import {

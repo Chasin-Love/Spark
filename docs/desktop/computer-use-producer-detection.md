@@ -3,7 +3,7 @@
 ## Rules
 
 The real Computer Use implementation comes from the workspace package `@spark/cua` (the producer). The open-source export replaces it with the `packages/spark-cua`
-placeholder package, which declares `zcodeCuaPlaceholder: true` in `package.json` and fails closed on all capabilities.
+placeholder package, which declares `forgeCuaPlaceholder: true` in `package.json` and fails closed on all capabilities.
 
 The placeholder keeps the public `build` and `tsconfig.json` entry points, and its build only checks the bundled type declarations.
 The log callback's traceId and parameter types match the real producer, so shared callers need no per-release branching.
@@ -26,7 +26,7 @@ consistent with this detection: the real producer declares Sharp, the placeholde
 
 - Single decision point: `readComputerUseProducer` / in `packages/desktop/scripts/computer-use-producer.mjs`
   `isRealComputerUseProducerInstalled`. It walks up from the desktop package directory to the most recently installed `@spark/cua`,
-  and reads the manifest's `zcodeCuaPlaceholder` field.
+  and reads the manifest's `forgeCuaPlaceholder` field.
 - The build config evaluates synchronously; the decision does one small synchronous file read.
 
 ## Acceptance

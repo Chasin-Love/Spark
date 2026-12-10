@@ -1,8 +1,8 @@
 const DEEP_LINK_SCHEME = "spark";
 // LEGACY COMPAT: links and OAuth callbacks emitted by versions before the scheme rename
 // (old share-import links, in-flight sign-ins during upgrade) still parse.
-const LEGACY_DEEP_LINK_SCHEME = "zcode";
-const DEEP_LINK_RE = /\b(?:spark|zcode):(?:\/\/|\/)?[^\s"'<>]+/i;
+const LEGACY_DEEP_LINK_SCHEME = "forge";
+const DEEP_LINK_RE = /\b(?:spark|forge):(?:\/\/|\/)?[^\s"'<>]+/i;
 const OAUTH_CALLBACK_HOSTS = new Set(["oauth"]);
 const PAYMENT_CALLBACK_HOST = "payment";
 const WORKSPACE_OPEN_HOST = "workspace";

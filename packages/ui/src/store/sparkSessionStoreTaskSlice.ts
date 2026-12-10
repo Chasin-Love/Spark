@@ -10,7 +10,7 @@ import {
   type SparkTaskRuntimeStatus,
   type SparkTaskMeta,
 } from "@spark/shared";
-import type { SparkUiError } from "@/lib/zcodeUiError.js";
+import type { SparkUiError } from "@/lib/forgeUiError.js";
 import { removeTaskFromHistory } from "@/lib/taskNavigationHistory.js";
 import { mergeTaskWithOptimisticMeta } from "@/lib/sparkTaskMetaMerge.js";
 import type {

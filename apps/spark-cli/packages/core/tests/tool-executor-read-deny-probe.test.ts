@@ -18,7 +18,7 @@ import { createToolRegistry } from "../src/tool/registry.js";
 import type { ReadFileStateMap } from "../src/tool/types.js";
 import { MemoryFileSystem } from "./memory-test-utils.js";
 
-const workspace = "/tmp/zcode-read-deny-probe";
+const workspace = "/tmp/forge-read-deny-probe";
 const denied = `${workspace}/secret.env`;
 const asked = `${workspace}/asked.ts`;
 const plain = `${workspace}/plain.ts`;

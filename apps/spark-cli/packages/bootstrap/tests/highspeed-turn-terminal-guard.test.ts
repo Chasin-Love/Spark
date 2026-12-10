@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { SessionEventType, type SessionEvent } from "@spark/contracts";
-import { persistHighspeedTimingOnTurnTerminal } from "../src/zcode-protocol/v4-bridge.js";
+import { persistHighspeedTimingOnTurnTerminal } from "../src/forge-protocol/v4-bridge.js";
 
 // Regression background: the turn terminal hook fires for every turn, and the projection writes model/tool durations for ordinary turns too,
 // so a "return only on double undefined" guard is a dead letter - every ordinary turn terminal did one full

@@ -249,7 +249,7 @@ test("缺少镜像地址时明确失败", async () => {
 test("未显式配置 mirror 时按内网 deps 推导默认地址", () => {
   assert.equal(
     resolveVerifyMirror({ INTRANET_MACHINE_HOST: "192.0.2.10" }),
-    "http://192.0.2.10:12345/zcode/deps/electron-builder-binaries/",
+    "http://192.0.2.10:12345/forge/deps/electron-builder-binaries/",
   );
   assert.equal(
     resolveVerifyMirror({
@@ -260,14 +260,14 @@ test("未显式配置 mirror 时按内网 deps 推导默认地址", () => {
   );
   assert.equal(
     resolveVerifyMirror({
-      SPARK_DEPS_BASE_URL: "https://deps.example.test/zcode/deps",
+      SPARK_DEPS_BASE_URL: "https://deps.example.test/forge/deps",
     }),
-    "https://deps.example.test/zcode/deps/electron-builder-binaries/",
+    "https://deps.example.test/forge/deps/electron-builder-binaries/",
   );
   // The closed-source tree's intranet default machine is intranet.example.invalid; same mirror source as bundle.mjs's default.
   assert.equal(
     resolveVerifyMirror({}),
-    "http://intranet.example.invalid:12345/zcode/deps/electron-builder-binaries/",
+    "http://intranet.example.invalid:12345/forge/deps/electron-builder-binaries/",
   );
 });
 

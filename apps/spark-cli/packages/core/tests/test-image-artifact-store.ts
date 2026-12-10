@@ -7,7 +7,7 @@ export function createTestImageArtifactStore(): ToolArtifactStorePort {
     async writeToolResultArtifact(request) {
       artifactIndex++;
       const id = `test-image-${artifactIndex}`;
-      const uri = `zcode-artifact://${encodeURIComponent(request.sessionId)}/${id}`;
+      const uri = `forge-artifact://${encodeURIComponent(request.sessionId)}/${id}`;
       const contentType = request.contentType ?? "text/plain";
       artifacts.set(uri, { content: request.content, contentType });
       return {
@@ -31,7 +31,7 @@ export function createTestImageArtifactStore(): ToolArtifactStorePort {
     async ensureMediaAttachmentPath(request) {
       return {
         status: "ready",
-        path: `/tmp/zcode-test-image-cache/${encodeURIComponent(request.uri)}.png`,
+        path: `/tmp/forge-test-image-cache/${encodeURIComponent(request.uri)}.png`,
       } as const;
     },
   };

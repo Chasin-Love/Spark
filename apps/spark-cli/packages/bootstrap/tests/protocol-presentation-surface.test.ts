@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyProtocolPresentationSurface,
   applyProtocolProviderRegistry,
-} from "../src/zcode-protocol-entrypoint.js";
+} from "../src/forge-protocol-entrypoint.js";
 
 describe("protocol presentation surface", () => {
   it("injects the process presentation surface without dropping session runtime config", () => {
@@ -14,12 +14,12 @@ describe("protocol presentation surface", () => {
         },
         sourceTitle: "electron",
       },
-      "zcode_desktop",
+      "forge_desktop",
     );
 
     expect(options.runtimeConfig).toMatchObject({
       mode: "plan",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "forge_desktop",
     });
     expect(options.sourceTitle).toBe("electron");
   });

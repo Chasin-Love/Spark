@@ -42,7 +42,7 @@ export function buildDeveloperFacingDescription({
     `Feedback type: ${ticketType}`,
     `Product module: ${ticketModule}`,
     `Severity: ${ticketSeverity}`,
-    "Agent framework: zcode-agent",
+    "Agent framework: forge-agent",
     `Current agent: ${FEEDBACK_SPARK_AGENT_LABEL}`,
     `Current model: ${redactFeedbackText(modelContext.display || modelContext.model || notReported)}`,
     "Handling: the user submits a short form, the client fills in the context automatically, and the backend can generate an AI analysis asynchronously",

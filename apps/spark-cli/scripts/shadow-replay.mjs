@@ -32,8 +32,8 @@ const { values: args } = parseArgs({
 const [{ createSqliteSessionStore }, hydration, projectionModule, contracts] =
   await Promise.all([
     pkg("adapters/dist/storage/index.js"),
-    pkg("bootstrap/dist/zcode-protocol-v4/transcript-hydration.js"),
-    pkg("bootstrap/dist/zcode-protocol-v4/product-projection.js"),
+    pkg("bootstrap/dist/forge-protocol-v4/transcript-hydration.js"),
+    pkg("bootstrap/dist/forge-protocol-v4/product-projection.js"),
     pkg("contracts/dist/index.js"),
   ]);
 const {
@@ -48,7 +48,7 @@ const limit = args.limit ? Number(args.limit) : Infinity;
 
 let dbPath = sourceDbPath;
 if (!args["no-copy"]) {
-  const tempDir = mkdtempSync(join(tmpdir(), "zcode-shadow-replay-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "forge-shadow-replay-"));
   dbPath = join(tempDir, basename(sourceDbPath));
   copyFileSync(sourceDbPath, dbPath);
   for (const suffix of ["-wal", "-shm"]) {

@@ -3,7 +3,7 @@
 > This note records key facts about the dev Helper build. The dev Helper build script
 > (`scripts/build-cua-helper-app.mjs`) and the stable signing identity tool
 > (`scripts/ensure-cua-helper-dev-identity.mjs`) both live in this repo (z-code);
-> the producer (zcode-cua) repo has separate eval-side notes under `docs/cua-permission-broker/`.
+> the producer (forge-cua) repo has separate eval-side notes under `docs/cua-permission-broker/`.
 
 ## Stable TCC authorization (one-time setup, no re-authorization per rebuild)
 
@@ -11,7 +11,7 @@
 be granted again: every iteration needs manual authorization, slowing development badly.
 
 **Solution** (z-code repo `scripts/ensure-cua-helper-dev-identity.mjs`): create a self-signed
-certificate `zcode-cua-helper-dev` once, store it in the login keychain, and sign all dev Helpers with it from then on →
+certificate `forge-cua-helper-dev` once, store it in the login keychain, and sign all dev Helpers with it from then on →
 the designated requirement anchors the certificate public key (stable) instead of the CDHash → **TCC authorization persists across rebuilds**.
 
 **Standard flow** (new machine / first time):
@@ -46,12 +46,12 @@ cd <z-code 仓> && node scripts/ensure-cua-helper-dev-identity.mjs
 ## Native module: sharp is now correctly packed into the dev Helper (wave-10)
 
 The dev Helper now stages the `sharp` native prebuild into
-`ZCode Computer Use Dev.app/Contents/Resources/node_modules/` (mirroring the product-side D-018 approach).
+`Forge Computer Use Dev.app/Contents/Resources/node_modules/` (mirroring the product-side D-018 approach).
 `require('sharp')` returns a function; the RGBA→resize→JPEG functional pipeline passed on-device verification.
 
 - Fix script: `scripts/build-cua-helper-app.mjs` (z-code-toolset repo).
 - Previous symptom: `require('sharp')` failed inside the dev Helper, so the screenshot backend could not run resize / encode.
 - Verification standard: wave-10 on-device test, functional RGBA→resize→JPEG pipeline passed.
 
-> Historical background: product-side D-018 (commit `f811c910fd`, `fix(desktop): package sharp into ZCode.app for product CUA server`) already packed sharp into the product Helper; wave-10 ported
+> Historical background: product-side D-018 (commit `f811c910fd`, `fix(desktop): package sharp into Forge.app for product CUA server`) already packed sharp into the product Helper; wave-10 ported
 > the same staging logic into the dev Helper build script, eliminating the dev / product difference on sharp.

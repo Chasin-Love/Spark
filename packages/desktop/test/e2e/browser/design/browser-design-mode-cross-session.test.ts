@@ -32,7 +32,7 @@ import {
 const PIN_SHOT = "element-1.png";
 
 const FIXTURE_HTML = `<!doctype html>
-<html data-zcode-design><head><title>E2E design cross session</title></head>
+<html data-forge-design><head><title>E2E design cross session</title></head>
 <body><button id="cta">E2E_CROSS_SESSION_CTA</button></body></html>`;
 
 let fixtureServer: Server | null = null;

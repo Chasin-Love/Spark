@@ -13,7 +13,7 @@ After rebasing onto the latest staging the full unit test run is **9 failed / 12
 
 | Category | Count | Description |
 | --- | --- | --- |
-| Windows process tree reclaim leftovers | 3 | `zcodeAgentProcessManager`; the lifecycle fixtures work has fixed this item from 8 to 3 |
+| Windows process tree reclaim leftovers | 3 | `forgeAgentProcessManager`; the lifecycle fixtures work has fixed this item from 8 to 3 |
 | staging existing drift (fails on any platform) | 3 | The `formatCanonicalPluginName` assertions of the settings MCP/skill/subagent scope badge; `a9263f3d03` removed that call from the list component without syncing the test, and business triage is needed |
 | Cross-platform drift | 2 | `feedbackHttpClient`, `stdioDesktopPresentationSurface` (see below) |
 | flaky (load timeout) | 1 | `appUsagePanel`, passes when run alone |
@@ -67,9 +67,9 @@ has no fs handover semantics, socketPath is the only source of truth; caller_tim
 
 ### Windows process tree reclaim is incomplete (currently the largest remaining failure source)
 
-Symptom: `zcodeAgentProcessManager` (8 cases) reports
+Symptom: `forgeAgentProcessManager` (8 cases) reports
 `runtime process tree cleanup incomplete; remaining pid=...`; its derived effect makes
-`zcodeAgentService(.v4)` / `localServicesRemoteAuthority` / `daemonRegistration`
+`forgeAgentService(.v4)` / `localServicesRemoteAuthority` / `daemonRegistration`
 (about 32 cases) hit EPERM when afterEach deletes the temp directory - **when the agent child process has not fully exited,
 it occupies the directory as its cwd, and Windows cannot delete the cwd directory of any process** (verified with a minimal repro:
 process alive → EPERM always fails; after exit → deletion succeeds).
@@ -91,7 +91,7 @@ After the fix, restore the original mock order as a regression.
 
 - `stdioDesktopPresentationSurface`: expects the assembly to pass `presentationSurface: "desktop"`,
   `packages/server/src` has no such field (the services layer has it);
-- `feedbackHttpClient`: SPARK_ENV=test expects base `zcode.z.ai`, actual `zcode.z.ai`;
+- `feedbackHttpClient`: SPARK_ENV=test expects base `forge.z.ai`, actual `forge.z.ai`;
 - `useCodingPlanQuotaResetUi`: the mock received `builtin:personal-granted`, expected `builtin:team`.
 
 ### Intermittent 0xC0000005

@@ -2,12 +2,12 @@
 
 ## Background
 
-The Renderer layer runs inside desktop windows and Web remote-control pages, where logging calls compete with React rendering, message stream handling and the remote-control restore chain for main thread time. Historically UI logs all wrote to console and, on desktop, were forwarded to the main process for disk persistence via `window.zcode.log`; as session streams, tool calls, task snapshots and remote-control sync grew, this synchronous formatting, IPC forwarding and file writing amplified the performance cost of production builds.
+The Renderer layer runs inside desktop windows and Web remote-control pages, where logging calls compete with React rendering, message stream handling and the remote-control restore chain for main thread time. Historically UI logs all wrote to console and, on desktop, were forwarded to the main process for disk persistence via `window.forge.log`; as session streams, tool calls, task snapshots and remote-control sync grew, this synchronous formatting, IPC forwarding and file writing amplified the performance cost of production builds.
 
 ## Goals
 
 - In production builds, renderer local logging is off by default.
-- In production builds, UI logs are no longer forwarded to the main process for disk persistence via `window.zcode.log`.
+- In production builds, UI logs are no longer forwarded to the main process for disk persistence via `window.forge.log`.
 - Development builds keep the renderer console and the desktop log bridge for local troubleshooting.
 - Formal monitoring chains are outside this policy's shutdown scope, such as ARMS, telemetry, crash capture, user-initiated log export, service-layer and host/main process logs.
 

@@ -237,7 +237,7 @@ function resolveMcpServerConfig(
     source: { kind: official ? "builtin" : "plugin" },
   };
 
-  // zcode_official allows http and stdio, and when sse appears the MCP is disabled rather than silently ignored: silence would make the config author think authentication took effect.
+  // forge_official allows http and stdio, and when sse appears the MCP is disabled rather than silently ignored: silence would make the config author think authentication took effect.
   //
   // The reason stdio can be allowed: the request is sent by the plugin process itself, and the identity header goes down with the _meta of every outbound protocol message
   // (see adapters/src/mcp/index.ts). sse has no corresponding channel, and keeps being rejected.
@@ -270,7 +270,7 @@ function resolveMcpServerConfig(
       { allowSensitive: true },
     );
     // A plugin manifest may customize env, but the plugin identity must be written authoritatively by the resolver (loaded.id comes from the local plugin
-    // registry and is not serializable config), so that a third party cannot forge the official zcode-cua identity and obtain the broker credential that should be injected only to
+    // registry and is not serializable config), so that a third party cannot forge the official forge-cua identity and obtain the broker credential that should be injected only to
     // the built-in plugin. It is overwritten after the manifest env spread, ensuring that user/manifest cannot override it.
     env[SPARK_PLUGIN_ID_ENV_KEY] = context.loaded.id;
     return {
@@ -470,7 +470,7 @@ function resolveTemplate(
       }
       return String(configValue);
     }
-    if (name.startsWith("ZCODE_")) {
+    if (name.startsWith("FORGE_")) {
       const envValue = context.env[name];
       if (envValue === undefined)
         throw new PluginVariableError(`Missing environment variable: ${name}`);

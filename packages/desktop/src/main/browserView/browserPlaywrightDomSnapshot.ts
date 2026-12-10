@@ -1,8 +1,8 @@
 import type { ControlledView, ControlledViewCdp } from "./browserCommandTypes.js";
 import { getPlaywrightInjectedScriptSource } from "./playwrightInjectedScriptSource.js";
 
-const PLAYWRIGHT_WORLD_NAME = "zcode-playwright-dom-snapshot";
-const PLAYWRIGHT_GLOBAL = "__zcodePlaywrightInjected";
+const PLAYWRIGHT_WORLD_NAME = "forge-playwright-dom-snapshot";
+const PLAYWRIGHT_GLOBAL = "__forgePlaywrightInjected";
 // Playwright operation budgets: top-level snapshot 3s; an extra total budget of 1s for IAB iframes.
 const TOP_LEVEL_TIMEOUT_MS = 3_000;
 const IAB_IFRAME_TOTAL_BUDGET_MS = 1_000;

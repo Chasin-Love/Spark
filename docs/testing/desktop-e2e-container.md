@@ -85,11 +85,11 @@ pnpm --filter @spark/desktop e2e:docker:admit -- \
 
 `smoke.test.ts` further verifies the renderer reaches the interactive workspace main UI; if it fails, keep troubleshooting as an ordinary desktop E2E issue, never writing a workaround into the business default path.
 
-The first run downloads the Chromedriver matching Electron and caches it in a Docker volume. The default platform is `linux/amd64` and the default cache name is `zcode-desktop-e2e-driver-cache-linux-amd64`; later runs reuse the cache. To adjust:
+The first run downloads the Chromedriver matching Electron and caches it in a Docker volume. The default platform is `linux/amd64` and the default cache name is `forge-desktop-e2e-driver-cache-linux-amd64`; later runs reuse the cache. To adjust:
 
 ```bash
 DOCKER_PLATFORM=linux/amd64 \
-DRIVER_CACHE_VOLUME=my-zcode-e2e-driver-cache \
+DRIVER_CACHE_VOLUME=my-forge-e2e-driver-cache \
 DRIVER_PREFETCH_TIMEOUT=600 \
 pnpm run test:e2e:container
 ```
@@ -107,7 +107,7 @@ To pin the report directory:
 
 ```bash
 SPARK_E2E_RUN_ID=my-regression-run \
-E2E_ARTIFACT_DIR=/tmp/zcode-e2e-report \
+E2E_ARTIFACT_DIR=/tmp/forge-e2e-report \
 pnpm run test:e2e:container
 ```
 

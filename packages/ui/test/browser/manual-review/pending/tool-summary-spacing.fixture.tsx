@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ConversationRow } from "@spark/shared/zcode-protocol-v4";
+import type { ConversationRow } from "@spark/shared/forge-protocol-v4";
 import { ConversationShareReadonlyTimeline } from "@/v4/ConversationShareReadonlyTimeline.js";
 import { WorkflowToolSummary } from "@/v4/WorkflowToolSummary.js";
 import type { WorkflowRunCardSummary } from "@/ToolCallBlocks/shared.js";

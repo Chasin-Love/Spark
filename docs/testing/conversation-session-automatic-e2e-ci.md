@@ -86,7 +86,7 @@ Windows 全量 formal 集合分成 10 个分片。过去每个分片各自写一
 
 - 共享模板：分片与 `test:e2e:mr-changed:windows` 都继承 `.gitlab/ci/20-test-windows-e2e.yml` 中的 `.test:e2e:windows:runner`。分片设置 `SPARK_E2E_RESULTS_PUBLISHED_BY_SUMMARY=1`，跳过 job 内的多维表格与报告平台上传，也没有 job 级飞书卡片；`mr-changed` 仍是单 job，保持原有的 job 内上传与 `after_script` 卡片。
 
-- 手机浏览器准备：macOS 与 Windows 均按仓库的 `playwright-core` 版本安装 Chromium 与 ffmpeg。Windows 使用 runner 账号本地应用数据中的固定缓存；macOS 默认使用原始 HOME 下的 `Library/Caches/zcode-e2e-playwright`，允许传入其他绝对缓存目录，拒绝相对路径。WDIO 更换测试 HOME 后仍通过 `PLAYWRIGHT_BROWSERS_PATH` 使用同一缓存。启动实际 Chromium、读取页面标题并写出非空录像后，才把验证过的 executable path 交给 WDIO。准备失败保留安装或预检日志，不启动用例，也不把依赖错误记作产品断言失败。
+- 手机浏览器准备：macOS 与 Windows 均按仓库的 `playwright-core` 版本安装 Chromium 与 ffmpeg。Windows 使用 runner 账号本地应用数据中的固定缓存；macOS 默认使用原始 HOME 下的 `Library/Caches/forge-e2e-playwright`，允许传入其他绝对缓存目录，拒绝相对路径。WDIO 更换测试 HOME 后仍通过 `PLAYWRIGHT_BROWSERS_PATH` 使用同一缓存。启动实际 Chromium、读取页面标题并写出非空录像后，才把验证过的 executable path 交给 WDIO。准备失败保留安装或预检日志，不启动用例，也不把依赖错误记作产品断言失败。
 - macOS 空缓存验证：2026-11-11 在新建的空目录执行同一 CI 安装及预检代码，Playwright 1.59.1 下载 Chromium 147.0.7727.15 与 ffmpeg-1011，预检录像为 1,631 字节。随后以 CI 原样 glob、仅用 exclude 选中 terminal，在隔离 HOME 中两条用例均首次通过、0 跳过，产生两份非空录像；run `macos-recorder-cold-20261111101034484`。该证据是本机 macOS 回放，不代表全量 GitLab CI 已运行。
 - 子 pipeline 的 workflow：复用 `00-workflow.yml`，只有 `CI_PIPELINE_SOURCE=parent_pipeline` 且 `SPARK_E2E_WINDOWS_PIPELINE=1` 时创建，`SPARK_ENV=test`。trigger job 关闭默认变量继承（与 `build:preview` 同一原因：父 pipeline 顶层的 `$CI_PROJECT_DIR` 路径变量不能被固化后转发）。MR 的 `CI_MERGE_REQUEST_*` 变量由 GitLab 传给子 pipeline，`CI_PIPELINE_ID` 是子 pipeline 的 id。
 - 分片状态（唯一数据源是 GitLab job 状态与分片的 ci-report）：分片能进入合并，当且仅当 ci-report 带有效的 `runId`（只含字母、数字、`_`、`.`、`-`），且对应的 `summary.json` 可以读取。job 状态不是 `success`、没有 ci-report、ci-report 退出码非 0、或没有进入合并，该分片记为失败。没有进入合并的分片（安装、构建失败、被取消、报告缺 `runId` 或 summary 缺失）不贡献 case，也不计入卡片的 case 计数；它在 `shards.json`、`summary.md` 与卡片中单列，原因写明是缺报告、缺 `runId` 还是缺 summary。
@@ -270,9 +270,9 @@ CI 工具启动路径，不改变 pnpm store、workspace、E2E HOME、artifact �
 Windows 上会阻塞 CLI 8–15 秒，首发用例的“输入框清空”等待因此超时（根因见
 [官方插件首次 seed 同步阻塞](../issues/official-plugin-seed/01-sync-seed-blocks-cli-event-loop.md)）。
 
-- `onPrepare` 构建完成后，用 E2E 实际启动的 `apps/spark-cli/packages/cli/dist/zcode.cjs` 在
+- `onPrepare` 构建完成后，用 E2E 实际启动的 `apps/spark-cli/packages/cli/dist/forge.cjs` 在
   `.e2e-cache/<runId>/official-plugin-cache-home` 执行一次 `plugin list`，生成模板缓存。
-- `resetE2EHome` 在写入各 spec fixture 之前，把模板的 `.spark/cli/plugins/cache/zcode-plugins-official`
+- `resetE2EHome` 在写入各 spec fixture 之前，把模板的 `.spark/cli/plugins/cache/spark-plugins-official`
   拷入新 HOME。CLI 的 seed marker 校验命中后不再重写，只刷新 runtime manifest 与 marketplace。
 - 正式包（`E2E_PACKAGED_APP_BINARY_PATH`）使用随包 CLI，不预热；模板缺失时 HOME 照常冷 seed。
 
@@ -288,7 +288,7 @@ Windows 上会阻塞 CLI 8–15 秒，首发用例的“输入框清空”等待
 
 ## Windows runtime host 自动准备
 
-Windows 上 Agent CLI 只能经过原生 `zcode-runtime-host.exe` 启动（Job Object 归组，见
+Windows 上 Agent CLI 只能经过原生 `forge-runtime-host.exe` 启动（Job Object 归组，见
 [Agent 关闭时延](../desktop/agent-shutdown-latency.md)），没有回退路径。该 exe 不进 git；
 E2E 构建走 `build:no-runtime-assets`，不会产出它。缺失时每个 case 都会失败：直接报
 `Windows runtime host is missing`，或在准备阶段表现为 `workspace presentation 没有就绪（slash 目录为空）`。
@@ -322,7 +322,7 @@ SSH 用例安装远端 Source Server 时，桌面端读取 runId 隔离目录里
 
 - 范围由 `SPARK_E2E_REMOTE_RELEASE_SCOPE` 决定：`linux` 只检查、只构建 Linux x64/arm64（`SPARK_ENV=test pnpm prepare:remote-assets:linux`）；留空为全平台。CI 的 SSH 目标都是 Linux，Windows 与 macOS 两个 E2E runner 模板都设为 `linux`，不再打包 darwin 两个平台。
 - 复用：两种范围用同一套 descriptor 校验，范围内每个 target 都要在 descriptor 中登记，且对应 archive 存在；只看文件存在不够。原因：Linux 范围重建只替换两个 Linux 目标、descriptor 只登记它们，旧 darwin archive 仍留在目录里，切回全平台时不能被当成完整（远端 darwin 安装按 descriptor 查找目标）。在此基础上，CI 下构建回执 `.e2e-build-revision` 等于 `CI_COMMIT_SHA` 时复用；否则先作废回执，再重新生成，全部就绪后写入本次提交。prepare 完成后仍不完整则 fail-closed。本机 Docker runner 不传提交，由源码指纹管理缓存。
-- Agent bundle 尽量只构建一次：`onPrepare` 先构建本轮 agent（`prepareZCodeAgentServer`），再以 `--skip-agent-build` 调用 prepare，所有 target 复用同一个 bundle。原因：两处使用同一脚本与同一环境（WDIO 固定 `SPARK_ENV=test`），过去各构建一轮。
+- Agent bundle 尽量只构建一次：`onPrepare` 先构建本轮 agent（`prepareForgeAgentServer`），再以 `--skip-agent-build` 调用 prepare，所有 target 复用同一个 bundle。原因：两处使用同一脚本与同一环境（WDIO 固定 `SPARK_ENV=test`），过去各构建一轮。
 - 只有本轮 `onPrepare` 真实构建过 agent 才传 `--skip-agent-build`。`SPARK_E2E_SKIP_AGENT_BUILD=1`（Windows 分片 child、服务器 harness）或使用已打包应用时，`onPrepare` 只检查入口存在，bundle 可能来自旧构建；这时不传该参数，打包器照常在首个 target 重建 agent。原因：archive 会写入当前提交回执，若打进旧 bundle，之后同提交的运行都会复用这个错版本的包。代价：这类运行在需要重建 remote release 时仍构建两轮 agent（与本优化之前相同）。若要让分片 child 也复用父进程产物，需要父进程传递带构建身份、可校验的 bundle，而不是只传跳过标志。
 
 ### 准备阶段计时

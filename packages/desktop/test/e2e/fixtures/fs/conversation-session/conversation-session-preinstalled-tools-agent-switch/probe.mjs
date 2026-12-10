@@ -34,7 +34,7 @@ const resolved = (
 const qpdf = windows
   ? await exec(process.env.ComSpec, ["/d", "/c", "qpdf"], { env })
   : await exec("qpdf", [], { env });
-const cache = join(config.storageRoot, "cli/plugins/cache/zcode-plugins-official/documents");
+const cache = join(config.storageRoot, "cli/plugins/cache/spark-plugins-official/documents");
 const versions = await readdir(cache);
 if (versions.length !== 1) throw new Error("Expected one distributed documents plugin");
 const helper = join(cache, versions[0], "scripts/spark_libreoffice.py");

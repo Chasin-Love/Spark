@@ -38,7 +38,7 @@ export {
 export type {
   WindowHostTaskAddress,
   WindowHostControllerTaskActivity,
-} from "@spark/shared/zcode-protocol-v4";
+} from "@spark/shared/forge-protocol-v4";
 export type {
   TaskGroup,
   TaskGroupColor,

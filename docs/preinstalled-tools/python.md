@@ -69,7 +69,7 @@ versions/<resourceId>/
 │   └─ lib/python3.12/EXTERNALLY-MANAGED   (on Windows python\Lib\EXTERNALLY-MANAGED)
 ├─ overlay/                      overlay: a virtual environment built at packaging time; extra packages the Agent installs are written here
 │   └─ pyvenv.cfg                home points to the interpreter directory in python/
-├─ zcode/constraints.txt         "name==version" for all preinstalled packages
+├─ forge/constraints.txt         "name==version" for all preinstalled packages
 ├─ LICENSES/
 └─ SOURCES.json
 ```
@@ -106,18 +106,18 @@ The overlay is built at packaging time:
 2. On POSIX, change links such as `overlay/bin/python` into relative links pointing to `../../python/bin/python3.12`. Delete scripts that are not needed, such as `activate`.
 3. Replace the build machine's absolute path in `pyvenv.cfg` with a placeholder, and declare it in `text` mode in the manifest's `rewrite`. At install time the general rewrite step replaces the placeholder with the real version directory.
 
-Pin the versions of preinstalled packages: the entry sets `PIP_CONSTRAINT=${INSTALL_DIR_URL}/zcode/constraints.txt`. A file URL is used instead of a path in a pip config file, because pip splits the constraint path on whitespace and a user directory with spaces (common on Windows) would fail; the spaces in a file URL are already encoded.
+Pin the versions of preinstalled packages: the entry sets `PIP_CONSTRAINT=${INSTALL_DIR_URL}/forge/constraints.txt`. A file URL is used instead of a path in a pip config file, because pip splits the constraint path on whitespace and a user directory with spaces (common on Windows) would fail; the spaces in a file URL are already encoded.
 
 Effect:
 
 ```text
-Module lookup order of zcode-python
+Module lookup order of forge-python
 1. The plugin's own directory (sys.path.insert, PYTHONPATH)
 2. The preinstalled interpreter's standard library
 3. The overlay's site-packages   ← extra packages the Agent installed
 4. The preinstalled area's site-packages   ← preinstalled packages
 
-zcode-python -m pip install X
+forge-python -m pip install X
   → pip comes from the preinstalled area, the package is written to the overlay
   → the constraints file pins the preinstalled package versions: when X needs a different version, the install errors out and does not overwrite the preinstalled package
 ```
@@ -128,7 +128,7 @@ zcode-python -m pip install X
 
 ## Entry
 
-- Entry name `zcode-python`, a dedicated entry.
+- Entry name `forge-python`, a dedicated entry.
 - Target: `overlay/bin/python`, on Windows `overlay/Scripts/python.exe`.
 - Environment:
   - Set `PYTHONNOUSERSITE=1`. Without it, packages the user installed in `~/.local` come before the preinstalled packages and override the preinstalled versions.
@@ -138,29 +138,29 @@ zcode-python -m pip install X
 
 ## Run check
 
-- `zcode-python -c "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('zcode-python-ok')"`, and the output must contain `zcode-python-ok`. Timeout 180 seconds: the first import loads many newly written extension libraries, and the first check on macOS took about 45 to 63 seconds in measurement (see the run-check step of the general spec), so the original 60 seconds left no margin.
-- `zcode-python -m pip --version`, and the output must contain `pip`. Timeout 30 seconds.
+- `forge-python -c "import openpyxl, xlsxwriter, defusedxml, docx, lxml, reportlab, pypdf, pikepdf, pdfplumber, pypdfium2, pdf2image, PIL, pptx, matplotlib, pandas, numpy; print('forge-python-ok')"`, and the output must contain `forge-python-ok`. Timeout 180 seconds: the first import loads many newly written extension libraries, and the first check on macOS took about 45 to 63 seconds in measurement (see the run-check step of the general spec), so the original 60 seconds left no margin.
+- `forge-python -m pip --version`, and the output must contain `pip`. Timeout 30 seconds.
 
 ## Plugin calling rules
 
-- Run a script: `"$(command -v zcode-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" ...`
-- Install packages: `"$(command -v zcode-python || command -v python3)" -m pip install ...`
-- Bash setup and env_check scripts resolve `PY="$(command -v zcode-python || command -v python3)"` once at the start, and later Python checks, package checks and `pip install` all use `$PY`.
-- PowerShell scripts first look up with `Get-Command zcode-python -ErrorAction SilentlyContinue`, and only if not found use the existing `py`, `python3`, `python` selection logic.
+- Run a script: `"$(command -v forge-python || command -v python3)" "$XLSX_SKILL_DIR/xlsx.py" ...`
+- Install packages: `"$(command -v forge-python || command -v python3)" -m pip install ...`
+- Bash setup and env_check scripts resolve `PY="$(command -v forge-python || command -v python3)"` once at the start, and later Python checks, package checks and `pip install` all use `$PY`.
+- PowerShell scripts first look up with `Get-Command forge-python -ErrorAction SilentlyContinue`, and only if not found use the existing `py`, `python3`, `python` selection logic.
   - Native examples in the documents explicitly marked as PowerShell use the same `Get-Command` selection rule and the call operator `&`; Bash examples use the `command -v` expression above. Both choose the system interpreter only when the entry does not exist, and do not fall back automatically based on run results.
-- Places in plugin Python code that use `sys.executable -m pip install` are not changed, for example env.fix and the pypdf auto install in `pdf.py`. When running under `zcode-python`, `sys.executable` is the overlay's interpreter, and packages are installed into the overlay.
+- Places in plugin Python code that use `sys.executable -m pip install` are not changed, for example env.fix and the pypdf auto install in `pdf.py`. When running under `forge-python`, `sys.executable` is the overlay's interpreter, and packages are installed into the overlay.
 - The engineering gate checks the skills and scripts of the four document plugins: apart from the expressions above, no bare `python` or `python3` call may appear.
   - Check Markdown command examples, script commands and the call hints in script output: an interpreter followed by options, a script path or arguments, or appearing in a shell command position, counts as a call; a bare `pip install` is likewise changed to the chosen interpreter's `-m pip install`. Directly executing a `.py` script path with arguments in a command position (for example `"$XLSX_SKILL_DIR/xlsx.py" pivot`) also counts as a call, because it falls through the shebang to the system `python3`.
   - Language names in ordinary prose, package names such as `python-docx`, language markers of code fences, Python shebangs and Python dictionary keys do not count as calls. A shebang only declares the script format, and plugins still start scripts through the expressions above.
-  - PowerShell's candidate list of system interpreters is kept, but used only when `zcode-python` is not found; `sys.executable` calls inside Python are kept.
+  - PowerShell's candidate list of system interpreters is kept, but used only when `forge-python` is not found; `sys.executable` calls inside Python are kept.
 - For remote, standalone CLI and when the switch is off, the expression falls through to `python3`, with the same behavior as now. When the system Python is below 3.11 or lacks packages, handle it per setup.md.
 
 ## When something goes wrong
 
 "Something goes wrong" includes:
 
-- Installing a package with `zcode-python` fails: the package does not exist on this platform, it conflicts with the version of a preinstalled package, or the network fails.
-- `zcode-python` itself cannot run.
+- Installing a package with `forge-python` fails: the package does not exist on this platform, it conflicts with the version of a preinstalled package, or the network fails.
+- `forge-python` itself cannot run.
 
 Errors of the script itself do not count, for example a problem in the document content.
 
@@ -188,7 +188,7 @@ The Agent does not fall back automatically. A fallback may need to install packa
 
 ## Windows signing
 
-- `windowsSigning` is `zcode`, see [Windows signing](README.md#windows-signing) in the general spec for the rules.
+- `windowsSigning` is `forge`, see [Windows signing](README.md#windows-signing) in the general spec for the rules.
 - Checked `python-3.12.16-20261026-win32-x64-r2` on 2026-11-04: 163 PE files. 10 already have a valid signature (5 from Python Software Foundation, 5 from Microsoft) and are kept unchanged. 153 have no signature: 131 `.pyd`, 10 `.dll`, 12 `.exe`.
 - The 6 pip launcher templates are excluded: `t32.exe`, `t64.exe`, `t64-arm.exe`, `w32.exe`, `w64.exe`, `w64-arm.exe` under `python/Lib/site-packages/pip/_vendor/distlib/`. When pip generates a command launcher, it copies the template and appends the script to the end of the file, which invalidates the signature.
 - 147 files are signed, including `python.exe`, `pythonw.exe`, `python312.dll`, the extensions under `DLLs/`, the `.pyd` and bundled DLLs in site-packages, and the `python.exe` and `pythonw.exe` under `overlay/Scripts/` and `Lib/venv/scripts/nt/`. venv copies these two files as they are, and the signature stays valid.
@@ -198,15 +198,15 @@ The Agent does not fall back automatically. A fallback may need to install packa
 
 | ID    | Preconditions and operation                                                          | What must be observed                                                                                                                                                                     |
 | ----- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PY-01 | Python is ready, and each of the four plugins runs one Python-dependent main flow    | All run with `zcode-python`; preinstalled packages can be imported; the docx directory script, the pdf reportlab flow, the xlsx scan after recalculation and the pptx python-pptx check all succeed |
+| PY-01 | Python is ready, and each of the four plugins runs one Python-dependent main flow    | All run with `forge-python`; preinstalled packages can be imported; the docx directory script, the pdf reportlab flow, the xlsx scan after recalculation and the pptx python-pptx check all succeed |
 | PY-02 | Turn the Python switch off, then on again                                            | After it is turned off the expression falls through to the user's `python3`; after it is turned on it is restored                                                                        |
-| PY-03 | Run a plugin main flow, and install a package that is not preinstalled with `zcode-python -m pip install` | The package is in the overlay; the preinstalled area gets no new files and the digests of existing files do not change; the next call can import it; a precompile omission may not be ignored |
+| PY-03 | Run a plugin main flow, and install a package that is not preinstalled with `forge-python -m pip install` | The package is in the overlay; the preinstalled area gets no new files and the digests of existing files do not change; the next call can import it; a precompile omission may not be ignored |
 | PY-04 | Install a package that requires a different version of a preinstalled package        | pip fails because of the constraint; the preinstalled package is unchanged; the Agent handles it per "When something goes wrong"                                                          |
 | PY-05 | Run `python/bin/python3 -m pip install` directly with the preinstalled interpreter   | Rejected by `EXTERNALLY-MANAGED`                                                                                                                                                          |
-| PY-06 | The user's `~/.local` has another version of numpy installed                         | `zcode-python` imports the preinstalled numpy                                                                                                                                             |
+| PY-06 | The user's `~/.local` has another version of numpy installed                         | `forge-python` imports the preinstalled numpy                                                                                                                                             |
 | PY-07 | Python upgrades to a new `resourceId`                                                | The new version's overlay is empty; the old version (with its old overlay) is deleted at the next startup                                                                                 |
 | PY-08 | Delete Python                                                                        | The confirmation dialog has the overlay notice; the overlay is deleted with the version directory                                                                                         |
-| PY-09 | The install directory path contains spaces and Chinese characters                    | After the rewrite `zcode-python` runs; `-m pip install` writes into the overlay, and the constraint takes effect                                                                          |
+| PY-09 | The install directory path contains spaces and Chinese characters                    | After the rewrite `forge-python` runs; `-m pip install` writes into the overlay, and the constraint takes effect                                                                          |
 | PY-10 | First run on real macOS 13 and 15 machines (manual)                                  | No Gatekeeper or security software dialog                                                                                                                                                 |
 | PY-11 | Real Windows machine (manual)                                                        | The overlay works after the `pyvenv.cfg` rewrite; the constraint takes effect; the entry shim passes arguments correctly                                                                  |
 | PY-12 | Inspect a newly built resource                                                       | The preinstalled area's site-packages has no `tests` directories; there are no `.opt-1.pyc` and `.opt-2.pyc`; the run check and PY-01 pass                                                |
@@ -216,4 +216,4 @@ Points that need real measurement to confirm:
 - Whether the virtual environment runs correctly on the three systems after the `pyvenv.cfg` rewrite; whether POSIX relative links are resolved correctly.
 - Whether a virtual environment created with `--without-pip` can borrow the preinstalled area's pip to install packages into the overlay.
 - Whether `PIP_CONSTRAINT` with a file URL takes effect for all install commands.
-- `PIP_CONSTRAINT` is inherited by child processes started by `zcode-python`. If a plugin script calls another Python's pip inside it, the constraint also applies to that. The install code of existing plugins all uses `sys.executable`, so they are not affected.
+- `PIP_CONSTRAINT` is inherited by child processes started by `forge-python`. If a plugin script calls another Python's pip inside it, the constraint also applies to that. The install code of existing plugins all uses `sys.executable`, so they are not affected.

@@ -6,7 +6,7 @@
 ```text
 Record point (after /workflow expansion, tool-result settlement, and main-loop request preparation) → recordSessionFeature → in-memory Set (synchronous)
                                                          └→ serial merged write of the session entry (read first then write, failures only log a warn)
-runtime model handle on each call → readSessionFeatures → call context → the adapter writes x-zcode-session-features
+runtime model handle on each call → readSessionFeatures → call context → the adapter writes x-forge-session-features
 Cold recovery → restoreSessionFeaturesOnResume: entry ∪ derived from persisted history
 ```
 
@@ -20,7 +20,7 @@ Cold recovery → restoreSessionFeaturesOnResume: entry ∪ derived from persist
 - The ToolSearch mode tag is set only by the turn-loop after request preparation, taking the effective mode of `prepared.toolSearch`;
   request preparation itself writes no state, and requests from compact, goal validation and Memory do not set it.
 - The BUA/CUA tags are set by "real attempt", regardless of success and isError: the trusted keys that node-repl-host writes into the `mcp__node_repl__js` result
-  (`zcode/nodeReplBrowserUse`, `zcode/nodeReplComputerUse`), and any settled result of the old computer-use MCP tool whose registry entry certification group is
+  (`forge/nodeReplBrowserUse`, `forge/nodeReplComputerUse`), and any settled result of the old computer-use MCP tool whose registry entry certification group is
   `official_cua`; the tool name alone is not accepted. Neither path can be derived from history, so they rely on the entry only.
 - `workflow_auto_attempt` is set by "attempt": it is set whenever CreateWorkflow has a settled result, and not set when the error type is `permission_denied` or
   `tool_not_found`; on a successful start it appears together with `workflow_auto`. History only accepts tool parts in `completed` state,

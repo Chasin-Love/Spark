@@ -78,7 +78,7 @@ interface Fixture {
 }
 
 async function createFixture(): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-browser-state-option-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-browser-state-option-"));
   const home = join(root, "home");
   const launchCwd = join(root, "launch");
   await mkdir(home, { recursive: true });

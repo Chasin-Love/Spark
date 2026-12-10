@@ -54,11 +54,11 @@ describe("debug analyzer", () => {
   });
 
   it("builds overlapping execution spans for Gantt views", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-debug-spans-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-debug-spans-"));
     const logDir = join(root, "logs");
     await mkdir(logDir);
     const eventPath = join(root, "events.jsonl");
-    await writeFile(join(logDir, "zcode.jsonl"), "", "utf8");
+    await writeFile(join(logDir, "forge.jsonl"), "", "utf8");
     const events = [
       {
         id: "evt-turn-start",
@@ -180,11 +180,11 @@ describe("debug analyzer", () => {
   });
 
   it("uses debug context-built logs as full context snapshots when section content is present", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-debug-context-log-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-debug-context-log-"));
     const logDir = join(root, "logs");
     await mkdir(logDir);
     await writeFile(
-      join(logDir, "zcode.jsonl"),
+      join(logDir, "forge.jsonl"),
       `${[
         {
           timestamp: "2026-05-04T01:00:00.100Z",
@@ -230,7 +230,7 @@ describe("debug analyzer", () => {
           context: {
             tokenMethod: "estimated",
             confidence: "low",
-            tokenizer: "zcode.estimateTokens.v1",
+            tokenizer: "forge.estimateTokens.v1",
             totalChars: 140,
             totalTokens: 35,
             categories: [
@@ -241,7 +241,7 @@ describe("debug analyzer", () => {
                 tokens: 5,
                 tokenMethod: "estimated",
                 confidence: "medium",
-                tokenizer: "zcode.estimateTokens.v1",
+                tokenizer: "forge.estimateTokens.v1",
               },
               {
                 name: "Skills",
@@ -250,7 +250,7 @@ describe("debug analyzer", () => {
                 tokens: 8,
                 tokenMethod: "estimated",
                 confidence: "medium",
-                tokenizer: "zcode.estimateTokens.v1",
+                tokenizer: "forge.estimateTokens.v1",
               },
               {
                 name: "MCP tool schemas",
@@ -259,7 +259,7 @@ describe("debug analyzer", () => {
                 tokens: 22,
                 tokenMethod: "estimated",
                 confidence: "low",
-                tokenizer: "zcode.estimateTokens.v1",
+                tokenizer: "forge.estimateTokens.v1",
               },
             ],
             mcpTools: [
@@ -271,7 +271,7 @@ describe("debug analyzer", () => {
                 tokens: 22,
                 tokenMethod: "estimated",
                 confidence: "low",
-                tokenizer: "zcode.estimateTokens.v1",
+                tokenizer: "forge.estimateTokens.v1",
               },
             ],
             warnings: ["当前 token 来自本地估算。"],
@@ -322,7 +322,7 @@ describe("debug analyzer", () => {
   });
 
   it("keeps timeline summaries and payloads untruncated", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-debug-full-timeline-"));
+    const root = await mkdtemp(join(tmpdir(), "forge-debug-full-timeline-"));
     const logDir = join(root, "logs");
     await mkdir(logDir);
     const eventPath = join(root, "events.jsonl");
@@ -346,7 +346,7 @@ describe("debug analyzer", () => {
     );
 
     await writeFile(
-      join(logDir, "zcode.jsonl"),
+      join(logDir, "forge.jsonl"),
       `${JSON.stringify({
         timestamp: "2026-05-04T01:00:00.100Z",
         level: "debug",
@@ -502,13 +502,13 @@ describe("debug analyzer", () => {
 });
 
 async function createFixture(options: { includeBadLine?: boolean } = {}) {
-  const root = await mkdtemp(join(tmpdir(), "zcode-debug-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-debug-"));
   const logDir = join(root, "logs");
   await mkdir(logDir);
   const eventPath = join(root, "events.jsonl");
-  const logPath = join(logDir, "zcode.jsonl");
+  const logPath = join(logDir, "forge.jsonl");
   const systemPrompt = [
-    "You are ZCode.",
+    "You are Forge.",
     "",
     "## Skills",
     "- debug: inspect things",
@@ -596,7 +596,7 @@ async function createFixture(options: { includeBadLine?: boolean } = {}) {
 }
 
 async function createProjectFixture() {
-  const root = await mkdtemp(join(tmpdir(), "zcode-debug-project-"));
+  const root = await mkdtemp(join(tmpdir(), "forge-debug-project-"));
   const logDir = join(root, "logs");
   await mkdir(logDir);
   const eventPath = join(root, "events.jsonl");
@@ -622,7 +622,7 @@ async function createProjectFixture() {
     `${events.map((event) => JSON.stringify(event)).join("\n")}\n`,
     "utf8",
   );
-  await writeFile(join(logDir, "zcode.jsonl"), "", "utf8");
+  await writeFile(join(logDir, "forge.jsonl"), "", "utf8");
 
   const db = new DatabaseSync(dbPath);
   try {
