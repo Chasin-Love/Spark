@@ -36,7 +36,7 @@ import {
 import { Emitter, type Event, type IDisposable } from "@spark/rpc";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { TaskIndexRepo } from "#src/session/taskIndexRepo.js";
-import type { ForgeWorkspaceEventSubscriptionParams } from "#src/session/forgeTaskListTypes.js";
+import type { SparkWorkspaceEventSubscriptionParams as ForgeWorkspaceEventSubscriptionParams } from "#src/session/sparkTaskListTypes.js";
 import type {
   IForgeAgentService,
   ForgeAgentSessionTarget,

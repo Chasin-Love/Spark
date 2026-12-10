@@ -1,13 +1,13 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type {
-  ForgeModelTrajectory,
-  ForgeModelTrajectoryCallSource,
-  ForgeModelTrajectoryContentPart,
-  ForgeModelTrajectoryMessage,
-  ForgeModelTrajectoryRecord,
-  ForgeModelTrajectoryUsage,
-} from "#src/session/forgeTaskService.js";
+  SparkModelTrajectory as ForgeModelTrajectory,
+  SparkModelTrajectoryCallSource as ForgeModelTrajectoryCallSource,
+  SparkModelTrajectoryContentPart as ForgeModelTrajectoryContentPart,
+  SparkModelTrajectoryMessage as ForgeModelTrajectoryMessage,
+  SparkModelTrajectoryRecord as ForgeModelTrajectoryRecord,
+  SparkModelTrajectoryUsage as ForgeModelTrajectoryUsage,
+} from "#src/session/sparkTaskService.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   readTrajectoryFileTail,

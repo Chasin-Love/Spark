@@ -123,16 +123,18 @@ import {
   type ForgeAgentMcpServer,
 } from "@spark/shared";
 import type {
-  ForgeTaskListQuery,
-  ForgeTaskListResult,
-  ForgeWorkspaceEventSubscriptionParams,
-  IForgeTaskService,
-  ForgeArchivedTaskDeletionResult,
-  ForgeRestoreTrashedTaskResult,
-  ForgeTrashedTask,
-  ForgeTaskReadyOutcome,
-  ForgeTaskTerminalOutcome,
-} from "../session/forgeTaskService.js";
+  SparkTaskListQuery as ForgeTaskListQuery,
+  SparkTaskListResult as ForgeTaskListResult,
+  SparkWorkspaceEventSubscriptionParams as ForgeWorkspaceEventSubscriptionParams,
+} from "../session/sparkTaskListTypes.js";
+import type {
+  ISparkTaskService as IForgeTaskService,
+  SparkArchivedTaskDeletionResult as ForgeArchivedTaskDeletionResult,
+  SparkRestoreTrashedTaskResult as ForgeRestoreTrashedTaskResult,
+  SparkTrashedTask as ForgeTrashedTask,
+  SparkTaskReadyOutcome as ForgeTaskReadyOutcome,
+  SparkTaskTerminalOutcome as ForgeTaskTerminalOutcome,
+} from "../session/sparkTaskService.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   AUTOMATION_MUTATION_TOOL_NAMES,
