@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "image_search": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/server.mjs"],
-      "timeoutMs": 90000
-    }
-  }
-}
